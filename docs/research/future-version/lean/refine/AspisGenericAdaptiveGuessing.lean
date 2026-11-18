@@ -1,4 +1,6 @@
 import AspisGenericVectorTransport
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
 
 /-! A guesser sees an arbitrary independent view (which may include its coins).
 Before its first hit its feedback consists only of misses. Its next guess is
@@ -20,7 +22,7 @@ def past (choose : List A → Option A) : Nat → List A
     | some q => q :: past choose j
 
 def available (choose : List A → Option A) (j : Nat) : Finset A :=
-  Finset.univ \\ (past choose j).toFinset
+  Finset.univ \ (past choose j).toFinset
 
 /-- Online first-hit execution. Once hit, subsequent choices are not read. -/
 def hits {B : Nat} (choose : List A → Option A) (v : Fin B → A) : Nat → Bool
@@ -35,27 +37,8 @@ theorem misses_iff {B : Nat} (choose : List A → Option A) (v : Fin B → A) (j
   induction j with
   | zero => simp [hits,available,past]
   | succ j ih =>
-      cases eq : choose (past choose j) with
-      | none => simp [hits,past,available,eq] at *; exact ih
-      | some q =>
-          simp only [hits,past,eq]
-          by_cases h : hits choose v j = true
-          · have no : ¬ ∀ i, v i ∈ available choose j := by
-              intro all; have := ih.mpr all; simp_all
-            simp only [h,ite_true,Bool.true_eq_false, false_iff]
-            intro all
-            apply no
-            intro i
-            have := all i
-            simpa [available] using (show v i ∉ (past choose j).toFinset from by
-              simpa [available] using this |>.2)
-          · have hf : hits choose v j = false := Bool.eq_false_iff.mpr h
-            simp only [hf,Bool.false_eq_true,ite_false,decide_eq_false_iff_not]
-            rw [ih] at hf
-            simp [available,not_exists] at *
-            constructor
-            · intro neq i; exact ⟨neq i,hf i⟩
-            · intro all i; exact (all i).1
+      cases h : hits choose v j <;> cases eq : choose (past choose j) <;>
+        simp_all [hits,available,past,not_exists]
 
 theorem mean_membership (S : Finset A) (B : Nat) :
     mean (fun v : Fin B → A => if ∀ i, v i ∈ S then (1:ℚ) else 0) =
@@ -65,7 +48,7 @@ theorem mean_membership (S : Finset A) (B : Nat) :
   | succ B ih =>
       rw [mean_vector_succ]
       have step : ∀ a : A,
-          mean (fun v : Fin B → A => if ∀ i, Fin.cons a v i ∈ S then (1:ℚ) else 0) =
+          mean (fun v : Fin B → A => if ∀ i, (Fin.cons a v : Fin (B+1) → A) i ∈ S then (1:ℚ) else 0) =
             if a ∈ S then ((S.card:ℚ)/Fintype.card A)^B else 0 := by
         intro a
         simp only [Fin.forall_fin_succ,Fin.cons_zero,Fin.cons_succ]
@@ -98,11 +81,13 @@ theorem available_budget (choose : List A → Option A) (j : Nat) :
   | succ j ih =>
       rw [erase_step]
       cases choose (past choose j) with
-      | none => omega
+      | none => simpa using (show Fintype.card A ≤ (available choose j).card + (j+1) by omega)
       | some q =>
-          have := Finset.card_erase_add_one_le (available choose j) q
           have := Finset.card_erase_eq_ite (s := available choose j) (a := q)
-          split_ifs at this <;> omega
+          simp only [Option.some.injEq] at *
+          dsimp only
+          dsimp only
+        split_ifs at this <;> omega
 
 /-- Elementary power loss, proved symbolically by induction in B. -/
 theorem power_loss (x y d : ℚ) (B : Nat) (hy : 0 ≤ y) (hxy : y ≤ x)
@@ -139,9 +124,10 @@ theorem weighted_step (B : Nat) (choose : List A → Option A) (j : Nat)
   have loss : (available choose j).card ≤ (available choose (j+1)).card + 1 := by
     rw [erase_step]
     cases choose (past choose j) with
-    | none => omega
+    | none => simp
     | some q =>
         have := Finset.card_erase_eq_ite (s := available choose j) (a := q)
+        dsimp only
         split_ifs at this <;> omega
   have losq : ((available choose j).card:ℚ) ≤ (available choose (j+1)).card + 1 := by
     exact_mod_cast loss
@@ -153,15 +139,18 @@ theorem weighted_step (B : Nat) (choose : List A → Option A) (j : Nat)
       (available choose (j+1)).card / Fintype.card A ≤
       ((available choose j).card / (Fintype.card A:ℚ)) *
         (1 / (Fintype.card A - (j:ℚ))) := by
-    apply (le_div_iff₀ N).mpr
-    field_simp
+    rw [← sub_div, mul_one_div, div_div]
+    apply (div_le_div_iff₀ N (mul_pos N pos)).mpr
+    have diff : ((available choose j).card:ℚ) - (available choose (j+1)).card ≤ 1 := by linarith
+    have prod := mul_le_mul_of_nonneg_right diff (le_of_lt pos)
     nlinarith
+
   have h := power_loss
     ((available choose j).card / (Fintype.card A:ℚ))
     ((available choose (j+1)).card / (Fintype.card A:ℚ))
     (1 / (Fintype.card A - (j:ℚ))) B (by positivity)
     ((div_le_div_iff_of_pos_right N).mpr smq)
-    ((div_le_one N).mpr capq) key (by positivity)
+    ((div_le_one₀ N).mpr capq) key (by positivity)
   simpa [survival,div_eq_mul_inv,mul_assoc] using h
 
 /-- The conditional hit probability is the new first-hit mass divided by
@@ -188,8 +177,9 @@ theorem survival_weighted_induction (B W : Nat) (choose : List A → Option A)
       have jN : j < Fintype.card A := by omega
       have jq : (j:ℚ) ≤ W := by exact_mod_cast jW
       have sj : survival B choose j ≤ 1 := by
+        unfold survival
         apply pow_le_one₀ (by positivity)
-        apply (div_le_one N).mpr
+        apply (div_le_one₀ N).mpr
         exact_mod_cast Finset.card_le_univ (available choose j)
       have step := weighted_step B choose j jN
       have denom : (B:ℚ)/(Fintype.card A-(j:ℚ)) ≤
