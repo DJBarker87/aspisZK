@@ -47,7 +47,9 @@ theorem selectProgram_eval {O : Type} (H : Bytes → State)
     (eval H (selectProgram i T)).2 =
       (((Round72.cuts H T [] [])[i]?).map Round105.prefixOfCut).bind selector := by
   simp only [selectProgram,eval_bind,eval]
-  rw [Round105.prefixProgram_eval]
+  rw [show (eval H (Round105.prefixProgram i T [] [])).2 =
+    ((Round72.cuts H T [] [])[i]?).map Round105.prefixOfCut from
+      Round105.prefixProgram_eval H T i [] []]
 
 /-- Replay the logged chain using any oracle consistent with this log. -/
 theorem prefixChain_states (H : Bytes → State) (log : List (Bytes × State))
