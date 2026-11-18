@@ -233,16 +233,15 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
   simp only [lane,page,bind_ok,select]
-  try simp only [Prod.casesOn,bind_tc_eq,bind_ok]
-  set_option pp.all true in trace_state
+  simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [planOk]
   simp only [bind_ok]
   rw [prepare_existing10]
   simp only [bind_ok]
-  try simp only [Prod.casesOn,bind_tc_eq,bind_ok]
+  simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [settle]
   simp only [bind_ok]
-  try simp only [Prod.casesOn,bind_tc_eq,bind_ok]
+  simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [writes]
   simp only [bind_ok]
 
