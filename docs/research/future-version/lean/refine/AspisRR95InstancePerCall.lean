@@ -28,7 +28,7 @@ def Carries (r : SRun) (id : CommitmentId) : Prop :=
 /-- Indexed occurrences distinguish even two identical call records. Tree kind
 is not the allocator: distinct calls have distinct attempt components. -/
 def InstancePerCall (calls : List (Invocation SRun)) : Prop :=
-  ∀ i j v w id other, calls[i]? = some v → calls[j]? = some w →
+  ∀ (i j : Nat) (v w : Invocation SRun) (id other : CommitmentId), calls[i]? = some v → calls[j]? = some w →
     Carries v.call.privateRun id → Carries w.call.privateRun other →
     i ≠ j → id.attempt ≠ other.attempt
 
