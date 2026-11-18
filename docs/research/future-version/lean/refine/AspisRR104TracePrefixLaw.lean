@@ -13,7 +13,7 @@ open AspisV8R19.OracleResampling AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 
 abbrev Observation (O : Type) := List (Bytes × State) × O ×
-  List Origin × List (Invocation SRun)
+  List VisitTrace.Origin × List (Invocation SRun)
 
 /-- Emit the whole chronological observation as a pure result on precisely
 the original query tree. In particular, `after` is computed from the suffix,
