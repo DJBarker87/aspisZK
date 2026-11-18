@@ -39,11 +39,11 @@ theorem zero_scan14 (bytes : Slice U8) (zero : ∀ b ∈ bytes.val, b = 0#u8)
       apply Nat.mod_eq_of_lt
       have width := bytes.property
       have maxb : Usize.max < UScalar.size .Usize := by
-        cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.max,Usize.numBits, *]
+        cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.size,Usize.max,Usize.numBits, *]
       simp only [UScalar.ofNatCore_val_eq]
       omega
-    change vault.require_zero_loop bytes false (Usize.wrapping_add i (1#usize)) = .ok false
-    exact zero_scan14 bytes zero _ (by rw [next]; omega)
+    simpa only [vault.require_zero_loop,vault.require_zero_loop.body,bind_ok,lift]
+      using zero_scan14 bytes zero (Usize.wrapping_add i (1#usize)) (by rw [next]; omega)
   · simp [hi]
 termination_by bytes.val.length - i.val
 decreasing_by
@@ -51,7 +51,7 @@ decreasing_by
   simp_wf
   have idx : i.val < bytes.val.length := by simpa only [UScalar.lt_equiv,Slice.len_val] using hi
   have maxb : Usize.max < UScalar.size .Usize := by
-    cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.max,Usize.numBits, *]
+    cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.size,Usize.max,Usize.numBits, *]
   rw [Usize.wrapping_add_val_eq]
   simp only [UScalar.ofNatCore_val_eq]
   rw [Nat.mod_eq_of_lt (by omega)]
@@ -72,7 +72,7 @@ theorem coption_pubkey_zero14 :
     core.slice.index.SliceIndexRangeFromUsizeSlice.index,
     vault.token_array,core.array.TryFromArrayCopySlice.try_from,core.result.Result.map_err,
     core.result.Result.Insts.CoreOpsTry.branch,core.num.U32.from_le_bytes,
-    List.slice,zero,bind_tc_eq,lift] at *
+    List.slice,zero,bind_tc_eq,lift,Array.from_val,Slice.drop,BitVec.fromLEBytes,BitVec.cast] at *
 
 theorem coption_u64_zero14 :
     vault.parse_coption_u64 (ZeroSlice14 12 (by scalar_tac)) = .ok (.Ok none) := by
@@ -84,7 +84,7 @@ theorem coption_u64_zero14 :
     core.slice.index.SliceIndexRangeFromUsizeSlice.index,
     vault.token_array,core.array.TryFromArrayCopySlice.try_from,core.result.Result.map_err,
     core.result.Result.Insts.CoreOpsTry.branch,core.num.U32.from_le_bytes,
-    List.slice,zero,bind_tc_eq,lift] at *
+    List.slice,zero,bind_tc_eq,lift,Array.from_val,Slice.drop,BitVec.fromLEBytes,BitVec.cast] at *
 
 #print axioms zero_scan14
 #print axioms zero_slice14
