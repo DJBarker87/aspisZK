@@ -7576,3 +7576,15 @@ Round 110 ONE deliverable:
 (1) chain_overlap_prefix: the same conclusion (equal absorbs, equal offsets) from the advance reads up to the COMPARED offsets only, off Coll. Prove it by the same descent, restricted.
 (2) With it, finish round 109's items (1)-(4): Eligible' carrying only prefix-available chain facts; rounds 105-107 for Eligible'; the candidate's earliest cut satisfies Eligible'; the discharge of chosen.block ≠ d. The result is UNCONDITIONAL chosen-chain coverage.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 110 (zk-11, 18 November 2026)
+
+Accepted. 7/7 clean in X20. Proved:
+- chain_overlap_prefix;
+- the prefix-only Eligible';
+- eligibility of the accepted earliest cut;
+- UNCONDITIONAL chosen-chain coverage, with chosen.block = d discharged.
+All under the unchanged operational-model premises.
+Remaining for obligation 9: E_i inclusion, then the campaign sum.
+Round 111 ONE deliverable: E_i INCLUSION. Every accepted reused candidate, off the charged events, lies in E_{i} for its earliest cut's index i, with E_i := Eligible'(prefix at i) ∧ the chain's scanner output ⊆ S. That follows from earliest-cut eligibility and chosen-chain coverage.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
