@@ -49,7 +49,8 @@ theorem no_other_events (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)
       ⟨p,q,kind,k,v,id,t,_,_,_,_,pos,event,m,_,read,_⟩)
     · exact noRead v event t m read
     · exact noRead v event t m read
-  · change ¬ FS.hitsBad _ emptyTable []
+  · change ¬ FS.hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred Q)
+      (emptyTable : Table Bytes State) []
     simp [FS.hitsBad]
   · rintro ⟨p,q,kind,k,v,id,t,_,_,pos,_,event,m,i,answer,read,_⟩
     exact noRead v event t m read
@@ -69,12 +70,14 @@ theorem reused_event (f : Input) (p : Parsed)
     (eval H (erase (trace f l)))
   rw [Round37.produced_at]
   have root := (Round47.single_commit_boundary f.statement .C1 l l.label).1
-  simpa only [trace,run,List.flatMap_cons,List.flatMap_nil,List.mem_append,
-    Round56.hidden] using Or.inl (show committedRoot p 0 ∈
-      (Round47.drawn f.statement Provenance.empty.history
-        (Round47.replay f.statement Provenance.empty.history
-          ⟨[],[.commit .C1 l l.label false false (l.label,[])],none⟩)).roots) from
-      by rw [root]; exact List.mem_singleton.mpr rfl)
+  simp only [trace,run,List.flatMap_cons,List.flatMap_nil]
+  apply List.mem_append_left
+  change committedRoot p 0 ∈
+    (Round47.drawn f.statement Provenance.empty.history
+      (Round47.replay f.statement Provenance.empty.history
+        ⟨[],[.commit .C1 l l.label false false (l.label,[])],none⟩)).roots
+  rw [root]
+  exact List.mem_singleton.mpr rfl
 
 theorem numerical_violator (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)
     (f : Input) (p : Parsed) (parsed : AspisOneTx.parseSummed f.stored = some p)
