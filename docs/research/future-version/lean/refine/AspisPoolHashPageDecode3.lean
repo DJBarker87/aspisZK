@@ -37,19 +37,21 @@ open AspisRefine.PoolHash1 AspisRefine.PoolHash2 AspisRefine.Pool
       .ok (.Ok ⟨key,0#u64,0#u64,2#u16⟩) := by
   obtain ⟨pool,number,sequence,filled,reserved,_,_,magic,v,capacity,encoding,zero,tail⟩ :=
     page_parts3 lane first second
+  unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   have roots := page_roots3 resultRow lane first second d1 d2 decode1 decode2
   have mul := usize_mul3 (2#usize) (32#usize) (64#usize) (by scalar_tac)
   have add := AspisRefine.Parser.usize_wrapping_add_eq (64#usize) (64#usize) (128#usize) (by scalar_tac)
   have cast : UScalar.cast .U64 (256#usize) = 256#u64 := by
     apply UScalar.eq_of_val_eq
     simp only [UScalar.cast_val_eq,UScalar.ofNatCore_val_eq]
+    decide
   have multiply : U64.checked_mul (0#u64) (256#u64) = some (0#u64) := by rfl
   have z : core.num.U64.from_le_bytes (zeroBytes3 (8#usize)) = 0#u64 := by
     unfold core.num.U64.from_le_bytes
     rfl
   have two : core.num.U16.from_le_bytes (core.num.U16.to_le_bytes (2#u16)) = 2#u16 := by
     unfold core.num.U16.from_le_bytes core.num.U16.to_le_bytes
-    rfl
+    decide
   unfold history.validate_root_page_bytes
   simp only [array_len12,page_size3,bind_ok,ne_self_iff_false,decide_false,Bool.false_eq_true,ite_false]
   simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
