@@ -87,8 +87,11 @@ theorem joint_real_build (base : Leaf) (x : Public) (pub : SourcePublic x) (iv :
   simp only [code,if_pos pub,real_eval,Round47.replay]
   refine ⟨?_,?_,left_source base _ _,right_source base _ _,?_,run_saved_left base H x,
     run_saved_right base H x,run_marker base H x,?_,?_,?_⟩
-  · simpa only [code,if_pos pub,real_eval,Round47.replay,Provenance.empty,complete,Option.getD_none] using
-      real_replay_log base x pub Provenance.empty.history H
+  · have good := real_replay_log base x pub Provenance.empty.history H
+    have emptyH : complete Provenance.empty.history.table H = H := by funext a; rfl
+    dsimp only at good
+    rw [emptyH] at good
+    simpa only [code,if_pos pub,real_eval,Round47.replay] using good
   · simpa only [real_eval] using real_length base x Provenance.empty.history H
   · exact off_coll_leaf_root_unequal base x Provenance.empty.history iv H clean
   · simp only [callRun,extend,List.map_append,List.map_cons,List.map_nil]
