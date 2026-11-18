@@ -20,14 +20,14 @@ private theorem past_enumerate (qs : List A) (j : Nat) (h : j ≤ qs.length) :
   | succ j ih =>
     have hj : j < qs.length := by omega
     rw [past,ih (by omega)]
-    simp only [enumerate,List.length_reverse,List.length_take,Nat.min_eq_left (by omega),
+    simp only [enumerate,List.length_reverse,List.length_take,Nat.min_eq_left hj.le,
       List.getElem?_eq_getElem hj]
     rw [List.take_succ_eq_append_getElem hj,List.reverse_append]
     rfl
 
 /-- The actual membership event is included in the generic first-hit event.
 Repetitions remain in the list and consume budget. -/
-theorem window_hit {B : Nat} (qs : List A) (v : Fin B → A) :
+theorem window_hit [Fintype A] [Nonempty A] [DecidableEq A] {B : Nat} (qs : List A) (v : Fin B → A) :
     (∃ k, v k ∈ qs) → hits (enumerate qs) v qs.length = true := by
   intro h
   cases hh : hits (enumerate qs) v qs.length with
@@ -60,8 +60,9 @@ theorem window_list_bound [Fintype A] [Nonempty A] [DecidableEq A]
         apply Finset.sum_le_sum
         intro v _
         by_cases h : ∃ k, v k ∈ qs
-        · simp [h,hits_mono (enumerate qs) v qs.length W budget (window_hit qs v h)]
-        · simp [h]
+        · rw [if_pos h,if_pos (hits_mono (enumerate qs) v qs.length W budget (window_hit qs v h))]
+        · rw [if_neg h]
+          split_ifs <;> norm_num
     _ ≤ _ := adaptive_guessing B W (enumerate qs) range
 
 /-- Direct product-space theorem. A structural window map provides one
@@ -91,12 +92,14 @@ theorem hidden_window_bound {V : Type} [Fintype V]
       apply Finset.sum_le_sum
       intro v _
       by_cases h : ∃ i a, (i,a) ∈ (run x).1 ∧ hidden x v i
-      · obtain ⟨i,a,hi,hb⟩ := h
+      · have original := h
+        obtain ⟨i,a,hi,hb⟩ := h
         obtain ⟨k,hk⟩ := mapCarrier x v i hb
         have he : ∃ k, v k ∈ (run x).1.flatMap (fun r => windows r.1) :=
           ⟨k,List.mem_flatMap.mpr ⟨(i,a),hi,hk⟩⟩
-        simp [he]
-      · simp [h]
+        rw [if_pos original,if_pos he]
+      · rw [if_neg h]
+        split_ifs <;> norm_num
     _ ≤ ∑ x, weight x * ((W:ℚ)*B/(Fintype.card A-(W:ℚ))) := by
       apply Finset.sum_le_sum
       intro x _
