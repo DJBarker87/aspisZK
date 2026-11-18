@@ -10,6 +10,7 @@ open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
 open AspisRefine.BorrowFix1 AspisRefine.BorrowFix2 AspisRefine.BorrowFix3
 open AspisRefine.Pool.VaultCons AspisRefine.BorrowFix6Corrected
 attribute [local instance] Classical.propDecidable
+local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
 abbrev Snapshot10 := pair_forest.DepositInputsV1 × history.RootPageHeaderV1 ×
   vault.LegacyDepositTransferPlanV1 × history.RootPageAppendOneV1
