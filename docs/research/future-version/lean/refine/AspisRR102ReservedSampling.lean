@@ -244,6 +244,7 @@ theorem domination_from_linkage (address : Fin 8 → I)
   · simp only [if_neg h]
     split <;> norm_num
 
+#print axioms lazyMean_eval_congr
 #print axioms mean_fin_succ
 #print axioms install_at
 #print axioms install_outside

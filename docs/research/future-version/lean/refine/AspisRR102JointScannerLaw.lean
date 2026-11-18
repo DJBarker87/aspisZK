@@ -15,7 +15,7 @@ attribute [local instance] Classical.propDecidable
 transports the interpreter theorem. The history table stores its prior log.
 All tape values, rejected paths and private execution are retained. -/
 theorem conditionalTable_earliestQ22 {Tape : Type}
-    (S : Simulator Tape) (n c : Nat)
+    (S : AspisRR.Repaired.Simulator Tape) (n c : Nat)
     (code : Fin n → AspisRR.Public → AspisRR.History → Program Bytes State (JointCall Tape))
     (law : ConditionalTableLawFixed S n code)
     (provider : ChronologicalProviderFixed n c code)
