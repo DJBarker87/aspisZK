@@ -16,7 +16,10 @@ theorem recorded_le (H : Bytes → State) (log : List (Bytes × State))
     (x : Public) (c : State) (p : Nat → Bytes) (m n : Nat) (le : m ≤ n)
     (rec : BuildRecorded H log x c p n) : BuildRecorded H log x c p m := by
   induction n with
-  | zero => have eq : m = 0 := by omega; subst m; exact rec
+  | zero =>
+    have eq : m = 0 := by omega
+    subst m
+    exact rec
   | succ n ih =>
     by_cases eq : m = n+1
     · subst m; exact rec
@@ -83,7 +86,8 @@ theorem accepted_prefix_chain (D : LiteralByteProtocol.Decoder) (P : Prover)
     rfl
   have frame : Round84.Frame x .opening (buildAddress H x c pay 64) := by
     rw [absorb,payEq]
-    exact Round87.opening_framed x _ 31 2048 _ rfl rawLen
+    simpa only [framed,rawLen] using
+      Round87.opening_framed x (buildState H x c pay 63) 31 2048 _ rfl rawLen
   refine ⟨x,buildAddress H x c pay 64,.opening,
     (fun n => buildState H x c pay (64+n)),frame,(by intro h; cases h),phase 0 (by omega),?_,operand⟩
   intro n hn
