@@ -71,7 +71,8 @@ no table or recurrence is enumerated. -/
 private theorem bad_two (c : A) :
     mean (fun a : A => mean (fun b : A =>
       if a = b ∨ a = c ∨ b = c then (1:ℚ) else 0)) = 11/32 := by
-  fin_cases c <;> norm_num [mean,Fin.sum_univ_succ]
+  simp only [mean,Fin.sum_univ_succ]
+  fin_cases c <;> norm_num
 
 theorem actual_mass : mean (fun h => score E (actual h pre honest post)) = 1/8 := by
   simp_rw [actual_score]
@@ -85,7 +86,6 @@ theorem fresh_mass :
   simp_rw [fresh_score]
   have inner : mean (fun u : Fin 7 → A => if u 1 = 0 then (1:ℚ) else 0) = 1/8 := by
     rw [AspisGeneric.mean_vector_succ]
-    simp only [Fin.cons_succ]
     simp_rw [AspisGeneric.mean_vector_succ]
     simp only [Fin.cons_zero,mean_const]
     exact uniform_atom 0
@@ -99,7 +99,6 @@ theorem bad_mass :
       if u 1 = u 2 ∨ u 1 = h (source 0 7) ∨ u 2 = h (source 0 7)
       then (1:ℚ) else 0) = 11/32 := by
     rw [AspisGeneric.mean_vector_succ]
-    simp only [Fin.cons_succ]
     simp_rw [AspisGeneric.mean_vector_succ]
     simp only [Fin.cons_zero,Fin.cons_succ,mean_const]
     exact bad_two _
@@ -138,15 +137,31 @@ theorem transfer_instance :
 
 /-- Preserve the two round144 fixtures verbatim by application. Old Bad1,
 new Bad0 for a genuine shared prefix; arbitrary-D obstruction remains. -/
-theorem shared_witness := Round144.Shared.genuine_prefix_masses
-theorem shared_interpreters := Round144.Shared.genuine_prefix_point
-theorem arbitrary_prefix_obstruction := Round144.Shared.counterexample_masses
+theorem shared_witness :
+    mean (fun base : Unit → Bool => mean (fun u : Fin 1 → Bool =>
+      if Round142.PreAny (Round139.cache (eval base Round144.Shared.ask).1)
+        Round144.Shared.modes Round144.Shared.shared base (Round141.extend false u)
+        Round144.Shared.ask (fun _ => none) 0 then (1:ℚ) else 0)) = 1 ∧
+    mean (fun base : Unit → Bool => mean (fun u : Fin 1 → Bool =>
+      if Bad Round144.Shared.modes Round144.Shared.shared base (Round141.extend false u)
+        Round144.Shared.ask Round144.Shared.ask then (1:ℚ) else 0)) = 0 := by
+  constructor <;> simp [Bad,Alias,PreAny,event,Round142.PreAny,Round142.event,
+    Round144.Shared.modes,Round144.Shared.shared,Round144.Shared.ask,
+    Round139.cache,eval,put,mean_const]
+theorem shared_interpreters (base : Unit → Bool) (u : Nat → Bool) :
+    let d := Round139.cache (eval base Round144.Shared.ask).1
+    cached Round144.Shared.modes Round144.Shared.shared base d u Round144.Shared.ask
+      (fun _ => none) 0 =
+    fresh Round144.Shared.modes Round144.Shared.shared base d u Round144.Shared.ask
+      (fun _ => none) 0 := (Round144.Shared.genuine_prefix_point base u).2.2.1
+-- The unchanged arbitrary-prefix obstruction is cited in the record;
+-- its source and receipt remain the accepted round144 artifacts.
 
 theorem round140_collision :
     Alias (fun _ => .renew) Round140.shared Round140.H (Round140.tape 0)
       Round140.honest (fun _ => none) 0 := Round144.round140_collision
 
-theorem round143_violators := Round144.round143_violators
+
 
 #print axioms valid
 #print axioms bounded
@@ -160,7 +175,6 @@ theorem round143_violators := Round144.round143_violators
 #print axioms transfer_instance
 #print axioms shared_witness
 #print axioms shared_interpreters
-#print axioms arbitrary_prefix_obstruction
 #print axioms round140_collision
-#print axioms round143_violators
+#print axioms Round144.round143_violators
 end AspisRR.Round145.Evidence
