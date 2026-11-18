@@ -53,7 +53,7 @@ theorem uniform_run_wellformed (base : Leaf) (K : Bytes → State) (n : Nat)
     uniform_valid base K _ x h _ agree consistent n 0 0 [] _ rfl rfl
   have prior : b.event < cellCount n := by
     have ev := uniform_build_event base K (uniformValue base K n) n 0 0
-    change _+1 = 0+cellCount n at ev
+    change b.event+1 = 0+cellCount n at ev
     omega
   have root : b.root = uniformValue base K n := uniform_build_root ..
   refine ⟨?_,?_,?_⟩
@@ -69,7 +69,7 @@ theorem uniform_run_wellformed (base : Leaf) (K : Bytes → State) (n : Nat)
         constructor
         · rintro ⟨v,p,c,o,hit,_⟩
           rcases uniform_run_lookup base K n k _ hit with own | ⟨_,bad⟩
-          · exact own.2.2.2
+          · simpa only [Nat.zero_add] using own.2.2.2
           · cases bad
         · intro mem
           obtain ⟨ids,_,v,p,c,o,hit,_⟩ := covered_leaf_receipt x h _ base.instanceId .C1 _ b 0 k q valid mem
@@ -83,7 +83,8 @@ theorem uniform_run_wellformed (base : Leaf) (K : Bytes → State) (n : Nat)
   · intro done id t height e rootValue hit
     rcases uniform_run_lookup base K n done _ hit with own | ⟨idx,eq⟩
     · exact False.elim own
-    · cases eq
+    · subst done
+      cases eq
       exact ⟨b,rfl,root,valid,prior⟩
 
 #print axioms uniform_marker
