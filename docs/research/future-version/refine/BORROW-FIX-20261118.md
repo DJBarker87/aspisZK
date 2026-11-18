@@ -1804,3 +1804,42 @@ unchanged landing review is repeated. No suspension is lifted.
 
 **Layer 2 theorem proved from physical premises with a real-shaped satisfier; Layer 1 open.**
 Status: target not yet established.
+
+## Lead review of round 7: the Layer 2 solvency theorem is proved (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. Nine modules clean in X21; the landing check passes, including the new rule against host identifiers.
+Read in full by the lead: layer2_proved7 and its axioms; real_satisfier7, real_joint_premises7, real_totals7 and the
+definitions of the real-shaped sequence; the list of teeth; the opening of the Layer 1 obligation list.
+What is established:
+- layer2_proved7 (AspisVaultPhysicalProof7.lean) proves the corrected statement of round 6 (BorrowFix6Corrected.
+  Layer2Statement): for every pool, token and vault key, every initial 165-byte vault image, every list of observed
+  transactions threaded from before to after whose transactions each satisfy PhysicalTransaction, there are genuine
+  vault amounts aBase and aEnd with aBase + deposits <= aEnd + debits. Its axioms are propext, Classical.choice,
+  Quot.sound and three emitted TYPE constants (Pubkey, Rc, RefCell). No emitted opaque FUNCTION appears.
+- real_satisfier7 (AspisVaultPhysicalRealShape7.lean): under the single hypothesis poolPubkeyBytes (an adopted row
+  about an argument-determined external), there are twelve pairwise distinct keys such that, for EVERY choice of
+  the ten account-info slices in the call nodes, the whole premise conjunction holds for a five-transaction
+  sequence: three committed Pool transactions that move the vault (a deposit of 3 and two debits of 1; one of
+  them with a second call inside the Pool's execution), one transaction that fails as a whole and takes a fee from
+  a System-owned payer, and one committed foreign transaction that leaves the vault alone. The theorem then gives
+  0 + 3 <= 1 + 2. No hypothesis is placed on any supplied slice.
+- Teeth: for each clause of the antecedent either a compiled sequence that breaks the conclusion and that clause
+  alone, or a compiled proof that no single-clause violator exists (RootSuccess, and the all-calls-succeeded
+  clause, whose content is already carried by the effective-state clauses).
+- The Layer 1 obligation list (BORROW-FIX-ROUND7-20261118-evidence/LAYER1.md): none proved.
+What this is and is not (AGENTS.md security section 3):
+- It is a mathematical theorem about sequences of physical occurrences. It is NOT a statement about the emitted
+  Pool, the deployed program, or any real transaction. It becomes one only through the Layer 1 theorems for each
+  kind of execution and the join statement (JOIN-STATEMENT-20261118.md), none of which exists yet for this result.
+- The old committed_sequence_solvency17 remains superseded. VAULT-CONS solvency is NOT re-established and no
+  suspension is lifted.
+- The satisfier shows the premises are jointly satisfiable by a real-shaped sequence. It does not show that real
+  executions satisfy them: that is exactly Layer 1.
+- Note for readers of the statement: several clauses constrain a Pool call's body only when the call has no
+  ancestors. In a committed transaction every call succeeded (item 9) and the nested clause forbids a successful
+  nested Pool call, so that guard is never false there; the teeth tooth_nested7 and committed_failed_child7 are
+  the compiled checks of those two premises. A later weakening of either premise would free nested bodies and must
+  be re-examined against this note.
+Round 8 ONE deliverable: the first Layer 1 theorem, for one kind of execution, with its one-execution satisfier and
+its section-6 check.
+Status: target not yet established.
