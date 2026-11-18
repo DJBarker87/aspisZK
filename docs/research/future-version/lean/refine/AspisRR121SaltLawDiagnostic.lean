@@ -156,6 +156,30 @@ theorem actual_width_conditional_failure :
   simpa only [Nat.cast_pow,Nat.cast_ofNat] using
     (conditional_bound_fails (N := 2^seedWidth) (by norm_num [seedWidth]))
 
+/-- Conditional expectation after observing the first output equal to zero. -/
+def conditionalLaw {N : Nat} [NeZero N] (_ : Unit) (score : Fin N → ℚ) : ℚ :=
+  mean (fun s : Fin N => mean (fun x : Fin N => mean (fun y : Fin N =>
+    if (outputs s x y).1 = 0 then score (outputs s x y).2 else 0))) /
+      historyMass (N := N)
+
+theorem adaptive_minEntropy_failure :
+    ¬ Round120.AdaptiveSaltMinEntropy (conditionalLaw (N := 2^seedWidth))
+      (1/(2:ℚ)^seedWidth + 8/(2:ℚ)^seedWidth) := by
+  intro bound
+  have atZero := bound () 0
+  have eq : conditionalLaw (N := 2^seedWidth) ()
+      (fun b => if (0 : Fin (2^seedWidth)) = b then 1 else 0) =
+      jointMass (N := 2^seedWidth) / historyMass (N := 2^seedWidth) := by
+    unfold conditionalLaw jointMass
+    congr 1
+    apply mean_congr; intro s
+    apply mean_congr; intro x
+    apply mean_congr; intro y
+    by_cases h : (outputs s x y).1 = 0 <;>
+      simp [h, eq_comm]
+  rw [eq] at atZero
+  exact (not_le_of_gt actual_width_conditional_failure) atZero
+
 #print axioms coinLawE3_satisfier
 #print axioms coinLawE3_violator
 #print axioms fresh_salt_presample
@@ -164,5 +188,6 @@ theorem actual_width_conditional_failure :
 #print axioms history_positive
 #print axioms conditional_bound_fails
 #print axioms actual_width_conditional_failure
+#print axioms adaptive_minEntropy_failure
 end AspisRR.Round121
 end
