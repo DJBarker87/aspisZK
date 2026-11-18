@@ -332,3 +332,5 @@ round evidence are the lane changes, plus the requested Round 2 index append.
 Mac space was checked before every commit and merge, remaining above 161 GiB.
 
 Status: target not yet established.
+
+landing check exits 0.
