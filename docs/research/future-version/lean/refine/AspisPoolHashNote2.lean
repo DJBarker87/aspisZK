@@ -19,7 +19,7 @@ open AspisContracts.CoreSliceIteratorModel
   split_ifs with h
   · apply spec_bind (List.clone_spec (fun _ _ => rfl))
     intro cloned he
-    simp only [spec_ok,Vec.from_val,he.1]
+    simp only [spec_ok,he.1]
     simp
   · exfalso
     apply h
@@ -43,6 +43,10 @@ open AspisContracts.CoreSliceIteratorModel
     hash_fields_spec row domain input hd hl hc
   unfold aspis_statement.pool_v1.format.pool_v1_note_commitment aspis_statement.spend.note_commitment
   step*
+  case hd =>
+    unfold aspis_statement.spend.DOMAIN_NOTE
+    decide
+  all_goals simp_all [alloc.vec.Vec.with_capacity,Vec.new,alloc.vec.Vec.deref,CanonicalWords11,Canon]
 
 /-- Conditional on an unadopted proposition; exact unchanged round-12 target. -/
  theorem note_commitment_success : NoteCommitmentGoal12 := by
