@@ -153,10 +153,7 @@ theorem earliest_attachment (H : Bytes → State) (x0 : Public) (iv : State)
   obtain ⟨w,whit,_,winst⟩ := Round96.ownerAt_calls _ _ s owner
   refine ⟨d,i,j,f,s,atCut,address,len,allFresh,decoded,family,
     Round75.experiment_count H sample code nc pc adv Q_H Q_S D AspisR33.dV_aspisR33 hashBudget samplerTotal,
-    slot,?_,prior.2⟩
-  change (decodeRootAt f.beforeLog f.address d.val kind).bind _ = some s
-  rw [decoded]
-  exact selected
+    slot,selected,⟨w,whit,winst⟩,prior⟩
 
 #print axioms earliest_attachment
 end AspisRR.Round103
