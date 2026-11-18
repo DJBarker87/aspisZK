@@ -1,0 +1,35 @@
+import AspisPoolHashPageDecode3
+
+/-! Symbolic identity encoder. Fields stay as byte arrays throughout. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.PoolHash3
+open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
+open AspisRefine.BorrowFix12 AspisRefine.PoolHash1 AspisRefine.PoolHash2 AspisRefine.Pool
+open aspis_statement.pool_v1.format
+
+ def identityBytes3 (id : PoolIdentityV1) : Array U8 144#usize :=
+  Array.make 144#usize
+    ([65#u8,83#u8,80#u8,73#u8,1#u8,0#u8,0#u8,0#u8] ++
+      id.pool.val ++ id.asset_mint.val ++ id.token_program.val ++
+      (core.num.U32.to_le_bytes id.asset_id).val ++ List.replicate 4 (0#u8) ++
+      id.deployment_domain.val) (by simp)
+
+@[step] theorem field_bytes3 (x : U32) :
+    aspis_core.field.M31.to_le_bytes x ⦃ fun bytes => bytes = core.num.U32.to_le_bytes x ⦄ := by
+  simp [aspis_core.field.M31.to_le_bytes,lift,bind_tc_eq]
+
+ theorem identity_encode3 (id : PoolIdentityV1) :
+    encode_pool_identity_v1 id = .ok (identityBytes3 id) := by
+  have hs : encode_pool_identity_v1 id ⦃ fun out => out = identityBytes3 id ⦄ := by
+    unfold encode_pool_identity_v1
+    step*
+    apply Aeneas.Std.Array.ext
+    simp_all only [identityBytes3,Array.setSlice_val_eq,Array.set_val_eq]
+  obtain ⟨out,he,rfl⟩ := spec_result hs
+  exact he
+
+#print axioms field_bytes3
+#print axioms identity_encode3
+end AspisRefine.PoolHash3
+end
