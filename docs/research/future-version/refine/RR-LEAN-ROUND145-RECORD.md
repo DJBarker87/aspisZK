@@ -220,3 +220,18 @@ Host footprint was109MiB initially; disk192GiB free. Mac164GiB at subsequent
 commit checks. No keys, wallets, accounts, funds or authorities were deleted.
 The initial merge-before-df procedural miss is stated above. Only new Lean
 and round145 records plus the authorized master-record append are delivered.
+
+## Landing review
+
+Ran review_landing.py HEAD origin/future-version on
+869066e85b2a4b6a4ff38f23b7d8e9b0fa43d72f against
+a03e93b95807ffa89e44152cd851bd587ef76d8a: exit0, wall0.733007s.
+Full exact stdout/stderr and command are in RR-LEAN-ROUND145-LANDING.json.
+It reports4/4 committed Lean sources with clean exact-source X20 compiles;
+no missing hashes, unsound constructs, raised limits, successful-source
+sorryAx, co-author lines or outside paths. The sole non-additive path is
+the authorized master record append. Trial merge conflict-free. No X21/Pool
+credit sought. Historical failed attempts remain visible and uncredited.
+The final record-only commit does not change any compiled source, and no
+unchanged compile is rerun. Stopping scope remains exactly the partial scope
+above, not completion of MEMO or transcript-dependent modes.
