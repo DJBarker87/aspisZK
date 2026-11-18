@@ -111,9 +111,39 @@ theorem aliased_load_assignments_fail13
   rw [load_assignments_iff13 pool a unique master lane masterImage laneImage guard guard rM rL]
   simp
 
+/-- Compatibility with the adopted own-carried-cell row, checked without
+assuming that row or the SDK observations. Distinct keys alone do not imply
+this separation for arbitrary supplied opaque data handles. -/
+theorem load_cell_assignments_iff13
+    (a : Fin 8 → solana_account_info.AccountInfo)
+    (masterImage : Array U8 384#usize) (laneImage : Array U8 768#usize) :
+    Functional13 [( (a 0).data,Array.to_slice masterImage),
+      ((a 1).data,Array.to_slice laneImage)] ↔ (a 0).data ≠ (a 1).data := by
+  rw [functional_pair13]
+  have imagesDifferent : Array.to_slice masterImage ≠ Array.to_slice laneImage := by
+    intro e
+    have lengths := congrArg (fun s : Slice U8 => s.val.length) e
+    have impossible : (384 : Nat) = 768 := by
+      simpa only [Array.length_to_slice,UScalar.ofNatCore_val_eq] using lengths
+    omega
+  exact ⟨fun h e => imagesDifferent (h e),fun h e => False.elim (h e)⟩
+
+/-- Same-info repeated borrows in the load table use equal complete results,
+including their backwards functions, before any guard dereference is made. -/
+theorem repeated_lane_assignment13
+    (info : solana_account_info.AccountInfo) (guard : core.cell.Ref (Slice U8))
+    (release : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit) :
+    Functional13 [(info,Result.ok ((core.result.Result.Ok guard : core.result.Result (core.cell.Ref (Slice U8))
+      solana_program_error.ProgramError),release)),
+      (info,Result.ok (core.result.Result.Ok guard,release))] := by
+  rw [functional_pair13]
+  exact fun _ => rfl
+
 #print axioms functional_pair13
 #print axioms load_create_arguments_distinct13
 #print axioms load_assignments_iff13
 #print axioms aliased_load_assignments_fail13
+#print axioms load_cell_assignments_iff13
+#print axioms repeated_lane_assignment13
 end AspisRefine.BorrowFix13
 end
