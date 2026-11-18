@@ -143,14 +143,47 @@ theorem bound_instance : mean (fun x : X => mean (score x)) ≤ 4/7 := by
     (by simp [weight]) 2 1 2 coins slots ci ti g count
     (fun x v w _ => rest x v w) S H honest address_only det post windows window_map budget (by norm_num)
   have law : (∑ x, weight x * mean (score x)) = mean (fun x => mean (score x)) := by
-    change (∑ x, (1/(Fintype.card X:ℚ)) * mean (score x)) =
-      (∑ x, mean (score x))/(Fintype.card X:ℚ)
+    conv_rhs => unfold mean
+    dsimp only [weight]
     rw [Finset.sum_div]
     apply Finset.sum_congr rfl; intro x _; ring
   change (∑ x, weight x * mean (score x)) ≤ _ at b
   rw [law] at b
   norm_num at b ⊢
   exact b
+
+/-- Exact product reindexing; payload, leaf answer, seed and t are four
+independent coordinates, each sampled once. The source is a0(seed). -/
+def packing : (X × (Fin 2 → A)) ≃ ((Fin 2 → A) × (Fin 2 → A)) where
+  toFun q := (ci q.1 q.2,![q.2 1,q.1 1])
+  invFun q := (![q.1 1,q.2 1],![q.1 0,q.2 0])
+  left_inv q := by
+    apply Prod.ext <;> funext j <;> fin_cases j <;> rfl
+  right_inv q := by
+    apply Prod.ext <;> funext j <;> fin_cases j <;> rfl
+
+theorem sampling_law (test : (Fin 2 → A) → View I A (Option Bool) → ℚ) :
+    mean (fun x : X => mean (fun v : Fin 2 → A =>
+      test (ci x v) (run S (H x) (ti x v) (honest (ci x v))))) =
+      mean (fun c : Fin 2 → A => mean (fun u : Fin 2 → A =>
+        test c (run S (fun _ => 0) (Round141.extend 0 u) (honest c)))) := by
+  rw [← mean_prod,← mean_prod]
+  have eq (x : X) (v : Fin 2 → A) :
+      run S (H x) (ti x v) (honest (ci x v)) =
+        run S (fun _ => 0) (Round141.extend 0 (![v 1,x 1] : Fin 2 → A)) (honest (ci x v)) := by
+    by_cases h : v 1 = 0 <;>
+      simp [run,Round146.direct_fresh,Round146.run,honest,ci,ti,S,H,h,Round141.extend]
+  convert mean_equiv packing (fun q =>
+    test q.1 (run S (fun _ => 0) (Round141.extend 0 q.2) (honest q.1))) using 1
+  apply mean_congr; intro q
+  exact congrArg (test (ci q.1 q.2)) (eq q.1 q.2)
+
+theorem two_paths (x : X) :
+    g x (fun _ => 0) = true ∧ g x (fun _ => 1) = false ∧
+    pathShape S (H x) (ti x (fun _ => 0)) (honest (ci x (fun _ => 0))) = (1,[.renew]) ∧
+    pathShape S (H x) (ti x (fun _ => 1)) (honest (ci x (fun _ => 1))) = (2,[.renew,.renew]) := by
+  simp only [pathShape,run_formula]
+  norm_num [g,trace,honest,ci,ti,S]
 
 /-- All proof premises for this same program, including consumption, whole
 Hidden inventory and the exact nonzero hit mass. The first source is seeded
@@ -173,6 +206,8 @@ theorem joint_satisfier :
   ⟨address_only,count,rest,valid,bounded,coverage,window_map,budget,by norm_num,
     by simp only [exact_mass,mean_const],bound_instance,by norm_num⟩
 
+#print axioms sampling_law
+#print axioms two_paths
 #print axioms run_formula
 #print axioms safe
 #print axioms count
