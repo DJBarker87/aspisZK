@@ -238,3 +238,8 @@ is checked against the wallet source (lane WALLET), and the source-to-model even
   seed and expansion, salt derivation, and nonce SHA-256. Each read uses its source-fixed input width and is attached to
   its own call. This is the RR premise HonestRunsClassified, a conformance item next to S0 and T0 against the
   prover-entry source.
+- E3' (added 18 November 2026, from RR-LEAN round 120). The per-attempt salt seed that the prover entry draws through
+  the entropy provider (E3) is uniform over its full width, which is stated in the RR premise CoinLawK2 as 256 bits.
+  It is independent of every earlier draw, attempt, call and secret. This is the wallet side of CoinLawK2. Its source
+  attachment (the provider call and the seed width at client source aee17fea8c4) is to be quoted by the RR lane.
+  If the source width is not 256 bits, CoinLawK2 must be restated with the actual width; it is not assumed.
