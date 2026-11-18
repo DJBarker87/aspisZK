@@ -33,16 +33,21 @@ theorem page_append_two12 (header : history.RootPageHeaderV1) (root : Digest12)
   have add2 : Usize.wrapping_add (128#usize) (32#usize) = 160#usize := by
     apply UScalar.eq_of_val_eq
     simpa only [Usize.wrapping_add_val_eq,UScalar.ofNatCore_val_eq] using small_mod12 160 (by decide)
-  have cast : core.convert.num.FromUsizeU16.from (2#u16) = 2#usize := by rfl
+  have cast : core.convert.num.FromUsizeU16.from (2#u16) = 2#usize := by
+    apply UScalar.eq_of_val_eq
+    simp only [core.convert.num.FromUsizeU16.from_val_eq,UScalar.ofNatCore_val_eq]
   have encodedFilled : core.num.U16.to_le_bytes (U16.wrapping_add (2#u16) (1#u16)) =
-      Array.make 2#usize [3#u8,0#u8] := by rfl
+      Array.make 2#usize [3#u8,0#u8] := by
+    have add : U16.wrapping_add (2#u16) (1#u16) = 3#u16 := by decide
+    rw [add]
+    rfl
   simp [history.root_page_append_one_v1,filled,history.PAGE_ROOTS_OFFSET,
     history.PAGE_FILLED_OFFSET,mul,add1,add2,cast,encodedFilled,encoded,PageAppend12,lift,bind_tc_eq]
 
 theorem array_len12 {T : Type} {N : Usize} (bytes : Array T N) :
     Slice.len (Array.to_slice bytes) = N := by
-  change (Array.to_slice bytes).length = N
-  exact Array.length_to_slice bytes
+  apply UScalar.eq_of_val_eq
+  rw [Slice.len_val,Array.length_to_slice]
 
 theorem lane_size12 :
     aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES = .ok (768#usize) := by
@@ -60,8 +65,10 @@ theorem lane_size12 :
 theorem small_sub12 (x y : Usize) (h : y.val ≤ x.val) :
     (Usize.wrapping_sub x y).val = x.val - y.val := by
   rw [Usize.wrapping_sub_val_eq]
-  have hy : y.val ≤ UScalar.size .Usize := by have := y.hBounds; omega
-  have hx : x.val - y.val < UScalar.size .Usize := by have := x.hBounds; omega
+  have yBound : y.val < UScalar.size .Usize := by simpa only [UScalar.size] using y.hBounds
+  have xBound : x.val < UScalar.size .Usize := by simpa only [UScalar.size] using x.hBounds
+  have hy : y.val ≤ UScalar.size .Usize := by omega
+  have hx : x.val - y.val < UScalar.size .Usize := by omega
   have sum : x.val + (UScalar.size .Usize - y.val) = (x.val - y.val) + UScalar.size .Usize := by omega
   rw [sum,Nat.add_mod_right,Nat.mod_eq_of_lt hx]
 
