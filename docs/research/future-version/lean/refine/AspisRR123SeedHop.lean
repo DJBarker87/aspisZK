@@ -9,6 +9,7 @@ noncomputable section
 namespace AspisRR.Round123
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 attribute [local instance] Classical.propDecidable
 variable {I J A O : Type} [DecidableEq I] [DecidableEq J] [Fintype A] [Nonempty A]
 
@@ -48,7 +49,7 @@ theorem alias_stopping_law (f : I → J) (seen : List I) (p : Program I A O)
     lazyMean (aliasStopped f seen p) t score =
       lazyMean p t (fun r => score (aliasView f seen r)) := by
   induction p generalizing seen t score with
-  | done o => rfl
+  | done o => simp [aliasStopped,lazyMean,aliasView]
   | ask i next ih =>
     by_cases h : Alias f seen i
     · simp only [aliasStopped,if_pos h,lazyMean]
@@ -57,14 +58,15 @@ theorem alias_stopping_law (f : I → J) (seen : List I) (p : Program I A O)
       | none => simp [hit,aliasView,h,lazyMean_const,mean_const]
     · simp only [aliasStopped,if_neg h,lazyMean]
       cases hit : t i with
-      | some a => simpa only [hit,aliasView,if_neg h] using ih a (i::seen) t
-          (fun r => score ((i,a)::r.1,r.2))
+      | some a =>
+        simpa only [hit,aliasView,if_neg h] using
+          (ih a (i::seen) t (fun r => score ((i,a)::r.1,r.2)))
       | none =>
         simp only [hit]
         apply mean_congr
         intro a
-        simpa only [aliasView,if_neg h] using ih a (i::seen) (put t i a)
-          (fun r => score ((i,a)::r.1,r.2))
+        simpa only [aliasView,if_neg h] using
+          (ih a (i::seen) (put t i a) (fun r => score ((i,a)::r.1,r.2)))
 
 /-- Relation only away from aliases of the executed prefix. On encountering
 an alias both games stop BEFORE returning a possibly divergent answer. -/
@@ -134,7 +136,7 @@ theorem mapped_stopping_law (f : I → J) (seen : List I) (p : Program I A O)
     mappedMean f (aliasStopped f seen p) t score =
       mappedMean f p t (fun r => score (aliasView f seen r)) := by
   induction p generalizing seen t score with
-  | done o => rfl
+  | done o => simp [aliasStopped,mappedMean,aliasView]
   | ask i next ih =>
     by_cases h : Alias f seen i
     · simp only [aliasStopped,if_pos h,mappedMean]
@@ -143,14 +145,15 @@ theorem mapped_stopping_law (f : I → J) (seen : List I) (p : Program I A O)
       | none => simp [hit,aliasView,h,mappedMean_const,mean_const]
     · simp only [aliasStopped,if_neg h,mappedMean]
       cases hit : t (f i) with
-      | some a => simpa only [hit,aliasView,if_neg h] using ih a (i::seen) t
-          (fun r => score ((i,a)::r.1,r.2))
+      | some a =>
+        simpa only [hit,aliasView,if_neg h] using
+          (ih a (i::seen) t (fun r => score ((i,a)::r.1,r.2)))
       | none =>
         simp only [hit]
         apply mean_congr
         intro a
-        simpa only [aliasView,if_neg h] using ih a (i::seen) (put t (f i) a)
-          (fun r => score ((i,a)::r.1,r.2))
+        simpa only [aliasView,if_neg h] using
+          (ih a (i::seen) (put t (f i) a) (fun r => score ((i,a)::r.1,r.2)))
 
 theorem hasAlias_congr (f : I → J) (s t : List I)
     (same : ∀ i, i ∈ s ↔ i ∈ t) : HasAlias f s ↔ HasAlias f t := by
@@ -163,15 +166,15 @@ theorem hasAlias_cons (f : I → J) (seen : List I) (i : I) :
     HasAlias f (i::seen) ↔ HasAlias f seen ∨ Alias f seen i := by
   constructor
   · rintro ⟨j,hj,k,hk,ne,eq⟩
-    rcases List.mem_cons.mp hj with rfl | hj
+    rcases List.mem_cons.mp hj with rfl | hjTail
     · right
       refine ⟨k,?_,ne,eq⟩
-      rcases List.mem_cons.mp hk with rfl | hk
+      rcases List.mem_cons.mp hk with rfl | hkTail
       · exact False.elim (ne rfl)
-      · exact hk
-    · rcases List.mem_cons.mp hk with rfl | hk
-      · exact Or.inr ⟨j,hj,Ne.symm ne,eq.symm⟩
-      · exact Or.inl ⟨j,hj,k,hk,ne,eq⟩
+      · exact hkTail
+    · rcases List.mem_cons.mp hk with rfl | hkTail
+      · exact Or.inr ⟨j,hjTail,Ne.symm ne,eq.symm⟩
+      · exact Or.inl ⟨j,hjTail,k,hkTail,ne,eq⟩
   · rintro (⟨j,hj,k,hk,ne,eq⟩ | ⟨j,hj,ne,eq⟩)
     · exact ⟨j,by simp [hj],k,by simp [hk],ne,eq⟩
     · exact ⟨i,by simp,j,by simp [hj],ne,eq⟩
@@ -183,23 +186,24 @@ theorem aliasView_bad_iff (f : I → J) (seen : List I)
   induction log generalizing seen with
   | nil => simp [aliasView,clean]
   | cons av tail ih =>
-    have perm : HasAlias f ((av::tail).map Prod.fst ++ seen) ↔
-        HasAlias f (tail.map Prod.fst ++ av.1::seen) := by
+    rcases av with ⟨i,a⟩
+    have perm : HasAlias f (((i,a)::tail).map Prod.fst ++ seen) ↔
+        HasAlias f (tail.map Prod.fst ++ i::seen) := by
       apply hasAlias_congr
       intro i
       simp only [List.map_cons,List.cons_append,List.mem_cons,List.mem_append]
       tauto
     rw [perm]
-    by_cases h : Alias f seen av.1
+    by_cases h : Alias f seen i
     · simp only [aliasView,if_pos h]
       constructor
       · intro _
         obtain ⟨j,hj,ne,eq⟩ := h
-        exact ⟨av.1,by simp,j,by simp [hj],ne,eq⟩
+        exact ⟨i,by simp,j,by simp [hj],ne,eq⟩
       · intro _; rfl
-    · have nextClean : ¬ HasAlias f (av.1::seen) := by
+    · have nextClean : ¬ HasAlias f (i::seen) := by
         rw [hasAlias_cons]; exact not_or.mpr ⟨clean,h⟩
-      simpa only [aliasView,if_neg h] using ih (av.1::seen) nextClean
+      simpa only [aliasView,if_neg h] using ih (i::seen) nextClean
 
 /-- Logical coordinate vs ordinary shared byte query. Honest other reads
 cannot alias a salt coordinate by the separately proved frame census. -/
