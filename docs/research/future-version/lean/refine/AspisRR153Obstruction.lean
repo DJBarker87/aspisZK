@@ -144,7 +144,9 @@ theorem uncovered_first_touch (H : I → A) (c : Fin 0 → A) (u : Nat → A) :
 theorem actual_event (H : I → A) (c : Fin 0 → A) :
     E (Round146.actual H pre (honest c) post) := by
   rw [event_iff,Round146.actual_plain]
-  simp [Round143.actual,Round146.erase,honest,pre,post,eval,candidates]
+  refine ⟨some (H none),H (some (H none)),H none,?_,?_,by simp [candidates]⟩
+  · simp [Round143.actual,Round146.erase,honest,pre,post,eval]
+  · simp [Round143.actual,Round146.erase,honest,pre,post,eval]
 
 theorem numerical_failure :
     mean (fun c : Fin 0 → A => mean (fun H : I → A => Round146.score E (Round146.actual H pre (honest c) post))) = 1 ∧
