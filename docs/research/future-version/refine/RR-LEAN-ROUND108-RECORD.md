@@ -124,3 +124,10 @@ are later rounds. Out of scope: obligations10–13; joins(2)/(3); the endpoint;
 Rust conformance. Next deliverable: derive the displayed actual framed-chain
 witness from existing premises, before invoking chain_overlap.
 Status: target not yet established.
+
+Final integration: origin/future-version advanced to 720d9690b34f during
+this record-only run; merge exit0 at fa5ba61dd3b1027181a05ce0de453806048e7f45.
+The merge changed no source tree relative to its lane parent. Landing review
+exit0, wall0.169s, reviewed557b99b07dc against720d9690b34f; no out-of-lane
+change, unsound construct, raised limit or new Lean file. The sole non-additive
+change is the authorized master append. No compilation is required for records.
