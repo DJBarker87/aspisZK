@@ -127,6 +127,18 @@ theorem adaptive_guessing_256 {A : Type} [Fintype A] [Nonempty A] [DecidableEq A
   have bound := adaptive_guessing B W choose (by simpa [card] using budget)
   simpa only [card,Nat.cast_pow,Nat.cast_ofNat] using bound
 
+/-- The unrestricted formula is false at W = |A|. This tiny diagnostic
+records the necessary parameter range instead of silently asserting it. -/
+theorem zero_denominator_counterexample :
+    ¬ (mean (fun v : Fin 1 → Unit =>
+        if hits (fun _ => some ()) v 1 = true then (1:ℚ) else 0) ≤
+      (1:ℚ)*1/((Fintype.card Unit:ℚ)-1)) := by
+  have h : ∀ v : Fin 1 → Unit, hits (fun _ => some ()) v 1 = true := by
+    intro v
+    simp [hits,past]
+  simp [h,mean_const]
+
+#print axioms zero_denominator_counterexample
 #print axioms adaptive_guessing_view
 #print axioms first_hit_law
 #print axioms conditional_first_hit
