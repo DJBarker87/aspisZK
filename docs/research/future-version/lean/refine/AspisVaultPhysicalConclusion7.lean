@@ -32,7 +32,9 @@ theorem joint_totals7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Inject
       contribution4 (ks 0) (ks 1) (ks 2) (transferOne2 (ks 1) src (ks 5) dst (ks 5),[ks 0]) =
       (if src = dst then (0,0,0) else (if dst = ks 2 then 1 else 0,if src = ks 2 then 1 else 0,0)) := by
     unfold contribution4 decodedFlow4
-    rw [transfer_one_decodes2]
+    have decode : instructionOp3 (transferOne2 (ks 1) src (ks 5) dst (ks 5),[ks 0]) =
+        some (.transfer src dst 1) := transfer_one_decodes2 (ks 1) src (ks 5) dst (ks 5)
+    rw [decode]
     simp [prog]
   simp [sequenceSum17,observations7,roots7,wrap7,call7,transfer7,plainIx6,scopedReceipts16,
     deposits16,debits16,contribution,prog,

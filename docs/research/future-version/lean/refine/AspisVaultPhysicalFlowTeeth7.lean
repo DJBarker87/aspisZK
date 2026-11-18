@@ -17,7 +17,9 @@ theorem transfer_contribution7 (pool token key src mint dst authority : solana_p
         (if dst = key then 1 else 0,if src = key then 1 else 0,0)
       else (0,0,if dst = key then 1 else 0) := by
   unfold contribution4 decodedFlow4
-  rw [transfer_one_decodes2]
+  have decode : instructionOp3 (transferOne2 token src mint dst authority,anc) =
+      some (.transfer src dst 1) := transfer_one_decodes2 token src mint dst authority
+  rw [decode]
   simp [transferOne2]
 
 theorem single_premises7 (dropped : Clause7) (pool token key : solana_pubkey.Pubkey)
