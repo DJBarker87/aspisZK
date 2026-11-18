@@ -84,6 +84,20 @@ theorem selector_exists (f : Prefix) (eligible : ∃ s, Eligible f s) :
   exact ⟨Classical.choose eligible,by simp only [selector,dif_pos eligible],
     Classical.choose_spec eligible⟩
 
+/-- Keep the block/kind branch explicit instead of choosing among branches.
+This is useful for auditing exactly what the earliest-cut witness supplies. -/
+def selectorFor (f : Prefix) (block : Fin 8) (kind : Fin 3) :
+    Option (State × Round96.Selection) :=
+  if ∀ value, (f.address,value) ∉ f.log then do
+    let root ← Round103.decodeRootAt f.log f.address block.val kind.val
+    let owner ← Round96.selectOwner f.past root
+    pure (root,owner)
+  else none
+
+theorem selectorFor_of_eligible (f : Prefix) (s : Selection) (h : Eligible f s) :
+    selectorFor f s.block s.kind = some (s.root,s.owner) := by
+  simp only [selectorFor,if_pos h.1,h.2.1,h.2.2,Option.bind_some,Option.pure_def]
+
 /-- A deterministic-index selection program. No completed run is supplied
 as a value to the selector; the only reads executed are before i. -/
 def selectProgram {O : Type} (i : Nat) (T : Trace SRun O) :
@@ -100,6 +114,7 @@ theorem selectProgram_eval {O : Type} (H : Bytes → State) (T : Trace SRun O) (
 #print axioms prefixProgram_eval
 #print axioms selector_spec
 #print axioms selector_exists
+#print axioms selectorFor_of_eligible
 #print axioms selectProgram_eval
 end AspisRR.Round105
 end
