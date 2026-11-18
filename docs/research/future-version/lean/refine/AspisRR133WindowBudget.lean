@@ -8,6 +8,7 @@ namespace AspisRR.Round133
 open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
 attribute [local instance] Classical.propDecidable
 
 def W (reads : List (VisitTrace.Origin × Bytes)) : Nat :=
@@ -55,7 +56,15 @@ theorem campaign_verifier_compressions (D : LiteralByteProtocol.Decoder)
       nlinarith
   have eq : verifierCompressions (logs.flatten.map (fun av => (.verifier,av.1))) =
       (logs.map (fun log => (log.map (fun av => Round132.compressionCalls av.1.length)).sum)).sum := by
-    simp [verifierCompressions,List.map_flatten,List.sum_flatten,List.map_map,Function.comp_def]
+    have filtered (log : List (Bytes × State)) :
+        ((log.map (fun av => (VisitTrace.Origin.verifier,av.1))).filter
+          (fun r => r.1 = .verifier)) = log.map (fun av => (.verifier,av.1)) := by
+      apply List.filter_eq_self.mpr
+      intro r hr
+      obtain ⟨av,_,rfl⟩ := List.mem_map.mp hr
+      simp
+    simp [verifierCompressions,List.map_flatten,List.sum_flatten,List.map_map,
+      Function.comp_def,filtered]
   rw [eq]
   exact total.trans (Nat.mul_le_mul_right C_V count)
 
