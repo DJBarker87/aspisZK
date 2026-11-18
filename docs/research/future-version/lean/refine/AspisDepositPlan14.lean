@@ -1,0 +1,99 @@
+import AspisDepositTokenImages14
+import AspisDepositUnique14
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.BorrowFix14
+open Aeneas Aeneas.Std AspisX2 AspisRefine.BorrowFix10
+open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.BorrowFix13
+open AspisRefine.BorrowFix2
+attribute [local instance] Classical.propDecidable
+
+abbrev Guard14 := core.cell.Ref (Slice U8)
+abbrev Release14 := core.result.Result Guard14 solana_program_error.ProgramError → Unit
+
+def VaultSeeds14 (seed : Slice U8) (poolBytes : Array U8 32#usize) : Slice (Slice U8) :=
+  Array.to_slice (Array.make 2#usize [seed,Array.to_slice poolBytes])
+
+def Plan14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo) :
+    vault.LegacyDepositTransferPlanV1 :=
+  { instruction := transferOne2 token (a 4).key (a 3).key (a 6).key (a 5).key
+    source := (a 4).key, mint := (a 3).key, vault := (a 6).key, authority := (a 5).key
+    amount := 1#u64, source_before := 1#u64, source_after := 0#u64
+    vault_before := 0#u64, vault_after := 1#u64, decimals := 0#u8 }
+
+def ObsPlan14 (pool token loader vaultAuthority : solana_pubkey.Pubkey)
+    (a : Fin 8 → solana_account_info.AccountInfo)
+    (poolBytes mint tokenBytes sourceAuthorityBytes vaultAuthorityBytes : Array U8 32#usize)
+    (vaultBump authorityBump : U8) (base : account_write.AccountCopyV1)
+    (g : Fin 3 → Guard14) (r : Fin 3 → Release14) : Prop :=
+  solana_account_info.AccountInfo.try_borrow_data (a 3) = .ok (.Ok (g 0),r 0) ∧
+  core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 0) = .ok (Array.to_slice MintImage14) ∧
+  solana_account_info.AccountInfo.try_borrow_data (a 4) = .ok (.Ok (g 1),r 1) ∧
+  core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 1) =
+    .ok (TokenImage10 base token (Head14 mint sourceAuthorityBytes) (1#u8)).copied_data.deref ∧
+  solana_account_info.AccountInfo.try_borrow_data (a 6) = .ok (.Ok (g 2),r 2) ∧
+  core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 2) =
+    .ok (TokenImage10 base token (Head14 mint vaultAuthorityBytes) (0#u8)).copied_data.deref ∧
+  solana_pubkey.Pubkey.to_bytes token = .ok tokenBytes ∧
+  solana_pubkey.Pubkey.new_from_array mint = .ok (a 3).key ∧
+  solana_pubkey.Pubkey.new_from_array sourceAuthorityBytes = .ok (a 5).key ∧
+  solana_pubkey.Pubkey.new_from_array vaultAuthorityBytes = .ok vaultAuthority ∧
+  solana_pubkey.Pubkey.find_program_address (VaultSeeds14 vault.POOL_V1_VAULT_TOKEN_ACCOUNT_SEED poolBytes) pool =
+    .ok ((a 6).key,vaultBump) ∧
+  solana_pubkey.Pubkey.find_program_address (VaultSeeds14 vault.POOL_V1_VAULT_AUTHORITY_SEED poolBytes) pool =
+    .ok (vaultAuthority,authorityBump) ∧
+  solana_sdk_ids.bpf_loader.id = .ok loader ∧
+  vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token
+
+/-- The transfer plan is derived from primitive observations and parsed
+images, with all eight account keys checked by the actual source scan. -/
+theorem plan_relative14
+    (pool token loader vaultAuthority : solana_pubkey.Pubkey)
+    (raw : Fin 8 → solana_account_info.AccountInfo)
+    (poolBytes mint tokenBytes sourceAuthorityBytes vaultAuthorityBytes : Array U8 32#usize)
+    (vaultBump authorityBump : U8) (base : account_write.AccountCopyV1)
+    (g : Fin 3 → Guard14) (r : Fin 3 → Release14)
+    (inputs : pair_forest.DepositInputsV1) (fixed : Fixed10)
+    (unique : Function.Injective (fun i => (raw i).key))
+    (tokenKey : (raw 7).key = token)
+    (amount : inputs.amount = 1#u32)
+    (mintBinding : inputs.master.identity.asset_mint = mint)
+    (tokenBinding : inputs.master.identity.token_program = tokenBytes)
+    (masterBytes : solana_pubkey.Pubkey.to_bytes (raw 0).key = .ok poolBytes)
+    (obs : ObsPlan14 pool token loader vaultAuthority (Accounts13 pool token loader raw)
+      poolBytes mint tokenBytes sourceAuthorityBytes vaultAuthorityBytes vaultBump authorityBump base g r) :
+    let a := Accounts13 pool token loader raw
+    pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok (Plan14 token a)) := by
+  dsimp only
+  let a := Accounts13 pool token loader raw
+  have uniqueA : Function.Injective (fun i => (a i).key) := unique
+  obtain ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩ := obs
+  have eqRow := fixed.1
+  have metaRow := fixed.2.2.1
+  have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 0).key poolBytes masterBytes
+  have vs : vault.pool_v1_vault_token_account_address pool (raw 0).key = .ok ((raw 6).key,vaultBump) := by
+    simpa [vault.pool_v1_vault_token_account_address,asRef,VaultSeeds14,lift,bind_tc_eq] using vfind
+  have va : vault.pool_v1_vault_authority_address pool (raw 0).key = .ok (vaultAuthority,authorityBump) := by
+    simpa [vault.pool_v1_vault_authority_address,asRef,VaultSeeds14,lift,bind_tc_eq] using afind
+  have sourceParse := token_parses14 base token (a 3).key (a 5).key mint sourceAuthorityBytes (1#u8) mctor sctor
+  have vaultParse := token_parses14 base token (a 3).key vaultAuthority mint vaultAuthorityBytes (0#u8) mctor vctor
+  have scan := unique_eight14 a uniqueA fixed.1 fixed.2.1
+  have five := exact_five10 a uniqueA fixed.1
+  unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
+  unfold AspisContracts.SdkInstructionBuilders.poolAccountMeta at metaRow
+  simp [pair_forest.plan_deposit_transfer_v1,pair_forest.require_exact_account_count,
+    scan,token_end10,token_suffix10,EntrySlice10,Slice.len,Slice.index_usize,
+    pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,processor.require_token_program_account,
+    processor.supported_program_loader,loaderId,Accounts13,tokenKey,tokenId,eqRow,
+    core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,
+    vault.plan_legacy_deposit_transfer_from_identity_v1,five,mintBinding,tokenBinding,amount,tbytes,mctor,
+    core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
+    core.slice.cmp.PartialEqSlice.eq,byte_zip_self12,
+    vault.require_token_owned_account,bm,rm,bs,rs,bv,rv,mint_parses14,sourceParse,vaultParse,vs,va,
+    Array.index_usize,Array.make_val,core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.map_err,Plan14,metaRow.1,metaRow.2,lift,bind_tc_eq] at *
+
+#print axioms plan_relative14
+end AspisRefine.BorrowFix14
+end
