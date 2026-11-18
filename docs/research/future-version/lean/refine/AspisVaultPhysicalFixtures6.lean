@@ -36,7 +36,7 @@ theorem keys_of_arrays6 {n : Nat} (bytes : Fin n → Array U8 32#usize)
   exact Result.ok_injective same
 
 def keyArrays6 (i : Fin 7) : Array U8 32#usize :=
-  Array.make 32#usize (List.replicate 32 (U8.ofNatCore i.val (by have := i.isLt; omega)))
+  Array.make 32#usize (List.replicate 32 (U8.ofNatCore i.val (by have := i.isLt; norm_num [UScalarTy.U8.numBits]; omega)))
 
 theorem key_arrays_distinct6 : Function.Injective keyArrays6 := by
   intro i j h
@@ -98,16 +98,15 @@ theorem transfer_physical6 (pool token src mint dst authority key : solana_pubke
   have decode (anc : List solana_pubkey.Pubkey) :
       instructionOp3 (transferOne2 token src mint dst authority,anc) = some (.transfer src dst 1) :=
     transfer_one_decodes2 token src mint dst authority
-  refine ⟨⟨rfl,?_,rfl,?_,?_⟩,?_,?_⟩
-  · rfl
+  refine ⟨⟨rfl,rfl,?_,rfl,?_⟩,?_,?_⟩
   · exact .cons _ _ _ _ rfl (.nil _)
   · intro r hr
     simp only [committed6,List.mem_singleton] at hr
     subst r
     refine ⟨rfl,?_,?_,?_,?_,?_⟩
     · simp [Endpoints4,wrap6,call6,transfer6,plainIx6,different,Execution21.pre,Execution21.post]
-    · simp [Frames4,wrap6,call6,transfer6,plainIx6,different]
-    · simp [Nested4,wrap6,call6,transfer6,plainIx6,different,Ne.symm different]
+    · simp [Frames4,wrap6,call6,transfer6,plainIx6,transferOne2,different]
+    · simp [Nested4,wrap6,call6,transfer6,plainIx6,transferOne2,different,Ne.symm different]
     · simp only [TokenEffects4,wrap6,call6,plainIx6,transfer6]
       refine ⟨?_,fun _ _ _ => ⟨fun _ _ => ⟨domain,width,_,decode _,effect⟩,fun _ h _ => False.elim (h rfl)⟩⟩
       intro h; exact False.elim (different h)
