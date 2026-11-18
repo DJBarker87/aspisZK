@@ -81,9 +81,9 @@ theorem honest_leaf_transport (kind : Tree) (own : Leaf)
     lazyMean (.ask own.address (fun v =>
       nodes (Round89.treeHeight kind) (replaceLeaf old own.position v) 0)) t
       (fun r => mean (f r.2)) := by
-  exact sampled_hidden_transport own.address t first (fun _ _ => NodeSubstitution)
+  convert sampled_hidden_transport own.address t first (fun _ _ => NodeSubstitution)
     (fun v => nodes (Round89.treeHeight kind) (replaceLeaf old own.position v) 0)
-    (fun v w => source_height_control kind _ _ 0) coverage f
+    (fun v w => source_height_control kind _ _ 0) coverage f using 1
 
 /-- Actual owning address has the retained round84 leaf framing. -/
 theorem owning_frame (x : Public) (kind : Tree) (own : Leaf)
