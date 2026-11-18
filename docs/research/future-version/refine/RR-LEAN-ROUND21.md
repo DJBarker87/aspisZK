@@ -7645,3 +7645,8 @@ Fix: EarliestEligible(j) := Eligible'(j) AND, for every block i of the decoded c
 - The accepted earliest cut satisfies EarliestEligible (round 103's earliest_attachment: all eight are absent before e).
 Round 116 ONE deliverable: EarliestEligible, its inclusion, the per-index bound, the pointwise count ≤ Q_H + Q_S + 1, and the SUM, closing obligation 9. If one round is not enough, stop after the per-index bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Status of the sampler-counting rulings (zk-11, 18 November 2026)
+
+The round-74 ruling (b) (sampler reads charged, Q_H + Q_S + 1) and the round-79 widening of OutsideAt2 to sampler origin were REPORTED to the owner on 17-18 November as conservative changes. They were not put as questions, and no adoption was needed: both are conservative and within the lead's remit. Q_S stays explicit in every figure; a Q_S = 0 headline needs S0 conformance (HW-SPEC section 13).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
