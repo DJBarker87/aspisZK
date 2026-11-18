@@ -7567,3 +7567,12 @@ Round 109 ONE deliverable:
 (3) Show that an accepted candidate's earliest cut satisfies Eligible'. The candidate's chain supplies the fields: round 103's decoder, round 77's producing chain.
 (4) Discharge chosen.block ≠ d with chain_overlap, giving UNCONDITIONAL chosen-chain coverage.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 109 (zk-11, 18 November 2026)
+
+Accepted as a correct STOP; records only. Round 103's chain_overlap needs ALL seven advance reads (premise sb). At a strict prefix ending at offset d, only the predecessors up to d exist, because the sampler reads squeeze before advance.
+The descent argument does not need the later advances: equal inputs at offset d descend only through offsets ≤ d.
+Round 110 ONE deliverable:
+(1) chain_overlap_prefix: the same conclusion (equal absorbs, equal offsets) from the advance reads up to the COMPARED offsets only, off Coll. Prove it by the same descent, restricted.
+(2) With it, finish round 109's items (1)-(4): Eligible' carrying only prefix-available chain facts; rounds 105-107 for Eligible'; the candidate's earliest cut satisfies Eligible'; the discharge of chosen.block ≠ d. The result is UNCONDITIONAL chosen-chain coverage.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
