@@ -54,14 +54,13 @@ theorem uniform_seed_guess (q : Bytes) :
     mean (fun s : State => if bytes s = q then (1 : ℚ) else 0) ≤ 1/(2:ℚ)^256 := by
   have card : Fintype.card State = 2^256 := by
     simp [State,AspisV8R19.DuplexFrames.Byte]
-    norm_num
   by_cases hit : ∃ s, bytes s = q
   · obtain ⟨s,eq⟩ := hit
     have iff : ∀ t, bytes t = q ↔ t = s := fun t => by
       rw [← eq]
       exact ReadScope.bytes_injective.eq_iff
     simp_rw [iff]
-    simp [mean,card]
+    norm_num [mean,card]
   · have no : ∀ s, bytes s ≠ q := fun s h => hit ⟨s,h⟩
     simp only [if_neg (no _),mean_const]
     positivity
@@ -81,12 +80,14 @@ theorem finite_union {T U : Type} [Fintype T] [Nonempty T] [Fintype U]
       intro t
       by_cases h : ∃ u, P t u
       · obtain ⟨u,hu⟩ := h
-        simp only [if_pos ⟨u,hu⟩]
+        rw [if_pos (show ∃ u, P t u from ⟨u,hu⟩)]
         exact (le_of_eq (if_pos hu).symm).trans
           (Finset.single_le_sum (fun v _ => by split <;> norm_num) (Finset.mem_univ u))
       · simp only [if_neg h]
         exact Finset.sum_nonneg (fun _ _ => by split <;> norm_num)
-    _ = _ := by simp [mean,Finset.sum_comm,Finset.sum_div]
+    _ = _ := by
+      simp only [mean,Finset.sum_div]
+      rw [Finset.sum_comm]
 
 /-- For one attempt, any fixed list of queries guesses its seed with mass at
 most list-length / 2^256. Repeated query addresses remain in the count. -/
@@ -101,8 +102,22 @@ theorem list_seed_guess (qs : List Bytes) :
         (if bytes s = seedSuffix q then 1 else 0) +
           (if ∃ r ∈ qs, bytes s = seedSuffix r then 1 else 0) := by
       intro s
-      by_cases h : bytes s = seedSuffix q <;>
-        by_cases k : ∃ r ∈ qs, bytes s = seedSuffix r <;> simp_all
+      by_cases h : bytes s = seedSuffix q
+      · have all : ∃ r ∈ q::qs, bytes s = seedSuffix r := ⟨q,by simp,h⟩
+        rw [if_pos all,if_pos h]
+        split <;> norm_num
+      · by_cases k : ∃ r ∈ qs, bytes s = seedSuffix r
+        · obtain ⟨r,mem,eq⟩ := k
+          have all : ∃ r ∈ q::qs, bytes s = seedSuffix r := ⟨r,by simp [mem],eq⟩
+          rw [if_pos all,if_neg h,if_pos ⟨r,mem,eq⟩]
+          norm_num
+        · have no : ¬ ∃ r ∈ q::qs, bytes s = seedSuffix r := by
+            rintro ⟨r,mem,eq⟩
+            rcases List.mem_cons.mp mem with eqr | tail
+            · subst r; exact h eq
+            · exact k ⟨r,tail,eq⟩
+          simp only [if_neg no,if_neg h,if_neg k]
+          norm_num
     calc
       _ ≤ _ := FS.mean_mono point
       _ = _ := mean_add _ _
@@ -118,7 +133,6 @@ theorem campaign_seed_guess {a : Nat} (qs : List Bytes) :
       (∃ attempt q, q ∈ qs ∧ bytes (seed attempt) = seedSuffix q) ↔
         ∃ attempt, ∃ q ∈ qs, bytes (seed attempt) = seedSuffix q := by
     intro seed; rfl
-  simp_rw [rearrange]
   apply le_trans (finite_union _)
   calc
     _ = ∑ _i : Fin a, mean (fun s : State =>

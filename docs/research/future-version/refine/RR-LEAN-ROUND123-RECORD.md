@@ -58,7 +58,10 @@ this record explains their meaning rather than abbreviating away premises.
        SeedGuessReal binding nonce owner tag index p
          <= ((Q_H + Q_S : Nat) : Q) * 16 * S_h / (2:Q)^256.
 
-4. `AspisRR123LedgerBridge.lean`: `ledger_salt_inputs_distinct` composes
+4. `AspisRR123LedgerBridge.lean`: `OtherHonestFramesAny` and
+   `frames_separate_cross` allow different public contexts throughout the
+   campaign; no single-public-statement restriction is imposed by the bridge.
+   `ledger_salt_inputs_distinct` composes
    nonce recovery with round95; nonce injectivity is DERIVED rather than a
    new premise. `SessionCaps a H S_h` names the HW-SPEC R1 eight-attempt cap
    per request and the wallet two-request cap per honest payment session.
@@ -87,6 +90,8 @@ input order. They are not a proposal to change the protocol's address space.
 - `Round95.InstancePerCall calls`: the brief's shared durable reservation
   ledger, used with the public nonce as instance id. Its wallet/source
   implementation remains an attachment obligation, unchanged from round95.
+  In particular partially derived aborted attempts need the carried-id/source
+  association; successful published roots alone do not supply that inventory.
 - `NonceAttachment`: each indexed attempt maps to its chronological invocation
   and carried commitment id; id.attempt equals nonceId(nonce). `nonceId` is
   an explicit encoding parameter, not a claimed implementation function.
@@ -98,9 +103,12 @@ input order. They are not a proposal to change the protocol's address space.
   salt independence. A nonempty injective owner inventory satisfies it;
   two identical coordinate triples violate it. Pin audit below supports its
   intended R1 instance but is not a Lean source-refinement proof.
-- `OtherHonestFrames`: all OTHER honest reads obey round84's width/kind census
+- `OtherHonestFramesAny` (final bridge), and `OtherHonestFrames` (scoped helper):
+  all OTHER honest reads obey round84's width/kind census
   or have a private tag other than6. A squeeze read satisfies it; a salt
-  frame mislabeled as an other read violates it. The byte separation is
+  frame mislabeled as an other read violates it. The final census allows
+  every read its own public context, using proved cross-context signature
+  separation. The byte separation is
   proved, not a field in this attachment.
 - `SharedOriginAttachment`: a shared read marked honest must belong to that
   other-honest census. Constant adversary origin satisfies it; marking every
