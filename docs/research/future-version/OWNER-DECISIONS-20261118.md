@@ -65,3 +65,17 @@ Verbatim: "a". This answers the corrected item 2. The pin's verifier and Pool go
 - the old devnet pools are left untouched;
 - the read-only vault and freeze checks are repeated on the new pool.
 The RPC URL is never written to a file. Mainnet is not approved.
+
+## 5. Devnet: option A2 (owner, 18 November)
+
+Verbatim: "a2". The fresh-address option A was replaced before any transaction was sent, because the verifier embeds
+the Pool and registry program ids at compile time (programs/r1-cost-probe/src/r1_pool_adapter.rs 81-85). A Pool at a
+new address would need a rebuilt verifier that is not byte-identical to the pinned ELF. A2:
+- upgrade the Pool program in place at 4hxEyoU8... to the pinned Pool ELF 9bfa408a..., using the held upgrade
+  authority;
+- deploy the pinned deployable verifier ELF ef97ff9e... unchanged at a new address and make it immutable;
+- register it, and initialise a new pool with a new test mint;
+- devnet then runs the pinned programs byte-for-byte.
+Accepted consequence: the three old test pools stop working for spends, because their registry entries point at the
+old verifier, whose result format the new Pool rejects. Their test-token balances (2,000, 1,750 and 2,000 units of
+the deploy payer's own mints) become unspendable. Nothing is closed.
