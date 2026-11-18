@@ -84,7 +84,6 @@ private theorem branch_mean {N : Nat} [NeZero N] (a b : ℚ) :
   simp [mean, Finset.sum_add_distrib]
   have hn : (N:ℚ) ≠ 0 := by exact_mod_cast NeZero.ne N
   field_simp [hn]
-  <;> ring
 
 theorem history_mass {N : Nat} [NeZero N] :
     historyMass (N := N) = 1/(N:ℚ) + (1-1/(N:ℚ))/(N:ℚ) := by
@@ -162,22 +161,22 @@ def conditionalLaw {N : Nat} [NeZero N] (_ : Unit) (score : Fin N → ℚ) : ℚ
     if (outputs s x y).1 = 0 then score (outputs s x y).2 else 0))) /
       historyMass (N := N)
 
+theorem conditional_at_zero {N : Nat} [NeZero N] :
+    conditionalLaw (N := N) () (fun b => if (0 : Fin N) = b then 1 else 0) =
+      jointMass (N := N) / historyMass (N := N) := by
+  unfold conditionalLaw jointMass
+  congr 1
+  apply mean_congr; intro s
+  apply mean_congr; intro x
+  apply mean_congr; intro y
+  by_cases h : (outputs s x y).1 = 0 <;> simp [h, eq_comm]
+
 theorem adaptive_minEntropy_failure :
     ¬ Round120.AdaptiveSaltMinEntropy (conditionalLaw (N := 2^seedWidth))
       (1/(2:ℚ)^seedWidth + 8/(2:ℚ)^seedWidth) := by
   intro bound
   have atZero := bound () 0
-  have eq : conditionalLaw (N := 2^seedWidth) ()
-      (fun b => if (0 : Fin (2^seedWidth)) = b then 1 else 0) =
-      jointMass (N := 2^seedWidth) / historyMass (N := 2^seedWidth) := by
-    unfold conditionalLaw jointMass
-    congr 1
-    apply mean_congr; intro s
-    apply mean_congr; intro x
-    apply mean_congr; intro y
-    by_cases h : (outputs s x y).1 = 0 <;>
-      simp [h, eq_comm]
-  rw [eq] at atZero
+  rw [conditional_at_zero] at atZero
   exact (not_le_of_gt actual_width_conditional_failure) atZero
 
 #print axioms coinLawE3_satisfier
@@ -188,6 +187,7 @@ theorem adaptive_minEntropy_failure :
 #print axioms history_positive
 #print axioms conditional_bound_fails
 #print axioms actual_width_conditional_failure
+#print axioms conditional_at_zero
 #print axioms adaptive_minEntropy_failure
 end AspisRR.Round121
 end
