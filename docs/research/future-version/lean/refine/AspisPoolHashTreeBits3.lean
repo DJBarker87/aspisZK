@@ -17,6 +17,7 @@ attribute [local instance] Classical.propDecidable
   have shifted : (U64.wrapping_shr n (UScalar.cast .U32 level)).val = n.val >>> level.val := by
     change (U64.wrapping_shr n (UScalar.cast .U32 level)).bv.toNat = _
     rw [U64.wrapping_shr_bv_eq,BitVec.ushiftRight_eq,BitVec.toNat_ushiftRight,castval,Nat.mod_eq_of_lt (by omega)]
+    rfl
   simp only [UScalar.val_and,shifted,UScalar.ofNatCore_val_eq,Nat.and_one_is_mod,
     Nat.shiftRight_eq_div_pow]
 

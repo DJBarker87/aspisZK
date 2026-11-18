@@ -56,11 +56,16 @@ open aspis_statement.pool_v1.incremental_merkle
   unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
   simp only [hcap,show ¬(0#u64) = 1048576#u64 from by decide,ite_false,zero_carry3,
     bind_ok,lift,show U64.wrapping_add (0#u64) (1#u64) = 1#u64 from rfl]
-  simp only [UScalar.ofNatCore]
-  simp only [Prod.casesOn]
-  unfold aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
-  simp only [show ¬(0#usize) = 20#usize from by decide,ite_false,hu,bind_ok,
-    aspis_core.field.M31.ZERO,hr,loc]
+  change (do
+    let f ← Array.update frontier (0#usize) leaf
+    let r ← IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level
+      ⟨1#u64,Array.repeat 8#usize (0#u32),f⟩ empty (0#usize)
+    match r with
+    | .Ok out => do
+      let history ← aspis_statement.pool_v1.root_history.root_history_location (1#u64)
+      .ok (.Ok (⟨1#u64,out,f⟩,⟨0#u64,1#u64,out,history⟩))
+    | .Err err => .ok (.Err err)) = _
+  simp only [hu,bind_ok,hr,loc]
 
 #print axioms zero_carry_body3
 #print axioms zero_carry3
