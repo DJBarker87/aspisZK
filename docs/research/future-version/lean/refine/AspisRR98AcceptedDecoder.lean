@@ -68,7 +68,10 @@ theorem accepted_decoder (D : LiteralByteProtocol.Decoder) (P : Prover)
           (fun r => (b r).val) m, av ∈ buildLog H (AspisR33.Run.input P H).statement c (fun r => (b r).val) n := by
         intro m n le
         induction n with
-        | zero => have eq : m = 0 := by omega; subst m; exact fun av mem => mem
+        | zero =>
+          have eq : m = 0 := by omega
+          subst m
+          exact fun av mem => mem
         | succ n ih =>
           by_cases eq : m = n+1
           · subst m; exact fun av mem => mem
