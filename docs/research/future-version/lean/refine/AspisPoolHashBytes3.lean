@@ -22,7 +22,8 @@ attribute [local instance] Classical.propDecidable
       .ok (decide (a.val = b.val)) := by
   have hs := byte_slice_eq3 (Array.to_slice a) (Array.to_slice b)
   simpa only [core.array.equality.PartialEqArray.eq,core.slice.cmp.PartialEqSlice.eq,
-    Array.to_slice,Slice.eq_iff,Slice.length,Array.length] using hs
+    Array.to_slice,Slice.eq_iff,Slice.length,Array.length,Slice.from,Slice.val,
+    Data.ListN.ListN.from_to_inverse] using hs
 
  theorem page_zero3 (n : Usize) :
     history.page_bytes_are_zero (Array.to_slice (zeroBytes3 n)) = .ok true := by
@@ -52,7 +53,7 @@ attribute [local instance] Classical.propDecidable
       simpa only [Slice.length,Array.length_to_slice] using (show n.val ≠ 0 from by omega)
     unfold history.page_bytes_are_zero
     simp only [core.slice.Slice.is_empty,nonempty,len,decide_false,bind_ok,index,
-      ite_true,lift,slices.1,slices.2,byte_slice_eq3,decide_true]
+      ite_true,lift,slices.1,slices.2,byte_slice_eq3,decide_true,Bool.false_eq_true,ite_false]
 
 #print axioms byte_slice_eq3
 #print axioms byte_array_eq3
