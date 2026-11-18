@@ -109,7 +109,7 @@ theorem birthday (n : Nat) :
   convert birthday_generic (A := State) n using 1
   · apply mean_congr
     intro salt
-    by_cases h : ∃ i j, i < j ∧ salt i = salt j <;> simp only [if_pos h,if_neg h]
+    by_cases h : ∃ i j, i < j ∧ salt i = salt j <;> simp [h]
   · norm_num [card]
 
 /-- Exact address equality implies equal last-32-byte salts, even with
