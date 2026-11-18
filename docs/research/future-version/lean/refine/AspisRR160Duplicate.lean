@@ -83,14 +83,15 @@ theorem salt_vector_domination (T : Trace SRun (Outcome × Bool)) (N : Nat)
     split <;> norm_num
 
 /-- Corrected conditional target, on exactly the END experiment. -/
+set_option diagnostics true in
 theorem duplicate_target (T : Trace SRun (Outcome × Bool)) (N : Nat)
     (address : Fin N → Bytes) (coord : Fin N → CommitmentId × Tree × Nat)
     (source : FreshSaltInventory T N address coord) :
     DuplicateTarget T (duplicateEps N) := by
   change mass T Round67.DuplicateHonestLeaf ≤ duplicateEps N
   unfold duplicateEps
-  have birthday := Round124.birthday_generic (A := State) N
-  exact le_trans (salt_vector_domination T N address coord source) birthday
+  apply le_trans (salt_vector_domination T N address coord source)
+  convert Round124.birthday_generic (A := State) N using 1
 
 theorem average_duplicate_target {Tape : Type} [Fintype Tape] [Nonempty Tape]
     (T : Tape → Trace SRun (Outcome × Bool)) (N : Nat)
