@@ -7676,3 +7676,13 @@ Argument. The verifier verifies ONE submission, so it reads the squeeze blocks o
 Fallback, to be RECORDED explicitly and not silently substituted: if exactly ≤ 1 needs more interface work, verifierCount ≤ 8 (one chain, eight blocks) is acceptable. The bound then reads Q_H + Q_S + 8, which is numerically immaterial. Prefer ≤ 1.
 Round 118 ONE deliverable: the verifier bridge, then substitute it into round 117's sum. That CLOSES obligation 9.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 118, and a ruling: a constant verifier bound (zk-11, 18 November 2026)
+
+Accepted as an honest incomplete attempt; records only. The audit is right on two points: the final verifier evaluates ALL forty row samplers, and EarliestEligible's PrefixChain allows any framed non-advance absorb. So neither ≤ 1 nor ≤ 8 follows from the current interfaces.
+Ruling. The per-index term is about 2^-219, so the verifier's contribution only needs a CONSTANT bound, not ≤ 1. Use the existing per-verification read count: one verification makes at most 1,111 oracle reads (the constant behind kappa(Q_tot + 1111·k), AspisCampaignAcceptedGlobalCollision.lean:58 onwards, already part of the campaign theorem).
+Then: verifierCount ≤ #{verifier-origin reads} ≤ 1111, a counting fact and not a probability claim. The bound becomes
+  Pr[accepted reused ∧ off the charged events] ≤ (Q_H + Q_S + 1111)·C(264K,22)/C(262144,22).
+That is numerically immaterial: still far below 2^-100 per query. Sharpening to +1 is DEFERRED as optional and recorded.
+Round 119 ONE deliverable: that count, citing or re-deriving the 1,111 per-verification read bound from its existing source, and the substitution. That CLOSES obligation 9.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
