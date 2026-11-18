@@ -88,6 +88,14 @@ theorem prefill_outside (is : List I) (t : Table I A) (H : I → A)
     rw [ih _ outside.2]
     simp [put,outside.1]
 
+theorem prefill_extension (is : List I) (t : Table I A) (H : I → A)
+    (i : I) (a : A) (hit : t i = some a) :
+    (eval (complete t H) (prefill is t)).2 i = some a := by
+  by_cases mem : i ∈ is
+  · rw [prefill_present is t (complete t H) i mem,complete_cached t H i a hit]
+  · rw [prefill_outside is t (complete t H) i mem,hit]
+
+#print axioms prefill_extension
 #print axioms prefill_law
 #print axioms prefill_agrees
 #print axioms prefill_present
