@@ -77,7 +77,7 @@ theorem actual_hidden_bound
   simp only [avg_plus] at transfer
   have law := placement_law n e f
   have hitBound : mean (fun x => mean (fun v : (Fin B → A) => f (e (x,v)))) ≤ (W:ℚ)*B/(Fintype.card A-(W:ℚ)) := by
-    apply le_trans (avg_le _ _ (fun x => ?_)) (le_of_eq (mean_const _))
+    refine (avg_le _ (fun _ : V => (W:ℚ)*B/(Fintype.card A-(W:ℚ))) (fun x => ?_)).trans (le_of_eq (mean_const _))
     have h := fresh_hit_bound (fun _ : Unit => (1:ℚ)) (by simp) (by simp) B W
       coins slots (fun _ v => (e (x,v)).1)
       (fun _ v => Round141.extend default (e (x,v)).2.2)
@@ -142,7 +142,7 @@ theorem actual_hidden_two_kind_bound
   simp only [avg_plus] at transfer
   have law := placement_law n e f
   have hitBound : mean (fun x => mean (fun v : ((Fin B₁ → A) × (Fin B₂ → K)) => f (e (x,v)))) ≤ (W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ)) := by
-    apply le_trans (avg_le _ _ (fun x => ?_)) (le_of_eq (mean_const _))
+    refine (avg_le _ (fun _ : V => (W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ))) (fun x => ?_)).trans (le_of_eq (mean_const _))
     have h := two_kind_window_bound B₁ B₂ W₁ W₂ coins slots
       (fun v w => (e (x,(v,w))).1)
       (fun v w => Round141.extend default (e (x,(v,w))).2.2)
