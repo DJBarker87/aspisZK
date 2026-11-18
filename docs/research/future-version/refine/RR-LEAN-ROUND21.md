@@ -7838,3 +7838,15 @@ Round 128 ONE deliverable:
 - control-obliviousness proved for the fixed-height honest tree build (round 89 heights, round 84 frames);
 - the leaf-label instance.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 128 (zk-11, 18 November 2026)
+
+Accepted as substantial partial. 6/6 clean in X20; 20 axiom audits. Proved:
+- the GENERIC re-randomisation coupling, i.e. HiddenHistoryTransport with control-obliviousness. Round 127's control violator and a nonempty satisfier are compiled;
+- fixed-height tree control: the honest build is control-oblivious;
+- a CONDITIONAL sampled leaf/root instance.
+Remaining:
+(a) the two-run full-cache COVERAGE, kept as a hypothesis: every address the statement treats as determined is read, in both coupled runs;
+(b) the ATTACHMENT to the concrete honest history in the actual game (the calls and their cached reads).
+Round 129 ONE deliverable: discharge (a) for the honest tree build, where every leaf and parent address of a completed build is read in that call (round 86 / 89 completed-build validity), and do (b) using the existing operational attachments (invoke/track, round 57 occurrence stream, rounds 95 and 123). Then compose epsilon12 = DuplicateHonestLeaf + both MissingLabelSHA2 arms (rounds 125-126 kernels, now under transport) + Pr[SeedGuess]. That closes obligation 12 if it compiles; otherwise, stop after (a) and (b).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
