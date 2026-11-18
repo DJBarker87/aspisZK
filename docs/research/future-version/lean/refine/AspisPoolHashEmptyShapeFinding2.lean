@@ -41,11 +41,11 @@ theorem canonical_table_does_not_imply_first_step2 :
   let table : EmptyRoots12 := Array.make 21#usize (zeroDigest :: other :: List.replicate 19 zeroDigest)
   refine ⟨table,parent,?_,?_,he,?_⟩
   · intro node hm
-    have hm' : node = zeroDigest ∨ node = other := by
-      simpa [table,Array.make] using hm
-    rcases hm' with rfl | rfl
+    simp [table,Array.make] at hm
+    rcases hm with rfl | rfl | rfl
     · exact zero_canonical
     · exact ho
+    · exact zero_canonical
   · rfl
   · simpa [table,Array.make] using hn
 
