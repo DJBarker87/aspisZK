@@ -37,12 +37,12 @@ theorem own_transcript_read (x : Public) (h : History) (call : JointCall SRun)
 theorem run_saved_left (base : Leaf) (K : Bytes → State) (x : Public) :
     Round49.Saved (callRun base K x) .C1 (left base (K (leafA base)) (rootValue base K)) := by
   apply (extended_saved _ _ _ _).mpr
-  exact ⟨K (leafA base),false,false,(K (leafA base),[]),by simp [pairRun]⟩
+  exact ⟨K (leafA base),false,false,(K (leafA base),[]),by simp [pairRun,left,right]⟩
 
 theorem run_saved_right (base : Leaf) (K : Bytes → State) (x : Public) :
     Round49.Saved (callRun base K x) .C1 (right base (K (leafB base)) (rootValue base K)) := by
   apply (extended_saved _ _ _ _).mpr
-  exact ⟨K (leafB base),false,false,(K (leafB base),[]),by simp [pairRun]⟩
+  exact ⟨K (leafB base),false,false,(K (leafB base),[]),by simp [pairRun,left,right]⟩
 
 theorem run_node_received (base : Leaf) (x : Public) (h : History) (H : Bytes → State) :
     let K := complete h.table H
@@ -142,6 +142,98 @@ theorem log_classified (base : Leaf) (x : Public) (pub : SourcePublic x)
       · have eq : (leafB base,K (leafB base)) = (a,v) := Option.some.inj hit
         cases eq
         exact tree_read_classified base x h H 77 _ _ (by simp [prefixLog,K])
+
+theorem chained_extend (x : Public) (before middle after : List (Bytes × State))
+    (good : Round77.LogTranscriptChained x middle)
+    (pre : ∀ s v, (Fixed.challengeInput s,v) ∉ before)
+    (post : ∀ s v, (Fixed.challengeInput s,v) ∉ after) :
+    Round77.LogTranscriptChained x (before ++ middle ++ after) := by
+  intro i s v hit
+  rw [List.append_assoc] at hit
+  by_cases a : i < before.length
+  · rw [List.getElem?_append_left a] at hit
+    exact False.elim (pre s v (List.mem_of_getElem? hit))
+  · rw [List.getElem?_append_right (by omega)] at hit
+    by_cases b : i-before.length < middle.length
+    · rw [List.getElem?_append_left b] at hit
+      obtain ⟨root,p,n,j,phase,earlier,chain⟩ := good (i-before.length) s v hit
+      exact ⟨root,p,n,before.length+j,phase,by omega,
+        Round77.chain_append x _ after root p n _ s (chain_prepend x before middle root p n j s chain)⟩
+    · rw [List.getElem?_append_right (by omega)] at hit
+      exact False.elim (post s v (List.mem_of_getElem? hit))
+
+theorem prefix_no_challenge (base : Leaf) (K : Bytes → State) (s v : State) :
+    (Fixed.challengeInput s,v) ∉ prefixLog base K := by
+  simp only [prefixLog,List.mem_cons,List.not_mem_nil,or_false]
+  rintro (eq | eq | eq)
+  all_goals
+    have len := congrArg (fun q : Bytes × State => q.1.length) eq
+    simp [leafA,leafB,left,right,Leaf.address,Fixed.saltedLeafAddress,
+      BinMerkle32Leaf.leafInput,Fixed.nodeAddress,Fixed.challengeInput,bytes_length] at len
+
+theorem log_chained (base : Leaf) (K : Bytes → State) (x : Public) :
+    Round77.LogTranscriptChained x (fullLog base K x) := by
+  have middle := (Round77.chained_satisfier (rootValue base K) payload).2 () x
+    Provenance.empty.history K
+  simp only [Round77.chainedCode,eval_bind,Round77.build_eval,eval,
+    Provenance.empty,complete,Option.getD_none] at middle
+  change Round77.LogTranscriptChained x
+    (prefixLog base K ++ (chainLog base K x ++ [(Fixed.challengeInput (challengeState base K x),
+      K (Fixed.challengeInput (challengeState base K x)))]) ++
+      [(leafA base,K (leafA base)),(leafB base,K (leafB base))])
+  apply chained_extend x _ _ _ middle (prefix_no_challenge base K)
+  intro s v member
+  apply prefix_no_challenge base K s v
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with eq | eq
+  · exact List.mem_cons.mpr (Or.inl eq)
+  · exact List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl eq)))
+
+/-- ONE joint code predicate. SourcePublic is checked before source-format
+initialization; every history and oracle remains quantified, with cache hits.
+The positive branch contains a depth-one C1 tree, its structured saves and
+completion, the chain through the Q22 states, a challenge, and both openings. -/
+theorem joint_satisfier (base : Leaf) : HonestRunsClassified' (code base) := by
+  have wellformed : Round50.HonestCodeWellFormed (code base) := by
+    intro seed x h H
+    by_cases pub : SourcePublic x
+    · simp only [code,if_pos pub,real_eval]
+      have tree := run_wellformed base x h H
+      exact ⟨tree_implies_commit x h _ tree,tree⟩
+    · simpa only [code,if_neg pub,eval,Round47.replay] using
+        (Round54.honest_satisfier.1 seed x h H)
+  refine ⟨⟨⟨(h2_corrected_iff (code base)).mpr wellformed,?_⟩,?_⟩,?_⟩
+  · intro seed x h H
+    by_cases pub : SourcePublic x
+    · simpa only [code,if_pos pub,real_eval,Round47.replay] using
+        run_structured base (complete h.table H) x
+    · simpa only [code,if_neg pub,eval,Round47.replay] using
+        (Round68.honest_satisfier.2 seed x h H)
+  · intro seed x h H
+    by_cases pub : SourcePublic x
+    · simpa only [code,if_pos pub,real_eval] using log_chained base (complete h.table H) x
+    · intro i s v hit
+      simp [code,pub,eval] at hit
+  · intro seed x h H i a v hit
+    by_cases pub : SourcePublic x
+    · simp only [code,if_pos pub,real_eval] at hit ⊢
+      obtain ⟨k,hk⟩ := log_classified base x pub h H i a v hit
+      exact ⟨k,hk,fun j hj => read_kind_unique x h _ _ i a v j k hj hk⟩
+    · simp [code,pub,eval] at hit
+
+theorem joint_nonempty (base : Leaf) (x : Public) (pub : SourcePublic x)
+    (h : History) (H : Bytes → State) :
+    (eval (complete h.table H) (code base () x h)).1.length = 78 ∧
+    (eval (complete h.table H) (code base () x h)).2.privateRun.eventAt 3 =
+      some (.treeBuilt base.instanceId .C1 1 2 (rootValue base (complete h.table H))) := by
+  simp only [code,if_pos pub,real_eval,Round47.replay]
+  exact ⟨by simp [fullLog,prefixLog,chainLog,suffixLog,Round77.build_length],run_marker base _ x⟩
+
+#print axioms chained_extend
+#print axioms prefix_no_challenge
+#print axioms log_chained
+#print axioms joint_satisfier
+#print axioms joint_nonempty
 
 #print axioms start_classification_requires_public
 #print axioms own_transcript_read
