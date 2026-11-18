@@ -16,6 +16,11 @@ pub fn positive_value(value: u32) -> Result<(), Error> {
     }
 }
 
+/// Output change may be zero at PIN3; deposits and recipients stay positive.
+pub fn change_value(value: u32) -> Result<(), Error> {
+    if value >= VALUE_LIMIT { Err(Error::InvalidValue) } else { Ok(()) }
+}
+
 /// Mask a uniform 32-bit draw to 31 bits, then reject p (never reduce mod p).
 pub fn canonical_draw(bytes: [u8; 4]) -> Option<M31> {
     let x = u32::from_le_bytes(bytes) & 0x7fff_ffff;
@@ -68,8 +73,16 @@ impl Note {
 pub fn generate_note(value: u32, asset: u32) -> Result<Note, Error> {
     generate_with(&mut OsRandom, value, asset)
 }
+/// Generate and retain a real change record, including a zero-valued output.
+pub fn generate_change(value: u32, asset: u32) -> Result<Note, Error> {
+    generate_output_with(&mut OsRandom, value, asset)
+}
 fn generate_with(rng: &mut impl Random, value: u32, asset: u32) -> Result<Note, Error> {
     positive_value(value)?;
+    generate_output_with(rng, value, asset)
+}
+fn generate_output_with(rng: &mut impl Random, value: u32, asset: u32) -> Result<Note, Error> {
+    change_value(value)?;
     if asset >= P {
         return Err(Error::InvalidAsset);
     }
@@ -173,7 +186,7 @@ pub fn seal_note(
     context: &NoteContextV1,
     opening: &NoteOpeningV1,
 ) -> Result<Vec<u8>, Error> {
-    positive_value(opening.value())?;
+    change_value(opening.value())?;
     let commitment = aspis_statement::decode_digest_canonical(context.note_commitment())
         .map_err(|_| Error::InvalidCommitment)?;
     if !accepted_commitment(&commitment) {

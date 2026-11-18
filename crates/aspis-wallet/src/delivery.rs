@@ -104,6 +104,24 @@ mod tests {
     };
     use aspis_core::field::M31;
     #[test]
+    fn wallet5_zero_change_delivery() {
+        let note = crate::notes::generate_change(0, 77).unwrap();
+        let sk = ViewingSecretKeyV1::from_bytes([15; 32]).unwrap();
+        let pk = sk.public_key().unwrap();
+        let payload = encrypt_at(Delivery { opening: note.opening(), viewing_key: &pk }, [4;32], [5;32], 40, note.commitment()).unwrap();
+        let context = NoteContextV1::new([4;32], [5;32], 40, encode_digest_canonical(&note.commitment())).unwrap();
+        match scan_note_v1(&sk, &context, &payload).unwrap() {
+            ScanResultV1::RecoveredView(opening) => {
+                assert_eq!(opening.value(), 0);
+                assert!(crate::envelope::note_matches_spending_key_v1(&opening, &encode_digest_canonical(note.nullifier_key())).unwrap());
+            }
+            _ => panic!("zero change lost"),
+        }
+        assert!(crate::notes::generate_note(0, 77).is_err());
+        assert!(crate::notes::generate_recipient([M31(1);8], 0, 77).is_err());
+        assert!(crate::notes::generate_change(aspis_statement::VALUE_LIMIT, 77).is_err());
+    }
+    #[test]
     fn k6_delivery_binds_note_commitment_and_pair_slot() {
         let note = generate_note(100, 77).unwrap();
         let key = ViewingSecretKeyV1::from_bytes([13; 32]).unwrap();
