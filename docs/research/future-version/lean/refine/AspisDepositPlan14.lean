@@ -98,7 +98,7 @@ theorem plan_relative14
   unfold vault.plan_legacy_deposit_transfer_from_identity_v1
   rw [five]
   simp only [bind_ok,uncurry_apply_pair,Array.index_usize,Array.make_val]
-  simp only [a,Accounts13] at bm bs bv mctor sctor sourceParse vaultParse
+  simp [a,Accounts13] at bm bs bv mctor sctor sourceParse vaultParse
   simp [mintBinding,tokenBinding,amount,tbytes,mctor,tokenId,tokenKey,eqRow,a,Accounts13,
     core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
