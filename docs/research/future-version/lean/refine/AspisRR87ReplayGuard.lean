@@ -25,9 +25,9 @@ theorem readOne_agrees (K : Bytes → State) (s : Acc) (a : Bytes)
   by_cases eq : b = a
   · subst b
     cases old : s.table a with
-    | none => simpa only [readOne,value,Repaired.completeEntry,old,ite_true,Option.some.injEq] using hit.symm
+    | none => simpa [readOne,Repaired.completeEntry,old] using hit.symm
     | some w =>
-      have veq : w = v := by simpa only [readOne,value,Repaired.completeEntry,old,ite_true,Option.some.injEq] using hit
+      have veq : w = v := by simpa [readOne,Repaired.completeEntry,old] using hit
       rw [← veq]
       exact agree a w old
   · exact agree b v (by simpa only [readOne,Repaired.completeEntry,if_neg eq] using hit)
@@ -86,26 +86,42 @@ theorem chain_frameable (base : Leaf) (K : Bytes → State) (x : Public) (pub : 
 
 theorem chain_event_reads (base : Leaf) (K : Bytes → State) (x : Public) (pub : SourcePublic x) :
     allReads x ((chainLog base K x).map (queryEvent x)) = chainLog base K x := by
-  unfold allReads
-  rw [List.flatMap_map]
-  apply List.flatMap_congr_left
-  intro q hq
-  simp only [Function.comp_apply,queryEvent,eventReads]
-  rw [frameFor_address x q.1 (chain_frameable base K x pub q.1 q.2 hq)]
+  have aux : ∀ log : List (Bytes × State),
+      (∀ q ∈ log, ∃ f : OwnFrame, frameAddress x f = q.1) →
+      allReads x (log.map (queryEvent x)) = log := by
+    intro log
+    induction log with
+    | nil => intro good; rfl
+    | cons q qs ih =>
+      intro good
+      have addr := frameFor_address x q.1 (good q (by simp))
+      have rest := ih (fun r hr => good r (by simp [hr]))
+      simpa only [List.map_cons,allReads,List.flatMap_cons,queryEvent,eventReads,addr,
+        List.singleton_append] using congrArg (List.cons q) rest
+  exact aux _ (fun q hq => chain_frameable base K x pub q.1 q.2 hq)
+
+theorem ordinary_erasure (es : List Event) :
+    (es.map SEvent.ordinary).flatMap SEvent.erase = es := by
+  induction es with
+  | nil => rfl
+  | cons e es ih => simp only [List.map_cons,List.flatMap_cons,SEvent.erase,ih,List.singleton_append]
 
 theorem run_raw_log (base : Leaf) (K : Bytes → State) (x : Public) (pub : SourcePublic x) :
     allReads x (callRun base K x).erase.events = fullLog base K x := by
   have challenge : frameAddress x (frameFor x (Fixed.challengeInput (challengeState base K x))) =
       Fixed.challengeInput (challengeState base K x) :=
     frameFor_address x _ ⟨.challenge _,rfl⟩
-  simp only [callRun,extend,pairRun,SRun.erase,List.flatMap_append,List.flatMap_cons,List.flatMap_nil,
-    SEvent.erase,List.flatMap_map,Function.comp_apply,List.flatMap_singleton,
-    allReads,List.flatMap_append,List.flatMap_cons,List.flatMap_nil,eventReads,
-    queryEvent,suffixLog,List.head!_cons,challenge,frameAddress,
-    fullLog,prefixLog,List.singleton_append,List.nil_append,List.cons_append,List.append_assoc]
+  have node (a b : State) : frameAddress x (.node a b) = Fixed.nodeAddress a b := rfl
+  have leaf (tag : Fin 256) (raw : Bytes) (salt : State) :
+      frameAddress x (.leaf tag raw salt) = Fixed.saltedLeafAddress tag raw salt := rfl
   have chain := chain_event_reads base K x pub
-  simp only [allReads,List.flatMap_map,Function.comp_apply,queryEvent,eventReads] at chain
-  rw [chain]
+  simp only [allReads] at chain
+  simp only [callRun,extend,SRun.erase,List.flatMap_append,ordinary_erasure,allReads,
+    List.flatMap_append,chain,pairRun,List.flatMap_cons,List.flatMap_nil,SEvent.erase,
+    List.flatMap_cons,List.flatMap_nil,eventReads,node,leaf,queryEvent,suffixLog,
+    List.head!_cons,challenge,fullLog,prefixLog,List.singleton_append,List.nil_append,
+    List.cons_append,List.append_assoc]
+  rfl
 
 theorem real_replay_log (base : Leaf) (x : Public) (pub : SourcePublic x)
     (h : History) (H : Bytes → State) :
