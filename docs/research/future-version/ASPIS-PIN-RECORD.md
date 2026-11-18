@@ -1,5 +1,7 @@
 # Aspis pin record
 
+> **18 November 2026, SUSPENSION.** Sequence-level STATE, VAULT-CONFIG and VAULT-CONS theorems are suspended as possibly vacuous: the borrow contract is over-quantified. See [FINDING-20261118-BORROW-VACUITY.md](FINDING-20261118-BORROW-VACUITY.md). Single-occurrence results are unaffected.
+
 Status: target not yet established. This record fixes what the proofs will speak about. It proves nothing.
 
 Pinned on 16 November 2026 by the one-transaction lead (zk-73). The pin is final for the on-chain programs and for
