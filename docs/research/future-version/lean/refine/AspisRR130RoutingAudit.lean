@@ -29,7 +29,9 @@ theorem earlier_parent_collision {O : Type} (iv : State) (Q : Nat)
   by_contra off
   apply notEarlier
   have parent := parentRead
-  rw [Round51.node_address] at parent ⊢
+  have eta : (![children 0,children 1] : BinMerkle32Path.Children) = children := by
+    funext i; fin_cases i <;> rfl
+  rw [← Round51.node_address,eta] at parent ⊢
   exact BinRawByteCollisionTargets.child_before_node iv H v.1 Q
     consistent budget off children slot a childRead parent answer
 
@@ -79,7 +81,7 @@ theorem actual_first_parent_fresh_but_universal_coverage_false
   have different' : Fixed.nodeAddress (fun _ => 1) (fun _ => 0) ≠
       Fixed.nodeAddress (fun _ => 0) (fun _ => 0) := by
     simpa [Round129.labels,Round128.replaceLeaf] using different
-  simpa [put,t,Round129.baseline,Round129.labels,Round128.replaceLeaf,sep',different']
+  simp [put,t,Round129.baseline,Round129.labels,Round128.replaceLeaf,sep',different']
 
 #print axioms earlier_parent_collision
 #print axioms parent_not_leaf_preimage
