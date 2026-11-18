@@ -52,27 +52,52 @@ private theorem fixed_prefix (s : State) (tail : Bytes) :
 private theorem decoded :
     Round103.decodeRootAt log0 (Fixed.challengeInput (val 3)) 0 2 = some (val 0) ∧
     Round103.decodeRootAt log1 (Fixed.challengeInput (val 4)) 1 2 = some (val 0) := by
-  have p01 := producer0 1 log0 (by tauto)
-  have p02 := producer0 2 log0 (by tauto)
-  have p03 := producer0 3 log0 (by tauto)
-  have p11 := producer0 1 log1 (by tauto)
-  have p12 := producer0 2 log1 (by tauto)
-  have p13 := producer0 3 log1 (by tauto)
-  have p14 := producer0 4 log1 (by tauto)
-  simp only [show (1:Fin 256) ≠ 2 by decide,show (2:Fin 256) ≠ 1 by decide,
-    show (3:Fin 256) ≠ 1 by decide,show (3:Fin 256) ≠ 2 by decide,
-    show (4:Fin 256) ≠ 1 by decide,show (4:Fin 256) ≠ 2 by decide,
-    show (4:Fin 256) ≠ 3 by decide,if_pos,if_neg] at p01 p02 p03 p11 p12 p13 p14
-  have root := Round98.row30_root (val 0) (val 0) (List.replicate 224 0)
-  constructor <;>
-    simp only [Round103.decodeRootAt,Fixed.challengeInput,fixed_prefix,
-      Option.bind_some,Round98.rootPhase,show ¬ (2:Nat) = 0 by omega,
-      show ¬ (2:Nat) = 1 by omega,if_false,Round98.traceBack,
-      p01,p02,p03,p11,p12,p13,p14,Round98.predecessor,
-      show ¬ (64:Nat) = 55 by omega,show ¬ (63:Nat) = 55 by omega,
-      show ¬ (65:Nat) = 55 by omega,Fixed.advanceInput,opening,
-      Fixed.openingAbsorbAddress,RawTranscriptFrameBytes.absorb,
-      fixed_prefix,← root,rootFrame,if_pos,Option.bind_some]
+  have p01 := producer0 1 log0 (Or.inl ⟨rfl,rfl⟩)
+  have p02 := producer0 2 log0 (Or.inr (Or.inl ⟨rfl,rfl⟩))
+  have p03 := producer0 3 log0 (Or.inr (Or.inr (Or.inl ⟨rfl,rfl⟩)))
+  have p11 := producer0 1 log1 (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl,rfl⟩))))
+  have p12 := producer0 2 log1 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl,rfl⟩)))))
+  have p13 := producer0 3 log1 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl,rfl⟩))))))
+  have p14 := producer0 4 log1 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl,rfl⟩))))))
+  norm_num only [Fin.reduceEq,ite_true,ite_false] at p01 p02 p03 p11 p12 p13 p14
+  have op (n : Nat) (hn : n ≠ 55) : Round98.predecessor n opening = some (val 2) := by
+    rw [Round98.predecessor,if_neg hn]
+    exact fixed_prefix _ _
+  have ad (n : Nat) (hn : n ≠ 55) (s : State) :
+      Round98.predecessor n (Fixed.advanceInput s) = some s := by
+    rw [Round98.predecessor,if_neg hn]
+    exact fixed_prefix _ _
+  have step (log : List (Bytes × State)) (fuel n : Nat) (s t : State) (a : Bytes)
+      (hp : Round98.producer log s = some a)
+      (ht : Round98.predecessor n a = some t) :
+      Round98.traceBack log (fuel+1) n s = Round98.traceBack log fuel (n-1) t := by
+    simp only [Round98.traceBack,hp,ht,Option.bind_some]
+  have t0 : Round98.traceBack log0 2 64 (val 3) = some rootFrame := by
+    rw [step log0 1 64 _ _ _ p03 (op 64 (by omega)),
+      step log0 0 63 _ _ _ p02 (ad 63 (by omega) _)]
+    exact p01
+  have t1 : Round98.traceBack log1 3 65 (val 4) = some rootFrame := by
+    rw [step log1 2 65 _ _ _ p14 (ad 65 (by omega) _),
+      step log1 1 64 _ _ _ p13 (op 64 (by omega)),
+      step log1 0 63 _ _ _ p12 (ad 63 (by omega) _)]
+    exact p11
+  have root : Round98.inputRoot rootFrame = some (val 0,2) :=
+    Round98.row30_root (val 0) (val 0) (List.replicate 224 0)
+  constructor
+  · rw [Round103.decodeRootAt,show BinRawByteCollisionTargets.fixed 0
+        (Fixed.challengeInput (val 3)) = some (val 3) from fixed_prefix _ _]
+    change (Round98.traceBack log0 2 64 (val 3)).bind _ = _
+    rw [t0]
+    change (Round98.inputRoot rootFrame).bind _ = _
+    rw [root]
+    rfl
+  · rw [Round103.decodeRootAt,show BinRawByteCollisionTargets.fixed 0
+        (Fixed.challengeInput (val 4)) = some (val 4) from fixed_prefix _ _]
+    change (Round98.traceBack log1 3 65 (val 4)).bind _ = _
+    rw [t1]
+    change (Round98.inputRoot rootFrame).bind _ = _
+    rw [root]
+    rfl
 
 /-- Both exact Eligible' prefixes lie on one chain. The second prefix already
 contains the first squeeze, yet still passes Eligible'. No premises. x and
@@ -99,15 +124,14 @@ theorem two_eligible_prefixes (x : Public) (base : Leaf) :
     Round84.Frame.opening (val 2) 31 2048 (List.replicate 2048 0) rfl (List.length_replicate ..)
   have fresh0 : ∀ v, (Fixed.challengeInput (val 3),v) ∉ log0 := by
     intro v h
-    have len := congrArg List.length
     simp only [log0,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h
     rcases h with ⟨h,_⟩ | ⟨h,_⟩ | ⟨h,_⟩
-    · have := len h
+    · have := congrArg List.length h
       simp [rootFrame,Fixed.challengeInput,RawTranscriptFrameBytes.absorb,bytes_length,
         RawTranscriptFrameBytes.lengthBytes] at this
     · have := congrArg (fun a : Bytes => a.drop 32) h
       simp [Fixed.challengeInput,Fixed.advanceInput,bytes_length,List.drop_append] at this
-    · have := len h
+    · have := congrArg List.length h
       simp [opening,Fixed.challengeInput,Fixed.openingAbsorbAddress,
         RawTranscriptFrameBytes.absorb,bytes_length] at this
   have fresh1 : ∀ v, (Fixed.challengeInput (val 4),v) ∉ log1 := by
@@ -117,15 +141,14 @@ theorem two_eligible_prefixes (x : Public) (base : Leaf) :
     rcases h with h | ⟨h,_⟩ | ⟨h,_⟩
     · have h' : ∀ v, (Fixed.challengeInput (val 4),v) ∉ log0 := by
         intro v h
-        have len := congrArg List.length
-        simp only [log0,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h
+            simp only [log0,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h
         rcases h with ⟨h,_⟩ | ⟨h,_⟩ | ⟨h,_⟩
-        · have := len h
+        · have := congrArg List.length h
           simp [rootFrame,Fixed.challengeInput,RawTranscriptFrameBytes.absorb,
             bytes_length,RawTranscriptFrameBytes.lengthBytes] at this
         · have := congrArg (fun a : Bytes => a.drop 32) h
           simp [Fixed.challengeInput,Fixed.advanceInput,bytes_length,List.drop_append] at this
-        · have := len h
+        · have := congrArg List.length h
           simp [opening,Fixed.challengeInput,Fixed.openingAbsorbAddress,
             RawTranscriptFrameBytes.absorb,bytes_length] at this
       exact h' v h
