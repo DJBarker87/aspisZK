@@ -1486,3 +1486,360 @@ an opaque emitted type, which Lean cannot prove and which the S2-ENTRY text desc
 and nothing more.
 (C), (D) and (E) are not done. No Layer 2 theorem is claimed. No suspension is lifted.
 Status: target not yet established.
+
+## Round 7 — corrected VAULT-CONS Layer 2, joint satisfier, teeth, proof and Layer 1 list
+
+18 November 2026. **Layer 2 theorem proved from physical premises with a real-shaped satisfier; Layer 1 open.**
+No suspension is lifted. Status: target not yet established.
+
+This is one B–E deliverable for **BorrowFix6Corrected**, not a restoration of
+any old source-to-security result. The statement is unchanged. Full exact
+source/statements/binders/line numbers are in
+[STATEMENTS.md](BORROW-FIX-ROUND7-20261118-evidence/STATEMENTS.md); its inherited
+physical definitions and premise census are in
+[PREMISES.md](BORROW-FIX-ROUND7-20261118-evidence/PREMISES.md).
+[E: LAYER1.md](BORROW-FIX-ROUND7-20261118-evidence/LAYER1.md) lists the full
+one-execution outputs, source/row inputs, existing helpers, missing corrected
+discharges, once-per-execution externals and each handler's section-6 duties.
+It proves none of those obligations and claims no complete section-6 check.
+
+### Authority and exact before/after
+
+Read the repository AGENTS.md in full, the round-6 record/ruling, corrected
+statement, witness tools and premise census, owner items 9/10, and the join
+record (including §§2,5,6,7,8). The initial lead merge was 55f39aa49db9;
+a final lead merge incorporated unrelated RR146/HW-SPEC records, without a
+change to this proof's dependency closure. No unchanged compile was rerun.
+
+The failed-data premise's authority is **OWNER-DECISIONS-20261118 item 10**,
+future-version bebf747e077, not the superseded item-3 whole-state wording:
+“A failed transaction changes nothing, except that the fee is still taken
+from the account that pays it, and, if the transaction used a durable nonce,
+that nonce account is advanced. No other account changes, and no account
+changes owner. (The fee payer and a nonce account are always System-owned
+accounts.)” The committed recursive success premise's authority is
+**RuntimeErrorAborts, item 9**, future-version a03e93b9580: “if an invoked
+program ends in an error, the transaction fails; control does not return to
+the calling program.” RuntimeAtomic6 is not applied or installed anew.
+
+Before (corrected round 6): the following Prop was defined but unproved.
+After: `AspisRefine.BorrowFix7Proof.layer2_proved7` proves exactly that Prop:
+
+```lean
+∀ (pool token key : solana_pubkey.Pubkey) (initial : account_write.AccountCopyV1)
+  (ts : List ObservedTransaction13) (observations : Observations1)
+  (before after : PhysicalAccountState),
+  initial.copied_data.deref.val.length = 165 →
+  before key = initial → Transactions13 ts before after →
+  List.Forall₂ (BorrowFix6Corrected.PhysicalTransaction pool token key) ts observations →
+  ∃ aBase aEnd : Nat,
+    vaultAmount1 (before key) = some aBase ∧ vaultAmount1 (after key) = some aEnd ∧
+    aBase + sequenceSum17 (deposits16 pool token key) observations ≤
+      aEnd + sequenceSum17 (debits16 pool token key) observations
+```
+
+There is **no change** to quantifiers, carriers, domain, failure treatment,
+receipt decoder/sums or conclusion. No premise was added this round. D's
+stronger intermediate statements can omit RootSuccess and AllCallsSucceeded
+for arithmetic; the principal theorem retains both exactly as requested.
+The standing ruling was not needed to strengthen the statement again.
+
+Before B: round 6 tried to construct five AccountInfos, requiring opaque
+Rc/RefCell inhabitants. After B: **every supplied call-node slice is universally
+quantified**. No AccountInfo is constructed and no Nonempty instance is added.
+None of the retained physical premises reads a slice's length or keys, so
+there is **no hypothesis whatsoever on any supplied slice**. This changes B's
+carrier quantification, not the Layer 2 statement or the physical state carrier.
+Actual handle inhabitation is the opaque emitted-type fact described by
+S2-ENTRY's prose; no Lean inhabitation theorem is claimed.
+
+### B — final joint satisfier and its computed conclusion
+
+The final witness is in `AspisVaultPhysicalRealShape7.lean`, with
+`real_satisfier7`, `real_joint_premises7`, `real_conclusion7`, `real_totals7`.
+The earlier Satisfier7/Conclusion7 and FreshSatisfier7 are compiled precursor
+lemmas; the final witness includes the separate verifier CPI and separates
+mint and signer key roles. Only the final real-shaped sequence is credited as B.
+
+Its complete carrier/external statement is:
+
+```lean
+AspisContracts.SdkTypeModels.poolPubkeyBytes →
+∃ ks : Fin 12 → solana_pubkey.Pubkey, Function.Injective ks ∧
+  ∀ infos : Fin 10 → Slice solana_account_info.AccountInfo,
+    (freshStates7 (firstSeven7 ks) 0 (ks 2)).copied_data.deref.val.length = 165 ∧
+    Transactions13 (realTransactions7 ks infos)
+      (freshStates7 (firstSeven7 ks) 0) (freshStates7 (firstSeven7 ks) 4) ∧
+    List.Forall₂ (BorrowFix6Corrected.PhysicalTransaction (ks 0) (ks 1) (ks 2))
+      (realTransactions7 ks infos) (realObservations7 ks infos)
+```
+
+The initial-image equality omitted as a separate conjunct here is `rfl`:
+initial is exactly `freshStates7 (firstSeven7 ks) 0 (ks 2)`. D is applied with
+that image explicitly. Twelve constant-byte arrays are proved distinct;
+`keys_of_arrays6` is applied to obtain the distinct keys using only the allowed
+SDK bytes row. Named roles are Pool 0, Token 1, vault 2, deposit source 3,
+destination 4, System 5, fee payer 6, verifier 7, mint 8, vault signer 9,
+deposit signer 10 (11 is spare). No opaque source/CPI success or arithmetic
+effect is assumed. The finite physical byte images and their RawEffect3 facts
+are proved; the generated AccountInfo values remain universally supplied.
+
+| Position after initialization | Vault amount | Physical shape and effective accounting |
+|---|---:|---|
+| Base | 0 | Initialized non-native 165-byte image; initial=b(key) |
+| Deposit | 3 | Successful top-level Pool; TransferChecked source→vault, encoded 3; D=3 |
+| Shielded transfer | 2 | Successful top-level Pool; distinct verifier CPI with unchanged physical endpoints, then outward TransferChecked encoded 1; W=1 |
+| Withdrawal | 1 | Successful top-level Pool; outward TransferChecked encoded 1; W=1 |
+| Whole failed transaction | 1 | Failed outer foreign call with a failed nested Pool attempt; effective receipts []; System-owned payer lamports 2→1; every other account unchanged |
+| Successful foreign transaction | 1 | Foreign/System call with identical complete physical before/after; no vault effect or Token receipts |
+
+The source/destination balances in the constructed stages change consistently:
+(0,3,0) → (3,0,0) → (2,0,1) → (1,0,2), ordered as
+(vault,source,destination). Fee charging changes only the payer's lamports;
+the original `fresh_joint_premises7` applied at `firstSeven7 ks` and
+`firstNine7 infos` proves that decrease, the complete other-key frame, and the
+amount vector `[0,3,2,1,1]`. The final witness retains those exact failure and
+quiet endpoints. System ownership of the payer is the `stage7` constructor's
+copied_owner field, not an assumed source call result.
+
+Every committed instruction has AllCallsSucceeded, every Pool success is at
+the top level, and the failed nested attempt belongs to a transaction that
+fails as a whole. No committed transaction contains a failed call. The verifier
+is a separate physical invocation; no claim of an emitted verifier computation
+or return-data refinement is assumed to manufacture B.
+
+`real_joint_premises7` proves the WHOLE premise conjunction. Then
+`real_conclusion7` applies D once to it. `real_totals7` computes the unchanged
+D/W observers as 3 and 2, while the endpoint amount lemmas give 0 and 1:
+**0 + 3 ≤ 1 + 2**. These are physical occurrence fixtures, not Layer 1 source
+success theorems or deployment observations; actual source/log realization is
+exactly the open duty E lists, with the adopted join applied separately.
+
+### C — every expanded premise, with conclusion-sensitive teeth
+
+`Clause7` indexes the sixteen expanded antecedent clauses. `retain7 dropped c p`
+is `dropped=c ∨ p`; `premisesExcept7` reproduces the complete antecedent with
+only that selected clause omitted. `Tooth7` is the existential sequence whose
+remaining clauses all hold and whose unchanged SolvencyConclusion4 fails.
+Thus each listed tooth preserves **every other clause**, not just a plausible
+subset. Restoring the omitted clause would contradict D, so it is actually
+false in the exhibited sequence. Full witnesses/byte equations/parameters are
+compiled, retained verbatim in STATEMENTS.md, and audited in AXIOMS.md.
+
+| Antecedent clause | Compiled tooth, or compiled no-single-violator result |
+|---|---|
+| initial width=165 | tooth_width7: empty initial/before data, empty sequence; no genuine amount observation |
+| before(key)=initial | tooth_initial7: valid-width initial, unrelated empty before data |
+| Transactions13 | tooth_thread7: empty transaction list, before amount 1 and after 0 |
+| positional Forall₂ | tooth_positional7: observation of a deposit without its transaction |
+| entry selected data frame | tooth_entry7: before 1, entry/tentative 0; no instructions |
+| instructions=map fst observed roots | tooth_roots7: genuine deposit root observed, empty actual instructions and unchanged transaction endpoints |
+| root Thread21 | tooth_rootThread7: empty roots but different entry/tentative amounts |
+| effective receipt equality (committed, or [] on failure) | tooth_receipts7: genuine one-unit withdrawal, receipt omitted; the failed branch is the same indexed clause |
+| RootSuccess | no_single_rootSuccess7: no single-premise violator exists; the tree induction and ordered root proof work for atom/seq/failed roots too |
+| Endpoints4 | tooth_endpoints7: foreign 1→0 call has an unchanged body whose endpoint is not the call's endpoint |
+| Frames4 | tooth_frames7: foreign 1→0 direct write, with correct endpoint linkage |
+| Nested4 | tooth_nested7: successful nested Pool 1→0 scope; all success flags and every other clause hold |
+| TokenEffects4 | tooth_excess_withdrawal7: physical 2→0 debit, encoded/accounted withdrawal only 1 |
+| Scope4 | tooth_foreign_debit7: foreign Token transfer debits 1 exactly, with no Pool ancestry and no recorded W |
+| failed selected data rollback | tooth_rollback7: whole failed transaction changes selected data 1→0; reuses round-5's physical bytes, not RuntimeAtomic6 |
+| committed AllCallsSucceeded | no_single_allSuccess7: no single-premise conclusion violator exists; failed calls already have effective pre-state and no receipts |
+
+`committed_failed_child7` also compiles the minimum requested failed-child
+case: every other transaction clause holds, AllCallsSucceeded is false, and
+the amount conclusion holds. It cannot be turned into a single-premise
+conclusion violator: no_single_allSuccess7 proves why. It is a negative physical
+fixture, not a real committed execution. Neither redundant clause is removed
+from BorrowFix6Corrected.
+
+### D — physical proof and exact trust boundary
+
+`layer2_proved7` is a **Layer 2 mathematical theorem**, not a single-execution
+refinement or composed/frozen-release security theorem. It uses:
+
+1. `pool_ledger16` / `unsigned_ledger16` **by application**, with their physical
+   decoder/RawEffect3/scope premises; no old global emitted-function contract.
+2. Physical tree induction: direct data frames; actual seq adjacency;
+   successful Token scope summarized once; non-Token body endpoints;
+   failed effective calls; Nested4 excludes a surviving nested Pool scope.
+3. Ordered instruction, transaction and sequence induction, propagating exact
+   165-byte width and telescoping amounts. Selected preprocessing/failed data
+   frames permit fees and nonce effects elsewhere. The nonnegative explicit
+   external credit sum gives the final inequality without truncated subtraction.
+
+The full **executed** audit is in
+[AXIOMS.md](BORROW-FIX-ROUND7-20261118-evidence/AXIOMS.md).
+D and the physical proofs contain only `propext`, `Classical.choice`,
+`Quot.sound`, and emitted TYPE constants `solana_pubkey.Pubkey`
+(SdkTypeModels), `AspisX2.alloc.rc.Rc`, `AspisX2.core.cell.RefCell`
+(S2TrustedSdkBorrow). **No emitted opaque FUNCTION constant occurs in D's
+#print axioms, nor in any Layer 2 premise.** The satisfier's SDK key bridge
+additionally uses only `AspisX2.solana_pubkey.Pubkey.new_from_array` and
+`.to_bytes`, exactly the permitted argument-determined poolPubkeyBytes row.
+No new axiom, sorryAx, ofReduceBool, native_decide or admitted proof occurs
+in a successful final compile/audit.
+
+### Every hypothesis and its class
+
+The exact per-theorem binders are in STATEMENTS.md; these classes cover every
+one, including the local/negative helpers. No bundle is credited as discharged
+merely because it was renamed.
+
+| Binder/hypothesis family | Class and justification/discharge |
+|---|---|
+| keys, initial image, states, transactions, observations, tree nodes, instructions, slices, bytes, indices, n | P carriers/parameters, including universally supplied opaque-type slices; no existence or source success follows merely from a type |
+| D's width, initial equality, Transactions13, positional PhysicalTransaction | P physical antecedents; expanded completely in PREMISES.md; not assumed for B, which proves them |
+| Endpoints4, Frames4, Nested4, TokenEffects4, Scope4, selected rollback in induction helpers | P occurrence-local input facts, subclauses of D; no source or arithmetic conclusion carried in a structure |
+| per-Token NonNative/width/decoder/RawEffect3 and scope in local arithmetic helpers | P selected primitive effects/physical domain, derived in B from finite images, not external assumptions there |
+| local transfer eqn/moves, numeric_bad7 amount/flow witnesses and strict Nat inequality | P helper inputs; each negative fixture computes them, not hypotheses of D/B's final statements |
+| pool≠token, foreign/verifier≠Pool/Token, source≠destination, ks injectivity | P carrier/routing distinctions; named-key distinctions discharged from the finite-array bridge under the sole allowed SDK row |
+| poolPubkeyBytes | L adopted argument-determined SdkTypeModels contract; satisfier-only, no occurrence/environment/height/success/arithmetic content; absent from D |
+| full_implies_except/root_except_of_full source physical evidence | P local logical projection, not an assumption of a final tooth |
+| premises of no_single_rootSuccess7/no_single_allSuccess7 | P explicitly weakened physical statements to establish redundancy; main theorem unchanged |
+| witness equalities, contradiction observations, memberships, constructor equalities in proofs | Proof-local derived facts or reductio binders, not extra operational assumptions |
+
+No PlatformWord64, emitted invocation success, source-handler success,
+borrow-success equation, copy outcome, global stack-height value, or
+whole-sequence conservation relation is a premise of B or D.
+
+### E and exclusions
+
+LAYER1.md covers deposit, shielded transfer, withdrawal, initialize (fresh-base
+and existing-vault branches), checkpoint, and a Pool execution ending in error.
+It explicitly includes **a successful Pool execution observed the
+transaction-level stack height**, in the accepted direction. It takes no
+rejection fact from the emission. Existing single-execution helper coverage is
+named precisely; no old global-borrow/copy theorem is presented as a discharge
+of a corrected whole-handler target. The complete carried/copy compositions,
+Layer 1 satisfiers, and full six-hazard/error-prefix checks remain OPEN.
+
+Out of scope: **Layer 1 proofs; STATE-RAW, VAULT-CONFIG and P1-ACC consumers;
+installing the corrected failed-transaction relation as a contract file;
+deployment observations.** AspisStateRuntime6.lean, Rust, emission, model,
+Aeneas and all old Lean files are untouched. Apart from this expressly requested
+append, authored changes are new files. Imported lead changes are their merge,
+not edits attributed to this lane.
+
+### Exact validation and reuse
+
+[COMPILES.json](BORROW-FIX-ROUND7-20261118-evidence/COMPILES.json) retains EVERY
+attempt's argv/command with documented public path substitutions, source SHA256, **git revision** field, LEAN_PATH,
+exit status, wall time, peak RSS, swap, cgroup admission/limits/events and full
+stdout/stderr. `collect.py` collects receipts without recompiling. Final targets:
+
+| Final source target | Receipt under W/receipts | Git revision | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---|---:|---:|---:|---:|
+| AspisVaultPhysicalAudit7 | BFIX7-audit-01 | ad87e6d51302a428bc41cf69cf406dc8e3456b44 | 0 | 0:06.60 | 4,669,724 | 0 |
+| AspisVaultPhysicalBoundaryTeeth7 | BFIX7-boundaryteeth-02 | 8ed2b130030b0c79f016de87aa6a9aa5b1a89e82 | 0 | 0:10.62 | 4,650,680 | 0 |
+| AspisVaultPhysicalConclusion7 | BFIX7-conclusion-03 | 8ed2b130030b0c79f016de87aa6a9aa5b1a89e82 | 0 | 0:06.34 | 4,659,816 | 0 |
+| AspisVaultPhysicalFlowTeeth7 | BFIX7-flowteeth-02 | ac949909cadda5b9457837dce25e6d7e8c491718 | 0 | 0:07.69 | 4,671,644 | 0 |
+| AspisVaultPhysicalFreshSatisfier7 | BFIX7-fresh-01 | 3448001caf6750473956a1f145fe8f92c5815fc8 | 0 | 0:08.75 | 4,691,948 | 0 |
+| AspisVaultPhysicalProof7 | BFIX7-proof-03 | 38f493600189cbfedaf835b4c58e9681f0d4e6d8 | 0 | 0:08.60 | 4,669,452 | 0 |
+| AspisVaultPhysicalRealShape7 | BFIX7-realshape-03 | 00cdbc7d1b5c2f5a5760c4f5687681e286f668ea | 0 | 0:07.71 | 4,681,508 | 0 |
+| AspisVaultPhysicalSatisfier7 | BFIX7-satisfier-04 | 578f48502acc1aaea8fe13cbd08e5b18c620a222 | 0 | 0:13.51 | 4,661,252 | 0 |
+| AspisVaultPhysicalTeeth7 | BFIX7-teeth-03 | 61c9431ded5cd992deab6bc84301ea74946ebb42 | 0 | 0:07.95 | 4,684,788 | 0 |
+
+Earlier failed attempts are preserved in COMPILES.json, including their exact
+source hashes and diagnostics. They were local elaboration errors: finite-state
+reductions; explicit Bool-false simplification; Forall₂.imp argument binders;
+List.append name resolution; the reserved `omit` token; explicit byte-image
+base/deref terms; and a decoder rewrite stated at the wrong ancestry. Each
+failure was followed by a source change before its next compile. The final
+boundary-teeth extension added the RootSuccess redundancy proof; final witness
+extensions added zero-base arithmetic, the verifier scope and distinct mint/
+signer roles. Successful precursor compiles were reused, not rerun unchanged.
+No memory kill, missing-object failure or dependency rebuild occurred.
+
+Every compile checked W/p0/HOLD absent immediately before launch, reused the
+unchanged lane runner, and used
+`FV_CAP_G=8 bash $W/fv_slot.sh <new-attempt> 300 bash $W/p0/bfix/scripts/run.sh <module>`
+with `lean -j1 -M7000 -DElab.async=false`. The scopes have MemoryHigh=6 GiB,
+MemoryMax=8 GiB, MemorySwapMax=0; one lane scope at a time. All exact cgroup
+admission and reservation evidence is retained in each receipt. Work stayed
+well below the review thresholds; no large arithmetic/release gate or package
+replay ran. The final audit is the focused import/axiom closure, not a claimed
+whole-repository regression. All existing dependency objects were referenced
+through LEAN_PATH, with W/p0/bfix/objs-x21 first, then the unchanged read-only
+state-rekey/rekey/vault/vcons/sraw overlays and committed env/x21 joint path.
+No retired overlay, copied object tree, rebuilt external or new toolchain was used.
+
+Pin 25693841f3e installed Pool Funs/Types were rechecked as SHA256
+610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc /
+1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8.
+The compile/audit source revision fields are git revisions, separately from
+source SHA256. The final merge 9ae84cb1375c incorporated lead c99b1843066f;
+its unrelated additions did not alter this dependency closure, so it justified
+no unchanged compile. Host footprint was measured at 6.5 MiB before the final
+small witness additions, with 187 GiB free; this remains far below 3 GB.
+Mac `df -h /Users/BUILD_USER` was checked before every commit and both merges,
+remaining 163–164 GiB free. Host writes stayed in W/p0/bfix except the mandatory
+fv_slot receipt directory. No wallet/key, chain transaction, deployment,
+Rust/emission/Aeneas/model change, index.lock removal or other-lane process
+operation occurred.
+
+Landing review and its exact head/base/tool hash/output are recorded separately
+below after the record commit. No suspension is lifted.
+
+Status: target not yet established.
+
+Landing attempt at 8a5b7c4e911 against c99b1843066f exited 3: the updated
+landing tool refused personal build identifiers in raw receipt paths. All nine
+X21 compile and soundness checks passed. This was corrected by public
+BUILD_USER/BUILD_HOST/W path substitutions, with SHA256 hashes of every original
+receipt file retained for the untouched host originals. No Lean source,
+source hash, git revision or compile metric changed; no compile was repeated.
+[LANDING-REJECTED.json](BORROW-FIX-ROUND7-20261118-evidence/LANDING-REJECTED.json)
+retains the rejected review with its public-path substitutions.
+
+Round-7 landing review: `python3 -I /Users/BUILD_USER/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+at `06bbb265f5bf6d7f5b35364ff5e60ce7b6fa180b` against `c99b1843066ff3daff8211dda6051b3fc5871b89` exited **0**
+in 2.04 s. [LANDING.json](BORROW-FIX-ROUND7-20261118-evidence/LANDING.json)
+retains the exact head/base/tool hash and observed output with public-path
+substitutions. All **9 of 9** final Lean sources have exact-source clean X21
+receipts; no unsound construct, raised limit, oversized blob, attribution,
+personal identifier, or exit-0 incomplete proof was found. The only modified
+pre-round file is this requested append. Subsequent changes add only this
+landing receipt/record; no Lean or dependency changed, so no compile or
+unchanged landing review is repeated. No suspension is lifted.
+
+**Layer 2 theorem proved from physical premises with a real-shaped satisfier; Layer 1 open.**
+Status: target not yet established.
+
+## Lead review of round 7: the Layer 2 solvency theorem is proved (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. Nine modules clean in X21; the landing check passes, including the new rule against host identifiers.
+Read in full by the lead: layer2_proved7 and its axioms; real_satisfier7, real_joint_premises7, real_totals7 and the
+definitions of the real-shaped sequence; the list of teeth; the opening of the Layer 1 obligation list.
+What is established:
+- layer2_proved7 (AspisVaultPhysicalProof7.lean) proves the corrected statement of round 6 (BorrowFix6Corrected.
+  Layer2Statement): for every pool, token and vault key, every initial 165-byte vault image, every list of observed
+  transactions threaded from before to after whose transactions each satisfy PhysicalTransaction, there are genuine
+  vault amounts aBase and aEnd with aBase + deposits <= aEnd + debits. Its axioms are propext, Classical.choice,
+  Quot.sound and three emitted TYPE constants (Pubkey, Rc, RefCell). No emitted opaque FUNCTION appears.
+- real_satisfier7 (AspisVaultPhysicalRealShape7.lean): under the single hypothesis poolPubkeyBytes (an adopted row
+  about an argument-determined external), there are twelve pairwise distinct keys such that, for EVERY choice of
+  the ten account-info slices in the call nodes, the whole premise conjunction holds for a five-transaction
+  sequence: three committed Pool transactions that move the vault (a deposit of 3 and two debits of 1; one of
+  them with a second call inside the Pool's execution), one transaction that fails as a whole and takes a fee from
+  a System-owned payer, and one committed foreign transaction that leaves the vault alone. The theorem then gives
+  0 + 3 <= 1 + 2. No hypothesis is placed on any supplied slice.
+- Teeth: for each clause of the antecedent either a compiled sequence that breaks the conclusion and that clause
+  alone, or a compiled proof that no single-clause violator exists (RootSuccess, and the all-calls-succeeded
+  clause, whose content is already carried by the effective-state clauses).
+- The Layer 1 obligation list (BORROW-FIX-ROUND7-20261118-evidence/LAYER1.md): none proved.
+What this is and is not (AGENTS.md security section 3):
+- It is a mathematical theorem about sequences of physical occurrences. It is NOT a statement about the emitted
+  Pool, the deployed program, or any real transaction. It becomes one only through the Layer 1 theorems for each
+  kind of execution and the join statement (JOIN-STATEMENT-20261118.md), none of which exists yet for this result.
+- The old committed_sequence_solvency17 remains superseded. VAULT-CONS solvency is NOT re-established and no
+  suspension is lifted.
+- The satisfier shows the premises are jointly satisfiable by a real-shaped sequence. It does not show that real
+  executions satisfy them: that is exactly Layer 1.
+- Note for readers of the statement: several clauses constrain a Pool call's body only when the call has no
+  ancestors. In a committed transaction every call succeeded (item 9) and the nested clause forbids a successful
+  nested Pool call, so that guard is never false there; the teeth tooth_nested7 and committed_failed_child7 are
+  the compiled checks of those two premises. A later weakening of either premise would free nested bodies and must
+  be re-examined against this note.
+Round 8 ONE deliverable: the first Layer 1 theorem, for one kind of execution, with its one-execution satisfier and
+its section-6 check.
+Status: target not yet established.
