@@ -47,7 +47,7 @@ theorem honest_build_descent {O : Type} (iv : State) (Q : Nat)
       rw [eb]; exact hb
     exact (recorded_equal_or_collision iv Q H view consistent budget _ _ ha' hb'
       (ea.trans (same.trans eb.symm))).resolve_right coll
-  induction a generalizing b i j with
+  induction a generalizing i j with
   | leaf k l =>
     cases b with
     | leaf h m =>
