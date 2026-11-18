@@ -30,8 +30,9 @@ theorem scanAt_eval {O : Type} (H : Bytes → State) (iv : State) (Q : Nat)
   induction T generalizing j log calls with
   | done o => simp only [scanAt,eval,Round72.cuts,List.getElem?_nil]
   | visit x h call next ih =>
-    simpa only [scanAt,Round72.cuts,run,List.map_append,List.map_cons,List.map_nil,
-      Round57.invocationData] using ih j log (calls ++ [⟨x,h,call,(run H next).1⟩])
+    have eq := ih j log (calls ++ [⟨x,h,call,(run H next).1⟩])
+    rw [List.map_append] at eq
+    exact eq
   | ask origin a next ih =>
     cases j with
     | succ j =>
@@ -48,7 +49,7 @@ theorem scanAt_eval {O : Type} (H : Bytes → State) (iv : State) (Q : Nat)
       | some s =>
         simp only [scanAt,show Round110.selector ⟨origin,a,log,calls.map Round57.invocationData⟩ = some s from selected,
           eval_bind,Round104.materialize_eval,eval,cutTest,selected]
-        rw [prefixOpened_cut]
+        rw [← prefixOpened_cut f s]
         rfl
 
 /-- No event or game premise: the stopped observer recognizes E_j exactly,
@@ -72,13 +73,14 @@ theorem scanAt_iff (H : Bytes → State) (iv : State) (Q : Nat)
     unfold cutTest
     cases chosen : Round110.selector (Round105.prefixOfCut f) with
     | none =>
-      simp only [Bool.false_eq_true,false_iff]
+      simp only [chosen,Bool.false_eq_true,false_iff]
       rintro ⟨g,s,hit,_,selected,_⟩
       have eq : g = f := Option.some.inj (hit.symm.trans atCut)
       subst g
       rw [chosen] at selected
       contradiction
     | some s =>
+      simp only [chosen]
       rw [decide_eq_true_eq]
       constructor
       · rintro ⟨earliest,origin,event⟩
