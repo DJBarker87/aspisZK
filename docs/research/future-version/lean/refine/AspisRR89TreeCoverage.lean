@@ -39,12 +39,10 @@ theorem uniform_lookup (base : Leaf) (K : Bytes → State) (root : State)
     · rw [List.getElem?_append_left (by omega)] at hit
       have receipt := ih (2*i) off j hit
       cases e <;> simp only [UniformReceipt] at receipt ⊢
-      · exact False.elim receipt
       · obtain ⟨rfl,id,rt,mem⟩ := receipt
         exact ⟨rfl,id,rt,List.mem_append_left _ mem⟩
       · obtain ⟨rfl,rfl,mem⟩ := receipt
         exact ⟨rfl,rfl,List.mem_cons_of_mem _ (List.mem_append_left _ mem)⟩
-      · exact False.elim receipt
     · rw [List.getElem?_append_right (by omega)] at hit
       simp only [lenL] at hit
       by_cases second : j-cellCount n < cellCount n
@@ -52,15 +50,13 @@ theorem uniform_lookup (base : Leaf) (K : Bytes → State) (root : State)
         have receipt := ih (2*i+1) (off+cellCount n) (j-cellCount n) hit
         have idx : off+cellCount n+(j-cellCount n) = off+j := by omega
         cases e <;> simp only [UniformReceipt] at receipt ⊢
-        · exact False.elim receipt
-        · obtain ⟨rfl,id,rt,mem⟩ := receipt
+          · obtain ⟨rfl,id,rt,mem⟩ := receipt
           rw [idx] at mem
           exact ⟨rfl,id,rt,List.mem_append_right _ mem⟩
         · obtain ⟨rfl,rfl,mem⟩ := receipt
           rw [idx] at mem
           exact ⟨rfl,rfl,List.mem_cons_of_mem _ (List.mem_append_right _ mem)⟩
-        · exact False.elim receipt
-      · rw [List.getElem?_append_right (by omega)] at hit
+        · rw [List.getElem?_append_right (by omega)] at hit
         simp only [lenR] at hit
         have bound := (List.getElem?_eq_some_iff.mp hit).1
         have atEnd : j-cellCount n-cellCount n = 0 := by change _ < 1 at bound; omega
