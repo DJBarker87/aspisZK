@@ -7676,3 +7676,39 @@ Argument. The verifier verifies ONE submission, so it reads the squeeze blocks o
 Fallback, to be RECORDED explicitly and not silently substituted: if exactly ≤ 1 needs more interface work, verifierCount ≤ 8 (one chain, eight blocks) is acceptable. The bound then reads Q_H + Q_S + 8, which is numerically immaterial. Prefer ≤ 1.
 Round 118 ONE deliverable: the verifier bridge, then substitute it into round 117's sum. That CLOSES obligation 9.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 118, and a ruling: a constant verifier bound (zk-11, 18 November 2026)
+
+Accepted as an honest incomplete attempt; records only. The audit is right on two points: the final verifier evaluates ALL forty row samplers, and EarliestEligible's PrefixChain allows any framed non-advance absorb. So neither ≤ 1 nor ≤ 8 follows from the current interfaces.
+Ruling. The per-index term is about 2^-219, so the verifier's contribution only needs a CONSTANT bound, not ≤ 1. Use the existing per-verification read count: one verification makes at most 1,111 oracle reads (the constant behind kappa(Q_tot + 1111·k), AspisCampaignAcceptedGlobalCollision.lean:58 onwards, already part of the campaign theorem).
+Then: verifierCount ≤ #{verifier-origin reads} ≤ 1111, a counting fact and not a probability claim. The bound becomes
+  Pr[accepted reused ∧ off the charged events] ≤ (Q_H + Q_S + 1111)·C(264K,22)/C(262144,22).
+That is numerically immaterial: still far below 2^-100 per query. Sharpening to +1 is DEFERRED as optional and recorded.
+Round 119 ONE deliverable: that count, citing or re-deriving the 1,111 per-verification read bound from its existing source, and the substitution. That CLOSES obligation 9.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 119: OBLIGATION 9 DONE (zk-11, 18 November 2026)
+
+Accepted. 2/2 clean in X20; standard three axioms. verifierCount ≤ verifier-origin reads ≤ 1111, and the compiled bound is
+  Pr[accepted reused ∧ off the charged events] ≤ (Q_H + Q_S + 1111)·C(264K,22)/C(262144,22),
+under the explicit provider/law, classification, opening and query-budget premises. Sharpening to +1 is deferred.
+Obligations 1-9 of 13 are DONE at the conditional operational-model scope.
+The remaining obligations each bound the mass of a CHARGED event, so the final inclusion can sum them:
+- 10: Reuse (semantic alias), epsilonAlias;
+- 11: Outside2 (chronological), epsilonOutside, with reads Q_H + Q_S;
+- 12: MissingLabelSHA2 and DuplicateHonestLeaf masses, tied to the sampler fact or HW-SPEC K2/E1'' (never 2^-256 by fiat);
+- 13: final inclusion and the total.
+The machinery built in rounds 100-119 (generic lazy-sampling domination, prefix-only selectors, chronological disintegration, per-index bound and sum) should transfer.
+Round 120 ONE deliverable: obligation 10's DESIGN. State ReuseAt's mass target precisely, identify the fresh randomness it charges, and list which round 100-119 tools apply. Prove what follows directly. STOP with a list for anything missing.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 120 (zk-11, 18 November 2026)
+
+Accepted. 1/1 clean in X20. Useful structure: an owning read plus ReuseAt IMPLIES DuplicateHonestLeaf, so the alias mass largely reduces to the duplicate-leaf mass of obligation 12. The epsilonAlias envelope is defined UNCLIPPED. The missing salt law, AdaptiveSaltMinEntropy, is stated with a satisfier and a violator, and is not assumed.
+Two items are missing, and they are SHARED with obligation 12:
+(a) the honest salt law;
+(b) the campaign pair count B (or M).
+Plan for (a). The source derives each leaf salt as H(LEAF_SALT tag ‖ attempt binding ‖ nonce ‖ tree tag ‖ index ‖ private salt seed) (state_only_entropy.rs:791-808). The private salt seed comes from getrandom (PE:343-405). So a salt is the oracle answer at an input containing a 256-bit secret the adversary has not seen. By round 102's generic lazy-sampling domination it is uniform, UNLESS that input was queried before, which requires guessing the seed (at most Q/2^256 per salt). The ONE premise this needs is that the per-attempt seed is uniform: the coin law, which is HW-SPEC K2/E1'' (OS entropy). It must be named, not assumed silently. The privacy lead's prover model (HonestPrelude.lean, slice 2: per-attempt Coins with saltSeed32) gives the program shape.
+Plan for (b). B ≤ (number of honest calls) × 3 trees × 2^18 leaves. The number of honest calls is bounded by the prove-query count, which is an existing parameter.
+Round 121 ONE deliverable: (a). Derive AdaptiveSaltMinEntropy, i.e. honest salts conditionally uniform given the pre-draw history up to the seed-guess term, from (i) a NAMED coin-law premise (per-attempt salt seed uniform over 256 bits: HW-SPEC K2/E1''; cite it, with a satisfier and a violator) and (ii) round 102's lazy-sampling lemma applied to the salt-derivation reads. Cite the privacy lead's HonestPrelude for the derivation shape if it is importable; otherwise mirror the exact source shape. Obligation 12 will reuse it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
