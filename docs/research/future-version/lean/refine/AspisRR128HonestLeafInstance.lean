@@ -84,6 +84,12 @@ theorem honest_leaf_transport (kind : Tree) (own : Leaf)
   convert sampled_hidden_transport own.address t first (fun _ _ => NodeSubstitution)
     (fun v => nodes (Round89.treeHeight kind) (replaceLeaf old own.position v) 0)
     (fun v w => source_height_control kind _ _ 0) coverage f using 1
+  congr 1
+  funext r
+  rcases r with ⟨log,o⟩
+  cases log with
+  | nil => rfl
+  | cons a rest => cases a; rfl
 
 /-- Actual owning address has the retained round84 leaf framing. -/
 theorem owning_frame (x : Public) (kind : Tree) (own : Leaf)
