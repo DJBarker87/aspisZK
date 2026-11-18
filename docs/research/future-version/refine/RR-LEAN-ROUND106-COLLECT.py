@@ -42,7 +42,8 @@ for module,attempt in final.items():
         '\n'.join(f'{n}: {line}' for n,line in enumerate(data.decode().splitlines(),1))+'\n```\n']
 result=dict(attempts=attempts,final=records,
     initial_head='28b4ae72042',
-    merged_origin_future_version='ae41a7ceb91d9d4d6fc64a26e459ffa6b91477ef',
+    initial_merge_result='Already up to date at initial HEAD 28b4ae72042',
+    final_merged_origin_future_version='ae41a7ceb91d9d4d6fc64a26e459ffa6b91477ef',
     client_pin='aee17fea8c4c1a015fe04de70cef1a283be2519e',
     status='ONE deliverable incomplete. Exact inventory/raw-pullback equality and the cap for the actual chosen owner compile. Its chain/root agreement with the accepted candidate, coverage, E_i inclusion and paid-family plus ONE final-slot campaign sum remain unproved. Obligation9 OPEN.')
 (ROOT/'RR-LEAN-ROUND106-RECEIPTS.json').write_text(json.dumps(result,indent=2)+'\n')

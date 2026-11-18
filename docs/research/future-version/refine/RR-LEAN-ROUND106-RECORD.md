@@ -11,8 +11,11 @@ sum is claimed. Obligation 4 remains DONE at the Round90 lead-accepted scope.
 Read the complete /Users/dominic/ZK/AGENTS.md, the thirteen-item list at the end
 of Round55, and the Round105 lead review in RR-LEAN-ROUND21.md. Fetched and
 merged origin/future-version before source work; both exit0, merge reported
-Already up to date. Initial HEAD 28b4ae72042 already contains fetched
-origin/future-version ae41a7ceb91d9d4d6fc64a26e459ffa6b91477ef. Client pin
+Already up to date at initial HEAD 28b4ae72042. The final fetch/merge
+integrated origin/future-version ae41a7ceb91d9d4d6fc64a26e459ffa6b91477ef
+in b6fa3a3c9a4, with no tree change relative to its lane parent. This
+explicitly distinguishes the initial merge report from the final target;
+ae41a7ceb91 is a descendant of the initial HEAD, not its ancestor. Client pin
 remains aee17fea8c4c1a015fe04de70cef1a283be2519e. X20 is used as requested.
 No Pool-dependent, emitted-code or client-refinement credit is claimed.
 No Rust, emission, Aeneas library, existing Lean module, model/event definition,
@@ -137,3 +140,5 @@ The landing hygiene review is recorded separately; it cannot close obligation9.
 Out of scope: obligations 10–13; joins (2)/(3); the endpoint; Rust conformance.
 Next deliverable remains all three parts requested in round106.
 Status: target not yet established.
+
+Landing review: RR-LEAN-ROUND106-LANDING.json, review_landing.py HEAD origin/future-version, exit0, wall0.274s, reviewed b6fa3a3c9a4, trial merged tree1358ebecd32c. One of one new Lean sources has exact-source clean X20 evidence; no unsound constructs, raised limits, missing source hashes, co-author lines or out-of-lane changes. Only the authorized master append is non-additive. X21 is informational; no Pool-dependent credit. Subsequent changes are records only.
