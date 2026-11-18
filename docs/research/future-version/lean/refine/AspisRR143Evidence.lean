@@ -55,7 +55,8 @@ private theorem fresh_score (h : I → A) (u : Fin 6 → A) :
       if u 0 = h (source 0 0) then 1 else 0 := by
   by_cases hu : u 0 = u 1 <;>
     simp [hu,score,E,freshGame,pre,post,eval,fresh,run,modes,honest,shared,
-    Round139.cache,put,source,leaf,parent,Round141.extend]
+    Round139.cache,put,source,leaf,parent,Round141.extend] <;>
+    split_ifs <;> norm_num
 
 theorem bad_point (h : I → A) (u : Nat → A) :
     Bad modes shared h u pre (honest 0) := by
@@ -115,7 +116,7 @@ theorem independent_suffix_violator :
       _ = mean (fun a : Bool => mean (fun b : Bool =>
           if a = true ∧ b = false then (1:ℚ) else 0)) :=
         bit_mean (fun a => mean (fun b : Bool => if a = true ∧ b = false then 1 else 0))
-      _ = 1/4 := by norm_num [mean,Fintype.sum_bool]
+      _ = 1/4 := by norm_num [mean,Fintype.sum_bool,Finset.filter_insert,Finset.filter_singleton]
 
 /-- Dropping D1 on a prefix-address honest read destroys the exact law:
 the actual answers always agree; independent tape answers agree with mass1/2. -/
