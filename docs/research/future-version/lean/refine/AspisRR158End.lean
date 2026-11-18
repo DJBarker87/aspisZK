@@ -44,7 +44,9 @@ theorem acceptance_mass_eq (D : LiteralByteProtocol.Decoder) (coins : HonestIdea
   have eq := reused_iff_accepts D H coins
   rw [← run_projection] at eq
   simp only [eq]
-  by_cases ok : (run H (T D)).2.1.2 = true <;> simp only [if_pos ok,if_neg ok]
+  by_cases ok : (run H (T D)).2.1.2 = true
+  · simp only [if_pos ok]
+  · simp only [if_neg ok]
 
 theorem fresh_mass (D : LiteralByteProtocol.Decoder) :
     lazyMean (erase (T D)) emptyTable
