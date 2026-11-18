@@ -55,40 +55,65 @@ theorem request_amount_slice10 :
     deposit_transport.INSTRUCTION_AMOUNT_OFFSET,List.slice,
     Array.to_slice,RequestAmount10,Array.make,Slice.eq_iff]
 
+theorem mapped_source_ok10 {T E E' F : Type}
+    (inst : core.ops.function.FnOnce F E E') (source : Result (core.result.Result T E))
+    (r : core.result.Result T E) (f : F) (value : T)
+    (observed : source = .ok r)
+    (mapped : core.result.Result.map_err inst r f = .ok (.Ok value)) :
+    source = .ok (.Ok value) := by
+  cases r with
+  | Ok old =>
+    have same : old = value := core.result.Result.Ok.inj (Result.ok_injective mapped)
+    simpa [same] using observed
+  | Err error =>
+    unfold core.result.Result.map_err at mapped
+    obtain ⟨out,_,mapped⟩ := bind_ok_inv _ _ _ mapped
+    have bad := Result.ok_injective mapped
+    cases bad
+
+theorem request_scalar10 : core.num.U32.from_le_bytes RequestAmount10 = 1#u32 := by rfl
+
 theorem decoded_request_amount10 (request : deposit.DepositRequestV1)
     (success : pair_forest.decode_pair_forest_deposit_instruction_v1 OneData10 = .ok (.Ok request)) :
     request.amount = 1#u32 := by
   unfold pair_forest.decode_pair_forest_deposit_instruction_v1
     deposit_transport.decode_deposit_instruction_with_magic_v1 at success
   rw [request_amount_slice10] at success
+  simp only [bind_ok,uncurry_apply_pair] at success
+  rw [copy_array_slice10] at success
+  simp only [bind_ok,uncurry_apply_pair,core.result.Result.map_err,
+    core.result.Result.Insts.CoreOpsTry.branch,request_scalar10] at success
   accepted_steps success
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
-    simp_all only [Aeneas.Std.lift,Result.ok.injEq,copy_array_slice10,core.result.Result.Ok.injEq]
-    subst_vars
     rfl
 
 theorem loaded_amount10 (pool : solana_pubkey.Pubkey)
     (a : Fin 8 → solana_account_info.AccountInfo) (inputs : pair_forest.DepositInputsV1)
     (success : pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) OneData10 = .ok (.Ok inputs)) :
     inputs.amount = 1#u32 := by
-  unfold pair_forest.load_deposit_inputs_v1 at success
-  accepted_steps success
-  all_goals
-    have he := core.result.Result.Ok.inj (Result.ok_injective success)
-    cases he
-    have observed : ∃ request : deposit.DepositRequestV1,
-        pair_forest.decode_pair_forest_deposit_instruction_v1 OneData10 = .ok (.Ok request) ∧
-        request.amount = _ := by
-      exact ⟨_,by assumption,rfl⟩
-    obtain ⟨request,decoded,same⟩ := observed
-    exact same.symm.trans (decoded_request_amount10 request decoded)
+  have observed : ∃ request : deposit.DepositRequestV1,
+      pair_forest.decode_pair_forest_deposit_instruction_v1 OneData10 = .ok (.Ok request) ∧
+      inputs.amount = request.amount := by
+    unfold pair_forest.load_deposit_inputs_v1 at success
+    accepted_steps success
+    all_goals
+      have he := core.result.Result.Ok.inj (Result.ok_injective success)
+      cases he
+      refine ⟨_,?_,rfl⟩
+      eapply mapped_source_ok10
+      · assumption
+      · assumption
+  obtain ⟨request,decoded,same⟩ := observed
+  exact same.trans (decoded_request_amount10 request decoded)
 
 #print axioms token_array_slice10
 #print axioms amount_slice10
 #print axioms copy_array_slice10
 #print axioms request_amount_slice10
+#print axioms mapped_source_ok10
+#print axioms request_scalar10
 #print axioms decoded_request_amount10
 #print axioms loaded_amount10
 end AspisRefine.BorrowFix10
