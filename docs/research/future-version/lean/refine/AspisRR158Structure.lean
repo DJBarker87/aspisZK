@@ -60,8 +60,7 @@ theorem selected_cut (input : Input) (D : LiteralByteProtocol.Decoder) :
   have read : Read (eval H (erase (Round157.campaign D))).1 probe := by
     rw [← run_projection,(Round157.actual D H).1]
     apply List.mem_map.mpr
-    exact ⟨(probe,H probe),List.mem_cons_of_mem _ (List.mem_append_right _
-      (List.mem_cons_of_mem _ (List.mem_append_right _ List.mem_cons_self))),rfl⟩
+    exact ⟨(probe,H probe),(by simp only [List.mem_cons,List.mem_append,eq_self_iff_true,or_true,true_or]),rfl⟩
   have off := (AllAddressCollisionTrace.outside_at_read (0:State) BinRawByteCollisionTargets.pred H
     (eval H (erase (Round157.campaign D))).1 (2*Round89.cellCount 18+1264)
     (FS.eval_consistent H _) (Round157.budget D H) clean probe read).1

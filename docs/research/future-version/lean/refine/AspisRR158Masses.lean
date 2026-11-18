@@ -24,8 +24,7 @@ theorem probe_read (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → 
     Read (eval H (erase (campaign f D))).1 probe := by
   rw [← run_projection,(actual f D H).1]
   apply List.mem_map.mpr
-  exact ⟨(probe,H probe),List.mem_cons_of_mem _ (List.mem_append_right _
-    (List.mem_cons_of_mem _ (List.mem_append_right _ List.mem_cons_self))),rfl⟩
+  exact ⟨(probe,H probe),(by simp only [List.mem_cons,List.mem_append,eq_self_iff_true,or_true,true_or]),rfl⟩
 
 /-- The chosen zero probe lies in the original initial-state collision arm. -/
 theorem gate_collision (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
