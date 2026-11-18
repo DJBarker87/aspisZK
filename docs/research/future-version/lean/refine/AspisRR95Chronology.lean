@@ -72,16 +72,16 @@ theorem raw_location (es : List Cell) (i : Nat) (a : Bytes) (v : State)
       | succ i =>
         have tail : (raw es)[i]? = some (a,v) := by simpa [raw] using hit
         rcases ih i tail with ⟨pre,post,s,eq,idx⟩ | ⟨pre,post,x,h,c,j,eq,read⟩
-        · exact Or.inl ⟨e::pre,post,s,by simp [eq],by simpa [raw] using congrArg (·+1) idx⟩
-        · exact Or.inr ⟨e::pre,post,x,h,c,j,by simp [eq],read⟩
+        · exact Or.inl ⟨.outside source b w :: pre,post,s,by simp [eq],by simpa [raw] using congrArg (·+1) idx⟩
+        · exact Or.inr ⟨.outside source b w :: pre,post,x,h,c,j,by simp [eq],read⟩
     | call x h c =>
       by_cases lt : i < c.log.length
       · exact Or.inr ⟨[],es,x,h,c,i,rfl,by simpa [raw,List.getElem?_append,lt] using hit⟩
       · have tail : (raw es)[i-c.log.length]? = some (a,v) := by
           simpa [raw,List.getElem?_append,lt] using hit
         rcases ih _ tail with ⟨pre,post,s,eq,idx⟩ | ⟨pre,post,y,g,d,j,eq,read⟩
-        · exact Or.inl ⟨e::pre,post,s,by simp [eq],by simp only [raw,List.flatMap_cons,List.length_append]; omega⟩
-        · exact Or.inr ⟨e::pre,post,y,g,d,j,by simp [eq],read⟩
+        · exact Or.inl ⟨.call x h c :: pre,post,s,by simp [eq],by simp only [raw,List.flatMap_cons,List.length_append]; omega⟩
+        · exact Or.inr ⟨.call x h c :: pre,post,y,g,d,j,by simp [eq],read⟩
 
 /-- Game outside cells are exactly adversary or sampler work; verifier work
 is appended later. This is derived from the operational syntax. -/
@@ -96,10 +96,11 @@ theorem game_sources {Seed : Type} (H : Bytes → State)
   | output f => simp [VisitTrace.game,scan]
   | hash a k ih =>
     intro source b v mem
-    simp only [VisitTrace.game,scan,VisitTrace.Origin.noConfusion,ite_false,List.mem_cons] at mem
-    rcases mem with eq | mem
-    · cases eq; exact Or.inl rfl
-    · exact ih (H a) j xs hs (q+1) _ source b v mem
+    change Cell.outside source b v ∈ Cell.outside .adversary a (H a) :: _ at mem
+    rcases List.mem_cons.mp mem with he | ht
+    · have hs : source = .adversary := Cell.outside.inj he |>.1
+      exact Or.inl hs
+    · exact ih (H a) j xs hs (q+1) _ source b v ht
   | prove x w k ih =>
     by_cases rel : LiteralProtocol.relation x w
     · simp only [VisitTrace.game,if_pos rel,VisitTrace.invoke,scan_seq,scan_lift_simulator,
