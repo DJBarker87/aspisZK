@@ -49,10 +49,11 @@ theorem cuts_seq (H : Bytes → State) (P : Trace SRun O) (k : O → Trace SRun 
           ⟨source,a,H a,log,calls⟩)) (ih (H a) (log ++ [(a,H a)]) calls)
   | visit x h call next ih =>
       simp only [VisitTrace.seq,run,Round72.cuts,run_seq]
-      dsimp only at *
-      simpa only [List.map_append,List.map_cons,List.map_nil,extendCall,List.append_assoc,
-        List.singleton_append] using
-        ih log (calls ++ [⟨x,h,call,(run H next).1⟩])
+      have step := ih log (calls ++ [⟨x,h,call,(run H next).1⟩])
+      dsimp only at step
+      simp only [List.map_append,List.map_cons,List.map_nil,extendCall,List.append_assoc,
+        List.singleton_append] at step
+      exact step
 
 theorem prefix_cut (H : Bytes → State) (P : Trace SRun O) (k : O → Trace SRun R)
     (i : Nat) (f : Round72.QueryCut)
