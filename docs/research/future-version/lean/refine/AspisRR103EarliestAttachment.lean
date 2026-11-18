@@ -28,6 +28,7 @@ theorem earliest_attachment (H : Bytes → State) (x0 : Public) (iv : State)
     (code : Fin n → Public → History → Program Bytes State (JointCall SRun))
     (provider : ChronologicalProviderFixed n c code)
     (law : ConditionalTableLawFixed (Round47.simulator runs) n code)
+    (sourceBudget : Round71.SourceOpeningBudget code)
     (nc pc : Nat → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)
     (coins : HonestIdeal.Coins) :
     let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩
@@ -59,7 +60,9 @@ theorem earliest_attachment (H : Bytes → State) (x0 : Public) (iv : State)
         (∀ pos : Fin 22, Round69.Available' f.beforeCalls f.beforeCalls.length s.2.1
           (index q kind pos.val)) ∧
         Round96.rawChoice q ∈ AspisRR.RootCoverage.choices 22 ∧
-        Round96.rawChoice q ⊆ Round73.opened f (s.2.1,kind) := by
+        Round96.rawChoice q ⊆ Round73.opened f (s.2.1,kind) ∧
+        (Round73.opened f (s.2.1,kind)).card ≤
+          264 * Round71.k f.beforeCalls f.beforeCalls.length s.2.1 := by
   intro G T z honest budget accepted noMissing noCollision noDuplicate noOutside noReuse
     hashBudget samplerTotal p q kind k v candidate
   obtain ⟨d,minimal⟩ := Round100.earliest_index (fun block : Fin 8 =>
@@ -153,7 +156,9 @@ theorem earliest_attachment (H : Bytes → State) (x0 : Public) (iv : State)
   obtain ⟨w,whit,_,winst⟩ := Round96.ownerAt_calls _ _ s owner
   refine ⟨d,i,j,f,s,atCut,address,len,allFresh,decoded,family,
     Round75.experiment_count H sample code nc pc adv Q_H Q_S D AspisR33.dV_aspisR33 hashBudget samplerTotal,
-    slot,selected,⟨w,whit,winst⟩,prior⟩
+    slot,selected,⟨w,whit,winst⟩,prior.1,prior.2.1,prior.2.2.1,prior.2.2.2,
+    Round73.opened_cap H T j f atCut
+      (Round71.operational_budgets H sample code sourceBudget nc pc adv D) (s.2.1,kind)⟩
 
 #print axioms earliest_attachment
 end AspisRR.Round103
