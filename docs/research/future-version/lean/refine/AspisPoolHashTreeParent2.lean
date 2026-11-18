@@ -14,7 +14,7 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1
   simp only [List.setSlice!,List.mem_append] at hm
   rcases hm with (hm | hm) | hm
   · exact hx x (List.mem_of_mem_take hm)
-  · exact hy x hm
+  · exact hy x (List.mem_of_mem_take hm)
   · exact hx x (List.mem_of_mem_drop hm)
 
 @[step] theorem permutation_step (s : State) (hc : CanonicalWords11 s) :
@@ -35,6 +35,14 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1
   unfold aspis_statement.poseidon2.merkle_node_compress_v3
   unfold aspis_statement.poseidon2.DIGEST_ELEMS aspis_statement.poseidon2.POSEIDON2_WIDTH
   step*
+  all_goals first
+    | (change ∀ x ∈ _, Canon x
+       rw [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post]
+       exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr)
+    | (simp_all only [Usize.wrapping_sub_val_eq, UScalar.ofNatCore_val_eq]; scalar_tac)
+    | (intro x hx
+       simp only [Array.make,List.mem_cons,List.mem_singleton] at hx
+       rcases hx with h | h | h | h | h | h | h | h <;> subst x <;> assumption)
 
  theorem tree_parent_success : TreeParentGoal12 := by
   intro left right hl hr
