@@ -9,8 +9,11 @@ open aspis_statement.pool_v1.root_history
 
  theorem root_capacity : POOL_V1_ROOT_HISTORY_CAPACITY = .ok (256#usize) := by
   unfold POOL_V1_ROOT_HISTORY_CAPACITY POOL_V1_ROOT_HISTORY_CAPACITY_LOG2
-  apply UScalar.shl_equiv
-  scalar_tac
+  have hs : (1#usize <<< 8#u8) ⦃ fun x => x = 256#usize ⦄ := by
+    step*
+    all_goals scalar_tac
+  obtain ⟨out,he,rfl⟩ := spec_result hs
+  exact he
 
  theorem root_location_success : RootLocationGoal12 := by
   intro sequence
