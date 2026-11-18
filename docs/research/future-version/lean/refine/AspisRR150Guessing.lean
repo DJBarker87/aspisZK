@@ -20,15 +20,22 @@ theorem class_sum_bound {T L : Type} [Fintype T]
     (cell : ∀ l ∈ classes g,
       mean (fun t => if g t = l ∧ E t then (1:ℚ) else 0) ≤ d) :
     mean (fun t => if E t then (1:ℚ) else 0) ≤ (P:ℚ)*d := by
-  let L' := {l // l ∈ classes g}
-  have cover : ∀ t, E t → ∃ l : L', g t = l.val ∧ E t := by
-    intro t ht
-    exact ⟨⟨g t, Finset.mem_image.mpr ⟨t,Finset.mem_univ _,rfl⟩⟩,rfl,ht⟩
   calc
-    _ ≤ ∑ l : L', mean (fun t => if g t = l.val ∧ E t then (1:ℚ) else 0) :=
-      Round149.cover_mass E (fun (l : L') (t : T) => g t = l.val ∧ E t) cover
-    _ ≤ ∑ _l : L', d := Finset.sum_le_sum (fun l _ => cell l.val l.property)
-    _ = ((classes g).card:ℚ)*d := by simp [L']
+    _ ≤ mean (fun t => ∑ l ∈ classes g, if g t = l ∧ E t then (1:ℚ) else 0) := by
+      apply Round149.mean_mono; intro t
+      have nn : ∀ l : L, 0 ≤ (if g t = l ∧ E t then (1:ℚ) else 0) := by
+        intro l; split_ifs <;> norm_num
+      by_cases h : E t
+      · have mem : g t ∈ classes g := Finset.mem_image.mpr ⟨t,Finset.mem_univ _,rfl⟩
+        simpa only [h,and_true,ite_true] using
+          (Finset.single_le_sum (fun l _ => nn l) mem)
+      · simp only [h,and_false,ite_false,Finset.sum_const_zero]
+        exact le_rfl
+    _ = ∑ l ∈ classes g, mean (fun t => if g t = l ∧ E t then (1:ℚ) else 0) := by
+      simp only [mean,Finset.sum_div]
+      rw [Finset.sum_comm]
+    _ ≤ ∑ _l ∈ classes g, d := Finset.sum_le_sum (fun l hl => cell l hl)
+    _ = ((classes g).card:ℚ)*d := by simp
     _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast count) nonneg
 
 /-- The view is any function of rest and g(rest,block). All previous misses
@@ -106,14 +113,24 @@ theorem adaptive_guessing_class_two {A K X L : Type}
           all_goals split_ifs <;> norm_num <;> simp_all
         _ = mean (fun v : Fin B₁ → A => if hits (choose₁ x l) v W₁ = true then (1:ℚ) else 0) +
             mean (fun w : Fin B₂ → K => if hits (choose₂ x l) w W₂ = true then (1:ℚ) else 0) := by
-          rw [mean_add,mean_prod,mean_prod]
-          simp only [mean_const]
+          rw [mean_add]
+          congr 1
+          · simpa only [mean_const] using
+              (mean_prod (fun (v : Fin B₁ → A) (_w : Fin B₂ → K) =>
+                if hits (choose₁ x l) v W₁ = true then (1:ℚ) else 0))
+          · simpa only [mean_const] using
+              (mean_prod (fun (_v : Fin B₁ → A) (w : Fin B₂ → K) =>
+                if hits (choose₂ x l) w W₂ = true then (1:ℚ) else 0))
         _ ≤ _ := add_le_add (adaptive_guessing B₁ W₁ (choose₁ x l) range₁)
           (adaptive_guessing B₂ W₂ (choose₂ x l) range₂))
   calc
     _ ≤ ∑ x, weight x * ((P:ℚ)*
         ((W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ)))) :=
-      Finset.sum_le_sum (fun x _ => mul_le_mul_of_nonneg_left (one x) (positive x))
+      by
+        apply Finset.sum_le_sum; intro x _
+        apply mul_le_mul_of_nonneg_left _ (positive x)
+        convert one x using 1
+        apply mean_congr; intro v; split_ifs <;> rfl
     _ = _ := by rw [← Finset.sum_mul,normalized,one_mul]
 
 #print axioms class_sum_bound
