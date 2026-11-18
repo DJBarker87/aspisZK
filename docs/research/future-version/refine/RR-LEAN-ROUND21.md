@@ -7712,3 +7712,29 @@ Plan for (a). The source derives each leaf salt as H(LEAF_SALT tag ‖ attempt b
 Plan for (b). B ≤ (number of honest calls) × 3 trees × 2^18 leaves. The number of honest calls is bounded by the prove-query count, which is an existing parameter.
 Round 121 ONE deliverable: (a). Derive AdaptiveSaltMinEntropy, i.e. honest salts conditionally uniform given the pre-draw history up to the seed-guess term, from (i) a NAMED coin-law premise (per-attempt salt seed uniform over 256 bits: HW-SPEC K2/E1''; cite it, with a satisfier and a violator) and (ii) round 102's lazy-sampling lemma applied to the salt-derivation reads. Cite the privacy lead's HonestPrelude for the derivation shape if it is importable; otherwise mirror the exact source shape. Obligation 12 will reuse it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Correction to the round-120 plan (zk-11, 18 November 2026)
+
+The coin-law premise belongs to HW-SPEC E3' (section 13: the per-attempt salt seed drawn through the entropy provider is uniform over its full width and independent of every earlier draw, attempt, call and secret). It does NOT belong to K2, which concerns NOTE salts (8 M31 limbs, about 248 bits). The width must be QUOTED from the client source, not assumed to be 256. The first round-121 run was stopped before writing anything and relaunched with the premise renamed CoinLawE3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## External evidence: the privacy lead's prover-model bridge (zk-11, 18 November 2026)
+
+The bridge is on codex/pv-pmodel-bridge-20261118 at 896b4a14ecd (evidence/pv-pmodel-20261118/bridge/BRIDGE-RESULT.md). It was compiled in X20 only (p0/rr/objs-x20, no retired root), against our hashes at 34d19637dfa. It checks the joined prelude plus first-tree model against Round95.HonestRunsClassified, body by body.
+- PROVED: WellFormedCommit; saved-leaf, internal-node and completion-build coverage; CompletedRootsBody, via Round54.BuiltRoot and RootRead; SavesStructured; TranscriptChained, vacuously on this prefix since no squeeze read occurs yet; InstancePerCall, for a singleton call; source heights of 18.
+- FALSE as it stands: HonestReadsClassified. The cause is on the model side: the model's encoder is unconstrained, so an empty payload gives a 34-byte C1 leaf that fits none of our eleven kinds. With the source width restriction (480-byte payloads) every read is typed. The privacy lead will fix the encoder to the source width.
+- Census: every prelude read maps onto our kinds (statement → publicDigest; precommit → binding; seeds → tagged 0-3; expansions → tagged 4-5; leaf salts → tagged 6). No read falls outside them, so our round-82 census has NO gap.
+- Limit: the "code" given to our predicate is a snapshot adapter, not causal code. An attachment of the model's real program (code/eval) to our code parameter is still OWED. Until then this is strong but partial evidence that the corrected premise matches the real prover. It is not a proof that the real prover satisfies it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 121, and the corrected salt-law route (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. The pinned seed width is 32 bytes, so w = 256 (quoted from source). CoinLawE3 is defined with a satisfier and a violator. The finite-kernel diagnostic is right: a POINTWISE bound "conditioned on the whole history, including earlier salts from the same seed" can fail, so round 120's AdaptiveSaltMinEntropy, as stated, is not derivable.
+Corrected route: an UNCONDITIONED, identical-until-bad game hop, which is the standard argument.
+(1) Bad event SeedGuess. Some NON-HONEST read (adversary or sampler origin) has an input equal to an honest salt-derivation input of some attempt. That input contains that attempt's 256-bit secret seed.
+(2) Pr[SeedGuess] ≤ (Q_H + Q_S)·A / 2^256, where A is the number of honest attempts. This is a union over unconditioned probability: by CoinLawE3 each seed is uniform and independent of everything before its draw, and the adversary's view depends on the seed only through oracle answers at inputs containing it, which are fresh unless queried. That is round 102's lazy-sampling lemma.
+(3) Off SeedGuess, every honest salt is the answer at an input that no non-honest read ever made, so it is distributed as a FRESH uniform value. The ideal game, where salts are independent uniform values, is identical until SeedGuess.
+(4) Obligations 10 and 12 then compute their masses in the ideal game and add Pr[SeedGuess].
+A = (number of honest calls) × (max attempts per call), with the retry bound taken from the source retry loop (cite it) or kept as a parameter R. Aborted attempts count in A: their seeds are drawn too.
+Round 122 ONE deliverable: (1)-(3). Obligations 10 and 12 consume it next.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
