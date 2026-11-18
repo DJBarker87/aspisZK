@@ -9,6 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace
+open OraclePortStoredExperimentC4
 variable {O R : Type}
 attribute [local instance] Classical.propDecidable
 
