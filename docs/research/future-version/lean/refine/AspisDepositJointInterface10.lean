@@ -233,15 +233,15 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
   simp only [lane,page,bind_ok,select]
-  simp only [Prod.casesOn,bind_tc_eq,bind_ok]
+  try simp only [Prod.casesOn,bind_tc_eq,bind_ok]
   rw [planOk]
   simp only [bind_ok]
   rw [prepare_existing10]
   simp only [bind_ok]
-  simp only [Prod.casesOn,bind_tc_eq,bind_ok]
+  try simp only [Prod.casesOn,bind_tc_eq,bind_ok]
   rw [settle]
   simp only [bind_ok]
-  simp only [Prod.casesOn,bind_tc_eq,bind_ok]
+  try simp only [Prod.casesOn,bind_tc_eq,bind_ok]
   rw [writes]
   simp only [bind_ok]
 
@@ -323,6 +323,7 @@ theorem boundaries_joint10 (a : Fin 8 → solana_account_info.AccountInfo)
   · intro _; exact heightSdk
   · simp [Body10,AspisRefine.BorrowFix6Corrected.AllCallsSucceeded]
 
+#print prefix AspisX2.pair_forest.process_pair_forest_deposit_with_runtime_v1
 #print axioms boundaries_joint10
 #print axioms source_sites_unique10
 #print axioms prepare_existing10
