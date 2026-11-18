@@ -98,7 +98,7 @@ def states7 (ks : Fin 7 → solana_pubkey.Pubkey) (i : Fin 5) : PhysicalAccountS
   | _ => stage7 ks 0#u8 2#u8 2#u8 1#u64
 
 def roots7 (ks : Fin 7 → solana_pubkey.Pubkey)
-    (infos : Fin 10 → Slice solana_account_info.AccountInfo) (i : Fin 3) : Execution21 :=
+    (infos : Fin 9 → Slice solana_account_info.AccountInfo) (i : Fin 3) : Execution21 :=
   let src := if i.val = 0 then ks 3 else ks 2
   let dst := if i.val = 0 then ks 2 else ks 4
   wrap7 (infos ⟨2*i.val,by omega⟩) (ks 0) (states7 ks ⟨i.val,by omega⟩)
@@ -107,23 +107,23 @@ def roots7 (ks : Fin 7 → solana_pubkey.Pubkey)
       (states7 ks ⟨i.val,by omega⟩) (states7 ks ⟨i.val+1,by omega⟩))
 
 def failure7 (ks : Fin 7 → solana_pubkey.Pubkey)
-    (infos : Fin 10 → Slice solana_account_info.AccountInfo) : ObservedTransaction13 :=
+    (infos : Fin 9 → Slice solana_account_info.AccountInfo) : ObservedTransaction13 :=
   let a := states7 ks 4
   let nested := call7 (infos 7) (ks 0) a a (.atom a a) false
   let outer := call7 (infos 6) (ks 5) a a nested false
   (⟨[outer],states7 ks 3,a,a,a,false⟩,[(outer,[])])
 
 def quiet7 (ks : Fin 7 → solana_pubkey.Pubkey)
-    (infos : Fin 10 → Slice solana_account_info.AccountInfo) : Execution21 :=
+    (infos : Fin 9 → Slice solana_account_info.AccountInfo) : Execution21 :=
   call7 (infos 8) (ks 5) (states7 ks 4) (states7 ks 4) (.atom (states7 ks 4) (states7 ks 4))
 
 def transactions7 (ks : Fin 7 → solana_pubkey.Pubkey)
-    (infos : Fin 10 → Slice solana_account_info.AccountInfo) : List ObservedTransaction13 :=
+    (infos : Fin 9 → Slice solana_account_info.AccountInfo) : List ObservedTransaction13 :=
   [committed6 (roots7 ks infos 0),committed6 (roots7 ks infos 1),
     committed6 (roots7 ks infos 2),failure7 ks infos,committed6 (quiet7 ks infos)]
 
 def observations7 (ks : Fin 7 → solana_pubkey.Pubkey)
-    (infos : Fin 10 → Slice solana_account_info.AccountInfo) : Observations1 :=
+    (infos : Fin 9 → Slice solana_account_info.AccountInfo) : Observations1 :=
   [[scopedReceipts16 (ks 1) [] (roots7 ks infos 0)],
    [scopedReceipts16 (ks 1) [] (roots7 ks infos 1)],
    [scopedReceipts16 (ks 1) [] (roots7 ks infos 2)],[],[[]]]
@@ -136,7 +136,7 @@ theorem stage_vault7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Injecti
   simp [stage7,named_distinct7 ks h 2 6 (by decide)]
 
 theorem roots_physical7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Injective ks)
-    (infos : Fin 10 → Slice solana_account_info.AccountInfo) (i : Fin 3) :
+    (infos : Fin 9 → Slice solana_account_info.AccountInfo) (i : Fin 3) :
     PhysicalTransaction (ks 0) (ks 1) (ks 2) (committed6 (roots7 ks infos i))
       [scopedReceipts16 (ks 1) [] (roots7 ks infos i)] := by
   have neq := named_distinct7 ks h
@@ -144,21 +144,21 @@ theorem roots_physical7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Inje
   fin_cases i <;> unfold roots7 <;> dsimp only
   all_goals apply transfer_physical7
   all_goals try exact neq 0 1 (by decide)
-  all_goals try (simp only [states7,state]; exact (token_byte_amount3 _ _ _).1)
-  all_goals try (simp only [states7,state]; exact (token_byte_amount3 _ _ _).1.2.1)
-  all_goals simp only [states7,state]
+  all_goals try (dsimp only [states7]; simp only [state]; exact (token_byte_amount3 _ _ _).1)
+  all_goals try (dsimp only [states7]; simp only [state]; exact (token_byte_amount3 _ _ _).1.2.1)
+  all_goals dsimp only [states7]; simp only [state]
   all_goals apply byte_transfer6
   all_goals try exact neq _ _ (by decide)
   all_goals simp [movement3,neq 3 2 (by decide),neq 2 3 (by decide),neq 2 4 (by decide),neq 4 2 (by decide)]
 
 theorem joint_premises7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Injective ks)
-    (infos : Fin 10 → Slice solana_account_info.AccountInfo) :
+    (infos : Fin 9 → Slice solana_account_info.AccountInfo) :
     (states7 ks 0 (ks 2)).copied_data.deref.val.length = 165 ∧
     Transactions13 (transactions7 ks infos) (states7 ks 0) (states7 ks 4) ∧
     List.Forall₂ (PhysicalTransaction (ks 0) (ks 1) (ks 2))
       (transactions7 ks infos) (observations7 ks infos) ∧
     (∀ i : Fin 5, vaultAmount1 (states7 ks i (ks 2)) =
-      some ([1,2,1,0,0][i.val]'(by have := i.isLt; simp; omega))) ∧
+      some ([1,2,1,0,0][i.val]'(by have := i.isLt; simp))) ∧
     (failure7 ks infos).1.committed = false ∧
     ((failure7 ks infos).1.rolledBack (ks 6)).copied_lamports.val + 1 =
       ((failure7 ks infos).1.before (ks 6)).copied_lamports.val ∧
@@ -166,11 +166,11 @@ theorem joint_premises7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Inje
   have state := stage_vault7 ks h
   have failed : PhysicalTransaction (ks 0) (ks 1) (ks 2) (failure7 ks infos) [] := by
     have data : (states7 ks 4 (ks 2)).copied_data = (states7 ks 3 (ks 2)).copied_data := by
-      simp only [states7,state]
+      dsimp only [states7]; simp only [state]
     exact ⟨⟨data,rfl⟩,fun _ => data,by simp [failure7]⟩
   refine ⟨?_,?_,?_,?_,rfl,?_,?_⟩
-  · simp only [states7,state]; exact (token_byte_amount3 _ _ _).1.2.1
-  · exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  · dsimp only [states7]; simp only [state]; exact (token_byte_amount3 _ _ _).1.2.1
+  · exact ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
   · exact .cons (roots_physical7 ks h infos 0) (.cons (roots_physical7 ks h infos 1)
       (.cons (roots_physical7 ks h infos 2) (.cons failed (.cons
         (quiet_physical7 _ _ _ _ _ (named_distinct7 ks h 5 0 (by decide))
@@ -183,7 +183,7 @@ theorem joint_premises7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Inje
 Every supplied slice is accepted without length/key/borrow hypotheses. -/
 theorem joint_satisfier7 (sdk : AspisContracts.SdkTypeModels.poolPubkeyBytes) :
     ∃ ks : Fin 7 → solana_pubkey.Pubkey, Function.Injective ks ∧
-      ∀ infos : Fin 10 → Slice solana_account_info.AccountInfo,
+      ∀ infos : Fin 9 → Slice solana_account_info.AccountInfo,
       (states7 ks 0 (ks 2)).copied_data.deref.val.length = 165 ∧
       Transactions13 (transactions7 ks infos) (states7 ks 0) (states7 ks 4) ∧
       List.Forall₂ (PhysicalTransaction (ks 0) (ks 1) (ks 2))
