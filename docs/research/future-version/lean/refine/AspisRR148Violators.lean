@@ -13,6 +13,8 @@ theorem publishing_safe (u : Nat → Round140.A) :
     ¬Round146.Alias Round140.shared Round140.H u publishing := by
   simp [Round146.Alias,Round146.Core.Alias,Round146.Core.event,Round146.lower,
     publishing,Round146.fixed,Round140.publishesLabel,Round140.shared,put]
+  intro a b
+  have hb := b.isLt
   omega
 
 theorem publishing_offAlias : ¬AddressOnlyOffAlias (Set.univ : Set Unit) ({1} : Set Nat)
@@ -81,11 +83,13 @@ theorem leaf_answer_mass :
     mean (fun u : Fin 2 → A => if Round146.Bad leakShared leakH (Round141.extend 0 u)
       (.done ()) (leafLeak (fun _ => 0)) then (1:ℚ) else 0) = 0 ∧
     (1:ℚ) > 1/7 + 0 := by
-  simp [leak_run,Hit,leakPost,Round139.touched,Round139.Hidden,leakDet,
-    leakShared,Round139.freshCache,Round139.cache,put,Round139.programmed,
-    Round146.Bad,leak_safe,Round146.PreAny,Round146.Core.PreAny,Round146.Core.event,
-    Round146.lower,leafLeak,eval,mean_const]
-  norm_num
+  refine ⟨?_,?_,by norm_num⟩
+  · simp only [leak_run]
+    simp [Hit,leakPost,Round139.touched,Round139.Hidden,leakDet,
+      leakShared,Round139.freshCache,Round139.cache,put,mean_const]
+  · simp only [Round146.Bad,leak_safe,false_or]
+    simp [Round146.PreAny,Round146.Core.PreAny,Round146.Core.event,Round146.lower,
+      leafLeak,leakShared,Round139.cache,eval,put,mean_const]
 
 /-- Other structural premises are satisfiable for the leaf-answer leak;
 the failed publication premise is essential. -/
@@ -104,7 +108,7 @@ theorem leaf_answer_other (c : Unit → A) :
     constructor
     · intro i a hi
       cases i with
-      | inl j => cases j; simpa [leak_run,leakDet,leakShared] using hi
+      | inl j => cases j; simpa [leak_run,leakDet,leakShared,eq_comm] using hi
       | inr j => simp [leakDet] at hi
     · intro i; cases i <;> simp [leakDet,leak_run]
   · intro u i hi
