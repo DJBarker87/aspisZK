@@ -111,10 +111,35 @@ theorem numerical_violator (D : LiteralByteProtocol.Decoder) (iv : State) (Q : N
   · intro H; exact if_neg (no_other_events D iv Q f l H).2.2.1
   · intro H; exact if_neg (no_other_events D iv Q f l H).2.2.2
 
+/-- The other four zero-epsilon hypotheses hold, while the duplicate one fails.
+The residual-only right side is numerically zero and reused acceptance is one. -/
+theorem dropping_duplicate_false (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)
+    (f : Input) (p : Parsed) (parsed : AspisOneTx.parseSummed f.stored = some p)
+    (base : Leaf) (coins : HonestIdeal.Coins) :
+    let T := trace f {base with label := committedRoot p 0}
+    MissingTarget T D 0 ∧ CollisionTarget T iv Q 0 ∧ OutsideTarget T D 0 ∧
+    ReuseTarget T D 0 ∧ ¬ DuplicateTarget T 0 ∧
+    ¬ (mass T (reused T coins) ≤ mass T (Round117.acceptedResidual D iv Q T coins) +
+      mass T (Round64.MissingLabelSHA2 D) + mass T (Round56.Collision iv Q) +
+      mass T (Round80.Outside2 D) + mass T (Round56.Reuse D)) := by
+  intro T
+  obtain ⟨a,r,d,m,c,o,u⟩ := numerical_violator D iv Q f p parsed base coins
+  change mass T (reused T coins) = 1 at a
+  change mass T (Round117.acceptedResidual D iv Q T coins) = 0 at r
+  change mass T Round67.DuplicateHonestLeaf = 1 at d
+  change mass T (Round64.MissingLabelSHA2 D) = 0 at m
+  change mass T (Round56.Collision iv Q) = 0 at c
+  change mass T (Round80.Outside2 D) = 0 at o
+  change mass T (Round56.Reuse D) = 0 at u
+  unfold MissingTarget CollisionTarget OutsideTarget ReuseTarget DuplicateTarget
+  rw [a,r,d,m,c,o,u]
+  norm_num
+
 #print axioms duplicate
 #print axioms no_other_events
 #print axioms reused_event
 #print axioms numerical_violator
+#print axioms dropping_duplicate_false
 end DuplicateCharge
 end AspisRR.Round154
 end
