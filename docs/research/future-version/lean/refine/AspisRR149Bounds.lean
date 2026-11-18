@@ -7,7 +7,7 @@ open Round147 Round148
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment
 attribute [local instance] Classical.propDecidable
-variable {I A O R Z C K V : Type} [DecidableEq I] [DecidableEq C]
+variable {I A O R Z C K V : Type} [DecidableEq I]
 
 /-- Composed actual-game MODEL bound with the fresh union discharged. -/
 theorem actual_hidden_bound
