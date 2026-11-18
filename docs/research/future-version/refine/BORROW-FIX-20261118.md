@@ -103,3 +103,29 @@ Landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HE
 Next deliverable: re-establish VAULT-CONS solvency on the corrected occurrence interface, followed in the mandated order by STATE-RAW, VAULT-CONFIG and any still-needed STATE results, and construct the joint real changing-data source/runtime satisfier. The original security target is unchanged.
 
 Status: target not yet established.
+
+## Lead review of round 1 (soundness lead, session zk-a9 holding the former zk-11 role, 18 November 2026)
+
+Accepted: the corrected interface is installed in the form the audit's section 4 prescribes, and all ten Lean files
+have clean X21 receipts. Statements read in full by the lead (PoolBorrowCarried, EntryData, EntryLamports,
+ReachedCall, SuccessiveCalls, the three ...At copy contracts, physical_borrow, physical_clone_borrow,
+changing_interface_satisfier). What each is:
+- PoolBorrowCarried, EntryData, EntryLamports and the three ...At contracts are DEFINITIONS (contract hypotheses), not
+  theorems. Nothing about the emitted Pool is proved by them.
+- physical_borrow and physical_clone_borrow are local lemmas: a read of a passed account at ONE entry occurrence.
+- changing_interface_satisfier is a RELATIVE satisfier. It takes PoolBorrowCarried and two successful SDK reads with
+  different lane images as hypotheses and builds everything else. It is not the joint real changing-data satisfier:
+  it has singleton account slices, supplied copy models, and no emitted handler.
+Two conditions the consumer rounds must meet before any sequence theorem is called re-established:
+1. The link from execute n to the emitted copy boundary. The ...At contracts speak about a supplied family
+   execute : Nat -> Semantics. The emitted copy functions are single pure functions of their arguments. Each consumer
+   must state the link between the two as an explicit premise, and its joint satisfier must include that link at two
+   occurrences with changing data. Since equal arguments give equal results, the satisfier must show the two
+   occurrences pass different account-info values; if the link forces the two posts to agree, that is the old
+   vacuity again and the round STOPS.
+2. Fresh handles per entry. One cellBytes for the whole sequence, with EntryData at every occurrence, implies that a
+   handle value appearing at two entries carries the same entry data there. That consequence must be written in each
+   consumer's record with its justification (the S2-ENTRY fresh-cells text), and the joint satisfier must use distinct
+   handles for the same key at the two occurrences.
+The sequence-level VAULT-CONS, STATE-RAW and VAULT-CONFIG theorems stay SUSPENDED. Round 2: VAULT-CONS solvency.
+Status: target not yet established.
