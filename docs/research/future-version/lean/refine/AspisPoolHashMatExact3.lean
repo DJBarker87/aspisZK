@@ -29,6 +29,8 @@ def matResult3 (a b c d : U32) : Array U32 4#usize :=
   all_goals norm_num [Canon,modWord3,UScalar.ofNatCore_val_eq,U64.wrapping_add_val_eq,U64.wrapping_mul_val_eq,
     UScalar.cast_val_eq,U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
   all_goals try simp (disch := omega) only [Nat.mod_eq_of_lt] at *
+  all_goals simp_all only [UScalar.cast_val_eq,U64.wrapping_add_val_eq,U64.wrapping_mul_val_eq,
+    U64.size,U64.numBits,UScalar.size,UScalarTy.numBits]
   all_goals omega
 
 #print axioms mat_exact3
