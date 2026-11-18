@@ -55,3 +55,13 @@ The upgrade-in-place plan rested on a wrong premise and was not carried out. A r
 The devnet question is back with the owner, with options: a fresh deployment of the pin's verifier and Pool at new
 addresses (recommended); an in-place Pool upgrade plus a newly registered verifier; or no devnet change for now. The
 read-only vault and freeze checks of the existing pools go ahead regardless. No devnet transaction has been sent.
+
+## 4. Devnet: option A, fresh deployment (owner, 18 November)
+
+Verbatim: "a". This answers the corrected item 2. The pin's verifier and Pool go to devnet at NEW addresses:
+- the verifier is made immutable and registered in the registry;
+- a new pool is initialised;
+- the upload and registry programs are reused, since their ELFs equal the pin's;
+- the old devnet pools are left untouched;
+- the read-only vault and freeze checks are repeated on the new pool.
+The RPC URL is never written to a file. Mainnet is not approved.
