@@ -23,7 +23,6 @@ attribute [local step] reconstruct_loop
   unfold IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level
   unfold aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
   step*
-  exact ⟨_,rfl,by assumption⟩
 
 #print axioms capacity3
 #print axioms reconstruct3
