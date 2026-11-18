@@ -51,13 +51,15 @@ theorem source_copy_bytes14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana
     (cells : PoolCellBytes) (lamports : PoolCellLamports)
     (base : account_write.AccountCopyV1) (head : Array U8 64#usize) :
     (SourceCopy10 token a cells lamports base head).copied_data.deref =
-      (TokenImage10 base token head (0#u8)).copied_data.deref := by rfl
+      (TokenImage10 base token head (0#u8)).copied_data.deref := by
+  simp [SourceCopy10,PutData10,alloc.vec.Vec.deref,alloc.vec.Vec.val]
 
 theorem vault_copy_bytes14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
     (cells : PoolCellBytes) (lamports : PoolCellLamports)
     (base : account_write.AccountCopyV1) (head : Array U8 64#usize) :
     (VaultCopy10 token a cells lamports base head).copied_data.deref =
-      (TokenImage10 base token head (1#u8)).copied_data.deref := by rfl
+      (TokenImage10 base token head (1#u8)).copied_data.deref := by
+  simp [VaultCopy10,PutData10,alloc.vec.Vec.deref,alloc.vec.Vec.val]
 
 theorem settle_relative14
     (token vaultAuthority : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
@@ -87,10 +89,13 @@ theorem settle_relative14
   unfold pair_forest.settle_deposit_transfer_v1
   rw [token_end10]
   simp only [lift,bind_ok,uncurry_apply_pair,token_suffix10,reorder]
-  simp [processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1,
+  have ss : Array.to_slice (Array.make 5#usize [a 4,a 3,a 6,a 5,a 7]) = SettlementSlice10 a := by
+    apply Slice.ext
+    simp [SettlementSlice10]
+  simp only [processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1,
     processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_copy_two_v1,
-    copy,deltaCopy,SettlementSlice10,Array.to_slice,Array.make_val,
-    core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
+    ss,copy,bind_ok,try_ok10,uncurry_apply_pair,deltaCopy]
+
 
 #print axioms delta_relative14
 #print axioms source_copy_bytes14
