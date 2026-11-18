@@ -36,6 +36,7 @@ theorem dataCalls_seq (H : Bytes → State) (T : Trace SRun O) (k : O → Trace 
   simp only [Round57.calls,List.filterMap_append]
   rw [← Round57.calls_scan H T,← Round57.calls_scan H (k (run H T).2.1)]
   rw [show (eval H (erase T)).2 = (run H T).2.1 from (congrArg Prod.snd (run_projection H T)).symm]
+  rfl
 
 theorem simCovered_seq (H : Bytes → State) (T : Trace SRun O) (k : O → Trace SRun R)
     (first : SimCovered H T) (last : SimCovered H (k (run H T).2.1)) : SimCovered H (seq T k) := by
