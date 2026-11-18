@@ -17,6 +17,14 @@ def tail (l0 a root : A) : Code I A Pi :=
   .ask .memo (source 0 6) (fun _ =>
     .ask (lastMode l0) (source 0 6) (fun _ => .done (l0,a,root)))
 
+theorem tail_lower (l0 a root : A) (seen : I → Prop) :
+    lower (tail l0 a root) seen = if seen (source 0 6) then
+      .ask .cache (source 0 6) (fun _ => .ask .cache (source 0 6) (fun _ => .done (l0,a,root)))
+    else
+      .ask .renew (source 0 6) (fun _ => .ask .cache (source 0 6) (fun _ => .done (l0,a,root))) := by
+  by_cases hs : seen (source 0 6) <;> by_cases hl : l0 = 0 <;>
+    simp [tail,lastMode,lower,hs,hl]
+
 def honest : Code I A Pi :=
   .ask .renew (source 1 7) (fun _ =>
   .ask .renew (source 0 0) (fun l0 => .ask .renew (source 1 0) (fun l1 =>
@@ -62,8 +70,8 @@ theorem actual_score (h : I → A) :
 theorem fresh_score (h : I → A) (u : Fin 9 → A) :
     score E (freshGame shared h (Round141.extend 0 u) pre honest post) =
       if u 1 = 0 then 1 else 0 := by
-  by_cases hu : u 1 = u 2 <;> by_cases hz : u 1 = 0 <;>
-    simp_all [score,Core.score,E,freshGame,Core.freshGame,pre,post,eval,Core.fresh,Core.run,lower,honest,tail,lastMode,shared,
+  by_cases hu : u 1 = u 2 <;>
+    simp [hu,score,Core.score,E,freshGame,Core.freshGame,pre,post,eval,Core.fresh,Core.run,lower,honest,tail_lower,shared,
       Round139.cache,put,source,leaf,parent,Round141.extend]
 
 theorem bad_formula (h : I → A) (u : Fin 9 → A) :
@@ -160,6 +168,7 @@ theorem transfer_instance :
   event_transfer shared 0 9 pre honest post bounded valid E
 
 
+#print axioms tail_lower
 #print axioms mode_depends
 #print axioms valid
 #print axioms bounded
