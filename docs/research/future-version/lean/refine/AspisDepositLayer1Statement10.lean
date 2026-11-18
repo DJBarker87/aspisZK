@@ -1,5 +1,9 @@
 import AspisVaultPoolScope9
 import AspisStateHandlerLogs5
+import contracts.CoreSliceIteratorModel_poolChunks10
+import contracts.CoreOptionResultCombinators_poolDeposit10
+import contracts.SdkTypeModels_poolAsRef10
+import contracts.SdkAddressDerivation_poolFind10
 import EntryOwnerX21
 import contracts.EntryLamports
 import contracts.EntryData
@@ -74,7 +78,11 @@ def Fixed10 : Prop :=
   AspisContracts.CoreArraySliceOps.poolSliceArrayEq ∧
   AspisContracts.CoreArraySliceOps.poolSliceArrayNe ∧
   AspisContracts.CoreOptionResultCombinators.poolIsOkAnd ∧
-  AspisContracts.CoreOptionResultCombinators.poolResultOk
+  AspisContracts.CoreOptionResultCombinators.poolResultOk ∧
+  AspisContracts.CoreOptionResultCombinators.poolDeposit10 ∧
+  AspisContracts.SdkTypeModels.poolAsRef10 ∧
+  AspisContracts.SdkAddressDerivation.poolFind10 ∧
+  AspisContracts.CoreSliceIteratorModel.poolChunks10
 
 /-- Pure branch guard on this entry image, not a borrow through another
 execution. Offset 88 is the lane's next_leaf_index; root-history capacity=256.
@@ -181,7 +189,8 @@ def DepositLayer1Statement10 : Prop :=
     plan.source = (a 4).key ∧ plan.mint = (a 3).key ∧
     plan.vault = (a 6).key ∧ plan.authority = (a 5).key ∧
     plan.amount.val = inputs.amount.val ∧
-    scopedReceipts16 token [] root = [(plan.instruction,[pool])]
+    scopedReceipts16 token [] root = [(plan.instruction,[pool])] ∧
+    ∃ bump, vault.pool_v1_vault_token_account_address pool (a 0).key = .ok ((a 6).key,bump)
 
 /-- Reuse round 9 only at its precise, guarded scope. This is not a new
 Layer 1 result and does not inspect Token implementation subtrees. -/
