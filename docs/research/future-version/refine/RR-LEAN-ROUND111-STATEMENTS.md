@@ -205,47 +205,48 @@ All results are conditional authored operational-model mathematics.
   23:   match (Round75.paid H T)[i]? with
   24:   | some f => some f
   25:   | none => if i = (Round75.paid H T).length then
-  26:       (Round72.cuts H T [] [])[finalIndex D (run H T)]? else none
-  27: 
-  28: /-- The final selector recovers the already-proved earliest cut. -/
-  29: theorem slotCut_eq (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
-  30:     (T : Trace SRun (Outcome × Bool)) (i j : Nat) (f : Round72.QueryCut)
-  31:     (atCut : (Round72.cuts H T [] [])[j]? = some f)
-  32:     (d : Fin 8)
-  33:     (address : f.address = Round77.actualQueryInput D (Round56.oracle (run H T))
-  34:       (run H T).2.1.1.forgery d.val)
-  35:     (earliest : ∀ block : Fin 8, ∀ b, b < j → ∀ value,
-  36:       (run H T).1[b]? ≠ some (Round77.actualQueryInput D (Round56.oracle (run H T))
-  37:         (run H T).2.1.1.forgery block.val,value))
-  38:     (slot : (Round75.paid H T)[i]? = some f ∨
-  39:       (i = (Round75.paid H T).length ∧ f.origin = .verifier ∧
-  40:         f.beforeCalls = (run H T).2.2.2)) : slotCut D H T i = some f := by
-  41:   rcases slot with paid | ⟨last,_,_⟩
-  42:   · simp only [slotCut,paid]
-  43:   · subst i
-  44:     have logAt : (run H T).1[j]? = some (f.address,f.answer) := by
-  45:       rw [← Round72.cuts_log H T [] [],List.getElem?_map,atCut]
-  46:       rfl
-  47:     obtain ⟨bound,hit⟩ := List.getElem?_eq_some_iff.mp logAt
-  48:     have indexEq : finalIndex D (run H T) = j := by
-  49:       unfold finalIndex
-  50:       apply (List.findIdx_eq bound).mpr
-  51:       constructor
-  52:       · simp only [hit,decide_eq_true_eq]
-  53:         exact ⟨d,address⟩
-  54:       · intro b before
-  55:         simp only [decide_eq_false_iff_not]
-  56:         rintro ⟨block,eq⟩
-  57:         have atB := List.getElem?_eq_getElem (Nat.lt_trans before bound)
-  58:         exact earliest block b before ((run H T).1[b]).2 (by
-  59:           rw [atB]
-  60:           congr 1
-  61:           exact Prod.ext eq rfl)
-  62:     simp only [slotCut,List.getElem?_eq_none (le_refl _),ite_true,indexEq,atCut]
-  63: 
-  64: #print axioms slotCut_eq
-  65: end AspisRR.Round111
-  66: end
+  26:       ((Round72.cuts H T [] [])[finalIndex D (run H T)]?).filter
+  27:         (fun f => decide (f.origin = .verifier ∧ f.beforeCalls = (run H T).2.2.2)) else none
+  28: 
+  29: /-- The final selector recovers the already-proved earliest cut. -/
+  30: theorem slotCut_eq (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
+  31:     (T : Trace SRun (Outcome × Bool)) (i j : Nat) (f : Round72.QueryCut)
+  32:     (atCut : (Round72.cuts H T [] [])[j]? = some f)
+  33:     (d : Fin 8)
+  34:     (address : f.address = Round77.actualQueryInput D (Round56.oracle (run H T))
+  35:       (run H T).2.1.1.forgery d.val)
+  36:     (earliest : ∀ block : Fin 8, ∀ b, b < j → ∀ value,
+  37:       (run H T).1[b]? ≠ some (Round77.actualQueryInput D (Round56.oracle (run H T))
+  38:         (run H T).2.1.1.forgery block.val,value))
+  39:     (slot : (Round75.paid H T)[i]? = some f ∨
+  40:       (i = (Round75.paid H T).length ∧ f.origin = .verifier ∧
+  41:         f.beforeCalls = (run H T).2.2.2)) : slotCut D H T i = some f := by
+  42:   rcases slot with paid | ⟨last,origin,inventory⟩
+  43:   · simp only [slotCut,paid]
+  44:   · subst i
+  45:     have logAt : (run H T).1[j]? = some (f.address,f.answer) := by
+  46:       rw [← Round72.cuts_log H T [] [],List.getElem?_map,atCut]
+  47:       rfl
+  48:     obtain ⟨bound,hit⟩ := List.getElem?_eq_some_iff.mp logAt
+  49:     have indexEq : finalIndex D (run H T) = j := by
+  50:       unfold finalIndex
+  51:       apply (List.findIdx_eq bound).mpr
+  52:       constructor
+  53:       · simp only [hit,decide_eq_true_eq]
+  54:         exact ⟨d,address⟩
+  55:       · intro b before
+  56:         simp only [decide_eq_false_iff_not]
+  57:         rintro ⟨block,eq⟩
+  58:         have atB := List.getElem?_eq_getElem (Nat.lt_trans before bound)
+  59:         exact earliest block b before ((run H T).1[b]).2 (by
+  60:           rw [atB]
+  61:           congr 1
+  62:           exact Prod.ext eq rfl)
+  63:     simp [slotCut,List.getElem?_eq_none (le_refl _),indexEq,atCut,origin,inventory]
+  64: 
+  65: #print axioms slotCut_eq
+  66: end AspisRR.Round111
+  67: end
 ```
 
 ## AspisRR111PrefixScanner.lean

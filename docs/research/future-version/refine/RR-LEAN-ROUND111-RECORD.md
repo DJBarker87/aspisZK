@@ -72,7 +72,7 @@ or artifact-attached endpoint. Names below are in `AspisRR.Round111`.
 | scanner_inside; AspisRR111Scanner.lean:70 | Scanner returns that coordinate list; rawChoice q subset S. These are derived by accepted_scanner and Round110 chosen-chain coverage. | Every actual scanner coordinate lies in S. |
 | accepted_prefix_scanner; AspisRR111PrefixScanner.lean:24 | Actual run40 accepted; parseReachedS gives p; actual queries gives q; total-first-read bound Q; no actual-log Coll iv Q; d<8; exact split at actualQueryInput d; rawChoice q subset S. These are local interfaces already derived from accepted details, the actual earliest cut, budget/collision exclusion and chosen-chain coverage. | ChainInside: actual strict-prefix producer certificate and actual scanner-inside S. No caller chain receipt is required. |
 | candidate_cut_scanner; AspisRR111CandidateScanner.lean:19 | Actual erased experiment accepted; Candidate D z p q kind k v; actual total-first-read bound Q; no Collision; cuts[j]=some f; actual Q22 address at d; rawChoice q subset S. These are all outputs/premises of the accepted earliest-cut consumer. | The same ChainInside for the candidate's replay oracle. |
-| slotCut_eq; AspisRR111IndexedEvent.lean:29 | Actual cuts[j]=some f; Q22 address at d; every block address absent before j; paid-slot equality OR i=paid.length with verifier origin and final inventory. All are outputs of Round110 earliest_chosen_coverage. | Deterministic slotCut equals that f. |
+| slotCut_eq; AspisRR111IndexedEvent.lean:30 | Actual cuts[j]=some f; Q22 address at d; every block address absent before j; paid-slot equality OR i=paid.length with verifier origin and final inventory. All are outputs of Round110 earliest_chosen_coverage. | Deterministic slotCut equals that f. |
 | selectedStart_spec; AspisRR111SelectedScanner.lean:27 | Eligible' f s, from the actual prefix selector. | Its selectedStart has a strict-prefix ChainStart certificate. |
 | chainStart_unique; AspisRR111SelectedScanner.lean:37 | Prefix sublog containment; containing-log consistency with H; total-first-read bound Q; no containing-log Coll; two prefix ChainStart certificates at the same address and finite block d. Generic shape interfaces, discharged by actual cut_prefix, replay consistency and existing budget/collision premises. | Both starts equal, by Round110's prefix-restricted overlap (also deriving equal absorbs internally). |
 | selected_scanner_inside; AspisRR111SelectedScanner.lean:59 | Same sublog, consistency, total budget and noColl; actual Eligible'; derived ChainInside. All discharged in the final theorem. | The deterministic selectedStart's scanner output is inside the ACTUAL selected owner/kind S. |
@@ -105,7 +105,7 @@ E_i under exactly that same accepted-game premise list.
 
 ## Validation and receipts
 
-**RR-LEAN-ROUND111-RECEIPTS.json** retains ALL seven attempts: exact target,
+**RR-LEAN-ROUND111-RECEIPTS.json** retains ALL ten attempts: exact target,
 command, committed revision and verified source SHA256, expanded X20 LEAN_PATH,
 exit/wall/peak RSS/swaps, raw stdout with every #print axioms, and raw cgroup
 limits, memory events and admission/reservation receipts.
@@ -121,6 +121,9 @@ index plus complete line-numbered source statements; it never launches a build.
 | rr-r111-index-1 | AspisRR111IndexedEvent | 0 | 0:02.23 | 4438308 | 0 |
 | rr-r111-selected-1 | AspisRR111SelectedScanner | 0 | 0:02.36 | 4436356 | 0 |
 | rr-r111-inclusion-1 | AspisRR111Inclusion | 0 | 0:02.31 | 4438104 | 0 |
+| rr-r111-index-2 | AspisRR111IndexedEvent | 0 | 0:02.30 | 4438212 | 0 |
+| rr-r111-selected-2 | AspisRR111SelectedScanner | 0 | 0:02.18 | 4437404 | 0 |
+| rr-r111-inclusion-2 | AspisRR111Inclusion | 0 | 0:02.38 | 4437620 | 0 |
 
 W=/home/dombarker/project-offloads/future-version-20261111. Every launch checked
 p0/HOLD and the wrapper checked it again. Each ran alone through
@@ -130,6 +133,15 @@ then atomic rename on success. MemoryHigh=6GiB, MemoryMax=8GiB,
 MemorySwapMax=0; no OOM, raised cap or HOLD bypass. Only committed sources were
 staged to the lane directory. New source files were staged as .new then renamed;
 no object tree was copied and no retired overlay was used.
+
+Final indexing/selected/inclusion evidence is index-2/selected-2/inclusion-2.
+After the first inclusion compile, a statement audit restricted the final slot
+to verifier origin and final inventory, using premises already provided by
+Round110. The changed index module and its two dependents were recompiled;
+there was no unchanged full regression. Raw index-2 argv/stdout has a mistyped
+revision label `a0`; the collector explicitly corrects the actual source revision
+to **a137c5dc38c**, verifying the receipt's SHA256 against `git show` at that
+commit. Raw evidence is preserved. This correction changes no proof evidence.
 
 Final #print axioms for ALL TEN theorems are exactly
 `[propext, Classical.choice, Quot.sound]`. No emission external occurs.
