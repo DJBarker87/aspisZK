@@ -98,6 +98,45 @@ theorem identity_wire_one10 (pool token : solana_pubkey.Pubkey)
     · assumption
     · assumption
 
+/-- Width-generic no-wrap fact at this path's one token-slice end. -/
+theorem token_end10 : Usize.wrapping_add (3#usize) (5#usize) = 8#usize := by
+  apply UScalar.eq_of_val_eq
+  simp only [Usize.wrapping_add_val_eq,UScalar.ofNatCore_val_eq]
+  have bound : 8 < UScalar.size .Usize := by scalar_tac
+  exact Nat.mod_eq_of_lt bound
+
+theorem token_suffix10 (a : Fin 8 → solana_account_info.AccountInfo) :
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice solana_account_info.AccountInfo)
+      (EntrySlice10 a) {start := 3#usize, «end» := 8#usize} = .ok (TokenSlice10 a) := by
+  simp [core.slice.index.Slice.index,core.slice.index.SliceIndexRangeUsizeSlice,
+    core.slice.index.SliceIndexRangeUsizeSlice.index,EntrySlice10,TokenSlice10,List.slice,Slice.eq_iff]
+
+theorem plan_wire_one10 (pool token : solana_pubkey.Pubkey)
+    (a : Fin 8 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key))
+    (inputs : pair_forest.DepositInputsV1) (plan : vault.LegacyDepositTransferPlanV1)
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (metaRow : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
+    (amountOne : inputs.amount = 1#u32)
+    (success : pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok plan)) :
+    plan.instruction.program_id = token ∧
+    instructionOp3 (plan.instruction,[]) = some (.transfer (a 4).key (a 6).key 1) := by
+  unfold pair_forest.plan_deposit_transfer_v1 at success
+  rw [token_end10,amountOne] at success
+  simp only [Aeneas.Std.lift,bind_ok,uncurry_apply_pair] at success
+  rw [token_suffix10] at success
+  have tokenAt : Slice.index_usize (TokenSlice10 a) 4#usize = .ok (a 7) := by
+    simp [TokenSlice10,Slice.index_usize]
+  have masterAt : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX = .ok (a 0) := by
+    simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX]
+  simp only [tokenAt,masterAt,bind_ok,uncurry_apply_pair] at success
+  accepted_steps success
+  all_goals exact identity_wire_one10 pool token a unique inputs.master.identity plan eqRow metaRow tokenId success
+
+#print axioms token_end10
+#print axioms token_suffix10
+#print axioms plan_wire_one10
 #print axioms push_values10
 #print axioms extend_bytes10
 #print axioms decode_built_one10
