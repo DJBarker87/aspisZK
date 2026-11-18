@@ -366,3 +366,6 @@ that pure frontier with bounds and loop invariants, then build and compile
 the one-execution load result before proceeding to selection.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND11-20261118-evidence/LANDING.json).

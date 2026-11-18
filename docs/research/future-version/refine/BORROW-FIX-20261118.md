@@ -1934,3 +1934,5 @@ full plug statement and hypothesis/row inventory.
 
 No Layer 1 clause is proved. No suspension is lifted.
 Status: target not yet established.
+
+landing check exits 0.
