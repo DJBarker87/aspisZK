@@ -110,7 +110,9 @@ theorem valid_result (x : Public) (h : History) (r : SRun) (result : Reply)
     b.valid x h {r with result := result} id t root i ↔ b.valid x h r id t root i := by
   induction b generalizing i with
   | leaf j l => rfl
-  | node j a b value ia ib => simp only [Round50.TreeBuild.valid,ia,ib]
+  | node j a b value ia ib =>
+    simp only [Round50.TreeBuild.valid,ia,ib]
+    rfl
 
 theorem wellformed_result (x : Public) (h : History) (r : SRun) (result : Reply) :
     Round50.WellFormedTree x h {r with result := result} ↔ Round50.WellFormedTree x h r := by
