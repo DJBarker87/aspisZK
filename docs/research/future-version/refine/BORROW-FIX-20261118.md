@@ -1993,3 +1993,39 @@ No Layer 1 clause is proved. No suspension is lifted.
 Status: target not yet established.
 
 landing check exits 0.
+
+## Lead review of round 12 (partial): the goal inventory exists; the vacuity question is NOT decided; one contract proposition needs a ruling (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Four modules, clean in X21; landing check exits 0.
+Consumer: Layer 2, through deposit_layer2_plug11. Nothing new feeds it: no sub-result of the handler is proved for
+a common execution, HandlerSuccess10 is unproved, and the antecedent of DepositLayer1Statement10 is still not known
+to be jointly satisfiable.
+What exists:
+- The inventory of pure computation targets (AspisDepositClosedGoals12.lean, sha256 39434ca80984f74062724dfb4b971ffbc662a309dafaa70efeb8d0c90d41c9f9): sixteen
+  targets, each with the list of opaque declarations its statement reaches. Ten are closed arithmetic targets
+  (the permutation, already proved in the POOL-HASH lane; tree parent; single output and leaf digest; lane routing;
+  tree append; prepare-append; the empty-roots table; digest encoding; root-append bytes; root location). Six are
+  ROW-RELATIVE and are stated under their rows as explicit hypotheses: the hash and the note commitment (slice
+  Chunks iterator at the field-word type), and four codecs (slice and array comparison). Three parser targets that
+  reach SDK items are listed separately and excluded from the inventory.
+- Environment facts, each local and conditional: the master account's decode from supplied SDK observations
+  (master_image_boundary12), that a successful load needs a successful master borrow and read
+  (load_requires_master_read12), that two successful borrows of the same info return equal bytes
+  (repeated_read_equal12), and the write stage for the ExistingSamePage case from supplied observations
+  (write_existing_two12).
+The vacuity question (can the pure handler succeed for any account-info tuple): NOT DECIDED. By source inspection,
+recorded as inspection and not as a theorem: after the Token call the emitted validator parses the copies returned
+by value and does not borrow the source or vault again; the final lane and page reads precede the first write. No
+pair of sites demanding different results from equal arguments was found. Neither a satisfier nor a contradiction
+is compiled.
+A point that needs a ruling before it is used: the new proposition poolChunksM31_12
+(contracts/CoreSliceIteratorModel_poolChunksM31_12.lean, sha256 868b20d173f34bcc83b34ec1eeb8489ee52a92174d61bbc8ec1ef8fbc2cd86c7) is NOT the adopted byte-slice
+projection with the element type changed. The adopted form (poolChunks10) says: IF chunks returns an iterator THEN
+its view is (bytes, size), and IF next returns THEN the view advances as stated. The new form says that for a
+positive size chunks DOES return an iterator and next DOES return, on every iterator. That is an added totality
+clause. It is true of Rust (chunks panics only on size zero; next cannot fail and does not allocate), and some such
+clause is necessary for any proof that the hash returns, since the iterator is opaque; but it is new content
+relative to what was adopted, so under the landing lead's criterion it is a new row and goes to the owner. Until it
+is adopted, HashFieldsGoal12 and NoteCommitmentGoal12, which take it as an explicit hypothesis, are statements
+under an UNADOPTED proposition.
+No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
