@@ -50,6 +50,7 @@ open aspis_statement.pool_v1.pair_forest_accounts
     aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1 :=
   ⟨commitment,aspis_core.field.M31.ZERO,zeroDigest,aspis_core.field.M31.ZERO⟩
 
+set_option maxRecDepth 2048 in
  theorem single_validate (commitment : Digest12) (hc : CanonicalWords11 commitment) :
     aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.validate
       (singleLeaf commitment) = .ok (.Ok ()) := by
@@ -71,7 +72,6 @@ open aspis_statement.pool_v1.pair_forest_accounts
   dsimp only [singleLeaf] at hvExpanded
   refine ⟨singleLeaf commitment,?_,?_⟩
   · unfold aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.single_output
-    change _ = .ok (core.result.Result.Ok (singleLeaf commitment))
     simp only [hvExpanded,bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
   · obtain ⟨out,he,ho⟩ := tree_parent_success commitment zeroDigest hc zero_canonical
     refine ⟨out,?_,ho⟩
