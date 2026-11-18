@@ -344,3 +344,5 @@ indexed law for the precise E_i event, then prove the campaign sum with its
 actual counting terms. Client/provider/sampler/budget source attachment
 remains separate. Out of scope: obligations10–13; joins(2)/(3); the endpoint;
 Rust conformance. Status: target not yet established.
+
+Landing review exit0, wall0.409s, headeb90881b5b9, target0312bca0d5c; seven of seven clean exact-source X20 compiles. X21 Pool-dependent-credit notice is outside this X20 lane brief. Host rr footprint86M, environment path sha256 f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2. Final merge already up to date, exit0. Subsequent changes are records only.
