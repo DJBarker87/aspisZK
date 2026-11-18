@@ -101,8 +101,9 @@ theorem indexed_scanner_bound {O : Type} (iv : State) (Q : Nat)
         simp only [test,decide_eq_true_eq]
         rw [← table,scoreEq]
         apply le_trans bound
-        simp only [weightAt,Round105.prefixProgram,AspisV8R19.OracleProgramOps.bind,lazyMean,weight,chosen]
-        by_cases gate : EarliestEligible f s ∧ Round115.OriginGate origin <;>
+        change _ ≤ weight f
+        rw [weight,chosen]
+        by_cases gate : EarliestEligible f s ∧ Round115.OriginGate f.origin <;>
           simp only [gate,ite_true,ite_false,one_mul,zero_mul,zero_div,le_refl]
     | succ j =>
       change lazyMean (.ask a (fun v => scanAt iv Q j (next v) (log ++ [(a,v)]) past)) t _ ≤
