@@ -2,6 +2,8 @@ import AspisDepositTokenImages14
 import AspisDepositUnique14
 
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.BorrowFix14
 open Aeneas Aeneas.Std AspisX2 AspisRefine.BorrowFix10
