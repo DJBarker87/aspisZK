@@ -46,6 +46,7 @@ theorem queried_determined (H : Bytes → State) (iv : State) (Q : Nat)
       have before := AllAddressCollisionTrace.parsed_target_after iv
         BinRawByteCollisionTargets.pred H log Q consistent budget noColl
         4 a frame (read _ start) frameRead target
+      have strict := before.2
       exact ⟨Round98.pair_in_prefix H log pre tail b answer whole consistent a
         (read _ start) (by omega),fun m hm => by omega⟩
     | succ n ih =>
@@ -54,6 +55,7 @@ theorem queried_determined (H : Bytes → State) (iv : State) (Q : Nat)
       have before := AllAddressCollisionTrace.parsed_target_after iv
         BinRawByteCollisionTargets.pred H log Q consistent budget noColl
         4 (Fixed.advanceInput (chainState H a n)) frame (read _ hit) frameRead target
+      have strict := before.2
       have cutoff' : firstIdx (Fixed.advanceInput (chainState H a n)) log < pre.length := by omega
       obtain ⟨base,prior⟩ := ih (by omega) _ (read _ hit)
         (prefix_target _ _) cutoff'
