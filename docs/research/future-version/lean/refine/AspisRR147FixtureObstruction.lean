@@ -46,6 +46,7 @@ theorem run_formula (h : I → A) (s : A) (u : Nat → A) :
   by_cases hc : u 1 = u 2 <;> by_cases hu : u 1 = 0 <;>
     simp [run,Round146.direct_fresh,Round146.run,honest,tail,lastMode,hu,hc,
       shared,source,leaf,parent,put]
+  all_goals split_ifs <;> simp_all
 
 theorem trace_formula (h : I → A) (s : A) (u : Nat → A) :
     trace shared h u (honest (fun _ => s)) (fun _ => none) 0 =
@@ -53,6 +54,7 @@ theorem trace_formula (h : I → A) (s : A) (u : Nat → A) :
         (.cache,false),(.renew,true),(.memo,true),(lastMode (u 1),false)] := by
   by_cases hc : u 1 = u 2 <;> by_cases hu : u 1 = 0 <;>
     simp [trace,honest,tail,lastMode,hu,hc,shared,source,leaf,parent,put]
+  all_goals split_ifs <;> simp_all
 
 theorem valid (s : A) : Round146.Valid (honest (fun _ => s)) (fun _ => False) := by
   simp [Round146.Valid,Round146.Core.Valid,Round146.lower,honest,tail,lastMode,source,leaf,parent]
