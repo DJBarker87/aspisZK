@@ -27,6 +27,7 @@ theorem pair_in_prefix (H : Bytes → State) (log pre tail : List (Bytes × Stat
     (a : Bytes) (read : Read log a) (earlier : firstIdx a log < pre.length) : (a,H a) ∈ pre := by
   obtain ⟨s,atRead⟩ := Round95.firstIdx_read log a read
   have value := consistent _ (List.mem_of_getElem? atRead)
+  change s = H a at value
   have bound : firstIdx a log < pre.length := earlier
   have looked := congrArg (fun xs : List (Bytes × State) => xs[firstIdx a log]?) whole
   rw [List.getElem?_append_left bound] at looked
@@ -84,7 +85,7 @@ theorem recorded_prefix (H : Bytes → State) (iv : State) (Q : Nat)
       · have eq := List.mem_singleton.mp final
         subst av
         have pref := pair_in_prefix H log pre tail b v whole consistent _ lastRead (by omega)
-        simpa only [buildAddress_state,buildAddress] using pref
+        exact pref
   exact allBefore n (le_refl _) recorded b bRead target bBound
 
 theorem prefix_injective (H : Bytes → State) (iv : State) (Q : Nat)
