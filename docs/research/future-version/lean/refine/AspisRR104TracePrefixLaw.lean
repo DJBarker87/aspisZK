@@ -48,7 +48,14 @@ theorem trace_indexed_law {O : Type} (i : Nat) (T : Trace SRun O)
         match r.2 with
         | .inl o => score o
         | .inr (u,q) => lazyMean q u (fun s => score s.2)) := by
-  simpa only using indexedPrefixDisintegration (Observation O) i (materialize T) t (fun r => score r.2)
+  rw [indexedPrefixDisintegration (Observation O) i (materialize T) t (fun r => score r.2)]
+  apply Round102.lazyMean_eval_congr
+  intro H
+  cases (eval (complete t H) (stopAt i (materialize T) t)).2 with
+  | inl o => rfl
+  | inr pair =>
+      rcases pair with ⟨u,q⟩
+      rfl
 
 #print axioms materialize_eval
 #print axioms trace_indexed_law
