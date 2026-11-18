@@ -84,15 +84,50 @@ theorem amount_from_data10 (base tokenBase : account_write.AccountCopyV1)
   have observed := (token_image_amount10 tokenBase token headBytes n).2
   simpa only [vaultAmount1,same] using observed
 
+/-- The background bank is arbitrary; only supplied entry accounts are
+reconstructed. In particular, unpassed executable/program accounts are not
+replaced by a uniform synthetic account. -/
+def EntryWorld10 (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (rest : PhysicalAccountState) : PhysicalAccountState := fun key =>
+  if h : ∃ i, (a i).key = key then InfoCopy10 cells lamports (a (Classical.choose h)) else rest key
+
+theorem entry_world_at10 (a : Fin 8 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key))
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (rest : PhysicalAccountState) (i : Fin 8) :
+    EntryWorld10 a cells lamports rest (a i).key = InfoCopy10 cells lamports (a i) := by
+  unfold EntryWorld10
+  split
+  next h => rw [unique (Classical.choose_spec h)]
+  next h => exact False.elim (h ⟨i,rfl⟩)
+
+theorem entry_world_rows10 (a : Fin 8 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key))
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (rest : PhysicalAccountState)
+    (ix : solana_instruction.Instruction) (after : PhysicalAccountState) (body : Execution21) :
+    let root := Execution21.call ix (EntrySlice10 a) [] (EntryWorld10 a cells lamports rest) after true body
+    AspisContracts.EntryData cells (EntrySlice10 a) root ∧
+    AspisContracts.EntryLamports lamports (EntrySlice10 a) root ∧
+    AspisContracts.EntryOwner (EntrySlice10 a) root := by
+  dsimp only
+  have atEntry := entry_world_at10 a unique cells lamports rest
+  refine ⟨?_,?_,?_⟩
+  all_goals intro i x member; obtain ⟨j,rfl⟩ := entry_selected10 a i x member
+  · change cells (a j).data = (EntryWorld10 a cells lamports rest (a j).key).copied_data.deref
+    rw [atEntry j]; simp [InfoCopy10,alloc.vec.Vec.deref,alloc.vec.Vec.val]
+  · change lamports (a j).lamports = (EntryWorld10 a cells lamports rest (a j).key).copied_lamports
+    rw [atEntry j]; rfl
+  · change (EntryWorld10 a cells lamports rest (a j).key).copied_owner = _
+    rw [atEntry j]; rfl
+
 theorem entry_read10 (a : Fin 8 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key))
-    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (rest : PhysicalAccountState)
     (carried : AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cells)
     (j : Fin 8) (guard release bytes)
     (borrow : solana_account_info.AccountInfo.try_borrow_data (a j) = .ok (.Ok guard,release))
     (read : core.cell.Ref.Insts.CoreOpsDerefDeref.deref guard = .ok bytes) :
-    (EntryState10 a cells lamports base (a j).key).copied_data.deref = bytes := by
-  rw [entry_state_at10 a unique cells lamports base j]
+    (EntryWorld10 a cells lamports rest (a j).key).copied_data.deref = bytes := by
+  rw [entry_world_at10 a unique cells lamports rest j]
   have same := carried (a j) guard release bytes borrow read
   simpa [InfoCopy10,alloc.vec.Vec.deref,alloc.vec.Vec.val] using same.symm
 
@@ -127,39 +162,39 @@ def VaultCopy10 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_inf
   PutData10 (InfoCopy10 cells lamports (a 6)) (TokenImage10 base token headBytes 1#u8).copied_data.deref
 
 def CpiAfter10 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
     (sourceHead vaultHead : Array U8 64#usize) : PhysicalAccountState :=
-  CopiesPost10 a (EntryState10 a cells lamports base)
+  CopiesPost10 a (EntryWorld10 a cells lamports rest)
     (SourceCopy10 token a cells lamports base sourceHead) (VaultCopy10 token a cells lamports base vaultHead)
 
 def LaneAfter10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
     (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : PhysicalAccountState :=
   Splice10 (a 1) 0#usize 768#usize (Array.to_slice (Chosen10 pool token a lane pageRoot).2.1)
-    (CpiAfter10 token a cells lamports base sourceHead vaultHead)
+    (CpiAfter10 token a cells lamports base rest sourceHead vaultHead)
 
 def PageRootAfter10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
     (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : PhysicalAccountState :=
   let append := (Chosen10 pool token a lane pageRoot).2.2
   Splice10 (a 2) append.root_start append.root_end (Array.to_slice append.root_bytes)
-    (LaneAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot)
+    (LaneAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot)
 
 def FinalAfter10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
     (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : PhysicalAccountState :=
   let append := (Chosen10 pool token a lane pageRoot).2.2
   Splice10 (a 2) append.filled_start append.filled_end (Array.to_slice append.filled_bytes)
-    (PageRootAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot)
+    (PageRootAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot)
 
 def WitnessRoot10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
     (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : Execution21 :=
-  let b := EntryState10 a cells lamports base
-  let c := CpiAfter10 token a cells lamports base sourceHead vaultHead
-  let w1 := LaneAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot
-  let w2 := PageRootAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot
-  let w3 := FinalAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot
+  let b := EntryWorld10 a cells lamports rest
+  let c := CpiAfter10 token a cells lamports base rest sourceHead vaultHead
+  let w1 := LaneAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot
+  let w2 := PageRootAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot
+  let w3 := FinalAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot
   .call (EntryInstruction10 pool a) (EntrySlice10 a) [] b w3 true
     (Body10 (Chosen10 pool token a lane pageRoot).1 (SettlementSlice10 a) [(a 5).key]
       b c w1 w2 w3 (.atom b c))
@@ -202,6 +237,8 @@ def WriteSuccesses10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_a
 #print axioms chosen_sites10
 #print axioms chosen_wire10
 #print axioms amount_from_data10
+#print axioms entry_world_at10
+#print axioms entry_world_rows10
 #print axioms entry_read10
 #print axioms transfer_one_observations10
 end AspisRefine.BorrowFix10

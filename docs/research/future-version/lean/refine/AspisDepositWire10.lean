@@ -62,8 +62,21 @@ theorem exact_five10 (a : Fin 8 → solana_account_info.AccountInfo)
 
 theorem promote_one10 : core.convert.num.FromU64U32.from (1#u32) = 1#u64 := by rfl
 theorem encoded_one10 : core.num.U64.to_le_bytes (1#u64) = AmountArray10 (1#u8) := by
-  apply Array.ext
+  apply Aeneas.Std.Array.ext
   decide
+
+open Lean Meta Elab Tactic in
+elab "source_option10" h:ident : tactic => withMainContext do
+  let decl ← (← getFVarId h).getDecl
+  let lhs := decl.type.getAppArgs[1]!
+  let some app ← matchMatcherApp? lhs true | throwError "not an option matcher"
+  let mut found : Option Expr := none
+  for d in app.discrs do
+    if (← inferType d).isAppOf ``Option then found := some d
+  let some d := found | throwError "not an option discriminant"
+  let ds ← Term.exprToSyntax d
+  let eqName := mkIdent (← mkFreshUserName `optionResult10)
+  evalTactic (← `(tactic| (cases $eqName:ident : ($ds) <;> simp only [$eqName:ident] at $h:ident)))
 
 /-- No numeric effect is a premise. The instruction is classified from the
 actual source builder's successful return, with SDK meta constructors fixed. -/
@@ -88,6 +101,7 @@ theorem identity_wire_one10 (pool token : solana_pubkey.Pubkey)
   simp only [Aeneas.Std.lift,bind_ok,uncurry_apply_pair,metaRow.1,metaRow.2,
     promote_one10,encoded_one10,vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT] at success
   accepted_steps success
+  all_goals repeat' (source_option10 success <;> accepted_steps success)
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
@@ -103,8 +117,8 @@ theorem token_end10 : Usize.wrapping_add (3#usize) (5#usize) = 8#usize := by
   apply UScalar.eq_of_val_eq
   simp only [Usize.wrapping_add_val_eq,UScalar.ofNatCore_val_eq]
   have bound : 8 < UScalar.size .Usize := by
-    cases System.Platform.numBits_eq <;> simp [UScalar.size,*]
-  exact Nat.mod_eq_of_lt bound
+    cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.size,Usize.numBits, *]
+  simpa using Nat.mod_eq_of_lt bound
 
 theorem token_suffix10 (a : Fin 8 → solana_account_info.AccountInfo) :
     core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice solana_account_info.AccountInfo)
