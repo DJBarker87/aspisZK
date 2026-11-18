@@ -9,7 +9,7 @@ Merged origin/future-version FIRST: fetch/merge exit0, fast-forward
 `9cab30fb26d` to `e8b866b625f`. Read the complete root AGENTS.md/security1–8,
 worktree instructions, Round55's thirteen obligations and the entire Round115
 lead review in RR-LEAN-ROUND21.md:7638. Ten new Lean files; the authorized
-Round116 master-record append is the sole existing-file change. No wallet/key,
+Round116 master-record append is the sole authored existing-file change. No wallet/key,
 Rust, emission, model, selector, decoder, old event or external library changed.
 
 ## Exact claims
@@ -198,3 +198,31 @@ conformance are out of scope. Status: target not yet established.
 - `AspisRR116ProductBound.lean:16` — `scanAt_agrees`; full statement and proof in STATEMENTS.
 - `AspisRR116ProductBound.lean:38` — `observed_event_mass`; full statement and proof in STATEMENTS.
 - `AspisRR116ProductBound.lean:83` — `per_index_product`; full statement and proof in STATEMENTS.
+
+## Final merge and landing review
+
+Final fetch/merge exit0 integrated origin/future-version
+`64132ac0ee314793ac3d356a23db2ec4f013e349` in
+`02ff590315038eb193fc79bbaaec6759e6d6ed07`. Incoming Lean files are new
+MarkerOwner/State/EntryOwner helpers, outside the RR dependency closure; no
+existing RR source or environment-of-record changed. Focused exact-source
+receipts are therefore reused, with no unchanged replay.
+
+review_landing.py HEAD origin/future-version exit0, wall0.634s, reviewed
+02ff5903150, trial merged tree270a2bd86192. **10/10 exact-source clean X20**
+compile entries, no successful committed-source sorryAx, unsound constructs,
+raised limits, missing hashes, co-author lines or out-of-lane changes.
+X21 is informational; no Pool-dependent credit. This is landing hygiene,
+not a proof of the open count or sum. Subsequent edits are records only.
+
+The trial diff has TWO modified records: the authorized RR-LEAN-20261116.md
+append and a pre-existing lead note in RR-LEAN-ROUND21.md. The latter is the
+sampler-counting-rulings status note authored as zk-11 in913ba6aa963 at
+06:48:09UTC, whose parent is this run's9ad5864cd51. It was committed onto the
+shared branch while this run was active, between this agent's commits; it
+was NOT in the initial e8b866b625f merge. This agent never edited that file.
+The final target lacks that concurrent lead note; it is preserved, not removed.
+An earlier record wording attributed it to the initial merge; checking the
+commit's parent disproved that attribution, and this record corrects it.
+All newly authored proof files are additions. The JSON landing artifact
+preserves the full output and its reviewed revisions.
