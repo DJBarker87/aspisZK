@@ -69,7 +69,8 @@ theorem fresh_window_bound {O : Type} (p : Program Bytes State O)
         simpa only [si,ii] using hit
       · intro hit; exact ⟨0,stored,by simp,hit⟩
     simp_rw [point]
-    exact Round124.coordinate (A := State) (0 : Fin 1) _
+    exact Round124.coordinate (A := State) (0 : Fin 1)
+      (fun label => if Round56.SuppliedLabel stored label then (1:ℚ) else 0)
   rw [same] at bound
   simpa using bound
 
@@ -100,7 +101,7 @@ theorem stopped_honest_cached (H : Bytes → State) (address probe : Bytes) :
       (Round104.materialize (honestThenCut address probe)) emptyTable)).2 with
     | .inl _ => False
     | .inr (t,_) => t address = some (H address) := by
-  simp [honestThenCut,Round104.materialize,bind,Round104.stopAt,eval,put]
+  simp [honestThenCut,Round104.materialize,AspisV8R19.OracleProgramOps.bind,Round104.stopAt,eval,put]
 
 /-- In the residual of that SAME stopped interpreter the remembered hidden
 answer has point mass one. This uses no changed law or independence premise. -/
@@ -110,7 +111,7 @@ theorem stopped_honest_point_mass (H : Bytes → State) (address probe : Bytes) 
     | .inl _ => False
     | .inr (t,p) => lazyMean p t
         (fun r => if r.2.2.1 = H address then (1:ℚ) else 0) = 1 := by
-  simp [honestThenCut,Round104.materialize,bind,Round104.stopAt,eval]
+  simp [honestThenCut,Round104.materialize,AspisV8R19.OracleProgramOps.bind,Round104.stopAt,eval]
   cases hit : put emptyTable address (H address) probe <;> simp [lazyMean,hit,mean_const]
 
 theorem proposed_uniform_bound_fails (t : Table Bytes State) (address : Bytes)
