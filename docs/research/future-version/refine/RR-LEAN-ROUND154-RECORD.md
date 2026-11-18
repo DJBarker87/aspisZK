@@ -252,15 +252,15 @@ Individual charged masses are not asserted equal to their chosen epsilons.
 This is a low-information rejecting satisfier, not an accepting reuse example
 or source attachment.
 
-AspisRR154ToyAverage.lean:26, ToyAverage.joint_satisfier, proves the entire
+AspisRR154ToyAverage.lean:25, ToyAverage.joint_satisfier, proves the entire
 AVERAGED premise conjunction on Tape=Fin1, with that SAME campaign and all
-five average-target hypotheses. ToyAverage.evaluated (:45) and END_numeric
+five average-target hypotheses. ToyAverage.evaluated (:46) and END_numeric
 (:53) give the identical numerical masses and0≤5 by applying RR_end_average.
 It is a genuine nonempty tape average, not an independently chosen law.
 
 ### Necessity of a charge in residual inclusion
 
-AspisRR154Violator.lean:82, DuplicateCharge.numerical_violator, and :114,
+AspisRR154Violator.lean:82, DuplicateCharge.numerical_violator, and :116,
 dropping_duplicate_false, give a numerical deterministic observation test.
 For ANY successfully parsed input f,p, choose the leaf's label as
 committedRoot p0 and record two structured saves at distinct positions but
