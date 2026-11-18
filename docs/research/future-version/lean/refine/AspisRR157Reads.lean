@@ -84,7 +84,7 @@ theorem joint_heights (base : Leaf) (K : Bytes → State) (x : Public) (n : Nat)
 theorem joint_tree_read (base : Leaf) (n : Nat) (height : n = 18)
     (x : Public) (h : History) (H : Bytes → State) (i : Nat) (a : Bytes) (v : State)
     (mem : (a,v) ∈ indexedLog base (complete h.table H) n 0) :
-    ∃ k, ReadOfKind x h (Round47.replay x h (jointRun base n (complete h.table H) x))
+    ∃ k, Round89.ReadOfKind x h (Round47.replay x h (jointRun base n (complete h.table H) x))
       (jointLog base n (complete h.table H) x) i a v k := by
   let K := complete h.table H
   let r := indexedRun base K n
