@@ -1790,3 +1790,17 @@ receipt file retained for the untouched host originals. No Lean source,
 source hash, git revision or compile metric changed; no compile was repeated.
 [LANDING-REJECTED.json](BORROW-FIX-ROUND7-20261118-evidence/LANDING-REJECTED.json)
 retains the rejected review with its public-path substitutions.
+
+Round-7 landing review: `python3 -I /Users/BUILD_USER/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+at `06bbb265f5bf6d7f5b35364ff5e60ce7b6fa180b` against `c99b1843066ff3daff8211dda6051b3fc5871b89` exited **0**
+in 2.04 s. [LANDING.json](BORROW-FIX-ROUND7-20261118-evidence/LANDING.json)
+retains the exact head/base/tool hash and observed output with public-path
+substitutions. All **9 of 9** final Lean sources have exact-source clean X21
+receipts; no unsound construct, raised limit, oversized blob, attribution,
+personal identifier, or exit-0 incomplete proof was found. The only modified
+pre-round file is this requested append. Subsequent changes add only this
+landing receipt/record; no Lean or dependency changed, so no compile or
+unchanged landing review is repeated. No suspension is lifted.
+
+**Layer 2 theorem proved from physical premises with a real-shaped satisfier; Layer 1 open.**
+Status: target not yet established.
