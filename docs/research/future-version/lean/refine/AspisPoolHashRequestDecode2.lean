@@ -1,6 +1,8 @@
 import AspisPoolHashRequestWire2
 
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.PoolHash2
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
@@ -26,7 +28,7 @@ open AspisRefine.Pool
     deposit_transport.POOL_V1_DEPOSIT_INSTRUCTION_HEADER_BYTES
     aspis_statement.pool_v1.deposit.POOL_V1_ENCRYPTED_NOTE_PAYLOAD_MAX_BYTES
   rw [checked_add_small2 80#usize 512#usize 592#usize (by scalar_tac)]
-  rfl
+  simp only [lift,bind_ok]
 
  theorem payment_check2 (digest : Digest12) (hc : CanonicalWords11 digest) :
     aspis_statement.pool_v1.payment_relation.digest_is_canonical digest = .ok true := by
@@ -41,7 +43,7 @@ open AspisRefine.Pool
   digest_codec_roundtrip digest (payment_check2 digest hc)
 
  def requestValue2 (owner salt : Digest12) (amount : U32) : deposit.DepositRequestV1 :=
-  ⟨owner,amount,salt,Slice.from [] (by simp; scalar_tac)⟩
+  ⟨owner,amount,salt,Slice.from [] (by simp)⟩
 
 /-- The whole U32 amount domain: success exactly for 0 < amount < 2^30. -/
  theorem request_decode_cases2 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
@@ -54,6 +56,7 @@ open AspisRefine.Pool
       else .ok (.Ok (requestValue2 owner salt amount)) := by
   let ob := digestEncoderBytes owner
   let sb := digestEncoderBytes salt
+  change pair_forest.decode_pair_forest_deposit_instruction_v1 (requestWire2 ob sb amount) = _
   obtain ⟨howner,hsalt,hamount,hreserved,hlen,hmagic,hversion,hzero⟩ := request_wire_parts2 ob sb amount
   have magicEq := row (Array.to_slice pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC)
     pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC
@@ -70,6 +73,7 @@ open AspisRefine.Pool
     deposit_transport.POOL_V1_DEPOSIT_INSTRUCTION_VERSION
     deposit_transport.INSTRUCTION_OWNER_KEY_OFFSET deposit_transport.INSTRUCTION_AMOUNT_OFFSET
     deposit_transport.INSTRUCTION_SALT_OFFSET deposit_transport.INSTRUCTION_PAYLOAD_OFFSET
+  unfold deposit_transport.POOL_V1_DEPOSIT_INSTRUCTION_HEADER_BYTES
   simp only [len,instruction_max2,bind_ok]
   simp only [show ¬(80#usize < 80#usize) from by scalar_tac,
     show ¬(80#usize > 592#usize) from by scalar_tac,ite_false]
