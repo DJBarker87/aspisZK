@@ -8,7 +8,11 @@ namespace AspisRefine.PoolHash3
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
 open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1 AspisRefine.PoolHash2
 open aspis_statement.pool_v1.incremental_merkle
-attribute [local step] carry_loop
+@[local step] theorem carry_canonical3 (n : U64) (e : EmptyRoots12) (f : Frontier12)
+    (c : Digest12) (l : Usize) (he : CanonicalNodes12 e) (hf : CanonicalNodes12 f)
+    (hc : CanonicalWords11 c) (hl : l.val ≤ 20) : append_one_core_v1_loop n e f c l
+      ⦃ fun s => CanonicalNodes12 s.1 ∧ CanonicalWords11 s.2.1 ∧ s.2.2.val ≤ 20 ⦄ :=
+  carry_loop n e f c l he hf hc hl
 
 @[local step] theorem append_location3 (n : U64) :
     aspis_statement.pool_v1.root_history.root_history_location n ⦃ fun _ => True ⦄ := by
@@ -17,7 +21,7 @@ attribute [local step] carry_loop
   trivial
 
  theorem append_computation3 (n : U64) (oldRoot leaf : Digest12) (frontier : Frontier12) (empty : EmptyRoots12)
-    (bound : n.val < 2^20) (lc : CanonicalWords11 leaf) (fc : CanonicalNodes12 frontier)
+    (bound : n.val+1 < 2^20) (lc : CanonicalWords11 leaf) (fc : CanonicalNodes12 frontier)
     (ec : CanonicalNodes12 empty) :
     ∃ (next : Tree12) (append : AppendOneV1),
       IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots ⟨n,oldRoot,frontier⟩ leaf empty =
@@ -35,10 +39,13 @@ attribute [local step] carry_loop
         CanonicalWords11 next.root ∧ CanonicalNodes12 next.frontier ⦄ := by
     unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
     step*
-    all_goals try (simp_all [CarryInv]; scalar_tac)
+    all_goals try (refine ⟨_,_,rfl,?_,rfl,rfl,rfl,?_,?_⟩)
+    all_goals simp_all [CarryInv,aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH]
+    all_goals scalar_tac
   obtain ⟨_,success,next,append,rfl,props⟩ := spec_result hs
   exact ⟨next,append,success,props⟩
 
+#print axioms carry_canonical3
 #print axioms append_location3
 #print axioms append_computation3
 end AspisRefine.PoolHash3

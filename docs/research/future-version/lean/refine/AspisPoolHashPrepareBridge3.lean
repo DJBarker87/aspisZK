@@ -28,9 +28,7 @@ open AspisRefine.BorrowFix12 AspisRefine.PoolHash2
       let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r3
       match cf1 with
       | .Continue value => .ok (core.result.Result.Ok (append,value))
-      | .Break residual => core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          (aspis_statement.pool_v1.incremental_merkle.AppendOneV1 × Array U8 768#usize)
-          solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError residual) = _
+      | .Break residual => core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (aspis_statement.pool_v1.incremental_merkle.AppendOneV1 × Array U8 768#usize) solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError residual) = _
     simp only [encode,bind_ok,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq]
   · simpa only [sequence] using index
   · simpa only [root] using rootCanonical
