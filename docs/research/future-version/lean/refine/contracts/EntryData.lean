@@ -1,10 +1,10 @@
 import contracts.S2TrustedSdkBorrow_PoolBorrowCarried
 import AspisTransactionRealisation21
 
-/-! PENDING runtime input-deserialization row, owner decision via the other lead.
+/-! ADOPTED runtime input-deserialization row, OWNER-DECISIONS-20261118 item 7.
 This occurrence's actual complete entry slice carries root.pre data, including
 duplicates. EntryOwner is owner-only and does not cover this statement.
-This is not an adopted SDK row, source theorem, or whole-handler premise. -/
+Runtime-class twin of EntryOwner; not a source theorem or whole-handler premise. -/
 namespace AspisX2
 open Aeneas Aeneas.Std AspisRefine.Payment
 

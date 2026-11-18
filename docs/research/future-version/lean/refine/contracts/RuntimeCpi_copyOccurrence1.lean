@@ -1,5 +1,6 @@
 import AspisTransactionRealisation21
 import contracts.RuntimeCpi_S2TrustedSdkBorrow_invokeSignedCopyOne
+import contracts.RuntimeCpi_S2TrustedSdkBorrow_invokeSignedCopyTwo
 
 /-! Occurrence domain for corrected RuntimeCpi/S2 copy contracts.
 calls is the ordered reached-call list, not all possible physical states.

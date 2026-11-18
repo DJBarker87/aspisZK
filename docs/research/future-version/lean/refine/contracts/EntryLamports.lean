@@ -1,6 +1,6 @@
 import AspisTransactionRealisation21
 
-/-! PENDING runtime input-deserialization row, owner decision via the other lead.
+/-! ADOPTED runtime input-deserialization row, OWNER-DECISIONS-20261118 item 7.
 Included because full-copy consumers observe balances. No lamports accessor
 semantics or borrow success is inferred. EntryOwner covers owner only. -/
 namespace AspisX2
