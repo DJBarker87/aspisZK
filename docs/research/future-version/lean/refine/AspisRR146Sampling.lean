@@ -5,7 +5,8 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round146.Core
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
-open AspisV8PairedCommitment AspisGeneric AspisRR.Round142 (Mode replay)
+open AspisV8PairedCommitment AspisGeneric
+open AspisRR.Round142 (Mode replay)
 attribute [local instance] Classical.propDecidable
 variable {I A O R : Type} [DecidableEq I]
 
@@ -179,7 +180,7 @@ theorem cached_expectation [Fintype I] [Fintype A] [Nonempty A]
         | none =>
           let D' := fun a => put D i a
           have left : mean (fun H => test
-              (realModes (complete D H) (.ask mode i k) own j,complete D H)) =
+              (realModes (complete D H) (.ask .renew i k) own j,complete D H)) =
               mean (fun a => mean (fun H => test
                 (((i,a)::(realModes (complete (D' a) H) (k a) (put own i a) (j+1)).1,
                   (realModes (complete (D' a) H) (k a) (put own i a) (j+1)).2),
