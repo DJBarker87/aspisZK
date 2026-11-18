@@ -28,7 +28,7 @@ def honest (c : Unit → A) : Round146.Code I A Public :=
     .ask .renew (saltSource true (c ())) (fun s₁ =>
     .ask .renew (leaf false s₀) (fun a₀ =>
     .ask .renew (leaf true s₁) (fun a₁ =>
-      .done (.go t (if q t then s₁ else s₀) (if q t then a₁ else a₀))))))
+      .done (.go t (if q t then s₁ else s₀) (if q t then a₁ else a₀)))))))
 def pre : Program I A Unit := .done ()
 def post (pi : Option Public) (_ : Unit) : Program I A Unit :=
   match pi with
@@ -73,10 +73,6 @@ theorem coverage (c : Unit → A) (H : I → A) : Coverage S det (honest c) H :=
   by_cases h : u 0 = 0
   · simp [run_formula,h,det]
   · cases hq : q (u 0) <;> simp [run_formula,h,det,hq,S]
-    all_goals constructor
-    all_goals intro i
-    all_goals simp only [leaf,Sum.inr.injEq,Prod.mk.injEq]
-    all_goals aesop
 
 def emptyAnswers : Fin 0 → Round149.AnswerGraph I A Unit A 5 := Fin.elim0
 def emptyCoins : Fin 0 → Round149.CoinGraph I A Unit A 5 := Fin.elim0
@@ -93,7 +89,8 @@ theorem bad_mass : Round149.mass (fun x : Round149.Space I A Unit A 5 =>
   have off (x : Round149.Space I A Unit A 5) :
       ¬Round146.Bad S x.2.1 (Round141.extend 0 x.2.2) pre (honest x.1) := by
     exact not_or.mpr ⟨safe _ _ _,no_pre _ _ _⟩
-  simp [Round149.mass,off,mean_const]
+  rw [Round149.mass_flat]
+  simp only [off,ite_false,mean_const]
 
 #print axioms run_formula
 #print axioms safe
