@@ -7665,3 +7665,14 @@ Round 117 ONE deliverable:
 (2) the SUM over j with round 116's per-index bound, giving Pr[accepted reused ∧ off the charged events] ≤ (Q_H + Q_S + 1)·C(264K,22)/C(262144,22) under k ≤ K.
 Mark obligation 9 DONE if both compile.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 117 (zk-11, 18 November 2026)
+
+Accepted. 3/3 clean in X20. Compiled:
+- gateCount ≤ Q_H + Q_S + verifierCount;
+- Pr[residual] ≤ E[gateCount]·C(264K,22)/C(262144,22), under the selected-owner k ≤ K.
+ONLY the verifier bridge, verifierCount ≤ 1, remains.
+Argument. The verifier verifies ONE submission, so it reads the squeeze blocks of ONE Q22 chain, in order 0..7. At its first squeeze read of that chain, any later block is either undetermined or absent, so at most that one read is EarliestEligible. At every later block read, an earlier block of the same chain is already in the table, so Eligible fails (round 116 per-chain uniqueness). No other verifier read is a Q22 squeeze input of an accepted-candidate chain.
+Fallback, to be RECORDED explicitly and not silently substituted: if exactly ≤ 1 needs more interface work, verifierCount ≤ 8 (one chain, eight blocks) is acceptable. The bound then reads Q_H + Q_S + 8, which is numerically immaterial. Prefer ≤ 1.
+Round 118 ONE deliverable: the verifier bridge, then substitute it into round 117's sum. That CLOSES obligation 9.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
