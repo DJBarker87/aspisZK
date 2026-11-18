@@ -10,6 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment Round147
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
+local instance unitEquality : DecidableEq Unit := fun a b => Classical.propDecidable (a = b)
 
 namespace FragmentOne
 /-- Seed coin and t are the two selected coordinates. The payload coin and
@@ -28,7 +29,10 @@ theorem discarded_mass (x : X) :
   have all (v : Fin 2 → A) :
       ((trace S (H x) (ti x v) (honest (ci x v)) (fun _ => none) 0)[2]?).map Prod.snd ≠ some true := by
     by_cases h : v 1 = 0 <;> simp [trace,honest,ci,ti,S,h]
-  simp only [all,ite_true,mean_const]
+  have point (v : Fin 2 → A) : (if
+      ((trace S (H x) (ti x v) (honest (ci x v)) (fun _ => none) 0)[2]?).map Prod.snd ≠ some true
+      then (1:ℚ) else 0) = 1 := if_pos (all v)
+  exact (mean_congr point).trans (mean_const 1)
 
 theorem discarded_rejected :
     ¬AddressOnlyWithin coins (fun (_ : X) (_ : Bool) => ({2} : Set Nat)) ci ti g S H honest := by
