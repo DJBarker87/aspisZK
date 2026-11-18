@@ -211,3 +211,28 @@ Bytes domain and constants; obligations 11 and 13; joins; endpoint. No
 release-security claim. Next: bound the fresh union on the same space and
 prove the concrete program/window/carrier/budget attachment.
 Status: target not yet established.
+
+## Final exact-source validation
+
+The final import audit rr-r148-audit-1 exits 0; every new module has an
+exact-source exit-0 X20 receipt. Seventeen attempts are retained: nine
+successes (including the earlier comment version of OffAlias), eight
+failures. No successful attempt contains a disallowed axiom. The eight
+final modules and all recorded git-source hashes were checked against
+committed blobs. Final metrics:
+
+| Module | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+| --- | --- | ---: | --- | ---: | ---: |
+| AspisRR148Audit.lean | rr-r148-audit-1 | 0 | 0:02.32 | 1926876 | 0 |
+| AspisRR148Bounds.lean | rr-r148-bounds-3 | 0 | 0:03.00 | 1938076 | 0 |
+| AspisRR148Fixture.lean | rr-r148-fixture-1 | 0 | 0:03.65 | 1951964 | 0 |
+| AspisRR148Hit.lean | rr-r148-hit-3 | 0 | 0:03.66 | 1941724 | 0 |
+| AspisRR148Joint.lean | rr-r148-joint-1 | 0 | 0:27.60 | 2007864 | 0 |
+| AspisRR148OffAlias.lean | rr-r148-offalias-2 | 0 | 0:02.36 | 1930240 | 0 |
+| AspisRR148Transfer.lean | rr-r148-transfer-3 | 0 | 0:03.21 | 1936020 | 0 |
+| AspisRR148Violators.lean | rr-r148-violators-3 | 0 | 0:03.22 | 1947792 | 0 |
+
+A second pre-landing merge `c3eef4fa944458e1501728ef0cdf0e3f567f5e22` incorporated only unrelated
+upstream work; no round139–148 dependency source changed. No unchanged
+compile was repeated after that merge.
+Status: target not yet established.
