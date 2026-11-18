@@ -8,7 +8,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment
 open AspisRR.Round139 (touched)
 attribute [local instance] Classical.propDecidable
-variable {I A O R : Type} [DecidableEq I]
+variable {I A O R Z : Type} [DecidableEq I]
 
 private theorem avg_mono {X : Type} [Fintype X] (f g : X → ℚ)
     (h : ∀ x, f x ≤ g x) : mean f ≤ mean g := by
