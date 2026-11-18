@@ -15,14 +15,16 @@ open aspis_statement.pool_v1.pair_forest_accounts
     (start stop : Usize) (hs : start.val = 320+8*i) (he : stop.val = 328+8*i) :
     rangeSlice2 (Array.to_slice (masterBytes3 format identity policy bump)) start stop =
       .ok (Array.to_slice (zeroBytes3 (8#usize))) := by
-  have le : start.val ≤ stop.val := by omega
-  have stopBound : stop.val ≤ 384 := by omega
-  have dif : stop.val-start.val = 8 := by omega
-  have rem : 8 ≤ 72-(8+8*i) := by omega
+  obtain ⟨head,width,shape⟩ := master_suffix3 format identity policy bump
+  have le : 320+8*i ≤ 328+8*i := by omega
+  have stopBound : 328+8*i ≤ 384 := by omega
+  have dif : 328+8*i-(320+8*i) = 8 := by omega
+  have rem : 8 ≤ 64-8*i := by omega
+  have dropHead : head.drop (320+8*i) = [] := List.drop_eq_nil_of_le (by omega)
   simp [-List.reduceReplicate,rangeSlice2,core.slice.index.Slice.index,
-    core.slice.index.SliceIndexRangeUsizeSlice.index,masterBytes3,Array.to_slice,
-    List.slice,Array.repeat,Slice.eq_iff,List.take_append,List.drop_append,
-    hs,he,le,stopBound,dif,rem]
+    core.slice.index.SliceIndexRangeUsizeSlice.index,Array.to_slice,
+    List.slice,Array.repeat,Slice.eq_iff,List.drop_append,
+    shape,width,hs,he,le,stopBound,dif,rem,dropHead]
 
  theorem zero_sequence_update3 (i : Usize) (hi : i.val < 8) :
     Array.update (Array.repeat (8#usize) (0#u64)) i (0#u64) =
