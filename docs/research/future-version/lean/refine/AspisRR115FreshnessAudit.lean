@@ -88,21 +88,20 @@ private theorem decoded :
     exact p11
   have root : Round98.inputRoot rootFrame = some (val 0,2) :=
     Round98.row30_root (val 0) (val 0) (List.replicate 224 0)
-  constructor
-  · rw [Round103.decodeRootAt,show BinRawByteCollisionTargets.fixed 0
-        (Fixed.challengeInput (val 3)) = some (val 3) from fixed_prefix _ _]
-    change (Round98.traceBack log0 2 64 (val 3)).bind _ = _
-    rw [t0]
-    change (Round98.inputRoot rootFrame).bind _ = _
-    exact congrArg (fun v : Option (State × Nat) => v.bind
-      (fun rk => if rk.2 = 2 then some rk.1 else none)) root
-  · rw [Round103.decodeRootAt,show BinRawByteCollisionTargets.fixed 0
-        (Fixed.challengeInput (val 4)) = some (val 4) from fixed_prefix _ _]
-    change (Round98.traceBack log1 3 65 (val 4)).bind _ = _
-    rw [t1]
-    change (Round98.inputRoot rootFrame).bind _ = _
-    exact congrArg (fun v : Option (State × Nat) => v.bind
-      (fun rk => if rk.2 = 2 then some rk.1 else none)) root
+  have decode (log : List (Bytes × State)) (a : Bytes) (d : Nat) (s : State)
+      (frame : Bytes) (root : State)
+      (hf : BinRawByteCollisionTargets.fixed 0 a = some s)
+      (ht : Round98.traceBack log (64+d-Round98.rootPhase 2) (64+d) s = some frame)
+      (hr : Round98.inputRoot frame = some (root,2)) :
+      Round103.decodeRootAt log a d 2 = some root := by
+    rw [Round103.decodeRootAt,hf]
+    change (Round98.traceBack log (64+d-Round98.rootPhase 2) (64+d) s).bind _ = _
+    rw [ht]
+    change (Round98.inputRoot frame).bind _ = _
+    rw [hr]
+    rfl
+  exact ⟨decode log0 _ 0 _ rootFrame _ (fixed_prefix _ _) t0 root,
+    decode log1 _ 1 _ rootFrame _ (fixed_prefix _ _) t1 root⟩
 
 /-- Both exact Eligible' prefixes lie on one chain. The second prefix already
 contains the first squeeze, yet still passes Eligible'. No premises. x and
