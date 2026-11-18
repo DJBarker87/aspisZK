@@ -1,5 +1,6 @@
 import AspisRR149Addressing
 import AspisRR148Joint
+import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
 noncomputable section
@@ -67,6 +68,28 @@ theorem composed : mean (fun c : Unit → A => mean (fun h : I → A =>
       3/7 + mass (fun x : Space I A Unit A 9 =>
         Round146.Bad shared x.2.1 (Round141.extend 0 x.2.2) pre (honest x.1)) := b
   exact (b'.trans (add_le_add (le_refl _) ub)).trans (by norm_num)
+
+/-- Effective non-shared renewing asks, including first-touch MEMO at 7. -/
+def renewing : Finset (Fin 9) := {1,2,3,4,6,7}
+
+theorem pair_list (h : I → A) (s : A) (u : Nat → A)
+    (j k : Fin 9) (hj : j ∈ renewing) (hk : k ∈ renewing) (order : j < k)
+    (eq : ((run shared h u (honest (fun _ => s))).1[j.val]?).map Prod.fst =
+      ((run shared h u (honest (fun _ => s))).1[k.val]?).map Prod.fst) :
+    j = 3 ∧ k = 4 ∧ u 1 = u 2 := by
+  fin_cases j <;> fin_cases k <;>
+    simp_all [renewing,run_formula,source,leaf,parent]
+
+theorem incidence_list (h : I → A) (s : A) (u : Nat → A)
+    (k : Fin 9) (q : Fin 3) (hk : k ∈ renewing)
+    (eq : ((run shared h u (honest (fun _ => s))).1[k.val]?).map Prod.fst =
+      ((eval h pre).1[q.val]?).map Prod.fst) :
+    (k = 3 ∨ k = 4) ∧ q = 2 := by
+  fin_cases k <;> fin_cases q <;>
+    simp_all [renewing,run_formula,pre,eval,source,leaf,parent]
+
+#print axioms pair_list
+#print axioms incidence_list
 
 #print axioms pre_formula
 #print axioms addressing

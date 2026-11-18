@@ -44,7 +44,8 @@ theorem alias_rejected (g : Unit → AnswerGraph Unit A Unit A 2) :
     (Fin.elim0 : Fin 0 → _) (Fin.elim0 : Fin 0 → _) h
   have all (x : Space Unit A Unit A 2) : Round146.Bad S x.2.1
       (Round141.extend 0 x.2.2) noPre (twice x.1) := Or.inl (alias_certain _ _ _)
-  norm_num [mass,all,mean_const] at b
+  have all' (c : Unit → A) (H : Unit → A) (u) := all (c,H,u)
+  norm_num [mass,all',mean_const] at b
 
 /-- No single prefix-incidence certificate exists for the certain hit. -/
 theorem pre_rejected (g : Unit → AnswerGraph Unit A Unit A 1) :
@@ -55,7 +56,8 @@ theorem pre_rejected (g : Unit → AnswerGraph Unit A Unit A 1) :
     (Fin.elim0 : Fin 0 → _) (Fin.elim0 : Fin 0 → _) h
   have all (x : Space Unit A Unit A 1) : Round146.Bad S x.2.1
       (Round141.extend 0 x.2.2) certainPre (once x.1) := Or.inr (pre_certain _ _ _)
-  norm_num [mass,all,mean_const] at b
+  have all' (c : Unit → A) (H : Unit → A) (u) := all (c,H,u)
+  norm_num [mass,all',mean_const] at b
 
 /-- A previously read value can determine both sides of an address equality.
 The naive equation a=a has mass one and fails the erased-target check. -/
@@ -81,7 +83,7 @@ theorem dependence_masses :
       (fun _ => (0:A)) (dependentProgram (diagonal z)) then (1:ℚ) else 0) = 1 ∧
     ¬((1:ℚ) ≤ 1/8) := by
   refine ⟨?_,?_,by norm_num⟩
-  · intro j a; norm_num [diagonal,mean]
+  · intro j a; simp [diagonal,mean]
   · simp only [diagonal_alias,ite_true,mean_const]
 
 #print axioms alias_certain
