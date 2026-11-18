@@ -45,6 +45,7 @@ theorem rejected (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public)
   let G := VisitTrace.game (sample x) (publishedCode base) tape tape (adv x) 0 [] [] 0 ⟨emptyTable,[],[]⟩
   have proj : (eval H (erase (campaign base D x))).2.1 = (eval H (erase G)).2 := by
     simp only [campaign,VisitTrace.erase_experiment,AspisRR.experiment,eval_bind,eval]
+    rfl
   rw [campaign,VisitTrace.erase_experiment] at ok
   obtain ⟨p,q,parsed,_⟩ := Round51.accepted_paths D (erase G) H ok
   rw [← proj,(forgery_fields base D x H).2] at parsed
