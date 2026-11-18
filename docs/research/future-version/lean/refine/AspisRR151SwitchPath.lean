@@ -19,14 +19,14 @@ def e : (X × Sample) ≃ Round149.Space I A Unit A 5 where
 
 def ci (_ : X) (u : Sample) : Unit → A := fun _ => u (.inr ())
 def ti (_ : X) (u : Sample) : Nat → A := Round141.extend 0 (fun j => u (.inl j))
-def g (_ : X) (u : Sample) : Bool := decide (u (.inl 0) = 0)
+def g (_ : X) (u : Sample) : Bool := decide (u (.inl 0) = (0:A))
 def actual (_ : X) (u : Sample) : Finset J :=
-  {.inr (), if u (.inl 0) = 0 then .inl 0 else if q (u (.inl 0)) then .inl 1 else .inl 2}
+  {.inr (), if u (.inl 0) = (0:A) then .inl 0 else if q (u (.inl 0)) then .inl 1 else .inl 2}
 def ext (_ : X) (stop : Bool) (u : Sample) : Finset J :=
   {.inr (), if stop then .inl 0 else if q (u (.inl 0)) then .inl 1 else .inl 2}
 def coins (_ : X) (_ : Sample) : Set Unit := {()}
 def slots (_ : X) (u : Sample) : Set Nat :=
-  {if u (.inl 0) = 0 then 0 else if q (u (.inl 0)) then 1 else 2}
+  {if u (.inl 0) = (0:A) then 0 else if q (u (.inl 0)) then 1 else 2}
 
 def wa : I → List A
   | .inr (.inr (_,s)) => [s]
@@ -48,10 +48,10 @@ theorem extension_stable (x : X) (l : Bool) : Stable (ext x l) := by
   · rfl
 
 theorem extension_agrees (x : X) (u : Sample) : ext x (g x u) u = actual x u := by
-  by_cases h : u (.inl 0) = 0 <;> simp [ext,g,actual,h]
+  by_cases h : u (.inl 0) = (0:A) <;> simp [ext,g,actual,h]
 
 theorem actual_sizes (x : X) (u : Sample) : leftCount (actual x u) = 1 ∧ rightCount (actual x u) = 1 := by
-  by_cases h : u (.inl 0) = 0 <;> cases hq : q (u (.inl 0)) <;>
+  by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
     simp [actual,h,hq,leftCount,rightCount]
 
 theorem count (x : X) : (Round150.classes (g x)).card ≤ 2 :=
@@ -62,18 +62,39 @@ theorem split (x : X) (u v : Sample) (rest : ∀ j, j ∉ actual x u → v j = u
   constructor
   · intro j hj; cases j; simp [coins] at hj
   · intro j hj
-    by_cases hn : j < 5
-    · have ne : (.inl ⟨j,hn⟩ : J) ∉ actual x u := by
-        by_cases h : u (.inl 0) = 0 <;> cases hq : q (u (.inl 0)) <;>
-          simpa [actual,slots,h,hq,Fin.ext_iff] using hj
-      simpa [ti,Round141.extend,hn] using (rest _ ne).symm
-    · simp [ti,Round141.extend,hn]
+    match j with
+    | 0 =>
+      have ne : (.inl 0 : J) ∉ actual x u := by
+        by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
+          simpa [actual,slots,h,hq] using hj
+      simpa [ti,Round141.extend] using (rest _ ne).symm
+    | 1 =>
+      have ne : (.inl 1 : J) ∉ actual x u := by
+        by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
+          simpa [actual,slots,h,hq] using hj
+      simpa [ti,Round141.extend] using (rest _ ne).symm
+    | 2 =>
+      have ne : (.inl 2 : J) ∉ actual x u := by
+        by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
+          simpa [actual,slots,h,hq] using hj
+      simpa [ti,Round141.extend] using (rest _ ne).symm
+    | 3 =>
+      have ne : (.inl 3 : J) ∉ actual x u := by
+        by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
+          simpa [actual,slots,h,hq] using hj
+      simpa [ti,Round141.extend] using (rest _ ne).symm
+    | 4 =>
+      have ne : (.inl 4 : J) ∉ actual x u := by
+        by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
+          simpa [actual,slots,h,hq] using hj
+      simpa [ti,Round141.extend] using (rest _ ne).symm
+    | j+5 => simp [ti,Round141.extend,Nat.add_comm]
 
 theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := by
   constructor
   · intro x u v hg rest _ _
-    have guard : (u (.inl 0) = 0 ↔ v (.inl 0) = 0) := by simpa [g] using hg
-    by_cases h : u (.inl 0) = 0
+    have guard : (u (.inl 0) = (0:A) ↔ v (.inl 0) = (0:A)) := by simpa [g] using hg
+    by_cases h : u (.inl 0) = (0:A)
     · have hv := guard.mp h
       refine ⟨by simp [run_formula,ti,Round141.extend,h,hv],?_,?_,?_⟩
       · simp [Round150.pathShape,run_formula,trace,honest,ci,ti,Round141.extend,S,h,hv]
@@ -82,7 +103,7 @@ theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := 
         cases j
         · simp [slots,h] at hj
         · simp [run_formula,ti,Round141.extend,h,hv]
-    · have hv : v (.inl 0) ≠ 0 := fun hh => h (guard.mpr hh)
+    · have hv : v (.inl 0) ≠ (0:A) := fun hh => h (guard.mpr hh)
       have h0 : u (.inl 0) = v (.inl 0) := by
         simpa [ti,Round141.extend] using rest.2 0 (by simp [slots,h])
       have h3 : u (.inl 3) = v (.inl 3) := by
@@ -117,7 +138,7 @@ theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := 
           | 4 => simpa [run_formula,ti,Round141.extend,h,hv] using h4
           | j+5 => simp [run_formula,ti,Round141.extend,h,hv]
   · intro x u j hj
-    by_cases h : u (.inl 0) = 0 <;> cases hq : q (u (.inl 0)) <;>
+    by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
       simp [slots,h,hq] at hj <;> subst j <;>
       simp [trace,honest,ci,ti,Round141.extend,S,h,source,saltSource,leaf,put]
 
@@ -129,7 +150,7 @@ theorem window_map (x : X) (u : Sample) (i : I)
     apply (cache_domain _ i).mp
     simpa [Round139.freshCache,S] using hi.2.1
   obtain ⟨a,read⟩ := read
-  by_cases h : u (.inl 0) = 0
+  by_cases h : u (.inl 0) = (0:A)
   · simp only [run_formula,ti,Round141.extend,ci] at read
     simp [h] at read
     obtain ⟨rfl,_⟩ := read
@@ -150,14 +171,14 @@ theorem budget (x : X) (u : Sample) (j : J) :
     ((eval (Round139.programmed det (run S x (ti x u) (honest (ci x u))).2 x)
       (post (run S x (ti x u) (honest (ci x u))).2 (eval x pre).2)).1.flatMap
         (fun r => windows j r.1)).length ≤ widths 1 0 j := by
-  by_cases h : u (.inl 0) = 0 <;> cases j <;>
+  by_cases h : u (.inl 0) = (0:A) <;> cases j <;>
     simp [run_formula,ti,Round141.extend,h,post,pre,eval,windows,wa,wk,leaf,widths]
 
 theorem joint_satisfier : PathCertificate S (0:A) 5 2 pre honest post det e (fun x => x)
     g actual ext coins slots windows (widths 1 0) := by
   refine ⟨bounded,valid,coverage,(fun _ _ => rfl),count,extension_stable,extension_agrees,
     split,address_only,window_map,budget,?_⟩
-  intro j; cases j <;> norm_num [widths,Alphabet]
+  intro j; cases j <;> norm_num [widths,Alphabet,alphabetFinite]
 
 theorem bound_instance : mean (fun c : Unit → A => mean (fun H : I → A =>
     Round146.score (HiddenEvent S det) (Round146.actual H pre (honest c) post))) ≤ 2/3 := by

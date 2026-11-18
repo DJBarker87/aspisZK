@@ -11,7 +11,7 @@ attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 variable {I A O R Z C K X L J : Type} [DecidableEq I]
 variable [Fintype I] [Fintype A] [Nonempty A] [DecidableEq A]
-variable [Fintype C] [Fintype K] [Nonempty K] [DecidableEq K]
+variable [Fintype C] [DecidableEq C] [Fintype K] [Nonempty K] [DecidableEq K]
 variable [Fintype X] [Nonempty X] [Fintype J] [DecidableEq J]
 variable {Alph : J → Type} [∀ j, Fintype (Alph j)] [∀ j, Nonempty (Alph j)] [∀ j, DecidableEq (Alph j)]
 
