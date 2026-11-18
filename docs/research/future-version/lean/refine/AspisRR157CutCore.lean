@@ -46,25 +46,23 @@ theorem terminal_cut (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     right; right; right; right; right
     have same := mem
     rw [(actual D H).2.2] at same
-    simpa only [firstHistory,firstTrack,nextHistory,secondTrack,prefixLog,terminalTrace,
+    simpa only [firstHistory,firstTrack,nextHistory,secondTrack,prefixLog,terminalTrace,terminal,
       Round155.run_lift,Round154.Toy.finish_properties,List.nil_append,List.append_assoc,
       List.singleton_append,run,Round97.run_seq,List.cons_append] using same
   · intro av hav
     obtain ⟨tail,split⟩ := (Round72.cut_prefix H (terminalTrace D H) (prefixLog H)
       (run H (campaign D)).2.2.2 f mem).1
-    have before : (prefixLog H).IsPrefix f.beforeLog := by
-      have cutlen : (prefixLog H).length ≤ f.beforeLog.length := by
-        obtain ⟨j,hit⟩ := List.mem_iff_getElem?.mp mem
-        have len := (Round73.indexed_cut H (terminalTrace D H) (prefixLog H)
-          (run H (campaign D)).2.2.2 j f hit).1
-        omega
-      have takes := congrArg (fun xs : List (Bytes × State) => xs.take (prefixLog H).length) split
-      simp only [List.take_append_of_le_length (le_refl (prefixLog H).length),List.take_length,
-        List.take_append_of_le_length cutlen] at takes
-      exact List.isPrefix_iff_eq_take.mpr (by simpa using takes.symm)
-    apply before.sublist.subset
-    exact List.mem_cons_of_mem _ (List.mem_append_right _
-      (List.mem_cons_of_mem _ (List.mem_append_left _ hav)))
+    have cutlen : (prefixLog H).length ≤ f.beforeLog.length := by
+      obtain ⟨j,hit⟩ := List.mem_iff_getElem?.mp mem
+      have len := (Round73.indexed_cut H (terminalTrace D H) (prefixLog H)
+        (run H (campaign D)).2.2.2 j f hit).1
+      omega
+    have takes := congrArg (fun xs : List (Bytes × State) => xs.take (prefixLog H).length) split
+    simp only [List.take_append_of_le_length (le_refl (prefixLog H).length),List.take_length,
+      List.take_append_of_le_length cutlen] at takes
+    have avpre : av ∈ prefixLog H := by simp [prefixLog,hav]
+    rw [takes] at avpre
+    exact List.mem_of_mem_take avpre
 
 /-- A received node answer belongs to the unchanged all-query observer. -/
 theorem received_query_mem (x : Public) (s : Acc) (before after : List Event)
