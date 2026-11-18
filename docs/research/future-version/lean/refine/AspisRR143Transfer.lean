@@ -34,7 +34,8 @@ theorem off_bad (m : Nat → Mode) (S : I → Prop) (H : I → A) (u : Nat → A
     fun h => safe (Or.inr h)
   have he := hop12_point m S H (Round139.cache (eval H pre).1) u p na np
   have hk := funext (suffix_oracle m S H (Round139.cache (eval H pre).1) u p na np)
-  simp only [cachedGame,freshGame,hk,he]
+  simp only [cachedGame,freshGame]
+  rw [hk,he]
 
 def score {X : Type} (E : X → Prop) (x : X) : ℚ := if E x then 1 else 0
 
