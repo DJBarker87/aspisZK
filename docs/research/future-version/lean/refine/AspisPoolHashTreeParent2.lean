@@ -50,9 +50,9 @@ theorem small_sub (x y : Usize) (h : y.val ≤ x.val) :
     | (change ∀ x ∈ _, Canon x
        rw [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post]
        exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr)
-    | (scalar_tac)
+    | ((first | rw [i_post] | rw [i1_post]); rw [sub]; scalar_tac)
     | (intro x hx
-       change x ∈ [m2,m3,m4,m5,m6,m7,m8,m9] at hx
+       change x ∈ [_,_,_,_,_,_,_,_] at hx
        simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
        rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
 
