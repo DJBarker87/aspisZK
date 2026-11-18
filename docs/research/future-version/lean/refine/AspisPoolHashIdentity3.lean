@@ -24,8 +24,9 @@ open aspis_statement.pool_v1.format
   have hs : encode_pool_identity_v1 id ⦃ fun out => out = identityBytes3 id ⦄ := by
     unfold encode_pool_identity_v1
     step*
-    apply Aeneas.Std.Array.ext
-    simp_all only [identityBytes3,Array.setSlice_val_eq,Array.set_val_eq]
+    all_goals try (simp_all only [Slice.length,Array.length_to_slice]; scalar_tac)
+    all_goals apply Aeneas.Std.Array.ext
+    all_goals simp_all only [identityBytes3,Array.setSlice_val_eq,Array.set_val_eq]
   obtain ⟨out,he,rfl⟩ := spec_result hs
   exact he
 
