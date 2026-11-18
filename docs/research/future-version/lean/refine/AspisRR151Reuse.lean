@@ -9,6 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment Round147 Round148 Round150.StableSelection
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
+section Generic
 variable {I A O R Z C K V : Type} [DecidableEq I]
 
 /-- All of round148's premises instantiate the new certificate at P=1,
@@ -102,13 +103,15 @@ theorem constant_selection_bound
     e H baseline coins slots split ao windows mapCarrier budget range
   have b := Round151.actual_hidden_bound S default n 1 pre p post det e H (fun _ _ => ())
     (fun _ _ => Finset.univ) (fun _ _ _ => Finset.univ) (fun _ _ => coins) (fun _ _ => slots)
-    (fun _ => windows) (fun _ => W) cert _
+    (fun _ => windows) (fun _ => W) cert ((W:ℚ)*B/(Fintype.card A-(W:ℚ)))
     (div_nonneg (by positivity) (sub_nonneg.mpr (by exact_mod_cast range.le))) (by
       intro x u
       simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
       apply le_of_eq
       ring)
   simpa only [Nat.cast_one,one_mul] using b
+
+end Generic
 
 namespace Original
 open Round147.Original Round148.Original
