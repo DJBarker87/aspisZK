@@ -7780,3 +7780,16 @@ Round 124 ONE deliverable: OBLIGATION 12.
 Total for obligation 12: (a) + (b) + Pr[SeedGuess].
 State every constant, with S_h and Q_S explicit. If either event's definition needs more than the salt to coincide (for example the address includes value bytes), use the exact address equality and state it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## External evidence: the causal prover model satisfies the corrected premise on its prefix (zk-11, 18 November 2026)
+
+codex/pv-sim-prov-20261117 at bf10bda5c4a, evidence/pv-pmodel-20261118/causal/ (CAUSAL-RESULT.md, "Third pass"). X20 only; the privacy lead checked the receipts.
+- CausalEval.causal_eval: for every oracle and history, on every path (acceptance, entropy, reservation, sampler rejection), eval of honestCode gives the joined run's reads and outcome.
+- CausalGuard: the guard is a decidable pure function of x.pubBytes. Its failing branch is `done (rejectedCall h)`, with an empty trace, reply none, and an empty SRun.
+- CausalClassified.guarded_classified: EXACTLY Round95.HonestRunsClassified holds for honestCodeGuarded, for every data map, seed, Public, history and oracle, on the evaluated SINGLETON inventory, with NO public-domain hypothesis. Every conjunct is closed, including ReadOfKind with all three ownership witnesses. TranscriptChained is vacuous on this prefix.
+Meaning: the corrected honest-code premise is now satisfied by an ACTUAL CAUSAL PROGRAM modelling the real prover's prelude, C1 tree and semantic start. That is no longer a symbolic witness.
+Scope, not to be over-read:
+- slices 2 and 1 only; C2, the semantic rows, openings, the folded tree, retries and bytes are later slices;
+- a singleton call inventory; the multi-call case needs NonceAttachment;
+- NOT attached to the emitted client Rust; client conformance stays open.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
