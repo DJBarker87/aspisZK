@@ -1,6 +1,6 @@
 import AspisVaultPoolScope9
 import AspisStateHandlerLogs5
-import contracts.EntryOwner
+import EntryOwnerX21
 import contracts.EntryLamports
 import contracts.S2TrustedSdkBorrow_poolAccountInfoClone
 import contracts.RuntimeCpi_S2TrustedSdkBorrow_copyTwoDataAt
