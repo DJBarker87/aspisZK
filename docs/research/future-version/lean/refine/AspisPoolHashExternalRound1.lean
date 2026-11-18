@@ -23,6 +23,7 @@ def RoundInv (n : Usize) (s : Range × State) : Prop :=
   apply loop.spec_decr_nat (fun s => 16 - s.1.start.val) (RoundInv 16#usize)
     CanonicalWords11
   · rintro ⟨range, current⟩ ⟨hend,hbound,hcanon⟩
+    dsimp only at hend hbound hcanon
     unfold aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body
     apply spec_bind (core.iter.range.IteratorRange.next_UScalar_spec
       (fun _ => rfl) (fun _ _ => rfl) range)
@@ -35,9 +36,11 @@ def RoundInv (n : Usize) (s : Range × State) : Prop :=
       have hi : range.start.val < 16 := by simpa only [hend] using hlt
       dsimp only
       step*
-      exact ⟨⟨hend',by omega,by assumption⟩,by omega⟩
+      dsimp only [RoundInv]
+      refine ⟨⟨hend',?_,by assumption⟩,?_⟩ <;> scalar_tac
     · rw [if_neg hlt] at hnext
       rcases hnext with ⟨rfl,_⟩
+      dsimp only
       simpa only [spec_ok] using hcanon
   · exact ⟨he,hs,hc⟩
 
