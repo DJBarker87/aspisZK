@@ -60,8 +60,9 @@ theorem prefetched_cut (H : Bytes → State) (s : State) :
     constructor
     · intro eq
       exact List.ofFn_injective (squeeze_injective eq)
-    · rintro rfl; rfl
+    · intro eq; exact congrArg Fixed.challengeInput eq
   simp [prefetch,Round75.paid,Round72.cuts,f,cross,inj]
+  exact ⟨rfl,rfl,rfl⟩
 
 private theorem keep_preserves (xs : List Nat) (x y : Nat) (h : y ∈ xs) :
     y ∈ keep xs x := by
