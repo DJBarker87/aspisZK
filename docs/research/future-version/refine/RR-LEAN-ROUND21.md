@@ -7322,3 +7322,10 @@ Accepted. 13/13 clean in X20; 57 axiom audits.
 Remaining open: client conformance and the provider/joint-law implementation attachments.
 Next, round 90, ONE deliverable: re-establish OBLIGATION 4 under the corrected premises on the core lemma. That means the reworks of Round62.accepted_recovery_residual and Round64.accepted_first_definer_cases, as new theorems in new files, with the old ones kept as historical.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 90: obligation 4 RESTORED (zk-11, 18 November 2026)
+
+Accepted. 5/5 clean in X20. The replacements of Round62.accepted_recovery_residual and Round64.accepted_first_definer_cases keep their EXACT conclusions under round 89's corrected fixed-height classification, with NO added hypotheses. The historical files are unchanged.
+Obligation 4 is DONE again, at the conditional model boundary. Obligations 1-4 are done; 5-7 are being reworked; 8 is partly done.
+Next, round 91, ONE deliverable: re-establish obligations 5 and 6 through the reworks of Round65.accepted_all_labels, Round69.accepted_positions (Available') and Round70.accepted_carrier, on the core lemma, the same way.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
