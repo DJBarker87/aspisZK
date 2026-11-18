@@ -36,7 +36,7 @@ theorem delta_relative14
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,d0,d1]
 
 def ObsSettle14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (lamports : AspisRefine.BorrowFix1.PoolCellLamports)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports)
     (base : account_write.AccountCopyV1) (sourceHead vaultHead : Array U8 64#usize)
     (back : Fin 8 → solana_account_info.AccountInfo → Unit) : Prop :=
   solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 4) = .ok (a 4,back 4) ∧
@@ -48,13 +48,13 @@ def ObsSettle14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_inf
     .ok (.Ok (SourceCopy10 token a cells lamports base sourceHead,VaultCopy10 token a cells lamports base vaultHead))
 
 theorem source_copy_bytes14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (lamports : AspisRefine.BorrowFix1.PoolCellLamports)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports)
     (base : account_write.AccountCopyV1) (head : Array U8 64#usize) :
     (SourceCopy10 token a cells lamports base head).copied_data.deref =
       (TokenImage10 base token head (0#u8)).copied_data.deref := by rfl
 
 theorem vault_copy_bytes14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (lamports : AspisRefine.BorrowFix1.PoolCellLamports)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports)
     (base : account_write.AccountCopyV1) (head : Array U8 64#usize) :
     (VaultCopy10 token a cells lamports base head).copied_data.deref =
       (TokenImage10 base token head (1#u8)).copied_data.deref := by rfl
@@ -63,7 +63,7 @@ theorem settle_relative14
     (token vaultAuthority : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key))
     (tokenKey : (a 7).key = token) (fixed : Fixed10)
-    (cells : PoolCellBytes) (lamports : AspisRefine.BorrowFix1.PoolCellLamports)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports)
     (base : account_write.AccountCopyV1) (runtime : processor.SolanaPoolCpiRuntimeV1)
     (mint sourceAuthorityBytes vaultAuthorityBytes : Array U8 32#usize)
     (mintCtor : solana_pubkey.Pubkey.new_from_array mint = .ok (a 3).key)
