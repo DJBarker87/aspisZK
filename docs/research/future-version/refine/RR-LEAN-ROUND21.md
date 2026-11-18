@@ -7780,3 +7780,30 @@ Round 124 ONE deliverable: OBLIGATION 12.
 Total for obligation 12: (a) + (b) + Pr[SeedGuess].
 State every constant, with S_h and Q_S explicit. If either event's definition needs more than the salt to coincide (for example the address includes value bytes), use the exact address equality and state it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## External evidence: the causal prover model satisfies the corrected premise on its prefix (zk-11, 18 November 2026)
+
+codex/pv-sim-prov-20261117 at bf10bda5c4a, evidence/pv-pmodel-20261118/causal/ (CAUSAL-RESULT.md, "Third pass"). X20 only; the privacy lead checked the receipts.
+- CausalEval.causal_eval: for every oracle and history, on every path (acceptance, entropy, reservation, sampler rejection), eval of honestCode gives the joined run's reads and outcome.
+- CausalGuard: the guard is a decidable pure function of x.pubBytes. Its failing branch is `done (rejectedCall h)`, with an empty trace, reply none, and an empty SRun.
+- CausalClassified.guarded_classified: EXACTLY Round95.HonestRunsClassified holds for honestCodeGuarded, for every data map, seed, Public, history and oracle, on the evaluated SINGLETON inventory, with NO public-domain hypothesis. Every conjunct is closed, including ReadOfKind with all three ownership witnesses. TranscriptChained is vacuous on this prefix.
+Meaning: the corrected honest-code premise is now satisfied by an ACTUAL CAUSAL PROGRAM modelling the real prover's prelude, C1 tree and semantic start. That is no longer a symbolic witness.
+Scope, not to be over-read:
+- slices 2 and 1 only; C2, the semantic rows, openings, the folded tree, retries and bytes are later slices;
+- a singleton call inventory; the multi-call case needs NonceAttachment;
+- NOT attached to the emitted client Rust; client conformance stays open.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 124 (zk-11, 18 November 2026)
+
+Accepted as partial. 2/2 clean in X20. Proved: the exact DuplicateHonestLeaf birthday bound under an explicit honest-leaf census.
+The round also audited the EVENT rather than its name, which is correct. MissingLabelSHA2 has TWO arms:
+(i) Round56.MissingAt: an honest label appears in ANY in-bounds 32-byte window of the stored proof, absent from the visible same-instance labels. This is a LABEL GUESS, with no preimage query needed;
+(ii) the terminal preimage branch.
+Plan for both arms, in the ideal game off SeedGuess:
+- A HIDDEN honest label is the oracle answer at a salted-leaf input that no non-honest read made. Off SeedGuess the salt is fresh, so the label is uniform and independent of the adversary's view (round 102 lazy sampling).
+- Arm (i) is charged PER SUBMITTED WINDOW, not per oracle query. Each submission has at most L in-bounds 32-byte windows, with L the stored-proof byte length; cite the parser's length bound. Each window equals one of at most B hidden labels with probability ≤ B/2^256. So arm (i) ≤ (submissions)·L·B/2^256 = k·L·B/2^256.
+- Arm (ii) ≤ (Q_H + Q_S)·B/2^256, as before.
+epsilon12 = DuplicateHonestLeaf + arm (i) + arm (ii) + Pr[SeedGuess]. The coefficient on arm (i) is k·L, not Q_H + Q_S; record that difference from my earlier sketch.
+Round 125 ONE deliverable: both arms, and epsilon12 composed through round 123's hop. That CLOSES obligation 12.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
