@@ -118,7 +118,7 @@ theorem token_body_counterexample9
         intro _ _ op decoded
         have same := Option.some.inj ((decode _).symm.trans decoded)
         subst op
-        exact ⟨fun _ => Or.inl ⟨src,key,1,rfl⟩,fun h => False.elim (h (by simp))⟩
+        exact ⟨fun _ => Or.inl ⟨src,key,1,rfl⟩,fun h => False.elim (h (by simp [plainIx6]))⟩
     · simp [committed6]
     · intro _ e he
       simp only [committed6,List.mem_singleton] at he
@@ -129,8 +129,65 @@ theorem token_body_counterexample9
     have lengths := congrArg List.length bad
     simp [root,tokenCall,child,call7,plainIx6,transferOne2] at lengths
 
+/-- Remove only Nested4: a committed foreign root has a successful Pool child.
+All other PhysicalTransaction clauses remain, including item 9. -/
+theorem without_nested9 (pool token foreign key : solana_pubkey.Pubkey)
+    (pt : pool ≠ token) (fp : foreign ≠ pool) (ft : foreign ≠ token)
+    (outer inner : Slice solana_account_info.AccountInfo) :
+    let s := state5 token 1#u8
+    let root := call7 outer foreign s s (call7 inner pool s s (.atom s s))
+    transactionExcept7 .nested pool token key (committed6 root) [[]] ∧
+    ¬ GuardedPoolScopesTop9 pool token [] root := by
+  dsimp only
+  let s := state5 token 1#u8
+  let root := call7 outer foreign s s (call7 inner pool s s (.atom s s))
+  have rules : rootExcept7 .nested pool token key root := by
+    simp [root,call7,plainIx6,rootExcept7,retain7,Execution21.RootSuccess,
+      Execution21.pre,Execution21.post,Endpoints4,Frames4,Nested4,TokenEffects4,Scope4,pt,fp,ft]
+  have premises := single_premises7 .nested pool token key root [[]]
+    (token_byte_amount3 _ _ _).1.2.1 rules
+    (Or.inr (by simp [root,call7,plainIx6,scopedReceipts16,pt,ft]))
+    (Or.inr ⟨rfl,rfl,True.intro⟩)
+  constructor
+  · rcases premises.2.2.2 with wrong | matched
+    · cases wrong
+    · cases matched with | cons one tail => exact one
+  · intro h
+    have bad := (h.2 ft).1 rfl
+    have lengths := congrArg List.length bad
+    simp at lengths
+
+/-- Remove only item 9: a committed foreign root has a failed Pool child.
+Nested4 and every other PhysicalTransaction clause remain. -/
+theorem without_all_success9 (pool token foreign key : solana_pubkey.Pubkey)
+    (pt : pool ≠ token) (fp : foreign ≠ pool) (ft : foreign ≠ token)
+    (outer inner : Slice solana_account_info.AccountInfo) :
+    let s := state5 token 1#u8
+    let root := call7 outer foreign s s (call7 inner pool s s (.atom s s) false)
+    transactionExcept7 .allSuccess pool token key (committed6 root) [[]] ∧
+    ¬ GuardedPoolScopesTop9 pool token [] root := by
+  dsimp only
+  let s := state5 token 1#u8
+  let root := call7 outer foreign s s (call7 inner pool s s (.atom s s) false)
+  have rules : rootExcept7 .allSuccess pool token key root := by
+    simp [root,call7,plainIx6,rootExcept7,retain7,Execution21.RootSuccess,
+      Execution21.pre,Execution21.post,Endpoints4,Frames4,Nested4,TokenEffects4,Scope4,pt,fp,ft]
+  have premises := single_premises7 .allSuccess pool token key root [[]]
+    (token_byte_amount3 _ _ _).1.2.1 rules
+    (Or.inr (by simp [root,call7,plainIx6,scopedReceipts16,pt,ft])) (Or.inl rfl)
+  constructor
+  · rcases premises.2.2.2 with wrong | matched
+    · cases wrong
+    · cases matched with | cons one tail => exact one
+  · intro h
+    have bad := (h.2 ft).1 rfl
+    have lengths := congrArg List.length bad
+    simp at lengths
+
 #print axioms guarded_top9
 #print axioms committed_guarded_top9
 #print axioms token_body_counterexample9
+#print axioms without_nested9
+#print axioms without_all_success9
 end AspisRefine.BorrowFix9
 end
