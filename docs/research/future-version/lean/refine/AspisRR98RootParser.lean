@@ -73,7 +73,7 @@ theorem row30_root (s root : State) (rest : Bytes) :
     simp [RawTranscriptFrameBytes.absorb,List.drop_append,bytes_length]
   have different : ((RawTranscriptFrameBytes.absorb s 30
       (RawTranscriptFrameBytes.lengthBytes 256 ++ bytes root ++ rest)).drop 32).take 2 ≠
-      [0,RawTranscriptFrameBytes.label 2] by
+      [0,RawTranscriptFrameBytes.label 2] := by
         rw [marker]; simp [RawTranscriptFrameBytes.label]
   rw [if_neg different,if_pos marker]
   rw [← BinRawByteCollisionTargets.pred_middle,Round97.row30_existing_target]
