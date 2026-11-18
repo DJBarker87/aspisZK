@@ -151,6 +151,7 @@ theorem observer_weight_violator :
 #print axioms bounded
 #print axioms actual_point
 #print axioms joint_satisfier
+#print axioms bad_point
 #print axioms transfer_masses
 #print axioms transfer_instance
 #print axioms independent_suffix_violator
