@@ -204,7 +204,12 @@ saving calls per instance (proved, round 42). The wallet MUST:
 - O3. Return no published bytes or openings from a refused attempt, and publish no internal openings.
 - O4. Use only the production entropy provider (E3) and the durable E2 reservation ledger, across restarts and
   re-proofs.
-Under O1-O4 the reuse parameter is k = 1, and the coverage term is C(264,22)/C(2^18,22), about 2^-220.3. Conformance
+- O5 (added 18 November 2026, from RR-LEAN round 94). The production wallet uses ONE shared durable nonce ledger (E2) for
+  every proving call on the device, never an in-memory or per-call store and never separate ledger directories. Each
+  honest call's instance id is the injective image of its reserved nonce, so two calls never share an instance
+  (InstancePerCall). Source basis at the client pin: RealR1_client.rs 10-19, state_only_entropy.rs 1360-1399 (one
+  reservation per nonce, failing closed even after rejection).
+Under O1-O5 the reuse parameter is k = 1, and the coverage term is C(264,22)/C(2^18,22), about 2^-220.3. Conformance
 is checked against the wallet source (lane WALLET), and the source-to-model event attachment is proved on the RR side.
 
 ## 12. Quiet panic hook around proving (added 17 November 2026, from the privacy lead's leak inventory)
