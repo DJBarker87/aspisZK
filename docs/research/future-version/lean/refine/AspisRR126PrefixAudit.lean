@@ -128,25 +128,31 @@ theorem fresh_family {O : Type} (B : Nat) (p : Program Bytes State O)
       Finset.sum_le_sum (fun i _ => fresh_answer_domination p t (address i) (fresh i) P)
     _ = _ := by simp
 
+def SuffixMatch (q : Bytes) (label : State) : Prop :=
+  bytes label = Round123.seedSuffix q
+
 /-- The per-read numerical kernel, valid when these targets are full-cache
 fresh. q is fixed at this read's prefix. No independence among targets. -/
 theorem fresh_read_bound {O : Type} (B : Nat) (p : Program Bytes State O)
     (t : Table Bytes State) (address : Fin B → Bytes)
     (fresh : ∀ i, t (address i) = none) (q : Bytes) :
     lazyMean p t (fun r => if ∃ i,
-      AnswerTest (address i) (fun label => bytes label = Round123.seedSuffix q) r
-      then 1 else 0) ≤ (B:ℚ)/(2:ℚ)^256 := by
-  have family := fresh_family B p t address fresh
-    (fun label => bytes label = Round123.seedSuffix q)
-  have kernel : mean (fun label : State =>
-      if bytes label = Round123.seedSuffix q then (1:ℚ) else 0) ≤ 1/(2:ℚ)^256 :=
-    Round123.uniform_seed_guess (Round123.seedSuffix q)
-  have scaled : (B:ℚ)*mean (fun label : State =>
-      if bytes label = Round123.seedSuffix q then (1:ℚ) else 0) ≤
-        (B:ℚ)*(1/(2:ℚ)^256) :=
-    mul_le_mul_of_nonneg_left kernel (by positivity)
-  have total := family.trans scaled
-  simpa only [mul_one_div] using total
+      AnswerTest (address i) (SuffixMatch q) r then 1 else 0) ≤ (B:ℚ)/(2:ℚ)^256 := by
+  apply le_trans (fresh_family B p t address fresh (SuffixMatch q))
+  have kernel : mean (fun label : State => if SuffixMatch q label then (1:ℚ) else 0) ≤
+      1/(2:ℚ)^256 := by
+    have same : mean (fun label : State => if SuffixMatch q label then (1:ℚ) else 0) =
+        mean (fun label : State => if bytes label = Round123.seedSuffix q then (1:ℚ) else 0) := by
+      apply mean_congr
+      intro label
+      by_cases h : SuffixMatch q label
+      · simp only [if_pos h,if_pos (show bytes label = Round123.seedSuffix q from h)]
+      · simp only [if_neg h,if_neg (show bytes label ≠ Round123.seedSuffix q from h)]
+    rw [same]
+    exact Round123.uniform_seed_guess (Round123.seedSuffix q)
+  calc
+    _ ≤ (B:ℚ)*(1/(2:ℚ)^256) := mul_le_mul_of_nonneg_left kernel (by positivity)
+    _ = _ := by ring
 
 /-- The per-submission numerical kernel at one actual-fresh prefix. The
 parse-success condition is the existing Round125 parser precondition. -/
