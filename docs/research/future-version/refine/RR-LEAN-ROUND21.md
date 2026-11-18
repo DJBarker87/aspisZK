@@ -7650,3 +7650,18 @@ Status: target not yet established. Redirect resistance of observed proofs: not 
 
 The round-74 ruling (b) (sampler reads charged, Q_H + Q_S + 1) and the round-79 widening of OutsideAt2 to sampler origin were REPORTED to the owner on 17-18 November as conservative changes. They were not put as questions, and no adoption was needed: both are conservative and within the lead's remit. Q_S stays explicit in every figure; a Q_S = 0 headline needs S0 conformance (HW-SPEC section 13).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 116 (zk-11, 18 November 2026)
+
+Accepted. 10/10 clean in X20. Per-index part done:
+- EarliestEligible, prefix-checkable;
+- all-eight freshness off Coll;
+- per-chain index uniqueness;
+- the accepted inclusion;
+- the chronological per-index bound.
+The scalar product keeps an explicit k ≤ K for the selected owner; the inventory-weighted form needs no uniform cap. Remaining for obligation 9: the POINTWISE COUNT and the SUM.
+Round 117 ONE deliverable:
+(1) the pointwise count: #{j : EarliestEligible(j) ∧ origin(j) ∈ {adversary, sampler, verifier}} ≤ Q_H + Q_S + 1. Adversary-origin reads are ≤ Q_H (hashCalls) and sampler-origin reads = Q_S. Verifier-origin EarliestEligible indices number ≤ 1: the verifier checks one submission, whose Q22 chain has one earliest block, and per-chain uniqueness (round 116) applies;
+(2) the SUM over j with round 116's per-index bound, giving Pr[accepted reused ∧ off the charged events] ≤ (Q_H + Q_S + 1)·C(264K,22)/C(262144,22) under k ≤ K.
+Mark obligation 9 DONE if both compile.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
