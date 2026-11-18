@@ -20,8 +20,7 @@ theorem instance_alone_counterexample (x : Public) (l : Leaf) :
     have same : v = Round67.observer x l := by simpa using member
     subst v
     obtain ⟨e,mem,carried⟩ := ca
-    simp only [Round67.observer,Round47.replay,Round67.observerRun,List.mem_cons,
-      List.mem_singleton] at mem
+    simp [Round67.observer,Round47.replay,Round67.observerRun] at mem
     rcases mem with rfl | rfl <;> simp [Round95.eventIds] at carried
   · have saved := (Round67.observer_visible x l).2.2
     have traces : ∀ i ∈ Finset.range 2,
