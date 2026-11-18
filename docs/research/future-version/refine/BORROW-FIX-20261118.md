@@ -289,3 +289,48 @@ in the four handlers). The inspection is a source reading, not a theorem; condit
 All VAULT-CONS, STATE-RAW and VAULT-CONFIG sequence results stay SUSPENDED; the round-16 per-transaction VAULT-CONS
 results are now SUSPENDED as well.
 Status: target not yet established.
+
+## Class audit and its consequences (soundness lead, session zk-a9, 18 November 2026)
+
+The read-only class audit the round-2 review called for is recorded as PURE-STATE-CLASS-AUDIT-20261118.md (source and
+records inspection at future-version ca43a62e71c and the lane branch tips it lists; nothing compiled, nothing replayed).
+Its first table is the list of affected results. The lead read the audit's classification sections and checked its
+main new claim against the source; the rest is the audit's reading and is NOT yet kernel-checked.
+Five shapes, all of one family (a pure emitted result tied to a universally quantified state):
+- B, the global key-indexed borrow (known since the 18 November finding);
+- C1 / CO, a copied account image asserted at every predecessor (known);
+- C2-all, NEW in scope: the two-copy contract is stated for one interpretation, but four whole-handler theorems take
+  it for EVERY physical state. The lead confirmed the binder at AspisPaymentProcess.lean:49,
+  AspisPaymentPhysicalBound19.lean:97, AspisPoolWholeHandlerStep.lean:55 and AspisPoolWholeProcessStep.lean:44. The
+  real post-state of a transfer depends on the balance before it, so the real execution cannot meet that premise
+  once a settlement succeeds;
+- A, pure invoke success applied at every state (round 2, compiled);
+- H, NEW: one argument-free stack-height result is required to be non-top at every nested Pool node (Rules10,
+  RawRules16), which excludes any successful top-level processor call in the same interpretation. Source reading
+  only; to be compiled before it is relied on.
+Additional SUSPENSIONS, effective now, beyond those already recorded:
+1. P1-ACC physical whole-handler and payment results: terminal_handler_final_step, terminal_process_final_step,
+   payment_process_final_step, physical_payout_without_extraction_bound19 (C2-all, and B, C1 inside them). Earlier
+   records that give these conditional refinement credit for the real payment path are SUPERSEDED.
+2. P1-ACC marker and local copy results of rounds 33, 35 and 36 (seed_log_copy, created_marker_log_fields,
+   marker_log_fields, full_fold_marker, root_marker_size, seed_creation_physical, marker_creation_physical,
+   marker_stage_thread): their C1 / CO premises quantify every predecessor even where the theorem uses one.
+   "MARKER done" in the earlier log is SUPERSEDED.
+3. STATE-RAW F7 (foreign_fold10, f7_same_trace10, preprocessing_scope10) and the VAULT-CONS non-Pool arithmetic
+   (nonPool_accounting16, nonPool_physical_amount16): shape H, pending the compiled check.
+NOT suspended, with the reason: the other local results that use the global borrow once (P1-ACC identity and
+terminal settlement steps, VAULT-CONFIG terminal configuration, STATE-RAW local endpoints). The audit classes them
+restrictive but consistent for one compatible snapshot. They carry no credit for a changing execution, and none may
+be composed across entries until re-encoded.
+NOT affected, per the audit (do not suspend by import association): the verifier-side Rust-level bound and the
+P1-PARSE pinned model gate, NULLIFIER's returned-nullifier equality, CAMPAIGN's model bound, COMPLETE's statement,
+and the RR lane (model-only, no emitted externals).
+Every affected theorem remains a correct Lean theorem. What fails is its applicability to a real changing execution.
+None of this is a counterexample to the Pool, to SPL Token or to solvency. The release target is unchanged.
+Repair, one form for the whole class (the audit's section "Shared repair form"): each external contract is stated at
+one reached occurrence, between that occurrence's pre and post, with the arguments' provenance explicit. The audit
+finds every repair to be a re-encoding of an already adopted row (EntryData / EntryLamports, RuntimeCpi + S2 read-back,
+SPL-LEGACY-EXEC21, RuntimeStackHeight) and proposes no new row. Order of work: finish the occurrence interface
+(arithmetic and stack height, round 3), then re-establish consumers with the joint real-shaped satisfier first, in
+the order VAULT-CONS, the P1-ACC payment path, STATE-RAW, VAULT-CONFIG.
+Status: target not yet established.
