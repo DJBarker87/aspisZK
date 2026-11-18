@@ -106,7 +106,12 @@ theorem birthday (n : Nat) :
         (Nat.choose n 2 : ℚ)/(2:ℚ)^256 := by
   have card : Fintype.card State = 2^256 := by
     simp [State,AspisV8R19.DuplexFrames.Byte]
-  convert birthday_generic (A := State) n using 1 <;> norm_num [card]
+  have den : (Fintype.card State : ℚ) = (2:ℚ)^256 := by
+    rw [card]
+    norm_cast
+  have h := birthday_generic (A := State) n
+  rw [den] at h
+  exact h
 
 /-- Exact address equality implies equal last-32-byte salts, even with
 arbitrary variable-length payloads. Equality of salts alone is not sufficient. -/
@@ -138,6 +143,62 @@ theorem exact_address_birthday {n : Nat}
   · simp only [if_neg hit]
     split <;> norm_num
 
+/-- A tree is explicit inventory data, independent of the leaf's tag. -/
+def SaveInventory {n : Nat} (z : AspisRR.Round56.Observation)
+    (tree : Fin n → AspisRR.Repaired.Tree) (leaves : Fin n → Leaf) : Prop :=
+  ∀ t l, Round67.HonestSave z.2.2.2 t l → ∃ i,
+    Round67.coordinate t l = Round67.coordinate (tree i) (leaves i) ∧
+    l.address = (leaves i).address
+
+theorem duplicate_inventory {n : Nat} (z : AspisRR.Round56.Observation)
+    (tree : Fin n → AspisRR.Repaired.Tree) (leaves : Fin n → Leaf)
+    (inventory : SaveInventory z tree leaves) (hit : Round67.DuplicateHonestLeaf z) :
+    ∃ i j, i < j ∧ (leaves i).address = (leaves j).address := by
+  obtain ⟨t,u,l,m,hl,hm,diff,eq⟩ := hit
+  obtain ⟨i,ci,ai⟩ := inventory t l hl
+  obtain ⟨j,cj,aj⟩ := inventory u m hm
+  have ne : i ≠ j := by
+    intro same; subst j
+    exact diff (ci.trans cj.symm)
+  have same : (leaves i).address = (leaves j).address := ai.symm.trans (eq.trans aj)
+  rcases lt_or_gt_of_ne ne with lt | gt
+  · exact ⟨i,j,lt,same⟩
+  · exact ⟨j,i,gt,same.symm⟩
+
+theorem duplicateHonestLeaf_bound (S_h : Nat)
+    (z : (Fin (honestLeaves S_h) → State) → AspisRR.Round56.Observation)
+    (tree : Fin (honestLeaves S_h) → AspisRR.Repaired.Tree)
+    (template : (Fin (honestLeaves S_h) → State) → Fin (honestLeaves S_h) → Leaf)
+    (inventory : ∀ salt, SaveInventory (z salt) tree
+      (fun i => {template salt i with salt := salt i})) :
+    mean (fun salt => if Round67.DuplicateHonestLeaf (z salt) then (1:ℚ) else 0) ≤
+      (Nat.choose (16*S_h*3*2^18) 2 : ℚ)/(2:ℚ)^256 := by
+  have point : ∀ salt,
+      (if Round67.DuplicateHonestLeaf (z salt) then (1:ℚ) else 0) ≤
+      (if ExactAddressDuplicate template salt then (1:ℚ) else 0) := by
+    intro salt
+    by_cases h : Round67.DuplicateHonestLeaf (z salt)
+    · have inc : ExactAddressDuplicate template salt :=
+        duplicate_inventory _ tree _ (inventory salt) h
+      simp only [if_pos h,if_pos inc,le_refl]
+    · simp only [if_neg h]; split <;> norm_num
+  exact le_trans (FS.mean_mono point) (exact_address_birthday template)
+
+/-- Fixed-list hidden-salt guessing kernel. This is NOT an identification of
+MissingLabelSHA2 with salt guessing, nor a posterior entropy assertion. -/
+theorem hidden_salt_guesses (S_h Q_H Q_S : Nat) (qs : List Bytes)
+    (budget : qs.length ≤ Q_H+Q_S) :
+    mean (fun salt : Fin (honestLeaves S_h) → State =>
+      if ∃ i q, q ∈ qs ∧ bytes (salt i) = Round123.seedSuffix q then (1:ℚ) else 0) ≤
+        ((Q_H+Q_S : Nat) : ℚ)*honestLeaves S_h/(2:ℚ)^256 := by
+  apply le_trans (Round123.campaign_seed_guess qs)
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  exact_mod_cast budget
+
+#print axioms duplicate_inventory
+#print axioms duplicateHonestLeaf_bound
+#print axioms hidden_salt_guesses
 #print axioms coordinate
 #print axioms birthday_generic
 #print axioms pair_mass
