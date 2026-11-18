@@ -2029,3 +2029,16 @@ relative to what was adopted, so under the landing lead's criterion it is a new 
 is adopted, HashFieldsGoal12 and NoteCommitmentGoal12, which take it as an explicit hypothesis, are statements
 under an UNADOPTED proposition.
 No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
+
+## Round 13
+
+Consumer: Layer 2, through `deposit_layer2_plug11`.
+not decided
+The first open sub-result is now selection, at `history.validate_root_page_bytes` on the candidate page. The exact missing lemma `PageImageDecodesGoal13` is stated in the [round record](BORROW-FIX-ROUND13-20261118.md); it is not added to Closed or Obs.
+
+`load_relative13` proves the actual emitted load from named round-12 computation targets and seven primitive master/lane SDK observations. It reuses the master boundary and derives the lane's stored bump from the same decoded image. `load_and_writes_relative13` proves load and independent writes jointly for the same returned inputs and candidate filled-two header. The selection adapter compiles with explicitly local decoder precursors; those precursors remain unproved.
+
+An independent finite check of the load assignments compiles, with exact Ref-guard and own-cell compatibility criteria. A supplied aliased-guard case fails that check. This is not a contradiction for every tuple and is not a handler UNSATISFIABILITY theorem. The final whole-handler Obs and `ObsConsistent13` are not complete. Plan, settlement, `HandlerSuccess10` and the whole antecedent remain open. The record distinguishes adopted projection rows from totality, including the separately named, unadopted M31 Chunks premise.
+
+No Layer 1 clause is proved. No suspension is lifted.
+Status: target not yet established.
