@@ -56,7 +56,11 @@ theorem public_map : ¬∀ v : Fin 1 → A,
       (run S H (fun _ => v 0) publicSource).2
       (Round139.freshCache S (run S H (fun _ => v 0) publicSource).1) 10 →
     ∃ k, v k ∈ Round141.Violators.publicWindows 10 := by
-  simpa only [publicSource,renew_run,Round139.Hidden,S,H,Round141.Violators.shared,Round141.Violators.H] using Round141.Violators.public_source_breaks_map
+  intro h
+  have bad := h (fun _ => 1) (by
+    norm_num [publicSource,renew_run,Round139.fresh,Round141.Violators.publicSource,
+      Round139.Hidden,S,Round139.freshCache,Round139.cache,put])
+  norm_num [Round141.Violators.publicWindows] at bad
 
 theorem public_mass : mean (fun v : Fin 1 → A =>
     if Round139.touched (Round139.Hidden S (fun (_ : Option Unit) (_ : Nat) => none)
