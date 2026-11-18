@@ -129,6 +129,17 @@ theorem erased_answer_mass :
   simp_rw [suffix_answer]
   simp [run_formula,tape,mean,Fin.sum_univ_succ]
 
+/-- Address-only structure does not force Hit to have zero mass. On the same
+real-shaped family, the fixed guess 1 hits the hidden second leaf with mass
+1/4. This is NOT a bound theorem or an attachment of all window premises. -/
+theorem positive_hit_mass :
+    mean (fun l : A => if touched
+      (Hidden shared det (run (tape l)).2 (overlay (tape l)))
+      (complete (overlay (tape l)) H)
+      (.ask 1 (fun a => .done a)) then (1:ℚ) else 0) = 1/4 := by
+  norm_num [mean,Fin.sum_univ_succ,touched,Hidden,shared,det,overlay,
+    run_formula,tape,cache,put,freshCache,complete]
+
 /-- Joint masses on the ACTUAL causal fresh law, all five answers uniform:
 public label0=0, hidden label1=0, and a changed non-Hit answer: 3/64;
 public label0=0, hidden label1=1, and that difference: 0. -/
@@ -152,12 +163,27 @@ theorem unequal_joint_masses :
 
 /-- Required diagnostic: publishing a label is not address-only. -/
 def publishesLabel : Program Nat A Pi :=
-  .ask 10 (fun _ => .ask 11 (fun l => .done (l,l,l)))
+  .ask 10 (fun _ => .ask 11 (fun l =>
+    .ask l.val (fun _ => .done (l,l,l))))
 
 theorem publishing_violates_structure : ¬AddressOnly publishesLabel := by
   intro h
   have out := (h (tape 0) (tape 1) (tapes_same_rest 0 1)).1
   norm_num [publishesLabel,fresh,shared,tape] at out
+
+/-- The publication violator's ACTUAL fresh Hit mass is 1: it publishes the
+label and the suffix asks the leaf address containing that label. -/
+def publishedHitScore (r : View Nat A Pi) : ℚ :=
+  if touched (Hidden shared (fun (_ : Pi) (_ : Nat) => none) r.2
+      (freshCache shared r.1))
+      (complete (freshCache shared r.1) H)
+      (.ask r.2.1.val (fun a => .done a)) then 1 else 0
+
+theorem published_hit_mass :
+    freshMean shared H publishesLabel publishedHitScore = 1 ∧
+    (1:ℚ) > (1:ℚ)*1/(Fintype.card A-(1:ℚ)) := by
+  norm_num [freshMean,publishesLabel,publishedHitScore,shared,touched,
+    Hidden,freshCache,cache,put,mean,Fin.sum_univ_succ]
 
 /-- Its label-naming mass is 1, exceeding W*B/(|A|-W)=1/3 at B=W=1.
 An independent fixed guess instead has mass 1/4. -/
@@ -198,9 +224,11 @@ theorem branching_violates_structure : ¬AddressOnly branchesOnLabel := by
 #print axioms renew_alias_witness
 #print axioms no_blind_factorization
 #print axioms erased_answer_mass
+#print axioms positive_hit_mass
 #print axioms causal_joint_masses
 #print axioms unequal_joint_masses
 #print axioms publishing_violates_structure
 #print axioms published_label_masses
+#print axioms published_hit_mass
 #print axioms branching_violates_structure
 end AspisRR.Round140
