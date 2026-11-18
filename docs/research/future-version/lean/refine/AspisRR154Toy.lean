@@ -241,10 +241,29 @@ theorem END_numeric (D : LiteralByteProtocol.Decoder) (f : Input) (iv : State)
     ((0+0+1111:Nat):ℚ)*((Nat.choose (264*0) 22:ℚ)/Nat.choose 262144 22)+1+1+1+1+1 at result
   rw [(evaluated D f coins).2.1] at result
   have num : Nat.choose 0 22 = 0 := Nat.choose_eq_zero_of_lt (by omega)
-  simpa only [Nat.mul_zero,num,Nat.cast_zero,zero_div,mul_zero,add_zero,zero_add] using result
+  simp only [Nat.mul_zero,num,Nat.cast_zero,zero_div,mul_zero,add_zero,zero_add] at result
+  norm_num at result
+  exact result
 
-#print axioms joint_satisfier
+#print axioms finish_eq
+#print axioms shape
+#print axioms finish_properties
+#print axioms finish_cuts
+#print axioms provider
+#print axioms law
+#print axioms sourceBudget
+#print axioms classified
+#print axioms actual_properties
+#print axioms honest
+#print axioms budget
+#print axioms hashBudget
+#print axioms samplerTotal
+#print axioms zero_saves
+#print axioms ownerBound
+#print axioms mass_le_one
+#print axioms rejected
 #print axioms evaluated
+#print axioms joint_satisfier
 #print axioms END_numeric
 end Toy
 end AspisRR.Round154
