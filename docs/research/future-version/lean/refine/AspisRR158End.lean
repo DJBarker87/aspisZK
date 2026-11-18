@@ -44,6 +44,7 @@ theorem acceptance_mass_eq (D : LiteralByteProtocol.Decoder) (coins : HonestIdea
   have eq := reused_iff_accepts D H coins
   rw [← run_projection] at eq
   simp only [eq]
+  rfl
 
 theorem fresh_mass (D : LiteralByteProtocol.Decoder) :
     lazyMean (erase (T D)) emptyTable
@@ -92,7 +93,8 @@ theorem END_instantiated (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.
     Round155.tape Round155.tape (adv (acceptedInput D)) D coins 1 (BinCombinedMerkleCollision.kappa Q) 0 1 1
     (honest _ D) (budget _ D) (fun H => (hashBudget _ D H).2) (samplerTotal _ D)
     (Toy.mass_le_one _ _) (collision_mass_bounds D).2
-    (by rw [DuplicateTarget,duplicate_mass]) (Toy.mass_le_one _ _) (Toy.mass_le_one _ _)
+    (by change mass (campaign (acceptedInput D) D) Round67.DuplicateHonestLeaf ≤ 0
+        rw [duplicate_mass]) (Toy.mass_le_one _ _) (Toy.mass_le_one _ _)
   change weakMass (erase (T D)) ≤
     lazyMean (erase (T D)) emptyTable (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own (T D)))) +
       Round157.residualExpression + 1 + BinCombinedMerkleCollision.kappa Q + 0 + 1 + 1 at result
