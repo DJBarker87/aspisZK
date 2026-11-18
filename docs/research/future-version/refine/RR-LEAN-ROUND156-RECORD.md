@@ -285,3 +285,5 @@ by the actual selected saving-owner verifier-cut existential, on ONE
 campaign with these non-vacuous call/hash budgets.
 
 Status: target not yet established.
+
+landing check exits 0

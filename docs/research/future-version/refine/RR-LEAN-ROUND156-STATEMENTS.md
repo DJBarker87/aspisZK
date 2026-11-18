@@ -316,4 +316,3 @@ AspisRR156Witness.lean:78. MODEL theorem. Full statement:
 theorem duplicate_target_iff (D : LiteralByteProtocol.Decoder) (eps : ℚ) :
     Round154.DuplicateTarget (campaign D) eps ↔ 1 ≤ eps
 ```
-
