@@ -68,9 +68,9 @@ theorem entry_joint10 (a : Fin 8 → solana_account_info.AccountInfo)
   have atEntry := entry_state_at10 a unique cells lamports base
   refine ⟨?_,?_,?_⟩
   all_goals intro i x member; obtain ⟨j,rfl⟩ := entry_selected10 a i x member
-  · change cells (a j).data = _
+  · change cells (a j).data = (EntryState10 a cells lamports base (a j).key).copied_data.deref
     rw [atEntry j]; rfl
-  · change lamports (a j).lamports = _
+  · change lamports (a j).lamports = (EntryState10 a cells lamports base (a j).key).copied_lamports
     rw [atEntry j]; rfl
   · change (EntryState10 a cells lamports base (a j).key).copied_owner = _
     rw [atEntry j]; rfl
@@ -116,9 +116,9 @@ theorem write_joint10 (a : solana_account_info.AccountInfo) (start stop : Usize)
     simp only [List.length_append,List.length_take,List.length_drop]
     omega
   refine ⟨?_,?_,?_,?_⟩
-  · simp [Splice10,bounded]
-  · simp [Splice10,bounded]
-  · simp [Splice10,bounded,alloc.vec.Vec.deref,alloc.vec.Vec.val]
+  · simp only [Splice10,if_pos rfl,dif_pos bounded]
+  · simp only [Splice10,if_pos rfl,dif_pos bounded]
+  · simp only [Splice10,if_pos rfl,dif_pos bounded,alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val]
   · intro key different
     simp [Splice10,different]
 
@@ -225,15 +225,12 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
   simp only [lane,page,bind_ok,select]
-  dsimp only
   rw [planOk]
   simp only [bind_ok]
   rw [prepare_existing10]
   simp only [bind_ok]
-  dsimp only
   rw [settle]
   simp only [bind_ok]
-  dsimp only
   rw [writes]
   simp only [bind_ok]
 
