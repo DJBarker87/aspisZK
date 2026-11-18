@@ -74,7 +74,8 @@ theorem cached_fresh_safe [DecidableEq I] (m : Nat → Mode)
         have hp : ¬PreAny D m shared H u (k a) own (j+1) := by
           simpa [PreAny,event,hm,hc] using np
         simp only [cached,fresh,run,hm,hc]
-        rw [ih a own (j+1) ha hp]
+        exact congrArg (fun r : View I A (Option O) => ((i,a)::r.1,r.2))
+          (ih a own (j+1) ha hp)
     | renew =>
       have ho : own i = none := by
         by_contra h; exact na (by simp [Alias,event,hm,h])
