@@ -19,7 +19,7 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.Pool
   refine ⟨requestWire2 (digestEncoderBytes owner) (digestEncoderBytes salt) amount,
     requestValue2 owner salt amount,request_bytes_returns2 owner salt amount,
     request_wire_length2 _ _ _,?_,rfl,rfl,rfl⟩
-  rw [request_decode_cases2 row owner salt amount ho hs,if_neg (by omega)]
+  rw [request_decode_cases2 row owner salt amount ho hs,if_neg (not_or.mpr ⟨hz,by omega⟩)]
 
  theorem request_exact_amount_domain2 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (owner salt : Digest12) (amount : U32)
