@@ -51,7 +51,6 @@ open AspisRefine.PoolHash1 AspisV8R15.ExactTowerBase
   refine ⟨hz,field_residue3 z _ hz ?_⟩
   simpa only [AspisRefine.absM31,Nat.cast_mul] using residue
 
-attribute [local -step] AspisRefine.PoolHash1.mul_spec
 attribute [local step] mul_exact3
 
  theorem pow5_exact3 (x : U32) (hx : Canon x) :
