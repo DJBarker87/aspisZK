@@ -69,11 +69,12 @@ theorem accepted_residual_sum (x0 : Public) (iv : State) (n c Q K : Nat)
         (eval J (erase T)).2.1.hashCalls (Round75.samplerReads J T)
         sample runs code provider law sourceBudget nc pc adv D coins (honest J) budget
         (by rw [projection]; exact accepted)
-        (by simpa only [replay] using noMissing)
-        (by simpa only [replay] using noCollision)
-        (by simpa only [replay] using noDuplicate)
-        (by simpa only [replay] using noOutside)
-        (by simpa only [replay] using noReuse) (le_refl _) rfl
+        (by change ¬ Round64.MissingLabelSHA2 D (run J T); rw [replay]; exact noMissing)
+        (by change ¬ Round56.Collision iv Q (run J T); rw [replay]; exact noCollision)
+        (by change ¬ Round67.DuplicateHonestLeaf (run J T); rw [replay]; exact noDuplicate)
+        (by change ¬ Round80.Outside2 D (run J T); rw [replay]; exact noOutside)
+        (by change ¬ Round56.Reuse D (run J T); rw [replay]; exact noReuse) (le_refl _) rfl
+    change ∃ j, Round116.E_j iv Q (Round56.oracle (run H T)) T j at hit
     have event : acceptedResidual D iv Q T coins (run H T) :=
       ⟨accepted,noMissing,noCollision,noDuplicate,noOutside,noReuse⟩
     simp only [ite_eq_left event,ite_eq_left hit,le_refl]
