@@ -11,8 +11,8 @@ attribute [local instance] Classical.propDecidable
 variable {I A O R : Type} [DecidableEq I]
 
 /-- Carrier-oblivious observations on BOTH non-Alias runs. Compare two honest runs
-with only designated carrier inputs changed. No suffix, event or probability
-occurs. In addition to the round-141 observations, retain ORIGINAL modes.
+with only designated carrier inputs changed. No suffix, Hit or probability occurs; Alias is the structural
+renewal-collision test from round 146. In addition to the round-141 observations, retain ORIGINAL modes.
 A designated tape carrier MUST actually be consumed, never a discarded slot. -/
 def AddressOnlyOffAlias {C K : Type} (coins : Set C) (slots : Set Nat)
     (S : I → Prop) (H : I → A) (p : (C → K) → Round146.Code I A O) : Prop :=

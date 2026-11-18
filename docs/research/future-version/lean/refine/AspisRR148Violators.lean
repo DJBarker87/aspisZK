@@ -130,6 +130,8 @@ theorem leaf_answer_other (c : Unit → A) :
 #print axioms publishing_offAlias
 #print axioms mode_safe
 #print axioms mode_offAlias
+#print axioms leak_run
+#print axioms leak_safe
 #print axioms leaf_answer_offAlias
 #print axioms leaf_answer_mass
 #print axioms leaf_answer_other
