@@ -28,6 +28,7 @@ open AspisContracts.CoreSliceIteratorModel
     -- Only projection is used for contents, canonicality and termination.
     obtain ⟨hdrop,hsizeNext,hanswer⟩ := projection.2 it answer next (by omega) he
     unfold aspis_statement.poseidon2.hash_fields_loop0.body
+    dsimp only
     rw [he,bind_ok]
     cases answer with
     | none =>
