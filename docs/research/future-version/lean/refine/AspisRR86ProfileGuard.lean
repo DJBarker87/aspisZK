@@ -22,13 +22,13 @@ theorem uniform_answer (root : State) (tab : Bytes → Option State)
 
 theorem uniform_install (root : State) (tab : Bytes → Option State)
     (good : uniformTable root tab) (a : Bytes) :
-    uniformTable root (completeEntry tab a root) := by
+    uniformTable root (Repaired.completeEntry tab a root) := by
   intro b
   by_cases same : b = a
   · subst b
     right
-    rcases good a with eq | eq <;> simp [completeEntry,eq]
-  · simpa only [completeEntry,if_neg same] using good b
+    rcases good a with eq | eq <;> simp [Repaired.completeEntry,eq]
+  · simpa only [Repaired.completeEntry,if_neg same] using good b
 
 def uniformEvent (root : State) : SEvent → Prop
   | .ordinary _ => False
@@ -78,12 +78,11 @@ def buildSize : Nat → Nat
   | n+1 => buildSize n + buildSize n + 1
 
 def sourceProfileLeaf (base : Leaf) (root : State) (i : Nat) : Leaf :=
-  {base with root := root,position := i,tag := treeTag .C1,
-    payload := List.replicate 480 0,label := root}
+  {base with root := root,position := i,tag := treeTag .C1, payload := List.replicate 480 0,label := root}
 
 theorem profile_leaf_source (base : Leaf) (root : State) (i : Nat) :
     SourceLeaf .C1 (sourceProfileLeaf base root i) :=
-  ⟨rfl,List.length_replicate⟩
+  ⟨rfl,by change (List.replicate 480 (0 : Fin 256)).length = 480; exact List.length_replicate⟩
 
 /-- Postorder serialization, exact binary child pointers, source leaf widths.
 Only the full build gets a completion marker. -/
@@ -110,7 +109,11 @@ theorem profile_length (base : Leaf) (root : State) (n i off : Nat) :
 theorem profile_uniform (base : Leaf) (root : State) (n i off : Nat) :
     ∀ e ∈ profileEvents base root n i off, uniformEvent root e := by
   induction n generalizing i off with
-  | zero => intro e mem; simpa only [profileEvents,List.mem_singleton] using mem ▸ rfl
+  | zero =>
+    intro e mem
+    have eq : e = .commit .C1 (sourceProfileLeaf base root i) root false false (root,[]) := by
+      simpa only [profileEvents,List.mem_singleton] using mem
+    subst e; rfl
   | succ n ih =>
     intro e mem
     simp only [profileEvents,List.mem_append,List.mem_singleton] at mem
@@ -130,7 +133,7 @@ theorem profile_marker (base : Leaf) (root : State) (n : Nat) :
       [.treeBuilt base.instanceId .C1 n (buildSize n-1) root])[
         (profileEvents base root n 0 0).length]? =
       some (.treeBuilt base.instanceId .C1 n (buildSize n-1) root) := by simp
-  simpa only [profile_length] using hit
+  simpa only [profileRun,SRun.eventAt,profile_length] using hit
 
 /-- Only marker values need validating; all generated marker operands are
 root. Internal and leaf queries remain in the UNCHANGED drawn observer. -/
