@@ -8275,3 +8275,36 @@ should not change. Round 148 does that, and its acceptance test is that round 14
 carriers and the re-read of the opened leaf) satisfies the whole premise conjunction.
 Still open after that: bounds on Alias and PreAny; attachment. Obligation 12 stays OPEN.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 148: the actual-game bound now has a premise a real-shaped program satisfies (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 8/8 clean in X20; the landing check passes, identifiers none.
+Read in full by the lead: AddressOnlyOffAlias, the statement of actual_hidden_bound in its round-148 form,
+joint_satisfier, and the import and namespace lines of the fixture files.
+- AddressOnlyOffAlias (AspisRR148OffAlias.lean): the invariances of round 147's AddressOnly (publication, ask count,
+  shared classification, non-carrier logged answers, sequence of modes) are required only between equal-rest
+  tapes on NEITHER of which the fresh run raises Alias, where Alias is round 146's event, the same one that is the
+  first disjunct of Bad in the bound. A second clause requires every designated tape carrier to be a slot the run
+  actually consumes, never a discarded one.
+- actual_hidden_bound and the two-alphabet form (AspisRR148Bounds.lean, sha256
+  8645c2e1a49b70bd0091e5c5bc4df8d2be71b977de2255d50fd30a6ac6f08ef7) have the SAME conclusion as in round 147:
+  actual-game mass of "the suffix asks a Hidden address" <= W*B/(|A|-W) + fresh mass of (Alias or PreAny), one
+  union term. Round 147's theorem is the special case (addressOnly_implies_offAlias).
+- The acceptance test is met. The satisfier (Round148.Original.joint_satisfier) is stated about round 147's ORIGINAL
+  fixture: the files import AspisRR147FixtureObstruction and open Round147.Original, and that file is unchanged
+  since the round-147 review (checked by the lead with git). Hidden carriers: the seed, a hidden label and a hidden
+  leaf answer; a CACHE re-read of the opened leaf. All premises hold together: Valid, Bounded, Coverage,
+  AddressOnlyOffAlias, SameRest, the window map, the budget, the range. Masses: actual 1/8; Bad 11/32; bound
+  3/7 + 11/32 = 173/224. The tape with equal labels is an Alias tape (equal_labels_alias), and the fixture fails
+  round 147's stronger premise (strict_weakening), so the weakening is real.
+- Violators: publishing a label, a mode chosen from a carrier, a public constant source address, a det naming an
+  unread address, and a new one, publishing a hidden leaf answer on non-aliasing tapes, each still violate a
+  premise or the bound.
+What this is: a MODEL theorem about the actual memoised game for abstract moded programs, whose premise
+conjunction is now shown satisfiable by a program with hidden tape carriers and a re-read. It is not yet a
+statement about the Aspis prover: nothing is attached, and the union term Alias or PreAny is unbounded.
+Obligation 12 stays OPEN. Remaining: (iii) a bound on Alias or PreAny in the fresh game; (iv) attachment to the real
+honest call (the privacy lead's composed program and classification, the finite-support reduction, windows, B, W,
+the non-zero seed alphabet, the attempt budget).
+Round 149 ONE deliverable: (iii).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
