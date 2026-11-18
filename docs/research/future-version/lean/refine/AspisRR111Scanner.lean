@@ -32,6 +32,7 @@ theorem row31_output (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   rw [sampler_erased 31 _ _ b shape,LiteralByteSampler.eval_eq]
   simp only [LiteralTranscript.samp,LiteralTranscript.erase,UnifiedSampler.row_query,
     QuerySamplerBridge.output,mapView]
+  rw [OraclePortFrameShapesC6.absorb_bytes]
   rfl
 
 /-- The accepted transcript decoder reads precisely this scanner's output. -/
@@ -51,6 +52,11 @@ theorem accepted_scanner (D : LiteralByteProtocol.Decoder) (P : Prover)
     List.getElem?_map,atRow,Option.map_some,Option.bind_some] at query
   have output := row31_output D H (AspisR33.Run.input P H).statement
     (AspisR33.Run.input P H).proof b shape
+  change (match (eval H (LiteralByteSampler.samp 31
+    ((LiteralByteProtocol.protocol D).transcript H (AspisR33.Run.input P H).statement
+      (AspisR33.Run.input P H).proof 31) ((AspisR33.Run.input P H).proof 31)).toProgram).2.1 with
+    | .queries (.ok bs) => LiteralQueryRead.decode bs
+    | _ => none) = some q at query
   rw [output] at query
   cases scan : scanner H (queryState D H (AspisR33.Run.input P H).statement
       (AspisR33.Run.input P H).proof b 0) with
