@@ -128,13 +128,13 @@ theorem transaction_accounting7 (pool token key : solana_pubkey.Pubkey)
     have data := rollback hc
     subst rss
     refine ⟨?_,?_⟩
-    · simpa only [Transaction21.after,hc,if_false,data] using width
-    · simp only [Transaction21.after,hc,if_false,List.flatten_nil,debits16,deposits16,
+    · simpa only [Transaction21.after,hc,Bool.false_eq_true,ite_false,data] using width
+    · simp only [Transaction21.after,hc,Bool.false_eq_true,ite_false,List.flatten_nil,debits16,deposits16,
         credits16,List.map_nil,List.sum_nil,Nat.add_zero,ledgerValue3]
       rw [data_amount7 _ _ data]
   | true =>
     have rest' := rest
-    simp only [hc,if_true] at rest'
+    simp only [hc,ite_true] at rest'
     obtain ⟨roots,thread,receipts,rules⟩ := rest'
     have entryWidth : (t.1.entry key).copied_data.deref.val.length = 165 := by rw [entry]; exact width
     have actual : ∀ e ∈ t.1.instructions, Endpoints4 pool token [] e ∧ Frames4 pool token key [] e ∧
@@ -147,10 +147,15 @@ theorem transaction_accounting7 (pool token key : solana_pubkey.Pubkey)
     have result := roots_accounting7 pool token key _ _ _ thread actual entryWidth
     have eqReceipts : rss.flatten = t.1.instructions.flatMap (scopedReceipts16 token []) := by
       rw [receipts,roots]
-      simp only [List.flatMap_map,List.flatMap_eq_flatten_map,Function.comp_def]
+      simp only [List.flatMap_map,Function.comp_def]
+      induction t.2 with
+      | nil => rfl
+      | cons x xs ih =>
+        simpa only [List.map_cons,List.flatten_cons,List.flatMap_cons] using
+          congrArg (List.append (scopedReceipts16 token [] x.1)) ih
     rw [eqReceipts]
     have pre := data_amount7 _ _ entry
-    simpa only [Transaction21.after,hc,if_true,ledgerValue3,pre] using result
+    simpa only [Transaction21.after,hc,ite_true,ledgerValue3,pre] using result
 
 /-- General sequence induction with rollback data only. This also proves that
 AllCallsSucceeded admits no single-premise conclusion violator. -/
@@ -183,7 +188,7 @@ theorem layer2_proved7 : Layer2Statement := by
   intro pool token key initial ts obs b a width init thread physical
   have evidence : List.Forall₂ (fun t rs => PhysicalTransaction4 pool token key t rs ∧
       (t.1.committed = false → (t.1.rolledBack key).copied_data = (t.1.before key).copied_data)) ts obs :=
-    physical.imp (fun h => ⟨h.1,h.2.1⟩)
+    physical.imp (fun _ _ h => ⟨h.1,h.2.1⟩)
   have startWidth : (b key).copied_data.deref.val.length = 165 := by rw [init]; exact width
   have result := sequence_accounting7 pool token key ts obs b a thread evidence startWidth
   exact ⟨ledgerValue3 (b key),ledgerValue3 (a key),width_amount7 _ startWidth,

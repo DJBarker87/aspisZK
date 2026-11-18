@@ -166,7 +166,9 @@ theorem joint_premises7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Inje
   have state := stage_vault7 ks h
   have failed : PhysicalTransaction (ks 0) (ks 1) (ks 2) (failure7 ks infos) [] := by
     have data : (states7 ks 4 (ks 2)).copied_data = (states7 ks 3 (ks 2)).copied_data := by
-      dsimp [states7] at *
+      change (stage7 ks 0#u8 2#u8 2#u8 1#u64 (ks 2)).copied_data =
+        (stage7 ks 0#u8 2#u8 2#u8 2#u64 (ks 2)).copied_data
+      rw [state,state]
     exact ⟨⟨data,rfl⟩,fun _ => data,by simp [failure7]⟩
   refine ⟨?_,?_,?_,?_,rfl,?_,?_⟩
   · change (stage7 ks 1#u8 3#u8 0#u8 2#u64 (ks 2)).copied_data.deref.val.length = 165
