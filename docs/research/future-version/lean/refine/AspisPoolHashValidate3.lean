@@ -44,6 +44,7 @@ open aspis_statement.pool_v1.incremental_merkle
     apply loop.spec_decr_nat (fun s : Bool × Usize => 20-s.2.val)
       (fun s => s.1 = true ∧ s.2.val ≤ 20) (fun b => b = true)
     · rintro ⟨canonical,level⟩ ⟨rfl,bound⟩
+      dsimp only at bound ⊢
       by_cases lt : level.val < 20
       · rw [validate_shape_body3 n frontier empty shape level lt,spec_ok]
         have next : (Usize.wrapping_add level (1#usize)).val = level.val+1 := by
@@ -55,7 +56,6 @@ open aspis_statement.pool_v1.incremental_merkle
       · unfold IncrementalMerkleTreeV1.validate_with_empty_roots_loop.body
           aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
         simp only [ite_true,show ¬level < 20#usize from by scalar_tac,ite_false,spec_ok]
-        rfl
     · exact ⟨rfl,by scalar_tac⟩
   obtain ⟨_,he,rfl⟩ := spec_result hs
   exact he
