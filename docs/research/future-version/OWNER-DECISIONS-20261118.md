@@ -1,0 +1,46 @@
+# Owner decisions, 18 November 2026
+
+Status: target not yet established. Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
+
+The owner answered directly in the lead's session, verbatim: "agree with you on all". The open questions were put just
+before, each with a recommendation; the answers are the recommendations.
+
+## 1. Mint freeze authority (availability)
+
+ADOPTED as a named availability trust. VAULT-CONFIG round 10 found that a direct Token FreezeAccount, signed by the
+mint's freeze authority, can freeze the canonical vault and lock every deposit of that mint until it is thawed. No
+funds move.
+- Every pool records its mint's freeze authority at deployment.
+- A non-None authority is a named availability trust in that party, stated plainly.
+- Mints without a freeze authority are preferred.
+- The proof splits into custody configuration and a separate freeze statement (VAULT-CONFIG rounds 10-11, 13).
+
+## 2. Devnet Pool: option A, upgrade in place
+
+The devnet Pool (4hxEyoU8...) is upgraded in place to the on-chain pin 25693841f3e (Pool ELF 9bfa408a...), using the
+held upgrade authority. With it, the lead runs a read-only check of each devnet pool's vault and mint:
+- canonical master, vault and authority addresses and bumps;
+- vault owner equal to the legacy Token program;
+- authority equal to the vault PDA;
+- no delegate and no close authority;
+- is_native None;
+- the mint's freeze authority.
+The RPC URL is never written to any file. Mainnet is not approved.
+
+## 3. Four runtime trust rows, ADOPTED
+
+The runtime class of 4 and 10 November; each is an instance of standard Solana runtime behaviour:
+1. RuntimeAtomic6: a failed transaction changes no account.
+2. EntryOwner (P1-ACC round 34): at entry, the owner field a program sees for each account is that account's actual
+   owner.
+3. System funding owner (STATE round 10): the System program debits lamports only from accounts it owns.
+4. RuntimeOwnerChange8, as corrected in VAULT-CONS round 9: an account's owner changes only when the current owner
+   program reassigns it, the account is writable, and its data is empty or all zero.
+
+Not asked, recorded: RuntimeCpiExact13 was withdrawn (unused). RuntimePoolNestedOutcome15 is an instance of the adopted
+compiler/translation class (10 November).
+
+## Consequences
+
+- VAULT-CONFIG and VAULT-CONS hold with these rows adopted, subject to the deployment observations in item 2.
+- P1-ACC's entry-owner dependency and STATE's double-spend composition can resume.
