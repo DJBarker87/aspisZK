@@ -88,9 +88,55 @@ theorem coption_u64_zero14 :
     List.slice,zero,bind_tc_eq,lift,Array.from,Array.make,Slice.drop] at *
   rfl
 
+/-- The initialized mint has no mint or freeze authority. -/
+theorem mint_parses14 :
+    vault.parse_legacy_mint_v1 (Array.to_slice MintImage14) = .ok (.Ok ⟨0#u64,0#u8⟩) := by
+  have pk := coption_pubkey_zero14
+  simp only [ZeroSlice14] at pk
+  simp [vault.parse_legacy_mint_v1,MintImage14,Array.to_slice,Array.make,Slice.len,
+    core.slice.index.Slice.index,core.slice.index.SliceIndexRangeToUsizeSlice.index,
+    core.slice.index.SliceIndexRangeFromUsizeSlice.index,
+    core.slice.index.SliceIndexRangeUsizeSlice.index,
+    vault.LEGACY_SPL_TOKEN_MINT_ACCOUNT_BYTES,vault.TOKEN_MINT_FREEZE_AUTHORITY_OFFSET,
+    vault.TOKEN_MINT_INITIALIZED_OFFSET,vault.TOKEN_MINT_DECIMALS_OFFSET,vault.TOKEN_MINT_SUPPLY_OFFSET,
+    Slice.index_usize,Slice.drop,List.slice,pk,vault.token_array,
+    core.array.TryFromArrayCopySlice.try_from,Array.from,core.result.Result.map_err,
+    core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq,lift]
+  rfl
+
+/-- The parser's only key observations are the two constructors at the
+mint and authority slices. The amount bytes are a defined decoder term. -/
+theorem token_parses14
+    (base : account_write.AccountCopyV1) (token mintKey authorityKey : solana_pubkey.Pubkey)
+    (mint authority : Array U8 32#usize) (n : U8)
+    (mintCtor : solana_pubkey.Pubkey.new_from_array mint = .ok mintKey)
+    (authorityCtor : solana_pubkey.Pubkey.new_from_array authority = .ok authorityKey) :
+    vault.parse_legacy_token_account_v1
+      (TokenImage10 base token (Head14 mint authority) n).copied_data.deref =
+      .ok (.Ok ⟨mintKey,authorityKey,core.num.U64.from_le_bytes (AmountArray10 n),false,false,0#u64,false⟩) := by
+  have pk := coption_pubkey_zero14
+  have u64 := coption_u64_zero14
+  simp only [ZeroSlice14] at pk u64
+  simp [vault.parse_legacy_token_account_v1,TokenImage10,Head14,
+    alloc.vec.Vec.deref,alloc.vec.Vec.val,Array.to_slice,Array.make,Slice.len,
+    core.slice.index.Slice.index,core.slice.index.SliceIndexRangeToUsizeSlice.index,
+    core.slice.index.SliceIndexRangeFromUsizeSlice.index,
+    core.slice.index.SliceIndexRangeUsizeSlice.index,
+    vault.LEGACY_SPL_TOKEN_ACCOUNT_BYTES,vault.TOKEN_ACCOUNT_DELEGATE_OFFSET,
+    vault.TOKEN_ACCOUNT_STATE_OFFSET,vault.SPL_TOKEN_ACCOUNT_STATE_INITIALIZED,
+    vault.TOKEN_ACCOUNT_IS_NATIVE_OFFSET,vault.TOKEN_ACCOUNT_DELEGATED_AMOUNT_OFFSET,
+    vault.TOKEN_ACCOUNT_CLOSE_AUTHORITY_OFFSET,vault.TOKEN_ACCOUNT_MINT_OFFSET,
+    vault.TOKEN_ACCOUNT_AUTHORITY_OFFSET,vault.TOKEN_ACCOUNT_AMOUNT_OFFSET,
+    Slice.index_usize,Slice.drop,List.slice,pk,u64,vault.token_array,
+    core.array.TryFromArrayCopySlice.try_from,Array.from,core.result.Result.map_err,
+    core.result.Result.Insts.CoreOpsTry.branch,mintCtor,authorityCtor,bind_tc_eq,lift,
+    mint.length_eq,authority.length_eq,AmountArray10]
+
 #print axioms zero_scan14
 #print axioms zero_slice14
 #print axioms coption_pubkey_zero14
 #print axioms coption_u64_zero14
+#print axioms mint_parses14
+#print axioms token_parses14
 end AspisRefine.BorrowFix14
 end
