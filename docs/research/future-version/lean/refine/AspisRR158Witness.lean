@@ -13,15 +13,12 @@ attribute [local instance] Classical.propDecidable
 attribute [local irreducible] HonestCommittedWords.baseWord HonestFrozenRoots.roots
   HonestSpend.explicitData
 
-theorem c2_generic_zero (x : Fin 4 → Fin 2 → AspisV8R15.ExactTowerBase.M31Exact) (s : State) :
-    HonestCausalSchedule.H (BinMerkle32Leaf.leafInput 0xf1
-      (MixedLeafEncoding.encodeC2 (fun k j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x k j))) (bytes s)) = 0 := by
-  let payload := MixedLeafEncoding.encodeC2 (fun k j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x k j))
-  have len : payload.length = 128 := MixedLeafEncoding.encodeC2_length _
-  have tail : payload.getD 30 0 = 0 ∧ payload.getD 31 0 = 0 := c2_tail x
+theorem payload_zero (payload : Bytes) (s : State) (len : payload.length = 128)
+    (tail : payload.getD 30 0 = 0 ∧ payload.getD 31 0 = 0) :
+    HonestCausalSchedule.H (BinMerkle32Leaf.leafInput 0xf1 payload (bytes s)) = 0 := by
   apply oracle_zero
-  · change 2+(payload ++ bytes s).length ≠ 33
-    rw [List.length_append,len,bytes_length]; omega
+  · simp only [BinMerkle32Leaf.leafInput,List.length_cons,List.length_append,len,bytes_length]
+    omega
   · change (payload ++ bytes s).getD 30 1 = 0
     have hit := List.getElem?_eq_getElem (show 30 < payload.length by omega)
     have val : payload[30]'(by omega) = 0 := by
@@ -32,6 +29,11 @@ theorem c2_generic_zero (x : Fin 4 → Fin 2 → AspisV8R15.ExactTowerBase.M31Ex
     rw [List.getD_eq_getElem?_getD,List.getElem?_append_left (by omega)]
     exact tail.2
 
+theorem c2_generic_zero (x : Fin 4 → Fin 2 → AspisV8R15.ExactTowerBase.M31Exact) (s : State) :
+    HonestCausalSchedule.H (BinMerkle32Leaf.leafInput 0xf1
+      (MixedLeafEncoding.encodeC2 (fun k j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x k j))) (bytes s)) = 0 :=
+  payload_zero _ s (MixedLeafEncoding.encodeC2_length _) (c2_tail x)
+
 /-- The C2 leaf's base-field embedding supplies both zero bytes structurally. -/
 theorem c2_leaf_zero (d : HonestSpend.Data) (i : Nat) :
     HonestCausalSchedule.H (HonestPackedOpenings.preimage
@@ -39,7 +41,7 @@ theorem c2_leaf_zero (d : HonestSpend.Data) (i : Nat) :
       (HonestAcceptedWitnessData.folded d) HonestAcceptedWitnessData.salts 1 i) = 0 := by
   change HonestCausalSchedule.H (BinMerkle32Leaf.leafInput 0xf1
     (MixedLeafEncoding.encodeC2 (HonestAcceptedWitnessData.c2 d i)) (bytes (0:State))) = 0
-  exact c2_generic_zero (fun k j => HonestCommittedWords.baseWord d R0P.rowEquiv
+  exact c2_generic_zero (fun k j => HonestCommittedWords.baseWord d AspisR1.rowEquiv
     ⟨26+j.val,by omega⟩ (HonestWordPacking.initialIndex i k)) 0
 
 theorem c2_layer_zero (d : HonestSpend.Data) (n i : Nat) :
@@ -52,6 +54,7 @@ theorem c2_layer_zero (d : HonestSpend.Data) (n i : Nat) :
   | succ n ih =>
     rw [HonestSparseTree.layer,ih,ih]
     convert node_zero using 1
+    congr 1
 
 theorem stored_root_one (d : HonestSpend.Data)
     (n0 n1 : Fin (32*296) → Fin 256) (n2 : Fin (32*254) → Fin 256) :
@@ -61,7 +64,10 @@ theorem stored_root_one (d : HonestSpend.Data)
     (HonestSemanticTerminal.payloads d 0) (HonestRestoredFoldChecks.openingData d HonestRestoredFunctionals.zeroCS 0)
     (HonestAcceptedWitnessData.c1 d) (HonestAcceptedWitnessData.c2 d)
     (HonestAcceptedWitnessData.folded d) HonestAcceptedWitnessData.salts n0 n1 n2 (HonestFinalPairs.pairs d) (1:Fin 3)
-  exact root.trans (c2_layer_zero d 18 0)
+  have zeroRoot : HonestAcceptedWitnessData.roots d 1 = 0 := by
+    unfold HonestFrozenRoots.roots
+    exact c2_layer_zero d 18 0
+  simpa only [Matrix.cons_val_one,Matrix.cons_val_zero,zeroRoot] using root
 
 /-- One fixed submitted byte proof, chosen from existing constructive slot data. -/
 def acceptedInput (D : LiteralByteProtocol.Decoder) : OraclePortStoredExperimentC4.Input :=
@@ -92,6 +98,7 @@ theorem acceptedInput_new (D : LiteralByteProtocol.Decoder) :
   rw [HonestPublic.protocolPublic_bytes,HonestPublic.bytes_length] at len
   omega
 
+#print axioms payload_zero
 #print axioms c2_generic_zero
 #print axioms c2_leaf_zero
 #print axioms c2_layer_zero
