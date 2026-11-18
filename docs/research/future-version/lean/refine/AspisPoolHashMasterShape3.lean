@@ -19,13 +19,16 @@ open aspis_statement.pool_v1.pair_forest_accounts
     (bound : i+k ≤ n) :
     (head ++ List.replicate n zero).setSlice! (head.length+i) (List.replicate k zero) =
       head ++ List.replicate n zero := by
-  have hi : i ≤ n := by omega
-  have ht : k ≤ n-i := by omega
-  simp [-List.reduceReplicate,List.setSlice!,List.take_append,List.drop_append,
-    List.length_append,List.length_replicate,hi,ht,List.append_assoc]
-  simp only [← List.replicate_add]
-  congr 2
-  omega
+  apply List.ext_getElem
+  · simp
+  · intro j hj hj'
+    by_cases before : j < head.length+i
+    · exact List.getElem_setSlice!_prefix _ _ _ _ ⟨before,hj'⟩
+    · by_cases after : head.length+i+k ≤ j
+      · apply List.getElem_setSlice!_suffix
+        simpa using And.intro after hj'
+      · rw [List.getElem_setSlice!_middle _ _ _ _ (by simp only [List.length_replicate]; omega)]
+        simp [-List.reduceReplicate,List.getElem_append,show ¬j < head.length from by omega]
 
  theorem word64_array_self3 {N : Usize} (a : Array U64 N) :
     core.array.equality.PartialEqArray.ne core.cmp.PartialEqU64 a a = .ok false := by
