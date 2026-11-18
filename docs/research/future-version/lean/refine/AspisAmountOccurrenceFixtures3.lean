@@ -131,9 +131,9 @@ theorem two_transfers_satisfier3 (base : account_write.AccountCopyV1)
   · intro _ _ key _
     exact ⟨_,transfer_one_decodes2 token src mint dst authority,
       small_transfer_effect3 base token src dst different 2#u8 1#u8 1#u8 2#u8 (by decide) (by decide) key⟩
-  · simpa only [transferCall3,Execution21.pre,balanceState3,if_pos rfl] using
+  · simpa only [transferCall3,Execution21.pre,balanceState3,ite_true] using
       (token_byte_amount3 base token (3#u8)).2
-  · simpa only [transferCall3,Execution21.pre,balanceState3,if_pos rfl] using
+  · simpa only [transferCall3,Execution21.pre,balanceState3,ite_true] using
       (token_byte_amount3 base token (2#u8)).2
 
 /-- Both executions can return Unit success at equal arguments; the pure
@@ -212,13 +212,13 @@ theorem no_debit_violator3 (base : account_write.AccountCopyV1)
   dsimp only
   intro row
   obtain ⟨op,decoded,effect⟩ := row (reached_transfer3 _ _ _ _ _ _ rfl) rfl src
-    (by simpa only [transferCall3,Execution21.pre,balanceState3,if_pos rfl] using
+    (by simpa only [transferCall3,Execution21.pre,balanceState3,ite_true] using
       (token_byte_amount3 base token (3#u8)).1)
   have same := Option.some.inj (decoded.symm.trans (transfer_one_decodes2 token src mint dst authority))
   subst op
   obtain ⟨a,ha,_,b,hb,_,eq,_⟩ := effect
   have h3 : vaultAmount1 (balanceState3 base token src dst 3#u8 0#u8 src) = some 3 := by
-    simpa only [balanceState3,if_pos rfl] using (token_byte_amount3 base token (3#u8)).2
+    simpa only [balanceState3,ite_true] using (token_byte_amount3 base token (3#u8)).2
   have aa := Option.some.inj (ha.symm.trans h3)
   have bb := Option.some.inj (hb.symm.trans h3)
   simp [movement3,different,Ne.symm different,aa,bb] at eq
