@@ -7492,3 +7492,22 @@ Round 103 ONE deliverable: that attachment plus the campaign bound
   epsilonCoverage ≤ (Q_H + Q_S + 1) · kernel(264k, 262144, 22),
 with the kernel's exact constant, Q_S explicit, and the value at k = 1 recorded. That CLOSES obligation 9.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 103 (zk-11, 18 November 2026)
+
+Accepted as partial. 6/6 clean in X20. Proved:
+- earliest_attachment: EVERY accepted reused candidate has an earliest cut e among its eight first definitions;
+- chain_overlap injectivity;
+- the completed owner, and exact inventory equality;
+- coverage of all 22 openings;
+- prior_scanner_bound;
+- kernel_one = C(264,22)/C(262144,22), symbolically.
+The remaining gap is correctly identified. The earliest cut is chosen EXISTENTIALLY from the completed trace, so summing fixed-cut inequalities does not bound the campaign mass.
+The standard way to close it is a per-index union with PREFIX-DETERMINED selection:
+(a) Index by the DETERMINISTIC position i of a read in the run's query sequence, i < Q_tot, restricted to the paid family plus the final slot.
+(b) Define a PREFIX-ONLY selector at i. It uses only the history before i and the input at i: "the input at i is a Q22 squeeze input, none of its chain's other block inputs are in the table yet, its producing chain decodes a root, and that root's single owning call has completed". The chain and S are then functions of the prefix.
+(c) E_i := selector(i) holds ∧ the chain's scanner output ⊆ S in the completed run. By EarliestQ22ScannerDomination applied to the continuation from the prefix at i, Pr[E_i | prefix] ≤ 1{selector(i)} · kernel.
+(d) Inclusion: the accepted reused event off the charged events is contained in ∪_i E_i, with i the earliest cut of round 103.
+(e) Union: Σ_i Pr[E_i] ≤ kernel · E[#{i : selector(i)}] ≤ kernel · (Q_H + Q_S + 1), because the selecting indices lie in the paid family plus the final slot (round 75). The final verifier slot counts as ONE index.
+Round 104 ONE deliverable: (a)-(e), giving epsilonCoverage ≤ (Q_H + Q_S + 1)·C(264k,22)/C(262144,22). That closes obligation 9.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
