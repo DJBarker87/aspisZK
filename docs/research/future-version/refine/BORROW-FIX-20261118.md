@@ -1174,3 +1174,274 @@ that is a physical statement backed by an ADOPTED row, add it, record the before
 CONTINUE. STOP only where the needed fact is not backed by an adopted row, or would bring an emitted function into
 a premise, or where a premise cannot be met by the real-shaped sequence.
 No suspension is lifted. Status: target not yet established.
+
+
+## Round 6 — corrected rollback; compiled carrier STOP at the real-shaped satisfier
+
+| Every added/corrected physical premise | Before → after; authority |
+|---|---|
+| Failed selected-vault data frame (P) | Round 4 had only rss=[]; 9327060cddb added the WRONG rolledBack=before. The new PhysicalTransaction requires only failed ⇒ (rolledBack key).copied_data=(before key).copied_data. Justification: “the rollback relation of the old theorems (TransactionRealisation21's rollback component) projected on the selected account; consequence of the corrected atomicity row the lead is putting to the owner (a failed transaction changes no account except the fee payer's lamports and a durable nonce account, both System-owned)”. During this round, that correction was ADOPTED as OWNER-DECISIONS-20261118 item 10 and merged at 6f5b09eaf908b31079117ca987d6953276b6ddb7. Its exact owner text is quoted below. |
+| Committed call-success flags (P) | Round 4 did not constrain success flags throughout committed trees. New: committed ⇒ every instruction satisfies AllCallsSucceeded, recursively through atom/seq/call. Item 9 RuntimeErrorAborts: “if an invoked program ends in an error, the transaction fails; control does not return to the calling program.” |
+
+18 November 2026. **The requested ONE B–E deliverable is not complete.**
+The corrected statement, fee-paying failure subcase, key bridge and carrier
+preflight compile. There is no Layer 2 solvency proof or complete joint
+real-shaped satisfier. No suspension is lifted; the requested positive result
+label is not earned.
+
+The layered arrangement is **ADOPTED**, [OWNER-DECISIONS-20261118 item 8](../OWNER-DECISIONS-20261118.md).
+The whole-state statement in `AspisVaultPhysicalStatement6.lean` at
+`9327060cddb` is **SUPERSEDED** and was not edited by this correction.
+`AspisVaultPhysicalFixtures6.lean` is historical preliminary work against that
+statement, not evidence of the corrected joint satisfier. The correction
+uses new files `AspisVaultPhysicalCorrected6.lean` and
+`AspisVaultPhysicalWitnessTools6.lean`; no RuntimeAtomic6 application occurs.
+
+### A' and A'': statement and complete premise specification
+
+[PREMISES.md](BORROW-FIX-ROUND6-20261118-evidence/PREMISES.md) is the two-column
+specification made BEFORE proving anything: every binder and expanded old
+bundle field against its replacement or reason for dropping. It preserves
+constructor alternatives and the SystemBuilders conjunction. It corrects
+round 4's false “after selects before” sentence. [SOURCE-INPUTS.md](BORROW-FIX-ROUND6-20261118-evidence/SOURCE-INPUTS.md)
+retains complete definition inputs checked in this round; the old round-4
+census remains immutable. No old emitted-link premise is claimed discharged
+by the new physical assumption. Removing it from Layer 2 moves its derivation
+to Layer 1 and the join.
+
+The full new sources, every theorem binder, line number, source hash and
+statement are in [STATEMENTS.md](BORROW-FIX-ROUND6-20261118-evidence/STATEMENTS.md).
+In namespace `AspisRefine.BorrowFix6Corrected`, the corrected statement is:
+
+```lean
+∀ (pool token key : solana_pubkey.Pubkey) (initial : account_write.AccountCopyV1)
+  (ts : List ObservedTransaction13) (observations : Observations1)
+  (before after : PhysicalAccountState),
+  initial.copied_data.deref.val.length = 165 →
+  before key = initial → Transactions13 ts before after →
+  List.Forall₂ (PhysicalTransaction pool token key) ts observations →
+  SolvencyConclusion4 pool token key observations before after
+```
+
+`PhysicalTransaction` is exactly PhysicalTransaction4 AND the selected failed
+data frame AND the recursive committed-call-success clause in the table above.
+`SolvencyConclusion4` is unchanged:
+
+```lean
+∃ aBase aEnd : Nat,
+  vaultAmount1 (before key) = some aBase ∧ vaultAmount1 (after key) = some aEnd ∧
+  aBase + sequenceSum17 (deposits16 pool token key) observations ≤
+    aEnd + sequenceSum17 (debits16 pool token key) observations
+```
+
+Before/after: the corrected round-6 statement has the SAME quantifiers,
+physical carriers and conclusion as round 4. Only its per-transaction
+antecedent is strengthened as declared. Compared with stopped 9327060cddb,
+the whole-state failed equality is replaced by selected data equality; this
+admits fee effects. Compared with committed_sequence_solvency17, the former
+source/SDK hypotheses are replaced by occurrence physical facts, system/mint/
+pda parameters are unnecessary at Layer 2, and failures are added to the
+quantified domain. This is a different antecedent, not a claimed implication
+between old and new premise packages.
+
+Every branch was re-read against Transaction21, Transactions13,
+Execution21.pre/post, Thread21, scopedReceipts16, vaultAmount1,
+TokenEffects4/RawEffect3 and the sum definitions. The field-by-field audit is
+in PREMISES.md. No other conclusion-dependent selected endpoint is left
+unconstrained. Deliberately unconstrained fields include unrelated account
+images, lamports/owners except in the concrete fee subcase, attempted failed
+logs/trees, successful Token implementation-body endpoint linkage (the call
+is summarized once), AccountInfo slices and signer lists. Layer 2 does not
+certify that arbitrary choices of those fields are real validator executions.
+That last distinction is precisely why empty account slices cannot discharge B.
+
+Owner item 10 now says: “A failed transaction changes nothing, except that the
+fee is still taken from the account that pays it, and, if the transaction used
+a durable nonce, that nonce account is advanced. No other account changes, and
+no account changes owner. (The fee payer and a nonce account are always
+System-owned accounts.)” RuntimeAtomic6 as written is superseded; it is neither
+restated nor used here.
+
+`rollback_excludes_round5` proves for arbitrary pool/token/key:
+`¬ PhysicalTransaction pool token key (failed5 token) []`. Its proof applies
+`amount5` (and hence the existing token-byte lemma), projecting the new DATA
+equality to the contradictory amount observations some 0 = some 1.
+
+`fee_failure_satisfies6` constructs a whole failed transaction with an outer
+failed foreign call and a failed nested Pool call. Its fee payer is System-owned,
+its lamports go from 2 to 1, every different key is unchanged, and the
+rolledBack state is provably NOT before. It proves the corrected per-transaction
+premise, including both entry and rollback DATA frames. It assumes only
+`key ≠ payer` in addition to arbitrary carrier parameters; the generic key
+bridge supplies such distinctions from the allowed SDK contract. No emitted
+call outcome or arithmetic effect is a hypothesis. This is the requested A'
+rollback subcase, NOT a complete B witness. Its preliminary call AccountInfos
+are empty and it is not passed off as a source-realized nested attempt.
+
+### B: key bridge complete; real-shaped account-carrier STOP
+
+`keys_of_arrays6` proves in full:
+
+```lean
+{n : Nat} → (bytes : Fin n → Array U8 32#usize) →
+Function.Injective bytes → AspisContracts.SdkTypeModels.poolPubkeyBytes →
+∃ keys : Fin n → solana_pubkey.Pubkey, Function.Injective keys ∧
+  ∀ i, solana_pubkey.Pubkey.to_bytes (keys i) = .ok (bytes i)
+```
+
+The proof chooses the contract's successful constructor/observation witnesses
+and applies Result.ok_injective to equal-key observations. It does not assume
+constructor success separately. `key_arrays_distinct6` proves seven constant-byte
+arrays are distinct; `seven_keys6` concludes the existence of seven pairwise
+distinct keys with **poolPubkeyBytes as its ONLY hypothesis**. This contract is
+an argument-determined SDK carrier fact, satisfier-only, never a premise of
+Layer2Statement.
+
+The remaining STOP is a different carrier, not key distinction and not
+arithmetic. A real deposit/withdrawal CPI at the pinned settlement boundaries
+has five AccountInfo entries (four metas plus the Token program account), as
+read at Pool Funs lines 19439 and 25730 and retained in the round-2 preflight.
+Every AccountInfo has mandatory fields:
+
+```lean
+lamports : alloc.rc.Rc (core.cell.RefCell U64)
+data : alloc.rc.Rc (core.cell.RefCell (Slice U8))
+```
+
+The X21 TypesExternal declares Rc and RefCell as opaque TYPE constructors;
+it provides no constructor/inhabitation theorem. The sole allowed satisfier
+contract poolPubkeyBytes constrains Pubkey/new_from_array/to_bytes only.
+EntryData/EntryLamports quantify OVER supplied accounts; PoolBorrowCarried
+constrains successful reads OF supplied accounts; none constructs an account
+cell. S2Entry.domain likewise takes an existing AccountInfo argument. An opaque
+Result-returning operation supplies no successful witness by itself.
+
+The compiled minimal diagnostic is:
+
+```lean
+FiveInfos6 := ∃ infos : Slice solana_account_info.AccountInfo, infos.val.length = 5
+five_infos_require_cells6 : FiveInfos6 →
+  Nonempty (alloc.rc.Rc (core.cell.RefCell U64)) ∧
+  Nonempty (alloc.rc.Rc (core.cell.RefCell (Slice U8)))
+empty_cells_stop6 :
+  (∀ x : alloc.rc.Rc (core.cell.RefCell U64), False) → ¬ FiveInfos6
+```
+
+`empty_cells_stop6` tests the empty-type interpretation; it is NOT a statement
+that real Solana cells are empty, nor an unconditional negation of FiveInfos6.
+The missing derivation is inhabitation of the two cell carriers from the ONLY
+permitted SDK premise. The key contract has no such content; a model with the
+ordinary 32-byte key carrier and an empty Rc carrier satisfies that key
+contract. All AccountInfo-argument opaque functions then have empty domains;
+no SDK or runtime row listed in the brief forces a concrete cell to exist.
+This is a representational obstruction to constructing B under its hypothesis
+restriction, not evidence that real transactions are impossible.
+
+The preliminary transfer/quiet/failed helpers prove their physical conjunctions
+on empty AccountInfo slices. Those helpers are useful local fixtures but are
+NOT B: replacing the required real-shaped nonempty invocation slices by empty
+ones would silently weaken the requested satisfier. No extra cell parameter,
+Nonempty instance, borrow success or invented SDK construction axiom was added.
+The ruling permits stopping where a needed fact is unavailable from an
+adopted row or the real-shaped witness cannot be constructed. This is that
+STOP. Next concrete deliverable: authorize/provide the existing-cell carrier
+witness (or a concrete physical AccountInfo carrier/transport), then construct
+the full sequence and finish C/D/E. The Layer 2 theorem need not acquire this
+carrier hypothesis.
+
+### Every hypothesis and its class
+
+| Hypothesis/binder | Class and justification |
+|---|---|
+| pool/token/key, initial, lists and physical endpoints | P parameters; no source success follows from them |
+| initial width, before key=initial, Transactions13, positional PhysicalTransaction | P Layer 2 antecedents; complete expansion in PREMISES.md |
+| per-call domain, width, raw effect and distinctness in transfer helper | P local helper inputs, NOT assumptions of a completed B; B must construct them |
+| program≠pool/token in quiet helper | P local routing inputs, discharged from distinct keys when instantiated |
+| bytes, n, injectivity in generic key bridge | carrier parameters/domain, not a sequence assumption |
+| poolPubkeyBytes in key bridge/seven_keys6 | L argument-determined adopted SdkTypeModels contract; ONLY positive carrier-existence hypothesis; satisfier-only |
+| key≠payer in fee_failure_satisfies6 | carrier distinction permitted for satisfier subcases, discharged by seven_keys6 when selected |
+| FiveInfos6 argument | diagnostic tested shape; not a successful emitted call or assumed arithmetic |
+| empty in empty_cells_stop6 | diagnostic hypothetical empty-type interpretation, NOT a fact about real SDK cells |
+| temporary equalities/conclusion witnesses under negation | reductio-local binders only |
+
+No PlatformWord64, source run success, invocation success, amount equation,
+height observation, borrowed-read success or copy boundary is a hypothesis of
+Layer2Statement or seven_keys6. Physical transfer helper effect equations are
+explicit local inputs, never credited as the requested complete satisfier.
+
+### C, D and E remain open after B STOP
+
+No complete per-premise teeth suite is claimed. In particular the excess-
+withdrawal, foreign-debit and successful-nested-Pool single-premise conclusion
+violators were not completed. The compiled rollback diagnostic is only A's
+counterexample exclusion, not that suite. No physical induction proof of
+Layer2Statement exists here and no conclusion for B was computed from D.
+No old source theorem with contradictory global emitted-function hypotheses
+was applied to manufacture a physical sequence proof.
+
+The full Layer 1 obligation/discharge/external inventory E is not completed.
+Deposit, transfer, withdrawal, initialise, checkpoint and Pool-error physical
+outputs remain to be matched to single-execution theorems with their corrected
+carried-read/copy premises. The accepted-direction obligation is retained:
+**a successful Pool execution observed the transaction-level stack height**.
+No rejection fact is drawn from the emission in this round. Layer 1 proofs;
+the join statement; STATE-RAW, VAULT-CONFIG and P1-ACC consumers; deployment
+observations are **out of scope**. Layer 1 and the join remain open. The
+original release target and all suspensions are unchanged.
+
+### Validation, resources and recovery
+
+[COMPILES.json](BORROW-FIX-ROUND6-20261118-evidence/COMPILES.json) retains exact
+commands/argv, source SHA256, **git revision** fields, full LEAN_PATH,
+exit/wall/RSS/swap, stdout/stderr, cgroup admission/limits/events and peaks.
+[collect.py](BORROW-FIX-ROUND6-20261118-evidence/collect.py) is the collector.
+Historical BFIX6 attempts are preserved separately from the corrected BFIX6C
+attempts; a historical successful compile does not validate the superseded
+whole-state premise.
+
+| Target | Receipt in W/receipts | Git revision | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---|---:|---:|---:|---:|
+| AspisVaultPhysicalCorrected6 | BFIX6C-statement-01 | ebfb9a62446dc0adafea74e967f91ed965953187 | 0 | 0:03.98 | 4,656,612 | 0 |
+| AspisVaultPhysicalWitnessTools6 | BFIX6C-tools-01 | c6776ea95e0386adb23e0e9a578daa1badeec4bb | 1 | 0:06.55 | 4,671,108 | 0 |
+| AspisVaultPhysicalWitnessTools6 | BFIX6C-tools-02 | 6954ea87a2a87dc251fc48e5eff3de99ae13a221 | 0 | 0:02.45 | 4,683,892 | 0 |
+
+The corrected statement and witness tools each have an exact-source clean
+X21 receipt. Tools attempt 01 failed on an invalid simp argument naming a
+numeral-valued expression; the bound proof was replaced by `change i.val < 256;
+omega`, and the source changed before attempt 02. No unchanged compilation
+was repeated. No missing-object failure occurred; nothing was rebuilt.
+
+Every launch checked W/p0/HOLD absent, used the unchanged runner with
+`lean -j1 -M7000 -DElab.async=false`, and went through `FV_CAP_G=8 fv_slot.sh`:
+MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. One corrected-run scope at
+a time. Own objs-x21 first, then unchanged read-only state-rekey/rekey/vault/
+vcons/sraw overlays and committed X21 joint LEAN_PATH. Runner and 62 reference
+links from round 1 were reused. Pin 25693841f3e installed Pool Funs/Types were
+rechecked at SHA256 610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc /
+1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8.
+Host footprint 2.9 MiB, host free 190 GiB. Mac df was checked before every
+commit performed by this correction, including merges: 164 GiB free. Writes
+on the host stayed under W/p0/bfix except required fv_slot receipts. No wallet,
+key, runtime, Rust, Aeneas, SBF, package replay or deployment action occurred.
+
+[AXIOMS.md](BORROW-FIX-ROUND6-20261118-evidence/AXIOMS.md) retains executed
+#print axioms output. Corrected Layer2Statement and physical helper proofs use
+only propext, Classical.choice, Quot.sound and emitted TYPES Pubkey
+(SdkTypeModels), Rc/RefCell (S2TrustedSdkBorrow). No emitted opaque FUNCTION
+occurs in the Layer 2 statement audit. The carrier bridge and seven_keys6
+also mention Pubkey.new_from_array and Pubkey.to_bytes (SdkTypeModels), exactly
+as the permitted satisfier-only contract requires. No new axiom, sorryAx,
+ofReduceBool or native_decide occurs. This audits a statement and local
+lemmas, NOT a proved Layer 2 solvency theorem.
+
+During recovery, another writer made f5d7da6dd80 and 92742361cf0 on this shared
+branch while this correction was preparing files. They modified only the
+historical Fixtures6 file; this correction left that file unchanged and
+recorded those commits/receipts as inherited work, without relying on its
+whole-state statement. Concurrent-write detection was reported to the user.
+The corrected sources have distinct filenames and exact hashed receipts.
+A final fetch/merge incorporated the now-adopted atomicity correction item 10
+and unrelated RR145 files. The corrected Lean dependency closure did not
+change, so no unchanged compile was repeated.
+
+Status: target not yet established.

@@ -103,7 +103,7 @@ The adopted architecture is OWNER-DECISIONS-20261118 item 8. The following two-c
 
 | Before | After, justification and class |
 |---|---|
-| Failed branch: rss=[] only; then stopped 9327060cddb: rolledBack=before | P: failed ⇒ (rolledBack key).copied_data=(before key).copied_data. The rollback relation of the old theorems (TransactionRealisation21's rollback component) projected on the selected account; consequence of the corrected atomicity row the lead is putting to the owner (a failed transaction changes no account except the fee payer's lamports and a durable nonce account, both System-owned). RuntimeAtomic6 as written is NOT used. |
+| Failed branch: rss=[] only; then stopped 9327060cddb: rolledBack=before | P: failed ⇒ (rolledBack key).copied_data=(before key).copied_data. The rollback relation of the old theorems (TransactionRealisation21's rollback component) projected on the selected account; consequence of the corrected atomicity row the lead is putting to the owner (now ADOPTED as owner item 10, merged at 6f5b09eaf90) (a failed transaction changes no account except the fee payer's lamports and a durable nonce account, both System-owned). RuntimeAtomic6 as written is NOT used. |
 | No global failure propagation | P: committed ⇒ AllCallsSucceeded6 for every instruction. RuntimeErrorAborts item 9: “if an invoked program ends in an error, the transaction fails; control does not return to the calling program.” |
 
 ## Definition audit
