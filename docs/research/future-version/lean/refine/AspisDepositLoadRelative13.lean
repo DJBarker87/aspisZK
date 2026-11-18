@@ -91,8 +91,6 @@ theorem load_relative13
       HShiftLeft.hShiftLeft,UScalar.shiftLeft_UScalar,UScalar.shiftLeft,
       UScalar.ofNatCore_val_eq,UScalarTy.U64_numBits_eq,Nat.reduceLT,ite_true]
     congr 1
-    apply UScalar.eq_of_val_eq
-    rfl
   have andThen := fixed.2.2.2.2.2.2.2.1.2.2
   unfold pair_forest.load_deposit_inputs_v1
   simp [EntrySlice10,Slice.len,Slice.index_usize,requestDecode,
