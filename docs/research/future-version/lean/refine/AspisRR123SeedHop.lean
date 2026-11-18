@@ -200,7 +200,7 @@ theorem aliasView_bad_iff (f : I → J) (seen : List I)
       · intro _
         obtain ⟨j,hj,ne,eq⟩ := h
         exact ⟨i,by simp,j,by simp [hj],ne,eq⟩
-      · intro _; rfl
+      · intro _; trivial
     · have nextClean : ¬ HasAlias f (i::seen) := by
         rw [hasAlias_cons]; exact not_or.mpr ⟨clean,h⟩
       simpa only [aliasView,if_neg h] using ih (i::seen) nextClean
@@ -264,17 +264,19 @@ theorem actual_bad_eq_ideal_bad {c : Nat} (address : Fin c → Bytes)
       rw [mapped_stopping_law]
       congr 1
       funext r
-      rw [test]
+      simp only [test]
     _ = lazyMean (lower (physical address) (aliasStopped (physical address) [] p))
         (fun _ => none) (fun r => if r.2 = none then 1 else 0) := by
-      exact (mapped_lower_law _ _ _ _).symm
+      simpa only [lowerView] using (mapped_lower_law (physical address)
+        (aliasStopped (physical address) [] p) (fun _ => none)
+        (fun r : View Bytes State (Option O) => if r.2 = none then (1:ℚ) else 0)).symm
     _ = lazyMean (aliasStopped (physical address) [] p) (fun _ => none)
         (fun r => if r.2 = none then 1 else 0) := identical_until_seedGuess _ p _
     _ = _ := by
       rw [alias_stopping_law]
       congr 1
       funext r
-      rw [test]
+      simp only [test]
 
 #print axioms mapped_lower_law
 #print axioms mappedMean_const

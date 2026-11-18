@@ -7,7 +7,7 @@ w=pathlib.Path('/home/dombarker/project-offloads/future-version-20261111')
 print(json.dumps({d.name:{p.name:p.read_text() for p in d.iterdir() if p.is_file()} for d in sorted((w/'receipts').glob('rr-r123-*'))}))
 """
 raw=json.loads(subprocess.check_output(['ssh','-o','BatchMode=yes','dombarker@100.108.41.90',"python3 - <<'PY'\n"+remote+"PY"],text=True))
-modules=['AspisRR123SaltInputs','AspisRR123SeedHop','AspisRR123SeedGuessBound']
+modules=['AspisRR123SaltInputs','AspisRR123SeedHop','AspisRR123SeedGuessBound','AspisRR123LedgerBridge']
 paths={m:root.parent/'lean/refine'/f'{m}.lean' for m in modules}
 committed={}
 for m,p in paths.items():
