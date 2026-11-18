@@ -256,7 +256,9 @@ theorem stopped_event_cover (honest shown : Nat → List State) (t : Table Bytes
     if r.2 = .hidden ∨ r.2 = .cached then 1 else 0
   change _ ≤ lazyMean (stopped honest shown t n P) t (fun r => score r.2)
   rw [stopping_law honest shown t n P score]
-  apply output_mono
+  apply output_mono (collect P) t
+    (fun r => if hiddenEver honest shown n r.1 then 1 else 0)
+    (fun r => score (cut honest shown t n r))
   intro r
   dsimp only [score]
   by_cases hit : hiddenEver honest shown n r.1
