@@ -53,7 +53,7 @@ theorem preimage_included (D : LiteralByteProtocol.Decoder)
     List.mem_map.mpr ⟨(input,value),logged,rfl⟩
   obtain ⟨i,hitAt⟩ := List.mem_iff_getElem?.mp mem
   refine ⟨i,.verifier,input,l.label,hitAt,Or.inr rfl,?_,unseen,window⟩
-  simp only [honestFor,List.mem_filter,Finset.mem_toList,Finset.mem_univ,true_and]
+  simp only [honestFor,List.mem_filter,Finset.mem_toList,Finset.mem_univ,true_and,decide_eq_true_eq]
   exact ⟨v,event,t,l,read,hi,rfl⟩
 
 /-- Whole old semantic preimage arm, retaining its instance witness. This
