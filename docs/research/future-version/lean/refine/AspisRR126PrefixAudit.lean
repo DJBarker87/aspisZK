@@ -74,6 +74,18 @@ theorem fresh_window_bound {O : Type} (p : Program Bytes State O)
   rw [same] at bound
   simpa using bound
 
+private theorem lazy_mono {O : Type} (p : Program Bytes State O)
+    (t : Table Bytes State) (f g : View Bytes State O → ℚ)
+    (point : ∀ r, f r ≤ g r) : lazyMean p t f ≤ lazyMean p t g := by
+  induction p generalizing t f g with
+  | done o => exact point ([],o)
+  | ask a next ih =>
+    simp only [lazyMean]
+    cases hit : t a with
+    | some value => exact ih value t _ _ (fun r => point ((a,value)::r.1,r.2))
+    | none => exact FS.mean_mono (fun value => ih value (put t a value) _ _
+        (fun r => point ((a,value)::r.1,r.2)))
+
 private theorem lazy_sum {O I : Type} [Fintype I] (p : Program Bytes State O)
     (t : Table Bytes State) (f : I → View Bytes State O → ℚ) :
     lazyMean p t (fun r => ∑ i, f i r) = ∑ i, lazyMean p t (f i) := by
@@ -99,14 +111,14 @@ theorem fresh_family {O : Type} (B : Nat) (p : Program Bytes State O)
   calc
     _ ≤ lazyMean p t (fun r => ∑ i : Fin B,
         if AnswerTest (address i) P r then (1:ℚ) else 0) := by
-      apply OracleProgramLawExt.lazyMean_le_of_eval
-      intro H
-      by_cases hit : ∃ i, AnswerTest (address i) P (eval H p)
+      apply lazy_mono
+      intro r
+      by_cases hit : ∃ i, AnswerTest (address i) P r
       · obtain ⟨i,hi⟩ := hit
         have one := Finset.single_le_sum
-          (f := fun j : Fin B => if AnswerTest (address j) P (eval H p) then (1:ℚ) else 0)
+          (f := fun j : Fin B => if AnswerTest (address j) P r then (1:ℚ) else 0)
           (fun _ _ => by split <;> norm_num) (Finset.mem_univ i)
-        simpa only [if_pos hi,if_pos (show ∃ i, AnswerTest (address i) P (eval H p)
+        simpa only [if_pos hi,if_pos (show ∃ i, AnswerTest (address i) P r
           from ⟨i,hi⟩)] using one
       · simp only [if_neg hit]
         exact Finset.sum_nonneg (fun _ _ => by split <;> norm_num)
@@ -124,10 +136,11 @@ theorem fresh_read_bound {O : Type} (B : Nat) (p : Program Bytes State O)
     lazyMean p t (fun r => if ∃ i,
       AnswerTest (address i) (fun label => bytes label = Round123.seedSuffix q) r
       then 1 else 0) ≤ (B:ℚ)/(2:ℚ)^256 := by
-  apply le_trans (fresh_family B p t address fresh _)
+  apply le_trans (fresh_family B p t address fresh
+    (fun label => bytes label = Round123.seedSuffix q))
   calc
     _ ≤ (B:ℚ)*(1/(2:ℚ)^256) :=
-      mul_le_mul_of_nonneg_left (Round123.uniform_seed_guess _) (by positivity)
+      mul_le_mul_of_nonneg_left (Round123.uniform_seed_guess (Round123.seedSuffix q)) (by positivity)
     _ = _ := by ring
 
 /-- The per-submission numerical kernel at one actual-fresh prefix. The
