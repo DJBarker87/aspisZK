@@ -52,8 +52,8 @@ decreasing_by
   have idx : i.val < bytes.val.length := by simpa only [UScalar.lt_equiv,Slice.len_val] using hi
   have maxb : Usize.max < UScalar.size .Usize := by
     cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.size,Usize.max,Usize.numBits, *]
-  rw [Usize.wrapping_add_val_eq]
-  simp only [UScalar.ofNatCore_val_eq]
+  change bytes.val.length - (i.val + 1) % Usize.size < bytes.val.length - i.val
+  have ms : Usize.max < Usize.size := by simpa only [UScalar.size] using maxb
   rw [Nat.mod_eq_of_lt (by omega)]
   omega
 
@@ -71,8 +71,9 @@ theorem coption_pubkey_zero14 :
     core.slice.index.SliceIndexRangeFromUsizeSlice,
     core.slice.index.SliceIndexRangeFromUsizeSlice.index,
     vault.token_array,core.array.TryFromArrayCopySlice.try_from,core.result.Result.map_err,
-    core.result.Result.Insts.CoreOpsTry.branch,core.num.U32.from_le_bytes,
-    List.slice,zero,bind_tc_eq,lift,Array.from_val,Slice.drop,BitVec.fromLEBytes,BitVec.cast] at *
+    core.result.Result.Insts.CoreOpsTry.branch,
+    List.slice,zero,bind_tc_eq,lift,Array.from,Array.make,Slice.drop] at *
+  rfl
 
 theorem coption_u64_zero14 :
     vault.parse_coption_u64 (ZeroSlice14 12 (by scalar_tac)) = .ok (.Ok none) := by
@@ -83,8 +84,9 @@ theorem coption_u64_zero14 :
     core.slice.index.SliceIndexRangeFromUsizeSlice,
     core.slice.index.SliceIndexRangeFromUsizeSlice.index,
     vault.token_array,core.array.TryFromArrayCopySlice.try_from,core.result.Result.map_err,
-    core.result.Result.Insts.CoreOpsTry.branch,core.num.U32.from_le_bytes,
-    List.slice,zero,bind_tc_eq,lift,Array.from_val,Slice.drop,BitVec.fromLEBytes,BitVec.cast] at *
+    core.result.Result.Insts.CoreOpsTry.branch,
+    List.slice,zero,bind_tc_eq,lift,Array.from,Array.make,Slice.drop] at *
+  rfl
 
 #print axioms zero_scan14
 #print axioms zero_slice14
