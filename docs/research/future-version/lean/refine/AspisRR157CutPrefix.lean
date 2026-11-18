@@ -79,15 +79,15 @@ theorem prefix_fresh (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv
     · exact lengths b 0 (congrArg Prod.fst leaf)
     · exact lengths b 1 (congrArg Prod.fst leaf)
   intro v mem
-  simp only [prefixLog,List.append_assoc,List.mem_cons,List.mem_append,List.not_mem_nil,or_false] at mem
-  rcases mem with empty | first | empty | second | probeEq
-  · have len := congrArg (fun q : Bytes × State => q.1.length) empty
+  simp only [prefixLog,List.cons_append,List.append_assoc,List.mem_cons,List.mem_append,List.not_mem_nil,or_false] at mem
+  rcases mem with hEmptyA | hFirst | hEmptyB | hSecond | hProbe
+  · have len := congrArg (fun q : Bytes × State => q.1.length) hEmptyA
     simp [queryAddress,Fixed.challengeInput,bytes_length] at len
   · exact noJoint 0 (by omega) v (by rwa [← (tracked_source H).1])
-  · have len := congrArg (fun q : Bytes × State => q.1.length) empty
+  · have len := congrArg (fun q : Bytes × State => q.1.length) hEmptyB
     simp [queryAddress,Fixed.challengeInput,bytes_length] at len
   · exact noJoint 1 (by omega) v (by rwa [← (tracked_source H).2.1])
-  · exact lengths 0 0 (congrArg Prod.fst probeEq)
+  · exact lengths 0 0 (congrArg Prod.fst hProbe)
 
 theorem eligible_cut (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv : State)
     (clean : ¬ BinCombinedMerkleCollision.Coll iv (2*Round89.cellCount 18+1264)
