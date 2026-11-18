@@ -11,7 +11,7 @@ namespace AspisRR.Round138
 open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
-open PVSim.Round23
+open PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 
 /-- C_H counts adversary/sampler SHA compression calls, not query count.
@@ -58,7 +58,7 @@ theorem total_windows_bound (reads : List (VisitTrace.Origin × Bytes))
 
 /-- The entire honest leaf vector changes jointly. This proves CONTROL only;
 no full-cache coverage or actual historical sampling assertion is hidden. -/
-theorem joint_honest_build_control (S_h : Nat) (kind : Tree)
+theorem joint_honest_build_control (S_h : Nat) (kind : PVSim.Round23.Provenance.Tree)
     (place : (Fin (B S_h) → State) → Nat → State)
     (v w : Fin (B S_h) → State) :
     ControlOblivious Round128.NodeSubstitution
