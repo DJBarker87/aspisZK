@@ -8202,3 +8202,42 @@ Order from here: round 146 fixes the mode definitions for good (MEMO, transcript
 round 147 lifts round 141's Hit bound and first-touch theorem to those final definitions; then the bounds on Alias
 and PreAny and the attachment. Obligation 12 stays OPEN.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 146: the mode definitions are final, and two attachment corrections (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 12/12 clean in X20; every source hash is in the receipts (checked by the lead).
+Read in full by the lead: Core.Code, run, event, Alias, PreAny, Core.Valid; Modes.Mode, Modes.Code, lower, Valid,
+Bounded; event_transfer; event_direction; memo_prefix_masses; the embedding statements. All MODEL theorems.
+- The mode is carried by each ask node (Core.Code, AspisRR146Core.lean, sha256
+  042c2a417f0b921377f6a99c4b0fb797bd0f82dfee6f9eb2a5a44051565c7761), so the mode of a later ask may depend on earlier
+  answers of the honest run. Round 142's fixed schedules embed with unchanged tape slots (fixed_run, fixed_event,
+  fixed_valid, fixed_coupling).
+- MEMO (AspisRR146Modes.lean, sha256 03472a0fee419e2b86fc6218df33329c185948efb1d95c6d835717be6b62ef77) is defined
+  by a structural expansion, lower: a MEMO ask at an address the honest run has itself renewed is a CACHE ask,
+  otherwise a RENEW ask. The seen-set is the honest run's own domain and never the prefix cache, which is the
+  landing lead's condition. Consequences compiled: RENEW then MEMO at one address is a hit, not Alias; MEMO then
+  RENEW is Alias; a first-touch MEMO at a prefix address is PreAny with mass 1 and the two interpreters differ.
+- Valid quantifies over every answer branch and starts from the empty seen-set.
+- The chain holds on these definitions: coupling, SharedAgree suffix oracle, plain-evaluation bridge, the exact
+  retained-prefix sampling law, and event_transfer with ONE union term (AspisRR146Transfer.lean, sha256
+  6413e23d567a4e8c919745eb0a6b13ad4e47cd48b9f6d36a444be94de44dd5c7). Fixture: actual, cached and fresh masses 1/8,
+  Bad mass 11/32, with a shared address asked by prefix and honest program, a MEMO first touch, a later hit, and an
+  ask whose mode depends on an earlier answer.
+These definitions supersede rounds 142-145 for programs with modes. Alias and PreAny remain unbounded; the Hit bound
+is not yet lifted; nothing is attached. Obligation 12 stays OPEN.
+Two corrections for the ATTACHMENT, from the landing lead's reading of the pinned wallet and prover source (checked
+by that lead in the source; recorded here so the constants of rounds 123 and 138 are not cited as they stand):
+1. The attempt budget. Rounds 123 and 138 use A = 16 * S_h (8 attempts per prover call, 2 calls per session). The 8
+   is enforced in the prover. The 2 is not: the wallet's session approval takes the number of calls from its caller
+   and rejects only zero. Until the wallet enforces a cap, the budget is to be stated as 8 * C_h, with C_h the
+   number of honest prover calls, and every figure using 16 * S_h (including B = 16 * S_h * 3 * 2^18) carries
+   "given the wallet's two-call cap, not yet enforced in source".
+2. The seed law. The entropy function draws 64 bytes and accepts only when both 32-byte blocks are non-zero. So a
+   seed is uniform on the 2^256 - 1 non-zero strings, not on all 2^256, and "uniform over its full width" is
+   false as written. For a seed carrier the alphabet in the guessing bound is the non-zero strings; round 141's
+   two_kind_window_bound already allows a coin alphabet different from the answer alphabet. The exhausted-retry
+   refusal of that draw is a failure path the failure-event accounting must name or dominate.
+Round 147 ONE deliverable: lift round 141's first-touch theorem and Hit bound to these final definitions, with mode
+selection that does not depend on a carrier, and compose it with event_transfer into the first bound on the
+hidden-address event in the ACTUAL game.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

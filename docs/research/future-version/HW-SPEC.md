@@ -65,6 +65,13 @@ against its source. Items marked OPEN need a decision or a figure before the spe
 - P2. The wallet never re-broadcasts a proof with modified public fields. A change of destination or amount is a new
   spend request with a new proof.
 - OPEN-P: a cap on re-proofs per spend, if one is wanted for the Q_P budget.
+  RESOLVED 18 November 2026 (wallet lane, WALLET-6): the wallet enforces a fixed maximum of TWO prover entry calls per
+  payment session, as the constant MAX_PROVER_CALLS_PER_PAYMENT_SESSION in the wallet crate (branch
+  aspis/wallet-20261117, commit b6603e5b334, not yet landed elsewhere): both prepared-spend constructors and both
+  session approval boundaries refuse a larger budget with a typed error, and a third prove call is refused. With R1 this
+  gives at most 16 honest attempts per payment session. The owner was asked whether he wanted a different number and
+  had no preference; 2 is the lead's default (one re-proof per approval) and can be changed in the wallet alone. Until
+  that commit is the wallet of record, figures that use 16 attempts per session hold given this cap.
 
 ## 5. What the game assumes from this spec
 
