@@ -154,9 +154,11 @@ theorem actual_mass (payload : A) : mean (fun c : Unit → A => mean (fun H : I 
       Round146.score (HiddenEvent S det) (Round146.cachedGame S H (Round141.extend 0 u) pre (honest payload c) (post payload))) = 1/8 := by
     calc
       _ = mean (fun u : Fin 2 → A => if u 0 = 1 then (1:ℚ) else 0) := by
-        apply mean_congr; intro u; simp [cached_score,Round141.extend]
-      _ = mean (fun a : A => if a = 1 then (1:ℚ) else 0) :=
-        coordinate_mean (A := fun _ : Fin 2 => A) 0 _
+        apply mean_congr; intro u; simp [cached_score,Round141.extend] <;> rfl
+      _ = mean (fun a : A => if a = 1 then (1:ℚ) else 0) := by
+        convert coordinate_mean (A := fun _ : Fin 2 => A) (0 : Fin 2)
+          (fun a : A => if a = 1 then (1:ℚ) else 0) using 1
+        apply mean_congr; intro u; split_ifs <;> rfl
       _ = 1/8 := by norm_num [mean]
 
   have one (c : Unit → A) := Round146.retained_sampling S (0:A) 2 pre (honest payload c) (post payload)
