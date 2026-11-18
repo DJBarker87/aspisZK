@@ -7921,3 +7921,14 @@ Status: target not yet established. Redirect resistance of observed proofs: not 
 
 C_V must be a PROVED bound from the verifier, not merely a named constant: derive it as the issued-read accounting (1111 reads per verification, AspisR33.verifier_issued) times the maximal compressions per read, from the input lengths. If the Lean model cannot yet express that, state C_V as a named premise WITH its computed value, and put it on the open list. If round 133 left C_V only named, the next round derives it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 133 (zk-11, 18 November 2026)
+
+Accepted as partial. 4/4 clean in X20; 31 axiom audits. Proved:
+- the verifier-origin widening of HiddenLabelQuery (old definition kept);
+- inclusion of the old arm on its exact terminal inventory;
+- C_V = 1111 × verifierMaxBlocks = 2,276,439 compression calls per verification, DERIVED from AspisR33.verifier_issued ≤ 1111 and the maximal block count. This meets the other lead's condition that C_V be proved, not named;
+- W ≤ 64·(C_H + k·C_V).
+Remaining for obligation 12: the actual STOPPED-HISTORY certificate, i.e. running the real game until the first HiddenLabelQuery or cached-parent event, with round 128's coverage holding in that stopped game; and the epsilon12 composition.
+Round 134 ONE deliverable: the stopped-history certificate, then epsilon12. If epsilon12 does not fit, stop after the certificate.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
