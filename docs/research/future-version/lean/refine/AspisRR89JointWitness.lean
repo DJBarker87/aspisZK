@@ -31,19 +31,24 @@ theorem production_budget (base : Leaf) (x : Public) (h : History) (K : Bytes �
     firstReads emptyTable (eval K (jointProgram base 18 x h)).1 ≤ 524362 :=
   (VerifierCallBudget.firstReads_le_length _ _).trans (le_of_eq (production_length base K x h))
 
-theorem production_off_coll (base : Leaf) (x : Public) (h : History) (iv : State) :
-    ∃ H : Bytes → State, ¬ BinCombinedMerkleCollision.Coll iv 524362 (eval H (jointProgram base 18 x h)) := by
+theorem program_off_coll {O : Type} (P : Program Bytes State O) (iv : State) (Q : Nat)
+    (budget : ∀ H, firstReads emptyTable (eval H P).1 ≤ Q)
+    (small : BinCombinedMerkleCollision.kappa Q < 1) :
+    ∃ H : Bytes → State, ¬ BinCombinedMerkleCollision.Coll iv Q (eval H P) := by
   by_contra! all
-  let P := jointProgram base 18 x h
-  have mass := BinCombinedMerkleCollision.mass iv 524362 P (production_budget base x h)
-  have one : lazyMean P emptyTable (fun v => indicator (BinCombinedMerkleCollision.Coll iv 524362 v)) = 1 := by
+  have mass := BinCombinedMerkleCollision.mass iv Q P budget
+  have one : lazyMean P emptyTable (fun v => indicator (BinCombinedMerkleCollision.Coll iv Q v)) = 1 := by
     calc
       _ = lazyMean P emptyTable (fun _ => (1 : ℚ)) :=
-        OracleProgramLawExt.lazyMean_eq_of_eval P P _ _ (fun H => by simp only [P,indicator,if_pos (all H)])
+        OracleProgramLawExt.lazyMean_eq_of_eval P P _ _ (fun H => by simp only [indicator,if_pos (all H)])
       _ = 1 := FS.lazyMean_const P emptyTable 1
   rw [one] at mass
-  have small : BinCombinedMerkleCollision.kappa 524362 < 1 := by norm_num [BinCombinedMerkleCollision.kappa]
   exact (not_le_of_gt small) mass
+
+theorem production_off_coll (base : Leaf) (x : Public) (h : History) (iv : State) :
+    ∃ H : Bytes → State, ¬ BinCombinedMerkleCollision.Coll iv 524362 (eval H (jointProgram base 18 x h)) :=
+  program_off_coll (jointProgram base 18 x h) iv 524362 (production_budget base x h)
+    (by norm_num [BinCombinedMerkleCollision.kappa])
 
 theorem joint_saved (base : Leaf) (K : Bytes → State) (n : Nat) (x : Public) (h : History)
     (agree : TableAgrees K h.table) (j : Nat) (l : Leaf)
@@ -55,22 +60,23 @@ theorem joint_saved (base : Leaf) (K : Bytes → State) (n : Nat) (x : Public) (
   apply (Round87.extended_saved _ _ _ _).mpr
   exact ⟨v,p,c,o,List.mem_of_getElem? hit⟩
 
-theorem production_unequal (base : Leaf) (x : Public) (h : History) (iv : State) (H : Bytes → State)
-    (off : ¬ BinCombinedMerkleCollision.Coll iv 524362 (eval H (jointProgram base 18 x h))) :
-    H (uniformAddress base) ≠ uniformValue base H 18 := by
+theorem joint_unequal (base : Leaf) (n Q : Nat) (x : Public) (h : History) (iv : State) (H : Bytes → State)
+    (budget : firstReads emptyTable (eval H (jointProgram base (n+1) x h)).1 ≤ Q)
+    (off : ¬ BinCombinedMerkleCollision.Coll iv Q (eval H (jointProgram base (n+1) x h))) :
+    H (uniformAddress base) ≠ uniformValue base H (n+1) := by
   intro same
-  let view := eval H (jointProgram base 18 x h)
+  let view := eval H (jointProgram base (n+1) x h)
   have leafRead : (uniformAddress base,H (uniformAddress base)) ∈ view.1 := by
-    rw [show view.1 = jointLog base 18 H x from congrArg Prod.fst (joint_eval base 18 H x h)]
-    exact List.mem_append_left _ (List.mem_append_left _ (uniform_leaf_mem base H 18))
-  have rootRead : (Fixed.nodeAddress (uniformValue base H 17) (uniformValue base H 17),uniformValue base H 18) ∈ view.1 := by
-    rw [show view.1 = jointLog base 18 H x from congrArg Prod.fst (joint_eval base 18 H x h)]
+    rw [show view.1 = jointLog base (n+1) H x from congrArg Prod.fst (joint_eval base (n+1) H x h)]
+    exact List.mem_append_left _ (List.mem_append_left _ (uniform_leaf_mem base H (n+1)))
+  have rootRead : (Fixed.nodeAddress (uniformValue base H n) (uniformValue base H n),uniformValue base H (n+1)) ∈ view.1 := by
+    rw [show view.1 = jointLog base (n+1) H x from congrArg Prod.fst (joint_eval base (n+1) H x h)]
     apply List.mem_append_left
     apply List.mem_append_left
-    change _ ∈ uniformLog base H 17 ++ uniformLog base H 17 ++ [_]
+    change _ ∈ uniformLog base H n ++ uniformLog base H n ++ [_]
     exact List.mem_append_right _ List.mem_cons_self
-  rcases recorded_equal_or_collision iv 524362 H view (FS.eval_consistent H _)
-      (production_budget base x h H) _ _ leafRead rootRead same with eq | coll
+  rcases recorded_equal_or_collision iv Q H view (FS.eval_consistent H _)
+      budget _ _ leafRead rootRead same with eq | coll
   · exact Round86.leaf_parent_inputs_differ (uniformLeaf base 0 base.label base.root) _ _ eq
   · exact off coll
 
@@ -97,7 +103,7 @@ theorem source_height_joint (base : Leaf) (x : Public) (pub : SourcePublic x) (i
   refine ⟨H,?_⟩
   simp only [jointCode,if_pos pub,joint_eval,Round47.replay]
   refine ⟨?_,production_length base H x Provenance.empty.history,uniform_leaf_source ..,
-    uniform_leaf_source ..,production_unequal base x Provenance.empty.history iv H off,
+    uniform_leaf_source ..,joint_unequal base 17 524362 x Provenance.empty.history iv H (production_budget base x Provenance.empty.history H) off,
     joint_saved base H 18 x Provenance.empty.history (by intro a v hit; cases hit) 0 _ (uniform_first ..),
     joint_saved base H 18 x Provenance.empty.history (by intro a v hit; cases hit) 1 _ (uniform_second base H _ 17),
     joint_marker base 18 H x,?_,?_,?_⟩
@@ -116,7 +122,8 @@ theorem source_height_joint (base : Leaf) (x : Public) (pub : SourcePublic x) (i
 #print axioms production_budget
 #print axioms production_off_coll
 #print axioms joint_saved
-#print axioms production_unequal
+#print axioms program_off_coll
+#print axioms joint_unequal
 #print axioms source_height_joint
 end AspisRR.Round89
 end
