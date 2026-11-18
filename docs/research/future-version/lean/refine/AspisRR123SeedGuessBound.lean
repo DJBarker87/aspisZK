@@ -83,7 +83,8 @@ theorem finite_union {T U : Type} [Fintype T] [Nonempty T] [Fintype U]
         rw [if_pos (show ∃ u, P t u from ⟨u,hu⟩)]
         have one : (if P t u then (1:ℚ) else 0) ≤
             ∑ v, if P t v then (1:ℚ) else 0 :=
-          Finset.single_le_sum (fun v _ => by split <;> norm_num) (Finset.mem_univ u)
+          Finset.single_le_sum (f := fun v : U => if P t v then (1:ℚ) else 0)
+            (fun v _ => by split <;> norm_num) (Finset.mem_univ u)
         simpa only [if_pos hu] using one
       · simp only [if_neg h]
         exact Finset.sum_nonneg (fun _ _ => by split <;> norm_num)
@@ -133,7 +134,16 @@ theorem campaign_seed_guess {a : Nat} (qs : List Bytes) :
       (qs.length : ℚ)*a/(2:ℚ)^256 := by
   have union := finite_union (fun (seed : Fin a → State) (attempt : Fin a) =>
     ∃ q ∈ qs, bytes (seed attempt) = seedSuffix q)
-  apply le_trans union
+  have first : mean (fun seed : Fin a → State =>
+      if ∃ attempt q, q ∈ qs ∧ bytes (seed attempt) = seedSuffix q then (1:ℚ) else 0) ≤
+      ∑ i : Fin a, mean (fun seed : Fin a → State =>
+        if ∃ q ∈ qs, bytes (seed i) = seedSuffix q then (1:ℚ) else 0) := by
+    convert union using 1
+    apply mean_congr
+    intro seed
+    by_cases h : ∃ attempt q, q ∈ qs ∧ bytes (seed attempt) = seedSuffix q <;>
+      simp only [if_pos h,if_neg h]
+  apply le_trans first
   calc
     _ = ∑ _i : Fin a, mean (fun s : State =>
         if ∃ q ∈ qs, bytes s = seedSuffix q then (1:ℚ) else 0) := by
