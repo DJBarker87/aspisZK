@@ -63,7 +63,7 @@ theorem actual (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → Stat
   simp only [run,Round97.run_seq,Round155.run_lift]
   have props := Round154.Toy.finish_properties H (outcome f (secondTrack H).2.1 (H probe)) (terminal f D H)
   change _ = _ ∧ _ = _ ∧ _ = _
-  simp only [firstHistory,firstTrack,nextHistory,secondTrack,terminal] at props ⊢
+  simp only [firstHistory,firstTrack,nextHistory,secondTrack,Round157.firstHistory,Round157.firstTrack,Round157.nextHistory,Round157.secondTrack,terminal] at props ⊢
   simp only [run,props.1,props.2.1,props.2.2,List.map_nil,List.nil_append]
   simp only [List.append_assoc,List.cons_append,and_self]
 
@@ -83,14 +83,14 @@ theorem honest (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → Stat
   rcases casesI with rfl | rfl <;> rcases casesJ with rfl | rfl
   · exact False.elim (ne rfl)
   · cases Option.some.inj hv; cases Option.some.inj hw
-    have a := Round157.call_ids H (firstHistory H) id (by simpa only [firstTrack,track_eval] using ca)
-    have b := Round157.call_ids H (nextHistory H) other (by simpa only [secondTrack,track_eval] using cb)
+    have a := Round157.call_ids H (firstHistory H) id (by simpa only [firstTrack,Round157.firstTrack,track_eval] using ca)
+    have b := Round157.call_ids H (nextHistory H) other (by simpa only [secondTrack,Round157.secondTrack,track_eval] using cb)
     rw [(ledger_lengths H).1] at a
     rw [(ledger_lengths H).2] at b
     rw [a,b]; omega
   · cases Option.some.inj hv; cases Option.some.inj hw
-    have a := Round157.call_ids H (nextHistory H) id (by simpa only [secondTrack,track_eval] using ca)
-    have b := Round157.call_ids H (firstHistory H) other (by simpa only [firstTrack,track_eval] using cb)
+    have a := Round157.call_ids H (nextHistory H) id (by simpa only [secondTrack,Round157.secondTrack,track_eval] using ca)
+    have b := Round157.call_ids H (firstHistory H) other (by simpa only [firstTrack,Round157.firstTrack,track_eval] using cb)
     rw [(ledger_lengths H).2] at a
     rw [(ledger_lengths H).1] at b
     rw [a,b]; omega
