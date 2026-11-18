@@ -50,7 +50,7 @@ open aspis_statement.pool_v1.incremental_merkle
     ⟨1#u64,Array.repeat 8#usize (0#u32),Aeneas.Std.Array.set frontier (0#usize) leaf⟩ empty (0#usize)
     (by scalar_tac) (by scalar_tac) hc he)
   obtain ⟨location,loc,props⟩ := root_location_success (1#u64)
-  refine ⟨root,_,?_,canon,hc,hr⟩
+  refine ⟨root,⟨0#u64,1#u64,root,location⟩,?_,canon,hc,hr⟩
   unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
   simp only [hcap,show ¬(0#u64) = 1048576#u64 from by decide,ite_false,zero_carry3,
     bind_ok,lift,show U64.wrapping_add (0#u64) (1#u64) = 1#u64 from rfl]
