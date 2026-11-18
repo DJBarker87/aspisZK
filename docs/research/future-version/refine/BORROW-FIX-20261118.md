@@ -924,3 +924,253 @@ round 5 the real-shaped sequence has a transaction that FAILS AS A WHOLE (for in
 is rejected) and changes nothing; it has no successful transaction with a failed call inside.
 No suspension is lifted.
 Status: target not yet established.
+
+## Round 5 — compiled STOP: failed-transaction rollback premise missing
+
+18 November 2026. **The requested B–E deliverable is not complete.**
+`Layer2Statement4` is false as written. This round compiles an instance of
+**every premise together with the negation of its conclusion**, and applies
+that instance to refute the unchanged statement. This is a Layer 2 interface
+diagnostic, not an observation about execution of the pinned program.
+The required success label is not earned. No suspension is lifted.
+
+The arrangement is **ADOPTED**, per [OWNER-DECISIONS-20261118 item 8](../OWNER-DECISIONS-20261118.md#8-form-of-the-sequence-level-fund-safety-claim-option-1-the-layered-form-owner-18-november-about-1610-utc).
+Read the complete repository AGENTS, round-4 record, both round-4 Lean files,
+round-4 census, the round-3 lead review and the binding owner decision/lead
+review at the end of round 4. Fetched and merged origin/future-version FIRST,
+merge `8090fdb80f53879e1098a061827f1e37552af58b`. Mac free space was 164 GiB
+before that merge commit and before each later commit. Sparse checkout was
+not widened. Existing Lean, emission, Rust, Aeneas and model files were not
+changed. This record is the specifically requested append-only exception.
+No wallet or key operation occurred.
+
+### Exact finding and correction of the round-4 census
+
+Round 4's census says “Transaction21.after selects before for failure”. That
+sentence is **incorrect**, both in the record and in its immutable CENSUS.md.
+The actual definition (`AspisTransactionRealisation21.lean:64`) is:
+
+```lean
+def Transaction21.after (t : Transaction21) : PhysicalAccountState :=
+  if t.committed then t.tentative else t.rolledBack
+```
+
+`rolledBack` is an independent physical-state field. The failed branch of
+`PhysicalTransaction4` only requires `rss = []`. Its entry frame constrains
+`entry`, not `rolledBack`. `Transactions13` threads the actual `after`, so it
+does not fill the gap. Nested invocation rollback in `Execution21.post` is a
+different definition and cannot supply transaction rollback.
+
+The compiled counterexample has one failed transaction with no instructions,
+pre/entry/tentative amounts all 1, rollback amount 0, and empty effective
+receipts. Every account image is explicitly constructed with width 165.
+All four top-level premises hold, including physical threading and positional
+evidence, but the conclusion is `1 + 0 ≤ 0 + 0`. The universal statement
+covers this object: there is no failed-root-shape or rollback constraint
+excluding it. It is deliberately not claimed to be a real validator execution
+or B's requested joint real-shaped satisfier. It tests the quantified domain
+of the retained statement, as AGENTS section 3 requires.
+
+### Full statements and hypotheses
+
+[STATEMENTS.md](BORROW-FIX-ROUND5-20261118-evidence/STATEMENTS.md) contains the
+complete new source, every definition/binder, file:line and source SHA256.
+[SOURCE-INPUTS.md](BORROW-FIX-ROUND5-20261118-evidence/SOURCE-INPUTS.md) retains
+the complete immutable Layer2Statement4 and its physical definitions, transaction
+carrier/after, threading, RuntimeAtomic6 and the old failed-transaction theorem.
+No hidden structure or contract supplies the result.
+
+The new statements, with all binders, are:
+
+```lean
+amount5 (token : solana_pubkey.Pubkey) (n : U8) :
+  vaultAmount1 (account5 token n) = some n.val
+
+failed_rollback_counterexample5 (pool token key : solana_pubkey.Pubkey) :
+  let initial := account5 token 1#u8
+  let before := state5 token 1#u8
+  let after := state5 token 0#u8
+  let ts := [failed5 token]
+  let observations : Observations1 := [[]]
+  initial.copied_data.deref.val.length = 165 ∧
+  before key = initial ∧ Transactions13 ts before after ∧
+  List.Forall₂ (PhysicalTransaction4 pool token key) ts observations ∧
+  ¬ SolvencyConclusion4 pool token key observations before after
+
+layer2_statement_false5 (pool token key : solana_pubkey.Pubkey) :
+  ¬ Layer2Statement4
+```
+
+These live in `AspisRefine.BorrowFix5` in
+`AspisVaultPhysicalRollbackStop5.lean:27`, `:34` and `:59` respectively.
+`amount5` **applies** `token_byte_amount3`; the counterexample applies that
+same physical byte lemma for the initial width and `amount5` for both amount
+observations. The statement refutation **applies** the counterexample. No
+source theorem with emitted-function hypotheses is repackaged as physical.
+
+| Every binder/hypothesis | Class | Meaning / justification |
+|---|---|---|
+| pool, token, key | P parameters | arbitrary emitted TYPE values, no identity, distinction or successful constructor assumed |
+| n in amount5 | P parameter | arbitrary U8; token_byte_amount3 handles its representation |
+| initial/before/after/ts/observations | definitions | explicit physical objects, not existence or behaviour hypotheses |
+| width, initial equality, threading, positional physical evidence | P proved outputs | exactly the four Layer2Statement4 antecedents; none is assumed by the diagnostic |
+| ha, hb, inequality inside negation proof | reductio only | existential conclusion being refuted, not execution premises |
+| claimed inside layer2_statement_false5 | reductio only | the entire statement being refuted, not a retained trust assumption |
+| pairwise distinction of finitely named keys | satisfier-only permission, UNUSED | ruling accepted; this diagnostic needs no distinction at all |
+
+There is no PlatformWord64, source success, emitted function, arithmetic
+effect, SDK/borrow/copy/height contract or new behavioural hypothesis.
+The classification of all original physical premises remains round 4's
+census, with the failed-branch description corrected above. In this failed
+instance none of the committed-branch roots, frame, endpoint, nested,
+TokenEffects or Scope obligations is activated.
+
+### Before/after audit and precise STOP
+
+Before and after this round, the complete retained target remains:
+
+```lean
+∀ (pool token key : solana_pubkey.Pubkey) (initial : account_write.AccountCopyV1)
+  (ts : List ObservedTransaction13) (observations : Observations1)
+  (before after : PhysicalAccountState),
+  initial.copied_data.deref.val.length = 165 →
+  before key = initial → Transactions13 ts before after →
+  List.Forall₂ (PhysicalTransaction4 pool token key) ts observations →
+  ∃ aBase aEnd : Nat,
+    vaultAmount1 (before key) = some aBase ∧
+    vaultAmount1 (after key) = some aEnd ∧
+    aBase + sequenceSum17 (deposits16 pool token key) observations ≤
+      aEnd + sequenceSum17 (debits16 pool token key) observations
+```
+
+No quantifier, carrier, observer, sum, conclusion or premise was changed.
+No replacement statement is installed and no premise-removal claim is made.
+Instead the diagnostic establishes its negation for arbitrary named keys.
+
+**STOP at D's failed-transaction step:** no available premise implies a
+physical frame from `t.before key` to `t.rolledBack key`. The exact missing
+physical fact sufficient for this step is:
+
+```lean
+t.committed = false →
+  (t.rolledBack key).copied_data = (t.before key).copied_data
+```
+
+This is a selected-account byte frame, not an assumed solvency equation.
+A prospective revised failed branch would read, in full,
+`rss = [] ∧ (t.1.rolledBack key).copied_data = (t.1.before key).copied_data`,
+under the existing `if ... then ... else ...`. This would strengthen only the
+failed-transaction antecedent, preserving all quantifiers, carriers and the
+conclusion. It is a proposed repair, **not adopted or proved here**. The brief
+requires stopping on a false stated obligation and permits a statement change
+only if B shows one necessary; this diagnostic does not silently reinterpret
+that permission as a successful completion of B.
+
+Old `failed_transaction_amount17` is not applicable without its explicit
+`AspisContracts.RuntimeAtomic6 t` hypothesis. Its full definition is
+`t.committed = false → t.after = t.before`; it is stronger than the selected
+byte frame and was not among Layer2Statement4's premises. The one-execution
+runtime rollback/selected-vault frame must be produced at Layer 1/join before
+it can be supplied physically at Layer 2. It is not proved by the emitted
+Pool error result alone, and no such rejection fact is imported here.
+
+### B, C and E status
+
+B's complete initialization/deposit/changing-transfer/withdrawal/whole-failed-
+transaction/untouched-foreign conjunction is **not established**. No computed
+conclusion from a proved D exists. The pairwise-key ruling removes round 4's
+carrier obstruction, but cannot repair this independent false universal
+statement. No successful outer transaction containing a failed callee is
+constructed or credited as real-shaped.
+
+C's per-premise teeth, including the excess-withdrawal, foreign-debit and
+successful nested-Pool fixtures, are **not completed**. The new diagnostic is
+stronger in a different direction: it violates the conclusion while violating
+**none** of the premises. It is not misreported as one of those teeth tests.
+
+E's full per-handler one-execution statements/discharge/external list is
+**not completed** after the mandatory false-obligation STOP. No existing
+single-execution theorem is claimed to discharge the missing rollback frame.
+The accepted-direction Layer 1 obligation remains: **a successful Pool
+execution observed the transaction-level stack height**. It is an obligation
+for one execution in its own environment, not an emitted rejection fact and
+not a sequence premise. No Layer 1 proof is attempted this round.
+
+**Out of scope:** Layer 1 proofs; the join statement; STATE-RAW, VAULT-CONFIG
+and P1-ACC consumers; deployment observations. Layer 1 and the join remain
+open, and all prior suspensions remain in force. Next concrete deliverable:
+repair the failed-transaction physical interface explicitly, then finish the
+real-shaped B conjunction, C teeth, physical D induction and full E audit.
+
+### Validation and resources
+
+[COMPILES.json](BORROW-FIX-ROUND5-20261118-evidence/COMPILES.json) retains exact
+commands, complete LEAN_PATH, source hashes, git revisions, stdout/stderr,
+exit/wall/RSS/swap, cgroup limits/peak/events and admission receipts.
+[collect.py](BORROW-FIX-ROUND5-20261118-evidence/collect.py) produced the bundle.
+
+| Target | Receipt | Git revision | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---|---:|---:|---:|---:|
+| AspisVaultPhysicalRollbackStop5 | W/receipts/BFIX5-rollback-01 | e12677be294d4fe26aa26a435b924ca18a8b926e | 1 | 2.87 s | 4,654,364 | 0 |
+| AspisVaultPhysicalRollbackStop5 | W/receipts/BFIX5-rollback-02 | 4f1f1e0df84098e3ffe30abe55126ce2d6b7962e | 0 | 2.13 s | 4,663,620 | 0 |
+
+Attempt 01 failed solely because `simp` had closed the empty-Slice bound goal
+before a following `scalar_tac` (“No goals to be solved”). That trailing
+tactic was removed; the theorem proof was not weakened. Attempt 02 compiled
+the changed committed source. No unchanged compile was rerun. Source hashes
+and the exact failed diagnostic are retained in the receipts and git history.
+
+Both launches checked W/p0/HOLD absent immediately before
+`FV_CAP_G=8 bash $W/fv_slot.sh BFIX5-rollback-NN 300 bash $W/p0/bfix/scripts/run.sh AspisVaultPhysicalRollbackStop5`.
+The unchanged runner uses `-j1 -M7000 -DElab.async=false`, 6 GiB memory.high,
+8 GiB memory.max and zero swap. Own `objs-x21` is first, then the existing
+read-only state-rekey/rekey/vault/vcons/sraw overlays and committed X21 joint
+path. Pin `25693841f3e` Pool Funs/Types hashes were rechecked as
+`610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc` /
+`1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`.
+All unchanged dependency receipts, runner and reference links were reused.
+No missing object, dependency rebuild, copied cache, concurrent lane scope,
+large arithmetic gate, full replay or limit increase occurred. Host writes
+were confined to W/p0/bfix apart from the required fv_slot receipts. Lane
+footprint 2.1 MiB, host free 191 GiB. Mac df checks remained above 5 GiB.
+
+[AXIOMS.md](BORROW-FIX-ROUND5-20261118-evidence/AXIOMS.md) lists the executed
+proof audits: propext, Classical.choice, Quot.sound and only emitted TYPE
+constants Pubkey (SdkTypeModels), Rc/RefCell (S2TrustedSdkBorrow). No emitted
+opaque FUNCTION, new axiom, sorryAx or reduction shortcut appears. These are
+counterexample/refutation audits, not the requested positive theorem audit.
+
+Status: target not yet established.
+
+Round-5 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+at `b56f4f4b2774f827d6c732a6b698f3c7cd12532b` against
+`a03e93b95807ffa89e44152cd851bd587ef76d8a` exited **0** in 0.64 s.
+[LANDING.json](BORROW-FIX-ROUND5-20261118-evidence/LANDING.json) retains exact
+revisions, script SHA256 and stdout/stderr. One of one new committed Lean
+sources has an exact-source clean X21 receipt. No unsound construct, raised
+limit, oversized blob, attribution or successful incomplete-proof entry was
+found. The only changed pre-round file is this requested append. Subsequent
+changes add only this review receipt/record; no Lean or dependency changed,
+so no compile or landing review is repeated. This successful landing check
+does not turn the false Layer2Statement4 into a proved solvency theorem.
+
+## Lead review of round 5: the statement was false, found by the satisfier-first order (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a compiled STOP. One module clean in X21 (AspisVaultPhysicalRollbackStop5.lean).
+Finding: Layer2Statement4 is false as written. A failed transaction's after-state is its rolledBack field, an
+independent state; nothing in the round-4 premises ties rolledBack to the state before the transaction. One failed
+transaction with before-amount 1 and rolledBack-amount 0 satisfies every premise and makes the conclusion 1 <= 0.
+Round 4's census said the after-state of a failed transaction "selects before"; that sentence was wrong and is
+corrected in the round-5 record.
+What is missing is the adopted row RuntimeAtomic6 (OWNER-DECISIONS-20261118.md item 3: a failed transaction changes
+no account), as a PHYSICAL premise on each failed transaction: its rolledBack state equals its before state. It was
+a premise of the old theorems and was lost in the restatement. No theorem had been proved from the false
+statement; this is the reason the satisfier comes first.
+Also adopted since round 4: RuntimeErrorAborts (OWNER-DECISIONS-20261118.md item 9, future-version a03e93b9580): when
+a called program fails, the whole transaction fails and the caller does not continue. A real committed transaction
+therefore contains no failed call inside a successful one.
+Lead ruling for round 6, to stop losing rounds to single missing premises: where the statement lacks a premise
+that is a physical statement backed by an ADOPTED row, add it, record the before/after with the row quoted, and
+CONTINUE. STOP only where the needed fact is not backed by an adopted row, or would bring an emitted function into
+a premise, or where a premise cannot be met by the real-shaped sequence.
+No suspension is lifted. Status: target not yet established.
