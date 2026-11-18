@@ -56,6 +56,21 @@ theorem row30_existing_target (s root : State) (rest : Bytes) :
       (bytes s ++ [0,RawTranscriptFrameBytes.label 30] ++ RawTranscriptFrameBytes.lengthBytes 256)
       root rest width
 
+
+/-- Current imported model definitions: the folded commitment is at offset
+7751, in row 30; row 28 is the separate offset-7495 message. -/
+theorem folded_root_definition (p : OraclePortCompactDraft.Parsed) :
+    OraclePortBatchDraft.committedRoot p 2 =
+      (SemanticRecordCodec.decodeState (OraclePortCompactDraft.slice p.wire 7751 32)).getD
+        (fun _ => 0) ∧
+    OraclePortCompactDraft.rowBytes p 30 =
+      OraclePortCompactDraft.framed (OraclePortCompactDraft.slice p.wire 7751 256) ∧
+    OraclePortCompactDraft.rowBytes p 28 =
+      OraclePortCompactDraft.framed (OraclePortCompactDraft.slice p.wire 7495 32) := by
+  exact ⟨rfl,rfl,rfl⟩
+
+#print axioms folded_root_definition
+
 #print axioms absorb_not_initial
 #print axioms squeeze_not_root_frame
 #print axioms row30_not_root_frame
