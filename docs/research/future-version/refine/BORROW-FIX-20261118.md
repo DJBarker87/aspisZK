@@ -1911,3 +1911,58 @@ emitted sub-results (load_deposit_inputs_v1, select_deposit_page_mode_v1, plan_d
 settle_deposit_transfer_v1, write_deposit_accounts_v1); none of the five is proved for the witness.
 No Layer 1 theorem is proved. No sequence result is reinstated. No suspension is lifted.
 Status: target not yet established.
+
+
+## Round 11
+
+Layer 2 consumer plug compiled: `deposit_layer2_plug11` takes the unchanged
+`DepositLayer1Statement10` as a hypothesis, its antecedent, and named
+transaction assembly/preprocessing facts for a committed transaction whose
+sole root is this deposit and whose full tree has one Pool invocation. It
+concludes `PhysicalTransaction` and then the unchanged Layer 2 conclusion for
+`[t]` through `layer2_proved7`. No statement-conclusion change is required in
+this domain.
+
+The whole-antecedent satisfier remains incomplete. No one of the five emitted
+sub-results is proved. Work stops in `load_deposit_inputs_v1` at the symbolic
+note-hash success/canonicality frontier; `PermutationSuccessGoal11` records
+the exact missing emitted permutation lemma. Its statement, the defined
+commitment/lane computations and two small shape facts compile; they do not
+prove load or `HandlerSuccess10`. The remaining master/lane composition is
+listed in the [round record](BORROW-FIX-ROUND11-20261118.md), alongside the
+full plug statement and hypothesis/row inventory.
+
+No Layer 1 clause is proved. No suspension is lifted.
+Status: target not yet established.
+
+landing check exits 0.
+
+## Lead review of round 11: the plug to Layer 2 compiles; the satisfier is still incomplete (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Two new Lean files, clean in X21; landing check exits 0. Read by the lead: the
+signature of deposit_layer2_plug11 and the record's sections (1) and (2).
+Consumer: Layer 2 (layer2_proved7). This round supplies the compiled plug:
+deposit_layer2_plug11 (AspisDepositLayer2Plug11.lean:27, sha256
+cb22ba1fcef0c17b6704cb65385b8fd1ded36c966a882091fd2de186dd2d13ab) takes DepositLayer1Statement10 AS A HYPOTHESIS, its
+unchanged antecedent and nine individually named transaction-level facts (preprocessing, committed, root
+enumeration, sole root, threading, receipt assembly, exactly one Pool invocation in the full tree, system and token
+programs distinct), and concludes PhysicalTransaction for that transaction and, through layer2_proved7, the Layer 2
+inequality for the one-transaction sequence. No clause mismatch was found; DepositLayer1Statement10's conclusion did
+not need changing. Scope: a committed transaction with exactly ONE root instruction, the deposit. It says nothing
+about transactions with other root instructions.
+This is a conditional composition theorem. DepositLayer1Statement10 itself is still an unproved proposition.
+Not done: the whole-antecedent satisfier. 0 of the 5 emitted sub-results are proved; work stopped at the first
+(load_deposit_inputs_v1) because no success lemma exists for the emitted Pool hash: the permutation
+(permute_optimized_untraced: 4 + 14 + 4 rounds on a 16-word state), hash_fields, the note commitment and the
+20-level append. The exact missing pure fact is stated and typechecked as PermutationSuccessGoal11
+(AspisDepositLoadFrontier11.lean, sha256 c0521fb0666136d2abef35cf50debb16d701f321fa221ddecb9f2454cebf3a53): for every
+canonical 16-word state the emitted permutation returns a canonical state. It is an open proposition, not a theorem.
+So the antecedent of the Layer 1 statement is STILL not known to be jointly satisfiable, and the question the
+landing lead raised (whether the pure handler can succeed for any account-info tuple at all) is not yet tested:
+the four sub-results where it would show (page selection, plan, settlement, writes) were not reached.
+Lead's decision for the next two rounds: (round 12) test the environment part first, completing the satisfier
+relative to the pure hash and tree success goals taken as NAMED CLOSED propositions (statements about pure emitted
+functions on canonical inputs, with no account, borrow or runtime content); (round 13) prove those closed
+propositions symbolically. A satisfier relative to them is not a satisfier until round 13 is done, and will not be
+called one.
+No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
