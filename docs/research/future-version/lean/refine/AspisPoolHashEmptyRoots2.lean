@@ -9,17 +9,31 @@ namespace AspisRefine.PoolHash2
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
 open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1
 
+def NodeListCanon : List Digest12 → Prop
+  | [] => True
+  | node :: rest => CanonicalWords11 node ∧ NodeListCanon rest
+
+theorem nodeListCanon_mem {nodes : List Digest12} (h : NodeListCanon nodes) :
+    ∀ node ∈ nodes, CanonicalWords11 node := by
+  induction nodes with
+  | nil => simp
+  | cons first rest ih =>
+    intro node hm
+    rcases List.mem_cons.mp hm with rfl | hm
+    · exact h.1
+    · exact ih h.2 node hm
+
  theorem empty_data_canonical : CanonicalNodes12 empty_roots.POOL_V1_EMPTY_ROOTS := by
-  have data : List.Forall (fun node : Digest12 => List.Forall Canon node.val)
-      empty_roots.POOL_V1_EMPTY_ROOTS.val := by
+  have data : NodeListCanon empty_roots.POOL_V1_EMPTY_ROOTS.val := by
     unfold empty_roots.POOL_V1_EMPTY_ROOTS
-    change List.Forall _ [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_]
-    repeat' first | apply List.Forall.cons | exact List.Forall.nil
-    all_goals change List.Forall Canon [_,_,_,_,_,_,_,_]
-    all_goals repeat' first | apply List.Forall.cons | exact List.Forall.nil
+    change NodeListCanon [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_]
+    repeat' constructor
+    all_goals intro x hx
+    all_goals change x ∈ [_,_,_,_,_,_,_,_] at hx
+    all_goals simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
+    all_goals rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     all_goals decide
-  intro node hn
-  exact List.forall_iff_forall_mem.mp (List.forall_iff_forall_mem.mp data node hn)
+  exact nodeListCanon_mem data
 
 @[step] theorem node_index {N : Usize} (nodes : Array Digest12 N) (i : Usize)
     (hc : CanonicalNodes12 nodes) (hi : i.val < N.val) :
@@ -39,10 +53,12 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hn
   rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals first | assumption | (intro x hx
-    change x ∈ [_,_,_,_,_,_,_,_] at hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
+  all_goals first
+    | assumption
+    | (intro x hx
+       change x ∈ [_,_,_,_,_,_,_,_] at hx
+       simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
+       rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
 
  theorem empty_roots_success : EmptyRootsGoal12 := spec_result empty_roots_spec
 
