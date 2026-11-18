@@ -6,7 +6,7 @@ noncomputable section
 namespace AspisRR.Round143.Evidence
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment AspisRR.Round142
-open AspisRR.Round141.Seeded
+open AspisRR.Round141.Seeded (A I Pi source leaf parent shared)
 open AspisRR.Round142.Evidence (modes honest)
 attribute [local instance] Classical.propDecidable
 
@@ -108,8 +108,14 @@ theorem independent_suffix_violator :
   · have bit_mean (f : Bool → ℚ) : mean (fun h : Unit → Bool => f (h ())) = mean f := by
       rw [resample_cell ()]
       simp only [Function.update_self,mean_const]
-    simp_rw [bit_mean]
-    norm_num [mean,Fintype.sum_bool]
+    calc
+      _ = mean (fun h : Unit → Bool => mean (fun b : Bool =>
+          if h () = true ∧ b = false then (1:ℚ) else 0)) :=
+        mean_congr (fun h => bit_mean (fun b => if h () = true ∧ b = false then 1 else 0))
+      _ = mean (fun a : Bool => mean (fun b : Bool =>
+          if a = true ∧ b = false then (1:ℚ) else 0)) :=
+        bit_mean (fun a => mean (fun b : Bool => if a = true ∧ b = false then 1 else 0))
+      _ = 1/4 := by norm_num [mean,Fintype.sum_bool]
 
 /-- Dropping D1 on a prefix-address honest read destroys the exact law:
 the actual answers always agree; independent tape answers agree with mass1/2. -/
