@@ -111,7 +111,17 @@ theorem cell_window_bound [∀ j, DecidableEq (A j)] {L I O : Type}
       rw [← sel]
       symm
       exact Finset.sum_subtype _ (by simp) _
-    exact bound.trans ((Finset.sum_le_sum (fun j _ => each j)).trans (sum.le.trans (inventory v)))
+    have total : (∑ j : {j // j ∈ s u}, mean (fun z : (j : {j // j ∈ s u}) → A j.val =>
+        if z j ∈ qs j.val then (1:ℚ) else 0)) ≤ d := by
+      calc
+        _ ≤ ∑ j : {j // j ∈ s u}, (W j.val:ℚ)/(Fintype.card (A j.val)-(W j.val:ℚ)) := by
+          apply Finset.sum_le_sum; intro j _
+          convert each j using 1
+          apply mean_congr; intro z; split_ifs <;> rfl
+        _ ≤ d := sum.le.trans (inventory v)
+    have result := bound.trans total
+    convert result using 1
+    apply mean_congr; intro z; split_ifs <;> rfl
   · have off (z : (j : {j // j ∈ s u}) → A j.val) :
         ¬(g ((cellEquiv s stable u) z).val = l ∧ safe ((cellEquiv s stable u) z).val ∧
           ∃ j ∈ actual ((cellEquiv s stable u) z).val,
