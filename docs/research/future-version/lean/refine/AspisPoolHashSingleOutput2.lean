@@ -63,16 +63,19 @@ set_option maxRecDepth 2048 in
     aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_SECOND_SENTINEL_LANE,
     core.cmp.PartialEq.ne.trait_default,aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq,
     zeroDigest]
-  simp [core.cmp.PartialEq.ne.default,Array.index_usize,Array.repeat]
+  simp [core.cmp.PartialEq.ne.default,Array.index_usize,Array.repeat,lift,
+    U32.wrapping_add,U32.wrapping_sub,U64.wrapping_add,U64.wrapping_mul,U64.wrapping_shr,
+    aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq]
 
  theorem single_output_success : SingleOutputGoal12 := by
   intro commitment hc
   have hv := single_validate commitment hc
   have hvExpanded := hv
-  dsimp only [singleLeaf] at hvExpanded
+  dsimp only [singleLeaf,zeroDigest] at hvExpanded
   refine ⟨singleLeaf commitment,?_,?_⟩
   · unfold aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.single_output
     simp only [hvExpanded,bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
+    rfl
   · obtain ⟨out,he,ho⟩ := tree_parent_success commitment zeroDigest hc zero_canonical
     refine ⟨out,?_,ho⟩
     unfold aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.leaf_digest
