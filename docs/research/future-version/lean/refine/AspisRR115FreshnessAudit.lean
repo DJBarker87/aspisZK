@@ -27,13 +27,13 @@ def log1 : List (Bytes × State) := log0 ++
   [(Fixed.challengeInput (val 3),val 9),(Fixed.advanceInput (val 3),val 4)]
 
 private theorem producer0 (n : Fin 256) (log : List (Bytes × State))
-    (at : (n = 1 ∧ log = log0) ∨ (n = 2 ∧ log = log0) ∨ (n = 3 ∧ log = log0) ∨
+    (casesN : (n = 1 ∧ log = log0) ∨ (n = 2 ∧ log = log0) ∨ (n = 3 ∧ log = log0) ∨
       (n = 1 ∧ log = log1) ∨ (n = 2 ∧ log = log1) ∨
       (n = 3 ∧ log = log1) ∨ (n = 4 ∧ log = log1)) :
     Round98.producer log (val n) = some
       (if n = 1 then rootFrame else if n = 2 then Fixed.advanceInput (val 1)
        else if n = 3 then opening else Fixed.advanceInput (val 3)) := by
-  rcases at with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ |
+  rcases casesN with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ |
     ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
   all_goals
     apply Round98.producer_exact
@@ -96,7 +96,7 @@ theorem two_eligible_prefixes (x : Public) (base : Leaf) :
   let s0 : Round105.Selection := ⟨0,2,val 0,owner⟩
   let s1 : Round105.Selection := ⟨1,2,val 0,owner⟩
   have frame : Round84.Frame x .opening opening :=
-    Round84.Frame.opening (val 2) 31 2048 (List.replicate 2048 0) rfl (by simp)
+    Round84.Frame.opening (val 2) 31 2048 (List.replicate 2048 0) rfl (List.length_replicate ..)
   have fresh0 : ∀ v, (Fixed.challengeInput (val 3),v) ∉ log0 := by
     intro v h
     have len := congrArg List.length
@@ -136,10 +136,11 @@ theorem two_eligible_prefixes (x : Public) (base : Leaf) :
   refine ⟨past,s0,s1,rfl,rfl,⟨⟨fresh0,decoded.1,selected⟩,?_⟩,
     ⟨⟨fresh1,decoded.2,selected⟩,?_⟩,by simp [log1]⟩
   · exact ⟨x,opening,.opening,(fun _ => val 3),frame,(by intro h; cases h),
-      by simp [log0],by intro n hn; omega,rfl⟩
+      by simp [log0],by intro n hn; change n < 0 at hn; omega,rfl⟩
   · refine ⟨x,opening,.opening,(fun n => if n = 0 then val 3 else val 4),frame,
       (by intro h; cases h),by simp [log1,log0],?_,rfl⟩
     intro n hn
+    change n < 1 at hn
     have : n = 0 := by omega
     subst n
     simp [log1]
