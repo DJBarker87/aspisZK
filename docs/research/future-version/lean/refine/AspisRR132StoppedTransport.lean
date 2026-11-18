@@ -50,7 +50,7 @@ theorem stopped_coupling [Fintype A] [Nonempty A] [DecidableEq I]
               simp only [lazyMean,hit]
               have h := FS.mean_mono (fun a => ih a (put u i a))
               simpa only [mean_const] using h
-  | covered p q t u h => exact le_of_eq (fresh_coupling D p q t u h _)
+  | covered p q t u h => exact le_of_eq (fresh_coupling D p q t u h (fun o => o.elim 0 f))
   | retained i a p q t u input left right next ih =>
       simpa only [lazyMean,left,right] using ih
   | fresh i j e p q t u input left right next ih =>

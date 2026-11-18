@@ -54,19 +54,17 @@ theorem path_parent_window (H : Bytes → State) (log : List (Bytes × State))
     have hit := parent_contains (fillChild slot siblings (H a)) slot
     simpa [input,fillChild,answer] using hit
 
-/-- Exact deterministic old-arm routing to a verifier parent window. This
-retains the same parsed proof, owning LeafRead, instance, and visibility test.
-The HiddenLabelQuery inventories here are explicitly TARGET-INSTANCE scoped;
-they are not claimed to be the full chronological campaign inventory. -/
-theorem preimage_terminal_hidden_query (D : LiteralByteProtocol.Decoder)
+/-- Exact deterministic old-arm routing to a VERIFIER parent window. The
+same instance's visibility predicate is retained. This does not establish a
+non-honest read: Round80.NonHonest deliberately excludes the verifier. -/
+theorem preimage_terminal_window (D : LiteralByteProtocol.Decoder)
     (z : Round56.Observation) (p : Parsed) (q : Fin 22 → Fin 262144)
     (kind k : Nat) (v : Invocation SRun) (id : CommitmentId) (t : Tree)
     (candidate : Round56.Candidate D z p q kind k v)
     (preimage : Round64.PreimageAt D z p kind v id t) :
-    ∃ event l, Round56.LeafRead z v event t l ∧ l.instanceId = id ∧
-      Round131.HiddenLabelQuery
-        ((Round64.terminal D z).1.map (fun av => (.verifier,av.1)))
-        (fun _ => [l.label]) (fun _ => shownFor z.2.2.2 id) := by
+    ∃ event l input value, Round56.LeafRead z v event t l ∧ l.instanceId = id ∧
+      (input,value) ∈ (Round64.terminal D z).1 ∧
+      Round56.SuppliedLabel input l.label ∧ l.label ∉ shownFor z.2.2.2 id := by
   obtain ⟨_,accepted,pos,event,l,bound,read,hi,_,address,mem,unseen⟩ := preimage
   obtain ⟨p',q',parsed,paths⟩ := Round51.accepted_paths D (.done z.2.1.1)
     (Round56.oracle z) accepted
@@ -80,16 +78,26 @@ theorem preimage_terminal_hidden_query (D : LiteralByteProtocol.Decoder)
   obtain ⟨input,value,logged,window⟩ := path_parent_window
     (Round56.oracle z) (Round64.terminal D z).1 (leaf p kind pos) l.label
     path nonempty answer recorded
-  have mapped : (Origin.verifier,input) ∈
-      (Round64.terminal D z).1.map (fun av => (Origin.verifier,av.1)) :=
-    List.mem_map.mpr ⟨(input,value),logged,rfl⟩
-  obtain ⟨offset,hat⟩ := List.mem_iff_getElem?.mp mapped
-  refine ⟨event,l,read,hi,offset,.verifier,input,l.label,hat,?_,by simp,?_,window⟩
-  · simp [Round80.NonHonest]
-  · exact fun shown => unseen ((mem_shownFor _ _ _).mp shown)
+  refine ⟨event,l,input,value,read,hi,logged,window,?_⟩
+  rw [hi] at unseen
+  exact fun shown => unseen ((mem_shownFor _ _ _).mp shown)
+
+/-- Exact origin obstruction. No terminal-only read list satisfies the
+EXISTING HiddenLabelQuery, for ANY inventories or inputs. This is not a
+counterexample to a full accepted-game inclusion: an earlier non-honest
+window could still exist and must be proved separately. -/
+theorem verifier_only_no_hidden (log : List (Bytes × State))
+    (honest shown : Nat → List State) :
+    ¬ Round131.HiddenLabelQuery (log.map (fun av => (.verifier,av.1))) honest shown := by
+  rintro ⟨k,origin,input,label,hit,nonhonest,_,_,_⟩
+  have mem := List.mem_of_getElem? hit
+  obtain ⟨av,_,eq⟩ := List.mem_map.mp mem
+  have originEq : origin = .verifier := (congrArg Prod.fst eq).symm
+  simp [Round80.NonHonest,originEq] at nonhonest
 
 #print axioms mem_shownFor
 #print axioms parent_contains
 #print axioms path_parent_window
-#print axioms preimage_terminal_hidden_query
+#print axioms preimage_terminal_window
+#print axioms verifier_only_no_hidden
 end AspisRR.Round132
