@@ -71,7 +71,7 @@ theorem reused_mass_bounds (D : LiteralByteProtocol.Decoder) (coins : HonestIdea
         rfl
       _ ≤ _ := BinCombinedMerkleCollision.mass 0 Q (erase (T D)) (budget _ D)
   refine ⟨?_,le_trans ?_ collisionUpper⟩
-  · rw [AspisV8R19.UniformStateFirstHit.state_card] at lower
+  · rw [AspisV8R19.UniformStateFirstHit.state_card,Nat.cast_pow,Nat.cast_ofNat] at lower atom
     exact lower.trans atom
   · unfold mass
     apply OracleProgramLawExt.lazyMean_le_of_eval
@@ -104,7 +104,7 @@ theorem collision_mass_bounds (D : LiteralByteProtocol.Decoder) :
     have positive : (1:ℚ) ≤ Fintype.card State := by exact_mod_cast Fintype.card_pos
     exact (div_le_one (by positivity)).mpr positive
   have lower := pow_le_pow_of_le_one (by positivity : (0:ℚ) ≤ 1/(Fintype.card State:ℚ)) small cap
-  rw [AspisV8R19.UniformStateFirstHit.state_card] at lower
+  rw [AspisV8R19.UniformStateFirstHit.state_card,Nat.cast_pow,Nat.cast_ofNat] at lower atom
   refine ⟨lower.trans atom,?_⟩
   unfold mass
   calc
