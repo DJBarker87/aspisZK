@@ -53,7 +53,8 @@ theorem joint_satisfier :
 private theorem fresh_score (h : I → A) (u : Fin 6 → A) :
     score E (freshGame modes shared h (Round141.extend 0 u) pre (honest 0) post) =
       if u 0 = h (source 0 0) then 1 else 0 := by
-  simp [score,E,freshGame,pre,post,eval,fresh,run,modes,honest,shared,
+  by_cases hu : u 0 = u 1 <;>
+    simp [hu,score,E,freshGame,pre,post,eval,fresh,run,modes,honest,shared,
     Round139.cache,put,source,leaf,parent,Round141.extend]
 
 theorem bad_point (h : I → A) (u : Nat → A) :
@@ -104,8 +105,11 @@ theorem independent_suffix_violator :
   constructor
   · apply (mean_congr (fun h => ?_)).trans (mean_const 0)
     cases h () <;> simp
-  · rw [← mean_equiv (Equiv.funUnique Unit Bool)]
-    simp [mean,Fintype.sum_bool]
+  · have bit_mean (f : Bool → ℚ) : mean (fun h : Unit → Bool => f (h ())) = mean f := by
+      rw [resample_cell ()]
+      simp only [Function.update_self,mean_const]
+    simp_rw [bit_mean]
+    norm_num [mean,Fintype.sum_bool]
 
 /-- Dropping D1 on a prefix-address honest read destroys the exact law:
 the actual answers always agree; independent tape answers agree with mass1/2. -/
