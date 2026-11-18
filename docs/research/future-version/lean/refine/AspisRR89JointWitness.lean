@@ -84,30 +84,47 @@ theorem joint_unequal (base : Leaf) (n Q : Nat) (x : Public) (h : History) (iv :
 classification, with exact replay, two saves/openings, transcript and off-Coll.
 The uniform leaves deliberately reuse their byte input: this does NOT assert
 off-DuplicateHonestLeaf, salt freshness, or actual-client conformance. -/
-theorem source_height_joint (base : Leaf) (x : Public) (pub : SourcePublic x) (iv : State) :
-    HonestRunsClassified (jointCode base 18) ∧
+def JointWitness (base : Leaf) (n : Nat) (x : Public) (iv : State) : Prop :=
+    HonestRunsClassified (jointCode base n) ∧
     ∃ H : Bytes → State,
-      let out := eval H (jointCode base 18 () x Provenance.empty.history)
-      let l := uniformLeaf base 0 (H (uniformAddress base)) (uniformValue base H 18)
-      let m := uniformLeaf base 1 (H (uniformAddress base)) (uniformValue base H 18)
-      out.2.log = out.1 ∧ out.1.length = 524362 ∧
+      let out := eval H (jointCode base n () x Provenance.empty.history)
+      let l := uniformLeaf base 0 (H (uniformAddress base)) (uniformValue base H n)
+      let m := uniformLeaf base 1 (H (uniformAddress base)) (uniformValue base H n)
+      out.2.log = out.1 ∧ out.1.length = cellCount n+75 ∧
       SourceLeaf .C1 l ∧ SourceLeaf .C1 m ∧ l.label ≠ l.root ∧
       Round49.Saved out.2.privateRun .C1 l ∧ Round49.Saved out.2.privateRun .C1 m ∧
-      out.2.privateRun.eventAt (cellCount 18) = some (.treeBuilt base.instanceId .C1 18
-        (uniformBuild base H (uniformValue base H 18) 18 0 0).event l.root) ∧
+      out.2.privateRun.eventAt (cellCount n) = some (.treeBuilt base.instanceId .C1 n
+        (uniformBuild base H (uniformValue base H n) 18 0 0).event l.root) ∧
       .ordinary (.opening l) ∈ out.2.privateRun.events ∧
       .ordinary (.opening m) ∈ out.2.privateRun.events ∧
-      ¬ BinCombinedMerkleCollision.Coll iv 524362 out := by
-  refine ⟨joint_satisfier base 18 rfl,?_⟩
-  obtain ⟨H,off⟩ := production_off_coll base x Provenance.empty.history iv
+      ¬ BinCombinedMerkleCollision.Coll iv (cellCount n+75) out
+
+theorem positive_joint (base : Leaf) (n : Nat) (x : Public) (pub : SourcePublic x) (iv : State)
+    (height : n+1 = 18) : JointWitness base (n+1) x iv := by
+  have count : cellCount (n+1)+75 = 524362 := by
+    have cc := cell_count_closed (n+1)
+    rw [height] at cc ⊢
+    norm_num only [Nat.reduceAdd,Nat.reducePow] at cc
+    omega
+  have length (K : Bytes → State) : (eval K (jointProgram base (n+1) x Provenance.empty.history)).1.length =
+      cellCount (n+1)+75 := by
+    rw [joint_eval]
+    simp only [jointLog,List.length_append,uniform_log_length,Round77.build_length,List.length_cons,List.length_nil]
+    omega
+  have budget (K : Bytes → State) : firstReads emptyTable
+      (eval K (jointProgram base (n+1) x Provenance.empty.history)).1 ≤ cellCount (n+1)+75 :=
+    (VerifierCallBudget.firstReads_le_length _ _).trans (le_of_eq (length K))
+  refine ⟨joint_satisfier base (n+1) height,?_⟩
+  obtain ⟨H,off⟩ := program_off_coll (jointProgram base (n+1) x Provenance.empty.history) iv
+    (cellCount (n+1)+75) budget (by rw [count]; norm_num [BinCombinedMerkleCollision.kappa])
   refine ⟨H,?_⟩
   simp only [jointCode,if_pos pub,joint_eval,Round47.replay]
-  refine ⟨?_,production_length base H x Provenance.empty.history,uniform_leaf_source ..,
-    uniform_leaf_source ..,joint_unequal base 17 524362 x Provenance.empty.history iv H (production_budget base x Provenance.empty.history H) off,
-    joint_saved base H 18 x Provenance.empty.history (by intro a v hit; cases hit) 0 _ (uniform_first ..),
-    joint_saved base H 18 x Provenance.empty.history (by intro a v hit; cases hit) 1 _ (uniform_second base H _ 17),
-    joint_marker base 18 H x,?_,?_,?_⟩
-  · have replay := joint_replay_log base 18 x pub Provenance.empty.history H
+  refine ⟨?_,length H,uniform_leaf_source ..,uniform_leaf_source ..,
+    joint_unequal base n (cellCount (n+1)+75) x Provenance.empty.history iv H (budget H) off,
+    joint_saved base H (n+1) x Provenance.empty.history (by intro a v hit; cases hit) 0 _ (uniform_first ..),
+    joint_saved base H (n+1) x Provenance.empty.history (by intro a v hit; cases hit) 1 _ (uniform_second base H _ n),
+    joint_marker base (n+1) H x,?_,?_,?_⟩
+  · have replay := joint_replay_log base (n+1) x pub Provenance.empty.history H
     have empty : complete Provenance.empty.history.table H = H := by funext a; rfl
     rw [empty] at replay
     simpa only [jointCode,if_pos pub,joint_eval,Round47.replay] using replay
@@ -117,6 +134,9 @@ theorem source_height_joint (base : Leaf) (x : Public) (pub : SourcePublic x) (i
     exact List.mem_append_right _ (List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
   · simpa only [joint_eval,Round47.replay] using off
 
+theorem source_height_joint (base : Leaf) (x : Public) (pub : SourcePublic x) (iv : State) :
+    JointWitness base 18 x iv := positive_joint base 17 x pub iv rfl
+
 #print axioms cell_count_closed
 #print axioms production_length
 #print axioms production_budget
@@ -124,6 +144,7 @@ theorem source_height_joint (base : Leaf) (x : Public) (pub : SourcePublic x) (i
 #print axioms joint_saved
 #print axioms program_off_coll
 #print axioms joint_unequal
+#print axioms positive_joint
 #print axioms source_height_joint
 end AspisRR.Round89
 end
