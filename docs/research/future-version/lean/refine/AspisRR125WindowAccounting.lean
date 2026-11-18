@@ -8,7 +8,7 @@ noncomputable section
 namespace AspisRR.Round125
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
-open AspisV8PairedCommitment FS FS2
+open AspisV8PairedCommitment FS FS2 AspisR1
 attribute [local instance] Classical.propDecidable
 
 def windows (stored : Bytes) : List Bytes :=
