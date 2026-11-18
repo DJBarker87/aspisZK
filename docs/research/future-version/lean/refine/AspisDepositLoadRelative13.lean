@@ -40,11 +40,7 @@ theorem load_relative13
     (noteTarget : NoteCommitmentGoal12) (laneTarget : DepositLaneGoal12)
     (singleTarget13 : SingleOutputGoal12) (entryTarget : EntryLaneCodecGoal12) (appendTarget : PrepareAppendGoal12)
     (chunksTotality13 : AspisContracts.CoreSliceIteratorModel.poolChunksM31_12) :
-    have rows : Fixed10 := ⟨pubkeyEqTotality13,fixed.2.1,fixed.2.2.1,fixed.2.2.2.1,
-    sliceComparisonTotality13,isOkAndTotality13,fixed.2.2.2.2.2.2.1,
-    optionResultTotality13,asRefTotality13,fixed.2.2.2.2.2.2.2.2.2.1,
-    fixed.2.2.2.2.2.2.2.2.2.2⟩
-  let a := Accounts13 pool token loader raw
+    let a := Accounts13 pool token loader raw
     ∃ (masterImage : Array U8 384#usize) (laneImage : Array U8 768#usize)
       (inputs : pair_forest.DepositInputsV1) (laneHeader : Array U8 88#usize) (laneTail : Array U8 672#usize),
       inputs.amount = 1#u32 ∧ inputs.lane.tree.next_leaf_index = 1#u64 ∧
@@ -56,6 +52,10 @@ theorem load_relative13
       ObsLoad13 pool a inputs.master inputs.lane masterImage laneImage gM gL rM rL →
       pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) OneData10 = .ok (.Ok inputs) := by
   dsimp only
+  have rows : Fixed10 := ⟨pubkeyEqTotality13,fixed.2.1,fixed.2.2.1,fixed.2.2.2.1,
+    sliceComparisonTotality13,isOkAndTotality13,fixed.2.2.2.2.2.2.1,
+    optionResultTotality13,asRefTotality13,fixed.2.2.2.2.2.2.2.2.2.1,
+    fixed.2.2.2.2.2.2.2.2.2.2⟩
   let a := Accounts13 pool token loader raw
   let master := MasterValue12 poolBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump
   obtain ⟨requestBytes,request,requestEncode,requestLength,requestDecode,ownerEq,saltEq,amountEq⟩ :=
