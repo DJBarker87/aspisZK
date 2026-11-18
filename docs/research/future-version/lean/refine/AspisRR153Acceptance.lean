@@ -48,11 +48,11 @@ theorem all_masses :
 /-- An event with no selected-coordinate window cannot pass the event-cover
 clause even when all the producer's structural premises for another event hold. -/
 theorem uncovered_event :
-    ¬(∀ x u, (True : Prop) →
+    ¬(∀ (x : X) (u : U),
       ∃ i a, (i,a) ∈ (freshView S x (ti x u) pre (honest (ci x u)) post).2.2.1 ∧
         ∃ j ∈ (∅ : Finset (Unit ⊕ Unit)), u j ∈ windows j i) := by
   intro h
-  obtain ⟨i,a,_,j,hj,_⟩ := h (fun _ => 0) (fun j => by cases j <;> exact 0) trivial
+  obtain ⟨i,a,_,j,hj,_⟩ := h (fun _ => 0) (fun j => by cases j <;> exact 0)
   simpa using hj
 
 #print axioms joint_satisfier
