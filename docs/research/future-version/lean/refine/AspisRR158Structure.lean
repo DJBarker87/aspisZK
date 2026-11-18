@@ -3,7 +3,7 @@ import AspisRR158Budgets
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round158
-open FS FS2 AspisV8PairedCommitment AspisR1
+open FS FS2 FS2.Duplex AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
