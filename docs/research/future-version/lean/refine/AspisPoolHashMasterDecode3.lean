@@ -73,7 +73,7 @@ open aspis_statement.pool_v1.pair_forest_accounts
     core.result.Result.Insts.CoreOpsTry.branch,policy,policyDecode,
     master_sequences3,bumpRead,mask,next,AspisRefine.BorrowFix10.copy_array_slice10,
     core.result.Result.unwrap,u64_zero_decode3,lift,valid]
-  simp only [UScalar.ofNatCore]
+  simp [UScalar.ofNatCore]
 
  theorem master_codec3 : MasterCodecGoal12 := by
   intro row pool mint token deployment registry authority binding asset bump nonzero canonical
