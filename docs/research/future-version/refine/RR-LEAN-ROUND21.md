@@ -8522,3 +8522,28 @@ Violator: dropping the duplicate-leaf charge from the residual inclusion is refu
 (1 <= 0); it is not a campaign satisfying the END premises. Item (4) is partial to that extent.
 Obligations 10, 11, 12, 13 OPEN (13: the composition now exists, conditional as listed).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 155 (partial): a non-empty height-18 campaign satisfies the END premises; three real-shape gaps remain (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Ten modules, clean in capped X20 slots; landing check exits 0.
+Consumer, named first: RR_end, and through it KSDomain.rr_failure_root_mass. The answer to the round's question is
+"not decided": neither a real-shaped satisfier nor a contradiction.
+What exists: ONE campaign satisfying the WHOLE premise conjunction of RR_end (fixed-tape and averaged), with a
+non-empty honest run: a complete symbolic C1 tree at the source height 18, its build receipts, two counted opening
+occurrences, 524,362 actual honest oracle reads and one sampler read; completed-inventory saving count exactly 1.
+Residual, fresh-root and reused-accept masses 0; every eps set to 1. This is a large step from round 154's empty
+campaign: the provider, the conditional table law and the source budget now hold on a run that really issues
+reads.
+What it is NOT, by the record's own premise table, which the lead accepts and repeats:
+ 1. no verifier cut is shown whose selector chooses the saving owner, so the selected-owner premise holds for all
+    selections without one being shown to exist; K = 1 is an upper bound, its necessity is not shown;
+ 2. InstancePerCall holds VACUOUSLY (one honest call), so the premise that would bound K across calls is not
+    exercised;
+ 3. every leaf of the tree shares ONE byte input (no salt freshness), so DuplicateHonestLeaf is not excluded and
+    the duplicate target holds only with eps = 1; and the C2 and folded trees are absent.
+So the project's rule (one real-shaped satisfier of the whole conjunction) is still not met for this chain. Round
+156: a verifier cut selecting the saving owner (K = 1 necessary), at least TWO honest calls so that InstancePerCall
+is exercised, distinct salts, and the lemma "under InstancePerCall, k <= 1" proved or refuted (the attachment
+question about K).
+Obligations 10, 11, 12, 13 OPEN. Status: target not yet established. Redirect resistance of observed proofs: not
+established.
