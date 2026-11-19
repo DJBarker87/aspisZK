@@ -64,18 +64,28 @@ theorem verifier_invoke22 (fixed : Fixed10)
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   unfold ObsVerifierCall22 VerifierInstruction18 VerifierInfos18 at call
   rw [selected] at call
-  have width : aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES = .ok 792#usize := by decide
+  have width : aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES = .ok 792#usize := by
+    unfold aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES
+      aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES
+      aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_PAYLOAD_BYTES
+    rw [AspisRefine.Parser.usize_mul_result 3#usize 32#usize 96#usize (by decide)]
+    simp only [bind_ok]
+    rw [AspisRefine.Parser.usize_add_result 8#usize 96#usize 104#usize (by decide),
+      AspisRefine.Parser.usize_add_result 8#usize 680#usize 688#usize (by decide)]
+    simp only [bind_ok]
+    exact AspisRefine.Parser.usize_add_result 104#usize 688#usize 792#usize (by decide)
   unfold pair_forest_dispatch.invoke_pair_forest_terminal_with_runtime_v1
   rw [selected,program]
   simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
   rw [trans]
   simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
   rw [distinct]
+  simp only [Array.to_slice,Array.make_val] at call decoded allocation
   simp [Registry18,VerifierCheckpoint18,Slice.len,Slice.index_usize,metas.2,c10,c0,c1,c2,c7,c8,c16,c9,
     pair_forest_dispatch.SolanaPairForestVerifierRuntimeV1.Insts.Aspis_poolPair_forest_dispatchPairForestVerifierRuntimeV1,
     pair_forest_dispatch.SolanaPairForestVerifierRuntimeV1.Insts.Aspis_poolPair_forest_dispatchPairForestVerifierRuntimeV1.invoke_for_return_data_v1,
     call,selected,core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,eqRow,
-    alloc.slice.Slice.into_vec,alloc.vec.Vec.len,alloc.vec.Vec.val,alloc.vec.Vec.deref,
+    Array.to_slice,Array.make_val,alloc.slice.Slice.into_vec,alloc.vec.Vec.len,alloc.vec.Vec.val,alloc.vec.Vec.deref,
     width,bytes.length_eq,
     decoded,allocation,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
