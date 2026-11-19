@@ -2422,3 +2422,27 @@ The old canonical-only authenticated lane encoder target is refuted by a compile
 Status: target not yet established.
 
 landing check exits 0.
+
+## Lead review of round 22: the withdrawal handler succeeds on one execution, relative to named targets and a consistent observation set (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. Twenty modules, clean in X21; checker raised-limits line, verbatim:
+"raised limits: [('set_option maxHeartbeats 400000 in', 2)]": declaration-scoped, each commented "This declaration
+composes thirteen symbolic targets with seventeen-account tables; it performs no concrete hash, tree or recurrence
+reduction". Accepted as scoped and explained. Landing check exits 0.
+Consumer, named first: Layer 2 through withdraw_layer2_with_debit22 (compiles for Statement22).
+Vacuity answer: "withdrawal handler success holds relative to Closed and Obs, and Obs is consistent".
+relative_whole_and_consistent22c (AspisWithdrawCoherentWitness22.lean:25): ONE common 17-account tuple at real widths;
+load, layout, marker, preparation, registry and dispatch, the verifier call and decode, the terminal continuation
+(verify_terminal_v1 succeeds), the signed Token settlement (vault 1 to 0, destination 0 to 1) and the writes, then
+HandlerSuccess and the whole WithdrawAntecedent18, with ObsConsistent21 and allocation consistency proved
+independently before the observations are assumed. So the handler-level vacuity does not occur for the withdrawal
+either.
+The landing lead's join conditions: WithdrawLayer1Statement22 keeps Statement18's antecedent and conclusion and ADDS,
+as source-determined values, the registered verifier key, the instruction data, the seven read-only metas, the call
+outcome, the ONCE-read return program (the verifier, key 9) and return bytes, and the allocation and decode tied to
+them (verifier_invoke22: one combined invoke/read observation). statement22_to18 relates the two.
+Finding: the old encoder target was false (compiled counterexample); continued with the corrected target.
+Relative to: 13 named computation targets (Closed; to be discharged as for the deposit, by the POOL-HASH lane), adopted
+rows (now including owner decisions 19 November items 12, 13, 14), the explicit tuple domains, and the finite
+observation set. Statement22 itself is not yet proved; no clause is.
+No suspension is lifted. Status: target not yet established.
