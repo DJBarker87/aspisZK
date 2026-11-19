@@ -24,6 +24,7 @@ theorem indexed_saved_exact (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes 
   | zero =>
     cases List.mem_singleton.mp mem
     rw [Round163Core.indexedValue]
+    rfl
   | succ n ih =>
     rcases List.mem_append.mp mem with child | last
     · rcases List.mem_append.mp child with left | right
