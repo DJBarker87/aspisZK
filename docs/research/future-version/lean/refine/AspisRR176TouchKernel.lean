@@ -47,7 +47,9 @@ theorem projected_guesses (M G : Nat) (pick : Fin G → Fin M)
         if ∃ q ∈ queries i, bytes value = Round123.seedSuffix q then (1:ℚ) else 0) := by
       apply Finset.sum_congr rfl
       intro i _
-      exact Round123.mean_coordinate (pick i) _
+      convert Round123.mean_coordinate (pick i) (fun value : State =>
+        if ∃ q ∈ queries i, bytes value = Round123.seedSuffix q then (1:ℚ) else 0)
+        using 1 <;> congr 1
     _ ≤ ∑ _i : Fin G, (Q:ℚ)/(2:ℚ)^256 := by
       apply Finset.sum_le_sum
       intro i _
