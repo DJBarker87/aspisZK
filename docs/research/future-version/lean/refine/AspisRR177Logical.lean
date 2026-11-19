@@ -72,7 +72,8 @@ theorem logical_write_member (base : Table I A) (H : I → A) (tr : List (I × A
         (fun e he => consistent e (List.mem_cons_of_mem _ he)) (by simp only [put,if_neg same,fresh]) tailMem
       by_cases new : base entry.1 = none
       · simpa only [Round172.logicalWrites,if_pos new,List.mem_cons] using Or.inr tail
-      · simpa only [Round172.logicalWrites,if_neg new] using tail
+      · simpa only [Round172.logicalWrites,if_neg new] using
+          ih base (fun e he => consistent e (List.mem_cons_of_mem _ he)) fresh tailMem
 
 theorem logical_cell_coordinate (p : Program I A O) (base : Table I A) (H : I → A)
     (input : I) (fresh : base input = none)
