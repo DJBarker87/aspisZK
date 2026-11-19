@@ -13,7 +13,7 @@ open AspisRefine.BorrowFix21
 attribute [local instance] Classical.propDecidable
 
 open AspisRefine.BorrowFix1 AspisRefine.Payment
-/-- Complete relative withdrawal witness. All keys and plain source outputs
+/- Complete relative withdrawal witness. All keys and plain source outputs
 are selected before Obs. Consistency is proved before Obs is assumed. -/
 -- This declaration composes thirteen symbolic targets with seventeen-account
 -- tables; it performs no concrete hash, tree or recurrence reduction.
@@ -111,7 +111,9 @@ theorem relative_whole_and_consistent22
   have mint : inputs.master.identity.asset_mint = bytes 11 := by rw [masterEq]; rfl
   have checkpoint : inputs.checkpoint.master = bytes 0 := by rw [checkpointEq]; rfl
   have consistent := obs_consistent21 fixed pool token loader system nativeLoader zero registryKey a bytes registry images inputs hints
-    profile release rb eb digest seed hash rent g r back lamports dispatch verified _ _ markerImage
+    profile release rb eb digest seed hash rent g r back lamports dispatch verified
+      (TokenImage10 base token (Head14 (bytes 11) (bytes 14)) 0#u8)
+      (TokenImage10 base token (Head14 (bytes 11) (bytes 13)) 1#u8) markerImage
     uniqueA guards handlesA returned registryReturned zeroCtor master mint checkpoint laneMaster
     (by simp [images,FullImages22,PrefixImages21]) nextIndex
   refine ⟨wire,requestImage,m,c,l,inputs,markerImage,seed,ri,ei,result,nextImage,resultImage,
