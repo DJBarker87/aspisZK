@@ -54,7 +54,7 @@ theorem product_ledger_bound {O : Type} (coins : Fin Round168.coinCount)
   intro H
   split
   · change (ledger (blocksView (eval (complete (Round174.stagedTable coins salt labels) H)
-      (blocksProgram coins salt (fun l r => Round87.capture (post l r)))) .2) : ℚ) ≤ cap
+      (blocksProgram coins salt (fun l r => Round87.capture (post l r)))).2) : ℚ) ≤ cap
     rw [blocks_eval]
     exact_mod_cast budget H
   · positivity
@@ -76,7 +76,7 @@ theorem product_ledger_no_overshoot {O : Type} (coins : Fin Round168.coinCount)
     intro H
     split
     · change (if cap < ledger (blocksView (eval (complete (Round174.stagedTable coins salt labels) H)
-        (blocksProgram coins salt (fun l r => Round87.capture (post l r)))) .2)
+        (blocksProgram coins salt (fun l r => Round87.capture (post l r)))).2)
         then (1:ℚ) else 0) = 0
       rw [blocks_eval,if_neg (Nat.not_lt.mpr (budget H))]
     · rfl
@@ -97,9 +97,9 @@ theorem product_budgets {O : Type} (coins : Fin Round168.coinCount)
       (fun p l m r z => (firstReads emptyTable (joinedSuffixView p l m r z).1 : ℚ)) ≤ Q ∧
     productMean coins salt labels (fun l r => Round87.capture (post l r))
       (fun p l m r z => (distinctW (joinedSuffixView p l m r z).2.1 : ℚ)) ≤ W := by
-  exact ⟨product_ledger_bound coins salt labels post _ Q
+  exact ⟨product_ledger_bound coins salt labels post (fun v => firstReads emptyTable v.1) Q
       (phase_query_budget coins salt labels good post Q queries),
-    product_ledger_bound coins salt labels post _ W
+    product_ledger_bound coins salt labels post (fun v => distinctW v.2.1) W
       (phase_window_budget coins salt labels good post W windows)⟩
 
 theorem product_budget_no_overshoot {O : Type} (coins : Fin Round168.coinCount)
@@ -117,9 +117,9 @@ theorem product_budget_no_overshoot {O : Type} (coins : Fin Round168.coinCount)
     productMean coins salt labels (fun l r => Round87.capture (post l r))
       (fun p l m r z => if W < distinctW (joinedSuffixView p l m r z).2.1
         then (1:ℚ) else 0) = 0 := by
-  exact ⟨product_ledger_no_overshoot coins salt labels post _ Q
+  exact ⟨product_ledger_no_overshoot coins salt labels post (fun v => firstReads emptyTable v.1) Q
       (phase_query_budget coins salt labels good post Q queries),
-    product_ledger_no_overshoot coins salt labels post _ W
+    product_ledger_no_overshoot coins salt labels post (fun v => distinctW v.2.1) W
       (phase_window_budget coins salt labels good post W windows)⟩
 
 #print axioms phase_query_budget
