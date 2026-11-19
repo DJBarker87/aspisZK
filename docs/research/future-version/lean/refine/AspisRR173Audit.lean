@@ -1,0 +1,45 @@
+import AspisRR173Background
+import AspisRR173Terminal
+
+#print axioms AspisRR.Round173.empty_safe
+#print axioms AspisRR.Round173.guarded_safe_absent
+#print axioms AspisRR.Round173.sampler_not_guarded
+#print axioms AspisRR.Round173.public_background_safe
+#print axioms AspisRR.Round173.public_phase_logical_law
+#print axioms AspisRR.Round173.sampler_write_classification
+#print axioms AspisRR.Round173.semantic_phase_eval
+#print axioms AspisRR.Round173.semantic_phase_reads
+#print axioms AspisRR.Round173.joint_phase_factorization
+#print axioms AspisRR.Round173.joint_openings_no_writes
+#print axioms AspisRR.Round173.pack_no_reads
+#print axioms AspisRR.Round173.campaign_call_phases
+#print axioms AspisRR.Round173.background_cache_safe
+#print axioms AspisRR.Round173.background_first_bad_law
+#print axioms AspisRR.Round173.sampler_not_publication_frontier
+#print axioms AspisRR.Round173.guarded_public_cell
+#print axioms AspisRR.Round173.sampler_guarded_background
+#print axioms AspisRR.Round173.replay_visible
+#print axioms AspisRR.Round173.joint_visible
+#print axioms AspisRR.Round173.callAt_visible
+#print axioms AspisRR.Round173.pair_known
+#print axioms AspisRR.Round173.known_members
+#print axioms AspisRR.Round173.known_cut_core
+#print axioms AspisRR.Round173.campaign_known_cut
+#print axioms AspisRR.Round173.eligible_exact
+#print axioms AspisRR.Round173.eligible_count
+#print axioms AspisRR.Round173.queryCap_eq
+#print axioms AspisRR.Round173.indexed_leaf_saved_position
+#print axioms AspisRR.Round173.callAt_saved
+#print axioms AspisRR.Round173.campaign_coordinate_saved
+#print axioms AspisRR.Round173.campaign_coordinate_issued
+#print axioms AspisRR.Round173.campaign_labels_injective
+#print axioms AspisRR.Round173.campaign_eligible_count
+#print axioms AspisRR.Round173.campaign_B
+#print axioms AspisRR.Round173.campaign_B_labels
+#print axioms AspisRR.Round173.constant_oracle_no_eligible
+#print axioms AspisRR.Round173.campaign_S
+#print axioms AspisRR.Round173.indexed_saved_exact
+#print axioms AspisRR.Round173.joint_saved_exact
+#print axioms AspisRR.Round173.campaign_saved_exact
+#print axioms AspisRR.Round173.terminal_eligible_window
+#print axioms AspisRR.Round173.charged_terminal_census
