@@ -89,7 +89,8 @@ theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
   rw [Round174.honest_pair_phases]
   simp only [leaf 0 0 (by decide),leaf 0 1 (by decide),
     leaf 1 0 (by decide),leaf 1 1 (by decide),Round168.Fixed.sampleLog,
-    Round168.Fixed.indexedValue,Fin.val_zero,Fin.val_one,List.append_assoc,List.cons_append,List.nil_append]
+    Round168.Fixed.indexedValue,Fin.val_zero,Fin.val_one,K,tape,
+    List.append_assoc,List.cons_append,List.nil_append]
 
 /-- Same retained-cache law for every complete-view score, including an
 unnormalized Collision indicator. No property of the suffix is a premise. -/
