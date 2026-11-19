@@ -1,4 +1,5 @@
 import AspisRR163Inventory
+import AspisRR163Owner
 
 set_option autoImplicit false
 noncomputable section
@@ -53,7 +54,7 @@ theorem actual_structured (input : Input) (D : LiteralByteProtocol.Decoder) (H :
     (v : Invocation SRun) (mem : v ∈ (run H (campaign input D)).2.2.2) :
     Round68.RunSavesStructured v.call.privateRun := by
   rw [(actual input D H).2.2] at mem
-  simp only [List.mem_cons,List.mem_singleton] at mem
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
   rcases mem with rfl | rfl
   · have old := call_classified.1.1.2 0 Round155.fixedPublic (firstHistory H) H
     rw [complete_agrees H _ (histories_agree H).1] at old
@@ -69,11 +70,8 @@ theorem ownerBound (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes 
     Round71.k f.beforeCalls f.beforeCalls.length s.owner.2.1 ≤ 1 := by
   obtain ⟨tail,split⟩ := (Round72.cut_prefix H (campaign input D) [] [] f (List.mem_of_getElem? hit)).2
   have whole : (run H (campaign input D)).2.2.2 = f.beforeCalls ++ tail := by simpa using split
-  apply Round156.k_le_one _ (Round156.instance_prefix _ tail (by rw [← whole]; exact (honest input D H).2))
-  intro v mem
-  apply actual_structured input D H v
-  rw [whole]
-  exact List.mem_append_left _ mem
+  exact prefix_owner_bound (run H (campaign input D)).2.2.2 f (honest input D H).2
+    (actual_structured input D H) tail whole s.owner.2.1
 
 /-- The new hash budget is attained on every oracle, including cache hits. -/
 theorem hashBudget (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
