@@ -20,15 +20,15 @@ theorem owner_gap (o : Outcome) (x : Public) (l : Leaf) :
     ¬ Round67.DuplicateHonestLeaf z := by
   intro z
   refine ⟨Round56.reuse_satisfier o x l,?_⟩
-  have only (t : Tree) (m : Leaf) (h : Round67.HonestSave z.2.2.2 t m) :
+  have uniqueSave (t : Tree) (m : Leaf) (h : Round67.HonestSave z.2.2.2 t m) :
       t = .C1 ∧ m = l := by
     obtain ⟨v,mem,save⟩ := h
     have eq : v = Round56.hidden x l := by simpa [z,Round56.testObservation] using mem
     subst v
     simpa [Round49.Saved,Round56.hidden,Round47.replay] using save
   rintro ⟨t,u,a,b,ha,hb,ne,_⟩
-  obtain ⟨rfl,rfl⟩ := only t a ha
-  obtain ⟨rfl,rfl⟩ := only u b hb
+  obtain ⟨rfl,rfl⟩ := uniqueSave t a ha
+  obtain ⟨rfl,rfl⟩ := uniqueSave u b hb
   exact ne rfl
 
 #print axioms owner_gap
