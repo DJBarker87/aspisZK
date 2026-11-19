@@ -128,8 +128,8 @@ theorem prefix_consistent21 (fixed : Fixed10)
     exact prefix_create_injective21 inputs bytes hints (congrArg Prod.fst equal)
   · simp [PrefixCreateSeeds21,AuthoritySeeds18,VaultSeeds14,Array.to_slice,Array.make_val]
   · intro x y hx hy _
-    simp only [List.mem_cons,List.mem_singleton] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rfl
+    simp only [List.mem_cons,List.mem_singleton,or_self] at hx hy
+    subst x; subst y; rfl
 
 #print axioms prefix_create_injective21
 #print axioms prefix_consistent21
