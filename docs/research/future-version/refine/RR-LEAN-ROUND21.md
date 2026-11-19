@@ -8735,3 +8735,23 @@ Two attachments in this round need scrutiny before they are relied on:
    (an accepted-only form with the residual decomposition re-checked, or a proof that acceptance forces the routing).
 General obligation 12 OPEN.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 165: the stored arm is not needed; the END theorem rebuilt with the terminal arm only (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. Nineteen modules, clean in X20; landing check exits 0.
+Consumer, named first: RR_end_one_collision_duplicate_reuse; this round replaces it by a terminal-only variant.
+Answer to the routing question: acceptance does NOT force the verifier to issue the whole stored proof
+(accepted_no_whole_stored, on round 158's accepted witness: every issued verifier input is at most 4096 bytes, the
+stored wire is 55,815 bytes). Whether EACH hidden 32-byte window is issued is not decided, and no counterexample at
+that level is claimed.
+The consumer no longer needs it. Proved: ReusedAccept implies terminalResidual or TerminalArm or Collision or
+DuplicateHonestLeaf or Outside2 (the stored label-window arm is dropped from the decomposition). terminalResidual
+(reused acceptance off the terminal arm and the other four exclusions) can be LARGER than the old residual; its mass
+bound is proved anew through the scanner, the residual sum and Round119's chain, with the work coefficient and
+combinatorial term unchanged, not inferred from the old bound (the landing lead's check: the endpoint still charges
+every mass it needs). The END theorems, fixed and averaged, are rebuilt as
+Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse with eps for the TERMINAL arm only, plus eps_outside.
+No proposition constrains what the adversary submits or queries.
+Remaining at model level: the terminal-arm target (the adaptive label transport; TerminalTransport to be proved),
+OutsideTarget (11), FreshKS.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
