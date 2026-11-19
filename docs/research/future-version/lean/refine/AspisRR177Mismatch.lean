@@ -30,7 +30,8 @@ theorem staged_tree_not_fresh (coins : Fin Round168.coinCount)
   have address : input = Round174.hiddenAddress salt j := by
     have law := Round174.actual_hidden_address coins salt labels good H j
     dsimp only at law
-    have coord : (Round174.hiddenCoord j).val = 2 := rfl
+    have coord : (Round174.hiddenCoord j).val = 2 := by
+      norm_num [j,Round174.hiddenCoord,Round174.perCall]
     rw [coord,show 2 / Round168.Fixed.L = 0 from rfl,
       show 2 % Round168.Fixed.L = 2 from rfl] at law
     exact law
