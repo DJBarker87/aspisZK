@@ -13,7 +13,7 @@ theorem canonical_at3 {N : Usize} (nodes : Array Digest12 N) (i : Usize)
     (canon : CanonicalNodes12 nodes) (bound : i.val < N.val) :
     CanonicalWords11 (nodes[i.val]!) := by
   apply canon
-  simp only [Array.getElem!_Nat_eq,getElem!_pos (by simpa using bound)]
+  simp only [Array.getElem!_Nat_eq,getElem!_pos,show i.val < nodes.val.length from by simpa using bound]
   exact List.getElem_mem _
 
 theorem canonical_set3 {N : Usize} (nodes : Array Digest12 N) (i : Usize) (node : Digest12)
@@ -38,9 +38,6 @@ theorem carry_loop_frame3 (n : U64) (empty : EmptyRoots12) (f : Frontier12) (c :
     append_one_core_v1_loop n empty f c l = loop (carryBody3 n empty) (f,c,l) := by
   unfold append_one_core_v1_loop carryBody3
   congr 1
-  funext p
-  rcases p with ⟨f,c,l⟩
-  simp only [uncurry_apply_pair]
 
 theorem tree_bit_one3 (n : U64) (l : Usize) (bound : l.val < 20) :
     (U64.wrapping_shr n (UScalar.cast .U32 l) &&& (1#u64)) = 1#u64 ↔ bitNat3 n.val l.val = 1 := by
@@ -63,9 +60,10 @@ theorem carry_one_body3 (n : U64) (empty : EmptyRoots12) (f : Frontier12) (c out
   obtain ⟨_,er,rfl⟩ := spec_result (Array.index_usize_spec empty l (by scalar_tac))
   obtain ⟨_,up,rfl⟩ := spec_result (Array.update_spec f l (empty[l.val]!) (by scalar_tac))
   have hfr : f[l.val]! = f.val[l.val]'(by simpa using bound) := by
-    simp only [Array.getElem!_Nat_eq,getElem!_pos (by simpa using bound)]
+    simp only [Array.getElem!_Nat_eq,getElem!_pos,show l.val < f.val.length from by simpa using bound]
   have her : empty[l.val]! = empty.val[l.val]'(by simp; omega) := by
-    simp only [Array.getElem!_Nat_eq,getElem!_pos (by simp; omega)]
+    simp only [Array.getElem!_Nat_eq,getElem!_pos,show l.val < empty.val.length from by simp; omega]
+  rw [her] at up
   rw [hfr] at parent
   unfold carryBody3 append_one_core_v1_loop.body aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
   simp only [show l < 20#usize from by scalar_tac,ite_true,lift,bind_ok,

@@ -13,7 +13,7 @@ theorem internal_21_11_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     mixed_21_11 ⦃ fun out => out = state_21_12 ⦄ := by
     dsimp only [mixed_21_11,state_21_12]
     unfold aspis_statement.poseidon2.internal_linear_lazy
-    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make_val,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
+    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
     all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
@@ -33,7 +33,7 @@ theorem internal_21_12_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     mixed_21_12 ⦃ fun out => out = state_21_13 ⦄ := by
     dsimp only [mixed_21_12,state_21_13]
     unfold aspis_statement.poseidon2.internal_linear_lazy
-    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make_val,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
+    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
     all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
@@ -53,7 +53,7 @@ theorem internal_21_13_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     mixed_21_13 ⦃ fun out => out = state_21_14 ⦄ := by
     dsimp only [mixed_21_13,state_21_14]
     unfold aspis_statement.poseidon2.internal_linear_lazy
-    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make_val,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
+    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
     all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
@@ -73,7 +73,7 @@ theorem internal_21_14_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     mixed_21_14 ⦃ fun out => out = state_21_15 ⦄ := by
     dsimp only [mixed_21_14,state_21_15]
     unfold aspis_statement.poseidon2.internal_linear_lazy
-    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make_val,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
+    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
     all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
@@ -93,7 +93,7 @@ theorem internal_21_15_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     mixed_21_15 ⦃ fun out => out = state_21_16 ⦄ := by
     dsimp only [mixed_21_15,state_21_16]
     unfold aspis_statement.poseidon2.internal_linear_lazy
-    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make_val,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
+    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
     all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
@@ -113,7 +113,7 @@ theorem internal_21_16_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     mixed_21_16 ⦃ fun out => out = state_21_17 ⦄ := by
     dsimp only [mixed_21_16,state_21_17]
     unfold aspis_statement.poseidon2.internal_linear_lazy
-    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make_val,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
+    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
     all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
@@ -133,7 +133,7 @@ theorem internal_21_17_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     mixed_21_17 ⦃ fun out => out = state_21_18 ⦄ := by
     dsimp only [mixed_21_17,state_21_18]
     unfold aspis_statement.poseidon2.internal_linear_lazy
-    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make_val,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
+    simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
     all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
