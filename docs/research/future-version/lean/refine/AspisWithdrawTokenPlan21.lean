@@ -44,10 +44,6 @@ theorem token_plan21 (fixed : Fixed10)
     (obs : ObsTokenPlan21 pool token loader system (Accounts20 pool token loader system nativeLoader raw)
       bytes hints base g r) :
     let a := Accounts20 pool token loader system nativeLoader raw
-  change pair_forest.plan_terminal_withdrawal_v1 pool (Entry18 a) (a 0)
-    (MasterValue12 (bytes 0) (bytes 11) (bytes 15) deployment registry authority binding 1#u32 masterBump)
-    ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩ 11#usize hints =
-    .ok (.Ok (some (Plan21 token a hints.vault_authority)))
     pair_forest.plan_terminal_withdrawal_v1 pool (Entry18 a) (a 0)
       (MasterValue12 (bytes 0) (bytes 11) (bytes 15) deployment registry authority binding 1#u32 masterBump)
       ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩ 11#usize hints =
@@ -98,6 +94,7 @@ theorem token_plan21 (fixed : Fixed10)
       (a 15).key = token ∧ (a 15).is_signer = false ∧ (a 15).is_writable = false ∧ (a 15).executable = true := by
     simp [a,Accounts20,Accounts19,tokenKey]
   obtain ⟨o11,o12,o13,e11,e12,e13,s11,s12,s13,w11,w12,w13,o14,s14,w14,e14,k15,s15,w15,e15⟩ := metadata
+  dsimp only [a] at *
   simp only [pair_forest.plan_terminal_withdrawal_v1,end16,lift,bind_ok,token_suffix21,
     tokenAt,programOk,WithdrawalValue19,
     ctor 13,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,
