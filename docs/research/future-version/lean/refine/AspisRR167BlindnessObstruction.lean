@@ -18,14 +18,18 @@ def parentTest (label guess : State) : Program Bytes State Bool :=
   .ask (Fixed.nodeAddress label 0) fun root =>
     .ask (Fixed.nodeAddress guess 0) fun answer => .done (decide (root = answer))
 
+theorem parent_child (label : State) :
+    ((Fixed.nodeAddress label 0).drop 1).take 32 = bytes label := by
+  change (bytes label ++ bytes 0).take 32 = bytes label
+  rw [List.take_append,bytes_length,Nat.sub_self,List.take_zero,List.append_nil,
+    ← bytes_length label,List.take_length]
+
 theorem parent_address_injective :
     Function.Injective (fun label : State => Fixed.nodeAddress label 0) := by
   intro a b eq
   apply ReadScope.bytes_injective
   have take := congrArg (fun input : Bytes => (input.drop 1).take 32) eq
-  simpa only [Fixed.nodeAddress,List.append_assoc,List.drop_left,
-    List.length_singleton,List.drop_zero,List.take_append,bytes_length,
-    Nat.sub_self,List.take_zero,List.append_nil,List.take_length] using take
+  simpa only [parent_child] using take
 
 /-- The one suffix read cannot be a leaf read or a salt-derivation read.
 It nevertheless depends on the unpublished child via the retained parent. -/
@@ -66,9 +70,7 @@ theorem parent_supplies_guess (guess : State) :
   refine ⟨1,?_,?_⟩
   · simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
     omega
-  · simp only [Fixed.nodeAddress,List.append_assoc,List.drop_left,
-      List.length_singleton,List.drop_zero,List.take_append,bytes_length,
-      Nat.sub_self,List.take_zero,List.append_nil,List.take_length]
+  · exact parent_child guess
 
 /-- Exact statistical counterexample to leaf-or-derivation-only blindness.
 The honest publication is just a hashed parent; neither child is opened. -/
@@ -105,6 +107,7 @@ theorem fixed_satisfier_derivation_not_guessing (n : Nat)
   rw [hit]
   norm_num [Round163.N]
 
+#print axioms parent_child
 #print axioms parent_address_injective
 #print axioms parent_not_leaf_or_derivation
 #print axioms parent_test_same
