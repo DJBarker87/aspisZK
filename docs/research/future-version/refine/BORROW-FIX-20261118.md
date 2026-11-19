@@ -2178,3 +2178,34 @@ This is the satisfier the deposit's Layer 1 statement needed, relative to those;
 only premises left are adopted rows and the observation boundary. Next: the Layer 1 statement itself, clause by
 clause. No Layer 1 clause is proved yet; no suspension is lifted.
 Status: target not yet established.
+
+## Round 16
+
+Consumer: Layer 2 through `deposit_layer2_plug11`, with corrected consumer
+`deposit_layer2_plug16`. Answer (3): handler success holds relative to the
+retained rows and Obs, and Obs is consistent.
+
+All requested clauses were reached. Depth, vault PDA, each Token instruction
+operand/equality, SourceSites, scoped receipts, and RootSuccess, Endpoints4,
+Nested4, TokenEffects4 and Scope4 compile from the same unchanged antecedent.
+`Frames4` is false from that antecedent: `frame_counter16` preserves all its
+source/SDK facts and entry state while changing the unlinked physical
+lane/page lengths so the write guards fail. `round15_counterexample16`
+applies this construction to the exact round-15 relative witness and preserves
+its independent observation check.
+
+`frames16` proves the corrected clause under named
+`WritePhysicalAdmission16`, the three writes' numeric guards at their physical
+pre-states. `deposit_layer1_16 : Statement16` retains the entire original
+conclusion with that added RT admission target; the old statement is unchanged.
+The corrected Layer 2 plug compiles to the same single-transaction conclusion.
+The admission target is not claimed discharged or adopted by its name; deriving
+it from the RuntimeCpi unpassed-account frame and source bounds, and adding it
+to the joint witness, remains the exact blocker.
+
+[Round record](BORROW-FIX-ROUND16-20261118.md),
+[short receipts](BORROW-FIX-ROUND16-20261118-evidence/COMPILES.json), and
+[full statements](BORROW-FIX-ROUND16-20261118-evidence/STATEMENTS.md).
+Twenty-four modules and 42 theorem declarations have clean exact-source X21
+evidence; no unchanged compile was rerun. No suspension is lifted.
+Status: target not yet established.

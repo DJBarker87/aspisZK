@@ -1,0 +1,1454 @@
+[
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositAmount16.lean",
+    "source_sha256": "2e2e95102bdbc292e50e4475cfc2ccd2c3808dfab7df062a2948b7332bd2c868",
+    "git_revision": "35b8d21a7040d4e34ce77a2df71f01127d24bc28",
+    "attempt": "BFIX16-amount-01",
+    "exit": 0,
+    "wall_time": "0:01.48",
+    "peak_RSS_KiB": 4608580,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.amount16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositAuthority16.lean",
+    "source_sha256": "5b96fa2bd4c6c2b536fb758e1f5fe98a644fed10a07c62d2e09cc53a9515fbe2",
+    "git_revision": "35b8d21a7040d4e34ce77a2df71f01127d24bc28",
+    "attempt": "BFIX16-authority-01",
+    "exit": 0,
+    "wall_time": "0:01.49",
+    "peak_RSS_KiB": 4606992,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.authority16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositFrameCounter16.lean",
+    "source_sha256": "a4829d06d63ed9ada6db860e0ae42bbdca24a78c814de3685e5790269d075f08",
+    "git_revision": "f917f4795f70357543f93cdfc7f76ee8b98e2dff",
+    "attempt": "BFIX16-counter-01",
+    "exit": 1,
+    "wall_time": "0:01.84",
+    "peak_RSS_KiB": 4629840,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.flip_copy_diff16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.frame_counter16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositFrameCounter16.lean",
+    "source_sha256": "6594e4d456e4eb9c89c0d653524006f7cb5558c1016a439b63d6c9bb7045af4f",
+    "git_revision": "ae66133ac694b6884abc1f8fe072e90d0a7660b1",
+    "attempt": "BFIX16-counter-02",
+    "exit": 1,
+    "wall_time": "0:01.86",
+    "peak_RSS_KiB": 4626748,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.flip_copy_diff16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.frame_counter16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositFrameCounter16.lean",
+    "source_sha256": "1510cc62bfcdd3507fb863947cdfc390701347f96c202ccdc5dc4dc2687b9e6d",
+    "git_revision": "c6cf068d9b0110b25ebd4adb3a6694045330ccb8",
+    "attempt": "BFIX16-counter-03",
+    "exit": 1,
+    "wall_time": "0:01.88",
+    "peak_RSS_KiB": 4629404,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.flip_copy_diff16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.frame_counter16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositFrameCounter16.lean",
+    "source_sha256": "f6f86be0675fcc727399c2e0f3998ebb91398f06fd073dba1d99e6f26848f07f",
+    "git_revision": "058a7f693fce1fdba72d136bf2fd7c12546e3546",
+    "attempt": "BFIX16-counter-04",
+    "exit": 0,
+    "wall_time": "0:01.86",
+    "peak_RSS_KiB": 4642672,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.flip_copy_diff16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.frame_counter16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositDepth16.lean",
+    "source_sha256": "d34c0867bdc1841dbe0e9e0f3a227774a7a9cef8edd622ee11ec16bfb7ed28eb",
+    "git_revision": "8b3f8dd41522903146fd3d4be5bcdf0dd7fd8d04",
+    "attempt": "BFIX16-depth-01",
+    "exit": 0,
+    "wall_time": "0:01.53",
+    "peak_RSS_KiB": 4608016,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.depth16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositEndpoints16.lean",
+    "source_sha256": "286efe54eef20492ae3ed3e4a74c3451e240767d0a83e1c7614d1c13a47d00ea",
+    "git_revision": "90da9447b0c73a90709d0b254fd5b5747454a690",
+    "attempt": "BFIX16-endpoints-01",
+    "exit": 0,
+    "wall_time": "0:01.54",
+    "peak_RSS_KiB": 4612716,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.endpoints16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositFrames16.lean",
+    "source_sha256": "98f0cd47dfde2e33dd2850a88333377940e6aa60667613333a3ed99fcea9a12c",
+    "git_revision": "f78e0644e3f0b9fdc19f93c46a6cd2078533fa85",
+    "attempt": "BFIX16-frames-01",
+    "exit": 0,
+    "wall_time": "0:01.64",
+    "peak_RSS_KiB": 4622980,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.frames16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositLayer2Plug16.lean",
+    "source_sha256": "99292e7d2c44993459204b82917d105d810b680668908317a4b5a1749658389e",
+    "git_revision": "b44918ebd5230311c28bb9ce15a08dc01a4c6ebe",
+    "attempt": "BFIX16-layer2-01",
+    "exit": 0,
+    "wall_time": "0:01.57",
+    "peak_RSS_KiB": 4618480,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16Plug.deposit_layer2_plug16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositMint16.lean",
+    "source_sha256": "d11059a11b0e193291e14e9a38884ef9c06d05aa83e487cfe0a283a9b20d4821",
+    "git_revision": "35b8d21a7040d4e34ce77a2df71f01127d24bc28",
+    "attempt": "BFIX16-mint-01",
+    "exit": 0,
+    "wall_time": "0:01.53",
+    "peak_RSS_KiB": 4607140,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.mint16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositNested16.lean",
+    "source_sha256": "96abeed0d9522458e4af2df0dc807671dfb397bd8f7e4142ff64ce511d5295c6",
+    "git_revision": "83e1d08ef3f62954dcc71a3ed09b330bf85e577b",
+    "attempt": "BFIX16-nested-01",
+    "exit": 0,
+    "wall_time": "0:01.55",
+    "peak_RSS_KiB": 4612024,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.nested16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositProgramId16.lean",
+    "source_sha256": "6a3d0d591fb4a016aa82aa829bcb6830e04725c5a699f2cd828056d5db662267",
+    "git_revision": "35b8d21a7040d4e34ce77a2df71f01127d24bc28",
+    "attempt": "BFIX16-program-id-01",
+    "exit": 0,
+    "wall_time": "0:01.49",
+    "peak_RSS_KiB": 4607072,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.programId16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositReceipts16.lean",
+    "source_sha256": "5c05aa81887cdc558e93c83e18f009f544c5de812cae91fb44ef4dc6376008ee",
+    "git_revision": "def9a18850ea818240f64c10e80c6e2fb6d49e10",
+    "attempt": "BFIX16-receipts-01",
+    "exit": 0,
+    "wall_time": "0:01.65",
+    "peak_RSS_KiB": 4614844,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.shared16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.scoped_receipts16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositRootSuccess16.lean",
+    "source_sha256": "47a14970ebce12abcd36e426bc8994949fe645b33600182011f9a5b3a81ecdf2",
+    "git_revision": "90da9447b0c73a90709d0b254fd5b5747454a690",
+    "attempt": "BFIX16-root-01",
+    "exit": 0,
+    "wall_time": "0:01.52",
+    "peak_RSS_KiB": 4609496,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.rootSuccess16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositScope16.lean",
+    "source_sha256": "b7f27aa11ce60b937785dcf6a0561f04266acf6aa3f41ad4f72611190e4ccdc7",
+    "git_revision": "5d678fc8268198f533c9bbc56203c6c81f626f36",
+    "attempt": "BFIX16-scope-01",
+    "exit": 0,
+    "wall_time": "0:01.72",
+    "peak_RSS_KiB": 4616848,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.scope16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositSites16.lean",
+    "source_sha256": "e54ac7a8360037bce40090ef5049c03b2b6996562daa7427d9bb3f6c25c5876b",
+    "git_revision": "d857cfa583d74fd998d82c659740a43c2f079fd1",
+    "attempt": "BFIX16-sites-01",
+    "exit": 1,
+    "wall_time": "0:01.95",
+    "peak_RSS_KiB": 4614164,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.existing_writes16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.write_append16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.write_account_data_v1,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.to_bytes,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.source_sites16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositSites16.lean",
+    "source_sha256": "1ae9ade0d44a1fe4aa28efb00ddbb060d63b494400af1c7bb945ba64293867c3",
+    "git_revision": "8a3ea5e52448a4b84bebcdf9e525217821d0ffa2",
+    "attempt": "BFIX16-sites-02",
+    "exit": 1,
+    "wall_time": "0:01.79",
+    "peak_RSS_KiB": 4611748,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.existing_writes16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.write_append16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.write_account_data_v1,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.to_bytes,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.source_sites16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositSites16.lean",
+    "source_sha256": "6ed570ffe8772ab018da6e7c73c76839dbfd4ce6b5a1271d0e009e9acc99f0ae",
+    "git_revision": "8757fb74f7b909e6238d97b9b6b8a5ec6d7954bb",
+    "attempt": "BFIX16-sites-03",
+    "exit": 0,
+    "wall_time": "0:01.73",
+    "peak_RSS_KiB": 4621332,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.existing_writes16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.write_append16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.write_account_data_v1,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.to_bytes,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.source_sites16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositSource16.lean",
+    "source_sha256": "67c3b057660bdba29ad29bf34f5902e3e44a496eeb2147a7d995ac1e74ea0073",
+    "git_revision": "35b8d21a7040d4e34ce77a2df71f01127d24bc28",
+    "attempt": "BFIX16-source-01",
+    "exit": 0,
+    "wall_time": "0:01.58",
+    "peak_RSS_KiB": 4608852,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.source16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositStages16.lean",
+    "source_sha256": "cc4b95e428114aad7238d40998537eaa5f83eadba4616ec8e076a2d6d2ba1602",
+    "git_revision": "26f1f9a0b83f517f21b5359b1a6b003344d2c1f5",
+    "attempt": "BFIX16-stages-01",
+    "exit": 1,
+    "wall_time": "0:03.51",
+    "peak_RSS_KiB": 4635080,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.handler_stages16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.plan_count16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.select_eight16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.new_from_array,\n solana_sdk_ids.system_program.id,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.handler_same_page16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositStages16.lean",
+    "source_sha256": "d30fef23f58724917f8d658b1b12d36f7051d9eceb07096744dddd66d6e407fb",
+    "git_revision": "865c3ce660fc9ce1e71ce9a395db055bf78636c8",
+    "attempt": "BFIX16-stages-02",
+    "exit": 1,
+    "wall_time": "0:02.51",
+    "peak_RSS_KiB": 4632948,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.handler_stages16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.plan_count16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.select_eight16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.new_from_array,\n solana_sdk_ids.system_program.id,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.handler_same_page16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositStages16.lean",
+    "source_sha256": "961f5ffdf2401c3d8139bdd632c09ca4bdebe54a728dc9838627d539a690e476",
+    "git_revision": "d84a678b7a336c9ff372dd177b0ddbb9405d4a8e",
+    "attempt": "BFIX16-stages-03",
+    "exit": 1,
+    "wall_time": "0:02.45",
+    "peak_RSS_KiB": 4633060,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.handler_stages16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.plan_count16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.select_eight16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.new_from_array,\n solana_sdk_ids.system_program.id,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.handler_same_page16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositStages16.lean",
+    "source_sha256": "bbe1a315a4b3821c8c4ac9cb4e9c3b56e2ac21bf50058e50296a54513ebefd99",
+    "git_revision": "f4c73bfb4b72876f5547599f578639c32fb313c9",
+    "attempt": "BFIX16-stages-04",
+    "exit": 0,
+    "wall_time": "0:02.39",
+    "peak_RSS_KiB": 4638304,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.handler_stages16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.plan_count16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.select_eight16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.new_from_array,\n solana_sdk_ids.system_program.id,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.handler_same_page16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositLayer1Statement16.lean",
+    "source_sha256": "fcd326ea765d6af17abe2e34606934933b2c6de8837da740432bd2cb2edd5b39",
+    "git_revision": "b44918ebd5230311c28bb9ce15a08dc01a4c6ebe",
+    "attempt": "BFIX16-statement-01",
+    "exit": 0,
+    "wall_time": "0:01.57",
+    "peak_RSS_KiB": 4616052,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.deposit_layer1_16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.statement10_false16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositToken16.lean",
+    "source_sha256": "8fb809cc92363a5dc55d7e8ca9bd1f04b4010eb022586084df93864ed6e8dee2",
+    "git_revision": "aa15b4bdd7a25fb7883db53961eed9570e846983",
+    "attempt": "BFIX16-token-01",
+    "exit": 1,
+    "wall_time": "0:04.11",
+    "peak_RSS_KiB": 4647576,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.transfer_built16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.identity_token16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.token16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositToken16.lean",
+    "source_sha256": "cf5357306f2e9e32a450a2b2934a2f74dbe44529fc48480cb0c80be7d3e83313",
+    "git_revision": "83b9b6fdcbccf78cbd866190b9aa7de98233bb88",
+    "attempt": "BFIX16-token-02",
+    "exit": 1,
+    "wall_time": "0:04.01",
+    "peak_RSS_KiB": 4646664,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.transfer_built16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.identity_token16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.token16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositToken16.lean",
+    "source_sha256": "c9430e7a225cd473b9e364af4449c9256b6742dac483d4fda8f38d62a408df6f",
+    "git_revision": "c052c8cc8c7664d05a4663cb9226be4257178374",
+    "attempt": "BFIX16-token-03",
+    "exit": 0,
+    "wall_time": "0:04.03",
+    "peak_RSS_KiB": 4656892,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.transfer_built16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.identity_token16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16.token16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositTokenEffects16.lean",
+    "source_sha256": "9e2867cffba0f6322f02d02c49ef49dc356a700a6458e53e02bbad4383d8a5e8",
+    "git_revision": "cc2239e8f3482627bb5008f5d7cfdd8a1d32ced8",
+    "attempt": "BFIX16-token-effects-01",
+    "exit": 0,
+    "wall_time": "0:02.00",
+    "peak_RSS_KiB": 4618592,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.transfer_class16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.transfer_width16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.tokenEffects16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositTransferChecked16.lean",
+    "source_sha256": "80a0ee0e8b20b6ae1259aacf4a2abf74c7a4a20214422c572b4a9bb91a72f2b2",
+    "git_revision": "35b8d21a7040d4e34ce77a2df71f01127d24bc28",
+    "attempt": "BFIX16-transfer-checked-01",
+    "exit": 0,
+    "wall_time": "0:01.48",
+    "peak_RSS_KiB": 4607148,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.transferChecked16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositVault16.lean",
+    "source_sha256": "d4bed972b25377d441e680abe07140f40e45cc5dc6474cd440d2e9fe5f7f63df",
+    "git_revision": "fe723fe05ad8dfbfb1830a9daec70b058e7295c0",
+    "attempt": "BFIX16-vault-01",
+    "exit": 1,
+    "wall_time": "0:05.63",
+    "peak_RSS_KiB": 4647864,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.ne_false16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq]",
+      "'AspisRefine.BorrowFix16.plan_identity16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.identity_vault16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.vault16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositVault16.lean",
+    "source_sha256": "390135a27e4ce76ad050b118da061e3abb7caa4d56c80320d1b684032b7444a8",
+    "git_revision": "51f2ab2d58f6edfebe1808c4d56eb506578c6c8b",
+    "attempt": "BFIX16-vault-02",
+    "exit": 1,
+    "wall_time": "0:05.06",
+    "peak_RSS_KiB": 4646028,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.ne_false16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq]",
+      "'AspisRefine.BorrowFix16.plan_identity16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.identity_vault16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.vault16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositVault16.lean",
+    "source_sha256": "0c8177b6ac4d6e8c7d003d082ff872773311c2b3a5611606723dbb3d367f4874",
+    "git_revision": "d0c2b750c7d8cc532d69cfdc6bbb5c487e152f94",
+    "attempt": "BFIX16-vault-03",
+    "exit": 0,
+    "wall_time": "0:03.07",
+    "peak_RSS_KiB": 4656000,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.ne_false16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq]",
+      "'AspisRefine.BorrowFix16.plan_identity16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.identity_vault16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]",
+      "'AspisRefine.BorrowFix16.vault16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositVaultRole16.lean",
+    "source_sha256": "fa3682f5efce9b4a85faf62511b067a1e69864e0c7e6487cbe58674e7cae80a8",
+    "git_revision": "35b8d21a7040d4e34ce77a2df71f01127d24bc28",
+    "attempt": "BFIX16-vault-role-01",
+    "exit": 0,
+    "wall_time": "0:01.51",
+    "peak_RSS_KiB": 4606904,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.vaultRole16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositWitnessCounter16.lean",
+    "source_sha256": "96d1774bedcef3a477caae313a5f7585e9572219d981044a915796bb9520c683",
+    "git_revision": "a2ca01943c0c9640a58305842f085723dc970327",
+    "attempt": "BFIX16-witness-counter-01",
+    "exit": 0,
+    "wall_time": "0:01.65",
+    "peak_RSS_KiB": 4749716,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.witness_antecedent16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]",
+      "'AspisRefine.BorrowFix16Witness.round15_counterexample16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.invoke_copy_two_v1,\n account_write.invoke_copy_v1,\n account_write.invoke_signed_copy_owner_and_account_v1,\n account_write.invoke_signed_copy_two_v1,\n account_write.invoke_signed_copy_v1,\n account_write.write_account_data_v1,\n processor.runtime_stack_height_v1,\n solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,\n solana_rent.Rent,\n solana_sdk_ids.bpf_loader_upgradeable.id,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.data_len,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_program.program.invoke,\n solana_program.program.invoke_signed,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_rent.Rent.is_exempt,\n solana_rent.Rent.minimum_balance,\n solana_sdk_ids.bpf_loader.id,\n solana_sdk_ids.loader_v4.id,\n solana_sdk_ids.native_loader.id,\n solana_sdk_ids.system_program.id,\n solana_system_interface.instruction.allocate,\n solana_system_interface.instruction.assign,\n solana_system_interface.instruction.create_account,\n solana_system_interface.instruction.transfer,\n Slice.Insts.CoreCmpPartialEqArray.eq,\n Slice.Insts.CoreCmpPartialEqArray.ne,\n core.option.Option.unwrap_or_default,\n core.result.Result.and_then,\n core.result.Result.is_err,\n core.result.Result.is_ok_and,\n core.result.Result.ok,\n core.slice.Slice.chunks,\n core.slice.iter.Chunks,\n solana_account_info.AccountInfo.impl.lamports,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,\n solana_rent.Rent.Insts.Solana_sysvarSysvar.get,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref,\n core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositWriteBounds16.lean",
+    "source_sha256": "eefdb76e742097b0de1974cb75e514b304d5f3f27bf7833b7fc8322a31006ef3",
+    "git_revision": "85e2feba3fca9f1d279280e5522544b77eefb4df",
+    "attempt": "BFIX16-write-bounds-01",
+    "exit": 1,
+    "wall_time": "0:01.73",
+    "peak_RSS_KiB": 4610504,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.small_mod16' depends on axioms: [propext, Quot.sound]",
+      "'AspisRefine.BorrowFix16.append_ends_positive16' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.write_successes16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.write_account_data_v1,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.to_bytes,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisDepositWriteBounds16.lean",
+    "source_sha256": "a232766aff954711a1da70739281544eae1702abe43ae66a9442f4c05220868e",
+    "git_revision": "0fa3b1d8004dcc016e67726751ddb02ae328baa7",
+    "attempt": "BFIX16-write-bounds-02",
+    "exit": 0,
+    "wall_time": "0:01.75",
+    "peak_RSS_KiB": 4626140,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh_bytes": 6442450944,
+      "MemoryMax_bytes": 8589934592,
+      "MemorySwapMax_bytes": 0
+    },
+    "axioms_output": [
+      "'AspisRefine.BorrowFix16.small_mod16' depends on axioms: [propext, Quot.sound]",
+      "'AspisRefine.BorrowFix16.append_ends_positive16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]",
+      "'AspisRefine.BorrowFix16.write_successes16' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n account_write.write_account_data_v1,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.to_bytes,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]"
+    ],
+    "LEAN_PATH": [
+      "objs-x21",
+      "../phash/objs-x21",
+      "../../state-rekey/objs-x21",
+      "../rekey/objs-x21",
+      "../vault/objs-x21",
+      "../vcons/objs-x21",
+      "../sraw/objs-x21",
+      "../../x21env/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a"
+  }
+]
