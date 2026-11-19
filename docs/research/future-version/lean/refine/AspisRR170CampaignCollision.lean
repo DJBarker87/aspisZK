@@ -58,6 +58,7 @@ theorem campaign_leaf_issued (t : Nat → State)
   rw [(Round168.Fixed.tracked_source t H).1]
   unfold Round168.Fixed.jointLog Round163Core.jointLog
   apply List.mem_append_left
+  apply List.mem_append_left
   have mem := indexed_leaf_issued (Round168.Fixed.saltAt t H (Round156.base 0))
     (Round156.base 0) H 18 0 j bound
   simpa only [Nat.mul_zero,Nat.zero_add,Round168.Fixed.indexedAddress,
