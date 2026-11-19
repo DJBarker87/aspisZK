@@ -43,9 +43,10 @@ theorem compression_from_cell3 (left right : Digest12) (out : State)
       aspis_statement.poseidon2.DIGEST_ELEMS aspis_statement.poseidon2.POSEIDON2_WIDTH
     step*
     case out => exact out
-    all_goals have copied : (index_mut_back1 s5).val = left.val++right.val := by
-      simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice,Slice.from_val]
-      simp [Array.repeat,List.setSlice!,left.length_eq,right.length_eq,List.take_append,List.drop_append]
+    all_goals
+      have copied : (index_mut_back1 s5).val = left.val++right.val := by
+        simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice,Slice.from_val]
+        simp [Array.repeat,List.setSlice!,left.length_eq,right.length_eq,List.take_append,List.drop_append]
     all_goals try ((first | rw [i_post] | rw [i1_post]); rw [sub];
       simp only [index_val3,UScalar.ofNatCore_val_eq]; omega)
     case hx =>
