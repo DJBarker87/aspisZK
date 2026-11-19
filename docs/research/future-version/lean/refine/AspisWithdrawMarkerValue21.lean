@@ -27,7 +27,9 @@ theorem marker_valid21 (master deployment profile release : Array U8 32#usize)
   simp [aspis_statement.pool_v1.incremental_merkle.POOL_V1_LEAF_CAPACITY,
     aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,
     aspis_statement.pool_v1.nullifier_marker.digest_is_canonical,ZeroDigest11,
-    aspis_core.field.P,Array.index_usize,Array.repeat,lift,bind_tc_eq]
+    aspis_core.field.P,Array.index_usize,Array.repeat,lift,bind_tc_eq,
+    HShiftLeft.hShiftLeft,UScalar.shiftLeft_UScalar,UScalar.shiftLeft,
+    UScalar.ofNatCore_val_eq,UScalarTy.U64_numBits_eq]
 
 /-- Marker encoding and seed packing remain precisely named plain targets.
 They have no AccountInfo, borrow or runtime input. -/
@@ -71,7 +73,7 @@ theorem marker_relative21 (fixed : Fixed10) (closed : ClosedMarker21)
   exact marker_plan21 fixed pool a _ image seed g r
     (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19])
     (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19])
-    (by intro equal; have bad := unique equal; exact Fin.noConfusion bad)
+    (by intro equal; have bad := unique equal; have impossible := congrArg Fin.val bad; norm_num at impossible)
     bytes encoded address obs.2.1 obs.2.2
 
 #print axioms marker_valid21
