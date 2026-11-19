@@ -140,14 +140,17 @@ def build(funs,indices):
     for kind,count,emitted in [('initial',4,'EXTERNAL_INITIAL'),('final',4,'EXTERNAL_FINAL'),('internal',14,'INTERNAL')]:
         for i in range(count):
             constants+=f'''theorem lookup_{kind}_{i:02d}_3 : Array.index_usize aspis_statement.poseidon2.{emitted} {u(i)} = .ok {const(kind,i)} := by
-  obtain ⟨_,he,rfl⟩ := spec_result (Array.index_usize_spec aspis_statement.poseidon2.{emitted} {u(i)} (by decide))
+  obtain ⟨_,he,rfl⟩ := spec_result (Array.index_usize_spec aspis_statement.poseidon2.{emitted} {u(i)} (by simp only [Array.length,Array.length_eq,index_val3,UScalar.ofNatCore_val_eq]; decide))
   rw [he]
+  simp only [index_val3]
   unfold aspis_statement.poseidon2.{emitted}
   all_goals congr 1
 #print axioms lookup_{kind}_{i:02d}_3
 '''
         constants+=f'''theorem length_{kind}_3 : Slice.len (Array.to_slice aspis_statement.poseidon2.{emitted}) = {u(count)} := by
-  simpa only [index3] using array_len12 aspis_statement.poseidon2.{emitted}
+  apply UScalar.eq_of_val_eq
+  rw [Slice.len_val,Array.length_to_slice]
+  simp only [index_val3,UScalar.ofNatCore_val_eq]
 #print axioms length_{kind}_3
 '''
     files['Constants3']=constants+END
