@@ -41,7 +41,7 @@ theorem derive_injective (seedTape : Nat → State) (a b i j : Nat) (ha : a ≤ 
     have take32 (s : State) : (bytes s).take 32 = bytes s := by
       rw [← bytes_length s,List.take_length]
     simpa only [derive,List.append_assoc,List.drop_left,List.take_append,bytes_length,
-      Nat.sub_self,List.take_zero,List.append_nil,take32] using suffix
+      Nat.sub_self,Nat.zero_sub,List.take_zero,List.append_nil,List.nil_append,take32] using suffix
   exact ⟨Round157.salt_call a b i j ha hb same,
     Round157.salt_position _ _ i j (by dsimp [L] at hi; omega) (by dsimp [L] at hj; omega) same⟩
 
