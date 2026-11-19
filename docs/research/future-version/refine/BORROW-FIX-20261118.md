@@ -2231,3 +2231,19 @@ The missing fact is already an adopted row: RuntimeCpi, "a CPI changes no accoun
 the lane (1) and page (2) are unpassed. So the next round derives WritePhysicalAdmission16 from that adopted row at
 this one occurrence (no new trust), and extends the joint witness to Statement16.
 No suspension is lifted. Status: target not yet established.
+
+
+## Round 17
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; the proved corrected consumer is `deposit_layer2_plug17`.
+Answer (3): Statement17 is a COMPLETE Layer 1 theorem for ExistingSamePage deposit relative to adopted rows, the stated domain and observation boundary; its complete joint satisfier retains candidate rows A/B with the owner. No suspension is lifted.
+
+`write_physical_admission17` derives all three physical write-guard triples from the successful emitted checks, carried/entry read linkage, the adopted RuntimeCpi unpassed-account frame at this one Token CPI, and the preceding writes. `Statement17` replaces the round-16 admission hypothesis with that occurrence frame and preserves the entire original conclusion. `deposit_layer1_17` and its Layer 2 plug compile.
+
+`witness_token_frame17` proves the frame on the same physical trace independently of SDK observations. `relative_whole_and_consistent17` extends the round-15 joint witness to the exact strengthened antecedent while preserving its independent finite observation check, candidate A/B, domains and conditional Obs14 boundary. No Closed computation or write-admission hypothesis remains.
+
+Eight new modules and eleven theorem declarations have exact-source X21 receipts. All final axiom outputs use only the permitted logical axioms and the same 52 mapped pinned emitted declarations. The owner disposition of A/B and explicit lead review of this complete theorem plus joint satisfier are required before any VAULT-CONS lift for the covered kind; other execution kinds and the named re-establishments remain out of scope.
+
+[Round record](BORROW-FIX-ROUND17-20261118.md), [receipts](BORROW-FIX-ROUND17-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND17-20261118-evidence/STATEMENTS.md).
+
+Status: target not yet established.
