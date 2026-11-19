@@ -42,6 +42,7 @@ theorem bound_ask {O : Type} (H : Bytes → State) (a : Bytes)
 def Short {C : Type} : Sampler (Addr SelectedTranscriptParams.L) State C → Prop
   | .done _ => True
   | .ask a k => a.toBytes.length ≤ 4096 ∧ ∀ s, Short (k s)
+  | .multi _ _ _ _ => False
 
 private theorem short_eval {C : Type} (H : Addr SelectedTranscriptParams.L → State)
     (s : Sampler (Addr SelectedTranscriptParams.L) State C) (h : Short s) :
@@ -53,6 +54,7 @@ private theorem short_eval {C : Type} (H : Addr SelectedTranscriptParams.L → S
     rcases List.mem_cons.mp mem with rfl | mem
     · exact h.1
     · exact ih _ (h.2 _) av mem
+  | multi _ _ _ _ _ => exact False.elim h
 
 private theorem squeeze_length (s : State) :
     (squeezeA SelectedTranscriptParams.params s).toBytes.length = 33 := by
@@ -62,7 +64,7 @@ private theorem advance_length (s : State) :
     (advanceA SelectedTranscriptParams.params s).toBytes.length = 33 := by
   simp [advanceA,Addr.toBytes_ofBytes,advance,bytes_length]
 
-private theorem absorb_length (s : State) (m : SelectedTranscriptParams.Message) (l : Byte) :
+private theorem absorb_length (s : State) (m : SelectedTranscriptParams.Message) (l : AspisV8R19.DuplexFrames.Byte) :
     (absorbA SelectedTranscriptParams.params s l m.val m.property).toBytes.length ≤ 4096 := by
   have h := m.property
   simp only [absorbA,Addr.toBytes_ofBytes,absorb,List.length_append,bytes_length,
@@ -90,7 +92,8 @@ private theorem short_sampler (i : Nat) (P : LiteralTranscript.Prefix)
     | initial root =>
       simp only [UnifiedSampler.samp,DuplexSamplers.initial,Short]
       refine ⟨?_,fun s => ⟨?_,fun t => ⟨?_,fun _ => ⟨?_,fun _ => trivial⟩⟩⟩⟩
-      · simpa only [PublicInitFrame.addr,Addr.toBytes_ofBytes,PublicInitFrame.frame_length] using pub
+      · rw [PublicInitFrame.addr,Addr.toBytes_ofBytes,PublicInitFrame.frame_length]
+        exact pub
       · rw [PublicInitFrame.row0_bytes]
         simp [bytes_length]
       · rw [squeeze_length]; omega
@@ -173,18 +176,18 @@ theorem level_bound (H : Bytes → State) (fuel : Nat) (live : Live) (nodes : By
         split
         · exact bound_done H _
         · apply bound_ask
-          · rw [BinMerkle32Path.nodeInput_length]; unfold 4096; omega
+          · rw [BinMerkle32Path.nodeInput_length]; omega
           · intro d; exact bound_bind H _ _ (ih _ _) (fun _ => bound_done H _)
       | cons j tail =>
         simp only [runLevel]
         split
         · apply bound_ask
-          · rw [BinMerkle32Path.nodeInput_length]; unfold 4096; omega
+          · rw [BinMerkle32Path.nodeInput_length]; omega
           · intro d; exact bound_bind H _ _ (ih _ _) (fun _ => bound_done H _)
         · split
           · exact bound_done H _
           · apply bound_ask
-            · rw [BinMerkle32Path.nodeInput_length]; unfold 4096; omega
+            · rw [BinMerkle32Path.nodeInput_length]; omega
             · intro d; exact bound_bind H _ _ (ih _ _) (fun _ => bound_done H _)
 
 theorem levels_bound (H : Bytes → State) (n : Nat) (live : Live) (nodes : Bytes) :
