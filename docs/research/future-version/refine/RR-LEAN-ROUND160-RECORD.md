@@ -240,4 +240,6 @@ Next deliverable: attach a saved-coordinate census and the actual salt
 sampler to the END source, or prove its correct law/transport and any loss.
 Obligation 10 is not closed by the conditional theorem.
 
+landing check exits 0
+
 Status: target not yet established.
