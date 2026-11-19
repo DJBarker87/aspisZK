@@ -61,6 +61,7 @@ def log (a : Nat → Bytes) (t : Table Bytes State) :
 
 /-- Only leaves can have installed answers. Every internal cell is drawn
 independently; the freshness indicator later selects its logical first write. -/
+set_option pp.all true in
 theorem product_law (a : Nat → Bytes) (installed : Table Bytes State)
     (noParents : ∀ l r, installed (Fixed.nodeAddress l r) = none)
     (tree : Round176.HashTree) (score : View Bytes State State → ℚ) :
