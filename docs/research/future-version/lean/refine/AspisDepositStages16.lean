@@ -51,8 +51,10 @@ theorem plan_count16
   unfold pair_forest.require_exact_account_count at observed
   simp only [Slice.len,EntrySlice10,Slice.from_val,List.length_cons,List.length_nil] at observed
   split at observed
-  · assumption
   · accepted_steps observed
+  · rename_i noDiff
+    have same : (8#usize) = count := by simpa using noDiff
+    exact same.symm
 
 theorem select_eight16
     (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
@@ -66,7 +68,7 @@ theorem select_eight16
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     first
-    | have impossible := congrArg (fun x => x.2.2.val) he
+    | solve | have impossible := congrArg (fun x => x.2.2.val) he
       norm_num [pair_forest.FOREST_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT,
         pair_forest.FOREST_DEPOSIT_ROLLOVER_ACCOUNT_COUNT] at impossible
     | have hs := congrArg (fun x => x.2.1) he
