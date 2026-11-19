@@ -139,3 +139,5 @@ Out of scope: other execution kinds, including fresh page/rollover and marker-cr
 Next deliverable: construct the one common withdrawal request/checkpoint/lane tuple and full finite observation check, join the six sufficient handler precursors, then prove Statement18's clauses in the next clause round. The current statement-level Layer 2 plugs are already available for that theorem.
 
 Status: target not yet established.
+
+landing check exits 0.

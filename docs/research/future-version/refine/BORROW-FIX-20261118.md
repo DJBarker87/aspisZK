@@ -2289,3 +2289,5 @@ The initial request-computation target omitted the anchor capacity and is refute
 [Round record](BORROW-FIX-ROUND18-20261118.md), [receipts](BORROW-FIX-ROUND18-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND18-20261118-evidence/STATEMENTS.md), [observation frontier](BORROW-FIX-ROUND18-20261118-evidence/EXTERNAL-SITES.md).
 
 No suspension is lifted. Status: target not yet established.
+
+landing check exits 0.
