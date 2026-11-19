@@ -53,8 +53,8 @@ theorem continuation_values_final22 (fixed : Fixed10)
   have nextBound : next.tree.next_leaf_index.val ≤ 1048576 := by rw [nextIndex]; change (2#u64).val ≤ 1048576; decide
   have nextCanonical : CanonicalWords11 next.tree.root := by rw [nextRoot]; exact zero_canonical11
   have nextNodes : CanonicalNodes12 next.tree.frontier := by rw [nextFrontier]; exact frontier.1
-  obtain ⟨nextImage,nextEncoded⟩ := closed.1 next nextNonzero nextRange nextBound nextCanonical nextNodes
-  obtain ⟨resultImage,resultEncoded⟩ := closed.2.1 result valid
+  obtain ⟨nextImage,nextEncoded⟩ := closed.2.2.1 next nextNonzero nextRange nextBound nextCanonical nextNodes
+  obtain ⟨resultImage,resultEncoded⟩ := closed.2.2.2.1 result valid
   exact ⟨result,next,nextImage,resultImage,rfl,against,nextOk,nextEncoded,resultEncoded,
     closed.2.2.2.2 fixed.2.2.2.2.1 result resultImage resultEncoded⟩
 
