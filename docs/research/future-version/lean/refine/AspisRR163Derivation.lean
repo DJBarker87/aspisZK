@@ -33,34 +33,36 @@ theorem derive_injective (a b i j : Nat) (ha : a ≤ 1) (hb : b ≤ 1)
   have same : Round157.salt (Round156.base a) i = Round157.salt (Round156.base b) j := by
     apply ReadScope.bytes_injective
     simpa only [derive,List.append_assoc,List.drop_left,List.take_append,bytes_length,
-      Nat.sub_self,List.take_zero,List.append_nil,List.take_length] using suffix
+      Nat.sub_self,List.take_zero,List.append_nil,← bytes_length (Round157.salt (Round156.base a) i),
+      ← bytes_length (Round157.salt (Round156.base b) j),List.take_length] using suffix
   exact ⟨Round157.salt_call a b i j ha hb same,
-    Round157.salt_position _ _ i j (by omega) (by omega) same⟩
+    Round157.salt_position _ _ i j (by dsimp [L] at hi; omega) (by dsimp [L] at hj; omega) same⟩
 
 theorem address_injective : Function.Injective address := by
   intro i j eq
   have pair := derive_injective (i.val/L) (j.val/L) (i.val%L) (j.val%L)
     (by have := i.isLt; dsimp [L,N] at *; omega)
     (by have := j.isLt; dsimp [L,N] at *; omega)
-    (Nat.mod_lt _ (by omega)) (Nat.mod_lt _ (by omega)) eq
+    (Nat.mod_lt _ (by decide : 0 < L)) (Nat.mod_lt _ (by decide : 0 < L)) eq
   apply Fin.ext
   have a := Nat.mod_add_div i.val L
   have b := Nat.mod_add_div j.val L
-  omega
+  rw [pair.1,pair.2] at a
+  exact a.trans b.symm
 
 def readAll : List Bytes → Program Bytes State Unit
   | [] => .done ()
-  | a::as => .ask a fun _ => readAll as
+  | a::rest => .ask a fun _ => readAll rest
 
 def inputs (a : Nat) : List Bytes := List.ofFn (fun i : Fin L => derive a i.val)
 def sample (a : Nat) (_ : Fin 1) : Program Bytes State Public :=
   bind (readAll (inputs a)) fun _ => Round155.sample Round155.fixedPublic a 0
 
-theorem readAll_eval (H : Bytes → State) (as : List Bytes) :
-    eval H (readAll as) = (as.map (fun a => (a,H a)),()) := by
-  induction as with
+theorem readAll_eval (H : Bytes → State) (rest : List Bytes) :
+    eval H (readAll rest) = (rest.map (fun a => (a,H a)),()) := by
+  induction rest with
   | nil => rfl
-  | cons a as ih => simp only [readAll,eval,ih,List.map_cons]
+  | cons a rest ih => simp only [readAll,eval,ih,List.map_cons]
 
 theorem sample_eval (H : Bytes → State) (a : Nat) :
     eval H (sample a 0) = ((inputs a).map (fun z => (z,H z)) ++ [([],H [])],Round155.fixedPublic) := by
@@ -86,9 +88,11 @@ theorem call_provider : ChronologicalProviderFixed 1 (Round89.cellCount 18+75) c
 theorem call_law : ConditionalTableLawFixed (Round47.simulator callRuns) 1 callCode := by
   refine ⟨by omega,?_,?_⟩
   · intro x h
-    exact (Round163Core.published_law (salts h) (Round156.base h.replies.length)).2.1 x h
+    simpa only [Round47.simulator,callRuns] using
+      (Round163Core.published_law (salts h) (Round156.base h.replies.length)).2.1 x h
   · intro x h f
-    exact (Round163Core.published_law (salts h) (Round156.base h.replies.length)).2.2 x h f
+    simpa only [Round47.simulator,callRuns,callCode] using
+      (Round163Core.published_law (salts h) (Round156.base h.replies.length)).2.2 x h f
 
 theorem call_sourceBudget : Round71.SourceOpeningBudget callCode :=
   fun seed x h H => Round163Core.published_sourceBudget (salts h) (Round156.base h.replies.length) seed x h H
