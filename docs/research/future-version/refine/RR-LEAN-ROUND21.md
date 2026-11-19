@@ -8858,3 +8858,23 @@ Also proved, as components: blindness at a finite fresh parent frontier for ANY 
 and erasure of the honest tree cache until the first salt or child window (tree_terminal_cache). Not yet: the
 whole-campaign publication law reduced to the eligible unshown labels, and so the every-adversary eps_terminal.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 171 (partial): the terminal-arm formula for a structural honest class; campaign membership open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Six modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. The every-adversary terminal-arm
+target is NOT proved for the campaign.
+Finding (conditional_uniformity_counterexample): conditioning on "no Collision" makes a hidden leaf answer NON-uniform
+(it must differ from the published root), so blindness cannot be stated as "uniform given the good branch". Corrected
+form, proved: keep the good-branch indicator while transporting to independent samples, and drop it only for a
+nonnegative score (unnormalized domination; never divide by the good branch's mass).
+Proved for a structural class of HONEST code, PublicationFrontier (each parent input is the parent encoder of a
+hidden left child and any right child; every other honest cache write contains a hidden-label window or a
+secret-seed match; no adversary, probability or transport field): for EVERY suffix program, the first-bad submass is
+at most W * B / 2^256 + Q * S / 2^256, with W = 64 * (C_H + k * C_V) giving terminalEps B C_H k Q S
+(publication_frontier_bound, frontier_work_bound). No alias or birthday term is added; Collision stays the one charge.
+On round 168's fixture: the END bound with this accounting and its tape average.
+Open: round 168's whole campaign is not proved to be in the class, because the honest code legitimately re-reads
+(openings, semantic replays) and those repeats must be factored through their logical cells; the census of eligible
+unshown labels; and the join to the original experiment.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
