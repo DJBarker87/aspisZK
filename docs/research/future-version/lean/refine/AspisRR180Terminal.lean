@@ -12,7 +12,8 @@ open Round178 Round179
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round168.campaign Round168.Fixed.campaign
   Round104.materialize Round174.twoCallProgram Round174.stagedTable
-  Round168.Fixed.terminal
+  Round168.Fixed.terminal Round168.Fixed.firstTrack Round168.Fixed.secondTrack
+  AspisR33.HitMass.verifier
 
 /-- The existing campaign's public suffix: the probe and all verifier reads. -/
 def endSuffix (f : Input) (D : LiteralByteProtocol.Decoder) (_left right : Reply) :
@@ -20,6 +21,31 @@ def endSuffix (f : Input) (D : LiteralByteProtocol.Decoder) (_left right : Reply
   .ask Round168.Fixed.probe fun v =>
     AspisR33.HitMass.verifier D AspisR33.dV_aspisR33
       (if v = 0 then f else right.getD (Round155.fallback Round155.fixedPublic))
+
+attribute [local irreducible] endSuffix
+
+theorem coll_log {O P : Type} (iv : State) (Q : Nat) (v : View Bytes State O)
+    (w : View Bytes State P) (same : v.1 = w.1) :
+    BinCombinedMerkleCollision.Coll iv Q v ↔ BinCombinedMerkleCollision.Coll iv Q w := by
+  unfold BinCombinedMerkleCollision.Coll BinRawByteCollisionTargets.event
+  rw [same]
+
+theorem captured_post_eval {O : Type} (tape : Nat → State)
+    (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
+    (eval H (Round174.twoCallProgram tape (fun l r => Round87.capture (post l r)))).2 =
+      eval H (post (Round168.Fixed.firstTrack tape H).2.1.reply
+        (Round168.Fixed.secondTrack tape H).2.1.reply) := by
+  simp only [Round174.two_call_eval,Round87.capture_eval]
+
+theorem terminal_log_replay (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
+    (log : List (Bytes × State)) (o : Outcome) (row : Program Bytes State Bool)
+    (same : row = AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 o.forgery)
+    (consistent : ∀ e ∈ log, e.2 = H e.1)
+    (sub : ∀ input ∈ (eval H row).1.map Prod.fst, input ∈ log.map Prod.fst) :
+    (eval (OracleProgramReplay.oracleOf log)
+      (AspisRR.experiment D AspisR33.dV_aspisR33 (.done o))).1 = (eval H row).1 := by
+  have replay := OracleProgramReplay.eval_oracleOf H row log consistent sub
+  simpa only [same,AspisRR.experiment,eval_bind,eval,List.nil_append] using congrArg Prod.fst replay
 
 theorem end_suffix_log (tape : Nat → State) (f : Input)
     (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
@@ -33,7 +59,11 @@ theorem end_program_log (tape : Nat → State) (f : Input)
     (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     (eval H (Round174.twoCallProgram tape (endSuffix f D))).1 =
       (run H (Round168.Fixed.campaign tape f D)).1 := by
-  rw [Round174.two_call_eval,end_suffix_log,(Round168.Fixed.actual tape f D H).1]
+  rw [Round174.two_call_eval]
+  change Round174.pairLog tape H ++
+    (eval H (endSuffix f D (Round168.Fixed.firstTrack tape H).2.1.reply
+      (Round168.Fixed.secondTrack tape H).2.1.reply)).1 = _
+  rw [end_suffix_log,(Round168.Fixed.actual tape f D H).1]
   rfl
 
 theorem end_program_budget (tape : Nat → State) (f : Input)
@@ -50,24 +80,17 @@ theorem end_terminal_replay (tape : Nat → State) (f : Input)
     (Round64.terminal D (run H (Round168.Fixed.campaign tape f D))).1 =
       (eval H (Round168.Fixed.terminal tape f D H)).1 := by
   let T := Round168.Fixed.campaign tape f D
-  let z := run H T
-  let row := Round168.Fixed.terminal tape f D H
-  have projection : z.1 = (eval H (erase T)).1 := congrArg Prod.fst (run_projection H T)
-  have sub : ∀ input ∈ (eval H row).1.map Prod.fst, input ∈ z.1.map Prod.fst := by
-    intro input mem
-    change input ∈ (run H T).1.map Prod.fst
-    rw [show T = Round168.Fixed.campaign tape f D from rfl,(Round168.Fixed.actual tape f D H).1]
-    simp only [List.map_append,List.map_cons,List.mem_append,List.mem_cons] at *
+  have projection : (run H T).1 = (eval H (erase T)).1 := congrArg Prod.fst (run_projection H T)
+  apply terminal_log_replay D H (run H T).1 (run H T).2.1.1
+    (Round168.Fixed.terminal tape f D H)
+  · rw [(Round168.Fixed.actual tape f D H).2.1]
+    rfl
+  · rw [projection]; exact FS.eval_consistent H _
+  · intro input mem
+    change input ∈ (run H (Round168.Fixed.campaign tape f D)).1.map Prod.fst
+    rw [(Round168.Fixed.actual tape f D H).1]
+    simp only [List.map_append,List.map_cons,List.mem_append,List.mem_cons]
     exact Or.inr (Or.inr mem)
-  have replay := OracleProgramReplay.eval_oracleOf H row z.1
-    (by rw [projection]; exact FS.eval_consistent H _) sub
-  have outcome : z.2.1.1 = Round168.Fixed.outcome f (Round168.Fixed.secondTrack tape H).2.1
-      (H Round168.Fixed.probe) := (Round168.Fixed.actual tape f D H).2.1
-  change (eval (Round56.oracle z)
-    (AspisRR.experiment D AspisR33.dV_aspisR33 (.done z.2.1.1))).1 = (eval H row).1
-  rw [outcome]
-  simpa only [AspisRR.experiment,eval_bind,eval,Round168.Fixed.terminal,Round56.oracle,
-    List.nil_append,row] using congrArg Prod.fst replay
 
 /-- Pointwise consumer inclusion into the exact clean suffix score. -/
 theorem terminal_clean_score (coins : Fin Round168.coinCount)
@@ -83,13 +106,15 @@ theorem terminal_clean_score (coins : Fin Round168.coinCount)
   intro K
   let tape := Round168.expand (Round168.decodeCoins coins)
   let v := eval K (Round174.twoCallProgram tape (fun l r => Round87.capture (endSuffix f D l r)))
+  change (if Round170.chargedTerminal D iv Round168.Fixed.Q (run K (Round168.campaign coins f D))
+    then (1:ℚ) else 0) ≤ cleanSuffixScore labels iv Round168.Fixed.Q v
   by_cases hit : Round170.chargedTerminal D iv Round168.Fixed.Q (run K (Round168.campaign coins f D))
   · rw [if_pos hit]
     have bad := Round174.charged_terminal_first_bad coins f D iv salt labels good H hit
     obtain ⟨input,answer,mem,j,window⟩ := (Round174.terminal_first_bad_iff labels D _).mp bad
     have suffixLog : v.2.1 = (Round168.Fixed.probe,K Round168.Fixed.probe) ::
         (eval K (Round168.Fixed.terminal tape f D K)).1 := by
-      simp only [v,Round174.two_call_eval,Round87.capture_eval]
+      rw [show v.2 = _ from captured_post_eval tape (endSuffix f D) K]
       exact end_suffix_log tape f D K
     have hitWindow : suffixWindow labels v.2.1 := by
       rw [suffixLog]
@@ -103,8 +128,8 @@ theorem terminal_clean_score (coins : Fin Round168.coinCount)
       intro collision
       apply hit.2
       change BinCombinedMerkleCollision.Coll iv Round168.Fixed.Q (Round56.view _)
-      simpa only [BinCombinedMerkleCollision.Coll,BinRawByteCollisionTargets.event,Round56.view,logs] using collision
-    exact le_of_eq (by symm; exact if_pos (And.intro clean hitWindow))
+      exact (coll_log iv Round168.Fixed.Q v (Round56.view _) logs).mp collision
+    rw [cleanSuffixScore,if_pos (And.intro clean hitWindow)]
   · rw [if_neg hit]
     exact clean_suffix_score_nonnegative labels iv _ _
 
@@ -143,6 +168,9 @@ theorem terminal_product_domination (coins : Fin Round168.coinCount)
     exact terminal_clean_score coins salt labels good f D iv H
   · simp only [if_neg good,le_refl]
 
+#print axioms coll_log
+#print axioms captured_post_eval
+#print axioms terminal_log_replay
 #print axioms end_suffix_log
 #print axioms end_program_log
 #print axioms end_program_budget
