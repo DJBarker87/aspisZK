@@ -2250,3 +2250,27 @@ Status: target not yet established.
 
 landing check exits 0.
 [LANDING.json](BORROW-FIX-ROUND17-20261118-evidence/LANDING.json).
+
+## Lead review of round 17: a complete Layer 1 theorem for the ExistingSamePage deposit, relative to adopted rows and candidate rows A and B (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. Eight modules, clean in X21; landing check exits 0.
+Consumer, named first: Layer 2. deposit_layer2_plug17 compiles: Statement17 (as hypothesis) plus the named
+transaction-level facts give PhysicalTransaction and the Layer 2 inequality for a one-deposit transaction.
+deposit_layer1_17 : Statement17 is PROVED. Its antecedent is the round-10 antecedent plus ONE occurrence of the
+adopted RuntimeCpi unpassed-account clause (R:131: "a CPI changes no account it is not passed as writable (read-only
+and unpassed accounts are untouched)"), contracts/RuntimeCpi_unpassedAccountsAt17.lean, applied once at this
+execution's one Token CPI (TokenFrame17), with no physical state universally quantified. lane_page_unpassed17 proves
+the lane and page are not among the call's passed account infos [a4, a3, a6, a5, a7], from the eight-distinct-keys
+domain. The landing lead also asked that this be shown against the emitted TransferChecked account list: the infos
+list is what the runtime row speaks about, and round 16's transferChecked16 fixes the instruction's metas as
+source, mint, vault, authority; neither includes the lane or page. Its conclusion is the whole round-10 conclusion.
+The joint witness is extended to Statement17's antecedent.
+What it rests on, in full: adopted rows (Fixed10; item 11; RuntimeCpi's unpassed-account clause; the entry, borrow,
+copy, amount, write and stack-height rows of round 10); candidate rows A and B in the joint witness (with the owner);
+the stated domain conditions; the primitive observation boundary, which is finite-consistent but whose existence for a
+deployed execution rests on the adopted join, not on a theorem.
+This is the first complete per-execution fund-safety theorem since the suspensions of 18 November, for one execution
+kind (ExistingSamePage deposit). The VAULT-CONS suspension for this execution kind can be lifted when the owner has
+answered rows A and B; it is NOT lifted by this review. Other execution kinds (fresh page, rollover, withdrawal,
+transfer) and the other suspended lanes are untouched.
+Status: target not yet established.
