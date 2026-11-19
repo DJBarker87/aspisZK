@@ -48,7 +48,7 @@ theorem token_plan21 (fixed : Fixed10)
   let a := Accounts20 pool token loader system nativeLoader raw
   have uniqueA : Function.Injective (fun i => (a i).key)  := by simpa only [a,corrected_key20] using unique
   have ctor (i : Fin 17) : solana_pubkey.Pubkey.new_from_array (bytes ⟨i.val,by omega⟩) = .ok (a i).key :=
-    fixed.2.1.1 _ _ (by simpa [Key19] using returned ⟨i.val,by omega⟩)
+    fixed.2.1.1 _ _ (by simpa [Key19,a] using returned ⟨i.val,by omega⟩)
   have masterBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok (bytes 0) := returned 0
   have tbytes : solana_pubkey.Pubkey.to_bytes token = .ok (bytes 15) := by
     have value : solana_pubkey.Pubkey.to_bytes (a 15).key = .ok (bytes 15) := returned 15
@@ -70,27 +70,36 @@ theorem token_plan21 (fixed : Fixed10)
       (AuthoritySeeds18 (bytes 0) hints.vault_authority) pool (a 14).key = .ok true := by
     simp [AspisX2.registry.stored_bump_address_matches,authPda,combinator,
       AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,lift,bind_tc_eq]
+      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,a,lift,bind_tc_eq]
   have vaultMatch : AspisX2.registry.stored_bump_address_matches
       (VaultSeeds18 (bytes 0) hints.vault_token_account) pool (a 12).key = .ok true := by
     simp [AspisX2.registry.stored_bump_address_matches,vaultPda,combinator,
       AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,lift,bind_tc_eq]
+      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,a,lift,bind_tc_eq]
   simp only [AuthoritySeeds18] at authMatch
   simp only [VaultSeeds18] at vaultMatch
   have d0 : core.num.U64.from_le_bytes (AmountArray10 0#u8) = 0#u64 := by rfl
   have d1 : core.num.U64.from_le_bytes (AmountArray10 1#u8) = 1#u64 := by rfl
+  have tokenAt : Slice.index_usize (Token18 a) 4#usize = .ok (a 15) := by simp [Token18,Slice.index_usize]
+  have metadata : (a 11).owner = token ∧ (a 12).owner = token ∧ (a 13).owner = token ∧
+      (a 11).executable = false ∧ (a 12).executable = false ∧ (a 13).executable = false ∧
+      (a 11).is_signer = false ∧ (a 12).is_signer = false ∧ (a 13).is_signer = false ∧
+      (a 11).is_writable = false ∧ (a 12).is_writable = true ∧ (a 13).is_writable = true ∧
+      (a 14).owner = system ∧ (a 14).is_signer = false ∧ (a 14).is_writable = false ∧ (a 14).executable = false ∧
+      (a 15).key = token ∧ (a 15).is_signer = false ∧ (a 15).is_writable = false ∧ (a 15).executable = true := by
+    simp [a,Accounts20,Accounts19,tokenKey]
+  obtain ⟨o11,o12,o13,e11,e12,e13,s11,s12,s13,w11,w12,w13,o14,s14,w14,e14,k15,s15,w15,e15⟩ := metadata
   simp only [pair_forest.plan_terminal_withdrawal_v1,end16,lift,bind_ok,token_suffix21,
-    Token18,Slice.index_usize,Slice.from_val,programOk,
+    tokenAt,programOk,WithdrawalValue19,
     ctor 13,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,
     core.result.Result.Insts.CoreOpsTry.branch]
   simp [vault.plan_legacy_withdrawal_transfer_from_identity_v1,exact_five21 a uniqueA fixed.1,
     Array.index_usize,Array.make_val,MasterValue12,WithdrawalValue19,tokenId,tbytes,ctor 11,
     eqRow,tokenKey,core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,
-    byte_array_eq3,vault.require_token_owned_account,bm,rm,bv,rv,bd,rd,mint_parses14,sourceParse,destParse,
+    core.array.equality.PartialEqArray.ne,byte_array_eq3,vault.require_token_owned_account,bm,rm,bv,rv,bd,rd,mint_parses14,sourceParse,destParse,
     empty,vault.withdrawal_vault_authority_v1,vault.withdrawal_vault_address_ok_v1,asref,authMatch,vaultMatch,
     systemId,checked_plan21 fixed token a hints.vault_authority tokenId,
-    a,Accounts20,Accounts19,d0,d1,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
+    o11,o12,o13,e11,e12,e13,s11,s12,s13,w11,w12,w13,o14,s14,w14,e14,k15,s15,w15,e15,d0,d1,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms token_plan21
 end AspisRefine.BorrowFix21
