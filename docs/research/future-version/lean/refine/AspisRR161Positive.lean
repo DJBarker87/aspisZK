@@ -13,7 +13,7 @@ attribute [local instance] Classical.propDecidable
 
 open AspisRefine
 attribute [local irreducible] Round157.indexedValue Round157.indexedLog Round157.indexedEvents
-  Round157.jointRun Round157.jointLog HonestSpend.explicitData
+  Round157.jointRun Round157.jointLog HonestSpend.explicitData Round158.acceptedInput fixtureParsed
 
 /-- Replay of the actually issued row program, including rejected suffixes. -/
 theorem query_replay (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
@@ -26,12 +26,12 @@ theorem query_replay (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
   let row := AspisR33.rowsR33 (AspisR33.pr D) input.stored input.proof 40 0 ⟨input.statement,[]⟩
   have forgery : z.2.1.1.forgery = input := by
     change (run H T).2.1.1.forgery = input
-    rw [run_projection]
-    exact Round158.gate_forgery input D H gate
+    rw [(Round158.actual input D H).2.1]
+    simp only [Round158.outcome,if_pos gate]
   have sub : ∀ av ∈ (eval H row).1, av ∈ z.1 := by
     intro av mem
     change av ∈ (run H T).1
-    rw [Round158.actual]
+    rw [(Round158.actual input D H).1]
     apply List.mem_append_right
     apply List.mem_cons_of_mem
     change av ∈ (eval H (Round158.terminal input D H)).1
@@ -65,7 +65,8 @@ theorem fixture_query (D : LiteralByteProtocol.Decoder) :
   let o : Outcome := ⟨Round158.acceptedInput D,[],[],0,0⟩
   have ok : (eval HonestCausalSchedule.H
       (AspisRR.experiment D AspisR33.dV_aspisR33 (.done o))).2.2 = true :=
-    Round158.acceptedInput_accepts D
+    by
+      simpa only [AspisRR.experiment,eval_bind,eval,o] using Round158.acceptedInput_accepts D
   obtain ⟨p,q,_,query,_⟩ := Round69.paths_with_query D (.done o) HonestCausalSchedule.H ok
   refine ⟨q,?_⟩
   change queries (AspisOneTx.take33 (AspisR33.Run.reached40 D (.done (fixtureInput D)) HonestCausalSchedule.H)) = _
