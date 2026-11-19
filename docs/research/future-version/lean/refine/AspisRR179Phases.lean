@@ -1,0 +1,107 @@
+import AspisRR179Cached
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Round179
+open FS FS2 AspisV8PairedCommitment AspisR1
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
+open PVSim.Round23 PVSim.Round23.Provenance
+open Round176.HashTree
+attribute [local instance] Classical.propDecidable
+attribute [local irreducible] Round168.Fixed.sample Round168.Fixed.callCode
+  Round168.Fixed.sampleLog Round168.Fixed.inputs Round163Core.indexedLog
+  Round163Core.indexedValue Round174.stagedTable Round178.fixedLeaf
+  Round177.callLeafAddress perfect program
+
+def openings (a : Nat → Bytes) : Program Bytes State Unit :=
+  .ask (a 0) fun _ => .ask (a 1) fun _ => .done ()
+
+theorem openings_eval (a : Nat → Bytes) (H : Bytes → State) :
+    eval H (openings a) = ([(a 0,H (a 0)),(a 1,H (a 1))],()) := rfl
+
+/-- Original chronological order. Both sampler logs, the public empty cell,
+the two semantic caches and both opening replays remain present. -/
+def phaseProgram {O : Type} (coins : Fin Round168.coinCount)
+    (salt : Fin Round168.Fixed.N → State)
+    (post : Reply → Reply → Program Bytes State O) : Program Bytes State O :=
+  let tape := Round168.expand (Round168.decodeCoins coins)
+  bind (Round168.Fixed.sample tape 0 0) fun _ =>
+    bind (program (Round178.fixedLeaf salt 0) (perfect 18 0)) fun left =>
+      bind (Round173.semanticPhase Round155.fixedPublic left) fun _ =>
+        bind (openings (Round178.fixedLeaf salt 0)) fun _ =>
+          bind (Round168.Fixed.sample tape 1 0) fun _ =>
+            bind (program (Round178.fixedLeaf salt 1) (perfect 18 0)) fun right =>
+              bind (Round173.semanticPhase Round155.fixedPublic right) fun _ =>
+                bind (openings (Round178.fixedLeaf salt 1)) fun _ =>
+                  post (some (Round155.proofInput Round155.fixedPublic left))
+                    (some (Round155.proofInput Round155.fixedPublic right))
+
+theorem staged_tree_eval (coins : Fin Round168.coinCount)
+    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (good : Function.Injective salt) (H : Bytes → State) (a : Fin 2) :
+    let K := complete (Round174.stagedTable coins salt labels) H
+    let tape := Round168.expand (Round168.decodeCoins coins)
+    eval K (program (Round178.fixedLeaf salt a) (perfect 18 0)) =
+      (Round163Core.indexedLog (Round168.Fixed.saltAt tape K (Round156.base a.val))
+        (Round156.base a.val) K 18 0,
+       Round168.Fixed.indexedValue tape (Round156.base a.val) K 18 0) := by
+  intro K tape
+  rw [← Round178.staged_fixed_program coins salt labels good H a]
+  simp only [Round177.callLeafAddress,perfect_program,Round163Core.indexed_eval]
+  rfl
+
+theorem pair_replies (tape : Nat → State) (H : Bytes → State) :
+    (Round168.Fixed.firstTrack tape H).2.1.reply =
+      some (Round155.proofInput Round155.fixedPublic
+        (Round168.Fixed.indexedValue tape (Round156.base 0) H 18 0)) ∧
+    (Round168.Fixed.secondTrack tape H).2.1.reply =
+      some (Round155.proofInput Round155.fixedPublic
+        (Round168.Fixed.indexedValue tape (Round156.base 1) H 18 0)) := by
+  rw [(Round168.Fixed.tracked_source tape H).2.2.1,
+    (Round168.Fixed.tracked_source tape H).2.2.2]
+  exact ⟨rfl,rfl⟩
+
+/-- The explicit phase program has exactly the original complete issued log
+and output for every suffix program, on the injective-salt stage. -/
+theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
+    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (good : Function.Injective salt)
+    (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
+    let K := complete (Round174.stagedTable coins salt labels) H
+    let tape := Round168.expand (Round168.decodeCoins coins)
+    eval K (phaseProgram coins salt post) = eval K (Round174.twoCallProgram tape post) := by
+  intro K tape
+  have leaf (a : Fin 2) (i : Nat) (bound : i < Round168.Fixed.L) :
+      Round178.fixedLeaf salt a i = Round168.Fixed.indexedAddress tape
+        (Round156.base a.val) K i :=
+    (Round178.staged_fixed_leaf coins salt labels good H a i bound).symm
+  rw [Round174.two_call_eval,(pair_replies tape K).1,(pair_replies tape K).2]
+  simp only [phaseProgram,eval_bind,Round168.Fixed.sample_eval,
+    staged_tree_eval coins salt labels good H,Round173.semantic_phase_eval,openings_eval]
+  rw [Round174.honest_pair_phases]
+  simp only [leaf 0 0 (by decide),leaf 0 1 (by decide),
+    leaf 1 0 (by decide),leaf 1 1 (by decide),Round168.Fixed.sampleLog,
+    Round168.Fixed.indexedValue,Fin.val_zero,Fin.val_one,List.append_assoc,List.cons_append,List.nil_append]
+
+/-- Same retained-cache law for every complete-view score, including an
+unnormalized Collision indicator. No property of the suffix is a premise. -/
+theorem staged_phase_law {O : Type} (coins : Fin Round168.coinCount)
+    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (good : Function.Injective salt)
+    (post : Reply → Reply → Program Bytes State O) (score : View Bytes State O → ℚ) :
+    lazyMean (Round174.twoCallProgram (Round168.expand (Round168.decodeCoins coins)) post)
+      (Round174.stagedTable coins salt labels) score =
+    lazyMean (phaseProgram coins salt post) (Round174.stagedTable coins salt labels) score := by
+  apply cached_eval_transport
+  intro H
+  rw [staged_phase_eval coins salt labels good post H]
+
+#print axioms openings_eval
+#print axioms staged_tree_eval
+#print axioms pair_replies
+#print axioms staged_phase_eval
+#print axioms staged_phase_law
+end AspisRR.Round179
+end

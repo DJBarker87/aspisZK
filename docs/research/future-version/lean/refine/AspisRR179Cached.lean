@@ -88,7 +88,7 @@ theorem cached_eval_transport {O P : Type}
     (same : ∀ H, score (eval (complete installed H) p) =
       test (eval (complete installed H) q)) :
     lazyMean p installed score = lazyMean q installed test := by
-  rw [cached_program_law,cached_program_law]
+  rw [cached_program_law p installed score,cached_program_law q installed test]
   apply OracleProgramLawExt.lazyMean_eq_of_eval
   intro H
   simpa only [cached_program_eval] using same H
