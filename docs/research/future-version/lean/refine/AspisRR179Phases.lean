@@ -89,6 +89,9 @@ theorem pair_replies (tape : Nat → State) (H : Bytes → State) :
 
 /-- The explicit phase program has exactly the original complete issued log
 and output for every suffix program, on the injective-salt stage. -/
+/-- The limit applies only to checking the eight-phase congruence proof;
+the tree evaluations are supplied by staged_tree_eval. -/
+set_option maxRecDepth 2048 in
 theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
     (good : Function.Injective salt)
