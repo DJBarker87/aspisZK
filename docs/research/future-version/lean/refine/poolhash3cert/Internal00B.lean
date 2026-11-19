@@ -11,6 +11,7 @@ set_option maxRecDepth 4000 in
 theorem internal_00_11_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_00_11 = .ok state_00_12 := by
   have hs : aspis_statement.poseidon2.internal_linear_lazy
     mixed_00_11 ⦃ fun out => out = state_00_12 ⦄ := by
+    dsimp only [mixed_00_11,state_00_12]
     unfold aspis_statement.poseidon2.internal_linear_lazy
     simp [Array.index_usize,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
@@ -30,6 +31,7 @@ set_option maxRecDepth 4000 in
 theorem internal_00_12_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_00_12 = .ok state_00_13 := by
   have hs : aspis_statement.poseidon2.internal_linear_lazy
     mixed_00_12 ⦃ fun out => out = state_00_13 ⦄ := by
+    dsimp only [mixed_00_12,state_00_13]
     unfold aspis_statement.poseidon2.internal_linear_lazy
     simp [Array.index_usize,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
@@ -49,6 +51,7 @@ set_option maxRecDepth 4000 in
 theorem internal_00_13_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_00_13 = .ok state_00_14 := by
   have hs : aspis_statement.poseidon2.internal_linear_lazy
     mixed_00_13 ⦃ fun out => out = state_00_14 ⦄ := by
+    dsimp only [mixed_00_13,state_00_14]
     unfold aspis_statement.poseidon2.internal_linear_lazy
     simp [Array.index_usize,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
@@ -68,6 +71,7 @@ set_option maxRecDepth 4000 in
 theorem internal_00_14_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_00_14 = .ok state_00_15 := by
   have hs : aspis_statement.poseidon2.internal_linear_lazy
     mixed_00_14 ⦃ fun out => out = state_00_15 ⦄ := by
+    dsimp only [mixed_00_14,state_00_15]
     unfold aspis_statement.poseidon2.internal_linear_lazy
     simp [Array.index_usize,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
@@ -87,6 +91,7 @@ set_option maxRecDepth 4000 in
 theorem internal_00_15_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_00_15 = .ok state_00_16 := by
   have hs : aspis_statement.poseidon2.internal_linear_lazy
     mixed_00_15 ⦃ fun out => out = state_00_16 ⦄ := by
+    dsimp only [mixed_00_15,state_00_16]
     unfold aspis_statement.poseidon2.internal_linear_lazy
     simp [Array.index_usize,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
@@ -106,6 +111,7 @@ set_option maxRecDepth 4000 in
 theorem internal_00_16_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_00_16 = .ok state_00_17 := by
   have hs : aspis_statement.poseidon2.internal_linear_lazy
     mixed_00_16 ⦃ fun out => out = state_00_17 ⦄ := by
+    dsimp only [mixed_00_16,state_00_17]
     unfold aspis_statement.poseidon2.internal_linear_lazy
     simp [Array.index_usize,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
@@ -125,6 +131,7 @@ set_option maxRecDepth 4000 in
 theorem internal_00_17_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_00_17 = .ok state_00_18 := by
   have hs : aspis_statement.poseidon2.internal_linear_lazy
     mixed_00_17 ⦃ fun out => out = state_00_18 ⦄ := by
+    dsimp only [mixed_00_17,state_00_18]
     unfold aspis_statement.poseidon2.internal_linear_lazy
     simp [Array.index_usize,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*

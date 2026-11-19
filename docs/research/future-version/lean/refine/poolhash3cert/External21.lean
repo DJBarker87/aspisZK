@@ -11,6 +11,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_lead_3 : aspis_statement.poseidon2.external_linear_lazy input_21 = .ok state_21_00 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     input_21 ⦃ fun out => out = state_21_00 ⦄ := by
+    dsimp only [input_21,state_21_00]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_lead_0_3,mat_21_lead_1_3,mat_21_lead_2_3,mat_21_lead_3_3]
     step*
@@ -30,6 +31,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_r00_3 : aspis_statement.poseidon2.external_linear_lazy mixed_21_00 = .ok state_21_01 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     mixed_21_00 ⦃ fun out => out = state_21_01 ⦄ := by
+    dsimp only [mixed_21_00,state_21_01]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_r00_0_3,mat_21_r00_1_3,mat_21_r00_2_3,mat_21_r00_3_3]
     step*
@@ -49,6 +51,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_r01_3 : aspis_statement.poseidon2.external_linear_lazy mixed_21_01 = .ok state_21_02 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     mixed_21_01 ⦃ fun out => out = state_21_02 ⦄ := by
+    dsimp only [mixed_21_01,state_21_02]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_r01_0_3,mat_21_r01_1_3,mat_21_r01_2_3,mat_21_r01_3_3]
     step*
@@ -68,6 +71,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_r02_3 : aspis_statement.poseidon2.external_linear_lazy mixed_21_02 = .ok state_21_03 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     mixed_21_02 ⦃ fun out => out = state_21_03 ⦄ := by
+    dsimp only [mixed_21_02,state_21_03]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_r02_0_3,mat_21_r02_1_3,mat_21_r02_2_3,mat_21_r02_3_3]
     step*
@@ -87,6 +91,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_r03_3 : aspis_statement.poseidon2.external_linear_lazy mixed_21_03 = .ok state_21_04 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     mixed_21_03 ⦃ fun out => out = state_21_04 ⦄ := by
+    dsimp only [mixed_21_03,state_21_04]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_r03_0_3,mat_21_r03_1_3,mat_21_r03_2_3,mat_21_r03_3_3]
     step*
@@ -106,6 +111,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_r18_3 : aspis_statement.poseidon2.external_linear_lazy mixed_21_18 = .ok state_21_19 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     mixed_21_18 ⦃ fun out => out = state_21_19 ⦄ := by
+    dsimp only [mixed_21_18,state_21_19]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_r18_0_3,mat_21_r18_1_3,mat_21_r18_2_3,mat_21_r18_3_3]
     step*
@@ -125,6 +131,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_r19_3 : aspis_statement.poseidon2.external_linear_lazy mixed_21_19 = .ok state_21_20 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     mixed_21_19 ⦃ fun out => out = state_21_20 ⦄ := by
+    dsimp only [mixed_21_19,state_21_20]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_r19_0_3,mat_21_r19_1_3,mat_21_r19_2_3,mat_21_r19_3_3]
     step*
@@ -144,6 +151,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_r20_3 : aspis_statement.poseidon2.external_linear_lazy mixed_21_20 = .ok state_21_21 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     mixed_21_20 ⦃ fun out => out = state_21_21 ⦄ := by
+    dsimp only [mixed_21_20,state_21_21]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_r20_0_3,mat_21_r20_1_3,mat_21_r20_2_3,mat_21_r20_3_3]
     step*
@@ -163,6 +171,7 @@ set_option maxRecDepth 4000 in
 theorem external_21_r21_3 : aspis_statement.poseidon2.external_linear_lazy mixed_21_21 = .ok state_21_22 := by
   have hs : aspis_statement.poseidon2.external_linear_lazy
     mixed_21_21 ⦃ fun out => out = state_21_22 ⦄ := by
+    dsimp only [mixed_21_21,state_21_22]
     unfold aspis_statement.poseidon2.external_linear_lazy
     simp [Array.index_usize,lift,bind_ok,mat_21_r21_0_3,mat_21_r21_1_3,mat_21_r21_2_3,mat_21_r21_3_3]
     step*
