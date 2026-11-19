@@ -14,7 +14,7 @@ open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean Round102.install T campaign Fixed.campaign
-  Round104.materialize Round154.mass
+  Round104.materialize Round154.mass address Fixed.address Fixed.derive Round166.leafAddress
 
 abbrev leafAddress := Round166.leafAddress
 
@@ -43,7 +43,8 @@ theorem adaptive_law (coins : Fin coinCount) (D : LiteralByteProtocol.Decoder)
         (fun r => if E r.2 then (1:ℚ) else 0)) := by
   exact Round166.adaptive_event_log_law (T coins D) Fixed.N Fixed.N
     (address coins) leafAddress (fun s => Function.Injective s)
-    (Fixed.address_injective _) Round166.leafAddress_injective
+    (show Function.Injective (address coins) from
+      Fixed.address_injective (expand (decodeCoins coins))) Round166.leafAddress_injective
     (fun s _ => derivation_leaf_separate coins s) E
 
 /-- The already sampled salts and the honest tape are independent product coordinates. -/
@@ -67,8 +68,8 @@ def seedCandidate (input : Bytes) : Bytes :=
 
 theorem derive_seed (t : SeedTape) (a i : Nat) :
     seedCandidate (Fixed.derive (expand t) a i) = bytes (expand t a) := by
-  have split (prefix : Bytes) (seed : State) (tail : Bytes) :
-      ((prefix ++ bytes seed ++ tail).drop prefix.length).take 32 = bytes seed := by
+  have split (pre : Bytes) (seed : State) (tail : Bytes) :
+      ((pre ++ bytes seed ++ tail).drop pre.length).take 32 = bytes seed := by
     simp only [List.append_assoc,List.drop_left,List.take_append,bytes_length,
       Nat.sub_self,List.take_zero,List.append_nil]
     rw [← bytes_length seed,List.take_length]
@@ -102,7 +103,8 @@ theorem reference_derivation_bound {O : Type} (Q : Nat) (p : Program Bytes State
     have danger : ∃ input value, (input,value) ∈ (eval (complete base H) p).1 ∧
         Round167.secretInput t seedCandidate input :=
       ⟨_,answer,mem,derivation_is_seed_guess t a i⟩
-    simp only [if_pos ⟨a,i,answer,mem⟩,if_pos danger,le_refl]
+    rw [if_pos danger]
+    split <;> norm_num
   · simp only [if_neg hit]; split <;> norm_num
 
 /-- An honest-code-only address condition. It covers every label-bearing
