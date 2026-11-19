@@ -2446,3 +2446,44 @@ Relative to: 13 named computation targets (Closed; to be discharged as for the d
 rows (now including owner decisions 19 November items 12, 13, 14), the explicit tuple domains, and the finite
 observation set. Statement22 itself is not yet proved; no clause is.
 No suspension is lifted. Status: target not yet established.
+
+
+## Round 23
+
+Consumer: Layer 2 through `deposit_layer2_plug11`, corrected by `deposit_layer2_plug17m`. Answer (3): `relative_whole_and_consistent23` is Statement17m's joint witness under adopted rows, stated domains and the primitive observation boundary only. Item 12 cites the existing adopted PubkeyBytesTotality14. Item 13 is installed at this one invocation; its distinct-key clauses prove dataHandlesDistinct14 and refGuardsDistinct14 before Obs14, removing both as supplied no-alias domains. The exact predecessor conclusion, independent ObsConsistent13 and derived WritePhysicalAdmission16 are preserved.
+
+Three new modules compile once in X21, exit 0; no raised limits. The final axiom closure is the same permitted logical axioms and 52 mapped pinned emitted declarations. Accepted admission, complete Layer 1 and consumer receipts are reused. The record states the precise ExistingSamePage-only VAULT-CONS review scope and the one-deposit transaction plug; other execution kinds, P1-ACC, STATE-RAW, VAULT-CONFIG and corrected failed-transaction installation remain out of scope. No suspension is lifted.
+
+[Round record](BORROW-FIX-ROUND23-20261118.md), [receipts](BORROW-FIX-ROUND23-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND23-20261118-evidence/STATEMENTS.md), [axioms](BORROW-FIX-ROUND23-20261118-evidence/AXIOMS.md).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 23 and acceptance of the ExistingSamePage deposit result (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. Three modules, clean in X21; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Layer 2 through deposit_layer2_plug17m.
+The lead read in full the item-13 occurrence contract
+(contracts/EntryAccountSeparation_poolAccountsAt23.lean): for the eight account infos of this ONE invocation and the
+invocation's per-account borrow guards, distinct keys imply distinct data handles and distinct guards. That is item
+13's text ("Each distinct account address handed to a program has its own data and its own borrow state; two different
+addresses never share them") at one occurrence, and it says nothing about the same address listed twice. Accepted as
+the encoding of item 13. dataHandlesDistinct14 and refGuardsDistinct14 are derived from it and the eight distinct
+keys; PubkeyBytesTotality14 is item 12, unchanged.
+relative_whole_and_consistent23: the joint witness of Statement17m with no unadopted hypothesis left. Remaining:
+adopted rows (Fixed10; owner decisions 18 November item 11 and 19 November items 12 and 13; the RuntimeCpi METAS-form
+unpassed-account clause and the round-10 entry, borrow, copy, amount, write and stack-height rows), the stated domain
+conditions (distinct keys, branch and Token domains), the accepted depth observation and runtime identification, and
+the primitive observation boundary (finite-consistent; its existence for a deployed execution rests on the adopted
+join).
+LEAD ACCEPTANCE, as the record requires before any lift: the lead accepts deposit_layer1_17m : Statement17m together
+with relative_whole_and_consistent23 as the complete Layer 1 theorem and joint satisfier for the ExistingSamePage
+deposit at pin 25693841f3e, and recommends that the owner lift the VAULT-CONS suspension for exactly the scope in the
+round-23 record: the ExistingSamePage deposit execution kind; the one-transaction consequence deposit_layer2_plug17m
+(one committed transaction whose sole root is this deposit, one Pool invocation in the full tree, with the named
+transaction facts), concluding the solvency inequality for that transaction. Everything else stays suspended:
+fresh-page deposit, rollover, withdrawal, transfer; transactions with other root instructions; P1-ACC, STATE-RAW,
+VAULT-CONFIG; the corrected failed-transaction relation. The lift is the owner's decision; this review does not lift
+anything.
+Status: target not yet established.
