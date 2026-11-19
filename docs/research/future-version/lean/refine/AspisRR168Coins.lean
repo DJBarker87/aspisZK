@@ -50,8 +50,8 @@ theorem mix_score {O : Type} (family : Fin coinCount → Law O) (f : O → ℚ) 
       mean (fun coins => ((family coins).map (fun ow => ow.2*f ow.1)).sum) := by
   rw [mix,Round155.score_flatMap]
   simp_rw [Round155.score_div]
-  rw [← Round155.sum_div,Finset.sum_map_toList]
-  rfl
+  rw [Finset.sum_map_toList]
+  simp only [mean,Fintype.card_fin,Finset.sum_div]
 
 theorem mix_law {O : Type} (family : Fin coinCount → Law O)
     (law : ∀ coins, IsLaw (family coins)) : IsLaw (mix family) := by
