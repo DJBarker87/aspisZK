@@ -39,7 +39,7 @@ theorem reused_mass_composition (iv : State) (n c Q : Nat)
   rw [← lazyMean_add,← lazyMean_add,← lazyMean_add,← lazyMean_add]
   apply OracleProgramLawExt.lazyMean_le_of_eval
   intro H
-  rw [Round104.materialize_eval]
+  rw [Round104.materialize_eval, ← residual_eq D iv Q T coins]
   have inclusion : Round154.reused T coins (run H T) →
       ¬ Round56.Collision iv Q (run H T) →
       ¬ Round67.DuplicateHonestLeaf (run H T) → ¬ Round56.Reuse D (run H T) := by
@@ -51,7 +51,7 @@ theorem reused_mass_composition (iv : State) (n c Q : Nat)
     by_cases col : Round56.Collision iv Q (run H T) <;>
     by_cases dup : Round67.DuplicateHonestLeaf (run H T) <;>
     by_cases o : Round80.Outside2 D (run H T) <;>
-    simp_all [Round117.acceptedResidual,Round154.reused,AcceptedMissing] <;> norm_num
+    simp_all [acceptedResidual,Round154.reused] <;> norm_num
 
 theorem RR_end_one_collision_charged (x0 : Public) (iv : State) (n c Q Q_H Q_S : Nat)
     (sample : Nat → Fin n → Program Bytes State Public)
