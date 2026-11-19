@@ -42,6 +42,22 @@ theorem evaluated_coordinate (leafAddress : Nat → Bytes) (H : Bytes → State)
     · exact ir i
     · rfl
 
+theorem cell_issued (leafAddress : Nat → Bytes) (H : Bytes → State)
+    (tree : Round176.HashTree) (i : Cell tree) :
+    ((subtree tree i).address leafAddress H,coordinates tree (evaluated leafAddress H tree) i) ∈
+      (eval H (program leafAddress tree)).1 := by
+  rw [evaluated_coordinate,Round176.HashTree.value_address,program_eval]
+  exact List.mem_map.mpr ⟨_,List.mem_map.mpr ⟨_,subtree_mem tree i,rfl⟩,rfl⟩
+
+theorem indexed_cell_issued (σ : PVSim.Round23.Leaf → Nat → State)
+    (b : PVSim.Round23.Leaf) (H : Bytes → State) (n k : Nat) (i : Cell (perfect n k)) :
+    ((subtree (perfect n k) i).address (Round163Core.indexedAddress σ b) H,
+      coordinates (perfect n k) (evaluated (Round163Core.indexedAddress σ b) H (perfect n k)) i) ∈
+        Round163Core.indexedLog σ b H n k := by
+  have issued := cell_issued (Round163Core.indexedAddress σ b) H (perfect n k) i
+  rw [perfect_program,Round163Core.indexed_eval] at issued
+  exact issued
+
 theorem address_width (leafAddress : Nat → Bytes) (width : ∀ i, (leafAddress i).length = 514)
     (H : Bytes → State) (tree : Round176.HashTree) :
     (tree.address leafAddress H).length = 514 ∨ (tree.address leafAddress H).length = 65 := by
@@ -87,10 +103,8 @@ theorem campaign_cell_issued (tape : Nat → State)
     (H : Bytes → State) (a : Fin 2) (i : Tree.Cell fullTree) :
     (cellAddress tape H a i,Tree.coordinates fullTree (callSamples tape H a) i) ∈
       (run H (Round168.Fixed.campaign tape f D)).1 := by
-  rw [callSamples,Tree.evaluated_coordinate,Round176.HashTree.value_address]
   apply Round176.campaign_tree_included tape f D H a
-  rw [← Round176.HashTree.perfect_inputs]
-  exact List.mem_map.mpr ⟨_,List.mem_map.mpr ⟨_,Tree.subtree_mem fullTree i,rfl⟩,rfl⟩
+  exact Tree.indexed_cell_issued _ _ H 18 0 i
 
 theorem cell_address_width (tape : Nat → State) (H : Bytes → State)
     (a : Fin 2) (i : Tree.Cell fullTree) :
@@ -199,10 +213,8 @@ theorem two_call_cell_sample {O : Type} (coins : Fin Round168.coinCount)
         some (input,value) := by
   apply issued_cell_sample coins _ salt labels H a i
   dsimp only
-  rw [callSamples,Tree.evaluated_coordinate,Round176.HashTree.value_address]
-  apply two_call_tree_included
-  rw [← Round176.HashTree.perfect_inputs]
-  exact List.mem_map.mpr ⟨_,List.mem_map.mpr ⟨_,Tree.subtree_mem fullTree i,rfl⟩,rfl⟩
+  apply two_call_tree_included _ post _ a
+  exact Tree.indexed_cell_issued _ _ _ 18 0 i
 
 /-- Exact END submass after adaptive pre-sampling and logical first writes.
 Both noninjective salts and the original Collision indicator retain their
@@ -227,6 +239,8 @@ theorem charged_terminal_coordinate_law (coins : Fin Round168.coinCount)
 
 #print axioms Tree.subtree_mem
 #print axioms Tree.evaluated_coordinate
+#print axioms Tree.cell_issued
+#print axioms Tree.indexed_cell_issued
 #print axioms Tree.address_width
 #print axioms install_source
 #print axioms campaign_cell_issued
