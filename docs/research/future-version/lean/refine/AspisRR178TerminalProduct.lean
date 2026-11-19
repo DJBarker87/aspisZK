@@ -84,8 +84,13 @@ theorem roots_first (a b : Nat → Bytes) (t : Table Bytes State) (n i : Nat)
       mean (fun body : Body a t n i × Body b t n i =>
         score (assemble a t n i body.1 roots.1,assemble b t n i body.2 roots.2))) := by
   rw [← mean_equiv (splitEquiv a b t n i) score]
-  simpa only [splitEquiv,Equiv.coe_fn_mk] using mean_prod (fun (roots : State × State) (body : Body a t n i × Body b t n i) =>
-    score (assemble a t n i body.1 roots.1,assemble b t n i body.2 roots.2))
+  trans mean (fun x : (State × State) × (Body a t n i × Body b t n i) =>
+    score (assemble a t n i x.2.1 x.1.1,assemble b t n i x.2.2 x.1.2))
+  · apply mean_congr
+    intro x
+    rfl
+  · exact mean_prod (fun (roots : State × State) (body : Body a t n i × Body b t n i) =>
+      score (assemble a t n i body.1 roots.1,assemble b t n i body.2 roots.2))
 end RootFactor
 
 #print axioms fixed_pair_clean
