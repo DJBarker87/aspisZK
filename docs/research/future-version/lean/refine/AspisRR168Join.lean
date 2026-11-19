@@ -10,7 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance OraclePortStoredExperimentC4
 
-/-- Assemble the unchanged reused-accept event from the (actual seedTape) outcome. -/
+/-- Assemble the unchanged reused-accept event from the actual outcome. -/
 theorem reuse_join (P : Trace SRun (Outcome × Bool)) (H : Bytes → State)
     (coins : HonestIdeal.Coins) (f : Input) (c : JointCall SRun) (v : State)
     (gate : v = 0) (out : (run H P).2.1.1 = outcome f c v)
