@@ -182,4 +182,7 @@ This round requests no automatic lift and records none. The next deliverable is 
 
 Out of scope: other execution kinds; P1-ACC, STATE-RAW and VAULT-CONFIG re-establishments; installing the corrected failed-transaction relation. No suspension is lifted.
 
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND17-20261118-evidence/LANDING.json).
+
 Status: target not yet established.

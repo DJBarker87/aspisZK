@@ -2247,3 +2247,6 @@ Eight new modules and eleven theorem declarations have exact-source X21 receipts
 [Round record](BORROW-FIX-ROUND17-20261118.md), [receipts](BORROW-FIX-ROUND17-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND17-20261118-evidence/STATEMENTS.md).
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND17-20261118-evidence/LANDING.json).
