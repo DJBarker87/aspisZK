@@ -45,6 +45,7 @@ theorem sbox_body3 (constants state : Array U32 16#usize) (i : Usize) (bound : i
   unfold aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body
   rw [range_next3 _ (by simpa using bound) (by scalar_tac)]
   simp only [bind_tc_eq,bind_ok]
+  set_option pp.all true in trace_state
   simp only [sg,cg,add_returns3 _ _ hs hc,pow5_returns3 _ (mod_word_canonical3 _),ug,bind_ok,bind_tc_eq]
 
 #print axioms range_next3
