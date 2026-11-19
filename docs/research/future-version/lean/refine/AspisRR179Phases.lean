@@ -21,22 +21,46 @@ def openings (a : Nat → Bytes) : Program Bytes State Unit :=
 theorem openings_eval (a : Nat → Bytes) (H : Bytes → State) :
     eval H (openings a) = ([(a 0,H (a 0)),(a 1,H (a 1))],()) := rfl
 
-/-- Original chronological order. Both sampler logs, the public empty cell,
-the two semantic caches and both opening replays remain present. -/
+/-- Symbolic phase combinator; neither tree is reduced during composition. -/
+def phaseChain {P O : Type}
+    (sample0 : Program Bytes State P) (tree0 : Program Bytes State State)
+    (semantic0 : State → Program Bytes State Unit) (opening0 : Program Bytes State Unit)
+    (sample1 : Program Bytes State P) (tree1 : Program Bytes State State)
+    (semantic1 : State → Program Bytes State Unit) (opening1 : Program Bytes State Unit)
+    (post : State → State → Program Bytes State O) : Program Bytes State O :=
+  bind sample0 fun _ => bind tree0 fun left =>
+    bind (semantic0 left) fun _ => bind opening0 fun _ =>
+      bind sample1 fun _ => bind tree1 fun right =>
+        bind (semantic1 right) fun _ => bind opening1 fun _ => post left right
+
+theorem phase_chain_eval {P O : Type}
+    (sample0 : Program Bytes State P) (tree0 : Program Bytes State State)
+    (semantic0 : State → Program Bytes State Unit) (opening0 : Program Bytes State Unit)
+    (sample1 : Program Bytes State P) (tree1 : Program Bytes State State)
+    (semantic1 : State → Program Bytes State Unit) (opening1 : Program Bytes State Unit)
+    (post : State → State → Program Bytes State O) (H : Bytes → State) :
+    eval H (phaseChain sample0 tree0 semantic0 opening0 sample1 tree1 semantic1 opening1 post) =
+      let l := eval H tree0
+      let r := eval H tree1
+      let z := eval H (post l.2 r.2)
+      ((eval H sample0).1 ++ l.1 ++ (eval H (semantic0 l.2)).1 ++
+        (eval H opening0).1 ++ (eval H sample1).1 ++ r.1 ++
+        (eval H (semantic1 r.2)).1 ++ (eval H opening1).1 ++ z.1,z.2) := by
+  simp only [phaseChain,eval_bind,List.append_assoc]
+
+/-- Original chronological order, including the public empty cell and hits. -/
 def phaseProgram {O : Type} (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State)
     (post : Reply → Reply → Program Bytes State O) : Program Bytes State O :=
   let tape := Round168.expand (Round168.decodeCoins coins)
-  bind (Round168.Fixed.sample tape 0 0) fun _ =>
-    bind (program (Round178.fixedLeaf salt 0) (perfect 18 0)) fun left =>
-      bind (Round173.semanticPhase Round155.fixedPublic left) fun _ =>
-        bind (openings (Round178.fixedLeaf salt 0)) fun _ =>
-          bind (Round168.Fixed.sample tape 1 0) fun _ =>
-            bind (program (Round178.fixedLeaf salt 1) (perfect 18 0)) fun right =>
-              bind (Round173.semanticPhase Round155.fixedPublic right) fun _ =>
-                bind (openings (Round178.fixedLeaf salt 1)) fun _ =>
-                  post (some (Round155.proofInput Round155.fixedPublic left))
-                    (some (Round155.proofInput Round155.fixedPublic right))
+  phaseChain (Round168.Fixed.sample tape 0 0)
+    (program (Round178.fixedLeaf salt 0) (perfect 18 0))
+    (Round173.semanticPhase Round155.fixedPublic) (openings (Round178.fixedLeaf salt 0))
+    (Round168.Fixed.sample tape 1 0)
+    (program (Round178.fixedLeaf salt 1) (perfect 18 0))
+    (Round173.semanticPhase Round155.fixedPublic) (openings (Round178.fixedLeaf salt 1))
+    (fun left right => post (some (Round155.proofInput Round155.fixedPublic left))
+      (some (Round155.proofInput Round155.fixedPublic right)))
 
 theorem staged_tree_eval (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
@@ -84,7 +108,7 @@ theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
   change eval K (program (Round178.fixedLeaf salt 0) (perfect 18 0)) = _ at tree0
   change eval K (program (Round178.fixedLeaf salt 1) (perfect 18 0)) = _ at tree1
   rw [Round174.two_call_eval,(pair_replies tape K).1,(pair_replies tape K).2]
-  simp only [phaseProgram,eval_bind,Round168.Fixed.sample_eval,
+  simp only [phaseProgram,phase_chain_eval,Round168.Fixed.sample_eval,
     tree0,tree1,Round173.semantic_phase_eval,openings_eval]
   rw [Round174.honest_pair_phases]
   simp only [leaf 0 0 (by decide),leaf 0 1 (by decide),
@@ -105,6 +129,7 @@ theorem staged_phase_law {O : Type} (coins : Fin Round168.coinCount)
   intro H
   rw [staged_phase_eval coins salt labels good post H]
 
+#print axioms phase_chain_eval
 #print axioms openings_eval
 #print axioms staged_tree_eval
 #print axioms pair_replies
