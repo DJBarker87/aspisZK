@@ -61,7 +61,8 @@ theorem input_query (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes
     (ok : Transport.ModelAccepts D H input) :
     ∃ q, queries (AspisOneTx.take33 (AspisR33.Run.reached40 D (.done input) H)) = some q := by
   let o : Outcome := ⟨input,[],[],0,0⟩
-  have accepted : (eval H (AspisRR.experiment D AspisR33.dV_aspisR33 (.done o))).2.2 = true := ok
+  have accepted : (eval H (AspisRR.experiment D AspisR33.dV_aspisR33 (.done o))).2.2 = true := by
+    simpa only [AspisRR.experiment,eval_bind,eval,o,Transport.ModelAccepts] using ok
   obtain ⟨p,q,_,query,_⟩ := Round69.paths_with_query D (.done o) H accepted
   exact ⟨q,query⟩
 
