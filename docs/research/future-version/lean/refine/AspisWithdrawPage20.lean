@@ -47,10 +47,11 @@ theorem page_boundary20 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   have combinator := fixed.2.2.2.2.2.1
   unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
+  simp only [PageSeeds20] at pda
   have address : history.require_root_page_address_with_bump pool (a 2).key (0#u64) bump (a 3) =
       .ok (.Ok ()) := by
     simp [history.require_root_page_address_with_bump,registry.stored_bump_address_matches,asRef,
-      ←PageSeeds20,pda,combinator,
+      pda,combinator,
       registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
       registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
       eqRow,lift,bind_tc_eq]
@@ -60,7 +61,7 @@ theorem page_boundary20 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
     address,borrow,read,Page20,decoded,retained,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
     core.slice.cmp.PartialEqSlice.eq,aspis_core.field.M31.Insts.CoreCmpPartialEqM31,
-    aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq,word_zip_self13,
+    aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq,word_zip_self13,U16.size,U16.numBits,
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms page_boundary20
