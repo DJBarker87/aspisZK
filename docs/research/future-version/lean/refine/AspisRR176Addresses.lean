@@ -39,6 +39,12 @@ theorem parent_touch_candidate (left right : State) :
   rw [List.take_append,bytes_length,Nat.sub_self,List.take_zero,List.append_nil,
     ← bytes_length left,List.take_length]
 
+theorem indexed_address_frame (σ : Leaf → Nat → State) (b : Leaf) (i : Nat) :
+    Round163Core.indexedAddress σ b i =
+      [16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes (σ b i) := by
+  unfold Round163Core.indexedAddress
+  rw [leaf_exact]
+
 attribute [local irreducible] touchCandidate
 
 /-- The finite occurrence inventory is the existing salt/left-child list.
@@ -59,9 +65,7 @@ theorem tree_touch_shape (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes →
   | zero =>
     cases List.mem_singleton.mp mem
     refine ⟨σ b i,Or.inl List.mem_cons_self,?_⟩
-    change bytes (σ b i) = Round123.seedSuffix
-      (touchCandidate ([16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes (σ b i)))
-    rw [leaf_touch_candidate,suffix_bytes]
+    rw [indexed_address_frame,leaf_touch_candidate,suffix_bytes]
   | succ n ih =>
     rcases List.mem_append.mp mem with children | last
     · rcases List.mem_append.mp children with left | right
@@ -107,6 +111,7 @@ theorem campaign_touch_count (σ τ : Leaf → Nat → State) (b c : Leaf) (H : 
 #print axioms suffix_bytes
 #print axioms leaf_touch_candidate
 #print axioms parent_touch_candidate
+#print axioms indexed_address_frame
 #print axioms tree_touch_shape
 #print axioms tree_touch_coverage
 #print axioms campaign_touch_count
