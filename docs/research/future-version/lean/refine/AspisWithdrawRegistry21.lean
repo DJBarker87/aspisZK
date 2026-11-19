@@ -80,10 +80,10 @@ theorem registry_auth21 (fixed : Fixed10)
   have and0 (x : U8) : (0#u8 &&& x) = 0#u8 := by apply UScalar.eq_of_val_eq; simp
   have immutableFlag : aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE = .ok 2#u8 := by
     unfold aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE
-    decide
+    rfl
   have pausedFlag : aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_PAUSED = .ok 1#u8 := by
     unfold aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_PAUSED
-    decide
+    rfl
   unfold AspisX2.registry.authenticate_verifier_selection_v1
   rw [policy]
   simp [policy3,immutableFlag,pausedFlag,policy_deployment_flag3,policy_registry_flag3,and0,
