@@ -100,7 +100,8 @@ theorem finite_frontier_terminal_boundary {O : Type} (R : Nat)
     intro H
     exact Round167.boundary_observation_blindness danger _ emptyTable
       (frontier_write_shape R address left right shape H) _ _
-  exact eraseCache.trans (finite_fresh_roots R address distinct _)
+  exact eraseCache.trans (finite_fresh_roots R address distinct
+    (fun roots => lazyMean (Round167.stopBefore danger (p roots)) emptyTable (score roots)))
 
 #print axioms parent_left_window
 #print axioms cached_frontier
