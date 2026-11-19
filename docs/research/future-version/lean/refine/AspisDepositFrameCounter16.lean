@@ -28,7 +28,6 @@ theorem flip_copy_diff16 (copy : account_write.AccountCopyV1) :
     simp [FlipCopy16,empty,alloc.vec.Vec.deref,alloc.vec.Vec.val] at bytes
   · simp only [alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val] at empty
     simp [FlipCopy16,empty,alloc.vec.Vec.deref,alloc.vec.Vec.val] at bytes
-    exact empty bytes.symm
 
 def ErasePages16 (a : Fin 8 → solana_account_info.AccountInfo) (c : PhysicalAccountState) : PhysicalAccountState :=
   fun key => if key = (a 1).key ∨ key = (a 2).key then EmptyCopy16 (c key) else c key
