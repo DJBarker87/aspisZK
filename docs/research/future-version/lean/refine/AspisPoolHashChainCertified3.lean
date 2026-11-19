@@ -35,27 +35,27 @@ theorem checked_chain_cells3 (i : Fin 21) :
     aspis_statement.pool_v1.format.pool_v1_tree_parent (chain3 i.val) (chain3 i.val) = .ok (chain3 (i.val+1)) := by
   rcases i with ⟨i,bound⟩
   interval_cases i
-  · simpa only [chain_at_00_3,chain_at_01_3] using parent_00_cell3
-  · simpa only [chain_at_01_3,chain_at_02_3] using parent_01_cell3
-  · simpa only [chain_at_02_3,chain_at_03_3] using parent_02_cell3
-  · simpa only [chain_at_03_3,chain_at_04_3] using parent_03_cell3
-  · simpa only [chain_at_04_3,chain_at_05_3] using parent_04_cell3
-  · simpa only [chain_at_05_3,chain_at_06_3] using parent_05_cell3
-  · simpa only [chain_at_06_3,chain_at_07_3] using parent_06_cell3
-  · simpa only [chain_at_07_3,chain_at_08_3] using parent_07_cell3
-  · simpa only [chain_at_08_3,chain_at_09_3] using parent_08_cell3
-  · simpa only [chain_at_09_3,chain_at_10_3] using parent_09_cell3
-  · simpa only [chain_at_10_3,chain_at_11_3] using parent_10_cell3
-  · simpa only [chain_at_11_3,chain_at_12_3] using parent_11_cell3
-  · simpa only [chain_at_12_3,chain_at_13_3] using parent_12_cell3
-  · simpa only [chain_at_13_3,chain_at_14_3] using parent_13_cell3
-  · simpa only [chain_at_14_3,chain_at_15_3] using parent_14_cell3
-  · simpa only [chain_at_15_3,chain_at_16_3] using parent_15_cell3
-  · simpa only [chain_at_16_3,chain_at_17_3] using parent_16_cell3
-  · simpa only [chain_at_17_3,chain_at_18_3] using parent_17_cell3
-  · simpa only [chain_at_18_3,chain_at_19_3] using parent_18_cell3
-  · simpa only [chain_at_19_3,chain_at_20_3] using parent_19_cell3
-  · simpa only [chain_at_20_3,chain_at_21_3] using parent_20_cell3
+  · simpa only [Nat.reduceAdd,chain_at_00_3,chain_at_01_3] using parent_00_cell3
+  · simpa only [Nat.reduceAdd,chain_at_01_3,chain_at_02_3] using parent_01_cell3
+  · simpa only [Nat.reduceAdd,chain_at_02_3,chain_at_03_3] using parent_02_cell3
+  · simpa only [Nat.reduceAdd,chain_at_03_3,chain_at_04_3] using parent_03_cell3
+  · simpa only [Nat.reduceAdd,chain_at_04_3,chain_at_05_3] using parent_04_cell3
+  · simpa only [Nat.reduceAdd,chain_at_05_3,chain_at_06_3] using parent_05_cell3
+  · simpa only [Nat.reduceAdd,chain_at_06_3,chain_at_07_3] using parent_06_cell3
+  · simpa only [Nat.reduceAdd,chain_at_07_3,chain_at_08_3] using parent_07_cell3
+  · simpa only [Nat.reduceAdd,chain_at_08_3,chain_at_09_3] using parent_08_cell3
+  · simpa only [Nat.reduceAdd,chain_at_09_3,chain_at_10_3] using parent_09_cell3
+  · simpa only [Nat.reduceAdd,chain_at_10_3,chain_at_11_3] using parent_10_cell3
+  · simpa only [Nat.reduceAdd,chain_at_11_3,chain_at_12_3] using parent_11_cell3
+  · simpa only [Nat.reduceAdd,chain_at_12_3,chain_at_13_3] using parent_12_cell3
+  · simpa only [Nat.reduceAdd,chain_at_13_3,chain_at_14_3] using parent_13_cell3
+  · simpa only [Nat.reduceAdd,chain_at_14_3,chain_at_15_3] using parent_14_cell3
+  · simpa only [Nat.reduceAdd,chain_at_15_3,chain_at_16_3] using parent_15_cell3
+  · simpa only [Nat.reduceAdd,chain_at_16_3,chain_at_17_3] using parent_16_cell3
+  · simpa only [Nat.reduceAdd,chain_at_17_3,chain_at_18_3] using parent_17_cell3
+  · simpa only [Nat.reduceAdd,chain_at_18_3,chain_at_19_3] using parent_18_cell3
+  · simpa only [Nat.reduceAdd,chain_at_19_3,chain_at_20_3] using parent_19_cell3
+  · simpa only [Nat.reduceAdd,chain_at_20_3,chain_at_21_3] using parent_20_cell3
 
 theorem checked_chain_nat3 (i : Nat) (bound : i < 21) :
     aspis_statement.pool_v1.format.pool_v1_tree_parent (chain3 i) (chain3 i) = .ok (chain3 (i+1)) :=
@@ -63,7 +63,7 @@ theorem checked_chain_nat3 (i : Nat) (bound : i < 21) :
 
 theorem checked_mixed_cell3 :
     aspis_statement.pool_v1.format.pool_v1_tree_parent (chain3 19) (chain3 0) = .ok bad_root3 := by
-  simpa only [chain_at_19_3,chain_at_00_3] using parent_21_cell3
+  simpa only [Nat.reduceAdd,chain_at_19_3,chain_at_00_3] using parent_21_cell3
 
 theorem checked_root_different3 : chain3 20 ≠ bad_root3 := by
   intro eq
