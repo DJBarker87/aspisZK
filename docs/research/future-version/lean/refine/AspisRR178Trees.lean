@@ -4,7 +4,7 @@ import AspisRR177Guards
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round178
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
@@ -49,25 +49,26 @@ def log (a : Nat → Bytes) (t : Table Bytes State) :
     (tree : Round176.HashTree) → Samples a t tree → List (Bytes × State)
   | .leaf i,s => [(a i,answer (t (a i)) s)]
   | .node l r,s => log a t l s.1 ++ log a t r s.2.1 ++
-      [(Round176.Fixed.nodeAddress (root a t l s.1) (root a t r s.2.1),s.2.2)]
+      [(Fixed.nodeAddress (root a t l s.1) (root a t r s.2.1),s.2.2)]
 
 /-- Only leaves can have installed answers. Every internal cell is drawn
 independently; the freshness indicator later selects its logical first write. -/
 theorem product_law (a : Nat → Bytes) (installed : Table Bytes State)
-    (noParents : ∀ l r, installed (Round176.Fixed.nodeAddress l r) = none)
+    (noParents : ∀ l r, installed (Fixed.nodeAddress l r) = none)
     (tree : Round176.HashTree) (score : View Bytes State State → ℚ) :
     partialMean installed (program a tree) score =
       mean (fun s : Samples a installed tree => score (log a installed tree s,root a installed tree s)) := by
   induction tree generalizing score with
   | leaf i =>
-    cases hit : installed (a i) with
-    | some value => simp [program,partialMean,hit,Samples,log,root,answer,mean_const]
-    | none => simp only [program,partialMean,hit,Samples,log,root,answer]
+    generalize hv : installed (a i) = v
+    cases v with
+    | some value => simp [program,partialMean,hv,Samples,log,root,answer,mean_const]
+    | none => simp only [program,partialMean,hv,Samples,log,root,answer]
   | node l r il ir =>
     simp only [program,partial_bind,il,ir,partialMean,noParents]
     change _ = mean (fun pair : Samples a installed l × (Samples a installed r × State) =>
       score (log a installed l pair.1 ++ log a installed r pair.2.1 ++
-        [(Round176.Fixed.nodeAddress (root a installed l pair.1) (root a installed r pair.2.1),pair.2.2)],pair.2.2))
+        [(Fixed.nodeAddress (root a installed l pair.1) (root a installed r pair.2.1),pair.2.2)],pair.2.2))
     rw [mean_prod]
     apply mean_congr
     intro left
@@ -83,7 +84,7 @@ consume no randomness; the remaining tree cells have the product law on the
 unnormalized partial-fresh branch, including between-tree alias exclusion. -/
 theorem two_tree_law (a b : Nat → Bytes) (left right : Round176.HashTree)
     (installed current : Table Bytes State) (extension : Extends installed current)
-    (noParents : ∀ l r, installed (Round176.Fixed.nodeAddress l r) = none)
+    (noParents : ∀ l r, installed (Fixed.nodeAddress l r) = none)
     (score : View Bytes State (State × State) → ℚ) :
     let p := bind (program a left) fun l => bind (program b right) fun r => .done (l,r)
     lazyMean p current (fun r => if PartialFresh installed current r.1 then score r else 0) =
