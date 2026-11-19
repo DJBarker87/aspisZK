@@ -9,7 +9,6 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 attribute [local instance] Classical.propDecidable
-attribute [local irreducible] mean
 namespace PartialTree
 open Round176.HashTree
 
@@ -31,7 +30,9 @@ theorem cell_law (v : Option State) (score : State → ℚ) :
      | some value => score value
      | none => mean score) =
       mean (fun s : Cell v => score (answer v s)) := by
-  cases v <;> simp only [answer,mean_const]
+  cases v with
+  | none => rfl
+  | some value => exact (mean_const (score value)).symm
 
 def Samples (leafAddress : Nat → Bytes) (installed : Table Bytes State) : Round176.HashTree → Type
   | .leaf i => Cell (installed (leafAddress i))
