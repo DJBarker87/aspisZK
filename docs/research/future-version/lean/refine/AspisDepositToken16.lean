@@ -30,6 +30,7 @@ theorem transfer_built16 (token src mint dst authority : solana_pubkey.Pubkey)
   unfold TransferChecked10
   simp only [lift,bind_ok]
   congr 1
+  congr 1
   apply alloc.vec.Vec.ext
   exact bytes.symm
 
