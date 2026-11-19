@@ -85,11 +85,12 @@ theorem nodes_nodup (tree : HashTree) (distinct : tree.leaves.Nodup) : tree.node
   | node l r il ir =>
     have dl : l.leaves.Nodup := (List.nodup_append.mp distinct).1
     have dr : r.leaves.Nodup := (List.nodup_append.mp distinct).2.1
-    have disjoint : List.Disjoint l.nodes r.nodes := by
-      intro sub hl hr
+    have disjoint : ∀ sub ∈ l.nodes, ∀ other ∈ r.nodes, sub ≠ other := by
+      intro sub hl other hr eq
+      subst other
       obtain ⟨i,hi⟩ := leaves_nonempty sub
-      exact (List.nodup_append.mp distinct).2.2
-        (subtree_leaves_subset l sub hl i hi) (subtree_leaves_subset r sub hr i hi)
+      exact (List.nodup_append.mp distinct).2.2 i
+        (subtree_leaves_subset l sub hl i hi) i (subtree_leaves_subset r sub hr i hi) rfl
     have childDistinct : (l.nodes ++ r.nodes).Nodup := List.nodup_append.mpr ⟨il dl,ir dr,disjoint⟩
     have rootOut : .node l r ∉ l.nodes ++ r.nodes := by
       intro mem
@@ -101,7 +102,10 @@ theorem nodes_nodup (tree : HashTree) (distinct : tree.leaves.Nodup) : tree.node
         have pos := cells_positive l
         dsimp only [cells] at h; omega
     exact List.nodup_append.mpr ⟨childDistinct,by simp,
-      by intro sub mem eq; cases List.mem_singleton.mp eq; exact rootOut mem⟩
+      by
+        intro sub mem other ho eq
+        cases List.mem_singleton.mp ho
+        exact rootOut (eq ▸ mem)⟩
 
 theorem parent_values_injective (a b c d : State)
     (eq : Fixed.nodeAddress a b = Fixed.nodeAddress c d) : a = c ∧ b = d := by
@@ -127,7 +131,7 @@ theorem values_injective (leafAddress : Nat → Bytes) (H : Bytes → State)
   induction a generalizing b with
   | leaf i =>
     have eq := clean _ (List.mem_append_left _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩))
-      _ (List.mem_append_right _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩)) same
+      _ (List.mem_append_right _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩)) (by simpa only [value_address] using same)
     cases b with
     | leaf j =>
       have ij := distinct i (by simp [leaves]) j (by simp [leaves]) eq
@@ -138,7 +142,7 @@ theorem values_injective (leafAddress : Nat → Bytes) (H : Bytes → State)
       omega
   | node l r il ir =>
     have eq := clean _ (List.mem_append_left _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩))
-      _ (List.mem_append_right _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩)) same
+      _ (List.mem_append_right _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩)) (by simpa only [value_address] using same)
     cases b with
     | leaf j =>
       have len := congrArg List.length eq
@@ -148,11 +152,11 @@ theorem values_injective (leafAddress : Nat → Bytes) (H : Bytes → State)
       have childEq : l.value leafAddress H = u.value leafAddress H ∧
           r.value leafAddress H = v.value leafAddress H := parent_values_injective _ _ _ _ eq
       have inclL : ∀ input ∈ l.inputs leafAddress H ++ u.inputs leafAddress H,
-          input ∈ (.node l r).inputs leafAddress H ++ (.node u v).inputs leafAddress H := by
+          input ∈ (HashTree.node l r).inputs leafAddress H ++ (HashTree.node u v).inputs leafAddress H := by
         simp only [inputs,nodes,List.map_append,List.mem_append]
         tauto
       have inclR : ∀ input ∈ r.inputs leafAddress H ++ v.inputs leafAddress H,
-          input ∈ (.node l r).inputs leafAddress H ++ (.node u v).inputs leafAddress H := by
+          input ∈ (HashTree.node l r).inputs leafAddress H ++ (HashTree.node u v).inputs leafAddress H := by
         simp only [inputs,nodes,List.map_append,List.mem_append]
         tauto
       have left := il u (by
