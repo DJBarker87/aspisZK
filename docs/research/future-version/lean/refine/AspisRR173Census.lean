@@ -189,6 +189,7 @@ theorem eligible_count (tape : Nat → State) (H : Bytes → State) (a : Fin 2)
   simp only [Finset.card_univ,Fintype.card_fin]
   have two : ({(⟨0,by decide⟩ : Fin Round168.Fixed.L),(⟨1,by decide⟩ : Fin Round168.Fixed.L)} : Finset (Fin Round168.Fixed.L)).card = 2 := by simp
   rw [two]
+  rfl
 
 #print axioms known_members
 #print axioms known_cut_core
