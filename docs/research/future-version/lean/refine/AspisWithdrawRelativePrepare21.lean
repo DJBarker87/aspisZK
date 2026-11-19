@@ -132,7 +132,7 @@ theorem relative_prepare_and_consistent21
     rw [hintsEq,masterEq,requestEq]; exact planned
   have payer := payer_corrected20 fixed pool token loader system nativeLoader raw systemKey systemId nativeId
   have prepared := prepare_from_plan21 fixed pool a inputs _ _ markerImage seed _ rent runtime (bytes 0)
-    (by rw [requestEq]; rfl) masterBytes layoutOk payer markerOk planned' (g 4) (r 4) balance
+    (by rw [requestEq]) masterBytes layoutOk payer markerOk planned' (g 4) (r 4) balance
     (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19])
     (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19])
     markerObs.2.1 markerObs.2.2 lamports exempt
