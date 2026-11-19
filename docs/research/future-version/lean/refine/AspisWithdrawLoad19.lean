@@ -94,7 +94,9 @@ theorem request_accounts19 (fixed : Fixed10)
   have mask := initialized13 laneId laneRange
   have shiftNonzero : U8.wrapping_shl (1#u8) (core.convert.num.FromU32U8.from laneId) ≠ 0#u8 := by simpa using mask
   have scalarSelf : core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-      (1#u32) (1#u32) = .ok false := by rfl
+      (1#u32) (1#u32) = .ok false := by
+    simp [core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,
+      aspis_core.field.M31.Insts.CoreCmpPartialEqM31,aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq]
   have range : ¬8 ≤ laneId.val := by omega
   simp only [LaneSeeds13] at pda
   change checkpointBytes.val ≠ List.replicate 32 (0#u8) at checkpointNonzero
@@ -184,7 +186,8 @@ theorem load_relative19
   have accountsOk := request_accounts19 fixed pool a program masterBytes mint tokenBytes deployment registry authority binding
     checkpointBytes destination profile release masterBump laneBump checkpointBump laneId tree laneRange
     (nz _ (by simp)) (nz _ (by simp)) outputOk programOk masterBytesOk checkpointBytesOk pdaL
-  dsimp only [a] at masterSuccess checkpointSuccess laneSuccess accountsOk
+  dsimp only [a] at masterSuccess checkpointSuccess laneSuccess
+  dsimp only [a,WithdrawalValue19] at accountsOk
   simp [pair_forest.load_terminal_inputs_v1,Entry18,Slice.index_usize,Slice.len,core.slice.Slice.is_empty,
     splitOk,pair_forest.decode_terminal_request_box_v1,requestDecoded,
     masterSuccess,checkpointSuccess,laneSuccess,accountsOk,
