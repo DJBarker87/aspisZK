@@ -19,17 +19,16 @@ theorem marker_valid21 (master deployment profile release : Array U8 32#usize)
     (nonzero : ∀ b ∈ [master,deployment,profile,release], NonzeroBytes18 b) :
     aspis_statement.pool_v1.nullifier_marker.validate_pool_v1_nullifier_marker
       (MarkerPlain21 master deployment profile release) = .ok (.Ok ()) := by
+  obtain ⟨cap,capOk,capVal⟩ := Aeneas.Std.WP.spec_result capacity3
+  have capEq : cap = 1048576#u64 := by apply UScalar.eq_of_val_eq; exact capVal
+  rw [capEq] at capOk
   have nz (b) (mem : b ∈ [master,deployment,profile,release]) := nonzero b mem
   simp only [aspis_statement.pool_v1.nullifier_marker.validate_pool_v1_nullifier_marker,MarkerPlain21,
     nonzero_compare3 master (nz master (by simp)),nonzero_compare3 deployment (nz deployment (by simp)),
     nonzero_compare3 profile (nz profile (by simp)),nonzero_compare3 release (nz release (by simp)),
-    bind_ok,Bool.false_eq_true,ite_false]
-  simp [aspis_statement.pool_v1.incremental_merkle.POOL_V1_LEAF_CAPACITY,
-    aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,
-    aspis_statement.pool_v1.nullifier_marker.digest_is_canonical,ZeroDigest11,
-    aspis_core.field.P,Array.index_usize,Array.repeat,lift,bind_tc_eq,
-    HShiftLeft.hShiftLeft,UScalar.shiftLeft_UScalar,UScalar.shiftLeft,
-    UScalar.ofNatCore_val_eq,UScalarTy.U64_numBits_eq]
+    capOk,bind_ok,Bool.false_eq_true,ite_false]
+  simp [aspis_statement.pool_v1.nullifier_marker.digest_is_canonical,ZeroDigest11,
+    aspis_core.field.P,Array.index_usize,Array.repeat,lift,bind_tc_eq]
 
 /-- Marker encoding and seed packing remain precisely named plain targets.
 They have no AccountInfo, borrow or runtime input. -/
