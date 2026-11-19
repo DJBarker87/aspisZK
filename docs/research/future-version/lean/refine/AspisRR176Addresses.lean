@@ -39,6 +39,8 @@ theorem parent_touch_candidate (left right : State) :
   rw [List.take_append,bytes_length,Nat.sub_self,List.take_zero,List.append_nil,
     ← bytes_length left,List.take_length]
 
+attribute [local irreducible] touchCandidate
+
 /-- The finite occurrence inventory is the existing salt/left-child list.
 No uniformity of these evaluated values is asserted by this definition. -/
 def treeTouch (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes → State)
