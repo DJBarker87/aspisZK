@@ -128,11 +128,14 @@ theorem complete_observed22
   have dispatched' : pair_forest_dispatch.plan_pair_forest_terminal_dispatch_v1 pool (a 0) (a 1) (a 2)
       inputs.master.verifier_policy (Registry18 a) (a 9) (a 10) (VerifierCheckpoint18 a) inputs.request slot = .ok (.Ok dispatch) := by
     rw [requestEq,masterEq]; exact dispatched
-  have invoked := verifier_invoke22 fixed a loader dispatch result resultImage back uniqueA rfl metadata transport loaderId resultDecoded clones allocation
+  have invoked := verifier_invoke22 fixed a loader dispatch result resultImage back uniqueA rfl metadata transport loaderId resultDecoded clones call allocation
+  have kb0 : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok (bytes 0) := returned 0
+  have kb1 : solana_pubkey.Pubkey.to_bytes (a 1).key = .ok (bytes 1) := returned 1
+  have kb2 : solana_pubkey.Pubkey.to_bytes (a 2).key = .ok (bytes 2) := returned 2
   have commonOk : pair_forest.terminal_common_box_v1 (a 0).key (a 1).key (a 2).key inputs.master inputs.checkpoint
       inputs.lane inputs.output_lane result =
       .ok (Common22 (bytes 0) (bytes 1) (bytes 2) deployment inputs.lane inputs.output_lane result) := by
-    simp [pair_forest.terminal_common_box_v1,returned 0,returned 1,returned 2,masterEq,checkpointEq,
+    simp [pair_forest.terminal_common_box_v1,kb0,kb1,kb2,masterEq,checkpointEq,
       MasterValue12,CheckpointValue19,Common22,lift,bind_tc_eq]
   have validated : pair_forest.validate_authenticated_terminal_result_v1 (a 0).key (a 1).key (a 2).key
       inputs.master inputs.checkpoint inputs.lane inputs.output_lane inputs.request result = .ok (.Ok ()) := by
