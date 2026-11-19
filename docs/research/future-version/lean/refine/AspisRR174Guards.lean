@@ -56,11 +56,15 @@ abbrev childGuardCount : Nat := 524286
 theorem campaign_guard_census (σ τ : Leaf → Nat → State) (b c : Leaf) (H : Bytes → State) :
     (saltGuards σ b 18 0).length + (saltGuards τ c 18 0).length = saltGuardCount ∧
     (childGuards σ b H 18 0).length + (childGuards τ c H 18 0).length = childGuardCount := by
-  have first := child_guards_length σ b H 18 0
-  have second := child_guards_length τ c H 18 0
-  rw [salt_guards_length,salt_guards_length]
-  norm_num only [show (2:Nat)^18 = 262144 from by norm_num] at first second ⊢
-  constructor <;> omega
+  constructor
+  · rw [salt_guards_length,salt_guards_length]
+    rfl
+  · have first := child_guards_length σ b H 18 0
+    have second := child_guards_length τ c H 18 0
+    change (childGuards σ b H 18 0).length + 1 = 262144 at first
+    change (childGuards τ c H 18 0).length + 1 = 262144 at second
+    change _ = 524286
+    omega
 
 /-- A salt-window guard does not imply an eligible-label window or seed
 match. This refutes predicate containment, not the terminal epsilon. -/
