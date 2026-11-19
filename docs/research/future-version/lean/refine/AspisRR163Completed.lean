@@ -21,7 +21,7 @@ theorem indexed_marker (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes �
     ((indexedRun σ) base K n).eventAt (cellCount n) =
       some (.treeBuilt base.instanceId .C1 n
         ((indexedBuild σ) base K ((indexedValue σ) base K n 0) n 0 0).event ((indexedValue σ) base K n 0)) := by
-  simp [(indexedRun σ),SRun.eventAt,List.getElem?_append_right,(indexed_events_length σ)]
+  simp [indexedRun,SRun.eventAt,List.getElem?_append_right,(indexed_events_length σ)]
 
 theorem indexed_run_lookup (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (n j : Nat) (e : SEvent)
     (hit : ((indexedRun σ) base K n).eventAt j = some e) :
@@ -30,9 +30,9 @@ theorem indexed_run_lookup (σ : Leaf → Nat → State) (base : Leaf) (K : Byte
         ((indexedBuild σ) base K ((indexedValue σ) base K n 0) n 0 0).event ((indexedValue σ) base K n 0) := by
   change ((indexedRun σ) base K n).events[j]? = some e at hit
   by_cases bound : j < cellCount n
-  · rw [(indexedRun σ),List.getElem?_append_left (by rw [(indexed_events_length σ)]; exact bound)] at hit
+  · rw [indexedRun,List.getElem?_append_left (by rw [(indexed_events_length σ)]; exact bound)] at hit
     exact Or.inl ((indexed_lookup σ) base K _ n 0 0 j e hit)
-  · rw [(indexedRun σ),List.getElem?_append_right (by rw [(indexed_events_length σ)]; omega),(indexed_events_length σ)] at hit
+  · rw [indexedRun,List.getElem?_append_right (by rw [(indexed_events_length σ)]; omega),(indexed_events_length σ)] at hit
     have len := (List.getElem?_eq_some_iff.mp hit).1
     have eq : j-cellCount n = 0 := by change _ < 1 at len; omega
     rw [eq] at hit

@@ -60,19 +60,19 @@ theorem indexed_eval (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → 
     eval K ((indexedProgram σ) base n i) = ((indexedLog σ) base K n i,(indexedValue σ) base K n i) := by
   induction n generalizing i with
   | zero => rfl
-  | succ n ih => simp only [(indexedProgram σ),eval_bind,ih,eval,(indexedLog σ),(indexedValue σ),List.append_assoc]
+  | succ n ih => simp only [indexedProgram,eval_bind,ih,eval,indexedLog,indexedValue,List.append_assoc]
 
 theorem indexed_log_length (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (n i : Nat) :
     ((indexedLog σ) base K n i).length = cellCount n := by
   induction n generalizing i with
   | zero => rfl
-  | succ n ih => simp only [(indexedLog σ),List.length_append,List.length_singleton,ih,cellCount]
+  | succ n ih => simp only [indexedLog,List.length_append,List.length_singleton,ih,cellCount]
 
 theorem indexed_events_length (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (root : State)
     (n i off : Nat) : ((indexedEvents σ) base K root n i off).length = cellCount n := by
   induction n generalizing i off with
   | zero => rfl
-  | succ n ih => simp only [(indexedEvents σ),List.length_append,List.length_singleton,ih,cellCount]
+  | succ n ih => simp only [indexedEvents,List.length_append,List.length_singleton,ih,cellCount]
 
 theorem indexed_build_root (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (root : State)
     (n i off : Nat) : ((indexedBuild σ) base K root n i off).root = (indexedValue σ) base K n i := by
@@ -80,7 +80,7 @@ theorem indexed_build_root (σ : Leaf → Nat → State) (base : Leaf) (K : Byte
 
 theorem indexed_build_event (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (root : State)
     (n i off : Nat) : ((indexedBuild σ) base K root n i off).event + 1 = off+cellCount n := by
-  cases n <;> simp only [(indexedBuild σ),TreeBuild.event,cellCount] <;> omega
+  cases n <;> simp only [indexedBuild,TreeBuild.event,cellCount] <;> omega
 
 theorem indexed_raw_reads (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (root : State)
     (n i off : Nat) (x : Public) :
@@ -88,9 +88,9 @@ theorem indexed_raw_reads (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes
   induction n generalizing i off with
   | zero => rfl
   | succ n ih =>
-    simp only [(indexedEvents σ),List.flatMap_append,allReads,List.flatMap_append] at ih ⊢
-    simp only [ih,(indexedLog σ),List.flatMap_cons,List.flatMap_nil,SEvent.erase,
-      eventReads,Repaired.frameAddress,(indexedValue σ),List.singleton_append]
+    simp only [indexedEvents,List.flatMap_append,allReads,List.flatMap_append] at ih ⊢
+    simp only [ih,indexedLog,List.flatMap_cons,List.flatMap_nil,SEvent.erase,
+      eventReads,Repaired.frameAddress,indexedValue,List.singleton_append]
 
 theorem indexed_log_consistent (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (n i : Nat) :
     ∀ av ∈ (indexedLog σ) base K n i, av.2 = K av.1 := by

@@ -39,7 +39,7 @@ theorem indexed_no_openings (σ : Leaf → Nat → State) (base : Leaf) (K : Byt
   induction n generalizing i off with
   | zero => rfl
   | succ n ih =>
-    simp only [(indexedEvents σ),(explicit_append σ),ih]
+    simp only [indexedEvents,(explicit_append σ),ih]
     rfl
 
 theorem query_no_openings (σ : Leaf → Nat → State) (x : Public) (log : List (Bytes × State)) :
@@ -53,7 +53,7 @@ theorem joint_openings (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (K 
       [(indexedLeaf σ) base 0 (K ((indexedAddress σ) base 0)) ((indexedValue σ) base K n 0),
        (indexedLeaf σ) base 1 (K ((indexedAddress σ) base 1)) ((indexedValue σ) base K n 0)] := by
   rw [(openings_eq σ)]
-  simp only [(jointRun σ),Round87.extend,(indexedRun σ),List.map_append,
+  simp only [jointRun,Round87.extend,indexedRun,List.map_append,
     (explicit_append σ),(indexed_no_openings σ),(query_no_openings σ)]
   rfl
 
@@ -61,12 +61,12 @@ theorem sourceBudget (σ : Leaf → Nat → State) (base : Leaf) : Round71.Sourc
   intro seed x h H
   by_cases pub : Round84.SourcePublic x
   · change Round71.OpeningBudget (eval (complete h.table H) ((codeAt σ) base 18 seed x h)).2.privateRun
-    simp only [(codeAt σ),(jointCode σ),if_pos pub,(joint_eval σ)]
+    simp only [codeAt,jointCode,if_pos pub,(joint_eval σ)]
     change (Round71.openings ((jointRun σ) base 18 (complete h.table H) x)).length ≤ 22*3
     rw [(joint_openings σ)]
     change 2 ≤ 22*3
     omega
-  · simp [(code σ),(codeAt σ),(jointCode σ),pub,eval,Round71.OpeningBudget,Round71.openings,
+  · simp [code,codeAt,jointCode,pub,eval,Round71.OpeningBudget,Round71.openings,
       Round47.replay,SRun.erase]
 
 theorem classified (σ : Leaf → Nat → State) (base : Leaf) : Round89.HonestRunsClassified ((code σ) base) := by

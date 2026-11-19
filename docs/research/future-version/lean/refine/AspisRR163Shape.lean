@@ -14,7 +14,7 @@ attribute [local instance] Classical.propDecidable
 
 theorem rootOf_joint (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (H : Bytes → State) (x : Public) :
     (rootOf σ) n ((jointRun σ) base n H x) = (indexedValue σ) base H n 0 := by
-  rw [(rootOf σ),(joint_marker σ)]
+  rw [rootOf,(joint_marker σ)]
 
 theorem source_eval (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (seed : Fin 1) (H : Bytes → State)
     (x : Public) (pub : Round84.SourcePublic x) (h : History) :
@@ -23,7 +23,7 @@ theorem source_eval (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (seed 
        Round47.replay x h {(jointRun σ) base n H x with
          result := some (proofInput x ((indexedValue σ) base H n 0))}) := by
   rw [(published_eval σ)]
-  simp only [(codeAt σ),(jointCode σ),if_pos pub,(joint_eval σ)]
+  simp only [codeAt,jointCode,if_pos pub,(joint_eval σ)]
   rw [(publish_replay σ),(rootOf_joint σ)]
 
 theorem published_fields (σ : Leaf → Nat → State) (base : Leaf) (x : Public) (h : History) (H : Bytes → State) :
@@ -31,7 +31,7 @@ theorem published_fields (σ : Leaf → Nat → State) (base : Leaf) (x : Public
     call.reply = some (proofInput x ((rootOf σ) 18 (eval H ((code σ) base 0 x h)).2.privateRun)) ∧
     (call.reply.getD (proofInput x (fun _ => 0))).statement = x ∧
     (call.reply.getD (proofInput x (fun _ => 0))).stored = [] := by
-  simp only [(publishedCode σ),(published_eval σ),(publish σ),Option.getD_some,proofInput]
+  simp only [publishedCode,(published_eval σ),publish,Option.getD_some,proofInput]
   trivial
 
 /-- Both saved positions and both counted openings occur in the returned run.
@@ -61,7 +61,7 @@ theorem source_shape (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (H : 
   intro call root l m
   have logged := (joint_replay_log σ) base n x pub h H
   rw [complete_agrees H h.table agree] at logged
-  simp only [(jointCode σ),if_pos pub,(joint_eval σ)] at logged
+  simp only [jointCode,if_pos pub,(joint_eval σ)] at logged
   have save := (joint_saved σ) base H n x h agree 0 l ((indexed_first σ) base H root n)
   have marker := (joint_marker σ) base n H x
   have opens := (joint_openings σ) base n H x

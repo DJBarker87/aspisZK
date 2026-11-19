@@ -21,18 +21,18 @@ theorem indexed_recover (σ : Leaf → Nat → State) (base : Leaf) (K J : Bytes
   induction n generalizing i with
   | zero =>
     have value := agree _ _ List.mem_cons_self
-    exact ⟨value,fun root off => by simp only [(indexedBuild σ),(indexedEvents σ),(indexedValue σ),value]; exact ⟨True.intro,True.intro⟩⟩
+    exact ⟨value,fun root off => by simp only [indexedBuild,indexedEvents,indexedValue,value]; exact ⟨True.intro,True.intro⟩⟩
   | succ n ih =>
     have left := ih (2*i) (fun a v mem => agree a v (List.mem_append_left _ (List.mem_append_left _ mem)))
     have right := ih (2*i+1) (fun a v mem => agree a v (List.mem_append_left _ (List.mem_append_right _ mem)))
     have value : (indexedValue σ) base J (n+1) i = (indexedValue σ) base K (n+1) i := by
-      simp only [(indexedValue σ),left.1,right.1]
+      simp only [indexedValue,left.1,right.1]
       exact agree _ _ (List.mem_append_right _ List.mem_cons_self)
     refine ⟨value,?_⟩
     intro root off
     have l := left.2 root off
     have r := right.2 root (off+cellCount n)
-    simp only [(indexedBuild σ),(indexedEvents σ),l.1,r.1,l.2,r.2,left.1,right.1,value]
+    simp only [indexedBuild,indexedEvents,l.1,r.1,l.2,r.2,left.1,right.1,value]
     exact ⟨True.intro,True.intro⟩
 
 def jointLog (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public) : List (Bytes × State) :=
@@ -74,8 +74,8 @@ theorem joint_eval (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (K : By
     eval K ((jointProgram σ) base n x h) = ((jointLog σ) base n K x,Round47.replay x h ((jointRun σ) base n K x)) := by
   have agree := Round89.replayOracle_eq K ((indexedLog σ) base K n 0) ((indexed_log_consistent σ) base K n 0)
   have recovery := (indexed_recover σ) base K (Round89.replayOracle ((indexedLog σ) base K n 0)) n 0 agree
-  simp only [(jointProgram σ),eval_bind,Round87.capture_eval,(indexed_eval σ),Round77.build_eval,eval,
-    (jointFinish σ),(jointRun σ),(jointLog σ),(indexedRun σ),recovery.1,recovery.2,List.append_assoc]
+  simp only [jointProgram,eval_bind,Round87.capture_eval,(indexed_eval σ),Round77.build_eval,eval,
+    jointFinish,jointRun,jointLog,indexedRun,recovery.1,recovery.2,List.append_assoc]
 
 #print axioms indexed_recover
 #print axioms joint_eval

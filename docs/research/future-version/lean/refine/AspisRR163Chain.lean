@@ -62,7 +62,7 @@ theorem joint_log_classified (σ : Leaf → Nat → State) (base : Leaf) (n : Na
   have prelen := (indexed_log_length σ) base K n 0
   have midlen := Round77.build_length K x ((indexedValue σ) base K n 0) Round87.payload 71
   change ((jointLog σ) base n K x)[i]? = some (a,v) at hit
-  simp only [(jointLog σ),List.append_assoc] at hit
+  simp only [jointLog,List.append_assoc] at hit
   by_cases pre : i < cellCount n
   · rw [List.getElem?_append_left (by omega)] at hit
     exact (joint_tree_read σ) base n height x h H i a v (List.mem_of_getElem? hit)

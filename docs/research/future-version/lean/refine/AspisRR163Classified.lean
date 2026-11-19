@@ -22,7 +22,7 @@ theorem joint_wellformed (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (
 theorem joint_structured (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public) :
     Round68.RunSavesStructured ((jointRun σ) base n K x) := by
   intro l mem
-  simp only [(jointRun σ),Round87.extend,List.mem_append] at mem
+  simp only [jointRun,Round87.extend,List.mem_append] at mem
   rcases mem with mem | tail
   · obtain ⟨j,hit⟩ := List.mem_iff_getElem?.mp mem
     rcases (indexed_run_lookup σ) base K n j _ hit with own | ⟨_,eq⟩
@@ -37,7 +37,7 @@ theorem joint_satisfier (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (h
   have wf : Round50.HonestCodeWellFormed ((jointCode σ) base n) := by
     intro seed x h H
     by_cases pub : SourcePublic x
-    · simp only [(jointCode σ),if_pos pub,(joint_eval σ)]
+    · simp only [jointCode,if_pos pub,(joint_eval σ)]
       have tree := (joint_wellformed σ) base n x h H
       exact ⟨Round86.tree_implies_commit x h _ tree,tree⟩
     · simpa only [(jointCode σ),if_neg pub,Round49.emptyCode,eval,Round47.replay] using
@@ -51,15 +51,15 @@ theorem joint_satisfier (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (h
   · intro seed x h H
     by_cases pub : SourcePublic x
     · simpa only [(jointCode σ),if_pos pub,(joint_eval σ)] using (joint_log_chained σ) base n (complete h.table H) x
-    · intro i s v hit; simp [(jointCode σ),pub,eval] at hit
+    · intro i s v hit; simp [jointCode,pub,eval] at hit
   · intro seed x h H i a v
     dsimp only
     intro hit
     by_cases pub : SourcePublic x
-    · simp only [(jointCode σ),if_pos pub,(joint_eval σ)] at hit ⊢
+    · simp only [jointCode,if_pos pub,(joint_eval σ)] at hit ⊢
       obtain ⟨k,hk⟩ := (joint_log_classified σ) base n height x pub h H i a v hit
       exact ⟨k,hk,fun j hj => Round84.read_kind_unique x h _ _ i a v j k hj.1 hk.1⟩
-    · simp [(jointCode σ),pub,eval] at hit
+    · simp [jointCode,pub,eval] at hit
 
 theorem query_events_reads (σ : Leaf → Nat → State) (x : Public) (log : List (Bytes × State))
     (frameable : ∀ av ∈ log, ∃ f : OwnFrame, frameAddress x f = av.1) :
@@ -94,9 +94,9 @@ theorem joint_raw_log (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (K :
   simp only [SRun.erase] at preReads
   have labels (i : Nat) : ((indexedLeaf σ) base i (K ((indexedAddress σ) base i)) ((indexedValue σ) base K n 0)).label =
       K ((indexedAddress σ) base i) := rfl
-  simp only [(jointRun σ),Round87.extend,SRun.erase,List.flatMap_append,Round87.ordinary_erasure,
+  simp only [jointRun,Round87.extend,SRun.erase,List.flatMap_append,Round87.ordinary_erasure,
     allReads,List.flatMap_append,chain,preReads,List.flatMap_cons,List.flatMap_nil,eventReads,
-    Round87.queryEvent,challenge,(indexed_leaf_address σ),labels,(jointLog σ),
+    Round87.queryEvent,challenge,(indexed_leaf_address σ),labels,jointLog,
     List.singleton_append,List.nil_append,List.append_assoc]
 
 theorem joint_replay_log (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (x : Public) (pub : SourcePublic x)
@@ -112,7 +112,7 @@ theorem joint_replay_log (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (
   have raw := (joint_raw_log σ) base n K x pub
   have exactRun := Round87.events_exact K x ⟨h.table,[],[],[],false⟩ ((jointRun σ) base n K x).erase.events
     agree (by rw [raw]; exact consistent)
-  simp only [(jointCode σ),if_pos pub,(joint_eval σ),Round47.replay,PVSim.Round23.replay,execute]
+  simp only [jointCode,if_pos pub,(joint_eval σ),Round47.replay,PVSim.Round23.replay,execute]
   simpa only [List.nil_append,raw] using exactRun.2
 
 #print axioms joint_wellformed

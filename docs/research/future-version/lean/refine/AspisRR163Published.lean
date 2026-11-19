@@ -33,7 +33,7 @@ theorem published_eval (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (se
     (H : Bytes → State) :
     eval H ((publishedCodeAt σ) base n seed x h) =
       ((eval H ((codeAt σ) base n seed x h)).1,(publish σ) n x (eval H ((codeAt σ) base n seed x h)).2) := by
-  simp only [(publishedCodeAt σ),eval_bind,eval,List.append_nil]
+  simp only [publishedCodeAt,eval_bind,eval,List.append_nil]
 
 def publishedRuns (σ : Leaf → Nat → State) (base : Leaf) (x : Public) (h : History) : Law SRun :=
   runLaw ((publishedCode σ) base 0 x h) h.table
@@ -42,14 +42,14 @@ theorem published_law (σ : Leaf → Nat → State) (base : Leaf) :
     ConditionalTableLawFixed (Round47.simulator ((publishedRuns σ) base)) 1 ((publishedCode σ) base) := by
   have same (x : Public) (h : History) :
       Round47.simulator ((publishedRuns σ) base) x h = outputs ((publishedCode σ) base 0 x h) h.table := by
-    simp only [Round47.simulator,(publishedRuns σ),runLaw,List.map_map,Function.comp_def]
-    conv_rhs => rw [← List.map_id (outputs ((publishedCode σ) base 0 x h) h.table)]
+    simp only [Round47.simulator,publishedRuns,runLaw,List.map_map,Function.comp_def]
+    conv_rhs => rw [← List.map_id (outputs (publishedCode base 0 x h) h.table)]
     apply List.map_congr_left
     intro ow mem
     obtain ⟨H,_,eq⟩ := outputs_witness _ _ ow mem
     have rep : (eval H ((publishedCode σ) base 0 x h)).2 =
         Round47.replay x h (eval H ((publishedCode σ) base 0 x h)).2.privateRun := by
-      simp only [(publishedCode σ),(published_eval σ)]
+      simp only [publishedCode,(published_eval σ)]
       have old := (replay_output σ) base 18 x h H
       conv_lhs => rw [old]
       rw [(publish_replay σ)]
@@ -60,7 +60,7 @@ theorem published_law (σ : Leaf → Nat → State) (base : Leaf) :
   · intro x h; rw [same]; exact outputs_isLaw _ _
   · intro x h f
     rw [same,outputs_score]
-    simp only [(publishedCode σ),(publishedCodeAt σ),(codeAt σ),AspisV8R19.OracleResampling.mean,
+    simp only [publishedCode,publishedCodeAt,codeAt,AspisV8R19.OracleResampling.mean,
       Fin.sum_univ_one,Fintype.card_fin,Nat.cast_one,div_one]
 
 theorem published_provider (σ : Leaf → Nat → State) (base : Leaf) :
@@ -68,7 +68,7 @@ theorem published_provider (σ : Leaf → Nat → State) (base : Leaf) :
   refine ⟨by omega,?_⟩
   intro seed x h H
   change _ = _ ∧ _ = _ ∧ _ ≤ _
-  rw [show (publishedCode σ) base seed x h = (publishedCodeAt σ) base 18 seed x h from rfl,(published_eval σ)]
+  rw [show publishedCode base seed x h = publishedCodeAt base 18 seed x h from rfl,(published_eval σ)]
   exact ((providerAt σ) base 18).2 seed x h H
 
 theorem published_sourceBudget (σ : Leaf → Nat → State) (base : Leaf) : Round71.SourceOpeningBudget ((publishedCode σ) base) := by
@@ -96,20 +96,20 @@ theorem published_classified (σ : Leaf → Nat → State) (base : Leaf) : Round
   have old := (classified σ) base
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   · intro seed x h H
-    simp only [(publishedCode σ),(published_eval σ)]
+    simp only [publishedCode,(published_eval σ)]
     have wf := old.1.1.1.1 seed x h H
     exact ⟨wf.1,((wellformed_result σ) x h _ _).mpr wf.2⟩
   · intro seed x h H
-    simp only [(publishedCode σ),(published_eval σ)]
+    simp only [publishedCode,(published_eval σ)]
     exact old.1.1.1.2 seed x h H
   · intro seed x h H
-    simp only [(publishedCode σ),(published_eval σ)]
+    simp only [publishedCode,(published_eval σ)]
     exact old.1.1.2 seed x h H
   · intro seed x h H
     simpa only [(publishedCode σ),(published_eval σ),(code σ)] using old.1.2 seed x h H
   · intro seed x h H i a v
     dsimp only
-    simp only [(publishedCode σ),(published_eval σ)]
+    simp only [publishedCode,(published_eval σ)]
     exact old.2 seed x h H i a v
 
 #print axioms publish_replay

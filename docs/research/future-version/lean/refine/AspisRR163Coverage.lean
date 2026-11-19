@@ -30,16 +30,16 @@ theorem indexed_lookup (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes �
   induction n generalizing i off j with
   | zero =>
     cases j with
-    | zero => cases Option.some.inj hit; exact ⟨rfl,rfl,rfl,by simp [(indexedBuild σ),TreeBuild.leaves]⟩
-    | succ j => simp [(indexedEvents σ)] at hit
+    | zero => cases Option.some.inj hit; exact ⟨rfl,rfl,rfl,by simp [indexedBuild,TreeBuild.leaves]⟩
+    | succ j => simp [indexedEvents] at hit
   | succ n ih =>
     have lenL := (indexed_events_length σ) base K root n (2*i) off
     have lenR := (indexed_events_length σ) base K root n (2*i+1) (off+cellCount n)
-    simp only [(indexedEvents σ),List.append_assoc] at hit
+    simp only [indexedEvents,List.append_assoc] at hit
     by_cases first : j < cellCount n
     · rw [List.getElem?_append_left (by omega)] at hit
       have receipt := ih (2*i) off j hit
-      cases e <;> simp only [(IndexedReceipt σ)] at receipt ⊢
+      cases e <;> simp only [IndexedReceipt] at receipt ⊢
       · obtain ⟨rfl,id,rt,mem⟩ := receipt
         exact ⟨rfl,id,rt,List.mem_append_left _ mem⟩
       · obtain ⟨rfl,rfl,mem⟩ := receipt
@@ -50,7 +50,7 @@ theorem indexed_lookup (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes �
       · rw [List.getElem?_append_left (by omega)] at hit
         have receipt := ih (2*i+1) (off+cellCount n) (j-cellCount n) hit
         have idx : off+cellCount n+(j-cellCount n) = off+j := by omega
-        cases e <;> simp only [(IndexedReceipt σ)] at receipt ⊢
+        cases e <;> simp only [IndexedReceipt] at receipt ⊢
         · obtain ⟨rfl,id,rt,mem⟩ := receipt
           rw [idx] at mem
           exact ⟨rfl,id,rt,List.mem_append_right _ mem⟩

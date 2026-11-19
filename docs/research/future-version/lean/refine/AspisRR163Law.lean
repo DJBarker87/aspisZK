@@ -20,8 +20,8 @@ theorem replay_output (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (x :
     (eval H ((codeAt σ) base n 0 x h)).2 =
       Round47.replay x h (eval H ((codeAt σ) base n 0 x h)).2.privateRun := by
   by_cases pub : Round84.SourcePublic x
-  · simp only [(codeAt σ),(jointCode σ),if_pos pub,(joint_eval σ),Round47.replay]
-  · simp only [(codeAt σ),(jointCode σ),if_neg pub,eval,Round47.replay]
+  · simp only [codeAt,jointCode,if_pos pub,(joint_eval σ),Round47.replay]
+  · simp only [codeAt,jointCode,if_neg pub,eval,Round47.replay]
 
 def runsAt (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (x : Public) (h : History) : Law SRun :=
   runLaw ((codeAt σ) base n 0 x h) h.table
@@ -30,8 +30,8 @@ theorem lawAt (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) :
     ConditionalTableLawFixed (Round47.simulator ((runsAt σ) base n)) 1 ((codeAt σ) base n) := by
   have same (x : Public) (h : History) :
       Round47.simulator ((runsAt σ) base n) x h = outputs ((codeAt σ) base n 0 x h) h.table := by
-    simp only [Round47.simulator,(runsAt σ),runLaw,List.map_map,Function.comp_def]
-    conv_rhs => rw [← List.map_id (outputs ((codeAt σ) base n 0 x h) h.table)]
+    simp only [Round47.simulator,runsAt,runLaw,List.map_map,Function.comp_def]
+    conv_rhs => rw [← List.map_id (outputs (codeAt base n 0 x h) h.table)]
     apply List.map_congr_left
     intro ow mem
     obtain ⟨H,_,eq⟩ := outputs_witness _ _ ow mem
@@ -42,7 +42,7 @@ theorem lawAt (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) :
   · intro x h; rw [same]; exact outputs_isLaw _ _
   · intro x h f
     rw [same,outputs_score]
-    simp only [(codeAt σ),AspisV8R19.OracleResampling.mean,Fin.sum_univ_one,Fintype.card_fin,
+    simp only [codeAt,AspisV8R19.OracleResampling.mean,Fin.sum_univ_one,Fintype.card_fin,
       Nat.cast_one,div_one]
 
 theorem providerAt (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) :
@@ -57,14 +57,14 @@ theorem providerAt (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) :
       ((jointRun σ) base n (complete h.table H) x).erase.events
       (by intro a v hit; change h.table a = some v at hit; simp only [complete,hit,Option.getD_some])
       (by rw [(joint_raw_log σ) base n _ x pub]; exact consis)
-    simp only [(codeAt σ),(jointCode σ),if_pos pub,(joint_eval σ)] at logged ⊢
+    simp only [codeAt,jointCode,if_pos pub,(joint_eval σ)] at logged ⊢
     refine ⟨logged,?_,?_⟩
     · simpa only [Round47.replay,PVSim.Round23.replay,execute,
         (joint_raw_log σ) base n _ x pub] using tab
-    · simp only [(jointLog σ),List.length_append,(indexed_log_length σ),
+    · simp only [jointLog,List.length_append,(indexed_log_length σ),
         Round77.build_length,List.length_cons,List.length_nil]
       omega
-  · simp only [(codeAt σ),(jointCode σ),if_neg pub,eval,Round47.replay,PVSim.Round23.replay,
+  · simp only [codeAt,jointCode,if_neg pub,eval,Round47.replay,PVSim.Round23.replay,
       SRun.erase,execute,List.flatMap_nil,List.foldl_nil,LazyContext.finalTable,List.length_nil,
       Nat.zero_le,and_self,true_and]
 
