@@ -124,3 +124,6 @@ Mac free space was checked before every merge/commit and remained above 160 GiB.
 Out of scope: other execution kinds; P1-ACC, STATE-RAW and VAULT-CONFIG re-establishments; installing the corrected failed-transaction relation. No suspension is lifted. A complete withdrawal Layer 1 theorem and its joint satisfier still require lead review.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND19-20261118-evidence/LANDING.json).

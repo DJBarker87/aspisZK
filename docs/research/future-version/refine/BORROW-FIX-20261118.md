@@ -2321,3 +2321,5 @@ The complete handler and WithdrawAntecedent18 remain unproved. Necessary-conditi
 [Round record](BORROW-FIX-ROUND19-20261118.md), [receipts](BORROW-FIX-ROUND19-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND19-20261118-evidence/STATEMENTS.md).
 
 No suspension is lifted. Status: target not yet established.
+
+landing check exits 0.
