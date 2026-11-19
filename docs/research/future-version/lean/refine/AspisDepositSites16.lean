@@ -31,13 +31,14 @@ theorem existing_writes16
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
   unfold pair_forest.process_pair_forest_deposit_with_runtime_v1 at success
-  simp only [loaded,lane,page,selected,planned,bind_ok,uncurry_apply_pair,prepare_existing10,
-    pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX] at success
+  simp only [loaded,lane,page,selected,planned,bind_ok,uncurry_apply_pair,prepare_existing10] at success
   accepted_steps success
   all_goals
     have he := Result.ok_injective success
     cases he
-    assumption
+    simpa only [pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX] using
+      (show pair_forest.write_deposit_accounts_v1 (EntrySlice10 a)
+        pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX none (.ExistingSamePage header) inputs = .ok (.Ok ()) by assumption)
 
 theorem write_append16 (a : Fin 8 → solana_account_info.AccountInfo)
     (inputs : pair_forest.DepositInputsV1) (header : history.RootPageHeaderV1)
