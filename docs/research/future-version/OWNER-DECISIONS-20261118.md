@@ -293,3 +293,5 @@ StdArrayMapInternal19, StdArrayMapPrepareThree19, StdArrayMapValueSelectors19, S
 NOT adopted by this answer: StdVecReserveRows72Success (an allocation-success claim, rejected by the privacy lead; the
 registry existence uses a per-execution antecedent and a named exclusion), and any row drafted after it, which needs its
 own answer unless proved from these.
+
+Form of the item 16 rows (privacy lead's check against the drafted text): all sixteen are projections conditioned on a successful return; none asserts totality (contrast item 11). In the privacy proofs, the success of each call comes from the execution's same-entry successful-return antecedent, not from these rows.
