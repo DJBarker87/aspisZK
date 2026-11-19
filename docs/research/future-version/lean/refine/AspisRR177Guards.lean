@@ -35,7 +35,8 @@ theorem child_cells_no_root (tree : Round176.HashTree) : rootCell tree ∉ child
   | leaf _ => exact List.not_mem_nil
   | node l r =>
     simp only [rootCell,childCells,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,
-      or_false,Sum.inl.injEq,Sum.inr.injEq,reduceCtorEq,exists_false,or_self,not_false_eq_true]
+      or_false,Sum.inr.injEq,reduceCtorEq,or_self]
+    rintro (⟨_,_,bad⟩ | ⟨_,_,bad⟩) <;> exact bad
 
 theorem child_cells_count (tree : Round176.HashTree) :
     (childCells tree).length + tree.leaves.length = tree.cells := by
