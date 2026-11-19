@@ -1,0 +1,56 @@
+import AspisRR177Campaign
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Round177
+open FS FS2 AspisV8PairedCommitment AspisR1
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
+open PVSim.Round23 PVSim.Round23.Provenance
+attribute [local instance] Classical.propDecidable
+attribute [local irreducible] Round102.install Round163Core.indexedValue Round163Core.indexedLog
+
+/-- The eligible pre-sampling table deliberately contains leaf position 2
+of the first call. Thus the all-reads-fresh tree law has an empty subbranch
+at this stage; it cannot replace the law of logical first writes. -/
+theorem staged_tree_not_fresh (coins : Fin Round168.coinCount)
+    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (good : Function.Injective salt) (H : Bytes → State) :
+    let base := Round174.stagedTable coins salt labels
+    let K := complete base H
+    let tape := Round168.expand (Round168.decodeCoins coins)
+    ¬ Round171.FreshLog base (Round163Core.indexedLog
+      (Round168.Fixed.saltAt tape K (Round156.base 0)) (Round156.base 0) K 18 0) := by
+  intro base K tape fresh
+  let j : Fin Round174.B := 0
+  let input := Round168.Fixed.indexedAddress tape (Round156.base 0) K 2
+  have address : input = Round174.hiddenAddress salt j := by
+    exact Round174.actual_hidden_address coins salt labels good H j
+  have cached : base input ≠ none := by
+    rw [address]
+    exact (show base (Round174.hiddenAddress salt j) = some (labels j) from
+      Round102.install_at _ (Round174.hiddenAddress_injective salt good) labels _ j).trans_ne
+        (by simp)
+  have issued : (input,K input) ∈ Round163Core.indexedLog
+      (Round168.Fixed.saltAt tape K (Round156.base 0)) (Round156.base 0) K 18 0 := by
+    have mem := Round170.indexed_leaf_issued (Round168.Fixed.saltAt tape K (Round156.base 0))
+      (Round156.base 0) K 18 0 2 (by decide)
+    simpa only [Nat.mul_zero,Nat.zero_add] using mem
+  exact Round171.fresh_log_no_repeat _ _ fresh input cached (List.mem_map.mpr ⟨_,issued,rfl⟩)
+
+/-- The corrected logical-cell freshness statement holds on the entire
+materialized campaign, including the sampler, semantic phases and replays. -/
+theorem staged_logical_reads_fresh (coins : Fin Round168.coinCount)
+    (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
+    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (H : Bytes → State) :
+    Round171.FreshLog (Round174.stagedTable coins salt labels)
+      (eval H (Round172.logicalReads (Round174.stagedTable coins salt labels)
+        (Round104.materialize (Round168.campaign coins f D)))).1 :=
+  Round172.logical_reads_fresh _ _ H
+
+#print axioms staged_tree_not_fresh
+#print axioms staged_logical_reads_fresh
+end AspisRR.Round177
+end
