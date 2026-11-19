@@ -80,16 +80,16 @@ theorem duplicate_mass_one_collision (T : Trace SRun (Outcome × Bool))
     (source : Round160.FreshSaltInventory T N address coord)
     (budget : ∀ H, firstReads emptyTable (eval H (erase T)).1 ≤ Q) :
     Round154.mass T Round67.DuplicateHonestLeaf ≤ Round159.collisionEps Q := by
-  apply le_trans (show Round154.mass T Round67.DuplicateHonestLeaf ≤
-      Round154.mass T (Round56.Collision iv Q) from ?_)
-  · unfold Round154.mass
+  have domination : Round154.mass T Round67.DuplicateHonestLeaf ≤
+      Round154.mass T (Round56.Collision iv Q) := by
+    unfold Round154.mass
     apply OracleProgramLawExt.lazyMean_le_of_eval
     intro H
     rw [Round104.materialize_eval]
     by_cases hit : Round67.DuplicateHonestLeaf (run H T)
     · rw [if_pos hit,if_pos (duplicate_included_collision T iv Q N address coord source H (budget H) hit)]
     · rw [if_neg hit]; split <;> norm_num
-  · exact Round159.collision_target T iv Q budget
+  exact domination.trans (Round159.collision_target T iv Q budget)
 
 /-- An answer-alias leading to equal parents is charged at the child reads;
 equal parent inputs themselves are repeated queries, not distinct inputs. -/
@@ -97,10 +97,10 @@ theorem parent_alias_included (T : Trace SRun (Outcome × Bool))
     (iv : State) (Q : Nat) (H : Bytes → State) (a b : Bytes)
     (ha : Read (run H T).1 a) (hb : Read (run H T).1 b) (different : a ≠ b)
     (budget : firstReads emptyTable (eval H (erase T)).1 ≤ Q)
-    (alias : Fixed.nodeAddress (H a) 0 = Fixed.nodeAddress (H b) 0) :
+    (same : Fixed.nodeAddress (H a) 0 = Fixed.nodeAddress (H b) 0) :
     Round56.Collision iv Q (run H T) := by
   apply hashed_input_collision_included T iv Q H budget
-  exact ⟨a,b,ha,hb,different,Round167.parent_address_injective alias⟩
+  exact ⟨a,b,ha,hb,different,Round167.parent_address_injective same⟩
 
 #print axioms hashed_input_collision_included
 #print axioms noninjective_answers_included
