@@ -27,6 +27,7 @@ theorem withdrawal_token_frame21 (token : solana_pubkey.Pubkey)
       before after true (.atom before after)
     AspisContracts.RuntimeCpi.unpassedAccountsAt18 [child] 0
       (Plan21 token a bump).instruction (Settlement18 a) child := by
+  dsimp only
   intro reached key unpassed
   have vaultMeta : (⟨(a 12).key,false,true⟩ : solana_instruction.account_meta.AccountMeta) ∈
       (Plan21 token a bump).instruction.accounts.val := by
