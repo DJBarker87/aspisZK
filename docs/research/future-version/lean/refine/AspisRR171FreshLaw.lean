@@ -109,7 +109,7 @@ theorem oneLeaf_off_collision_domination
       if r.2.1 ≠ r.2.2 then score r.2 else 0) ≤
       mean (fun label : State =>
         mean (fun root : State => score (label,root))) := by
-  rw [oneLeaf_product]
+  rw [oneLeaf_product salt (fun pair => if pair.1 ≠ pair.2 then score pair else 0)]
   apply mean_mono
   intro label
   apply mean_mono
