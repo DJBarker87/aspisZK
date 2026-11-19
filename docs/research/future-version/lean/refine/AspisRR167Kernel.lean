@@ -40,7 +40,7 @@ theorem fixed_input_windows (B : Nat) (log : List (Bytes × State)) :
     constructor
     · rintro ⟨input,answer,mem,i,hit⟩
       exact ⟨i,input,.adversary,List.mem_map.mpr ⟨(input,answer),mem,rfl⟩,
-        Or.inl rfl,hit⟩
+        Or.inl (Or.inl rfl),hit⟩
     · rintro ⟨i,input,origin,mem,_,hit⟩
       obtain ⟨⟨a,v⟩,ha,eq⟩ := List.mem_map.mp mem
       have same : a = input := congrArg Prod.snd eq
@@ -83,8 +83,11 @@ theorem reference_secret_bound (N Q : Nat) (decode : Bytes → Bytes)
     · rintro ⟨input,answer,mem,i,hit⟩
       exact ⟨i,decode input,List.mem_map.mpr ⟨(input,answer),mem,rfl⟩,hit⟩
     · rintro ⟨i,q,mem,hit⟩
-      obtain ⟨⟨input,answer⟩,mem,rfl⟩ := List.mem_map.mp mem
-      exact ⟨input,answer,mem,i,hit⟩
+      obtain ⟨⟨input,answer⟩,ha,rfl⟩ := List.mem_map.mp mem
+      exact ⟨input,answer,ha,i,hit⟩
+  change mean (fun secret : Fin N → State =>
+    if ∃ input answer, (input,answer) ∈ log ∧ secretInput secret decode input
+      then (1:ℚ) else 0) ≤ _
   simp_rw [equivalent]
   apply le_trans (Round123.campaign_seed_guess (a := N) (log.map (fun av => decode av.1)))
   rw [List.length_map]
@@ -128,7 +131,9 @@ theorem boundary_first_bad_bound (B N W Q : Nat) (decode : Bytes → Bytes)
       rw [if_pos all]
       rcases hit with label | secretHit
       · rw [if_pos ⟨input,answer,mem,label⟩]; split <;> norm_num
-      · rw [if_pos ⟨input,answer,mem,secretHit⟩]; split <;> norm_num
+      · have hs : ∃ i a, (i,a) ∈ (eval (complete base H) p).1 ∧
+            secretInput secret decode i := ⟨input,answer,mem,secretHit⟩
+        simp only [if_pos hs]; split <;> norm_num
     · rw [if_neg hit]; split <;> split <;> norm_num
   have averaged := mean_mono (fun labels => mean_mono (union labels))
   simp only [AspisRR.HonestIdeal.mean_add,mean_const] at averaged
