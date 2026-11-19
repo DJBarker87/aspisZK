@@ -37,8 +37,8 @@ theorem deriveFour_injective (secret : PairTape) : Function.Injective (deriveFou
   intro i j eq
   have pair := Round168.Fixed.derive_injective (Round168.expand secret)
     (i.val/2) (j.val/2) (i.val%2) (j.val%2)
-    (by omega) (by omega) (by have := Nat.mod_lt i.val (by omega : 0 < 2); omega)
-    (by have := Nat.mod_lt j.val (by omega : 0 < 2); omega) eq
+    (by omega) (by omega) (by have := Nat.mod_lt i.val (by omega : 0 < 2); dsimp [Round168.Fixed.L]; omega)
+    (by have := Nat.mod_lt j.val (by omega : 0 < 2); dsimp [Round168.Fixed.L]; omega) eq
   apply Fin.ext
   omega
 
@@ -115,7 +115,8 @@ theorem four_staged_publication (secret : PairTape) (salt : FourTape) (labels : 
     show (1 : Fin 4) ≠ 0 from by decide,show (1 : Fin 4) ≠ 2 from by decide,
     show (2 : Fin 4) ≠ 0 from by decide,show (3 : Fin 4) ≠ 0 from by decide,
     show (3 : Fin 4) ≠ 2 from by decide,ite_true,ite_false]
-  exact parents_fresh (labels 0) (labels 1) t (hp _) (hp _) score
+  simpa only [publishParents,lazyMean] using
+    parents_fresh (labels 0) (labels 1) t (hp _) (hp _) score
 
 /-- Full-tree honest-code counterexample on the good salt branch. No opened
 label, seed, salt or private query log is included in the public result. -/
