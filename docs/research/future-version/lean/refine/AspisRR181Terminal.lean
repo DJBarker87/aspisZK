@@ -79,7 +79,10 @@ theorem staged_terminal_clean_reference {O : Type}
   split
   · rename_i hit
     obtain ⟨j,input,answer,mem,window⟩ := hit.2
-    rw [if_pos ⟨input,answer,mem,Or.inl ⟨j,window⟩⟩]
+    have dangerous : fullDanger seeds K labels input := by
+      unfold fullDanger
+      exact Or.inl ⟨j,window⟩
+    rw [if_pos ⟨input,answer,mem,dangerous⟩]
   · split <;> norm_num
 
 /-- The score is literally Round179's cleanSuffixScore after suffix capture;
