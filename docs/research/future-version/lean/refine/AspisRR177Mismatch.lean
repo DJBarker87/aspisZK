@@ -60,7 +60,16 @@ theorem staged_logical_reads_fresh (coins : Fin Round168.coinCount)
         (Round104.materialize (Round168.campaign coins f D)))).1 :=
   Round172.logical_reads_fresh _ _ H
 
+/-- The END first-read budget does not by itself bound the issued-log
+length used by the reference kernels. Repeated tests must be deduplicated
+or an already proved total-query budget must be supplied. -/
+theorem repeated_query_budget_mismatch (H : Bytes → State) :
+    let p : Program Bytes State Unit := .ask [] fun _ => .ask [] fun _ => .done ()
+    firstReads emptyTable (eval H p).1 = 1 ∧ (eval H p).1.length = 2 := by
+  simp [eval,firstReads,emptyTable,put]
+
 #print axioms staged_tree_not_fresh
 #print axioms staged_logical_reads_fresh
+#print axioms repeated_query_budget_mismatch
 end AspisRR.Round177
 end
