@@ -78,6 +78,7 @@ theorem leaf_in_inputs (a : Nat → Bytes) (H : Bytes → State) (tree : Round17
   induction tree with
   | leaf j => cases List.mem_singleton.mp mem; exact List.mem_cons_self
   | node l r il ir =>
+    simp only [inputs,nodes,List.map_append]
     rcases List.mem_append.mp mem with left|right
     · exact List.mem_append_left _ (List.mem_append_left _ (il left))
     · exact List.mem_append_left _ (List.mem_append_right _ (ir right))
@@ -91,7 +92,7 @@ theorem perfect_leaf_mem (n i j : Nat) (lo : i*2^n ≤ j) (hi : j < (i+1)*2^n) :
     simp only [perfect,leaves,List.mem_singleton,eq]
   | succ n ih =>
     rw [pow_succ] at lo hi
-    change j ∈ (perfect n (2*i)).leaves ++ (perfect n (2*i+1)).leaves
+    rw [perfect,leaves]
     by_cases left : j < (2*i+1)*2^n
     · exact List.mem_append_left _ (ih (2*i) (by nlinarith) left)
     · exact List.mem_append_right _ (ih (2*i+1) (by omega) (by nlinarith))
