@@ -20,16 +20,16 @@ theorem run_decision (seedTape : Nat → State) (f : Input) (D : LiteralByteProt
     (run H ((campaign seedTape) f D)).2.1.2 = (eval H ((terminal seedTape) f D H)).2 := by
   rw [(shape seedTape)]
   simp only [run,Round97.run_seq,Round155.run_lift,(sampled_eval seedTape),Round158.finish_decision]
-  simp only [(firstHistory seedTape),(firstTrack seedTape),(afterFirst seedTape),(nextHistory seedTape),(secondTrack seedTape),(terminal seedTape),outcome]
+  simp only [firstHistory,firstTrack,afterFirst,nextHistory,secondTrack,terminal,outcome]
 
 theorem terminal_at_gate (seedTape : Nat → State) (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (gate : H probe = 0) :
     (terminal seedTape) f D H = AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 f := by
-  simp only [(terminal seedTape),outcome,if_pos gate]
+  simp only [terminal,outcome,if_pos gate]
 
 theorem accepts_witness (seedTape : Nat → State) (D : LiteralByteProtocol.Decoder) :
     (run HonestCausalSchedule.H ((T seedTape) D)).2.1.2 = true := by
-  rw [(T seedTape),(run_decision seedTape),(terminal_at_gate seedTape) _ _ _ (Round158.indexed_leaf_zero (base 0) 0)]
+  rw [T,(run_decision seedTape),(terminal_at_gate seedTape) _ _ _ (Round158.indexed_leaf_zero (base 0) 0)]
   exact Round158.acceptedInput_accepts D
 
 /-- The old accepting oracle accepts every zero-payload leaf for arbitrary (salts seedTape). -/
@@ -47,7 +47,7 @@ theorem indexed_zero (seedTape : Nat → State) (b : Leaf) (n i : Nat) : (indexe
 
 theorem produced_zero (seedTape : Nat → State) (D : LiteralByteProtocol.Decoder) :
     0 ∈ Round37.produced ((T seedTape) D) Round47.drawn (eval HonestCausalSchedule.H (erase ((T seedTape) D))) := by
-  rw [Round37.produced_at,(T seedTape),((actual seedTape) (Round158.acceptedInput D) D HonestCausalSchedule.H).2.2]
+  rw [Round37.produced_at,T,((actual seedTape) (Round158.acceptedInput D) D HonestCausalSchedule.H).2.2]
   apply List.mem_flatMap.mpr
   refine ⟨_,List.mem_cons_self,?_⟩
   rw [((tracked_source seedTape) HonestCausalSchedule.H).2.2.1]

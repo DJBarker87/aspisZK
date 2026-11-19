@@ -110,7 +110,7 @@ theorem END_instantiated (seedTape : Nat → State) (D : LiteralByteProtocol.Dec
     (call_sourceBudget seedTape) Round155.tape Round155.tape (adv (Round158.acceptedInput D)) D coins
     (address seedTape) coord 1 1 ((honest seedTape) (Round158.acceptedInput D) D) ((budget seedTape) (Round158.acceptedInput D) D) (fun H => ((hashBudget seedTape) (Round158.acceptedInput D) D H).2)
     ((samplerTotal seedTape) (Round158.acceptedInput D) D) (Toy.mass_le_one _ _) ((fresh_inventory seedTape) (Round158.acceptedInput D) D) (Toy.mass_le_one _ _)
-  simpa only [(T seedTape),(campaign seedTape),initial,Round159.collisionEps_formula,Round160.duplicateEps_formula,
+  simpa only [T,campaign,initial,Round159.collisionEps_formula,Round160.duplicateEps_formula,
     numerical_Q,show 1+Q_S+1111=525402 from rfl,Nat.cast_ofNat] using result
 
 #print axioms delta_positive

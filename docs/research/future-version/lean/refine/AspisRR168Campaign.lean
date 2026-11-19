@@ -1,3 +1,4 @@
+import AspisRR168Derivation
 import AspisRR163Meta
 import AspisRR163Projection
 
@@ -62,7 +63,7 @@ theorem shape (seedTape : Nat → State) (f : Input) (D : LiteralByteProtocol.De
                         [yh.1,xh.1],[yh.1,xh.1],1,2⟩
                       (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33
                         (if v = 0 then f else sh.1.reply.getD (Round155.fallback Round155.fixedPublic))))) := by
-  simp only [(campaign seedTape),VisitTrace.experiment,VisitTrace.game,adv,Round155.tape,
+  simp only [campaign,VisitTrace.experiment,VisitTrace.game,adv,Round155.tape,
     invoke,Round155.seq_assoc,Round154.Toy.finish_eq,seq]
 
 theorem actual (seedTape : Nat → State) (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
@@ -78,18 +79,18 @@ theorem actual (seedTape : Nat → State) (f : Input) (D : LiteralByteProtocol.D
   rw [(shape seedTape)]
   simp only [Round97.run_seq,Round155.run_lift,(sampled_eval seedTape),run,
     Round154.Toy.finish_properties,List.map_nil,List.nil_append]
-  simp only [(firstHistory seedTape),(firstTrack seedTape),(afterFirst seedTape),(nextHistory seedTape),(secondTrack seedTape),outcome,(terminal seedTape),
+  simp only [firstHistory,firstTrack,afterFirst,nextHistory,secondTrack,outcome,terminal,
     List.append_assoc,List.cons_append,and_self]
 
 theorem ledger_lengths (seedTape : Nat → State) (H : Bytes → State) :
     ((firstHistory seedTape) H).replies.length = 0 ∧ ((nextHistory seedTape) H).replies.length = 1 := by
-  simp only [(firstHistory seedTape),(nextHistory seedTape),(sampled seedTape),initial,(afterFirst seedTape),(firstTrack seedTape),track_eval,
+  simp only [firstHistory,nextHistory,sampled,initial,afterFirst,firstTrack,track_eval,
     List.length_append,List.length_singleton,List.length_nil,and_self]
 
 theorem call_ids (seedTape : Nat → State) (H : Bytes → State) (h : History) (id : CommitmentId)
     (carried : Round95.Carries (eval H ((callCode seedTape) 0 Round155.fixedPublic h)).2.privateRun id) :
     id.attempt = h.replies.length := by
-  simp only [(callCode seedTape),Round163Core.publishedCode] at carried
+  simp only [callCode,Round163Core.publishedCode] at carried
   change Round95.Carries (eval H (Round163Core.publishedCodeAt ((salts seedTape) h) (Round156.base h.replies.length) 18 0
     Round155.fixedPublic h)).2.privateRun id at carried
   rw [Round163Core.source_eval _ _ _ _ _ _ Round155.fixed_public_source] at carried
@@ -108,14 +109,14 @@ theorem honest (seedTape : Nat → State) (f : Input) (D : LiteralByteProtocol.D
   rcases casesI with rfl | rfl <;> rcases casesJ with rfl | rfl
   · exact False.elim (ne rfl)
   · cases Option.some.inj hv; cases Option.some.inj hw
-    have a := (call_ids seedTape) H ((firstHistory seedTape) H) id (by simpa only [(firstTrack seedTape),track_eval] using ca)
-    have b := (call_ids seedTape) H ((nextHistory seedTape) H) other (by simpa only [(secondTrack seedTape),track_eval] using cb)
+    have a := (call_ids seedTape) H ((firstHistory seedTape) H) id (by simpa only [firstTrack,track_eval] using ca)
+    have b := (call_ids seedTape) H ((nextHistory seedTape) H) other (by simpa only [secondTrack,track_eval] using cb)
     rw [((ledger_lengths seedTape) H).1] at a
     rw [((ledger_lengths seedTape) H).2] at b
     rw [a,b]; omega
   · cases Option.some.inj hv; cases Option.some.inj hw
-    have a := (call_ids seedTape) H ((nextHistory seedTape) H) id (by simpa only [(secondTrack seedTape),track_eval] using ca)
-    have b := (call_ids seedTape) H ((firstHistory seedTape) H) other (by simpa only [(firstTrack seedTape),track_eval] using cb)
+    have a := (call_ids seedTape) H ((nextHistory seedTape) H) id (by simpa only [secondTrack,track_eval] using ca)
+    have b := (call_ids seedTape) H ((firstHistory seedTape) H) other (by simpa only [firstTrack,track_eval] using cb)
     rw [((ledger_lengths seedTape) H).2] at a
     rw [((ledger_lengths seedTape) H).1] at b
     rw [a,b]; omega

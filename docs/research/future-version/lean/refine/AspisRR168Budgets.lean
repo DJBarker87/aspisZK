@@ -20,7 +20,7 @@ abbrev Q_S : Nat := 2*(L+1)
 theorem numerical_Q : Q = 1574126 := by rw [Q,Round155.count18]; rfl
 
 theorem sampleLog_length (seedTape : Nat → State) (H : Bytes → State) (a : Nat) : ((sampleLog seedTape) H a).length = L+1 := by
-  simpa only [(sample_eval seedTape),(sampleLog seedTape)] using (sample_length seedTape) H a
+  simpa only [(sample_eval seedTape),sampleLog] using (sample_length seedTape) H a
 
 theorem budget (seedTape : Nat → State) (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     firstReads emptyTable (eval H (erase ((campaign seedTape) input D))).1 ≤ Q := by
@@ -33,8 +33,8 @@ theorem budget (seedTape : Nat → State) (input : Input) (D : LiteralByteProtoc
   change (eval H ((terminal seedTape) input D H)).1.length ≤ 1111 at verifier
   apply (VerifierCallBudget.firstReads_le_length _ _).trans
   rw [← run_projection,((actual seedTape) input D H).1]
-  simp only [(firstTrack seedTape),(secondTrack seedTape),track_eval,List.length_append,List.length_cons,(sampleLog_length seedTape)]
-  simp only [(firstHistory seedTape),(nextHistory seedTape)] at cap0 cap1 ⊢
+  simp only [firstTrack,secondTrack,track_eval,List.length_append,List.length_cons,(sampleLog_length seedTape)]
+  simp only [firstHistory,nextHistory] at cap0 cap1 ⊢
   dsimp only [Q]
   omega
 
@@ -59,10 +59,10 @@ theorem actual_structured (seedTape : Nat → State) (input : Input) (D : Litera
   rcases mem with rfl | rfl
   · have old := (call_classified seedTape).1.1.2 0 Round155.fixedPublic ((firstHistory seedTape) H) H
     rw [complete_agrees H _ ((histories_agree seedTape) H).1] at old
-    simpa only [(firstTrack seedTape),track_eval] using old
+    simpa only [firstTrack,track_eval] using old
   · have old := (call_classified seedTape).1.1.2 0 Round155.fixedPublic ((nextHistory seedTape) H) H
     rw [complete_agrees H _ ((histories_agree seedTape) H).2] at old
-    simpa only [(secondTrack seedTape),track_eval] using old
+    simpa only [secondTrack,track_eval] using old
 
 theorem ownerBound (seedTape : Nat → State) (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (j : Nat)
     (f : Round72.QueryCut) (s : Round105.Selection)

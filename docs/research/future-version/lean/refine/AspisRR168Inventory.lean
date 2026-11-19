@@ -38,7 +38,7 @@ theorem sample_read (seedTape : Nat → State) (H : Bytes → State) (a i : Nat)
     ((derive seedTape) a i,H ((derive seedTape) a i)) ∈ (sampleLog seedTape) H a := by
   apply List.mem_append_left
   apply List.mem_map.mpr
-  rw [(inputs seedTape)]
+  rw [inputs]
   exact ⟨(derive seedTape) a i,List.mem_ofFn.mpr ⟨⟨i,bound⟩,rfl⟩,rfl⟩
 
 theorem sampled_salt (seedTape : Nat → State) (H : Bytes → State) (a i : Nat) (h : History) (bound : i < L) :
@@ -69,7 +69,7 @@ theorem call_saved_meta (seedTape : Nat → State) (H : Bytes → State) (h : Hi
     (saved : Round49.Saved (eval H ((callCode seedTape) 0 Round155.fixedPublic h)).2.privateRun t l) :
     t = .C1 ∧ l.instanceId = (Round156.base h.replies.length).instanceId ∧
       l.salt = (salts seedTape) h (Round156.base h.replies.length) l.position ∧ l.position < L := by
-  simp only [(callCode seedTape),Round163Core.publishedCode] at saved
+  simp only [callCode,Round163Core.publishedCode] at saved
   rw [Round163Core.source_eval _ _ _ _ _ _ Round155.fixed_public_source] at saved
   exact Round163Core.joint_saved_meta _ _ H 18 _ t l saved
 
@@ -82,11 +82,11 @@ theorem actual_saved_meta (seedTape : Nat → State) (f : OraclePortStoredExperi
   rw [((actual seedTape) f D H).2.2] at mem
   simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
   rcases mem with rfl | rfl
-  · have facts := (call_saved_meta seedTape) H ((firstHistory seedTape) H) t l (by simpa only [(firstTrack seedTape),track_eval] using sv)
+  · have facts := (call_saved_meta seedTape) H ((firstHistory seedTape) H) t l (by simpa only [firstTrack,track_eval] using sv)
     rw [((ledger_lengths seedTape) H).1] at facts
     refine ⟨0,by omega,facts.1,facts.2.1,?_,facts.2.2.2⟩
     exact facts.2.2.1.trans ((sampled_salt seedTape) H 0 l.position initial facts.2.2.2)
-  · have facts := (call_saved_meta seedTape) H ((nextHistory seedTape) H) t l (by simpa only [(secondTrack seedTape),track_eval] using sv)
+  · have facts := (call_saved_meta seedTape) H ((nextHistory seedTape) H) t l (by simpa only [secondTrack,track_eval] using sv)
     rw [((ledger_lengths seedTape) H).2] at facts
     refine ⟨1,by omega,facts.1,facts.2.1,?_,facts.2.2.2⟩
     exact facts.2.2.1.trans ((sampled_salt seedTape) H 1 l.position ((afterFirst seedTape) H) facts.2.2.2)
@@ -100,7 +100,7 @@ theorem fresh_inventory (seedTape : Nat → State) (f : OraclePortStoredExperime
   have bound : l.position < 262144 := hpos
   have div : i.val / L = a := by change (a*262144+l.position)/262144=a; omega
   have mod : i.val % L = l.position := by change (a*262144+l.position)%262144=l.position; omega
-  have addr : (address seedTape) i = (derive seedTape) a l.position := by rw [(address seedTape),div,mod]
+  have addr : (address seedTape) i = (derive seedTape) a l.position := by rw [address,div,mod]
   refine ⟨i,?_,by rw [addr]; exact hs,?_⟩
   · simp only [Round67.coordinate,coord,div,mod,ht,hid]
   · rw [addr,((actual seedTape) f D H).1]

@@ -32,7 +32,7 @@ theorem off_gate_stored (seedTape : Nat → State) (f : Input) (H : Bytes → St
   simp only [outcome,if_neg off]
   have old := (Round163Core.published_fields ((salts seedTape) ((nextHistory seedTape) H))
     (base ((nextHistory seedTape) H).replies.length) Round155.fixedPublic ((nextHistory seedTape) H) H).2.2
-  simpa only [(secondTrack seedTape),track_eval,(callCode seedTape),Round155.fallback] using old
+  simpa only [secondTrack,track_eval,callCode,Round155.fallback] using old
 
 theorem accepts_gate (seedTape : Nat → State) (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (ok : (run H ((campaign seedTape) f D)).2.1.2 = true) : H probe = 0 := by

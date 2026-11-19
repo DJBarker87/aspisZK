@@ -21,8 +21,8 @@ abbrev N : Nat := 524288
 def poolBinding : State := 0
 
 def derive (seedTape : Nat → State) (a i : Nat) : Bytes :=
-  Round84.privateTag 6 ++ bytes (seedTape a) ++ bytes poolBinding ++
-    bytes (Round157.salt (Round156.base a) i) ++
+  Round84.privateTag 6 ++ bytes (Round157.salt (Round156.base a) i) ++
+    bytes (seedTape a) ++ bytes poolBinding ++
     List.replicate (138 - (Round84.privateTag 6).length - 96) 0
 
 def address (seedTape : Nat → State) (i : Fin N) : Bytes := (derive seedTape) (i.val / L) (i.val % L)
@@ -35,16 +35,13 @@ theorem derive_frame (seedTape : Nat → State) (x : Public) (a i : Nat) : Round
 
 theorem derive_injective (seedTape : Nat → State) (a b i j : Nat) (ha : a ≤ 1) (hb : b ≤ 1)
     (hi : i < L) (hj : j < L) (eq : (derive seedTape) a i = (derive seedTape) b j) : a = b ∧ i = j := by
-  have suffix := congrArg (fun x : Bytes => (x.drop ((Round84.privateTag 6).length + 64)).take 32) eq
+  have suffix := congrArg (fun x : Bytes => (x.drop (Round84.privateTag 6).length).take 32) eq
   have same : Round157.salt (Round156.base a) i = Round157.salt (Round156.base b) j := by
     apply ReadScope.bytes_injective
     have take32 (s : State) : (bytes s).take 32 = bytes s := by
       rw [← bytes_length s,List.take_length]
-    simpa only [derive,List.append_assoc,List.drop_append,bytes_length,
-      List.length_append,List.length_cons,List.length_nil,List.length_replicate,
-      List.drop_drop,Nat.add_sub_cancel_left,Nat.add_sub_cancel_right,
-      Nat.sub_self,List.drop_length,List.take_append,List.take_zero,
-      List.nil_append,List.append_nil,take32] using suffix
+    simpa only [derive,List.append_assoc,List.drop_left,List.take_append,bytes_length,
+      Nat.sub_self,List.take_zero,List.append_nil,take32] using suffix
   exact ⟨Round157.salt_call a b i j ha hb same,
     Round157.salt_position _ _ i j (by dsimp [L] at hi; omega) (by dsimp [L] at hj; omega) same⟩
 
@@ -76,11 +73,11 @@ theorem readAll_eval (H : Bytes → State) (rest : List Bytes) :
 
 theorem sample_eval (seedTape : Nat → State) (H : Bytes → State) (a : Nat) :
     eval H ((sample seedTape) a 0) = (((inputs seedTape) a).map (fun z => (z,H z)) ++ [([],H [])],Round155.fixedPublic) := by
-  simp only [(sample seedTape),eval_bind,readAll_eval,Round155.sample,eval,List.append_nil]
+  simp only [sample,eval_bind,readAll_eval,Round155.sample,eval,List.append_nil]
 
 theorem sample_length (seedTape : Nat → State) (H : Bytes → State) (a : Nat) : (eval H ((sample seedTape) a 0)).1.length = L+1 := by
   rw [(sample_eval seedTape)]
-  simp only [List.length_append,List.length_map,(inputs seedTape),List.length_ofFn,List.length_singleton]
+  simp only [List.length_append,List.length_map,inputs,List.length_ofFn,List.length_singleton]
 
 /-- Salts are read from the shared table filled by the sampler, without rejection. -/
 def salts (seedTape : Nat → State) (h : History) (b : Leaf) (i : Nat) : State :=
@@ -98,10 +95,10 @@ theorem call_provider (seedTape : Nat → State) : ChronologicalProviderFixed 1 
 theorem call_law (seedTape : Nat → State) : ConditionalTableLawFixed (Round47.simulator (callRuns seedTape)) 1 (callCode seedTape) := by
   refine ⟨by omega,?_,?_⟩
   · intro x h
-    simpa only [Round47.simulator,(callRuns seedTape)] using
+    simpa only [Round47.simulator,callRuns] using
       (Round163Core.published_law ((salts seedTape) h) (Round156.base h.replies.length)).2.1 x h
   · intro x h f
-    simpa only [Round47.simulator,(callRuns seedTape),(callCode seedTape)] using
+    simpa only [Round47.simulator,callRuns,callCode] using
       (Round163Core.published_law ((salts seedTape) h) (Round156.base h.replies.length)).2.2 x h f
 
 theorem call_sourceBudget (seedTape : Nat → State) : Round71.SourceOpeningBudget (callCode seedTape) :=

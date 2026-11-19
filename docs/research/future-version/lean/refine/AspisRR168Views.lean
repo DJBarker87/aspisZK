@@ -38,8 +38,8 @@ theorem tracked_source (seedTape : Nat → State) (H : Bytes → State) :
     Round155.fixed_public_source ((firstHistory seedTape) H)
   have second := Round163Core.source_eval ((salts seedTape) ((nextHistory seedTape) H)) (base 1) 18 0 H Round155.fixedPublic
     Round155.fixed_public_source ((nextHistory seedTape) H)
-  simp only [(firstTrack seedTape),(secondTrack seedTape),track_eval,(callCode seedTape),Round163Core.publishedCode,((ledger_lengths seedTape) H).1,((ledger_lengths seedTape) H).2]
-  simpa only [(jointLog seedTape),(jointRun seedTape),(indexedValue seedTape),(saltAt seedTape),(historyFor seedTape),base,Round156.base,
+  simp only [firstTrack,secondTrack,track_eval,callCode,Round163Core.publishedCode,((ledger_lengths seedTape) H).1,((ledger_lengths seedTape) H).2]
+  simpa only [jointLog,jointRun,indexedValue,saltAt,historyFor,base,Round156.base,
     Nat.zero_eq,ite_true,show (1:Nat) ≠ 0 from by omega,ite_false] using
     (show _ ∧ _ ∧ _ ∧ _ from ⟨congrArg Prod.fst first,congrArg Prod.fst second,
       congrArg Prod.snd first,congrArg Prod.snd second⟩)
