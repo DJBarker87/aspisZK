@@ -72,7 +72,10 @@ theorem relative_whole_and_consistent17m
   have chosenIx := congrArg Prod.fst chosen
   dsimp only [Prod.fst] at chosenIx
   rw [← chosenIx] at built'
-  have frame := witness_token_frame17m pool token _ _ _ _ _ _ _ _ _ _ _ built'
+  have frame := witness_token_frame17m pool token (Accounts13 pool token loader raw)
+    (Cells14 (Accounts13 pool token loader raw) (EntryImages14 token base bytes masterImage laneImage pageImage))
+    lamports base rest (Head14 (bytes 3) (bytes 4)) (Head14 (bytes 3) (bytes 5))
+    inputs.next_lane_image rootBytes p.amount p.decimals built'
   exact ⟨handler,hyp,antecedent,frame,write_physical_admission17m antecedent frame⟩
 
 #print axioms relative_whole_and_consistent17m
