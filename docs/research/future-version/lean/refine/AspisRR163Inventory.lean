@@ -37,12 +37,15 @@ theorem sample_read (H : Bytes → State) (a i : Nat) (bound : i < L) :
     (derive a i,H (derive a i)) ∈ sampleLog H a := by
   apply List.mem_append_left
   apply List.mem_map.mpr
+  rw [inputs]
   exact ⟨derive a i,List.mem_ofFn.mpr ⟨⟨i,bound⟩,rfl⟩,rfl⟩
 
 theorem sampled_salt (H : Bytes → State) (a i : Nat) (h : History) (bound : i < L) :
     salts (sampled H a h) (Round156.base a) i = H (derive a i) := by
   have consistent : ∀ av ∈ sampleLog H a, av.2 = H av.1 := by
-    simpa only [← sample_eval] using FS.eval_consistent H (sample a 0)
+    have old := FS.eval_consistent H (sample a 0)
+    rw [sample_eval] at old
+    exact old
   have atCell := fold_cached H (sampleLog H a) h.table (derive a i) consistent
     (Or.inr (sample_read H a i bound))
   change ((sampleLog H a).foldl (fun t av => put t av.1 av.2) h.table (derive a i)).getD 0 = _
@@ -51,14 +54,14 @@ theorem sampled_salt (H : Bytes → State) (a i : Nat) (h : History) (bound : i 
 
 theorem sampled_agrees (H : Bytes → State) (a : Nat) (h : History)
     (agree : TableAgrees H h.table) : TableAgrees H (sampled H a h).table := by
-  have old := Round157.track_agrees H (sample a 0) h agree
+  have old := track_agrees H (sample a 0) h agree
   rw [sampled_eval] at old
   exact old
 
 theorem histories_agree (H : Bytes → State) :
     TableAgrees H (firstHistory H).table ∧ TableAgrees H (nextHistory H).table := by
   have first := sampled_agrees H 0 initial (by intro a v bad; cases bad)
-  have tracked := Round157.track_agrees H (callCode 0 Round155.fixedPublic (firstHistory H)) (firstHistory H) first
+  have tracked := track_agrees H (callCode 0 Round155.fixedPublic (firstHistory H)) (firstHistory H) first
   exact ⟨first,sampled_agrees H 1 (afterFirst H) tracked⟩
 
 theorem call_saved_meta (H : Bytes → State) (h : History) (t : Tree) (l : Leaf)
@@ -93,17 +96,19 @@ theorem fresh_inventory (f : OraclePortStoredExperimentC4.Input) (D : LiteralByt
   intro H t l saved
   obtain ⟨a,ha,ht,hid,hs,hpos⟩ := actual_saved_meta f D H t l saved
   let i : Fin N := ⟨a*L+l.position,by dsimp [L,N] at *; omega⟩
-  have div : i.val / L = a := by dsimp [i,L] at *; omega
-  have mod : i.val % L = l.position := by dsimp [i,L] at *; omega
+  have bound : l.position < 262144 := hpos
+  have div : i.val / L = a := by change (a*262144+l.position)/262144=a; omega
+  have mod : i.val % L = l.position := by change (a*262144+l.position)%262144=l.position; omega
   have addr : address i = derive a l.position := by rw [address,div,mod]
   refine ⟨i,?_,by rw [addr]; exact hs,?_⟩
   · simp only [Round67.coordinate,coord,div,mod,ht,hid]
   · rw [addr,(actual f D H).1]
     have mem := sample_read H a l.position hpos
     have cases : a = 0 ∨ a = 1 := by omega
+    simp only [List.mem_append]
     rcases cases with rfl | rfl
-    · exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ mem))
-    · exact List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ mem))
+    · exact Or.inl (Or.inl (Or.inl (Or.inl mem)))
+    · exact Or.inl (Or.inl (Or.inr mem))
 
 #print axioms fold_cached
 #print axioms sample_read
