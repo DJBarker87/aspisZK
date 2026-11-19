@@ -42,7 +42,7 @@ theorem staged_root_zero (tag : Fin 256) (a : Fin 2) :
     let tape := Round168.expand (Round168.decodeCoins coins)
     Round168.Fixed.indexedValue tape (Round156.base a.val) K 18 0 = 0 := by
   intro K tape
-  change K (Fixed.nodeAddress _ _) = 0
+  rw [Round168.Fixed.indexedValue,Round163Core.indexedValue]
   exact staged_parent_zero tag _ _
 
 /-- Equality of the entire public reply pair, before the suffix starts. -/
@@ -55,7 +55,13 @@ theorem public_replies_equal (tag : Fin 256) :
   rw [Round174.honest_pair_eval]
   have replies := Round170.round168_reply_factorization
     (Round168.expand (Round168.decodeCoins coins)) K
-  rw [replies.1,replies.2,staged_root_zero tag 0,staged_root_zero tag 1]
+  have first := staged_root_zero tag (0 : Fin 2)
+  have second := staged_root_zero tag (1 : Fin 2)
+  change Round168.Fixed.indexedValue (Round168.expand (Round168.decodeCoins coins))
+    (Round156.base 0) K 18 0 = 0 at first
+  change Round168.Fixed.indexedValue (Round168.expand (Round168.decodeCoins coins))
+    (Round156.base 1) K 18 0 = 0 at second
+  rw [replies.1,replies.2,first,second]
 
 /-- A compatible guard must include this actual retained leaf address.
 The premise is equality of honest cache data outside the guard. -/
@@ -114,7 +120,7 @@ theorem safe_tables_coverage (danger : I → Prop)
         apply ih answer
         intro key safe
         by_cases same : key = input
-        · simp only [put,if_pos same]
+        · simp only [put,if_pos same,Equiv.refl_apply]
         · simp only [put,if_neg same,agree key safe]
 
 /-- Honest-write address coverage suffices for every continuation. This
