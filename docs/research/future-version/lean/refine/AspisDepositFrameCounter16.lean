@@ -24,9 +24,9 @@ theorem flip_copy_diff16 (copy : account_write.AccountCopyV1) :
   intro same
   have bytes := congrArg (fun x : alloc.vec.Vec U8 => x.deref.val) same
   by_cases empty : copy.copied_data.deref.val = []
-  · simp only [alloc.vec.Vec.deref,alloc.vec.Vec.val] at empty
+  · simp only [alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val] at empty
     simp [FlipCopy16,empty,alloc.vec.Vec.deref,alloc.vec.Vec.val] at bytes
-  · simp only [alloc.vec.Vec.deref,alloc.vec.Vec.val] at empty
+  · simp only [alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val] at empty
     simp [FlipCopy16,empty,alloc.vec.Vec.deref,alloc.vec.Vec.val] at bytes
     exact empty bytes.symm
 
