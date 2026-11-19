@@ -14,9 +14,8 @@ theorem tree_encode_error3 (tree : Tree12) (empty : EmptyRoots12) (err : PoolV1T
     IncrementalMerkleTreeV1.encode_with_empty_roots tree empty = .ok (.Err err) := by
   unfold IncrementalMerkleTreeV1.encode_with_empty_roots
   rw [rejected]
-  simp only [bind_ok,core.result.Result.Insts.CoreOpsTry.branch,
-    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,core.convert.FromSame]
-  rfl
+  simp only [bind_tc_eq,bind_ok,core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,core.convert.FromSame,core.convert.FromSame.from]
 
 theorem lane_encode_error3 (master : Array U8 32#usize) (laneId bump : U8) (tree : Tree12) (empty : EmptyRoots12)
     (nonzero : master.val ≠ List.replicate 32 (0#u8)) (laneRange : laneId.val < 8)
@@ -24,7 +23,7 @@ theorem lane_encode_error3 (master : Array U8 32#usize) (laneId bump : U8) (tree
     (rejected : IncrementalMerkleTreeV1.validate_with_empty_roots tree empty = .ok (.Err err)) :
     encode_pool_v1_pair_forest_lane_state_v1 ⟨bump,master,laneId,tree⟩ empty = .ok (.Err (.Tree err)) := by
   unfold encode_pool_v1_pair_forest_lane_state_v1 POOL_V1_PAIR_FOREST_LANE_COUNT
-  simp only [lift,bind_ok,lane_id_guard3 laneId laneRange,ite_false,nonzero_compare3 master nonzero,
+  simp only [bind_tc_eq,lift,bind_ok,lane_id_guard3 laneId laneRange,ite_false,nonzero_compare3 master nonzero,
     Bool.false_eq_true,pair_capacity_value3,lane_index_guard3 tree indexRange,
     tree_encode_error3 tree empty err rejected,core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
