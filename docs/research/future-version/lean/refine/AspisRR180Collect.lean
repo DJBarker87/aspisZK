@@ -48,15 +48,22 @@ theorem captured_bind {X Y : Type} (p : Program Bytes State X)
 abbrev Blocks (O : Type) := View Bytes State Public × View Bytes State State ×
   View Bytes State Unit × View Bytes State State × View Bytes State O
 
+def collectFive {O : Type} (pre : Program Bytes State Public)
+    (left : Program Bytes State State) (middle : State → Program Bytes State Unit)
+    (right : Program Bytes State State) (tail : State → State → Program Bytes State O) :
+    Program Bytes State (Blocks O) :=
+  bind (Round87.capture pre) fun p =>
+    bind (Round87.capture left) fun l =>
+      bind (Round87.capture (middle l.2)) fun m =>
+        bind (Round87.capture right) fun r =>
+          bind (Round87.capture (tail l.2 r.2)) fun z => .done (p,l,m,r,z)
+
 def blocksProgram {O : Type} (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (post : Reply → Reply → Program Bytes State O) :
     Program Bytes State (Blocks O) :=
-  bind (Round87.capture (Round168.Fixed.sample (Round168.expand (Round168.decodeCoins coins)) 0 0)) fun p =>
-    bind (Round87.capture (program (fixedLeaf salt 0) (perfect 18 0))) fun l =>
-      bind (Round87.capture (middlePhase coins salt l.2)) fun m =>
-        bind (Round87.capture (program (fixedLeaf salt 1) (perfect 18 0))) fun r =>
-          bind (Round87.capture (tailPhase salt post l.2 r.2)) fun z =>
-            .done (p,l,m,r,z)
+  collectFive (Round168.Fixed.sample (Round168.expand (Round168.decodeCoins coins)) 0 0)
+    (program (fixedLeaf salt 0) (perfect 18 0)) (middlePhase coins salt)
+    (program (fixedLeaf salt 1) (perfect 18 0)) (tailPhase salt post)
 
 def blocksView {O : Type} (b : Blocks O) : View Bytes State O :=
   (b.1.1 ++ b.2.1.1 ++ b.2.2.1.1 ++ b.2.2.2.1.1 ++ b.2.2.2.2.1,b.2.2.2.2.2)
@@ -66,13 +73,23 @@ def blocksFresh {O : Type} (t : Table Bytes State) (b : Blocks O) : Prop :=
     PartialFresh t (Round167.cacheWrites b.2.2.1.1
       (Round167.cacheWrites b.2.1.1 (Round167.cacheWrites b.1.1 t))) b.2.2.2.1.1
 
+theorem collect_phase_eval {O : Type}
+    (s0 s1 : Program Bytes State Public) (t0 t1 : Program Bytes State State)
+    (m0 m1 : State → Program Bytes State Unit) (o0 o1 : Program Bytes State Unit)
+    (post : State → State → Program Bytes State O) (H : Bytes → State) :
+    blocksView (eval H (collectFive s0 t0
+      (fun l => bind (m0 l) fun _ => bind o0 fun _ => bind s1 fun _ => .done ())
+      t1 (fun l r => bind (m1 r) fun _ => bind o1 fun _ => post l r))).2 =
+      eval H (phaseChain s0 t0 m0 o0 s1 t1 m1 o1 post) := by
+  simp only [collectFive,blocksView,phaseChain,eval_bind,Round87.capture_eval,eval,
+    List.append_assoc,List.nil_append,List.append_nil]
+
 /-- Capture every phase without changing any read or its chronological position. -/
 theorem blocks_eval {O : Type} (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (post : Reply → Reply → Program Bytes State O)
     (H : Bytes → State) :
-    blocksView (eval H (blocksProgram coins salt post)).2 = eval H (phaseProgram coins salt post) := by
-  simp only [blocksProgram,blocksView,phaseProgram,phaseChain,middlePhase,tailPhase,
-    eval_bind,Round87.capture_eval,eval,List.append_assoc,List.nil_append,List.append_nil]
+    blocksView (eval H (blocksProgram coins salt post)).2 = eval H (phaseProgram coins salt post) :=
+  collect_phase_eval _ _ _ _ _ _ _ _ _ H
 
 def markedScore {O : Type} (t : Table Bytes State)
     (score : View Bytes State Public → View Bytes State State → View Bytes State Unit →
@@ -92,7 +109,7 @@ theorem blocks_indicator_law {O : Type} (coins : Fin Round168.coinCount)
       chronologicalMean coins salt labels post score := by
   change lazyMean (blocksProgram coins salt post) (Round174.stagedTable coins salt labels)
     (fun v => markedScore (Round174.stagedTable coins salt labels) score v.2) = _
-  unfold blocksProgram chronologicalMean
+  unfold blocksProgram collectFive chronologicalMean
   rw [captured_bind]
   apply lazyMean_congr
   intro p
@@ -117,11 +134,15 @@ theorem blocks_indicator_law {O : Type} (coins : Fin Round168.coinCount)
     · rw [if_neg hr,captured_bind]
       simp only [lazyMean,markedScore,blocksFresh,hl,hr,and_false,ite_false,lazyMean_const]
   · rw [if_neg hl,captured_bind]
-    apply Eq.trans _ (lazyMean_const _ _ 0)
+    trans lazyMean _ _ (fun _ => (0:ℚ))
+    swap
+    · exact lazyMean_const _ _ 0
     apply lazyMean_congr
     intro m
     rw [captured_bind]
-    apply Eq.trans _ (lazyMean_const _ _ 0)
+    trans lazyMean _ _ (fun _ => (0:ℚ))
+    swap
+    · exact lazyMean_const _ _ 0
     apply lazyMean_congr
     intro r
     rw [captured_bind]
