@@ -15,9 +15,10 @@ attribute [local irreducible] perfect program Round174.stagedTable fixedLeaf
 
 theorem fixed_leaf_frame (salt : Fin Round168.Fixed.N → State) (a : Fin 2) (i : Nat) :
     Frame Round155.fixedPublic .leaf (fixedLeaf salt a i) := by
-  let l : Leaf := { Round156.base a.val with salt := salt (leafCoord a i) }
+  let l : Leaf := { Round156.base a.val with tag := treeTag .C1, payload := List.replicate 480 0, salt := salt (leafCoord a i) }
   have h : SourceLeaf .C1 l := ⟨rfl,List.length_replicate⟩
-  exact Frame.leaf .C1 l h
+  simpa only [l,fixedLeaf,Round168.leafAddress,Round166.leafAddress,Leaf.address,
+    BinMerkle32Leaf.leafInput] using (Frame.leaf (x := Round155.fixedPublic) .C1 l h)
 
 theorem tree_input_frame (salt : Fin Round168.Fixed.N → State) (a : Fin 2)
     (H : Bytes → State) (tree : Round176.HashTree) (input : Bytes)
@@ -62,12 +63,11 @@ theorem sampler_tree_disjoint (coins : Fin Round168.coinCount)
   intro input hi entry he same
   have width : input.length = 514 ∨ input.length = 65 := by
     rcases tree_input_frame salt a H tree input hi with leaf | node
-    · obtain ⟨sub,_,eq⟩ := List.mem_map.mp hi
+    · have sig := frame_signature leaf
+      obtain ⟨sub,_,eq⟩ := List.mem_map.mp hi
       cases sub with
       | leaf i =>
-        rw [← eq]
-        change (Round168.leafAddress salt (leafCoord a i)).length = 514 ∨ _
-        exact Or.inl (by simp [Round168.leafAddress,Round166.leafAddress,bytes_length])
+        exact Or.inl (by rw [← eq]; simp [address,fixedLeaf,Round168.leafAddress,Round166.leafAddress,bytes_length])
       | node l r =>
         exact Or.inr (by rw [← eq]; simp [address,Fixed.nodeAddress,bytes_length])
     · exact Or.inr ((frame_signature node).2)
