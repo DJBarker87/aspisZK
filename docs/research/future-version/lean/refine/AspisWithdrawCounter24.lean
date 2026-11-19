@@ -46,7 +46,7 @@ theorem tail_values24 {T : Type} (bytes out : Slice T) (start : Usize)
   simp only [core.slice.index.Slice.index,core.slice.index.SliceIndexRangeFromUsizeSlice.index] at observed
   split at observed
   · have same := Result.ok_injective observed
-    rw [←same]; simp only [Slice.drop_val]
+    rw [←same]; simp only [Slice.drop,Slice.from_val]
   · exact False.elim (fail_not_ok observed)
 
 /-- The entry counter is read symbolically; the frontier loop stays opaque. -/
@@ -59,7 +59,9 @@ theorem invariant_counter24 (bytes : Slice U8) (master : solana_pubkey.Pubkey)
   all_goals
     have same := core.result.Result.Ok.inj (Result.ok_injective success)
     rw [←same]
-    rw [u64_from_bytes24]
+    have converted := Result.ok_injective
+      (show lift (core.num.U64.from_le_bytes _) = .ok _ by assumption)
+    rw [←converted,u64_from_bytes24]
     congr 1
     have arrayValue := copied_unwrap24 (N := 8#usize) _ _ _ (by assumption) (by assumption)
     have sliceValue := range_values24 _ _ (8#usize) (16#usize) (by assumption)
