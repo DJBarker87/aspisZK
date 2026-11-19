@@ -8837,3 +8837,24 @@ parent inputs; if so this allowance is paid there and must not be charged twice;
 campaign's honest hashed inputs is added once. Then the publication factorization for the campaign and the
 every-adversary terminal eps.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 170 (partial): every birthday-type term is inside the one Collision charge (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse; this round adds a new composition
+RR_end_collision_partition (not a modification of the consumer).
+The accounting question, answered by compiled inclusions: the existing Collision event (charged at 6 Q^2/256^32)
+includes equality of answers at two distinct issued inputs. Hence: round 169's honest-parent alias (equal child labels
+at distinct leaf inputs; parent_alias_included, and campaign_alias_paid on round 168's actual tree); round 166's
+non-injective-salt branch (noninjective_answers_included, campaign_noninjective_salt_paid); and, under
+FreshSaltInventory, every duplicate honest leaf (duplicate_included_collision) are all INSIDE Collision. The charges
+chargedTerminal (TerminalArm off Collision) and chargedOutside (Outside2 off Collision and TerminalArm) are pairwise
+disjoint with Collision (charges_disjoint, events_charged_once). So:
+  weakMass(erase T) <= mass(FreshKS) + (Q_H + Q_S + 1111) * C(264, 22)/C(262144, 22)
+                       + eps_terminal + 6 Q^2/256^32 + eps_outside,
+with the separate duplicate term no longer needed and nothing counted twice. This is the table the landing lead
+asked for; the record carries it.
+Also proved, as components: blindness at a finite fresh parent frontier for ANY suffix (finite_frontier_terminal_boundary)
+and erasure of the honest tree cache until the first salt or child window (tree_terminal_cache). Not yet: the
+whole-campaign publication law reduced to the eligible unshown labels, and so the every-adversary eps_terminal.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
