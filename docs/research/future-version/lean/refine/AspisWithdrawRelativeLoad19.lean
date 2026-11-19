@@ -9,10 +9,10 @@ open AspisRefine.BorrowFix10 AspisRefine.BorrowFix11 AspisRefine.BorrowFix12
 open AspisRefine.BorrowFix13 AspisRefine.BorrowFix14 AspisRefine.BorrowFix18
 attribute [local instance] Classical.propDecidable
 
-def LoadImages19 (m : Array U8 384#usize) (c : Array U8 192#usize) (l : Array U8 768#usize)
+def LoadImages19 (background : Fin 17 → Slice U8) (m : Array U8 384#usize) (c : Array U8 192#usize) (l : Array U8 768#usize)
     (i : Fin 17) : Slice U8 :=
   if i = 0 then Array.to_slice m else if i = 1 then Array.to_slice c
-  else if i = 2 then Array.to_slice l else Slice.from [] (by simp)
+  else if i = 2 then Array.to_slice l else background i
 
 /-- One checked load witness. The independent finite check precedes Obs.
 The whole handler and WithdrawAntecedent18 are not conclusions. -/
@@ -20,6 +20,7 @@ theorem relative_load_and_consistent19
     (pool token loader system : solana_pubkey.Pubkey) (raw : Fin 17 → solana_account_info.AccountInfo)
     (deployment registry authority binding profile release : Array U8 32#usize)
     (masterBump checkpointBump laneBump : U8) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (background : Fin 17 → Slice U8)
     (g : Fin 17 → Guard14) (r : Fin 17 → Release14)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
     (unique : Function.Injective (fun i => (raw i).key))
@@ -39,7 +40,7 @@ theorem relative_load_and_consistent19
       inputs.lane.master = bytes 0 ∧ inputs.lane.tree.next_leaf_index = 1#u64 ∧
       wire.val = requestImage.val ++ [hints.current_page,hints.next_page,hints.vault_authority,hints.vault_token_account] ∧
       aspis_statement.pool_v1.pair_forest_accounts.encode_pool_v1_pair_forest_checkpoint_v1 inputs.checkpoint = .ok (.Ok checkpointImage) ∧
-      let images := LoadImages19 masterImage checkpointImage laneImage
+      let images := LoadImages19 background masterImage checkpointImage laneImage
       ObsLoadConsistent19 pool a bytes images inputs g r ∧
       (∀ i, Cells18 a images (a i).data = images i) ∧
       (ObsLoad19 pool a (bytes 17) (bytes 1) inputs masterImage checkpointImage laneImage g r →
@@ -58,7 +59,7 @@ theorem relative_load_and_consistent19
   have checkpoint : inputs.checkpoint.master = bytes 0 := by rw [checkpointEq]; rfl
   have uniqueA : Function.Injective (fun i => (a i).key) := unique
   have handlesA : Function.Injective (fun i => (a i).data) := handles
-  let images := LoadImages19 masterImage checkpointImage laneImage
+  let images := LoadImages19 background masterImage checkpointImage laneImage
   exact ⟨wire,requestImage,masterImage,checkpointImage,laneImage,inputs,requestEq,masterEq,checkpointEq,
     laneMaster,indexOne,wireBytes,checkpointEncoded,
     load_observations_consistent19 pool a bytes images inputs g r uniqueA guards handlesA checked master mint checkpoint laneMaster,
