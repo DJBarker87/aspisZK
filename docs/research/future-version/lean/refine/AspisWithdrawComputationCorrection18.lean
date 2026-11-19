@@ -68,7 +68,9 @@ theorem bad_anchor_rejects18 :
     aspis_statement.pool_v1.payment_relation.withdrawal_common,
     aspis_statement.pool_v1.payment_relation.validate_common,BadAnchorPublic18,OneBytes18,capacity,
     core.array.equality.PartialEqArray.eq,core.slice.cmp.PartialEqSlice.eq,
-    core.result.Result.Insts.CoreOpsTry.branch,pure,lift,bind_tc_eq]
+    core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+    core.convert.IntoFrom.into,core.convert.FromSame,pure,lift,bind_tc_eq]
 
 theorem request_domain_counterexample18
     (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) : ¬ WithdrawalRequestGoal18 := by
