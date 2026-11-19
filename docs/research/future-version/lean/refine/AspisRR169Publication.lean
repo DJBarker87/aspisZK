@@ -24,10 +24,9 @@ theorem publication_test (left right : State) :
     lazyMean (publishParents left right) emptyTable equalRoots =
       lazyMean (Round167.parentTest left right) emptyTable
         (fun r => if r.2 then (1:ℚ) else 0) := by
-  simp only [publishParents,Round167.parentTest,lazyMean,equalRoots]
-  apply mean_congr
-  intro root
-  split <;> simp only [lazyMean,Bool.decide_coe,ite_true,decide_eq_true_eq]
+  apply OracleProgramLawExt.lazyMean_eq_of_eval
+  intro H
+  simp only [publishParents,Round167.parentTest,eval,equalRoots,decide_eq_true_eq]
 
 /-- Alias of honest parent inputs is visible in publication before any suffix. -/
 theorem publication_alias (label : State) :
