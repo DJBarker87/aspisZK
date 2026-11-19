@@ -138,7 +138,7 @@ theorem actual_pair_phased_eval {O : Type} (tape : Nat → State)
   rw [Round174.two_call_eval,(pair_replies tape H).1,(pair_replies tape H).2]
   rw [Round174.honest_pair_phases]
   simp only [joinPhases,Round168.Fixed.sample_eval,Round173.semantic_phase_eval,openings_eval,
-    Round168.Fixed.sampleLog,indexed_value_eq,List.append_assoc,List.cons_append,List.nil_append]
+    Round168.Fixed.sampleLog,← indexed_value_eq,List.append_assoc,List.cons_append,List.nil_append]
 
 theorem staged_openings_eval (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
