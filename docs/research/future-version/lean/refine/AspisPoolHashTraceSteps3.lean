@@ -48,7 +48,7 @@ theorem reconstruct_one_step3 (n : U64) (f : Frontier12) (empty : EmptyRoots12)
 theorem reconstruct_finished3 (n : U64) (f : Frontier12) (empty : EmptyRoots12) (node : Digest12) :
     reconstructBody3 n f empty (⟨index3 20 (by decide),index3 20 (by decide)⟩,node) = .ok (.done node) := by
   unfold reconstructBody3 IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level_loop.body
-  simp only [range_none3 (⟨index3 20 (by decide),index3 20 (by decide)⟩ : core.ops.range.Range Usize) (by omega),bind_ok,uncurry_apply_pair]
+  simp only [range_none3 (⟨index3 20 (by decide),index3 20 (by decide)⟩ : core.ops.range.Range Usize) (by simp only [index_val3]; omega),bind_ok,uncurry_apply_pair]
 
 theorem mask_bit3 (m i : Nat) (small : i < m) : bitNat3 (2^m-1) i = 1 := by
   have h := Nat.testBit_two_pow_sub_one m i

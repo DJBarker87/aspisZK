@@ -15,8 +15,8 @@ def badFrontier3 (h : Nat → Digest12) : Frontier12 := Array.make 20#usize
   (List.ofFn (fun i : Fin 20 => badAt3 h i.val)) (by simp)
 def badEmpty3 (h : Nat → Digest12) : EmptyRoots12 := Array.make 21#usize
   (List.ofFn (fun i : Fin 21 => badAt3 h i.val)) (by simp)
-def nextFrontier3 (h : Nat → Digest12) : Frontier12 := Array.make 20#usize
-  (List.ofFn (fun i : Fin 20 => h i.val)) (by simp)
+def nextFrontier3 (h : Nat → Digest12) : Frontier12 :=
+  Aeneas.Std.Array.set (badFrontier3 h) (19#usize) (h 19)
 
 theorem bad_frontier_at3 (h : Nat → Digest12) (i : Nat) (bound : i < 20) :
     (badFrontier3 h)[i]! = badAt3 h i := by
@@ -35,8 +35,12 @@ theorem bad_empty_read3 (h : Nat → Digest12) (i : Nat) (bound : i < 21) :
 
 theorem next_frontier_at3 (h : Nat → Digest12) (i : Nat) (bound : i < 20) :
     (nextFrontier3 h)[i]! = h i := by
-  simp only [nextFrontier3,Array.getElem!_Nat_eq,Array.make_val,getElem!_pos,
-    List.length_ofFn,bound,List.getElem_ofFn]
+  unfold nextFrontier3
+  by_cases same : 19 = i
+  · rw [Array.getElem!_Nat_set_eq _ _ _ _ ⟨by simpa using same,by change i < (badFrontier3 h).val.length; simpa using bound⟩]
+    rw [same]
+  · rw [Array.getElem!_Nat_set_ne _ _ _ _ (by simpa using same),bad_frontier_at3 h i bound]
+    simp only [badAt3,show i < 19 from by omega,ite_true]
 
 theorem bad_frontier_canonical3 (h : Nat → Digest12) (hc : ∀ i < 20, CanonicalWords11 (h i)) :
     CanonicalNodes12 (badFrontier3 h) := by
