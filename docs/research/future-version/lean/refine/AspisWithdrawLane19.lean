@@ -55,8 +55,8 @@ theorem invariant_lane_image19 (target : InvariantFrontierGoal19)
   simp only [format,binding_success3,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
     reserved,zero_byte_scan3,masterRead,copy_array_slice10,core.result.Result.unwrap,
     nonzero_compare3 masterBytes nonzero,keyBytes,
-    core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
-    core.slice.cmp.PartialEqSlice.eq,byte_zip_self12,
+    core.array.equality.PartialEqArray.ne,byte_array_eq3,
+    decide_true,bind_ok,
     bumpRead,bne_self_eq_false,lift,bind_ok]
   unfold POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES
   simp only [treeRead,treeMagic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
@@ -66,7 +66,8 @@ theorem invariant_lane_image19 (target : InvariantFrontierGoal19)
   simp only [index,copy_array_slice10,core.result.Result.unwrap,u64_bytes_roundtrip,lift,bind_ok,
     pair_capacity_value3,lane_index_guard3 tree indexRange,ite_false,root,shared_array_slice2,
     decode_encoded2 tree.root canonical,loopOk,zero,bumpRead]
-  all_goals rfl
+  all_goals simp [reserved,zero_byte_scan3,nonzero_compare3 masterBytes nonzero,
+    byte_array_eq3,NonzeroBytes18,Array.repeat_val,nonzero,bind_ok]
 
 /-- Stored-bump lane account boundary. Both borrows reuse exactly one guard
 and one old image; no new opaque observation for an Aspis helper is used. -/
