@@ -9,7 +9,6 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 open Round176.HashTree
 attribute [local instance] Classical.propDecidable
-attribute [local reducible] Cell
 attribute [local irreducible] mean Round163Core.indexedValue
 
 /-- Fixed occurrences of the left-child guards. No sampled value chooses
@@ -28,15 +27,21 @@ theorem child_cells_projection (tree : Round176.HashTree) (s : Samples tree) :
   induction tree with
   | leaf _ => rfl
   | node l r il ir =>
-    dsimp only [childValues,childCells,Cell]
+    change childValues l s.1 ++ childValues r s.2.1 ++ [sampleRoot l s.1] =
+      (((childCells l).map (fun i => (Sum.inl i : Cell l ⊕ (Cell r ⊕ Unit)))) ++
+        (childCells r).map (fun i => Sum.inr (Sum.inl i)) ++ [Sum.inl (rootCell l)]).map
+        (fun i => Sum.elim (coordinates l s.1)
+          (Sum.elim (coordinates r s.2.1) (fun _ => s.2.2)) i)
     simp only [List.map_append,List.map_map,List.map_cons,List.map_nil,
-      Function.comp_def,coordinates,root_coordinate,il,ir]
+      Function.comp_def,Sum.elim_inl,Sum.elim_inr,il,ir,root_coordinate]
 
 theorem child_cells_no_root (tree : Round176.HashTree) : rootCell tree ∉ childCells tree := by
   cases tree with
   | leaf _ => exact List.not_mem_nil
   | node l r =>
-    dsimp only [rootCell,childCells,Cell]
+    change (Sum.inr (Sum.inr ()) : Cell l ⊕ (Cell r ⊕ Unit)) ∉
+      ((childCells l).map (fun i => (Sum.inl i : Cell l ⊕ (Cell r ⊕ Unit)))) ++
+        (childCells r).map (fun i => Sum.inr (Sum.inl i)) ++ [Sum.inl (rootCell l)]
     simp only [List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,
       or_false,Sum.inl.injEq,Sum.inr.injEq,reduceCtorEq,exists_false,or_self,not_false_eq_true]
 
