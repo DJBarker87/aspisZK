@@ -2159,3 +2159,6 @@ The [round record](BORROW-FIX-ROUND15-20261118.md) gives full before/after
 statements, every remaining hypothesis by class, domain corrections and
 [receipts](BORROW-FIX-ROUND15-20261118-evidence/COMPILES.json).
 No suspension is lifted. Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND15-20261118-evidence/LANDING.json).

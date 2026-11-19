@@ -221,3 +221,6 @@ then prove the unchanged Layer 1 statement clause by clause. The present
 relative witness does not lift any suspension.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND15-20261118-evidence/LANDING.json).
