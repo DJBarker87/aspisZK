@@ -8796,3 +8796,22 @@ Next: round 168 moves the per-call salt seed into the honest coins (a secret, un
 attempt's private material), re-proves the satisfier with it, and states blindness with the corrected stopping rule
 for that campaign.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 168 (partial): satisfier with secret per-call seeds; terminal arm bounded on it; general blindness still open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Seventeen modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse.
+The landing lead's three checks, as the lead read them in the record: (a) the per-call salt seeds are drawn from the
+honest prover's coins (SeedTape = Fin 2 -> State, uniform; the mean over coins is the uniform product mean,
+coins_law), passed through the existing honest tape interface; the adversary has no tape argument; the seeds are not
+constants of the code; (b) the derivation frame includes a pool-binding slot (zero in this fixture, not identified
+with the client's dynamic binding); (c) current_premises states and proves the ENTIRE current premise conjunction of
+the named consumer on this campaign, FreshSaltInventory included; acceptance and reused acceptance keep positive
+mass, now at least (1/256^32)^1574126, for every honest tape and after the coin draw.
+Proved on this campaign: the terminal-arm mass is at most 1/2^256, by a direct argument through the fixture's probe
+gate, and the three-term eps substituted into the fixed and averaged END bounds. This shows the terminal-arm target
+is informative on a campaign with secret salts. It is NOT derived from blindness, and it uses the fixture's one
+adversary; it is not a statement about all adversaries.
+Still open for obligation 12: blindness for a general campaign (published roots and retained caches, with round
+167's corrected stopping rule), from which the terminal-arm eps follows for every adversary.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
