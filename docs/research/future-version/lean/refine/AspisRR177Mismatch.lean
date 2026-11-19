@@ -28,7 +28,12 @@ theorem staged_tree_not_fresh (coins : Fin Round168.coinCount)
   let j : Fin Round174.B := 0
   let input := Round168.Fixed.indexedAddress tape (Round156.base 0) K 2
   have address : input = Round174.hiddenAddress salt j := by
-    exact Round174.actual_hidden_address coins salt labels good H j
+    have law := Round174.actual_hidden_address coins salt labels good H j
+    dsimp only at law
+    have coord : (Round174.hiddenCoord j).val = 2 := rfl
+    rw [coord,show 2 / Round168.Fixed.L = 0 from rfl,
+      show 2 % Round168.Fixed.L = 2 from rfl] at law
+    exact law
   have cached : base input ≠ none := by
     rw [address]
     have hit : base (Round174.hiddenAddress salt j) = some (labels j) :=
