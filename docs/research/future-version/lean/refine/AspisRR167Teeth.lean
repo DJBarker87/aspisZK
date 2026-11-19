@@ -1,4 +1,5 @@
 import AspisRR167Staged
+import AspisRR167BlindnessObstruction
 import AspisRR166TerminalTeeth
 
 set_option autoImplicit false
@@ -12,6 +13,17 @@ open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 Round154
 attribute [local instance] Classical.propDecidable
 
+/-- The Merkle-parent diagnostic satisfies the CORRECTED honest cache
+address shape. Its parent query is charged at the first label window. -/
+theorem parent_cache_shape (label root : State) (secret : Fin 0 → State)
+    (decode : Bytes → Bytes) :
+    ∀ entry ∈ [(Fixed.nodeAddress label 0,root)],
+      boundaryDanger (fun _ : Fin 1 => label) secret decode entry.1 := by
+  intro entry mem
+  have eq : entry = (Fixed.nodeAddress label 0,root) := List.mem_singleton.mp mem
+  subst entry
+  exact Or.inl ⟨0,parent_supplies_guess label⟩
+
 /-- The candidate terminal epsilon has the three requested charges, once
 apiece. This identity is not a proof of its general END target. -/
 theorem terminalEps_formula (B C_H k Q N S : Nat) :
@@ -23,8 +35,11 @@ theorem terminalEps_formula (B C_H k Q N S : Nat) :
 
 theorem missingEps_le_terminalEps (B C_H k Q N S : Nat) :
     Round164.missingEps B C_H k ≤ terminalEps B C_H k Q N S := by
-  unfold terminalEps Round160.duplicateEps
-  positivity
+  have secret : 0 ≤ (Q:ℚ)*N/(2:ℚ)^256 := by positivity
+  have exceptional : 0 ≤ Round160.duplicateEps S := by
+    unfold Round160.duplicateEps; positivity
+  unfold terminalEps
+  linarith
 
 /-- The original round163 accepting fresh-salt satisfier satisfies the new
 explicit epsilon via its existing probe gate, without a blindness claim. -/
@@ -37,6 +52,7 @@ theorem satisfier_terminal_target (D : LiteralByteProtocol.Decoder) :
 theorem satisfier_terminal_eps_lt_one :
     terminalEps Round163.N 0 1 Round163.Q Round163.N Round163.N < 1 := by
   rw [terminalEps_formula,Round163.numerical_Q]
+  rw [Nat.choose_two_right]
   norm_num [Round163.N,Round133.C_V_value]
 
 /-- END with one epsilon remaining on the accepting round163 fixture.
@@ -55,6 +71,7 @@ theorem satisfier_END (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coi
   change Round164.missingEps 524288 0 1 ≤ _ at enlarged
   linarith
 
+#print axioms parent_cache_shape
 #print axioms terminalEps_formula
 #print axioms missingEps_le_terminalEps
 #print axioms satisfier_terminal_target
