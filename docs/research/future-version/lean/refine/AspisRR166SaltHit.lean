@@ -18,12 +18,12 @@ theorem leaf_touch_salt_window (salt : Fin Round163.N → State) (i : Fin Round1
   subst input
   refine ⟨482,?_,?_⟩
   · rw [leafAddress_length]
-    omega
   · change (([16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes (salt i)).drop 482).take 32 = _
     simp only [List.drop_append,List.length_append,List.length_cons,List.length_nil,
       List.length_replicate,show 482-2=480 from rfl,List.drop_replicate,Nat.sub_self,
       List.replicate_zero,List.nil_append,List.drop_zero]
-    rw [← bytes_length (salt i),List.take_length]
+    rw [show ([16,Round84.treeTag .C1] : Bytes).drop 482 = [] from rfl,
+      List.nil_append,List.nil_append,← bytes_length (salt i),List.take_length]
 
 /-- A first adversary query at a fixed derivation input is execution data. -/
 def firstDerivationHit (address : Bytes) (z : Round56.Observation) : Prop :=
