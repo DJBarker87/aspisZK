@@ -12,7 +12,7 @@ open AspisRefine.BorrowFix20 AspisRefine.PoolHash2 AspisRefine.PoolHash3
 open AspisRefine.BorrowFix21
 attribute [local instance] Classical.propDecidable
 
-/-- One opaque std map on None in loader-policy matching. It calls no closure. -/
+/-- A defined std map on None in loader-policy matching. It calls no closure. -/
 def ObsLoaderMap22 (loader : solana_pubkey.Pubkey) : Prop :=
   core.option.Option.map
     AspisX2.registry.AuthenticatedVerifierSelectionV1.matches_verifier_owner.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU832Bool
@@ -38,7 +38,6 @@ theorem dispatch22 (fixed : Fixed10) (pool loader : solana_pubkey.Pubkey)
     (entry : ∀ i ∈ ([0,1,2] : List (Fin 17)),
       (a i).owner = pool ∧ (a i).executable = false ∧ (a i).is_signer = false)
     (loaderId : solana_sdk_ids.bpf_loader.id = .ok loader)
-    (mapNone : ObsLoaderMap22 loader)
     (encoded : aspis_statement.pool_v1.pair_forest_terminal.encode_pool_v1_pair_forest_terminal_request_v1
       ⟨profile,release,program,.Withdrawal pub⟩ = .ok (.Ok image))
     (authenticated : AspisX2.registry.authenticate_verifier_selection_v1 (a 0).key
@@ -56,6 +55,7 @@ theorem dispatch22 (fixed : Fixed10) (pool loader : solana_pubkey.Pubkey)
   have eqRow := fixed.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   have bytesVec := clone_bytes14 (Array.to_slice image)
+  have mapNone : ObsLoaderMap22 loader := by rfl
   unfold ObsLoaderMap22 at mapNone
   unfold pair_forest_dispatch.plan_pair_forest_terminal_dispatch_v1
   simp only [encoded,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,bind_ok]
@@ -65,8 +65,8 @@ theorem dispatch22 (fixed : Fixed10) (pool loader : solana_pubkey.Pubkey)
     AspisX2.registry.AuthenticatedVerifierSelectionV1.matches_verifier_owner,
     AspisX2.registry.AuthenticatedVerifierSelectionV1.matches,AuthSelection21,mapNone,metadata.1,
     core.option.Option.unwrap_or,core.array.equality.PartialEqArray.eq,core.array.equality.PartialEqArray.ne,
-    byte_array_eq3,eqRow,unique.eq_iff,e0.1,e0.2.1,e0.2.2,e1.1,e1.2.1,e1.2.2,e2.1,e2.2.1,e2.2.2,
-    Dispatch22,core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,
+    byte_array_eq3,byte_zip_self12,eqRow,unique.eq_iff,e0.1,e0.2.1,e0.2.2,e1.1,e1.2.1,e1.2.2,e2.1,e2.2.1,e2.2.2,
+    Dispatch22,Array.to_slice,core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,
     aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
