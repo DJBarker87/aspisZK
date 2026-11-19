@@ -12,7 +12,7 @@ open PVSim.Round23 Round176.HashTree Round178 Round179
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] perfect program Round174.stagedTable fixedLeaf
   Round168.Fixed.sample Round168.Fixed.sampleLog Round168.Fixed.inputs
-  phaseProgram blocksProgram Round174.twoCallProgram
+  phaseProgram blocksProgram middlePhase tailPhase openings Round174.twoCallProgram
 
 theorem middle_eval (coins : Fin Round168.coinCount) (salt : Fin Round168.Fixed.N → State)
     (root : State) (H : Bytes → State) :
@@ -27,7 +27,8 @@ theorem tree_eval_inputs (salt : Fin Round168.Fixed.N → State) (a : Fin 2)
     (H : Bytes → State) (tree : Round176.HashTree) :
     (eval H (program (fixedLeaf salt a) tree)).1.map Prod.fst =
       tree.inputs (fixedLeaf salt a) H := by
-  simp only [program_eval,List.map_map,Function.comp_def,List.map_id]
+  rw [program_eval,List.map_map]
+  exact List.map_id _
 
 theorem captured_suffix_log {O : Type} (tape : Nat → State)
     (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
