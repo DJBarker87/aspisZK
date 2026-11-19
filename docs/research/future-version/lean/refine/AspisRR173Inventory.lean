@@ -180,7 +180,8 @@ theorem constant_oracle_no_eligible (tape : Nat → State) (a : Fin 2) :
   ext p
   simp only [eligible,Finset.mem_filter,Finset.mem_univ,true_and,pair_known,
     leafAt,callLeaf,Round163Core.indexedLeaf,Round89.uniformLeaf,
-    or_self,not_true_eq_false,Finset.mem_empty]
+    or_self,not_true_eq_false]
+  simp
 
 /-- The secret inventory counts two coordinates, independently of B. -/
 theorem campaign_S : Fintype.card (Fin 2) = 2 := Fintype.card_fin 2
