@@ -60,19 +60,22 @@ theorem product_law (a : Nat → Bytes) (installed : Table Bytes State)
       mean (fun s : Samples a installed tree => score (log a installed tree s,root a installed tree s)) := by
   induction tree generalizing score with
   | leaf i =>
-    generalize hv : installed (a i) = v
-    cases v with
-    | some value => simp [program,partialMean,hv,Samples,log,root,answer,mean_const]
-    | none => simp only [program,partialMean,hv,Samples,log,root,answer]
+    simp only [program,partialMean,log,root,Samples]
+    generalize installed (a i) = v
+    cases v <;> simp only [answer,mean_const]
   | node l r il ir =>
     simp only [program,partial_bind,il,ir,partialMean,noParents]
     change _ = mean (fun pair : Samples a installed l × (Samples a installed r × State) =>
       score (log a installed l pair.1 ++ log a installed r pair.2.1 ++
         [(Fixed.nodeAddress (root a installed l pair.1) (root a installed r pair.2.1),pair.2.2)],pair.2.2))
-    rw [mean_prod]
+    rw [mean_prod (fun (left : Samples a installed l) (rest : Samples a installed r × State) =>
+      score (log a installed l left ++ log a installed r rest.1 ++
+        [(Fixed.nodeAddress (root a installed l left) (root a installed r rest.1),rest.2)],rest.2))]
     apply mean_congr
     intro left
-    rw [mean_prod]
+    rw [mean_prod (fun (right : Samples a installed r) (value : State) =>
+      score (log a installed l left ++ log a installed r right ++
+        [(Fixed.nodeAddress (root a installed l left) (root a installed r right),value)],value))]
     apply mean_congr
     intro right
     apply mean_congr
@@ -95,7 +98,10 @@ theorem two_tree_law (a b : Nat → Bytes) (left right : Round176.HashTree)
   intro p
   rw [partial_fresh_law p installed current extension]
   simp only [p,partial_bind,product_law _ installed noParents,partialMean,List.append_nil]
-  rw [mean_prod]
+  exact (mean_prod (fun (s : Samples a installed left) (t : Samples b installed right) =>
+    if PartialFresh installed current (log a installed left s ++ log b installed right t) then
+      score (log a installed left s ++ log b installed right t,
+        (root a installed left s,root b installed right t)) else 0)).symm
 
 #print axioms product_law
 #print axioms two_tree_law
