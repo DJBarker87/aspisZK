@@ -32,12 +32,16 @@ theorem little_endian_from_bytes24 (bytes : List U8) :
       ((BitVec.fromLEBytes (bs.map U8.bv)).setWidth (8*((bs.map U8.bv).length+1)) <<< 8)).toNat =
         b.val + 256 * littleEndian1 bs
     rw [BitVec.toNat_or,BitVec.toNat_setWidth,BitVec.toNat_shiftLeft,BitVec.toNat_setWidth]
-    simp only [List.length_cons,List.length_map,Nat.shiftLeft_eq]
+    simp only [List.length_map,Nat.shiftLeft_eq]
     have highBound : (BitVec.fromLEBytes (bs.map U8.bv)).toNat < 2^(8*(bs.length+1)) := by
       have high' : (BitVec.fromLEBytes (bs.map U8.bv)).toNat < 2^(8*bs.length) := by
         simpa only [List.length_map] using high
       exact lt_of_lt_of_le high' (Nat.pow_le_pow_right (by decide) (by omega))
-    rw [Nat.mod_eq_of_lt highBound]
+    have lowBound : b.bv.toNat < 2^(8*(bs.length+1)) := by
+      exact lt_of_lt_of_le low (Nat.pow_le_pow_right (by decide) (by omega))
+    rw [Nat.mod_eq_of_lt highBound,Nat.mod_eq_of_lt lowBound]
+    norm_num only [Nat.reducePow]
+    rw [Nat.mod_eq_of_lt bound]
     change b.val ||| ((BitVec.fromLEBytes (bs.map U8.bv)).toNat * 2^8) =
       b.val + 256 * littleEndian1 bs
     rw [Nat.or_comm,Nat.mul_comm _ (2^8),← Nat.two_pow_add_eq_or_of_lt low,ih]
