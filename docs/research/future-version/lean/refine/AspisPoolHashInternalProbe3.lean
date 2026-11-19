@@ -28,7 +28,7 @@ set_option maxRecDepth 4000 in
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
-    all_goals simp_all only [UScalar.ofNatCore_val_eq]
+    all_goals norm_num [List.getElem_set,UScalar.ofNatCore_val_eq] at *
   obtain ⟨_,he,rfl⟩ := spec_result hs
   exact he
 #print axioms shl_mod3
