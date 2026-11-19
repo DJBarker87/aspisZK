@@ -8987,3 +8987,34 @@ Two mismatches, compiled, that the composition must resolve:
 Remaining: those two, plus public-root/background factorization off Collision and deduplicated seed and touch
 accounting; then the every-adversary bound and the END substitution.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 178 (partial): first-read kernels and the partial two-tree law; the interleaved phase transport open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Ten modules, clean in X20; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Terminal-arm target NOT proved.
+Proved: mismatch 2 of round 177 resolved: the touch, seed and window kernels hold with the FIRST-read count from the
+empty table (a repeated query tests nothing new; distinct_test, distinct_length), and the existing work ledger still
+bounds the smaller distinct-window count; combined three-term kernel W*B/2^256 + Q*S/2^256 + Q*G/2^256 with the good
+indicator kept, no independence among inventories and no issued-query budget assumed. Mismatch 1: the partially
+installed two-tree law, for an arbitrary terminal continuation. Deduplicated counts G = 1,048,574 and S = 2.
+Open: transport of the ORIGINAL interleaved phases (sampler, public background, semantic phase, openings, second
+call) and their retained caches into the product form; from it the every-adversary bound and the END substitution.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 179 (partial): phase equality for every suffix and the in-place tree law; the two remaining targets compiled as Props (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Six modules, clean in X20; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Terminal-arm target NOT proved.
+Proved: retained-table transport (cached_program_law, cached_eval_transport); the original two-call program
+identified with the explicit phase sequence for EVERY suffix (actual_pair_phased_eval); the in-place product law of
+the two trees with their chronological partial-fresh indicators.
+Open, and now stated exactly as Lean Props in AspisRR179Obstacle.lean (neither assumed anywhere):
+ CleanPhaseJoin: for every coin value, injective salt vector, label vector and suffix within the first-read budget,
+   the staged phase program's clean-suffix score equals the chronological mean of the joined suffix view;
+ InterleavedKernelTarget: for every suffix within the first-read budget Q and window budget W, the averaged
+   clean-suffix score is bounded by the three-term kernel.
+These two are the whole remaining distance for the terminal arm on this campaign. The suffix is universally
+quantified in both.
+Note for the owner's progress report: the terminal arm has taken rounds 164 to 179. Each round has closed a named
+piece or compiled a precise obstacle; none repeated another. The remaining work is these two Props.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
