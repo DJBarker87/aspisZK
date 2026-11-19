@@ -29,9 +29,13 @@ theorem terminal_cut (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
   have props := Round154.Toy.finish_cuts H (outcome input (secondTrack H).2.1 (H probe)) (terminal input D H)
     (prefixLog H) (run H (campaign input D)).2.2.2 f mem
   refine ⟨?_,props.2,props.1,?_⟩
-  · apply suffix_cut H (prelude input) D f
+  · have shape : campaign input D = VisitTrace.experiment D AspisR33.dV_aspisR33 (prelude input) := by
+      unfold campaign prelude
+      rfl
+    rw [shape]
+    apply suffix_cut H (prelude input) D f
     simpa only [(prelude_actual input H).1,(prelude_actual input H).2,terminalTrace,terminal,
-      campaign,prelude] using mem
+      shape] using mem
   · intro av hav
     obtain ⟨tail,split⟩ := (Round72.cut_prefix H (terminalTrace input D H) (prefixLog H)
       (run H (campaign input D)).2.2.2 f mem).1
@@ -83,7 +87,9 @@ theorem chain_sub (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes �
   intro av mem
   apply source_sub input D H b hb av
   rw [jointLog,Round163Core.jointLog]
-  exact List.mem_append_left _ (List.mem_append_right _ mem)
+  apply List.mem_append_left
+  apply List.mem_append_right
+  simpa only [indexedValue] using mem
 
 theorem prefix_fresh (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv : State)
     (clean : ¬ BinCombinedMerkleCollision.Coll iv Q
@@ -121,7 +127,8 @@ theorem prefix_fresh (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
     rcases mem with (tree | chain) | (final | leaf | leaf)
     · exact indexed_no_challenge (base b) H 18 Round155.fixedPublic _ v tree
     · exact build_no_challenge H Round155.fixedPublic _ Round87.payload 71 _ v chain
-    · exact distinct b hb (congrArg Prod.fst final)
+    · apply distinct b hb
+      simpa only [indexedValue] using congrArg Prod.fst final
     · exact lengths b 0 (congrArg Prod.fst leaf)
     · exact lengths b 1 (congrArg Prod.fst leaf)
   intro v mem
@@ -131,7 +138,12 @@ theorem prefix_fresh (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
   · exact noJoint 0 (by omega) v (by rwa [← (tracked_source H).1])
   · exact sample_no_challenge H 1 _ v hSampleB
   · exact noJoint 1 (by omega) v (by rwa [← (tracked_source H).2.1])
-  · introBad
+  · have len := congrArg (fun q : Bytes × State => q.1.length) hProbe
+    simp only [queryAddress,probe,Round157.probe,Round157.indexedAddress,
+      Round157.indexedLeaf,Round89.uniformLeaf,Leaf.address,Fixed.saltedLeafAddress,
+      BinMerkle32Leaf.leafInput,Fixed.challengeInput,List.length_cons,List.length_nil,
+      List.length_append,List.length_replicate,bytes_length] at len
+    omega
 
 theorem eligible_cut (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv : State)
     (clean : ¬ BinCombinedMerkleCollision.Coll iv Q
@@ -158,8 +170,10 @@ theorem eligible_cut (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
       (indexedValue (base 1) H 18 0) Round87.payload 71 := by
     intro av hav
     apply tf.2.2.2 av
-    rw [(tracked_source H).2.1,jointLog]
-    exact List.mem_append_left _ (List.mem_append_right _ hav)
+    rw [(tracked_source H).2.1,jointLog,Round163Core.jointLog]
+    apply List.mem_append_left
+    apply List.mem_append_right
+    simpa only [indexedValue] using hav
   have rec64 : BuildRecorded H f.beforeLog Round155.fixedPublic
       (indexedValue (base 1) H 18 0) Round87.payload 64 := by
     intro av hav
