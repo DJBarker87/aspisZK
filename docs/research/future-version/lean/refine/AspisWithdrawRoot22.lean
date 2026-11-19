@@ -51,6 +51,8 @@ theorem signed_copy_row22 (a : Fin 17 → solana_account_info.AccountInfo)
   have dstEq : dst = a 13 := by simpa [Settlement18,Slice.index_usize] using (Result.ok_injective dstAt).symm
   subst src; subst dst
   have different : (a 13).key ≠ (a 12).key := by intro eq; have bad := congrArg Fin.val (unique eq); norm_num at bad
+  change v.copied_data.deref = (TokenPost21 a b v d (a 12).key).copied_data.deref ∧
+    d.copied_data.deref = (TokenPost21 a b v d (a 13).key).copied_data.deref
   simp [TokenPost21,different]
 
 /-- All once-only site rows on this actual successful source tuple. -/
@@ -79,7 +81,8 @@ theorem witness_sites22 (pool token : solana_pubkey.Pubkey)
   let c := TokenPost21 a b v d
   refine ⟨b,b,c,_,_,_,_,.atom b c,EntryInstruction22 pool a wire,master,rfl,bytes,rfl,?_,?_,
     write_joint10 _ _ _ _ _,write_joint10 _ _ _ _ _,write_joint10 _ _ _ _ _,write_joint10 _ _ _ _ _⟩
-  · intro _ _ _; rfl
+  · dsimp only
+    intro _ _ _; rfl
   · refine ⟨?_,signed_copy_row22 a unique _ _ b v d sdk,?_⟩
     · rw [planEq]
       exact withdrawal_token_frame21 token a inputs.hints.vault_authority b v d
