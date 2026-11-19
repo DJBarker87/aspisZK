@@ -10,6 +10,7 @@ open Aeneas Aeneas.Std AspisX2 AspisRefine.Pool
 open AspisRefine.BorrowFix10 AspisRefine.BorrowFix11 AspisRefine.BorrowFix12
 open AspisRefine.BorrowFix13 AspisRefine.BorrowFix14 AspisRefine.BorrowFix18 AspisRefine.BorrowFix19
 open AspisRefine.BorrowFix20 AspisRefine.PoolHash2 AspisRefine.PoolHash3
+open AspisRefine.Payment
 attribute [local instance] Classical.propDecidable
 
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
