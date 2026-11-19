@@ -23,11 +23,15 @@ def ObsTokenPlan21 (pool token loader system : solana_pubkey.Pubkey)
   core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 13) =
     .ok (TokenImage10 base token (Head14 (bytes 11) (bytes 13)) (0#u8)).copied_data.deref ∧
   solana_account_info.AccountInfo.data_is_empty (a 14) = .ok true ∧
-  solana_pubkey.Pubkey.create_program_address (AuthoritySeeds18 (bytes 0) hints.vault_authority) pool = .ok (.Ok (a 14).key) ∧
+  solana_pubkey.Pubkey.find_program_address (VaultSeeds14 vault.POOL_V1_VAULT_AUTHORITY_SEED (bytes 0)) pool = .ok ((a 14).key,hints.vault_authority) ∧
   solana_pubkey.Pubkey.create_program_address (VaultSeeds18 (bytes 0) hints.vault_token_account) pool = .ok (.Ok (a 12).key) ∧
   solana_sdk_ids.bpf_loader.id = .ok loader ∧
   vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token ∧ solana_sdk_ids.system_program.id = .ok system
 
+-- Matching the local account abbreviation to its fixed metadata requires
+-- transparent elaboration; this changes no reduction or resource limit.
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem token_plan21 (fixed : Fixed10)
     (pool token loader system nativeLoader : solana_pubkey.Pubkey)
     (raw : Fin 17 → solana_account_info.AccountInfo) (bytes : Fin 18 → Array U8 32#usize)
@@ -66,17 +70,14 @@ theorem token_plan21 (fixed : Fixed10)
       a,Accounts20,Accounts19,tokenKey,tokenId,loaderId,eqRow,core.cmp.impls.PartialEqShared.ne,
       core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,lift,bind_tc_eq]
   have end16 : Usize.wrapping_add 11#usize 5#usize = 16#usize := usize_add_eq _ _ _ (by decide)
-  have authMatch : AspisX2.registry.stored_bump_address_matches
-      (AuthoritySeeds18 (bytes 0) hints.vault_authority) pool (a 14).key = .ok true := by
-    simp [AspisX2.registry.stored_bump_address_matches,authPda,combinator,
-      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,a,lift,bind_tc_eq]
+  have authorityAddress : vault.pool_v1_vault_authority_address pool (a 0).key =
+      .ok ((a 14).key,hints.vault_authority) := by
+    simpa only [vault.pool_v1_vault_authority_address,asref,VaultSeeds14,lift,bind_ok] using authPda
   have vaultMatch : AspisX2.registry.stored_bump_address_matches
       (VaultSeeds18 (bytes 0) hints.vault_token_account) pool (a 12).key = .ok true := by
     simp [AspisX2.registry.stored_bump_address_matches,vaultPda,combinator,
       AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
       AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,a,lift,bind_tc_eq]
-  simp only [AuthoritySeeds18] at authMatch
   simp only [VaultSeeds18] at vaultMatch
   have d0 : core.num.U64.from_le_bytes (AmountArray10 0#u8) = 0#u64 := by rfl
   have d1 : core.num.U64.from_le_bytes (AmountArray10 1#u8) = 1#u64 := by rfl
@@ -97,7 +98,7 @@ theorem token_plan21 (fixed : Fixed10)
     Array.index_usize,Array.make_val,MasterValue12,WithdrawalValue19,tokenId,tbytes,ctor 11,
     eqRow,tokenKey,core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,
     core.array.equality.PartialEqArray.ne,byte_array_eq3,vault.require_token_owned_account,bm,rm,bv,rv,bd,rd,mint_parses14,sourceParse,destParse,
-    empty,vault.withdrawal_vault_authority_v1,vault.withdrawal_vault_address_ok_v1,asref,authMatch,vaultMatch,
+    empty,vault.withdrawal_vault_authority_v1,vault.withdrawal_vault_address_ok_v1,asref,authorityAddress,vaultMatch,
     systemId,checked_plan21 fixed token a hints.vault_authority tokenId,
     o11,o12,o13,e11,e12,e13,s11,s12,s13,w11,w12,w13,o14,s14,w14,e14,k15,s15,w15,e15,d0,d1,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
