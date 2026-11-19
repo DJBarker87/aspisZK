@@ -66,7 +66,7 @@ theorem fixture_query (D : LiteralByteProtocol.Decoder) :
   have ok : (eval HonestCausalSchedule.H
       (AspisRR.experiment D AspisR33.dV_aspisR33 (.done o))).2.2 = true :=
     by
-      simpa only [AspisRR.experiment,eval_bind,eval,o] using Round158.acceptedInput_accepts D
+      simpa only [AspisRR.experiment,eval_bind,eval,o,Transport.ModelAccepts] using Round158.acceptedInput_accepts D
   obtain ⟨p,q,_,query,_⟩ := Round69.paths_with_query D (.done o) HonestCausalSchedule.H ok
   refine ⟨q,?_⟩
   change queries (AspisOneTx.take33 (AspisR33.Run.reached40 D (.done (fixtureInput D)) HonestCausalSchedule.H)) = _
