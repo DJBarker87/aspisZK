@@ -55,13 +55,13 @@ theorem clean_blocks_fresh {O : Type} (coins : Fin Round168.coinCount)
   let K := complete t H
   let tape := Round168.expand (Round168.decodeCoins coins)
   let suffix := fun l r => Round87.capture (post l r)
-  let p := eval K (Round168.Fixed.sample tape 0 0)
-  let l := eval K (program (fixedLeaf salt 0) (perfect 18 0))
-  let m := eval K (middlePhase coins salt l.2)
-  let r := eval K (program (fixedLeaf salt 1) (perfect 18 0))
-  let z := eval K (tailPhase salt suffix l.2 r.2)
+  generalize hp : eval K (Round168.Fixed.sample tape 0 0) = p
+  generalize hl : eval K (program (fixedLeaf salt 0) (perfect 18 0)) = l
+  generalize hm : eval K (middlePhase coins salt l.2) = m
+  generalize hr : eval K (program (fixedLeaf salt 1) (perfect 18 0)) = r
+  generalize hz : eval K (tailPhase salt suffix l.2 r.2) = z
   have data : (eval K (blocksProgram coins salt suffix)).2 = (p,l,m,r,z) :=
-    by unfold blocksProgram; exact collect_eval _ _ _ _ _ K
+    by rw [blocksProgram,collect_eval,hp,hl,hm,hr,hz]
   have view : eval K (phaseProgram coins salt suffix) =
       (p.1 ++ l.1 ++ m.1 ++ r.1 ++ z.1,z.2) := by
     rw [← blocks_eval coins salt suffix K,data]
@@ -85,19 +85,19 @@ theorem clean_blocks_fresh {O : Type} (coins : Fin Round168.coinCount)
       (eval K (phaseProgram coins salt suffix)).1 Q (FS.eval_consistent K _) cap clean
       x y (included x hx) (included y hy) ne same
   have li : l.1.map Prod.fst = (perfect 18 0).inputs (fixedLeaf salt 0) K :=
-    tree_eval_inputs salt 0 K _
+    by rw [← hl]; exact tree_eval_inputs salt 0 K _
   have ri : r.1.map Prod.fst = (perfect 18 0).inputs (fixedLeaf salt 1) K :=
-    tree_eval_inputs salt 1 K _
+    by rw [← hr]; exact tree_eval_inputs salt 1 K _
   have trees := clean_fixed_trees salt good K (by simpa only [li,ri] using inject)
   have ndl : (l.1.map Prod.fst).Nodup := by rw [li]; exact trees.1
   have ndr : (r.1.map Prod.fst).Nodup := by rw [ri]; exact trees.2.1
   have apart : ∀ x ∈ l.1.map Prod.fst, ∀ y ∈ r.1.map Prod.fst, x ≠ y := by
     simpa only [li,ri] using trees.2.2
   have pLog : p.1 = Round168.Fixed.sampleLog tape K 0 := by
-    simp only [p,Round168.Fixed.sample_eval,Round168.Fixed.sampleLog]
+    rw [← hp]; exact congrArg Prod.fst (Round168.Fixed.sample_eval tape K 0)
   have mLog : m.1 = Round173.semanticLog K Round155.fixedPublic l.2 ++
       (eval K (openings (fixedLeaf salt 0))).1 ++ Round168.Fixed.sampleLog tape K 1 := by
-    exact congrArg Prod.fst (middle_eval coins salt l.2 K)
+    rw [← hm]; exact congrArg Prod.fst (middle_eval coins salt l.2 K)
   have absentP (a : Fin 2) (input : Bytes)
       (mem : input ∈ (perfect 18 0).inputs (fixedLeaf salt a) K)
       (absent : t input = none) : Round167.cacheWrites p.1 t input = none := by
@@ -109,10 +109,10 @@ theorem clean_blocks_fresh {O : Type} (coins : Fin Round168.coinCount)
   rw [show (eval (complete (Round174.stagedTable coins salt labels) H)
     (blocksProgram coins salt (fun l r => Round87.capture (post l r)))).2 = (p,l,m,r,z) from data]
   constructor
-  · apply partial_of_oracle t _ K l.1 agree (FS.eval_consistent K _) ndl
+  · apply partial_of_oracle t _ K l.1 agree (by rw [← hl]; exact FS.eval_consistent K _) ndl
     intro input mem absent
     exact absentP 0 input (li ▸ mem) absent
-  · apply partial_of_oracle t _ K r.1 agree (FS.eval_consistent K _) ndr
+  · apply partial_of_oracle t _ K r.1 agree (by rw [← hr]; exact FS.eval_consistent K _) ndr
     intro input mem absent
     have inR : input ∈ (perfect 18 0).inputs (fixedLeaf salt 1) K := ri ▸ mem
     apply cache_absent m.1 _ input
