@@ -62,15 +62,7 @@ theorem satisfier_adaptive_law (D : LiteralByteProtocol.Decoder)
   intro salt
   by_cases hs : Function.Injective salt
   · simp only [if_pos hs]
-    apply mean_congr
-    intro labels
-    apply lazyMean_congr
-    intro r
-    by_cases he : E r.2 <;> simp only [if_pos he,if_neg he]
   · simp only [if_neg hs]
-    apply lazyMean_congr
-    intro r
-    by_cases he : E r.2 <;> simp only [if_pos he,if_neg he]
 
 /-- The salt-vector exceptional branch has its derived birthday estimate.
 It is retained as a branch in the equality above, with no conditioning. -/
@@ -98,7 +90,9 @@ theorem noninjective_salt_bound (N : Nat) :
   convert Round124.birthday_generic (A := State) N using 1
   apply mean_congr
   intro salt
-  by_cases h : ∃ i j, i < j ∧ salt i = salt j <;> simp only [if_pos h,if_neg h]
+  by_cases h : ∃ i j, i < j ∧ salt i = salt j
+  · simp only [if_pos h]
+  · simp only [if_neg h]
 
 /-- Under the staged complete oracle, each actual round163 leaf address
 is the fixed second-stage address selected by its already installed salt. -/
