@@ -53,9 +53,7 @@ theorem events_charged_once (T : Trace SRun (Outcome × Bool))
     by_cases dup : Round67.DuplicateHonestLeaf z <;>
     by_cases term : Round164.TerminalArm D z <;>
     by_cases outside : Round80.Outside2 D z <;>
-    simp_all only [chargedTerminal,chargedOutside,not_true_eq_false,not_false_eq_true,
-      and_true,and_false,false_and,true_and,or_true,or_false,true_or,false_or,
-      ite_true,ite_false,add_zero,zero_add,iff_self,and_self]
+    simp_all [chargedTerminal,chargedOutside]
 
 /-- Integration of the exact disjoint partition; this is equality, not a
 union bound with an additional duplicate or honest-alias allowance. -/
@@ -73,7 +71,7 @@ theorem mass_charged_once (T : Trace SRun (Outcome × Bool))
   apply OracleProgramLawExt.lazyMean_eq_of_eval
   intro H
   rw [Round104.materialize_eval]
-  exact (events_charged_once T D iv Q N address coord source H (budget H)).2
+  simpa using (events_charged_once T D iv Q N address coord source H (budget H)).2
 
 #print axioms charges_disjoint
 #print axioms events_charged_once
