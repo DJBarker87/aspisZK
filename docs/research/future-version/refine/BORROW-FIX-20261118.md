@@ -2420,3 +2420,5 @@ The old canonical-only authenticated lane encoder target is refuted by a compile
 [Round22 record](BORROW-FIX-ROUND22-20261118.md), [receipts](BORROW-FIX-ROUND22-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND22-20261118-evidence/STATEMENTS.md).
 
 Status: target not yet established.
+
+landing check exits 0.

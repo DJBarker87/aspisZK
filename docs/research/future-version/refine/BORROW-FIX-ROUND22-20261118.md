@@ -137,3 +137,6 @@ Remaining work: discharge the thirteen named Closed computations, prove the comp
 Out of scope: other execution kinds; P1-ACC, STATE-RAW and VAULT-CONFIG re-establishments; installing the corrected failed-transaction relation. No suspension is lifted; only lead review of a COMPLETE Layer1 theorem plus its joint satisfier can lift it.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND22-20261118-evidence/LANDING.json).
