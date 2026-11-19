@@ -13,7 +13,7 @@ theorem bit_succ_index3 (n i : Nat) : bitNat3 n (i+1) = bitNat3 (n/2) i := by
 theorem low_ones_mod3 (n l : Nat) (ones : ∀ i < l, bitNat3 n i = 1) :
     n % 2^l = 2^l-1 := by
   induction l with
-  | zero => simp
+  | zero => simp only [pow_zero,Nat.mod_one,Nat.sub_self]
   | succ l ih =>
     have previous := ih (fun i hi => ones i (by omega))
     have last := ones l (by omega)
