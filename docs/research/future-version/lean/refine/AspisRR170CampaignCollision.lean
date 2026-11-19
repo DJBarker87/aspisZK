@@ -56,6 +56,7 @@ theorem campaign_leaf_issued (t : Nat → State)
   apply List.mem_append_left
   apply List.mem_append_right
   rw [(Round168.Fixed.tracked_source t H).1]
+  unfold Round168.Fixed.jointLog Round163Core.jointLog
   apply List.mem_append_left
   have mem := indexed_leaf_issued (Round168.Fixed.saltAt t H (Round156.base 0))
     (Round156.base 0) H 18 0 j bound
@@ -82,10 +83,10 @@ theorem campaign_alias_paid (coins : Fin Round168.coinCount)
     let j : Fin Round168.Fixed.N := ⟨4,by decide⟩
     have ai := Round168.actual_leaf_address coins salt (fun _ => 0) good H i
     have bj := Round168.actual_leaf_address coins salt (fun _ => 0) good H j
-    have di : i.val / Round168.Fixed.L = 0 := rfl
-    have mi : i.val % Round168.Fixed.L = 2 := rfl
-    have dj : j.val / Round168.Fixed.L = 0 := rfl
-    have mj : j.val % Round168.Fixed.L = 4 := rfl
+    have di : i.val / Round168.Fixed.L = 0 := by decide
+    have mi : i.val % Round168.Fixed.L = 2 := by decide
+    have dj : j.val / Round168.Fixed.L = 0 := by decide
+    have mj : j.val % Round168.Fixed.L = 4 := by decide
     simp only [di,mi] at ai
     simp only [dj,mj] at bj
     change a = Round168.leafAddress salt i at ai
@@ -116,9 +117,9 @@ theorem campaign_noninjective_salt_paid (coins : Fin Round168.coinCount)
     Round168.Fixed.address_injective _
   have atSalt (i : Fin Round168.Fixed.N) : K (Round168.address coins i) = salt i :=
     complete_cached _ H _ _ (Round102.install_at _ distinct salt emptyTable i)
-  apply noninjective_answers_included (Round168.campaign coins f D) iv Round168.Fixed.Q
-    Round168.Fixed.N K (Round168.address coins) distinct _ (Round168.budget coins f D K)
-  · intro i
+  have issued : ∀ i, (Round168.address coins i,K (Round168.address coins i)) ∈
+      (run K (Round168.campaign coins f D)).1 := by
+    intro i
     have bound : i.val % Round168.Fixed.L < Round168.Fixed.L := Nat.mod_lt _ (by decide)
     have either : i.val / Round168.Fixed.L = 0 ∨ i.val / Round168.Fixed.L = 1 := by
       have := i.isLt
@@ -139,7 +140,9 @@ theorem campaign_noninjective_salt_paid (coins : Fin Round168.coinCount)
       simpa only [Round168.address,Round168.Fixed.address,second] using
         Round168.Fixed.sample_read (Round168.expand (Round168.decodeCoins coins)) K 1
           (i.val % Round168.Fixed.L) bound
-  · simpa only [atSalt] using bad
+  exact noninjective_answers_included (Round168.campaign coins f D) iv Round168.Fixed.Q
+    Round168.Fixed.N K (Round168.address coins) distinct issued (Round168.budget coins f D K)
+    (by simpa only [atSalt] using bad)
 
 #print axioms indexed_leaf_issued
 #print axioms campaign_leaf_issued
