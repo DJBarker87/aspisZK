@@ -88,9 +88,10 @@ theorem no_seed_match : ¬ Round167.secretInput seeds Round168.seedCandidate que
   rintro ⟨j,eq⟩
   have decoded : Round168.seedCandidate query = List.replicate 32 0 := by
     simp only [Round168.seedCandidate,query,Round84.privateTag,List.length_cons,
-      List.length_nil,Nat.reduceAdd,List.drop_append,List.drop_cons_succ,
-      List.drop_nil,List.nil_append,List.drop_replicate,List.take_replicate,Nat.reduceSub,
-      Nat.reduceMin]
+      List.length_nil,Nat.reduceAdd,List.drop_append,List.drop_replicate,Nat.reduceSub]
+    change (List.replicate 445 (0 : Fin 256)).take 32 = List.replicate 32 0
+    rw [List.take_replicate]
+    rfl
   rw [decoded] at eq
   have h := congrArg (fun l : Bytes => l[0]?) eq
   norm_num [seeds,Round123.seedSuffix,bytes] at h
