@@ -97,21 +97,10 @@ theorem handler_from_stages22 (pool : solana_pubkey.Pubkey)
   simp only [loaded,bind_ok,prepared,uncurry_apply_pair]
   rw [checked]
   simp only [bind_ok,uncurry_apply_pair,at0]
-  change (do
-    let (r,rt,_) ← (do
-      let (settledResult,rt) ← pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize (some plan)
-      match settledResult with
-      | .Ok _ => do
-        let result ← pair_forest.write_terminal_accounts_v1 (Entry18 a)
-          (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩) inputs.lane verified marker.encoded_marker none
-        match result with
-        | .Ok _ => do
-          solana_program.program.set_return_data (Array.to_slice verified.result_bytes)
-          Result.ok (core.result.Result.Ok (),rt,())
-        | .Err _ => Result.ok (result,rt,())
-      | .Err _ => Result.ok (settledResult,rt,()))
-    Result.ok (r,rt)) = _
-  simp only [settled,bind_ok,uncurry_apply_pair,written,returnSet]
+  simp only [Layout18] at written ⊢
+  simp [settled,nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker,written,
+    pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data,
+    returnSet,lift,bind_tc_eq]
 
 #print axioms verify_from_calls22
 #print axioms handler_from_stages22
