@@ -40,7 +40,7 @@ theorem lane_page_unpassed17 (a : Fin 8 → solana_account_info.AccountInfo)
     (∀ info ∈ (SettlementSlice10 a).val, info.key ≠ (a 1).key) ∧
     (∀ info ∈ (SettlementSlice10 a).val, info.key ≠ (a 2).key) := by
   constructor <;> intro info member <;>
-    simp only [SettlementSlice10,Slice.from_val,List.mem_cons,List.mem_singleton] at member
+    simp only [SettlementSlice10,Slice.from_val,List.mem_cons,List.not_mem_nil,or_false] at member
   all_goals rcases member with rfl | rfl | rfl | rfl | rfl
   all_goals intro eq; have bad := congrArg Fin.val (unique eq); norm_num at bad
 
