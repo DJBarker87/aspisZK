@@ -14,8 +14,7 @@ attribute [local irreducible] mean
 
 /-- General honest publication, with the private trace retained verbatim. -/
 def publish (f : Public → SRun → Input) (x : Public) (c : JointCall SRun) : JointCall SRun :=
-  {c with reply := some (f x c.privateRun),
-    privateRun := {c.privateRun with result := some (f x c.privateRun)}}
+  {c with reply := some (f x c.privateRun), privateRun := {c.privateRun with result := some (f x c.privateRun)}}
 
 def code (f : Public → SRun → Input) (σ : Leaf → Nat → State) (b : Leaf)
     (seed : Fin 1) (x : Public) (h : History) :=
@@ -83,7 +82,7 @@ theorem law (f : Public → SRun → Input) (σ : Leaf → Nat → State) (b : L
       rw [code_eval]
       have old := Round163Core.replay_output σ b 18 x h H
       change (eval H (Round163Core.code σ b 0 x h)).2 = _ at old
-      conv_lhs => rw [old]
+      rw [old]
       rfl
     rw [eq] at rep
     exact Prod.ext rep.symm rfl
@@ -148,6 +147,35 @@ theorem staged_publication_counterexample :
     omega
   · simp only [if_pos (supplied _),mean_const]
 
+/-- Two honest reads and an explicit publication of the second answer. -/
+def copyProgram : Program Bytes State Bytes :=
+  .ask [] fun salt => .ask ([16] ++ bytes salt) fun label => .done (bytes label)
+
+/-- A genuinely lazy-oracle test after the two disjoint installations. Its
+publication determines the sampled label with probability one, despite no
+non-honest leaf read. This refutes sampling-alone blindness, not TerminalArm. -/
+theorem installed_copy_probability :
+    mean (fun salt : Fin 1 → State => mean (fun labels : Fin 1 → State =>
+      lazyMean copyProgram
+        (Round102.install (fun _ : Fin 1 => [16] ++ bytes (salt 0)) labels
+          (Round102.install (fun _ : Fin 1 => ([] : Bytes)) salt emptyTable))
+        (fun r => if r.2 = bytes (labels 0) then (1:ℚ) else 0))) = 1 := by
+  have one (salt labels : Fin 1 → State) :
+      lazyMean copyProgram
+        (Round102.install (fun _ : Fin 1 => [16] ++ bytes (salt 0)) labels
+          (Round102.install (fun _ : Fin 1 => ([] : Bytes)) salt emptyTable))
+        (fun r => if r.2 = bytes (labels 0) then (1:ℚ) else 0) = 1 := by
+    have distinct (address : Fin 1 → Bytes) : Function.Injective address :=
+      fun _ _ _ => Subsingleton.elim _ _
+    have separate (i : Fin 1) : ([16] ++ bytes (salt 0)) ≠ ([] : Bytes) := by simp
+    have first := Round102.install_outside (fun _ : Fin 1 => [16] ++ bytes (salt 0))
+      labels (Round102.install (fun _ : Fin 1 => ([] : Bytes)) salt emptyTable) [] separate
+    rw [Round102.install_at _ (distinct _) salt emptyTable (0 : Fin 1)] at first
+    have second := Round102.install_at (fun _ : Fin 1 => [16] ++ bytes (salt 0))
+      (distinct _) labels (Round102.install (fun _ : Fin 1 => ([] : Bytes)) salt emptyTable) 0
+    simp only [copyProgram,lazyMean,first,second,ite_true]
+  simp only [one,mean_const]
+
 #print axioms code_eval
 #print axioms classified
 #print axioms provider
@@ -156,5 +184,6 @@ theorem staged_publication_counterexample :
 #print axioms copied_commit
 #print axioms copied_hidden_unshown
 #print axioms staged_publication_counterexample
+#print axioms installed_copy_probability
 end AspisRR.Round166.Publication
 end
