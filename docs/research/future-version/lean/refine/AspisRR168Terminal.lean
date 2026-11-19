@@ -32,7 +32,7 @@ theorem terminal_mass (coins : Fin coinCount) (D : LiteralByteProtocol.Decoder) 
   have law := Round102.presample_distinct a distinct (Round104.materialize (T coins D))
     emptyTable (fun _ => rfl)
     (fun r => if Round164.TerminalArm D r.2 then (1:ℚ) else 0)
-  change mass (T coins D) (Round164.TerminalArm D) = _ at law
+  unfold mass
   rw [law]
   have domination : mean (fun salt : Fin 1 → State =>
       lazyMean (Round104.materialize (T coins D)) (Round102.install a salt emptyTable)
@@ -62,8 +62,9 @@ theorem terminalEps_formula (B C_H k Q : Nat) :
     terminalEps B C_H k Q =
       64*((C_H:ℚ)+k*Round133.C_V)*B/(2:ℚ)^256 +
       (Q:ℚ)*2/(2:ℚ)^256 + (Nat.choose 524288 2:ℚ)/(2:ℚ)^256 := by
-  rw [terminalEps,Round167.terminalEps_formula]
-  norm_num
+  have denom : (256^32:ℚ) = (2:ℚ)^256 := by norm_num
+  simpa only [terminalEps,denom,Fixed.N] using
+    Round167.terminalEps_formula B C_H k Q 2 Fixed.N
 
 /-- A scalar comparison for this fixture, not an attachment of its work ledger. -/
 theorem terminal_target (coins : Fin coinCount) (D : LiteralByteProtocol.Decoder) :
@@ -94,13 +95,19 @@ theorem END (coins : Fin coinCount) (D : LiteralByteProtocol.Decoder)
       525402*((Nat.choose 264 22 : ℚ)/Nat.choose 262144 22) +
       terminalEps Fixed.N 0 1 Fixed.Q + 6*1574126^2/(256^32:ℚ) +
       (Nat.choose 524288 2:ℚ)/(256^32:ℚ) + eps_outside := by
+  have hh := honest coins (Round158.acceptedInput D) D
+  have hb := budget coins (Round158.acceptedInput D) D
+  have hq := hashBudget coins (Round158.acceptedInput D) D
+  have hs := samplerTotal coins (Round158.acceptedInput D) D
+  have hm := terminal_target coins D
+  have hi := fresh_inventory coins (Round158.acceptedInput D) D
+  simp only [T,campaign,Fixed.initial] at hh hb hq hs hm hi outside
   have result := Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse
     Round155.fixedPublic 0 coinCount (Round89.cellCount 18+75) Fixed.Q 1 Fixed.Q_S Fixed.N
     sample runs code provider conditionalLaw sourceBudget
     (fun _ => coins) (fun _ => coins) (Fixed.adv (Round158.acceptedInput D)) D extractorCoins
     (address coins) Fixed.coord (terminalEps Fixed.N 0 1 Fixed.Q) eps_outside
-    (honest coins _ D) (budget coins _ D) (hashBudget coins _ D) (samplerTotal coins _ D)
-    (terminal_target coins D) (fresh_inventory coins _ D) outside
+    hh hb hq hs hm hi outside
   simpa only [T,campaign,Fixed.initial,Round159.collisionEps_formula,
     Round160.duplicateEps_formula,Fixed.numerical_Q,
     show 1+Fixed.Q_S+1111=525402 from rfl,Nat.cast_ofNat] using result
