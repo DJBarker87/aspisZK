@@ -68,10 +68,12 @@ theorem load_fields22 (target : InvariantCanonicalGoal22)
     obtain ⟨lid,nodes⟩ := laneFacts _ _ (by assumption)
     refine ⟨lid,nodes,?_⟩
     have routed : ∃ n, aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.nullifier
-        _ = .ok n ∧ aspis_statement.pool_v1.pair_forest_accounts.pool_v1_pair_forest_output_lane_v1 n =
-          .ok (.Ok _) := by
+        inputs.request.public = .ok n ∧ aspis_statement.pool_v1.pair_forest_accounts.pool_v1_pair_forest_output_lane_v1 n =
+          .ok (.Ok inputs.output_lane) := by
+      rw [←same]
       refine ⟨_,by assumption,?_⟩
       eapply mapped_source_ok10 <;> assumption
+    rw [←same] at routed
     obtain ⟨n,hn,ho⟩ := routed
     simp only [aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.nullifier] at hn
     have eq := Result.ok_injective hn
