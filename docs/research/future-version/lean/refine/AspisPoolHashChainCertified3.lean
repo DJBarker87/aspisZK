@@ -69,6 +69,7 @@ theorem checked_root_different3 : chain3 20 ≠ bad_root3 := by
   intro eq
   have word := congrArg (fun root : Digest12 => root.val[0]!) eq
   rw [chain_at_20_3] at word
+  simp only [chain_20,bad_root3,Array.make_val] at word
   change (19381883#u32) = (270331837#u32) at word
   have natural : (19381883 : Nat) = 270331837 := congrArg UScalar.val word
   omega
@@ -78,8 +79,7 @@ theorem fixed_table_constructed3 : ∃ empty : EmptyRoots12,
     rootTableConstruction3 (chain3 0) 21 = .ok empty.val ∧
     CanonicalNodes12 empty ∧ EmptyChain3 empty := by
   refine ⟨constructedEmpty3 chain3,pair_table_image3,?_,?_,?_⟩
-  · change rootTableConstruction3 (chain3 0) 21 = .ok (rootPrefix3 chain3 21)
-    exact table_constructs3 chain3 checked_chain_nat3 21 (by decide)
+  · simpa only [constructedEmpty3,Array.make_val] using table_constructs3 chain3 checked_chain_nat3 21 (by decide)
   · exact constructed_empty_canonical3 chain3 chain_canonical3
   · exact constructed_empty_chain3 chain3 checked_chain_nat3
 
