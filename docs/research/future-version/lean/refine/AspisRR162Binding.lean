@@ -10,6 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
+open AspisOneTx OraclePortAllSelectedRecoveryC6
 attribute [local instance] Classical.propDecidable
 
 
@@ -66,9 +67,8 @@ theorem accepted_candidate_linkage (H : Bytes → State) (iv : State) (n c Q : N
     exact accept
   obtain ⟨p',q',parsed,paths⟩ := Round51.accepted_paths D (erase G) H accepted
   have parsedT : AspisOneTx.parseSummed (run H T).2.1.1.forgery.stored = some p' := by
-    have out := congrArg Prod.snd (run_projection H T)
-    rw [VisitTrace.erase_experiment, AspisRR.experiment, eval_bind] at out
-    simpa only [out] using parsed
+    rw [congrArg (fun r : AspisRR.Run => r.2.1.forgery.stored) (run_projection H T)]
+    simpa only [T,VisitTrace.erase_experiment,AspisRR.experiment,eval_bind,eval] using parsed
   have same : p' = p := Option.some.inj (parsedT.symm.trans candidate.1)
   subst p'
   obtain ⟨ap,root,reads⟩ := paths kind candidate.2.2.1 pos posBound
