@@ -1,4 +1,4 @@
-import AspisRR163Witness
+import AspisRR163Tail
 
 set_option autoImplicit false
 noncomputable section
@@ -16,8 +16,6 @@ attribute [local irreducible] Round163Core.indexedValue Round163Core.jointRun
 
 open Round77 Round98
 
-def prefixLog (H : Bytes → State) : List (Bytes × State) :=
-  sampleLog H 0 ++ (firstTrack H).1 ++ sampleLog H 1 ++ (secondTrack H).1 ++ [(probe,H probe)]
 def terminalTrace (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :=
   Round154.Toy.finish (outcome input (secondTrack H).2.1 (H probe)) (terminal input D H)
 
@@ -31,14 +29,9 @@ theorem terminal_cut (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
   have props := Round154.Toy.finish_cuts H (outcome input (secondTrack H).2.1 (H probe)) (terminal input D H)
     (prefixLog H) (run H (campaign input D)).2.2.2 f mem
   refine ⟨?_,props.2,props.1,?_⟩
-  · rw [shape]
-    simp only [Round157.cuts_lift_seq,sampled_eval,Round72.cuts,List.mem_cons,List.mem_append]
-    right; right; right; right; right
-    have same := mem
-    rw [(actual input D H).2.2] at same
-    simpa only [firstHistory,firstTrack,nextHistory,afterFirst,secondTrack,prefixLog,terminalTrace,terminal,outcome,
-      Round155.run_lift,Round154.Toy.finish_properties,List.nil_append,List.append_assoc,
-      List.singleton_append,run,Round97.run_seq,sampled_eval,List.cons_append] using same
+  · apply suffix_cut H (prelude input) D f
+    simpa only [(prelude_actual input H).1,(prelude_actual input H).2,terminalTrace,terminal,
+      campaign,prelude] using mem
   · intro av hav
     obtain ⟨tail,split⟩ := (Round72.cut_prefix H (terminalTrace input D H) (prefixLog H)
       (run H (campaign input D)).2.2.2 f mem).1
