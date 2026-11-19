@@ -104,7 +104,7 @@ theorem charged_terminal_law (coins : Fin Round168.coinCount)
     calc
       _ = lazyMean (Round104.materialize (Round168.campaign coins f D))
           (Round102.install (Round168.address coins) salt emptyTable) (fun _ => (0:ℚ)) := by
-        apply OracleProgramLawExt.lazyMean_eq_of_eval
+        apply Round102.lazyMean_eval_congr
         intro H
         rw [Round104.materialize_eval]
         have paid := Round170.campaign_noninjective_salt_paid coins salt H good f D iv
