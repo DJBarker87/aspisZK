@@ -58,6 +58,15 @@ def collectFive {O : Type} (pre : Program Bytes State Public)
         bind (Round87.capture right) fun r =>
           bind (Round87.capture (tail l.2 r.2)) fun z => .done (p,l,m,r,z)
 
+theorem collect_eval {O : Type} (pre : Program Bytes State Public)
+    (left : Program Bytes State State) (middle : State → Program Bytes State Unit)
+    (right : Program Bytes State State) (tail : State → State → Program Bytes State O)
+    (H : Bytes → State) :
+    (eval H (collectFive pre left middle right tail)).2 =
+      (eval H pre,eval H left,eval H (middle (eval H left).2),eval H right,
+        eval H (tail (eval H left).2 (eval H right).2)) := by
+  simp only [collectFive,eval_bind,Round87.capture_eval,eval]
+
 def blocksProgram {O : Type} (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (post : Reply → Reply → Program Bytes State O) :
     Program Bytes State (Blocks O) :=
@@ -134,13 +143,17 @@ theorem blocks_indicator_law {O : Type} (coins : Fin Round168.coinCount)
     · rw [if_neg hr,captured_bind]
       simp only [lazyMean,markedScore,blocksFresh,hl,hr,and_false,ite_false,lazyMean_const]
   · rw [if_neg hl,captured_bind]
-    trans lazyMean _ _ (fun _ => (0:ℚ))
+    trans lazyMean (middlePhase coins salt l.2)
+      (Round167.cacheWrites l.1 (Round167.cacheWrites p.1 (Round174.stagedTable coins salt labels)))
+      (fun _ => (0:ℚ))
     swap
     · exact lazyMean_const _ _ 0
     apply lazyMean_congr
     intro m
     rw [captured_bind]
-    trans lazyMean _ _ (fun _ => (0:ℚ))
+    trans lazyMean (program (fixedLeaf salt 1) (perfect 18 0))
+      (Round167.cacheWrites m.1 (Round167.cacheWrites l.1
+        (Round167.cacheWrites p.1 (Round174.stagedTable coins salt labels)))) (fun _ => (0:ℚ))
     swap
     · exact lazyMean_const _ _ 0
     apply lazyMean_congr
