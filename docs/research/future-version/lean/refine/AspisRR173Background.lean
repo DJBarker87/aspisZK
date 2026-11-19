@@ -96,6 +96,52 @@ theorem sampler_not_publication_frontier {B S R : Nat} (left : Fin R → Fin B)
   simp only [Round172.frontierEntries,List.zip_nil_right,Round167.cacheWrites,List.foldl_nil] at shape
   exact sampler_not_guarded (fun _ => 0) (fun _ => 0) tape H a shape
 
+/-- An initially cached public cell and guarded private writes form a valid
+chronological phase. Later re-reads retain their existing answers. -/
+theorem guarded_public_cell (danger : Bytes → Prop) (publicKey : Bytes)
+    (H : Bytes → State) (t : Table Bytes State) (tr : List (Bytes × State))
+    (valid : Round172.ReadLog t tr)
+    (consistent : ∀ e ∈ tr, e.2 = H e.1)
+    (publicHit : t publicKey = some (H publicKey))
+    (shape : ∀ e ∈ tr, e.1 = publicKey ∨ danger e.1) :
+    Round172.GuardedReads danger t tr := by
+  induction tr generalizing t with
+  | nil => trivial
+  | cons e rest ih =>
+    have head := consistent e List.mem_cons_self
+    refine ⟨?_,ih (put t e.1 e.2) valid.2
+      (fun q mem => consistent q (List.mem_cons_of_mem _ mem)) ?_
+      (fun q mem => shape q (List.mem_cons_of_mem _ mem))⟩
+    · rcases shape e List.mem_cons_self with public | privateCell
+      · left
+        rw [public,head,public]
+        exact publicHit
+      · exact valid.1.elim (fun fresh => Or.inr ⟨fresh,privateCell⟩) Or.inl
+    · by_cases eq : publicKey = e.1
+      · simp only [put,if_pos eq,head,eq]
+      · simp only [put,if_neg eq,publicHit]
+
+/-- Concrete corrected sampler phase. The public cell is retained as public
+background; every private miss has the existing secret-seed guard. -/
+theorem sampler_guarded_background {B : Nat} (labels : Fin B → State)
+    (seeds : Round168.SeedTape) (H : Bytes → State) (a : Nat) :
+    Round172.GuardedReads (Round167.boundaryDanger labels seeds Round168.seedCandidate)
+      (put emptyTable [] (H [])) (Round168.Fixed.sampleLog (Round168.expand seeds) H a) := by
+  have completeEq : complete (put emptyTable [] (H [])) H = H := by
+    funext key
+    by_cases eq : key = [] <;> simp [complete,put,emptyTable,eq]
+  have valid := Round172.eval_read_log (Round168.Fixed.sample (Round168.expand seeds) a 0)
+    (put emptyTable [] (H [])) H
+  rw [completeEq,Round168.Fixed.sample_eval] at valid
+  have consistent := FS.eval_consistent H (Round168.Fixed.sample (Round168.expand seeds) a 0)
+  rw [Round168.Fixed.sample_eval] at consistent
+  apply guarded_public_cell _ [] H _ _ valid consistent (by simp [put])
+  intro entry mem
+  exact (sampler_write_classification seeds H a entry mem).elim Or.inl
+    (fun privateCell => Or.inr (Or.inr privateCell))
+
+#print axioms guarded_public_cell
+#print axioms sampler_guarded_background
 #print axioms background_cache_safe
 #print axioms background_first_bad_law
 #print axioms sampler_not_publication_frontier
