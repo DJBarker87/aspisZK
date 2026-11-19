@@ -19,7 +19,7 @@ theorem renewal_bind {I A X Y : Type} [Fintype A] [Nonempty A]
   induction p generalizing score with
   | done x => rfl
   | ask input tail ih =>
-    simp only [bind,Round171.renewalMean]
+    simp only [AspisV8R19.OracleProgramOps.bind,Round171.renewalMean]
     apply mean_congr
     intro answer
     exact ih answer _
@@ -75,6 +75,7 @@ theorem renewal_tree_law (leafAddress : Nat → Bytes) (tree : HashTree)
   | leaf i => rfl
   | node l r il ir =>
     simp only [program,renewal_bind,il,ir,Round171.renewalMean]
+    simp only [sampleLog,sampleRoot]
     rw [mean_prod]
     apply mean_congr
     intro left
