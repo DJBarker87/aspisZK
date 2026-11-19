@@ -2375,3 +2375,17 @@ Stopped at: marker consumption (plan_pair_forest_nullifier_marker_consumption_v1
 UTF-8 and create_with_seed): MarkerConsumptionBoundary20 open.
 Candidate rows A, B and C remain with the owner, not adopted. No suspension is lifted.
 Status: target not yet established.
+
+
+## Round 21
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; withdrawal consumer `withdraw_layer2_with_debit18`.
+not decided — `VerifierContinuationBoundary21` at actual terminal dispatch and `verify_terminal_v1` remains unproved on the common tuple.
+
+`relative_prepare_tail21` reuses `relative_layout_and_consistent20` unchanged, joins the actual marker SHA/packed ASCII/UTF8/create_with_seed plan, Token plan and complete marker preparation, and proves signed settlement, all four writes and a METAS-form Token child frame relative to primitive tail observations for an arbitrary supplied verified value. The same 17-account tuple, retained checkpoint bindings/account1 CREATE and real image widths are preserved. The verified value is not constructed by a successful verifier call. HandlerSuccess and the whole WithdrawAntecedent18 remain open.
+
+Independent prefix consistency and `obs_consistent21` compile, including returned-byte inverse/zero compatibility, repeated reads, FIND/CREATE alignment and equal comparison answers. The latter is a conditional finite-table schema, not a completed reachable full-handler observation set. Local registry/verifier-precheck and allocation consistency results do not join their premises on the common execution.
+
+Two necessary Option-U64 equality occurrences compile: next-lane and late statement encoding, both `(some 2, some result.next_pair_index)`, requiring true. Their answers agree; no conflict is proved. Candidate C remains proposed and unadopted, as do A/B. The exact missing continuation, all premises, stage limitations and receipt references are in the [round record](BORROW-FIX-ROUND21-20261118.md), [statements](BORROW-FIX-ROUND21-20261118-evidence/STATEMENTS.md) and [receipts](BORROW-FIX-ROUND21-20261118-evidence/COMPILES.json).
+
+The accepted deposit WritePhysicalAdmission16 and joint witness from round18 are reused. No suspension is lifted. Status: target not yet established.
