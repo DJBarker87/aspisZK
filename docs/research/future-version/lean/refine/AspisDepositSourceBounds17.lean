@@ -30,10 +30,10 @@ theorem range_fits17 (len start stop : Usize) (bytes : Slice U8)
 
 /-- Length read at the emitted helper is linked to this invocation's entry. -/
 theorem entry_length17 (a : Fin 8 → solana_account_info.AccountInfo)
-    (cells : PoolCellBytes) (root : Execution21) (j : Fin 8) (len : Usize)
+    (cells : PoolCellBytes) (root : Execution21) (j : Fin 8) (index len : Usize)
     (carried : AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cells)
     (entry : AspisContracts.EntryData cells (EntrySlice10 a) root)
-    (member : Slice.index_usize (EntrySlice10 a) (UScalar.ofNat .Usize j.val) = .ok (a j))
+    (member : Slice.index_usize (EntrySlice10 a) index = .ok (a j))
     (read : pair_forest.account_data_len_v1 (a j) = .ok (.Ok len)) :
     len.val = (root.pre (a j).key).copied_data.deref.val.length := by
   unfold pair_forest.account_data_len_v1 at read
@@ -74,16 +74,21 @@ theorem source_write_bounds17 (a : Fin 8 → solana_account_info.AccountInfo)
     pair_forest.created_or_account_data_len_v1] at success
   accepted_steps success
   all_goals
-    have rootFits : pair_forest.root_page_write_fits_v1 (.AppendOne append) _ = .ok true := by assumption
-    unfold pair_forest.root_page_write_fits_v1 at rootFits
-    simp only [lift,bind_ok] at rootFits
-    accepted_steps rootFits
-    all_goals
-      have laneFit := range_fits17 _ (0#usize) (768#usize) (Array.to_slice inputs.next_lane_image) (by assumption)
-      have rootFit := range_fits17 _ append.root_start append.root_end (Array.to_slice append.root_bytes) (by assumption)
-      have filledFit := range_fits17 _ append.filled_start append.filled_end (Array.to_slice append.filled_bytes) (by assumption)
-      exact ⟨_,_,by assumption,by assumption,laneFit.1,laneFit.2.1,laneFit.2.2,
-        rootFit.1,rootFit.2.1,rootFit.2.2,filledFit⟩
+    match goal with
+    | hl : pair_forest.account_data_len_v1 (a 1) = .ok (.Ok ?laneLen),
+      hp : pair_forest.account_data_len_v1 (a 2) = .ok (.Ok ?pageLen),
+      lf : pair_forest.write_range_fits_v1 ?laneLen _ _ _ = .ok true,
+      pf : pair_forest.root_page_write_fits_v1 _ ?pageLen = .ok true |- _ =>
+      have rootFits := pf
+      unfold pair_forest.root_page_write_fits_v1 at rootFits
+      simp only [lift,bind_ok] at rootFits
+      accepted_steps rootFits
+      all_goals
+        have laneFit := range_fits17 laneLen (0#usize) (768#usize) (Array.to_slice inputs.next_lane_image) lf
+        have rootFit := range_fits17 pageLen append.root_start append.root_end (Array.to_slice append.root_bytes) (by assumption)
+        have filledFit := range_fits17 pageLen append.filled_start append.filled_end (Array.to_slice append.filled_bytes) (by assumption)
+        exact ⟨laneLen,pageLen,hl,hp,laneFit.1,laneFit.2.1,laneFit.2.2,
+          rootFit.1,rootFit.2.1,rootFit.2.2,filledFit⟩
 
 #print axioms range_fits17
 #print axioms entry_length17
