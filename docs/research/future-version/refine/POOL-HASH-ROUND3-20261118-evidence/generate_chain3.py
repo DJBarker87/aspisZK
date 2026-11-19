@@ -96,6 +96,72 @@ def canonical(name, values):
 #print axioms canonical_{name}
 '''
 
+def chain_data_text():
+    names=[f'chain_{i:02d}' for i in range(22)]
+    source='import poolhash3cert.Data3\nimport AspisPoolHashTableConstruction3\n\n'+HEADER+'open AspisRefine.PoolHash2\n'
+    source+='/-! Bounded observations of literal source data. The recurrence itself\n is proved by root_constructs3 and table_constructs3. -/\n'
+    source+='def chainList3 : List Digest12 := ['+','.join(names)+']\n'
+    source+='def chain3 (i : Nat) : Digest12 := chainList3[i]!\n'
+    proof='True.intro'
+    for name in reversed(names):proof=f'⟨canonical_{name},{proof}⟩'
+    source+='theorem chain_list_canonical3 : NodeListCanon chainList3 := by\n  exact '+proof+'\n#print axioms chain_list_canonical3\n'
+    source+='''theorem chain_canonical3 (i : Nat) (bound : i < 22) : CanonicalWords11 (chain3 i) := by
+  apply nodeListCanon_mem chain_list_canonical3
+  have length : i < chainList3.length := by change i < 22; exact bound
+  simp only [chain3,getElem!_pos,length]
+  exact List.getElem_mem _
+#print axioms chain_canonical3
+'''
+    for i,name in enumerate(names):
+        source+=f'''theorem chain_at_{i:02d}_3 : chain3 {i} = {name} := by
+  change {name} = {name}
+  exact Eq.refl _
+#print axioms chain_at_{i:02d}_3
+'''
+    for i in range(21):
+        source+=f'''theorem source_root_value_{i:02d}_3 : empty_roots.POOL_V1_EMPTY_ROOTS.val[{i}]'(by simp) = chain3 {i} := by
+  unfold empty_roots.POOL_V1_EMPTY_ROOTS
+  simp only [Array.make_val]
+  rw [chain_at_{i:02d}_3]
+'''
+        if i==0:
+            source+='''  apply Aeneas.Std.Array.ext
+  simp only [Array.repeat,Array.from_val,chain_00,Array.make_val,aspis_core.field.M31.ZERO,UScalar.ofNatCore_val_eq]
+  rfl
+'''
+        else:
+            source+=f'  change chain_{i:02d} = chain_{i:02d}\n  exact Eq.refl _\n'
+        source+=f'#print axioms source_root_value_{i:02d}_3\n'
+    source+='''theorem source_root_value3 (i : Nat) (bound : i < 21) :
+    empty_roots.POOL_V1_EMPTY_ROOTS.val[i]'(by simpa using bound) = chain3 i := by
+  interval_cases i
+'''
+    for i in range(21):source+=f'  · exact source_root_value_{i:02d}_3\n'
+    source+='''#print axioms source_root_value3
+@[local step] theorem source_root_index3 (i : Usize) (bound : i.val < 21) :
+    Array.index_usize empty_roots.POOL_V1_EMPTY_ROOTS i ⦃ fun out => out = chain3 i.val ⦄ := by
+  apply spec_mono (Array.index_usize_spec empty_roots.POOL_V1_EMPTY_ROOTS i (by simpa using bound))
+  intro out eq
+  rw [eq]
+  exact source_root_value3 i.val bound
+#print axioms source_root_index3
+
+theorem pair_table_image3 : empty_roots.POOL_V1_PAIR_EMPTY_ROOTS = .ok (constructedEmpty3 chain3) := by
+  have hs : empty_roots.POOL_V1_PAIR_EMPTY_ROOTS ⦃ fun out => out = constructedEmpty3 chain3 ⦄ := by
+    unfold empty_roots.POOL_V1_PAIR_EMPTY_ROOTS
+    step*
+    all_goals try scalar_tac
+    apply Aeneas.Std.Array.ext
+    simp_all only [constructedEmpty3,Array.make_val,UScalar.ofNatCore_val_eq]
+'''
+    source+='    change ['+','.join(f'chain3 {i}' for i in range(1,22))+'] = rootPrefix3 chain3 21\n'
+    source+='''    exact Eq.refl _
+  obtain ⟨_,success,rfl⟩ := spec_result hs
+  exact success
+#print axioms pair_table_image3
+'''
+    return source+END
+
 def build(funs,indices):
     iv=get_constants(funs,'EXTERNAL_INITIAL',32,64)
     fv=get_constants(funs,'EXTERNAL_FINAL',32,64)
@@ -136,6 +202,7 @@ def build(funs,indices):
             data+=f'abbrev {mixed(p,j)} : State := {arr(round["sboxes"])}\n'
             data+=f'abbrev {state(p,j+1)} : State := {arr(round["output"])}\n'
     files['Data3']=data+END
+    files['ChainData3']=chain_data_text()
     constants='import poolhash3cert.Data3\n\n'+HEADER
     for kind,count,emitted in [('initial',4,'EXTERNAL_INITIAL'),('final',4,'EXTERNAL_FINAL'),('internal',14,'INTERNAL')]:
         for i in range(count):
