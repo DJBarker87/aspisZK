@@ -8,20 +8,22 @@ open FS FS2 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
+open AspisRR.Repaired AspisRR.Operational
+open PVSim.Round23 PVSim.Round23.Provenance AspisR1
 attribute [local instance] Classical.propDecidable
 
 /-- A genuine Merkle parent, with an unopened left child and fixed right child.
 The root is published before the suffix tests one fixed parent input. -/
 def parentTest (label guess : State) : Program Bytes State Bool :=
-  .ask (Repaired.Fixed.nodeAddress label 0) fun root =>
-    .ask (Repaired.Fixed.nodeAddress guess 0) fun answer => .done (decide (root = answer))
+  .ask (Fixed.nodeAddress label 0) fun root =>
+    .ask (Fixed.nodeAddress guess 0) fun answer => .done (decide (root = answer))
 
 theorem parent_address_injective :
-    Function.Injective (fun label : State => Repaired.Fixed.nodeAddress label 0) := by
+    Function.Injective (fun label : State => Fixed.nodeAddress label 0) := by
   intro a b eq
   apply ReadScope.bytes_injective
   have take := congrArg (fun input : Bytes => (input.drop 1).take 32) eq
-  simpa only [Repaired.Fixed.nodeAddress,List.append_assoc,List.drop_left,
+  simpa only [Fixed.nodeAddress,List.append_assoc,List.drop_left,
     List.length_singleton,List.drop_zero,List.take_append,bytes_length,
     Nat.sub_self,List.take_zero,List.append_nil,List.take_length] using take
 
@@ -29,10 +31,10 @@ theorem parent_address_injective :
 It nevertheless depends on the unpublished child via the retained parent. -/
 theorem parent_not_leaf_or_derivation (guess : State)
     (salt : Fin Round163.N → State) (i : Fin Round163.N) :
-    Repaired.Fixed.nodeAddress guess 0 ≠ Round166.leafAddress salt i ∧
-    Repaired.Fixed.nodeAddress guess 0 ≠ Round163.address i := by
-  have length : (Repaired.Fixed.nodeAddress guess 0).length = 65 := by
-    simp only [Repaired.Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
+    Fixed.nodeAddress guess 0 ≠ Round166.leafAddress salt i ∧
+    Fixed.nodeAddress guess 0 ≠ Round163.address i := by
+  have length : (Fixed.nodeAddress guess 0).length = 65 := by
+    simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
   constructor <;> intro eq <;> have lengths := congrArg List.length eq
   · rw [length,Round166.leafAddress_length] at lengths; omega
   · rw [length,Round166.derivation_length] at lengths; omega
@@ -48,7 +50,7 @@ is present even though no suffix leaf or derivation query is made. -/
 theorem parent_test_different (label guess : State) (ne : guess ≠ label) :
     lazyMean (parentTest label guess) emptyTable
       (fun r => if r.2 then (1:ℚ) else 0) = 1 / (Fintype.card State : ℚ) := by
-  have addresses : Repaired.Fixed.nodeAddress guess 0 ≠ Repaired.Fixed.nodeAddress label 0 :=
+  have addresses : Fixed.nodeAddress guess 0 ≠ Fixed.nodeAddress label 0 :=
     fun eq => ne (parent_address_injective eq)
   simp only [parentTest,lazyMean,emptyTable,put,if_neg addresses]
   have each (root : State) :
@@ -60,11 +62,11 @@ theorem parent_test_different (label guess : State) (ne : guess ≠ label) :
 /-- A parent query itself supplies the guessed child at offset one. This is
 why a corrected first-bad condition includes label windows. -/
 theorem parent_supplies_guess (guess : State) :
-    Round56.SuppliedLabel (Repaired.Fixed.nodeAddress guess 0) guess := by
+    Round56.SuppliedLabel (Fixed.nodeAddress guess 0) guess := by
   refine ⟨1,?_,?_⟩
-  · simp only [Repaired.Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
+  · simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
     omega
-  · simp only [Repaired.Fixed.nodeAddress,List.append_assoc,List.drop_left,
+  · simp only [Fixed.nodeAddress,List.append_assoc,List.drop_left,
       List.length_singleton,List.drop_zero,List.take_append,bytes_length,
       Nat.sub_self,List.take_zero,List.append_nil,List.take_length]
 
@@ -86,8 +88,8 @@ theorem parent_blindness_counterexample :
 one-query N/|State| charge. This is an END event, with arbitrary continuation. -/
 theorem fixed_satisfier_derivation_not_guessing (n : Nat)
     (sample : Nat → Fin n → Program Bytes State AspisRR.Public)
-    (code : Fin n → AspisRR.Public → AspisRR.Operational.History →
-      Program Bytes State (AspisRR.Operational.JointCall PVSim.Round23.Provenance.SRun))
+    (code : Fin n → AspisRR.Public → History →
+      Program Bytes State (JointCall PVSim.Round23.Provenance.SRun))
     (nc pc : Nat → Fin n) (adv : AspisRR.Adversary) (D : LiteralByteProtocol.Decoder) :
     let T := AspisRR.VisitTrace.experiment D AspisR33.dV_aspisR33
       (AspisRR.VisitTrace.game sample code nc pc
