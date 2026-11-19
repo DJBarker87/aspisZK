@@ -46,6 +46,8 @@ theorem marker_zero20 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
   simp only [nullifier.classify_nullifier_marker_account_v1,owner,signer,writable,executable,
     eqRow,borrow,read,array_len12,aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES,
     page_zero3,bind_ok,decide_true,Bool.false_eq_true,ite_false,ite_true,bne_self_eq_false]
+  dsimp only
+  simp only [read,bind_ok,array_len12,bne_self_eq_false,Bool.false_eq_true,ite_false,page_zero3,ite_true]
 
 /-- Exact next source obligation after the proved layout and payer check.
 It is a necessary condition, not a hypothesis of a successful-handler witness. -/
@@ -74,7 +76,7 @@ theorem preparation_requires_marker20 (pool : solana_pubkey.Pubkey)
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.nullifier,
     core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at success
   accepted_steps success
-  all_goals exact ⟨_,by assumption⟩
+  all_goals first | exact ⟨_,by assumption⟩ | simp_all [core.convert.FromSame.from,bind_ok]
 
 /-- Plain classification success cannot replace the marker address site. -/
 theorem marker_plan_requires_address20 (pool : solana_pubkey.Pubkey)
