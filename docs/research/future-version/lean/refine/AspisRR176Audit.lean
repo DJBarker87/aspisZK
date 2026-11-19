@@ -1,0 +1,41 @@
+import AspisRR176CampaignFresh
+
+/-! Frozen round 176 declaration audit. -/
+#print axioms AspisRR.Round176.suffix_bytes
+#print axioms AspisRR.Round176.leaf_touch_candidate
+#print axioms AspisRR.Round176.parent_touch_candidate
+#print axioms AspisRR.Round176.indexed_address_frame
+#print axioms AspisRR.Round176.tree_touch_shape
+#print axioms AspisRR.Round176.tree_touch_coverage
+#print axioms AspisRR.Round176.campaign_touch_count
+#print axioms AspisRR.Round176.campaign_tree_included
+#print axioms AspisRR.Round176.campaign_hash_injective
+#print axioms AspisRR.Round176.campaign_tree_inputs_nodup
+#print axioms AspisRR.Round176.projected_guesses
+#print axioms AspisRR.Round176.fixed_touch_bound
+#print axioms AspisRR.Round176.reference_touch_bound
+#print axioms AspisRR.Round176.guarded_touch_transport
+#print axioms AspisRR.Round176.guarded_touch_coverage
+#print axioms AspisRR.Round176.HashTree.subtree_nodes_subset
+#print axioms AspisRR.Round176.HashTree.subtree_inputs_subset
+#print axioms AspisRR.Round176.HashTree.inputs_nodup
+#print axioms AspisRR.Round176.HashTree.perfect_leaf_bounds
+#print axioms AspisRR.Round176.HashTree.perfect_leaves_nodup
+#print axioms AspisRR.Round176.HashTree.perfect_value
+#print axioms AspisRR.Round176.HashTree.perfect_inputs
+#print axioms AspisRR.Round176.HashTree.indexed_inputs_nodup
+#print axioms AspisRR.Round176.renewal_bind
+#print axioms AspisRR.Round176.HashTree.program_eval
+#print axioms AspisRR.Round176.HashTree.renewal_tree_law
+#print axioms AspisRR.Round176.HashTree.fresh_tree_law
+#print axioms AspisRR.Round176.HashTree.fresh_tree_domination
+#print axioms AspisRR.Round176.HashTree.perfect_program
+#print axioms AspisRR.Round176.HashTree.value_address
+#print axioms AspisRR.Round176.HashTree.self_node
+#print axioms AspisRR.Round176.HashTree.cells_positive
+#print axioms AspisRR.Round176.HashTree.subtree_cells
+#print axioms AspisRR.Round176.HashTree.subtree_leaves_subset
+#print axioms AspisRR.Round176.HashTree.leaves_nonempty
+#print axioms AspisRR.Round176.HashTree.nodes_nodup
+#print axioms AspisRR.Round176.HashTree.parent_values_injective
+#print axioms AspisRR.Round176.HashTree.values_injective

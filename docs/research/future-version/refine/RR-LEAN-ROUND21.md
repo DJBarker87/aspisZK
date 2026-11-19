@@ -8953,3 +8953,17 @@ round 132's StoppedCoverage for every suffix (AspisRR175Reference.lean).
 Next: the integrated transport with the salt and child touches charged (expected: a term in Q times the number of
 salted addresses over 2^256), and the END join.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 176 (partial): the touch kernel and its census; the two-call transport still open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Terminal-arm target NOT proved.
+Proved: the touch kernel Q * G / 2^256 for queries that each test one guard candidate (guard coordinates may repeat;
+the proof unions marginal laws, no independence assumed); its transport keeping a good-event indicator
+(unnormalized); exact salted-leaf and parent addresses test one candidate per query (the salt at offset 482, the
+left child at offset 1, by frame length) and every honest tree write fits that grammar; G = 1,048,574 guard
+occurrences for the two-call campaign; distinctness of the END tree inputs off Collision; the fresh-tree product law.
+Open: the composition of these into the complete two-call END transport (identifying the campaign's evaluated child
+values with the sampled coordinates), and from it the every-adversary terminal bound
+W*B/2^256 + Q*S/2^256 + Q*G/2^256 with B = 524,284, S = 2, G = 1,048,574, and the END substitution.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
