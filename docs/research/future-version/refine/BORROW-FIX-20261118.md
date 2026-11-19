@@ -2391,3 +2391,20 @@ Two necessary Option-U64 equality occurrences compile: next-lane and late statem
 The accepted deposit WritePhysicalAdmission16 and joint witness from round18 are reused. No suspension is lifted. Status: target not yet established.
 
 landing check exits 0.
+
+## Lead review of round 21 (partial): marker, Token settlement, writes and the METAS frame joined; the verifier continuation is the last gap (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Eighteen modules, clean in X21; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Layer 2 through withdraw_layer2_with_debit18; nothing new feeds it yet. Vacuity: NOT DECIDED.
+On the SAME 17-account tuple, real widths (request 320 + 4 hint bytes, master 384, checkpoint 192, lane 768, page
+8,256, marker 208, mint 82, Token images 165): the marker address and consumption (SHA-256 input, packed ASCII seed,
+UTF-8, create_with_seed to key 4); the Token plan and the complete prepare_terminal_marker_v1; the signed Token
+settlement (clones in order 12, 11, 13, 14, 15; vault 1 to 0, destination 0 to 1; delta check); the four writes;
+the METAS-form Token frame (only vault and destination change); finite-table consistency of those observations.
+Open: VerifierContinuationBoundary21: terminal dispatch and verify_terminal_v1 on the common tuple (the verifier CPI,
+its authentication and the decoding of its return), then handler return. Ruling for the next round: the verifier is a
+SEPARATE Aspis execution; inside the Pool's Layer 1 its CPI is one occurrence of the adopted CPI contract, and the
+bytes it returns are an observation of that one call (environment-dependent, taken once), NOT a claim that the
+verifier accepted for a reason. Its correctness is the verifier's own Layer 1 and the join, not this witness.
+Candidate rows A, B, C remain with the owner, not adopted. No suspension is lifted.
+Status: target not yet established.
