@@ -2355,3 +2355,23 @@ The marker SHA/packed-seed/UTF8/create_with_seed composition remains unjoined. T
 No suspension is lifted. Status: target not yet established.
 
 landing check exits 0.
+
+## Lead review of round 20 (partial): current page and SamePage layout joined; vacuity still undecided at marker consumption (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Ten modules, clean in X21; checker raised-limits line, verbatim:
+"raised limits: [('set_option maxHeartbeats 400000 in', 2)]": two DECLARATION-scoped options in
+AspisWithdrawUnique20.lean, each with the comment "The bounded row traverses seventeen symbolic key positions; no
+byte or hash reduction" (the 17-account uniqueness scan, one symbolic row per position). Accepted as scoped and
+explained; no file-level option.
+Consumer, named first: Layer 2 through withdraw_layer2_with_debit18; nothing new feeds it. Vacuity: NOT DECIDED.
+Proved, on the same tuple: relative_layout_and_consistent20: round 19's load transported to corrected entry
+metadata, the actual current-page validation (the 8,256-byte page with the loaded lane root, via POOL-HASH's page
+decoder), the 17-key uniqueness scan, and the complete SamePage layout; independent consistency of the prefix
+observations.
+Finding (conditional): round 19's choice of a shared loader for the System program contradicts the payer/System
+precheck under the adopted key-equality row and the observed loader constants (shared_loader_no_joint20); corrected
+metadata used from here on. It is a defect of the witness's choice, not of the code.
+Stopped at: marker consumption (plan_pair_forest_nullifier_marker_consumption_v1, the marker address by SHA-256,
+UTF-8 and create_with_seed): MarkerConsumptionBoundary20 open.
+Candidate rows A, B and C remain with the owner, not adopted. No suspension is lifted.
+Status: target not yet established.
