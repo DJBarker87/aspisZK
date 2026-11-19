@@ -23,7 +23,7 @@ theorem indexed_saved_exact (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes 
   induction n generalizing i off with
   | zero =>
     cases List.mem_singleton.mp mem
-    rfl
+    rw [Round163Core.indexedValue]
   | succ n ih =>
     rcases List.mem_append.mp mem with child | last
     · rcases List.mem_append.mp child with left | right
@@ -57,12 +57,12 @@ theorem campaign_saved_exact (tape : Nat → State)
   simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
   rcases mem with rfl | rfl
   · rw [(Round168.Fixed.tracked_source tape H).2.2.1] at sv
-    have meta := Round163Core.joint_saved_meta _ _ H 18 _ t l sv
-    refine ⟨0,⟨l.position,meta.2.2.2⟩,?_⟩
+    have facts := Round163Core.joint_saved_meta _ _ H 18 _ t l sv
+    refine ⟨0,⟨l.position,facts.2.2.2⟩,?_⟩
     exact joint_saved_exact _ _ H 18 _ t l sv
   · rw [(Round168.Fixed.tracked_source tape H).2.2.2] at sv
-    have meta := Round163Core.joint_saved_meta _ _ H 18 _ t l sv
-    refine ⟨1,⟨l.position,meta.2.2.2⟩,?_⟩
+    have facts := Round163Core.joint_saved_meta _ _ H 18 _ t l sv
+    refine ⟨1,⟨l.position,facts.2.2.2⟩,?_⟩
     exact joint_saved_exact _ _ H 18 _ t l sv
 
 /-- Pointwise terminal-arm inclusion in a window of the exact eligible
@@ -71,7 +71,7 @@ theorem terminal_eligible_window (tape : Nat → State)
     (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
     (H : Bytes → State)
     (arm : Round164.TerminalArm D (run H (Round168.Fixed.campaign tape f D))) :
-    ∃ (a : Fin 2) (p : Fin Round168.Fixed.L) input answer,
+    ∃ (a : Fin 2) (p : Fin Round168.Fixed.L) (input : Bytes) (answer : State),
       p ∈ eligible tape H a ∧
       (input,answer) ∈ (Round64.terminal D (run H (Round168.Fixed.campaign tape f D))).1 ∧
       Round56.SuppliedLabel input (leafAt tape H a p).label := by
@@ -101,7 +101,7 @@ theorem charged_terminal_census (tape : Nat → State)
     (charged : Round170.chargedTerminal D iv queryCap
       (run H (Round168.Fixed.campaign tape f D))) :
     (∑ a : Fin 2, (eligible tape H a).card) = 524284 ∧
-    ∃ (a : Fin 2) (p : Fin Round168.Fixed.L) input answer,
+    ∃ (a : Fin 2) (p : Fin Round168.Fixed.L) (input : Bytes) (answer : State),
       p ∈ eligible tape H a ∧
       (input,answer) ∈ (Round64.terminal D (run H (Round168.Fixed.campaign tape f D))).1 ∧
       Round56.SuppliedLabel input (leafAt tape H a p).label :=
