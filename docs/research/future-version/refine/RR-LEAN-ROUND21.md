@@ -8645,3 +8645,27 @@ Teeth: the bound fails on round 156's campaign, whose leaves share one salt and 
 satisfier meets it.
 Remaining targets: MissingTarget (12), ReuseTarget (10), OutsideTarget (11).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 161: ReuseTarget proved only for a RESTRICTED adversary; not accepted as discharging the target (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a record of what was proved, NOT as progress on ReuseTarget for the security game. Nine modules, clean in
+X20; landing check exits 0.
+Consumer, named first: RR_end_one_collision.
+What is proved: ReuseTarget, fixed and averaged, with eps_reuse = C(N, 2) / 256^32, on the END experiment, under
+FreshSaltInventory AND a new proposition ParsedLeafInventory. A compiled END counterexample (positive reuse mass, no
+duplicates) shows ReuseTarget is not implied by the END premises.
+Why the lead does not accept ParsedLeafInventory as an attachment: it quantifies over the ADVERSARY's final stored
+proof. It says that whenever the forgery's parsed root names a completed honest instance, every one of its 22 parsed
+leaf inputs is among that instance's honest saves. The adversary chooses those bytes; no client or wallet can make
+that true. It is a restriction on the attacker, and the repository's rules forbid reaching a target by restricting
+the attacker. The record itself says it is "not established for unrestricted adversarial campaigns" and that "an
+attachment for a real unrestricted campaign remains a blocker". So the theorem is correct as stated, but it is a
+theorem about a restricted adversary class, and RR_end_one_collision's corollary that uses it must not be cited for
+the security claim.
+What should replace it (round 162): the link from a parsed root to the honest leaves must come from Merkle binding,
+not from the attacker: if the parsed root equals an honest instance's root and a parsed leaf is not among that
+instance's saves, then two different inputs compress to the same node somewhere on the path, which is the Collision
+event, already bounded by 6 Q^2 / 256^32. So the target to prove is ReuseTarget with eps_reuse = C(N, 2)/256^32 plus
+(at most) the collision term, under FreshSaltInventory only, OR a compiled reason why Merkle binding does not give the
+link (for example because the Reuse event does not require the opened path to be checked).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
