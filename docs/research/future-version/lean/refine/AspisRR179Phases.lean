@@ -17,7 +17,9 @@ attribute [local irreducible] Round168.Fixed.sample Round168.Fixed.callCode
 
 theorem indexed_value_eq (tape : Nat → State) (b : Leaf) (H : Bytes → State) (n i : Nat) :
     Round168.Fixed.indexedValue tape b H n i =
-      Round163Core.indexedValue (Round168.Fixed.saltAt tape H b) b H n i := rfl
+      Round163Core.indexedValue (Round168.Fixed.saltAt tape H b) b H n i := by
+  unfold Round168.Fixed.indexedValue
+  rfl
 
 def openings (a : Nat → Bytes) : Program Bytes State Unit :=
   .ask (a 0) fun _ => .ask (a 1) fun _ => .done ()
@@ -85,6 +87,7 @@ theorem staged_tree_eval (coins : Fin Round168.coinCount)
         (Round156.base a.val) K 18 0,
        Round168.Fixed.indexedValue tape (Round156.base a.val) K 18 0) := by
   intro K tape
+  rw [indexed_value_eq]
   rw [← Round178.staged_fixed_program coins salt labels good H a]
   simp only [Round177.callLeafAddress,perfect_program,Round163Core.indexed_eval]
   rfl
