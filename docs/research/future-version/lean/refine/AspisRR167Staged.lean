@@ -44,16 +44,18 @@ theorem staged_boundary_bound (B N S C_H k Q : Nat) (decode : Bytes → Bytes)
             then (1:ℚ) else 0))) else 1) ≤
       K + (if ¬ Function.Injective salt then (1:ℚ) else 0) := by
     by_cases good : Function.Injective salt
-    · simp only [if_pos good,not_true_eq_false,if_false,add_zero]
+    · simp only [if_pos good,if_neg (not_not_intro good),add_zero]
       simpa only [K,Round164.missingEps,Nat.cast_mul,Nat.cast_add,Nat.cast_ofNat] using
         boundary_first_bad_bound B N (64*(C_H+k*Round133.C_V)) Q decode
           (p salt) (base salt) (entries salt) (shape salt good)
           (windows salt good) (queries salt good)
-    · simp only [if_neg good,not_false_eq_true,if_true]
+    · simp only [if_neg good,if_pos good]
       linarith
   have bound := mean_mono step
   rw [AspisRR.HonestIdeal.mean_add,mean_const] at bound
-  exact bound.trans (add_le_add_left (Round166.noninjective_salt_bound S) K)
+  have exceptional := Round166.noninjective_salt_bound S
+  change _ ≤ K + Round160.duplicateEps S
+  linarith
 
 #print axioms staged_boundary_bound
 end AspisRR.Round167
