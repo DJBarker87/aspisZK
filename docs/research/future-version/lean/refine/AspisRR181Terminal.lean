@@ -31,7 +31,7 @@ theorem staged_terminal_reference_coverage {O : Type}
   exact staged_terminal_background_agreement coins salt labels good H
 
 /-- Exact first-bad law at the terminal boundary, with the public background
-retained. The prefix oracle is fixed here; its distribution is not factored. -/
+retained. The before oracle is fixed here; its distribution is not factored. -/
 theorem staged_terminal_first_bad {O : Type}
     (coins : Fin Round168.coinCount) (salt : Fin Round168.Fixed.N → State)
     (labels : Fin Round174.B → State) (good : Function.Injective salt)
@@ -49,11 +49,11 @@ theorem staged_terminal_first_bad {O : Type}
   apply Round167.firstUnsafe_lazyMean_eq
   exact staged_terminal_background_agreement coins salt labels good H
 
-/-- The Collision exclusion stays on the original prefix-plus-suffix log.
+/-- The Collision exclusion stays on the original before-plus-suffix log.
 Seed and touch tests are separate guards, not Collision events. -/
 def cleanTerminalScore {O : Type} (labels : Fin Round174.B → State)
-    (iv : State) (Q : Nat) (prefix : List (Bytes × State)) (r : View Bytes State O) : ℚ :=
-  if ¬ BinCombinedMerkleCollision.Coll iv Q (prefix ++ r.1,r.2) ∧
+    (iv : State) (Q : Nat) (before : List (Bytes × State)) (r : View Bytes State O) : ℚ :=
+  if ¬ BinCombinedMerkleCollision.Coll iv Q (before ++ r.1,r.2) ∧
     Round179.suffixWindow labels r.1 then 1 else 0
 
 /-- Terminal clean-window submass is dominated by the full-guard event of
@@ -66,12 +66,12 @@ theorem staged_terminal_clean_reference {O : Type}
     let t := Round174.stagedTable coins salt labels
     let K := complete t H
     let seeds := Round168.decodeCoins coins
-    let prefix := Round174.pairLog (Round168.expand seeds) K
-    lazyMean p (Round167.cacheWrites prefix t) (cleanTerminalScore labels iv Q prefix) ≤
+    let before := Round174.pairLog (Round168.expand seeds) K
+    lazyMean p (Round167.cacheWrites before t) (cleanTerminalScore labels iv Q before) ≤
       lazyMean p (publicBackground K (actualRoots seeds K)) (fun r =>
         if ∃ input answer, (input,answer) ∈ r.1 ∧ fullDanger seeds K labels input
           then (1:ℚ) else 0) := by
-  intro t K seeds prefix
+  intro t K seeds before
   rw [← staged_terminal_first_bad coins salt labels good H p]
   apply Round164.table_score_mono
   intro J
@@ -85,9 +85,9 @@ theorem staged_terminal_clean_reference {O : Type}
 /-- The score is literally Round179's cleanSuffixScore after suffix capture;
 this identifies the terminal-boundary consumer without changing the event. -/
 theorem clean_terminal_score_capture {O : Type} (labels : Fin Round174.B → State)
-    (iv : State) (Q : Nat) (prefix : List (Bytes × State)) (r : View Bytes State O) :
-    cleanTerminalScore labels iv Q prefix r =
-      Round179.cleanSuffixScore labels iv Q (prefix ++ r.1,r) := rfl
+    (iv : State) (Q : Nat) (before : List (Bytes × State)) (r : View Bytes State O) :
+    cleanTerminalScore labels iv Q before r =
+      Round179.cleanSuffixScore labels iv Q (before ++ r.1,r) := rfl
 
 #print axioms staged_terminal_reference_coverage
 #print axioms staged_terminal_first_bad
