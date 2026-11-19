@@ -1,0 +1,118 @@
+import AspisWithdrawLoad22
+import AspisWithdrawJointTail21
+import AspisPoolHashRequestDecode2
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.BorrowFix22
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Pool
+open AspisRefine.BorrowFix10 AspisRefine.BorrowFix11 AspisRefine.BorrowFix12
+open AspisRefine.BorrowFix13 AspisRefine.BorrowFix14 AspisRefine.BorrowFix18 AspisRefine.BorrowFix19
+open AspisRefine.BorrowFix20 AspisRefine.PoolHash2 AspisRefine.PoolHash3
+open AspisRefine.BorrowFix21
+attribute [local instance] Classical.propDecidable
+
+open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix6Corrected AspisRefine.Payment
+def EntryInstruction22 (pool : solana_pubkey.Pubkey)
+    (a : Fin 17 → solana_account_info.AccountInfo) (wire : Slice U8) : solana_instruction.Instruction :=
+  ⟨pool,⟨Slice.from ((List.ofFn a).map (fun info =>
+    (⟨info.key,info.is_signer,info.is_writable⟩ : solana_instruction.account_meta.AccountMeta))) (by simp; scalar_tac)⟩,⟨wire⟩⟩
+
+def EntryWorld22 (a : Fin 17 → solana_account_info.AccountInfo) (cells : PoolCellBytes)
+    (lamports : PoolCellLamports) (rest : PhysicalAccountState) : PhysicalAccountState := fun key =>
+  if h : ∃ i, (a i).key = key then InfoCopy10 cells lamports (a (Classical.choose h)) else rest key
+
+theorem entry_at22 (a : Fin 17 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key)) (cells : PoolCellBytes)
+    (lamports : PoolCellLamports) (rest : PhysicalAccountState) (i : Fin 17) :
+    EntryWorld22 a cells lamports rest (a i).key = InfoCopy10 cells lamports (a i) := by
+  unfold EntryWorld22
+  split
+  next h => rw [unique (Classical.choose_spec h)]
+  next h => exact False.elim (h ⟨i,rfl⟩)
+
+theorem entry_selected22 (a : Fin 17 → solana_account_info.AccountInfo)
+    (i : Usize) (info : solana_account_info.AccountInfo)
+    (member : Slice.index_usize (Entry18 a) i = .ok info) : ∃ j, info = a j := by
+  have bound : i.val < 17 := by
+    by_contra h
+    have bad : ¬ i.val < (Entry18 a).val.length := by simpa [Entry18] using h
+    simp [Slice.index_usize,bad] at member
+  refine ⟨⟨i.val,bound⟩,?_⟩
+  have at : Slice.index_usize (Entry18 a) i = .ok (a ⟨i.val,bound⟩) := by
+    simp [Entry18,Slice.index_usize,bound]
+  exact (Result.ok_injective (at.symm.trans member)).symm
+
+theorem entry_rows22 (a : Fin 17 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key)) (cells : PoolCellBytes)
+    (lamports : PoolCellLamports) (rest : PhysicalAccountState)
+    (ix : solana_instruction.Instruction) (after : PhysicalAccountState) (body : Execution21) :
+    let root := Execution21.call ix (Entry18 a) [] (EntryWorld22 a cells lamports rest) after true body
+    AspisContracts.EntryData cells (Entry18 a) root ∧
+    AspisContracts.EntryLamports lamports (Entry18 a) root ∧ AspisContracts.EntryOwner (Entry18 a) root := by
+  dsimp only
+  refine ⟨?_,?_,?_⟩
+  all_goals
+    intro i info member
+    obtain ⟨j,rfl⟩ := entry_selected22 a i info member
+  · change cells (a j).data = (EntryWorld22 a cells lamports rest (a j).key).copied_data.deref
+    rw [entry_at22 a unique cells lamports rest j]
+    rfl
+  · change lamports (a j).lamports = (EntryWorld22 a cells lamports rest (a j).key).copied_lamports
+    rw [entry_at22 a unique cells lamports rest j]
+  · change (EntryWorld22 a cells lamports rest (a j).key).copied_owner = (a j).owner
+    rw [entry_at22 a unique cells lamports rest j]
+
+theorem metadata22 (a : Fin 17 → solana_account_info.AccountInfo) (images : Fin 17 → Slice U8)
+    (handles : Function.Injective (fun i => (a i).data)) (lamports : PoolCellLamports)
+    (lengths : ∀ i, solana_account_info.AccountInfo.data_len (a i) = .ok (Slice.len (images i)))
+    (empty : ∀ i, solana_account_info.AccountInfo.data_is_empty (a i) = .ok (decide ((images i).val = [])))
+    (balances : ∀ i, solana_account_info.AccountInfo.impl.lamports (a i) = .ok (lamports (a i).lamports)) :
+    ReadMetadata10 (Cells18 a images) lamports (Entry18 a) := by
+  intro i info member
+  obtain ⟨j,rfl⟩ := entry_selected22 a i info member
+  rw [cells_at18 a images handles j]
+  refine ⟨?_,?_,?_⟩
+  · intro n hn
+    have same := Result.ok_injective (hn.symm.trans (lengths j))
+    rw [same]; simp [Slice.len]
+  · intro b hb; exact Result.ok_injective (hb.symm.trans (empty j))
+  · intro n hn; exact Result.ok_injective (hn.symm.trans (balances j))
+
+/-- Uniqueness of reached snapshots for one source execution, used only to
+identify the once-only occurrence contracts with their actual arguments. -/
+theorem source_sites_unique22 (pool : solana_pubkey.Pubkey)
+    (a : Fin 17 → solana_account_info.AccountInfo) (wire : Slice U8) (slot : U64) (rent : solana_rent.Rent)
+    (runtime : processor.SolanaPoolCpiRuntimeV1)
+    (i j : pair_forest.TerminalInputsV1) (h k : history.RootPageHeaderV1)
+    (m n : nullifier.PlannedPairForestNullifierMarkerV1) (p q : vault.LegacyWithdrawalTransferPlanV1)
+    (v w : pair_forest.TerminalVerifiedV1) (d e : pair_forest_dispatch.PlannedPairForestDispatchV1)
+    (x y : history.RootPageAppendOneV1)
+    (one : SourceSites18 pool a wire slot rent runtime runtime i h m p v d x)
+    (two : SourceSites18 pool a wire slot rent runtime runtime j k n q w e y) :
+    i = j ∧ h = k ∧ m = n ∧ p = q ∧ v = w ∧ d = e ∧ x = y := by
+  have ij := core.result.Result.Ok.inj (Result.ok_injective (one.1.symm.trans two.1))
+  subst j
+  have prepared := congrArg Prod.fst (Result.ok_injective (one.2.1.symm.trans two.2.1))
+  have values := core.result.Result.Ok.inj prepared
+  have hk := pair_forest.PairForestSpendPageV1.SamePage.inj (congrArg (fun t => t.1.page) values)
+  subst k
+  have mn := congrArg (fun t => t.2.1) values
+  subst n
+  have pq := Option.some.inj (congrArg (fun t => t.2.2.1) values)
+  subst q
+  have de := core.result.Result.Ok.inj (Result.ok_injective (one.2.2.2.1.symm.trans two.2.2.2.1))
+  subst e
+  have vw := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective
+    (one.2.2.2.2.1.symm.trans two.2.2.2.2.1)))
+  subst w
+  have xy := Result.ok_injective (one.2.2.2.2.2.2.symm.trans two.2.2.2.2.2.2)
+  exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,xy⟩
+
+#print axioms entry_at22
+#print axioms entry_selected22
+#print axioms entry_rows22
+#print axioms metadata22
+#print axioms source_sites_unique22
+end AspisRefine.BorrowFix22
+end
