@@ -47,10 +47,9 @@ theorem leaf_injective (salt : PairTape) (good : Function.Injective salt) :
     Function.Injective (leaf salt) := by
   intro i j eq
   apply good
-  apply ReadScope.bytes_injective
-  have suffix := congrArg (fun b : Bytes => b.drop 482) eq
-  simpa only [leaf,List.length_cons,List.length_nil,List.drop_append,List.length_replicate,
-    List.drop_replicate,List.drop_eq_nil_of_le,bytes_length] using suffix
+  let l := Round163Core.indexedLeaf (fun _ _ => salt i) (Round156.base 0) 0 0 0
+  let m := Round163Core.indexedLeaf (fun _ _ => salt j) (Round156.base 0) 0 0 0
+  exact Round124.address_salt l m eq
 
 theorem derive_leaf_separate (secret salt : PairTape) (i j : Fin 2) :
     derive secret i ≠ leaf salt j := by
@@ -58,6 +57,8 @@ theorem derive_leaf_separate (secret salt : PairTape) (i j : Fin 2) :
   have lengths := congrArg List.length eq
   rw [derive_length,leaf_length] at lengths
   omega
+
+attribute [local irreducible] honest derive leaf
 
 /-- This equality is on the chronological lazy byte-string oracle. Uniform
 private seeds are the outer independent honest coin draw. -/
@@ -69,7 +70,8 @@ theorem honest_presampling (secret : PairTape) (score : State × State → ℚ) 
           (fun r => score r.2))
       else lazyMean (honest secret) (Round102.install (derive secret) salt emptyTable)
         (fun r => score r.2)) := by
-  exact Round166.adaptive_presampling 2 2 (derive secret) leaf Function.Injective
+  exact Round166.adaptive_presampling 2 2 (derive secret) leaf
+    (fun s : PairTape => Function.Injective s)
     (derive_injective secret) leaf_injective (fun s _ => derive_leaf_separate secret s)
     (honest secret) emptyTable (fun _ => rfl) (fun _ _ _ => rfl) _
 
@@ -82,10 +84,9 @@ theorem parents_fresh (left right : State) (t : Table Bytes State)
   simp only [publishParents,lazyMean,freshLeft,emptyTable]
   apply mean_congr
   intro root
-  simp only [put]
-  split
-  · rfl
-  · simp only [freshRight]
+  by_cases same : Fixed.nodeAddress right 0 = Fixed.nodeAddress left 0
+  · simp only [put,if_pos same,lazyMean]
+  · simp only [put,if_neg same,freshRight,emptyTable,lazyMean]
 
 /-- On every injective salt branch, the installed leaves have the requested
 answers; parent cells are fresh by the three frame lengths. -/
@@ -97,6 +98,7 @@ theorem honest_staged_publication (secret salt labels : PairTape)
     lazyMean (publishParents (labels 0) (labels 1)) emptyTable (fun r => score r.2) := by
   let t := Round102.install (leaf salt) labels (Round102.install (derive secret) salt emptyTable)
   have hd (i : Fin 2) : t (derive secret i) = some (salt i) := by
+    dsimp only [t]
     rw [Round102.install_outside (leaf salt) labels _ _
       (fun j => (derive_leaf_separate secret salt i j).symm)]
     exact Round102.install_at (derive secret) (derive_injective secret) salt emptyTable i
@@ -105,6 +107,7 @@ theorem honest_staged_publication (secret salt labels : PairTape)
   have hp (label : State) : t (Fixed.nodeAddress label 0) = none := by
     have plen : (Fixed.nodeAddress label 0).length = 65 := by
       simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
+    dsimp only [t]
     rw [Round102.install_outside (leaf salt) labels _ _ (fun j => by
       intro eq; have e := congrArg List.length eq; rw [leaf_length,plen] at e; omega)]
     rw [Round102.install_outside (derive secret) salt _ _ (fun i => by
