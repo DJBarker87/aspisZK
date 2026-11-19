@@ -52,7 +52,19 @@ theorem mass_inclusion (P : Trace SRun (Outcome × Bool)) (E F : Round56.Observa
   rw [Round104.materialize_eval]
   by_cases hit : E (run H P)
   · simp only [if_pos hit,if_pos (subset H hit)]
+    exact le_refl _
   · simp only [if_neg hit]; split <;> norm_num
+
+theorem reused_accepts (P : Trace SRun (Outcome × Bool)) (z : Round56.Observation)
+    (coins : HonestIdeal.Coins) (h : reused P coins z) : z.2.1.2 = true := h.1
+
+theorem residual_zero (P : Trace SRun (Outcome × Bool)) (D : LiteralByteProtocol.Decoder)
+    (iv : State) (q : Nat) (coins : HonestIdeal.Coins)
+    (subset : ∀ H, (run H P).2.1.2 = true → Round56.Collision iv q (run H P)) :
+    mass P (Round117.acceptedResidual D iv q P coins) = 0 := by
+  apply Round158.zero_mass
+  intro H h
+  exact h.2.2.1 (subset H h.1.1)
 
 theorem numerical_masses (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :
     (delta ≤ mass (T D) (fun z => z.2.1.2 = true) ∧
@@ -69,21 +81,21 @@ theorem numerical_masses (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.
   have acceptance := (mass_inclusion (T D) (fun z => z.2.1.2 = true) (Round56.Collision 0 Q)
     (acceptance_collision D)).trans (collision_bounds D).2
   have reuse := (mass_inclusion (T D) (reused (T D) coins) (fun z => z.2.1.2 = true)
-    (fun H h => h.1)).trans acceptance
+    (fun H h => reused_accepts (T D) (run H (T D)) coins h)).trans acceptance
   exact ⟨⟨(positive_acceptance D coins).1,acceptance⟩,
     ⟨(positive_acceptance D coins).2,reuse⟩,collision_bounds D,duplicate_bounds D,accepted_reuse_bounds D⟩
 
 theorem residual_mass (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :
     mass (T D) (Round117.acceptedResidual D 0 Q (T D) coins) = 0 := by
-  apply Round158.zero_mass
-  intro H h
-  exact h.2.2.1 (acceptance_collision D H h.1.1)
+  exact residual_zero (T D) D 0 Q coins (acceptance_collision D)
 
 #print axioms verifier_nonempty
 #print axioms off_gate_stored
 #print axioms accepts_gate
 #print axioms acceptance_collision
 #print axioms mass_inclusion
+#print axioms reused_accepts
+#print axioms residual_zero
 #print axioms numerical_masses
 #print axioms residual_mass
 end AspisRR.Round163
