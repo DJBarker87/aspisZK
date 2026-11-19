@@ -58,8 +58,8 @@ theorem actual_carries_saves (input : OraclePortStoredExperimentC4.Input) (D : L
       (carry : Round95.Carries {jointRun b 18 H Round155.fixedPublic with result := result} id) :
       ∃ root pos label, .save id root pos label ∈ Round47.trace Round155.fixedPublic h
         (Round47.replay Round155.fixedPublic h {jointRun b 18 H Round155.fixedPublic with result := result}) := by
-    apply carried_save (saltAt H b) b H h agree result id
-    simpa only [jointRun] using carry
+    unfold jointRun at carry ⊢
+    exact carried_save (saltAt H b) b H h agree result id carry
   rw [(actual input D H).2.2] at mem
   simp only [List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at mem
   rcases mem with rfl | rfl
