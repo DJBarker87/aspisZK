@@ -10,6 +10,7 @@ open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round163Core.indexedLog Round163Core.indexedValue
+  Round168.Fixed.inputs Round168.Fixed.sampleLog
 
 /-- The public sampler cell is outside the existing boundary, for every tape. -/
 theorem empty_safe {B S : Nat} (labels : Fin B → State) (secret : Fin S → State) :
@@ -27,7 +28,8 @@ theorem guarded_safe_absent {I A : Type} [DecidableEq I]
   induction tr generalizing t with
   | nil => simp
   | cons entry rest ih =>
-    rintro (eq | mem)
+    intro member
+    rcases List.mem_cons.mp member with eq | mem
     · cases eq
       rcases valid.1 with hit | guarded
       · rw [absent] at hit; cases hit
@@ -46,8 +48,9 @@ theorem sampler_not_guarded {B S : Nat} (labels : Fin B → State)
     ¬ Round172.GuardedReads (Round167.boundaryDanger labels secret Round168.seedCandidate)
       emptyTable (Round168.Fixed.sampleLog tape H a) := by
   intro shape
-  apply guarded_safe_absent _ _ _ shape [] (H []) (empty_safe labels secret) rfl
-  exact List.mem_append_right _ List.mem_cons_self
+  have mem : ([],H []) ∈ Round168.Fixed.sampleLog tape H a :=
+    List.mem_append_right _ List.mem_cons_self
+  exact guarded_safe_absent _ _ _ shape [] (H []) (empty_safe labels secret) rfl mem
 
 /-- Public-background cache projection. Its premise is an honest read
 classification; it does not constrain any continuation or its queries. -/
@@ -122,7 +125,8 @@ theorem joint_openings_no_writes (σ : Leaf → Nat → State) (b : Leaf)
        (Round163Core.indexedAddress σ b 1,H (Round163Core.indexedAddress σ b 1))] = [] := by
   intro pre
   have hits := Round172.opening_replays_hit σ b H n x t
-  exact (Round172.cached_pair_no_writes _ _ _ _ _ hits.1 hits.2).1
+  simpa only [pre,semanticLog,List.append_assoc] using
+    (Round172.cached_pair_no_writes _ _ _ _ _ hits.1 hits.2).1
 
 /-- Packing is a pure return and creates no oracle cell on any branch. -/
 theorem pack_no_reads (σ : Leaf → Nat → State) (n : Nat) (x : Public)
