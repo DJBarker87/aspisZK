@@ -12,6 +12,8 @@ partial-renewal file, the section variables shown below remain in scope.
 
 [AspisRR178Campaign.lean:23](../lean/refine/AspisRR178Campaign.lean#L23)
 
+Establishes: Both actual tree logs together have distinct addresses off original END Collision. Scope: this does not reorder the intervening phases.
+
 ```lean
 theorem campaign_pair_nodup (tape : Nat → State)
     (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
@@ -23,6 +25,8 @@ theorem campaign_pair_nodup (tape : Nat → State)
 ### `AspisRR.Round178.staged_pair_partial_fresh`
 
 [AspisRR178Campaign.lean:73](../lean/refine/AspisRR178Campaign.lean#L73)
+
+Establishes: The actual staged two-tree log permits installed hits and has fresh remaining cells off Collision. Scope: this does not establish a whole-campaign product law.
 
 ```lean
 theorem staged_pair_partial_fresh (coins : Fin Round168.coinCount)
@@ -40,6 +44,8 @@ theorem staged_pair_partial_fresh (coins : Fin Round168.coinCount)
 ### `AspisRR.Round178.staged_pair_product`
 
 [AspisRR178Campaign.lean:99](../lean/refine/AspisRR178Campaign.lean#L99)
+
+Establishes: The staged two-tree sublaw equals independent noninstalled-cell draws with its indicator. Scope: this does not identify an arbitrary supplied address map with the campaign.
 
 ```lean
 theorem staged_pair_product (coins : Fin Round168.coinCount)
@@ -61,6 +67,8 @@ theorem staged_pair_product (coins : Fin Round168.coinCount)
 
 [AspisRR178Census.lean:22](../lean/refine/AspisRR178Census.lean#L22)
 
+Establishes: The distinct original tree-address set has G entries off Collision. Scope: this does not assert a touch probability.
+
 ```lean
 theorem deduplicated_G (tape : Nat → State)
     (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
@@ -73,6 +81,8 @@ theorem deduplicated_G (tape : Nat → State)
 
 [AspisRR178Census.lean:33](../lean/refine/AspisRR178Census.lean#L33)
 
+Establishes: The derivation-address set has N distinct entries. Scope: this does not assert independence of a public transcript.
+
 ```lean
 theorem deduplicated_derivations (coins : Fin Round168.coinCount) :
     (Finset.univ.image (Round168.address coins)).card = Round168.Fixed.N
@@ -82,6 +92,8 @@ theorem deduplicated_derivations (coins : Fin Round168.coinCount) :
 
 [AspisRR178Census.lean:44](../lean/refine/AspisRR178Census.lean#L44)
 
+Establishes: Every per-call seed coordinate is represented by a derivation coordinate. Scope: this does not assert distinct seed values.
+
 ```lean
 theorem seedIndex_surjective : Function.Surjective seedIndex
 ```
@@ -90,6 +102,8 @@ theorem seedIndex_surjective : Function.Surjective seedIndex
 
 [AspisRR178Census.lean:53](../lean/refine/AspisRR178Census.lean#L53)
 
+Establishes: The image of the seed-coordinate selector has S entries. Scope: this does not equate S with the number of derivation addresses.
+
 ```lean
 theorem deduplicated_S : (Finset.univ.image seedIndex).card = S
 ```
@@ -97,6 +111,8 @@ theorem deduplicated_S : (Finset.univ.image seedIndex).card = S
 ### `AspisRR.Round178.seed_tests_grouped`
 
 [AspisRR178Census.lean:60](../lean/refine/AspisRR178Census.lean#L60)
+
+Establishes: Unioning seed tests over derivation positions equals unioning them over per-call seed coordinates. Scope: this does not change the seed decoder or constrain inputs.
 
 ```lean
 theorem seed_tests_grouped (seeds : Fin S → State) (input : Bytes) :
@@ -109,6 +125,8 @@ theorem seed_tests_grouped (seeds : Fin S → State) (input : Bytes) :
 
 [AspisRR178Census.lean:71](../lean/refine/AspisRR178Census.lean#L71)
 
+Establishes: A nonnegative address weight summed once per address is bounded by its issued-list sum. Scope: this does not assert an oracle law.
+
 ```lean
 theorem sum_distinct_le (inputs : List Bytes) (weight : Bytes → Nat) :
     (∑ input ∈ inputs.toFinset, weight input) ≤ (inputs.map weight).sum
@@ -118,6 +136,8 @@ theorem sum_distinct_le (inputs : List Bytes) (weight : Bytes → Nat) :
 
 [AspisRR178Census.lean:83](../lean/refine/AspisRR178Census.lean#L83)
 
+Establishes: The distinct-input window ledger is no larger than the existing issued ledger. Scope: this does not discharge a campaign work attachment.
+
 ```lean
 theorem distinctW_le_issuedW (log : List (Bytes × State)) :
     distinctW log ≤ Round133.W (Round167.inputReads log)
@@ -126,6 +146,8 @@ theorem distinctW_le_issuedW (log : List (Bytes × State)) :
 ### `AspisRR.Round178.distinctW_first_read_cap`
 
 [AspisRR178Census.lean:90](../lean/refine/AspisRR178Census.lean#L90)
+
+Establishes: An explicit input-width bound gives the first-read weighted-window bound. Scope: this does not assume that width bound for END.
 
 ```lean
 theorem distinctW_first_read_cap (log : List (Bytes × State)) (L : Nat)
@@ -139,6 +161,8 @@ theorem distinctW_first_read_cap (log : List (Bytes × State)) (L : Nat)
 
 [AspisRR178Clean.lean:17](../lean/refine/AspisRR178Clean.lean#L17)
 
+Establishes: Honest read consistency, distinct keys and initial misses imply the partial-fresh data predicate. Scope: this does not assume a probability law.
+
 ```lean
 theorem partial_fresh_of_nodup {I A : Type} [DecidableEq I] [Fintype A] [Nonempty A]
     (installed current : Table I A) (tr : List (I × A))
@@ -151,6 +175,8 @@ theorem partial_fresh_of_nodup {I A : Type} [DecidableEq I] [Fintype A] [Nonempt
 ### `AspisRR.Round178.SeparateTrees.values_ne`
 
 [AspisRR178Clean.lean:52](../lean/refine/AspisRR178Clean.lean#L52)
+
+Establishes: Honest trees with separated leaves have unequal values under local hash injectivity. Scope: this does not assume global oracle injectivity.
 
 ```lean
 theorem values_ne (a b : Nat → Bytes) (H : Bytes → State)
@@ -166,6 +192,8 @@ theorem values_ne (a b : Nat → Bytes) (H : Bytes → State)
 
 [AspisRR178Clean.lean:89](../lean/refine/AspisRR178Clean.lean#L89)
 
+Establishes: The same honest-tree conditions give disjoint tree input sets. Scope: this does not restrict a continuation.
+
 ```lean
 theorem inputs_disjoint (a b : Nat → Bytes) (H : Bytes → State)
     (left right : Round176.HashTree)
@@ -180,6 +208,8 @@ theorem inputs_disjoint (a b : Nat → Bytes) (H : Bytes → State)
 
 [AspisRR178Clean.lean:115](../lean/refine/AspisRR178Clean.lean#L115)
 
+Establishes: The salt/eligible-label staged cache contains no parent address. Scope: this does not classify later public/background writes.
+
 ```lean
 theorem staged_no_parents (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State) (l r : State) :
@@ -191,6 +221,8 @@ theorem staged_no_parents (coins : Fin Round168.coinCount)
 ### `AspisRR.Round178.reference_first_three_term`
 
 [AspisRR178FirstBound.lean:15](../lean/refine/AspisRR178FirstBound.lean#L15)
+
+Establishes: The arbitrary reference program satisfies the combined first-read three-term estimate. Scope: this does not attach its reference law or budgets to END.
 
 ```lean
 theorem reference_first_three_term {O : Type} (M B S G W Q : Nat)
@@ -208,6 +240,8 @@ theorem reference_first_three_term {O : Type} (M B S G W Q : Nat)
 ### `AspisRR.Round178.guarded_first_three_term`
 
 [AspisRR178FirstBound.lean:60](../lean/refine/AspisRR178FirstBound.lean#L60)
+
+Establishes: Honest guarded writes give unnormalized first-bad domination by that reference estimate. Scope: this does not assume or prove the whole-campaign guard instance.
 
 ```lean
 theorem guarded_first_three_term {O : Type} (M B S G W Q : Nat)
@@ -233,6 +267,8 @@ theorem guarded_first_three_term {O : Type} (M B S G W Q : Nat)
 
 [AspisRR178FirstReads.lean:19](../lean/refine/AspisRR178FirstReads.lean#L19)
 
+Establishes: Distinct address tests preserve the exact existence of an address-based hit. Scope: this does not alter or reconstruct oracle answers.
+
 ```lean
 theorem distinct_test (log : List (Bytes × State)) (test : Bytes → Prop) :
     (∃ input answer, (input,answer) ∈ log ∧ test input) ↔
@@ -243,6 +279,8 @@ theorem distinct_test (log : List (Bytes × State)) (test : Bytes → Prop) :
 
 [AspisRR178FirstReads.lean:32](../lean/refine/AspisRR178FirstReads.lean#L32)
 
+Establishes: The distinct test-list length equals firstReads from emptyTable. Scope: this does not identify it with a suffix-relative miss count.
+
 ```lean
 theorem distinct_length (log : List (Bytes × State)) :
     (distinctLog log).length = firstReads emptyTable log
@@ -251,6 +289,8 @@ theorem distinct_length (log : List (Bytes × State)) :
 ### `AspisRR.Round178.fixed_first_touch`
 
 [AspisRR178FirstReads.lean:39](../lean/refine/AspisRR178FirstReads.lean#L39)
+
+Establishes: A fixed log satisfies the touch/seed estimate using first reads. Scope: this does not require independent inventories.
 
 ```lean
 theorem fixed_first_touch (M G : Nat) (pick : Fin G → Fin M)
@@ -263,6 +303,8 @@ theorem fixed_first_touch (M G : Nat) (pick : Fin G → Fin M)
 ### `AspisRR.Round178.reference_first_touch`
 
 [AspisRR178FirstReads.lean:48](../lean/refine/AspisRR178FirstReads.lean#L48)
+
+Establishes: The same estimate holds for an arbitrary adaptive reference program with the stated first-read budget. Scope: this does not attach that budget to the actual campaign.
 
 ```lean
 theorem reference_first_touch {O : Type} (M G Q : Nat) (pick : Fin G → Fin M)
@@ -277,6 +319,8 @@ theorem reference_first_touch {O : Type} (M G Q : Nat) (pick : Fin G → Fin M)
 
 [AspisRR178FirstReads.lean:66](../lean/refine/AspisRR178FirstReads.lean#L66)
 
+Establishes: A fixed log satisfies the label-window estimate using the distinct-input window ledger. Scope: this does not attach an eligible-label inventory.
+
 ```lean
 theorem fixed_first_windows (M B : Nat) (pick : Fin B → Fin M)
     (log : List (Bytes × State)) :
@@ -288,6 +332,8 @@ theorem fixed_first_windows (M B : Nat) (pick : Fin B → Fin M)
 ### `AspisRR.Round178.reference_first_windows`
 
 [AspisRR178FirstReads.lean:74](../lean/refine/AspisRR178FirstReads.lean#L74)
+
+Establishes: The distinct-window estimate integrates over arbitrary reference oracle branches. Scope: this does not attach reference independence to END.
 
 ```lean
 theorem reference_first_windows {O : Type} (M B W : Nat) (pick : Fin B → Fin M)
@@ -301,6 +347,8 @@ theorem reference_first_windows {O : Type} (M B W : Nat) (pick : Fin B → Fin M
 ### `AspisRR.Round178.suffix_relative_count_counterexample`
 
 [AspisRR178FirstReads.lean:90](../lean/refine/AspisRR178FirstReads.lean#L90)
+
+Establishes: A cached repeated input tests a candidate although its suffix-relative miss count is zero. Scope: this does not refute the END empty-table first-read kernel.
 
 ```lean
 theorem suffix_relative_count_counterexample (value : State) :
@@ -318,6 +366,8 @@ theorem suffix_relative_count_counterexample (value : State) :
 
 [AspisRR178FixedTrees.lean:16](../lean/refine/AspisRR178FixedTrees.lean#L16)
 
+Establishes: Every actual staged leaf address equals the address selected by its sampled salt. Scope: this does not assert blindness.
+
 ```lean
 theorem staged_leaf_address (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
@@ -332,6 +382,8 @@ theorem staged_leaf_address (coins : Fin Round168.coinCount)
 
 [AspisRR178FixedTrees.lean:60](../lean/refine/AspisRR178FixedTrees.lean#L60)
 
+Establishes: The fixed global leaf coordinate has the stated call and position components. Scope: this does not assert an oracle law.
+
 ```lean
 theorem leafCoord_parts (call : Fin 2) (i : Nat) (bound : i < Round168.Fixed.L) :
     (leafCoord call i).val / Round168.Fixed.L = call.val ∧
@@ -341,6 +393,8 @@ theorem leafCoord_parts (call : Fin 2) (i : Nat) (bound : i < Round168.Fixed.L) 
 ### `AspisRR.Round178.staged_fixed_leaf`
 
 [AspisRR178FixedTrees.lean:68](../lean/refine/AspisRR178FixedTrees.lean#L68)
+
+Establishes: Each in-range actual leaf address equals the fixed salt-stage map. Scope: this does not cover out-of-range leaves as campaign coordinates.
 
 ```lean
 theorem staged_fixed_leaf (coins : Fin Round168.coinCount)
@@ -356,6 +410,8 @@ theorem staged_fixed_leaf (coins : Fin Round168.coinCount)
 
 [AspisRR178FixedTrees.lean:80](../lean/refine/AspisRR178FixedTrees.lean#L80)
 
+Establishes: Agreeing leaf maps give identical tree programs. Scope: this does not identify their surrounding phases.
+
 ```lean
 theorem program_congr_leaves (a b : Nat → Bytes) (tree : Round176.HashTree)
     (same : ∀ i ∈ tree.leaves, a i = b i) : program a tree = program b tree
@@ -364,6 +420,8 @@ theorem program_congr_leaves (a b : Nat → Bytes) (tree : Round176.HashTree)
 ### `AspisRR.Round178.staged_fixed_program`
 
 [AspisRR178FixedTrees.lean:88](../lean/refine/AspisRR178FixedTrees.lean#L88)
+
+Establishes: The actual staged tree program equals the salt-stage fixed program. Scope: this does not move the public phases.
 
 ```lean
 theorem staged_fixed_program (coins : Fin Round168.coinCount)
@@ -379,6 +437,8 @@ theorem staged_fixed_program (coins : Fin Round168.coinCount)
 
 [AspisRR178FixedTrees.lean:104](../lean/refine/AspisRR178FixedTrees.lean#L104)
 
+Establishes: The fixed two-tree program evaluates to the original pair of tree logs. Scope: this does not equate that block with the full interleaved experiment.
+
 ```lean
 theorem staged_pair_eval (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
@@ -393,6 +453,8 @@ theorem staged_pair_eval (coins : Fin Round168.coinCount)
 ### `AspisRR.Round178.fixed_pair_product`
 
 [AspisRR178FixedTrees.lean:123](../lean/refine/AspisRR178FixedTrees.lean#L123)
+
+Establishes: The fixed-address tree block has the partial product law with its indicator. Scope: this does not factor an original END background.
 
 ```lean
 theorem fixed_pair_product (coins : Fin Round168.coinCount)
@@ -423,6 +485,8 @@ variable {I A O : Type} [DecidableEq I] [Fintype A] [Nonempty A]
 
 [AspisRR178Partial.lean:40](../lean/refine/AspisRR178Partial.lean#L40)
 
+Establishes: A consistent write preserves extension of the installed table. Scope: this does not assert a probability law.
+
 ```lean
 theorem extends_put (installed current : Table I A) (extension : Extends installed current)
     (input : I) (answer : A)
@@ -434,6 +498,8 @@ theorem extends_put (installed current : Table I A) (extension : Extends install
 
 [AspisRR178Partial.lean:49](../lean/refine/AspisRR178Partial.lean#L49)
 
+Establishes: Partial renewal preserves a constant score. Scope: this does not assert freshness.
+
 ```lean
 theorem partialMean_const (p : Program I A O) (installed : Table I A) (c : ℚ) :
     partialMean installed p (fun _ => c) = c
@@ -442,6 +508,8 @@ theorem partialMean_const (p : Program I A O) (installed : Table I A) (c : ℚ) 
 ### `AspisRR.Round178.partial_fresh_law`
 
 [AspisRR178Partial.lean:57](../lean/refine/AspisRR178Partial.lean#L57)
+
+Establishes: Lazy and partial-renewal laws agree with the partial-fresh indicator on both sides. Scope: this does not condition or normalize by its mass.
 
 ```lean
 theorem partial_fresh_law (p : Program I A O) (installed current : Table I A)
@@ -453,6 +521,8 @@ theorem partial_fresh_law (p : Program I A O) (installed current : Table I A)
 ### `AspisRR.Round178.partial_bind`
 
 [AspisRR178Partial.lean:82](../lean/refine/AspisRR178Partial.lean#L82)
+
+Establishes: Partial renewal composes sequential programs while preserving their complete logs. Scope: this does not identify the original campaign phase order.
 
 ```lean
 theorem partial_bind {X Y : Type} (p : Program I A X) (next : X → Program I A Y)
@@ -467,6 +537,8 @@ theorem partial_bind {X Y : Type} (p : Program I A X) (next : X → Program I A 
 ### `AspisRR.Round178.fixed_pair_clean`
 
 [AspisRR178TerminalProduct.lean:21](../lean/refine/AspisRR178TerminalProduct.lean#L21)
+
+Establishes: Original END Collision exclusion implies freshness of the fixed two-tree evaluation on the injective-salt branch. Scope: this does not assert uniformity conditioned on the clean event.
 
 ```lean
 theorem fixed_pair_clean (coins : Fin Round168.coinCount)
@@ -485,6 +557,8 @@ theorem fixed_pair_clean (coins : Fin Round168.coinCount)
 ### `AspisRR.Round178.fixed_pair_terminal_product`
 
 [AspisRR178TerminalProduct.lean:39](../lean/refine/AspisRR178TerminalProduct.lean#L39)
+
+Establishes: An arbitrary continuation retains the exact tree-product law, honest cache and full views. Scope: this does not join this block to the original intervening public/background phases.
 
 ```lean
 theorem fixed_pair_terminal_product {O : Type} (coins : Fin Round168.coinCount)
@@ -510,6 +584,8 @@ theorem fixed_pair_terminal_product {O : Type} (coins : Fin Round168.coinCount)
 
 [AspisRR178TerminalProduct.lean:80](../lean/refine/AspisRR178TerminalProduct.lean#L80)
 
+Establishes: An explicit sample permutation groups both public roots before the non-root cells. Scope: this does not erase retained caches or assert a uniform posterior.
+
 ```lean
 theorem roots_first (a b : Nat → Bytes) (t : Table Bytes State) (n i : Nat)
     (score : PartialTree.Samples a t (perfect (n+1) i) ×
@@ -525,6 +601,8 @@ theorem roots_first (a b : Nat → Bytes) (t : Table Bytes State) (n i : Nat)
 
 [AspisRR178Trees.lean:28](../lean/refine/AspisRR178Trees.lean#L28)
 
+Establishes: An installed cell consumes Unit and an absent cell consumes one uniform State. Scope: this does not assert anything about a complete campaign.
+
 ```lean
 theorem cell_law (v : Option State) (score : State → ℚ) :
     (match v with
@@ -536,6 +614,8 @@ theorem cell_law (v : Option State) (score : State → ℚ) :
 ### `AspisRR.Round178.PartialTree.product_law`
 
 [AspisRR178Trees.lean:64](../lean/refine/AspisRR178Trees.lean#L64)
+
+Establishes: A tree with no installed parent has the partial-renewal product law. Scope: this does not claim all original reads are fresh.
 
 ```lean
 theorem product_law (a : Nat → Bytes) (installed : Table Bytes State)
@@ -549,6 +629,8 @@ theorem product_law (a : Nat → Bytes) (installed : Table Bytes State)
 
 [AspisRR178Trees.lean:96](../lean/refine/AspisRR178Trees.lean#L96)
 
+Establishes: Two trees retain installed hits and complete logs under the unnormalized partial-fresh law. Scope: this does not reorder the original public/background phases.
+
 ```lean
 theorem two_tree_law (a b : Nat → Bytes) (left right : Round176.HashTree)
     (installed current : Table Bytes State) (extension : Extends installed current)
@@ -561,4 +643,3 @@ theorem two_tree_law (a b : Nat → Bytes) (left right : Round176.HashTree)
           (root a installed left s.1,root b installed right s.2))
         if PartialFresh installed current r.1 then score r else 0)
 ```
-

@@ -136,11 +136,13 @@ The successful focused attempts on the final sources are:
 | AspisRR178Partial.lean | rr-r178-partial-3 |
 | AspisRR178TerminalProduct.lean | rr-r178-terminal-4 |
 | AspisRR178Trees.lean | rr-r178-trees-8 |
-The frozen declaration audit is pending. Each focused successful compile
+The frozen 41-declaration audit, AspisRR178Audit.lean, exits 0 in attempt
+rr-r178-audit-1. All ten final-source modules have clean X20 receipts.
+Each focused successful compile
 uses X20, an 8 GiB cap, zero swap and the accepted three axioms or subsets.
 Failed attempts retain their separate source hashes, exits and axiom outputs.
 The unsuccessful dependent tree attempt preceded completion of the newly
-produced partial-law object; that dependency was then built. Two attempts
+produced partial-law object; that dependency was then built. Three attempts
 reached the default heartbeat limit while elaborating concrete tree terms;
 they were replaced by symbolic opacity and named identities. Raised limits:
 none. No successful source compile was rerun unchanged and no package-wide
