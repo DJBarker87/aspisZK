@@ -1,3 +1,4 @@
+import AspisPoolHashAppendDomain3
 import AspisPoolHashTreeAppend3
 import AspisPoolHashPrepare3
 import AspisPoolHashLane3
@@ -25,6 +26,8 @@ theorem original_append_findings3 : (¬TreeAppendGoal12) ∧
 theorem adopted_hash_targets3 : HashFieldsGoal12 ∧ NoteCommitmentGoal12 :=
   ⟨hash_fields_success,note_commitment_success⟩
 
+#print axioms append_shape3
+#print axioms append_validation_cases3
 #print axioms remaining_positive_targets3
 #print axioms corrected_append_targets3
 #print axioms original_append_findings3
