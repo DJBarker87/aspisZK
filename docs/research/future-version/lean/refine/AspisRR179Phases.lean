@@ -75,11 +75,17 @@ theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
   intro K tape
   have leaf (a : Fin 2) (i : Nat) (bound : i < Round168.Fixed.L) :
       Round178.fixedLeaf salt a i = Round168.Fixed.indexedAddress tape
-        (Round156.base a.val) K i :=
-    (Round178.staged_fixed_leaf coins salt labels good H a i bound).symm
+        (Round156.base a.val) K i := by
+    simpa only [Round177.callLeafAddress,Round168.Fixed.indexedAddress] using
+      (Round178.staged_fixed_leaf coins salt labels good H a i bound).symm
+  have tree0 := staged_tree_eval coins salt labels good H 0
+  have tree1 := staged_tree_eval coins salt labels good H 1
+  dsimp only at tree0 tree1
+  change eval K (program (Round178.fixedLeaf salt 0) (perfect 18 0)) = _ at tree0
+  change eval K (program (Round178.fixedLeaf salt 1) (perfect 18 0)) = _ at tree1
   rw [Round174.two_call_eval,(pair_replies tape K).1,(pair_replies tape K).2]
   simp only [phaseProgram,eval_bind,Round168.Fixed.sample_eval,
-    staged_tree_eval coins salt labels good H,Round173.semantic_phase_eval,openings_eval]
+    tree0,tree1,Round173.semantic_phase_eval,openings_eval]
   rw [Round174.honest_pair_phases]
   simp only [leaf 0 0 (by decide),leaf 0 1 (by decide),
     leaf 1 0 (by decide),leaf 1 1 (by decide),Round168.Fixed.sampleLog,
