@@ -8711,3 +8711,27 @@ Remaining for redirect resistance at model level: MissingTarget (12, through tra
 routing) and OutsideTarget (11); the FreshKS term. Then the attachments to the real prover and wallet (one
 per-call-draw distinctness fact with two consumers; fresh per-leaf salt derivation), and the simulator-to-real step.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 164 (partial): MissingTarget stated with its formula; the lead's transport reading was half right (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Five modules, clean in X20; landing check exits 0.
+Consumer, named first: RR_end_one_collision_duplicate_reuse.
+Stated and compiled on the END experiment: MissingWindowTarget with eps_missing = 64 * (C_H + k * C_V) * B / 2^256
+(C_V = 2,276,439; B = the campaign's eligible hidden leaf ANSWERS), with no other term added to it.
+Proved: event_log_law, pre-sampling at any fixed injective address map preserves the mass of EVERY event on the END
+experiment (the equality-of-laws part of transport C, in general). The terminal arm, bounded under explicit
+attachments. Both raw arms on round 163's satisfier, below the formula.
+The lead's reading in the brief was HALF wrong: pre-sampling handles fixed addresses, but the hidden labels are the
+oracle's answers at SALTED LEAF addresses, which depend on earlier salt answers; so FreshSaltInventory does not give
+a hidden-label inventory, and an adaptive transport is still owed.
+Two attachments in this round need scrutiny before they are relied on:
+ - TerminalTransport (round 132's StoppedCoverage between the terminal program run with the installed labels and one
+   label-independent reference program, publication and cached answers included). It is a syntactic certificate
+   and contains no probability, but it is close in content to what obligation 12 is meant to show; it must be proved
+   for the campaign, not assumed for it.
+ - StoredRouting, used only by the unmodified stored-arm route: "the submitted stored bytes are an actually issued
+   suffix input". That constrains what the ADVERSARY submits, the same defect as round 161's ParsedLeafInventory.
+   The lead does not accept it as an attachment. The stored arm must instead be handled as round 162 handled reuse
+   (an accepted-only form with the residual decomposition re-checked, or a proof that acceptance forces the routing).
+General obligation 12 OPEN.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
