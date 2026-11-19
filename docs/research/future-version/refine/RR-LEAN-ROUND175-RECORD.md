@@ -62,7 +62,7 @@ No new axiom, contract, probability-law hypothesis, conditional-uniformity premi
 
 The final audit rr-r175-audit-1 exits 0, wall 0:01.47, peak RSS 4479396 KiB, swap 0. It prints all 20 new theorem axiom sets and all 21 sets from the corrected earlier modules. Each final set contains only propext, Classical.choice and Quot.sound. All launches were HOLD-gated, with one capped scope at a time: MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. The maximum peak RSS across the ten attempts is 4505988 KiB. No memory-pressure kill or missing dependency object occurred.
 
-The ordered search path is [RR-LEAN-ROUND175-LEAN-PATH.txt](RR-LEAN-ROUND175-LEAN-PATH.txt), sha256 3cd1549ac35eb8a9776263b1f6e52bc9ed295ef0fc8ef00fffc76c256118c53b. The recorded entries are relative to the lane workspace. Source revisions, source hashes, statuses and per-target metrics appear in the receipts. The updated lead branch was merged before proof work and its subsequent unrelated landing was incorporated before this record. Mac free space was checked before every commit, including the merge, and remained above 5 GiB.
+The ordered search path is [RR-LEAN-ROUND175-LEAN-PATH.txt](RR-LEAN-ROUND175-LEAN-PATH.txt), sha256 d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0. The recorded entries are relative to the lane workspace. Source revisions, source hashes, statuses and per-target metrics appear in the receipts. The updated lead branch was merged before proof work and its subsequent unrelated landing was incorporated before this record. Mac free space was checked before every commit, including the merge, and remained above 5 GiB.
 
 Obligations 8 and 12 remain at the honest-cache/reference transport and its work accounting; obligation 9 remains at the every-adversary estimate. Obligation 13 retains the existing conditional END composition, with no new numerical terminal substitution. The previous collision partition is unchanged.
 
@@ -70,3 +70,5 @@ Next deliverable: a law-level, unnormalized reference transport that handles thi
 
 Out of scope: OutsideTarget (11); FreshKS; the real program; any bit figure.
 Status: target not yet established.
+
+landing check exits 0
