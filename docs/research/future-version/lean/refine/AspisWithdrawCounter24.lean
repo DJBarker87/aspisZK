@@ -65,9 +65,9 @@ theorem invariant_counter24 (bytes : Slice U8) (master : solana_pubkey.Pubkey)
     congr 1
     have arrayValue := copied_unwrap24 (N := 8#usize) _ _ _ (by assumption) (by assumption)
     have sliceValue := range_values24 _ _ (8#usize) (16#usize) (by assumption)
-    have treeValue := tail_values24 bytes _ (80#usize) (by assumption)
+    have treeValue := tail_values24 bytes _ aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES (by assumption)
     rw [arrayValue,sliceValue,treeValue]
-    simp only [List.drop_drop,UScalar.ofNatCore_val_eq,Nat.reduceAdd,Nat.reduceSub]
+    simp only [List.drop_drop,aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES,UScalar.ofNatCore_val_eq,Nat.reduceAdd,Nat.reduceSub]
 
 #print axioms copied_unwrap24
 #print axioms range_values24
