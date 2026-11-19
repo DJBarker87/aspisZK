@@ -28,8 +28,8 @@ theorem little_endian_from_bytes24 (bytes : List U8) :
       rw [Nat.mul_add,Nat.pow_add]
       norm_num only [Nat.mul_one,Nat.reducePow]
       omega
-    change (b.bv.setWidth (8*(bs.length+1)) |||
-      ((BitVec.fromLEBytes (bs.map U8.bv)).setWidth (8*(bs.length+1)) <<< 8)).toNat =
+    change (b.bv.setWidth (8*((bs.map U8.bv).length+1)) |||
+      ((BitVec.fromLEBytes (bs.map U8.bv)).setWidth (8*((bs.map U8.bv).length+1)) <<< 8)).toNat =
         b.val + 256 * littleEndian1 bs
     rw [BitVec.toNat_or,BitVec.toNat_setWidth,BitVec.toNat_shiftLeft,BitVec.toNat_setWidth]
     simp only [List.length_cons,List.length_map,Nat.shiftLeft_eq]
