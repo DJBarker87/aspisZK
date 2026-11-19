@@ -9,6 +9,7 @@ namespace AspisRefine.BorrowFix24
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
 open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix4
 open AspisRefine.BorrowFix6Corrected AspisRefine.BorrowFix10 AspisRefine.BorrowFix16
+open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.BorrowFix13 AspisRefine.BorrowFix14
 open AspisRefine.BorrowFix18 AspisRefine.BorrowFix19 AspisRefine.BorrowFix20
 open AspisRefine.BorrowFix21 AspisRefine.BorrowFix22
 open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
@@ -25,7 +26,7 @@ theorem copied_unwrap24 {N : Usize} (s : Slice U8)
   · have same := Result.ok_injective copied
     rw [←same] at unwrapped
     have same := Result.ok_injective unwrapped
-    rw [←same]; rfl
+    rw [←same]; simp only [Array.from_val]
   · have same := Result.ok_injective copied
     rw [←same] at unwrapped
     exact False.elim (fail_not_ok unwrapped)
@@ -36,7 +37,7 @@ theorem range_values24 {T : Type} (bytes out : Slice T) (start stop : Usize)
   simp only [core.slice.index.Slice.index,core.slice.index.SliceIndexRangeUsizeSlice.index] at observed
   split at observed
   · have same := Result.ok_injective observed
-    rw [←same]; rfl
+    rw [←same]; simp only [Slice.from_val,List.slice]
   · exact False.elim (fail_not_ok observed)
 
 theorem tail_values24 {T : Type} (bytes out : Slice T) (start : Usize)
@@ -45,7 +46,7 @@ theorem tail_values24 {T : Type} (bytes out : Slice T) (start : Usize)
   simp only [core.slice.index.Slice.index,core.slice.index.SliceIndexRangeFromUsizeSlice.index] at observed
   split at observed
   · have same := Result.ok_injective observed
-    rw [←same]; rfl
+    rw [←same]; simp only [Slice.drop_val]
   · exact False.elim (fail_not_ok observed)
 
 /-- The entry counter is read symbolically; the frontier loop stays opaque. -/

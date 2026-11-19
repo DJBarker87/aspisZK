@@ -10,6 +10,7 @@ namespace AspisRefine.BorrowFix24
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
 open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix4
 open AspisRefine.BorrowFix6Corrected AspisRefine.BorrowFix10 AspisRefine.BorrowFix16
+open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.BorrowFix13 AspisRefine.BorrowFix14
 open AspisRefine.BorrowFix18 AspisRefine.BorrowFix19 AspisRefine.BorrowFix20
 open AspisRefine.BorrowFix21 AspisRefine.BorrowFix22
 open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
