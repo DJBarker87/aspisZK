@@ -46,6 +46,7 @@ def ObsLayoutConsistent20 (pool : solana_pubkey.Pubkey) (a : Fin 17 → solana_a
     [(ZeroKeyBytes20,Result.ok zero)]) ∧
   Functional13 (Assignments14 [0,0,2] (Key19 pool a) (fun i => Result.ok (Array.to_slice (bytes i)))) ∧
   (∀ i j, bytes i = bytes j → Key19 pool a i = Key19 pool a j) ∧
+  (∀ i, bytes i = ZeroKeyBytes20 → Key19 pool a i = zero) ∧
   Functional13 (Assignments14 [0,1,2,2,3]
     (fun i => (LayoutCreateSeeds20 inputs (bytes 2) bump i,pool))
     (fun i => Result.ok (core.result.Result.Ok ((a ⟨i.val,by omega⟩).key) :
@@ -78,18 +79,18 @@ theorem layout_observations_consistent20
   obtain ⟨zero',zeroCtor',zeroReturned⟩ := zeroBytes
   have same := Result.ok_injective (zeroCtor'.symm.trans zeroCtor)
   subst zero'
-  have zeroCompatible : bytes 2 = ZeroKeyBytes20 → Key19 pool a 2 = zero := by
-    intro equal
-    exact key_bytes_injective14 row _ _ _ (returned 2) (by rw [equal]; exact zeroReturned)
+  have zeroCompatible : ∀ i, bytes i = ZeroKeyBytes20 → Key19 pool a i = zero := by
+    intro i equal
+    exact key_bytes_injective14 row _ _ _ (returned i) (by rw [equal]; exact zeroReturned)
   refine ⟨assignments_functional14 _ _ _ infos,assignments_functional14 _ _ _ guards,
     assignments_functional14 _ _ _ handles,cells_at18 a images handles,
     assignments_of_implication14 _ _ _ (fun i j h => congrArg Result.ok (byteSame i j h)),?_,
     assignments_of_implication14 _ _ _ (fun i j h => congrArg (fun b => Result.ok (Array.to_slice b)) (byteSame i j h)),
-    keySame,assignments_functional14 _ _ _ ?_,?_,master,mint,checkpoint,lane⟩
+    keySame,zeroCompatible,assignments_functional14 _ _ _ ?_,?_,master,mint,checkpoint,lane⟩
   · change Functional13 [(bytes 2,Result.ok (Key19 pool a 2)),
       (ZeroKeyBytes20,Result.ok zero)]
     rw [functional_pair13]
-    exact fun equal => congrArg Result.ok (zeroCompatible equal)
+    exact fun equal => congrArg Result.ok (zeroCompatible 2 equal)
   · intro i j equal
     exact layout_create_injective20 inputs (bytes 2) bump (congrArg Prod.fst equal)
   · intro x y hx hy _
