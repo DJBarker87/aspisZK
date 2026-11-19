@@ -20,15 +20,15 @@ set_option maxRecDepth 4000 in
     unfold aspis_statement.poseidon2.internal_linear_lazy
     simp [Array.index_usize,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
-    all_goals norm_num [U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
-      UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
-      U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
     all_goals apply Aeneas.Std.Array.ext
     all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals norm_num [List.getElem_set,U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
+      UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
+      U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
-    all_goals norm_num [List.getElem_set,UScalar.ofNatCore_val_eq] at *
+    all_goals simp_all only [UScalar.ofNatCore_val_eq]
   obtain ⟨_,he,rfl⟩ := spec_result hs
   exact he
 #print axioms shl_mod3
