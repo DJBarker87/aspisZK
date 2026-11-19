@@ -26,6 +26,13 @@ def answer : (v : Option State) → Cell v → State
   | some value,_ => value
   | none,value => value
 
+theorem cell_law (v : Option State) (score : State → ℚ) :
+    (match v with
+     | some value => score value
+     | none => mean score) =
+      mean (fun s : Cell v => score (answer v s)) := by
+  cases v <;> simp only [answer,mean_const]
+
 def Samples (leafAddress : Nat → Bytes) (installed : Table Bytes State) : Round176.HashTree → Type
   | .leaf i => Cell (installed (leafAddress i))
   | .node l r => Samples leafAddress installed l × (Samples leafAddress installed r × State)
@@ -61,8 +68,7 @@ theorem product_law (a : Nat → Bytes) (installed : Table Bytes State)
   induction tree generalizing score with
   | leaf i =>
     simp only [program,partialMean,log,root,Samples]
-    generalize installed (a i) = v
-    cases v <;> simp only [answer,mean_const]
+    exact cell_law (installed (a i)) (fun value => score ([(a i,value)],value))
   | node l r il ir =>
     simp only [program,partial_bind,il,ir,partialMean,noParents]
     change _ = mean (fun pair : Samples a installed l × (Samples a installed r × State) =>
@@ -103,6 +109,7 @@ theorem two_tree_law (a b : Nat → Bytes) (left right : Round176.HashTree)
       score (log a installed left s ++ log b installed right t,
         (root a installed left s,root b installed right t)) else 0)).symm
 
+#print axioms cell_law
 #print axioms product_law
 #print axioms two_tree_law
 end PartialTree
