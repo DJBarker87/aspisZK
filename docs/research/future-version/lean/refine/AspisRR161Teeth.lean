@@ -59,7 +59,7 @@ theorem first_receipt (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byt
     change ((put emptyTable [] (H [])) (firstLeaf H).address).getD (H Round158.probe) = (firstLeaf H).label
     have addr : (firstLeaf H).address = Round158.probe := rfl
     have ne : Round158.probe ≠ [] := by
-      simp only [Round158.probe,Round157.probe,Round157.indexedAddress,Leaf.address,
+      simp [Round158.probe,Round157.probe,Round157.indexedAddress,Leaf.address,
         Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput,List.cons_ne_nil,not_false_eq_true]
     rw [addr,put,if_neg ne]
     rfl
