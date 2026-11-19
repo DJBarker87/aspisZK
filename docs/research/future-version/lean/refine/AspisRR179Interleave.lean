@@ -14,8 +14,8 @@ attribute [local irreducible] mean
 /-- A chronological, consistent public phase preserves installed cells. -/
 theorem extends_reads {I A : Type} [DecidableEq I]
     (installed current : Table I A) (tr : List (I × A))
-    (extension : Extends installed current) (valid : Round172.ReadLog current tr) :
-    Extends installed (Round167.cacheWrites tr current) := by
+    (extension : Round178.Extends installed current) (valid : Round172.ReadLog current tr) :
+    Round178.Extends installed (Round167.cacheWrites tr current) := by
   induction tr generalizing current with
   | nil => exact extension
   | cons entry rest ih =>
@@ -30,8 +30,8 @@ theorem extends_reads {I A : Type} [DecidableEq I]
 /-- The renewed tree branch also preserves every installed cell. -/
 theorem extends_partial {I A : Type} [DecidableEq I]
     (installed current : Table I A) (tr : List (I × A))
-    (extension : Extends installed current) (fresh : PartialFresh installed current tr) :
-    Extends installed (Round167.cacheWrites tr current) := by
+    (extension : Round178.Extends installed current) (fresh : PartialFresh installed current tr) :
+    Round178.Extends installed (Round167.cacheWrites tr current) := by
   induction tr generalizing current with
   | nil => exact extension
   | cons entry rest ih =>
@@ -43,7 +43,7 @@ theorem extends_partial {I A : Type} [DecidableEq I]
 /-- One tree can be replaced at its chronological position. Its current
 cache includes every preceding public phase, rather than only earlier trees. -/
 theorem tree_at_cache (a : Nat → Bytes) (tree : Round176.HashTree)
-    (installed current : Table Bytes State) (extension : Extends installed current)
+    (installed current : Table Bytes State) (extension : Round178.Extends installed current)
     (noParents : ∀ l r, installed (Fixed.nodeAddress l r) = none)
     (score : View Bytes State State → ℚ) :
     lazyMean (program a tree) current (fun v =>
@@ -59,7 +59,7 @@ public logs and their retained caches stay in their original positions.
 The terminal program and score are arbitrary. No good mass is normalized. -/
 theorem interleaved_tree_product {X O : Type}
     (a b : Nat → Bytes) (left right : Round176.HashTree)
-    (installed current : Table Bytes State) (extension : Extends installed current)
+    (installed current : Table Bytes State) (extension : Round178.Extends installed current)
     (noParents : ∀ l r, installed (Fixed.nodeAddress l r) = none)
     (middle : State → Program Bytes State X)
     (post : State → X → State → Program Bytes State O)
@@ -106,7 +106,7 @@ This is an identity for every oracle program used for that sampler. -/
 theorem prefix_interleaved_tree_product {Y X O : Type}
     (pre : Program Bytes State Y)
     (a b : Y → Nat → Bytes) (left right : Round176.HashTree)
-    (installed current : Table Bytes State) (extension : Extends installed current)
+    (installed current : Table Bytes State) (extension : Round178.Extends installed current)
     (noParents : ∀ l r, installed (Fixed.nodeAddress l r) = none)
     (middle : Y → State → Program Bytes State X)
     (post : Y → State → X → State → Program Bytes State O)
