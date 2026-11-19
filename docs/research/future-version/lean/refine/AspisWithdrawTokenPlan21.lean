@@ -46,12 +46,13 @@ theorem token_plan21 (fixed : Fixed10)
       .ok (.Ok (some (Plan21 token a hints.vault_authority))) := by
   dsimp only
   let a := Accounts20 pool token loader system nativeLoader raw
-  have uniqueA : Function.Injective (fun i => (a i).key) := unique
+  have uniqueA : Function.Injective (fun i => (a i).key)  := by simpa only [a,corrected_key20] using unique
   have ctor (i : Fin 17) : solana_pubkey.Pubkey.new_from_array (bytes ⟨i.val,by omega⟩) = .ok (a i).key :=
-    fixed.2.1.1 _ _ (returned ⟨i.val,by omega⟩)
+    fixed.2.1.1 _ _ (by simpa [Key19] using returned ⟨i.val,by omega⟩)
   have masterBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok (bytes 0) := returned 0
   have tbytes : solana_pubkey.Pubkey.to_bytes token = .ok (bytes 15) := by
-    simpa only [Key19,show (15:Fin 18).val < 17 by decide,dif_pos,a,corrected_key20,tokenKey] using returned 15
+    have value : solana_pubkey.Pubkey.to_bytes (a 15).key = .ok (bytes 15) := returned 15
+    simpa only [a,corrected_key20,tokenKey] using value
   have asref := fixed.2.2.2.2.2.2.2.2.1 _ _ masterBytes
   obtain ⟨bm,rm,bv,rv,bd,rd,empty,authPda,vaultPda,loaderId,tokenId,systemId⟩ := obs
   have eqRow := fixed.1
@@ -65,16 +66,16 @@ theorem token_plan21 (fixed : Fixed10)
       a,Accounts20,Accounts19,tokenKey,tokenId,loaderId,eqRow,core.cmp.impls.PartialEqShared.ne,
       core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,lift,bind_tc_eq]
   have end16 : Usize.wrapping_add 11#usize 5#usize = 16#usize := usize_add_eq _ _ _ (by decide)
-  have authMatch : registry.stored_bump_address_matches
+  have authMatch : AspisX2.registry.stored_bump_address_matches
       (AuthoritySeeds18 (bytes 0) hints.vault_authority) pool (a 14).key = .ok true := by
-    simp [registry.stored_bump_address_matches,authPda,combinator,
-      registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-      registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,lift,bind_tc_eq]
-  have vaultMatch : registry.stored_bump_address_matches
+    simp [AspisX2.registry.stored_bump_address_matches,authPda,combinator,
+      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
+      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,lift,bind_tc_eq]
+  have vaultMatch : AspisX2.registry.stored_bump_address_matches
       (VaultSeeds18 (bytes 0) hints.vault_token_account) pool (a 12).key = .ok true := by
-    simp [registry.stored_bump_address_matches,vaultPda,combinator,
-      registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-      registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,lift,bind_tc_eq]
+    simp [AspisX2.registry.stored_bump_address_matches,vaultPda,combinator,
+      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
+      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,lift,bind_tc_eq]
   simp only [AuthoritySeeds18] at authMatch
   simp only [VaultSeeds18] at vaultMatch
   have d0 : core.num.U64.from_le_bytes (AmountArray10 0#u8) = 0#u64 := by rfl
