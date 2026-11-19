@@ -84,7 +84,9 @@ theorem checkpoint_requires_read18 (pool : solana_pubkey.Pubkey)
   obtain ⟨value,observed⟩ := inner
   unfold pair_forest.decode_retained_pair_forest_checkpoint_account_v1 at observed
   accepted_steps observed
-  all_goals exact ⟨_,_,_,by assumption,by assumption,_,by assumption⟩
+  all_goals
+    refine ⟨_,_,_,by assumption,by assumption,_,?_⟩
+    apply mapped_source_ok10 <;> assumption
 
 /-- Sufficient stage list for the exact missing handler-success equation.
 These are local precursor hypotheses, not an adopted contract or satisfier. -/
@@ -109,11 +111,13 @@ theorem handler_from_stages18
     pair_forest.process_pair_forest_terminal_v1 solana pool (Entry18 a) data slot rent runtime =
       .ok (.Ok (),runtimeOut) := by
   have at0 : Slice.index_usize (Entry18 a) 0#usize = .ok (a 0) := by simp [Entry18,Slice.index_usize]
-  simp [pair_forest.process_pair_forest_terminal_v1,pair_forest.process_pair_forest_terminal_with_host_v1,
-    load,prepare,verify,at0,settle,Layout18,nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker,writes,
-    pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1,
+  simp only [pair_forest.process_pair_forest_terminal_v1,pair_forest.process_pair_forest_terminal_with_host_v1,
+    load,prepare,verify,at0,settle,nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker,
+    writes,lift,bind_ok,uncurry_apply_pair]
+  simp only [pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1,
     pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data,
-    returned,lift,bind_tc_eq]
+    returned,bind_ok]
+
 
 #print axioms cells_at18
 #print axioms finite_read_tables18
