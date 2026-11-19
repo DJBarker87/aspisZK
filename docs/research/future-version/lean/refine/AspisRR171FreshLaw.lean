@@ -4,6 +4,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round171
 open FS FS2 FS2.Duplex AspisV8PairedCommitment
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 attribute [local instance] Classical.propDecidable
