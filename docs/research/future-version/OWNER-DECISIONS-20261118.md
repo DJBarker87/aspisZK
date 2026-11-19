@@ -276,3 +276,20 @@ Put to the owner as one list with the recommendation to adopt each; he ticked al
 
 Scope: these four only. The class question (totality for the other standard-library rows that are stated as
 projections) remains to be put once, with each row's precondition listed.
+
+## 16. The privacy lane's drafted standard-library rows ADOPTED (owner, 19 November, about 06:45 UTC; given in the privacy lead's session, relayed)
+
+Owner's answer in the privacy lead's session: "yes to all". All are argument-determined (pure functions of their
+arguments, one universal statement each), adopted with the contract texts as drafted. In Lean they remain explicit
+hypotheses, never axioms; results that use them read "conditional on adopted std rows <names>".
+
+From the validity externals inventory (evidence/pv-i2-20261118/EXTERNALS-INVENTORY.md on codex/pv-ccomplete-20261117):
+StdVecReserveContents (a successful reserve returns the same elements in the same order; failure is allowed),
+StdArrayMapIdentityM31, StdRangeContains (lo <= x < hi), StdRangeInclusiveContains (a fresh, un-iterated range:
+lo <= x <= hi), StdOptionResidual, StdOptionBranch, StdChunks, StdChunksNext, StdIterAll, StdIterAny.
+From the degree work (Lean files on codex/pv-i3b-20261118): StdArrayMapExtensionLimbs19, StdArrayMapAddSum19,
+StdArrayMapInternal19, StdArrayMapPrepareThree19, StdArrayMapValueSelectors19, StdRangeCloneUsize19.
+
+NOT adopted by this answer: StdVecReserveRows72Success (an allocation-success claim, rejected by the privacy lead; the
+registry existence uses a per-execution antecedent and a named exclusion), and any row drafted after it, which needs its
+own answer unless proved from these.
