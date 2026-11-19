@@ -32,7 +32,7 @@ theorem return_allocation_consistent21 (result : TerminalResult18) (nextLane : A
       Result.ok (VerifiedImage21 result nextLane resultBytes).authenticated.exact_bytes)] ∧
     (VerifiedImage21 result nextLane resultBytes).authenticated.exact_bytes =
       (⟨Array.to_slice resultBytes⟩ : alloc.vec.Vec U8).deref := by
-  exact ⟨functional_singleton14 _ _,by simp [VerifiedImage21,alloc.vec.Vec.deref,alloc.vec.Vec.val]⟩
+  exact ⟨functional_singleton14 _ _,by apply Slice.ext; simp [VerifiedImage21,alloc.vec.Vec.deref,alloc.vec.Vec.val,Array.to_slice]⟩
 
 #print axioms return_allocation_consistent21
 end AspisRefine.BorrowFix21
