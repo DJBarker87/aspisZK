@@ -11,7 +11,12 @@ open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round163Core.indexedValue Round163Core.indexedLog
   Round163Core.indexedBuild Round163Core.jointRun Round168.Fixed.callCode
-  Round168.Fixed.campaign Round168.Fixed.Q
+  Round168.Fixed.campaign
+
+/-- Reuse the compiled query-count calculation instead of reducing the tree. -/
+def queryCap : Nat := 1574126
+
+theorem queryCap_eq : queryCap = Round168.Fixed.Q := Round168.Fixed.numerical_Q.symm
 
 /-- Symbolic coverage of every leaf, without expanding a height-18 tree. -/
 theorem indexed_leaf_saved_position (σ : Leaf → Nat → State) (b : Leaf)
@@ -102,7 +107,7 @@ labels at all campaign coordinates. No distinctness premise is added. -/
 theorem campaign_labels_injective (tape : Nat → State)
     (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
     (iv : State) (H : Bytes → State)
-    (clean : ¬ Round56.Collision iv Round168.Fixed.Q
+    (clean : ¬ Round56.Collision iv queryCap
       (run H (Round168.Fixed.campaign tape f D))) :
     Function.Injective (fun ap : Fin 2 × Fin Round168.Fixed.L =>
       (leafAt tape H ap.1 ap.2).label) := by
@@ -110,14 +115,14 @@ theorem campaign_labels_injective (tape : Nat → State)
   by_contra ne
   apply clean
   apply Round170.equal_saved_labels_included (Round168.Fixed.campaign tape f D) iv
-    Round168.Fixed.Q Round168.Fixed.N (Round168.Fixed.address tape) Round168.Fixed.coord
+    queryCap Round168.Fixed.N (Round168.Fixed.address tape) Round168.Fixed.coord
     (Round168.Fixed.fresh_inventory tape f D) H .C1 .C1
     (leafAt tape H ap.1 ap.2) (leafAt tape H bq.1 bq.2)
     (campaign_coordinate_saved tape f D H ap.1 ap.2)
     (campaign_coordinate_saved tape f D H bq.1 bq.2) ?_
     (campaign_coordinate_issued tape f D H ap.1 ap.2)
     (campaign_coordinate_issued tape f D H bq.1 bq.2) same
-    (Round168.Fixed.budget tape f D H)
+    (by rw [queryCap_eq]; exact Round168.Fixed.budget tape f D H)
   intro eq
   apply ne
   apply Prod.ext
@@ -130,27 +135,57 @@ theorem campaign_labels_injective (tape : Nat → State)
 theorem campaign_eligible_count (tape : Nat → State)
     (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
     (iv : State) (H : Bytes → State)
-    (clean : ¬ Round56.Collision iv Round168.Fixed.Q
+    (clean : ¬ Round56.Collision iv queryCap
       (run H (Round168.Fixed.campaign tape f D))) (a : Fin 2) :
     (eligible tape H a).card = 262142 := by
   apply eligible_count tape H a
   intro p q eq
-  exact congrArg Prod.snd (campaign_labels_injective tape f D iv H clean
-    (ap := (a,p)) (bq := (a,q)) eq)
+  have inj := campaign_labels_injective tape f D iv H clean
+  have same : (a,p) = (a,q) := inj eq
+  exact congrArg Prod.snd same
 
 /-- Joint census: two instances, two shown leaves each. The exact
 KnownLabel complement is retained, rather than the saved-coordinate count. -/
 theorem campaign_B (tape : Nat → State)
     (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
     (iv : State) (H : Bytes → State)
-    (clean : ¬ Round56.Collision iv Round168.Fixed.Q
+    (clean : ¬ Round56.Collision iv queryCap
       (run H (Round168.Fixed.campaign tape f D))) :
     (∑ a : Fin 2, (eligible tape H a).card) = 524284 := by
   simp only [campaign_eligible_count tape f D iv H clean,Fin.sum_univ_two]
 
+/-- Count distinct eligible labels, rather than only their coordinates. -/
+def eligibleLabels (tape : Nat → State) (H : Bytes → State) (a : Fin 2) : Finset State :=
+  (eligible tape H a).image (fun p => (leafAt tape H a p).label)
+
+theorem campaign_B_labels (tape : Nat → State)
+    (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
+    (iv : State) (H : Bytes → State)
+    (clean : ¬ Round56.Collision iv queryCap
+      (run H (Round168.Fixed.campaign tape f D))) :
+    (∑ a : Fin 2, (eligibleLabels tape H a).card) = 524284 := by
+  have count (a : Fin 2) : (eligibleLabels tape H a).card = (eligible tape H a).card := by
+    apply Finset.card_image_of_injective
+    intro p q eq
+    have inj := campaign_labels_injective tape f D iv H clean
+    have same : (a,p) = (a,q) := inj eq
+    exact congrArg Prod.snd same
+  simp only [count]
+  exact campaign_B tape f D iv H clean
+
+/-- A fixed unconditional numeric count would be false: all saved labels
+are already known under the constant oracle. Eligibility is value-based. -/
+theorem constant_oracle_no_eligible (tape : Nat → State) (a : Fin 2) :
+    eligible tape (fun _ => 0) a = ∅ := by
+  ext p
+  simp only [eligible,Finset.mem_filter,Finset.mem_univ,true_and,pair_known,
+    leafAt,callLeaf,Round163Core.indexedLeaf,Round89.uniformLeaf,
+    or_self,not_true_eq_false,Finset.not_mem_empty]
+
 /-- The secret inventory counts two coordinates, independently of B. -/
 theorem campaign_S : Fintype.card (Fin 2) = 2 := Fintype.card_fin 2
 
+#print axioms queryCap_eq
 #print axioms indexed_leaf_saved_position
 #print axioms callAt_saved
 #print axioms campaign_coordinate_saved
@@ -158,6 +193,8 @@ theorem campaign_S : Fintype.card (Fin 2) = 2 := Fintype.card_fin 2
 #print axioms campaign_labels_injective
 #print axioms campaign_eligible_count
 #print axioms campaign_B
+#print axioms campaign_B_labels
+#print axioms constant_oracle_no_eligible
 #print axioms campaign_S
 end AspisRR.Round173
 end
