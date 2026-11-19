@@ -36,9 +36,16 @@ theorem load_local20 (pool : solana_pubkey.Pubkey)
     (zero : a 0 = b 0) (one : a 1 = b 1) (two : a 2 = b 2) :
     pair_forest.load_terminal_inputs_v1 pool (Entry18 a) wire =
       pair_forest.load_terminal_inputs_v1 pool (Entry18 b) wire := by
-  simp only [pair_forest.load_terminal_inputs_v1,Entry18,Slice.index_usize,Slice.len,
-    core.slice.Slice.is_empty,Slice.from_val,List.length_ofFn,List.ofFn_succ,List.ofFn_zero,
-    List.getElem_cons_zero,List.getElem_cons_succ,zero,one,two]
+  have index (x : Fin 17 → solana_account_info.AccountInfo) :
+      Slice.index_usize (Entry18 x) 0#usize = .ok (x 0) ∧
+      Slice.index_usize (Entry18 x) 1#usize = .ok (x 1) ∧
+      Slice.index_usize (Entry18 x) 2#usize = .ok (x 2) := by simp [Entry18,Slice.index_usize]
+  have width (x : Fin 17 → solana_account_info.AccountInfo) : Slice.len (Entry18 x) = 17#usize := by
+    apply UScalar.eq_of_val_eq; simp [Entry18,Slice.len]
+  have nonempty (x : Fin 17 → solana_account_info.AccountInfo) : core.slice.Slice.is_empty (Entry18 x) = .ok false := by
+    simp [core.slice.Slice.is_empty,Entry18,Slice.len]
+  simp only [pair_forest.load_terminal_inputs_v1,(index a).1,(index a).2.1,(index a).2.2,
+    (index b).1,(index b).2.1,(index b).2.2,width a,width b,nonempty a,nonempty b,zero,one,two]
 
 theorem corrected_load20 (pool token loader system nativeLoader : solana_pubkey.Pubkey)
     (raw : Fin 17 → solana_account_info.AccountInfo) (wire : Slice U8) :
