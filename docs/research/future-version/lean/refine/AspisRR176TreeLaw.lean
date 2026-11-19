@@ -75,16 +75,22 @@ theorem renewal_tree_law (leafAddress : Nat → Bytes) (tree : HashTree)
   | leaf i => rfl
   | node l r il ir =>
     simp only [program,renewal_bind,il,ir,Round171.renewalMean]
-    simp only [sampleLog,sampleRoot]
-    rw [mean_prod]
+    change _ = mean (fun pair : Samples l × (Samples r × State) =>
+      score (sampleLog leafAddress l pair.1 ++ sampleLog leafAddress r pair.2.1 ++
+        [(Fixed.nodeAddress (sampleRoot l pair.1) (sampleRoot r pair.2.1),pair.2.2)],pair.2.2))
+    rw [mean_prod (fun (left : Samples l) (rest : Samples r × State) =>
+      score (sampleLog leafAddress l left ++ sampleLog leafAddress r rest.1 ++
+        [(Fixed.nodeAddress (sampleRoot l left) (sampleRoot r rest.1),rest.2)],rest.2))]
     apply mean_congr
     intro left
-    rw [mean_prod]
+    rw [mean_prod (fun (right : Samples r) (root : State) =>
+      score (sampleLog leafAddress l left ++ sampleLog leafAddress r right ++
+        [(Fixed.nodeAddress (sampleRoot l left) (sampleRoot r right),root)],root))]
     apply mean_congr
     intro right
     apply mean_congr
     intro root
-    simp only [sampleLog,sampleRoot,List.append_assoc,List.append_nil]
+    rw [List.append_assoc]
 
 /-- The exact original lazy tree, on its fresh subdistribution, equals
 independent syntactic-cell draws with the same indicator and complete log. -/
