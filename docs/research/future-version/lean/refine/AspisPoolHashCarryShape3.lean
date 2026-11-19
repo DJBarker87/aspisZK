@@ -1,4 +1,5 @@
-import AspisPoolHashRootJoinClosed3
+import AspisPoolHashRootJoin3
+import AspisPoolHashValidate3
 
 /-! A carry invariant retains both the reset prefix and the untouched suffix. -/
 set_option autoImplicit false

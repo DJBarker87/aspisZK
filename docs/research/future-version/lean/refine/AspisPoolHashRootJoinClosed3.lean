@@ -52,6 +52,7 @@ theorem reconstruction_join3 (tree : Tree12) (empty : EmptyRoots12) (level : Usi
     empty_read_level3 empty level hl]
   have join := reconstruction_prefix3 tree.next_leaf_index tree.frontier empty level.val hl chain zeros
   rw [idx,zeroIdx,←depth] at join
+  simp only [UScalar.ofNatCore_val_eq]
   rw [join]
 
 #print axioms reconstruction_prefix3
