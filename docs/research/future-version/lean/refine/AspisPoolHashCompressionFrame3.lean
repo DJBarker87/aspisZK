@@ -42,8 +42,27 @@ theorem compression_from_cell3 (left right : Digest12) (out : State)
     unfold aspis_statement.poseidon2.merkle_node_compress_v3
       aspis_statement.poseidon2.DIGEST_ELEMS aspis_statement.poseidon2.POSEIDON2_WIDTH
     step*
-    all_goals try ((first | rw [i_post] | rw [i1_post]); rw [sub]; scalar_tac)
-    all_goals trace_state
+    case out => exact out
+    all_goals have copied : (index_mut_back1 s5).val = left.val++right.val := by
+      simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice,Slice.from_val]
+      simp [Array.repeat,List.setSlice!,left.length_eq,right.length_eq,List.take_append,List.drop_append]
+    all_goals try ((first | rw [i_post] | rw [i1_post]); rw [sub];
+      simp only [index_val3,UScalar.ofNatCore_val_eq]; omega)
+    case hx =>
+      have canonical := hr (right.val[7]'(by simp)) (List.getElem_mem (by simp))
+      simp only [Canon,m_post,copied,i_post,sub,index_val3]
+      simpa [List.getElem_append,left.length_eq] using canonical
+    case cell =>
+      have stateEq : state3 = compressionInput3 left right := by
+        apply Aeneas.Std.Array.ext
+        simp only [state3_post,Array.set_val_eq,m1_post,m_post,copied,i_post,i1_post,sub,index_val3,
+          compressionInput3,Array.make_val]
+        simp [List.getElem_append,left.length_eq]
+      rw [stateEq]
+      exact cell
+    all_goals step*
+    all_goals simp_all only [firstDigest3]
+
   obtain ⟨_,he,rfl⟩ := spec_result hs
   simpa only [aspis_statement.pool_v1.format.pool_v1_tree_parent] using he
 
