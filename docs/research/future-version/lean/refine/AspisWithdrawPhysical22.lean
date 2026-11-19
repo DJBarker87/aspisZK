@@ -39,9 +39,9 @@ theorem entry_selected22 (a : Fin 17 → solana_account_info.AccountInfo)
     have bad : ¬ i.val < (Entry18 a).val.length := by simpa [Entry18] using h
     simp [Slice.index_usize,bad] at member
   refine ⟨⟨i.val,bound⟩,?_⟩
-  have at : Slice.index_usize (Entry18 a) i = .ok (a ⟨i.val,bound⟩) := by
+  have selected : Slice.index_usize (Entry18 a) i = .ok (a ⟨i.val,bound⟩) := by
     simp [Entry18,Slice.index_usize,bound]
-  exact (Result.ok_injective (at.symm.trans member)).symm
+  exact (Result.ok_injective (selected.symm.trans member)).symm
 
 theorem entry_rows22 (a : Fin 17 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key)) (cells : PoolCellBytes)
@@ -57,11 +57,13 @@ theorem entry_rows22 (a : Fin 17 → solana_account_info.AccountInfo)
     obtain ⟨j,rfl⟩ := entry_selected22 a i info member
   · change cells (a j).data = (EntryWorld22 a cells lamports rest (a j).key).copied_data.deref
     rw [entry_at22 a unique cells lamports rest j]
-    rfl
+    simp [InfoCopy10,alloc.vec.Vec.deref,alloc.vec.Vec.val]
   · change lamports (a j).lamports = (EntryWorld22 a cells lamports rest (a j).key).copied_lamports
     rw [entry_at22 a unique cells lamports rest j]
+    rfl
   · change (EntryWorld22 a cells lamports rest (a j).key).copied_owner = (a j).owner
     rw [entry_at22 a unique cells lamports rest j]
+    rfl
 
 theorem metadata22 (a : Fin 17 → solana_account_info.AccountInfo) (images : Fin 17 → Slice U8)
     (handles : Function.Injective (fun i => (a i).data)) (lamports : PoolCellLamports)
@@ -97,9 +99,9 @@ theorem source_sites_unique22 (pool : solana_pubkey.Pubkey)
   have values := core.result.Result.Ok.inj prepared
   have hk := pair_forest.PairForestSpendPageV1.SamePage.inj (congrArg (fun t => t.1.page) values)
   subst k
-  have mn := congrArg (fun t => t.2.1) values
+  have mn : m = n := congrArg (fun t => t.2.1) values
   subst n
-  have pq := Option.some.inj (congrArg (fun t => t.2.2.1) values)
+  have pq : p = q := Option.some.inj (congrArg (fun t => t.2.2.1) values)
   subst q
   have de := core.result.Result.Ok.inj (Result.ok_injective (one.2.2.2.1.symm.trans two.2.2.2.1))
   subst e
