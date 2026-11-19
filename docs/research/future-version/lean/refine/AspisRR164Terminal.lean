@@ -119,7 +119,10 @@ theorem terminal_bound (T : Trace SRun (Outcome × Bool)) (D : LiteralByteProtoc
     have event : ∃ i input origin, (origin,input) ∈ Round133.terminalReads D (run K T) ∧
         Round133.QueryOrigin origin ∧ Round56.SuppliedLabel input (labels i) :=
       ⟨i,input,origin,List.mem_of_getElem? read,eligible,by simpa only [eq,atLabel] using window⟩
-    simpa only [Option.elim_some,if_pos arm,if_pos event] using (le_refl (1:ℚ))
+    change (if TerminalArm D (run K T) then (1:ℚ) else 0) ≤
+      if ∃ i input origin, (origin,input) ∈ Round133.terminalReads D (run K T) ∧
+        Round133.QueryOrigin origin ∧ Round56.SuppliedLabel input (labels i) then 1 else 0
+    rw [if_pos arm,if_pos event]
   · simp only [if_neg arm,Option.elim_some]; split <;> norm_num
 
 #print axioms event_log_law
