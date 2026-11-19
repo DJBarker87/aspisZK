@@ -54,7 +54,8 @@ theorem relative_whole_and_consistent17m
        pageBump vaultBump authorityBump masterImage laneImage pageImage rootBytes inputs cells lamports base g r back →
      HandlerSuccess10 pool a rent runtime runtime ∧ HypothesesExceptHandler10 pool token a cells lamports root ∧
      Antecedent16 pool token a OneData10 rent runtime runtime cells lamports root
-       (EntryInstruction10 pool a) 1#usize 1#usize 1 ∧ TokenFrame17m root) := by
+       (EntryInstruction10 pool a) 1#usize 1#usize 1 ∧ TokenFrame17m root ∧
+     WritePhysicalAdmission16 pool a OneData10 root) := by
   dsimp only
   obtain ⟨zero,bytes,masterImage,laneImage,inputs,rootBytes,pageImage,masterValue,consistent,atCells,returned,whole⟩ :=
     relative_whole_and_consistent15 pool token loader vaultAuthority raw
@@ -71,8 +72,8 @@ theorem relative_whole_and_consistent17m
   have chosenIx := congrArg Prod.fst chosen
   dsimp only [Prod.fst] at chosenIx
   rw [← chosenIx] at built'
-  exact ⟨handler,hyp,antecedent,
-    witness_token_frame17m pool token _ _ _ _ _ _ _ _ _ _ _ built'⟩
+  have frame := witness_token_frame17m pool token _ _ _ _ _ _ _ _ _ _ _ built'
+  exact ⟨handler,hyp,antecedent,frame,write_physical_admission17m antecedent frame⟩
 
 #print axioms relative_whole_and_consistent17m
 end AspisRefine.BorrowFix18m
