@@ -72,7 +72,12 @@ theorem blocks_eval {O : Type} (coins : Fin Round168.coinCount)
     (H : Bytes → State) :
     blocksView (eval H (blocksProgram coins salt post)).2 = eval H (phaseProgram coins salt post) := by
   simp only [blocksProgram,blocksView,phaseProgram,phaseChain,middlePhase,tailPhase,
-    eval_bind,Round87.capture_eval,eval,List.append_assoc]
+    eval_bind,Round87.capture_eval,eval,List.append_assoc,List.nil_append,List.append_nil]
+
+def markedScore {O : Type} (t : Table Bytes State)
+    (score : View Bytes State Public → View Bytes State State → View Bytes State Unit →
+      View Bytes State State → View Bytes State O → ℚ) (b : Blocks O) : ℚ :=
+  if blocksFresh t b then score b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2 else 0
 
 /-- The chronological mean is the original phase observation with both
 freshness markers applied after collecting the complete execution. -/
@@ -85,6 +90,8 @@ theorem blocks_indicator_law {O : Type} (coins : Fin Round168.coinCount)
       (fun v => if blocksFresh (Round174.stagedTable coins salt labels) v.2 then
         score v.2.1 v.2.2.1 v.2.2.2.1 v.2.2.2.2.1 v.2.2.2.2.2 else 0) =
       chronologicalMean coins salt labels post score := by
+  change lazyMean (blocksProgram coins salt post) (Round174.stagedTable coins salt labels)
+    (fun v => markedScore (Round174.stagedTable coins salt labels) score v.2) = _
   unfold blocksProgram chronologicalMean
   rw [captured_bind]
   apply lazyMean_congr
@@ -106,9 +113,9 @@ theorem blocks_indicator_law {O : Type} (coins : Fin Round168.coinCount)
     · rw [if_pos hr,captured_bind]
       apply lazyMean_congr
       intro z
-      simp only [lazyMean,blocksFresh,hl,hr,and_self,ite_true]
+      simp only [lazyMean,markedScore,blocksFresh,hl,hr,and_self,ite_true]
     · rw [if_neg hr,captured_bind]
-      simp only [lazyMean,blocksFresh,hl,hr,and_false,ite_false,lazyMean_const]
+      simp only [lazyMean,markedScore,blocksFresh,hl,hr,and_false,ite_false,lazyMean_const]
   · rw [if_neg hl,captured_bind]
     apply Eq.trans _ (lazyMean_const _ _ 0)
     apply lazyMean_congr
@@ -118,7 +125,7 @@ theorem blocks_indicator_law {O : Type} (coins : Fin Round168.coinCount)
     apply lazyMean_congr
     intro r
     rw [captured_bind]
-    simp only [lazyMean,blocksFresh,hl,false_and,ite_false,lazyMean_const]
+    simp only [lazyMean,markedScore,blocksFresh,hl,false_and,ite_false,lazyMean_const]
 
 #print axioms lazy_bind
 #print axioms captured_bind
