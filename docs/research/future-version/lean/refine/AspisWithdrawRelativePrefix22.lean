@@ -99,7 +99,7 @@ theorem relative_prefix22
   obtain ⟨layoutObs,markerObs,tokenObs,systemId,nativeId,lamports,exempt⟩ := obs
   have oldObs : ObsLoad19 pool (Accounts19 pool token loader system raw') (bytes 17) (bytes 1)
       inputs masterImage checkpointImage laneImage g r := by
-    simpa [ObsLoad19,ObsCheckpoint19,a,Accounts20] using layoutObs.1
+    simpa [ObsLoad19,ObsCheckpoint19,a,Accounts22,Accounts20,raw'] using layoutObs.1
   have loaded : pair_forest.load_terminal_inputs_v1 pool (Entry18 a) wire = .ok (.Ok inputs) := by
     rw [corrected_load20]; exact load g r oldObs
   have fields := load_fields20 pool a wire (Array.to_slice requestImage) hints inputs
