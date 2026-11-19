@@ -28,17 +28,17 @@ theorem earlier_read_cached (H : Bytes → State) (before : List (Bytes × State
 build, even after the complete transcript and challenge have been read. -/
 theorem opening_replays_hit (σ : Leaf → Nat → State) (b : Leaf)
     (H : Bytes → State) (n : Nat) (x : Public) (t : Table Bytes State) :
-    let prefix := Round163Core.indexedLog σ b H (n+1) 0 ++
+    let pre := Round163Core.indexedLog σ b H (n+1) 0 ++
       Round77.buildLog H x (Round163Core.indexedValue σ b H (n+1) 0) Round87.payload 71 ++
       [(Fixed.challengeInput (Round77.buildState H x
         (Round163Core.indexedValue σ b H (n+1) 0) Round87.payload 71),
         H (Fixed.challengeInput (Round77.buildState H x
           (Round163Core.indexedValue σ b H (n+1) 0) Round87.payload 71))) ]
-    let cache := Round167.cacheWrites prefix t
+    let cache := Round167.cacheWrites pre t
     cache (Round163Core.indexedAddress σ b 0) = some (H (Round163Core.indexedAddress σ b 0)) ∧
     cache (Round163Core.indexedAddress σ b 1) = some (H (Round163Core.indexedAddress σ b 1)) := by
-  intro prefix cache
-  have consistent : ∀ entry ∈ prefix, entry.2 = H entry.1 := by
+  intro pre cache
+  have consistent : ∀ entry ∈ pre, entry.2 = H entry.1 := by
     intro entry mem
     rcases List.mem_append.mp mem with old | last
     · rcases List.mem_append.mp old with tree | chain
@@ -50,9 +50,9 @@ theorem opening_replays_hit (σ : Leaf → Nat → State) (b : Leaf)
     · cases List.mem_singleton.mp last
       rfl
   constructor
-  · exact earlier_read_cached H prefix t _ consistent
+  · exact earlier_read_cached H pre t _ consistent
       (List.mem_append_left _ (List.mem_append_left _ (Round163Core.indexed_leaf_mem σ b H (n+1))))
-  · exact earlier_read_cached H prefix t _ consistent
+  · exact earlier_read_cached H pre t _ consistent
       (List.mem_append_left _ (List.mem_append_left _ (Round163Core.indexed_second_mem σ b H n)))
 
 /-- The actual two opening addresses are not logical writes. This is a
@@ -98,7 +98,7 @@ theorem round168_END_logical_law (coins : Fin Round168.coinCount)
   intro T
   exact logical_reads_law _ _ _
 
-/-- Any repeated address in any actual END prefix is already a cache hit.
+/-- Any repeated address in any actual END pre is already a cache hit.
 This includes the terminal verifier and all honest semantic replays. -/
 theorem round168_END_repeat_hit (coins : Fin Round168.coinCount)
     (adv : Adversary) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
