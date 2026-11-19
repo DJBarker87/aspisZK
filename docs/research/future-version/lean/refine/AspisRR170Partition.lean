@@ -71,7 +71,11 @@ theorem mass_charged_once (T : Trace SRun (Outcome × Bool))
   apply OracleProgramLawExt.lazyMean_eq_of_eval
   intro H
   rw [Round104.materialize_eval]
-  simpa using (events_charged_once T D iv Q N address coord source H (budget H)).2
+  have checked := (events_charged_once T D iv Q N address coord source H (budget H)).2
+  by_cases hit : Round56.Collision iv Q (run H T) ∨ Round67.DuplicateHonestLeaf (run H T) ∨
+      Round164.TerminalArm D (run H T) ∨ Round80.Outside2 D (run H T)
+  · simpa only [if_pos hit] using checked
+  · simpa only [if_neg hit] using checked
 
 #print axioms charges_disjoint
 #print axioms events_charged_once
