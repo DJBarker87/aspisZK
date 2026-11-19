@@ -33,12 +33,22 @@ theorem handler_stages24
     pair_forest.write_terminal_accounts_v1 (Entry18 a) layout inputs.lane verified marker.encoded_marker created =
       .ok (.Ok ()) := by
   have at0 : Slice.index_usize (Entry18 a) 0#usize = .ok (a 0) := by simp [Entry18,Slice.index_usize]
-  unfold pair_forest.process_pair_forest_terminal_v1 pair_forest.process_pair_forest_terminal_with_host_v1 at success
-  simp only [at0,bind_ok] at success
+  unfold pair_forest.process_pair_forest_terminal_v1 at success
+  obtain ⟨⟨result,run,unit⟩,call,done⟩ := bind_ok_inv _ _ _ success
+  have equal := Result.ok_injective done
+  have resultEq := congrArg Prod.fst equal
+  have runtimeEq := congrArg Prod.snd equal
+  simp only at resultEq runtimeEq
+  subst result; subst run; cases unit
+  unfold pair_forest.process_pair_forest_terminal_with_host_v1 at call
+  simp only [at0,bind_ok] at call
+  have success := call
   accepted_steps success
   all_goals
     have he := Result.ok_injective success
-    cases he
+    have runtimeEq := congrArg (fun x => x.2.1) he
+    simp only at runtimeEq
+    rw [← runtimeEq]
     exact ⟨_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,by assumption⟩
 
 #print axioms handler_stages24
