@@ -53,8 +53,8 @@ theorem plan_count16
   split at observed
   · accepted_steps observed
   · rename_i noDiff
-    have same : (8#usize) = count := by simpa using noDiff
-    exact same.symm
+    apply UScalar.eq_of_val_eq
+    simpa using noDiff
 
 theorem select_eight16
     (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
@@ -70,7 +70,7 @@ theorem select_eight16
     first
     | solve | have impossible := congrArg (fun x => x.2.2.val) he
       norm_num [pair_forest.FOREST_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT,
-        pair_forest.FOREST_DEPOSIT_ROLLOVER_ACCOUNT_COUNT] at impossible
+        pair_forest.FOREST_DEPOSIT_ROLLOVER_ACCOUNT_COUNT,UScalar.ofNatCore_val_eq] at impossible
     | have hs := congrArg (fun x => x.2.1) he
       have hm := congrArg Prod.fst he
       exact ⟨_,hm.symm,hs.symm⟩
