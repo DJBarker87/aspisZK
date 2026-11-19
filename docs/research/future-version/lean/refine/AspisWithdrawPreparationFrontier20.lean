@@ -43,9 +43,9 @@ theorem marker_zero20 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
     nullifier.classify_nullifier_marker_account_v1 pool info = .ok (.Ok .PopulateProgramOwnedZeroed) := by
   have eqRow := fixed.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  simp [nullifier.classify_nullifier_marker_account_v1,owner,signer,writable,executable,
+  simp only [nullifier.classify_nullifier_marker_account_v1,owner,signer,writable,executable,
     eqRow,borrow,read,array_len12,aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES,
-    page_zero3,lift,bind_tc_eq]
+    page_zero3,bind_ok,decide_true,Bool.false_eq_true,ite_false,ite_true,bne_self_eq_false]
 
 /-- Exact next source obligation after the proved layout and payer check.
 It is a necessary condition, not a hypothesis of a successful-handler witness. -/
@@ -55,7 +55,7 @@ theorem preparation_requires_marker20 (pool : solana_pubkey.Pubkey)
     (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (prepared : pair_forest.PairForestSpendLayoutV1 × nullifier.PlannedPairForestNullifierMarkerV1 ×
       Option vault.LegacyWithdrawalTransferPlanV1 × Option Usize)
-    (public : inputs.request.public = .Withdrawal pub)
+    (requestPublic : inputs.request.public = .Withdrawal pub)
     (keyBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok masterBytes)
     (layout : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry18 a) inputs.lane inputs.withdrawal inputs.hints =
       .ok (.Ok (Layout18 header)))
@@ -69,7 +69,7 @@ theorem preparation_requires_marker20 (pool : solana_pubkey.Pubkey)
   have at5 : Slice.index_usize (Entry18 a) 5#usize = .ok (a 5) := by simp [Entry18,Slice.index_usize]
   have at6 : Slice.index_usize (Entry18 a) 6#usize = .ok (a 6) := by simp [Entry18,Slice.index_usize]
   unfold pair_forest.prepare_terminal_marker_v1 at success
-  simp only [at0,layout,Layout18,at4,at5,at6,payer,keyBytes,public,
+  simp only [at0,layout,Layout18,at4,at5,at6,payer,keyBytes,requestPublic,
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.transition_kind,
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.nullifier,
     core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at success
