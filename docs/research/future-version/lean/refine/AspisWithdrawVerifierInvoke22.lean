@@ -64,6 +64,7 @@ theorem verifier_invoke22 (fixed : Fixed10)
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   unfold ObsVerifierCall22 VerifierInstruction18 VerifierInfos18 at call
   rw [selected] at call
+  have width : aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES = .ok 792#usize := by decide
   unfold pair_forest_dispatch.invoke_pair_forest_terminal_with_runtime_v1
   rw [selected,program]
   simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
@@ -74,8 +75,8 @@ theorem verifier_invoke22 (fixed : Fixed10)
     pair_forest_dispatch.SolanaPairForestVerifierRuntimeV1.Insts.Aspis_poolPair_forest_dispatchPairForestVerifierRuntimeV1,
     pair_forest_dispatch.SolanaPairForestVerifierRuntimeV1.Insts.Aspis_poolPair_forest_dispatchPairForestVerifierRuntimeV1.invoke_for_return_data_v1,
     call,selected,core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,eqRow,
-    alloc.vec.Vec.len,alloc.vec.Vec.val,alloc.vec.Vec.deref,Array.to_slice,
-    aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES,
+    alloc.slice.Slice.into_vec,alloc.vec.Vec.len,alloc.vec.Vec.val,alloc.vec.Vec.deref,
+    width,bytes.length_eq,
     decoded,allocation,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms verifier_invoke22
