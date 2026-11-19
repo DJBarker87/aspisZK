@@ -18,7 +18,8 @@ theorem fixed_leaf_frame (salt : Fin Round168.Fixed.N → State) (a : Fin 2) (i 
   let l : Leaf := { Round156.base a.val with tag := treeTag .C1, payload := List.replicate 480 0, salt := salt (leafCoord a i) }
   have h : SourceLeaf .C1 l := ⟨rfl,List.length_replicate⟩
   simpa only [l,fixedLeaf,Round168.leafAddress,Round166.leafAddress,Leaf.address,
-    Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput] using (Frame.leaf (x := Round155.fixedPublic) .C1 l h)
+    Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput,
+    List.cons_append,List.nil_append,List.append_assoc] using (Frame.leaf (x := Round155.fixedPublic) .C1 l h)
 
 theorem tree_input_frame (salt : Fin Round168.Fixed.N → State) (a : Fin 2)
     (H : Bytes → State) (tree : Round176.HashTree) (input : Bytes)
@@ -67,7 +68,7 @@ theorem sampler_tree_disjoint (coins : Fin Round168.coinCount)
       obtain ⟨sub,_,eq⟩ := List.mem_map.mp hi
       cases sub with
       | leaf i =>
-        exact Or.inl (by rw [← eq]; exact Round166.leafAddress_length salt (leafCoord a i))
+        exact Or.inl (by rw [← eq]; simpa only [address,fixedLeaf] using Round166.leafAddress_length salt (leafCoord a i))
       | node l r =>
         exact Or.inr (by rw [← eq]; simp [address,Fixed.nodeAddress,bytes_length])
     · exact Or.inr ((frame_signature node).2)
