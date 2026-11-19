@@ -10,7 +10,8 @@ open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round102.install Round163Core.indexedValue Round163Core.indexedLog
-  Round168.Fixed.campaign Round168.campaign
+  Round168.Fixed.campaign Round168.campaign Round168.Fixed.saltAt
+  Round177.callLeafAddress program Round174.stagedTable
 open Round176.HashTree
 
 def pairTreeLog (tape : Nat → State) (H : Bytes → State) : List (Bytes × State) :=
@@ -30,7 +31,7 @@ theorem campaign_pair_nodup (tape : Nat → State)
   have included (a : Fin 2) (input : Bytes)
       (mem : input ∈ (perfect 18 0).inputs (Round177.callLeafAddress tape H a) H) :
       input ∈ (run H (Round168.Fixed.campaign tape f D)).1.map Prod.fst := by
-    rw [perfect_inputs] at mem
+    rw [Round177.callLeafAddress,perfect_inputs] at mem
     obtain ⟨entry,mem,rfl⟩ := List.mem_map.mp mem
     exact List.mem_map.mpr ⟨entry,Round176.campaign_tree_included tape f D H a entry mem,rfl⟩
   have separate := SeparateTrees.inputs_disjoint (Round177.callLeafAddress tape H 0)
@@ -39,8 +40,8 @@ theorem campaign_pair_nodup (tape : Nat → State)
       intro i hi j hj same
       have ib := (perfect_leaf_bounds 18 0 i hi).2
       have jb := (perfect_leaf_bounds 18 0 j hj).2
-      have il : i < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul] using ib
-      have jl : j < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul] using jb
+      have il : i < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul,show (2:Nat)^18 = Round168.Fixed.L from rfl] using ib
+      have jl : j < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul,show (2:Nat)^18 = Round168.Fixed.L from rfl] using jb
       have eq : (Round173.leafAt tape H 0 ⟨i,il⟩).label =
           (Round173.leafAt tape H 1 ⟨j,jl⟩).label := congrArg H same
       have inject := Round173.campaign_labels_injective tape f D iv H (by
@@ -59,8 +60,8 @@ theorem campaign_pair_nodup (tape : Nat → State)
   refine ⟨Round176.campaign_tree_inputs_nodup tape f D iv H clean 0,
     Round176.campaign_tree_inputs_nodup tape f D iv H clean 1,?_⟩
   intro x hx y hy same
-  exact separate x (by simpa only [perfect_inputs] using hx)
-    y (by simpa only [perfect_inputs] using hy) same
+  exact separate x (by simpa only [Round177.callLeafAddress,perfect_inputs] using hx)
+    y (by simpa only [Round177.callLeafAddress,perfect_inputs] using hy) same
 
 /-- Round177's all-fresh mismatch is repaired at the actual staged cache:
 installed leaf hits are allowed; every other cell is a logical first write. -/
@@ -80,6 +81,7 @@ theorem staged_pair_partial_fresh (coins : Fin Round168.coinCount)
   have exactLog : (eval K p).1 = pairTreeLog tape K := by
     simp only [p,eval_bind,perfect_program,Round163Core.indexed_eval,eval,List.append_nil,pairTreeLog,
       Round177.callLeafAddress]
+    rfl
   have valid := Round172.eval_read_log p t H
   change Round172.ReadLog t (eval K p).1 at valid
   rw [exactLog] at valid
