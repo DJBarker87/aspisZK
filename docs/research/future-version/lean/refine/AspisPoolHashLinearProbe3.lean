@@ -1,4 +1,4 @@
-import AspisPoolHashMatExact3
+import AspisPoolHashMatProbe3
 import AspisPoolHashLinearCell3
 /-! A bounded nonzero linear-helper certificate using symbolic matrix semantics. -/
 set_option autoImplicit false
@@ -17,7 +17,7 @@ set_option maxRecDepth 4000 in
   have hs : aspis_statement.poseidon2.external_linear_lazy
     (Array.make 16#usize [736660429#u32,1074178728#u32,1451789699#u32,939883807#u32,692585440#u32,1640685314#u32,899947175#u32,1969658055#u32,275460380#u32,1544665175#u32,2095855039#u32,1640914777#u32,1008203663#u32,528313886#u32,409763953#u32,1635569433#u32]) ⦃ fun out => out = (Array.make 16#usize [1413039620#u32,424771284#u32,357939999#u32,264476178#u32,1354857477#u32,887956143#u32,718525645#u32,58980122#u32,1099711526#u32,1390287472#u32,1610966340#u32,1397489758#u32,2119675089#u32,1469160516#u32,86623777#u32,882586544#u32]) ⦄ := by
     unfold aspis_statement.poseidon2.external_linear_lazy
-    simp [Array.index_usize,lift,bind_ok]
+    simp [Array.index_usize,lift,bind_ok,mat_probe_0_3,mat_probe_1_3,mat_probe_2_3,mat_probe_3_3]
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
