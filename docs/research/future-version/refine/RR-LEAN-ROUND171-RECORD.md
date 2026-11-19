@@ -90,3 +90,5 @@ Status: target not yet established.
 All compilation used the X20 overlay and unchanged dependency objects by reference, one HOLD-gated scope at a time, with MemoryHigh 6 GiB, MemoryMax 8 GiB and MemorySwapMax 0. The maximum peak RSS was 6212340 KiB; swap was zero. Source changes precede every retry. The combined audit changed when the positive-clean-mass module was added; no unchanged compile or package-wide replay was repeated.
 
 origin/future-version was current before the first compile. The later lead changes were merged at 9938a1b01d5; they add no change to the imported RR dependency sources. Free disk was checked before every commit, including that merge, and remained above 5 GiB. Only new round171 Lean files and records are added; the requested obligation-list append is the only existing lane document changed.
+
+landing check exits 0
