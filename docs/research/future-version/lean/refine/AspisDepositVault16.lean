@@ -53,10 +53,12 @@ theorem identity_vault16
   accepted_steps success
   all_goals repeat' (source_option10 success <;> accepted_steps success)
   all_goals
-    have matched : (a 6).key = _ := ne_false16 row (by assumption)
-    refine ⟨_,?_⟩
-    rw [matched]
-    assumption
+    have found : ∃ out : solana_pubkey.Pubkey × U8,
+        vault.pool_v1_vault_token_account_address pool (a 0).key = .ok out ∧ (a 6).key = out.1 := by
+      refine ⟨_,by assumption,?_⟩
+      exact ne_false16 row (by assumption)
+    obtain ⟨out,returned,matched⟩ := found
+    exact ⟨out.2,by simpa only [matched] using returned⟩
 
 variable {pool token : solana_pubkey.Pubkey} {a : Fin 8 → solana_account_info.AccountInfo}
   {data : Slice U8} {rent : solana_rent.Rent} {runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1}
