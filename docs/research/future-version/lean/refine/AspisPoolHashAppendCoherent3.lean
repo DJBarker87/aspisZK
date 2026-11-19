@@ -56,7 +56,7 @@ theorem append_coherent3 : TreeAppendCoherentGoal3 := by
       simpa only [UScalar.ofNatCore_val_eq] using full
     refine ⟨⟨nextIndex,c,f⟩,⟨n,nextIndex,c,history⟩,?_,nv,rfl,rfl,rfl,inv.2.1,inv.1,nextShape,valid⟩
     unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
-    simp only [capacity,ncap,ite_false,carry,bind_ok,uncurry_apply_pair,lift,levelEq,ite_true,location]
+    simp only [capacity,ncap,ite_false,carry,bind_ok,uncurry_apply_pair,lift,levelEq,ite_true,location,nextIndex]
   · have small : l.val < 20 := by have := inv.2.2.1; omega
     have zero := stop.resolve_left full
     have nextBound : nextIndex.val < 2^20 := by
@@ -85,7 +85,7 @@ theorem append_coherent3 : TreeAppendCoherentGoal3 := by
       scalar_tac
     unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
     simp only [capacity,ncap,ite_false,carry,bind_ok,uncurry_apply_pair,lift,levelNe,
-      update,aspis_core.field.M31.ZERO,reconstruction,location]
+      update,aspis_core.field.M31.ZERO,reconstruction,location,nextIndex,nextF]
 
 #print axioms TreeAppendCoherentGoal3
 #print axioms validate_full3
