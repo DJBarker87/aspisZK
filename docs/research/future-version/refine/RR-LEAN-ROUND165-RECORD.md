@@ -201,7 +201,9 @@ transport; RR-LEAN-ROUND160-RECEIPTS.json for fixed-address pre-sampling;
 RR-LEAN-ROUND162-RECEIPTS.json for accepted-reuse binding and endpoint;
 RR-LEAN-ROUND164-RECEIPTS.json for the conditional terminal bound.
 The initial merge of origin/future-version was already up to date at
-de13e138583. Mac free space was checked before every commit and stayed above
+de13e138583. Final integration merged origin/future-version2f53b11f599;
+that merge changes no source or environment, so the exact-source evidence is
+retained. Mac free space was checked before every commit and stayed above
 5GiB. Source was committed before each compile.
 
 landing check exits 0
