@@ -10,6 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] mean Round102.install
 
 /-- The exact salted leaf frame of the round163 campaign. -/
 def leafAddress (salt : Fin Round163.N → State) (i : Fin Round163.N) : Bytes :=
@@ -17,7 +18,8 @@ def leafAddress (salt : Fin Round163.N → State) (i : Fin Round163.N) : Bytes :
 
 theorem leafAddress_length (salt : Fin Round163.N → State) (i : Fin Round163.N) :
     (leafAddress salt i).length = 514 := by
-  simp [leafAddress,bytes_length]
+  simp only [leafAddress,List.length_append,List.length_cons,List.length_nil,
+    List.length_replicate,bytes_length]
 
 theorem derivation_length (i : Fin Round163.N) : (Round163.address i).length = 138 := by
   norm_num [Round163.address,Round163.derive,Round84.privateTag,bytes_length]
@@ -34,8 +36,9 @@ theorem leafAddress_injective (salt : Fin Round163.N → State)
   intro i j eq
   apply distinct
   apply ReadScope.bytes_injective
-  have tail := congrArg (fun a : Bytes => a.drop 482) eq
-  simpa [leafAddress,List.drop_append] using tail
+  let l := Round163Core.indexedLeaf (fun _ _ => salt i) (Round156.base 0) 0 0 0
+  let m := Round163Core.indexedLeaf (fun _ _ => salt j) (Round156.base 0) 0 0 0
+  exact congrArg bytes (Round124.address_salt l m eq)
 
 /-- This is the original END experiment, including its terminal verifier.
 The entire observation event is preserved, not just the leaf marginals. -/
@@ -109,6 +112,7 @@ theorem actual_leaf_address (salt labels : Fin Round163.N → State)
   change [16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes
     (Round163.saltAt K (Round156.base (i.val / Round163.L))
       (Round156.base (i.val / Round163.L)) (i.val % Round163.L)) = _
+  change K (Round163.address i) = salt i at atSalt
   rw [hs,atSalt]
   rfl
 
