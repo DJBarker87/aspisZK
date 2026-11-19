@@ -41,9 +41,10 @@ theorem internal_body_cell3 (it : core.ops.range.Range Usize) (state mixed out :
     (pow5Word3 (modWord3 ((state.val[0]'(by simp)).val+c.val))) (by scalar_tac))
   have update : Array.update state (0#usize)
       (pow5Word3 (modWord3 ((state.val[0]'(by simp)).val+c.val))) = .ok mixed := by
-    simpa only [←firstSboxImage3,image] using ug
+    rw [←image]
+    simpa only [firstSboxImage3] using ug
   unfold permute_optimized_untraced_loop1.body
-  simp only [range_next3 it lt bound,bind_ok,uncurry_apply_pair,lookup,sg,
+  simp only [range_next3 it lt bound,bind_ok,uncurry_apply_pair,lookup,sg,UScalar.ofNatCore_val_eq,
     add_returns3 _ _ stateCanonical constantCanonical,pow5_returns3 _ (mod_word_canonical3 _),update,linear]
 
 theorem initial_continue3 (it next : core.ops.range.Range Usize) (state out : State)
