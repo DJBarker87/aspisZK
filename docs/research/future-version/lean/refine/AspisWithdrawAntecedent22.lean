@@ -69,7 +69,12 @@ theorem antecedent_from_source22 (pool token : solana_pubkey.Pubkey)
     ((entryData 13).trans destinationImage)
   have vInfo := token_image_amount10 base token (Head14 mint authority) 0#u8
   have dInfo := token_image_amount10 base token (Head14 mint destination) 1#u8
-  have entryRows := entry_rows22 a unique cells lamports rest (EntryInstruction22 pool a wire) _ _
+  let root := WitnessRoot22 pool a wire cells lamports rest dispatch plan verified marker append
+      (TokenImage10 base token (Head14 mint authority) 0#u8) (TokenImage10 base token (Head14 mint destination) 1#u8)
+  have entryRows : AspisContracts.EntryData cells (Entry18 a) root ∧
+      AspisContracts.EntryLamports lamports (Entry18 a) root ∧ AspisContracts.EntryOwner (Entry18 a) root := by
+    dsimp only [root,WitnessRoot22]
+    exact entry_rows22 a unique cells lamports rest (EntryInstruction22 pool a wire) _ _
   have runtimeRows := witness_runtime22 pool a wire cells lamports rest dispatch plan verified marker append
     (TokenImage10 base token (Head14 mint authority) 0#u8) (TokenImage10 base token (Head14 mint destination) 1#u8) height
   refine ⟨fixed,rfl,tag,different,verifierPool,verifierToken,unique,owners.1,owners.2.1,owners.2.2.1,?_,?_,?_,
