@@ -66,7 +66,9 @@ theorem target_address : Round174.hiddenAddress saltVector 0 = query := by
   change [16,Round84.treeTag .C1] ++ List.replicate 480 0 ++
     bytes (saltVector (Round174.hiddenCoord 0)) = _
   rw [target_salt]
-  simp [query,bytes,List.append_assoc,← List.replicate_add]
+  have zero : bytes (0 : State) = List.replicate 32 0 := rfl
+  rw [zero,List.append_assoc,← List.replicate_add]
+  rfl
 
 /-- No installed hidden label occurs at any offset of this query. -/
 theorem no_label_window (tag : Fin 256) (j : Fin Round174.B) :
@@ -78,13 +80,20 @@ theorem no_label_window (tag : Fin 256) (j : Fin Round174.B) :
   rw [← eq] at marker
   have present : (255 : Fin 256) ∈ query :=
     List.mem_of_mem_drop (List.mem_of_mem_take marker)
-  simpa [query,Round84.treeTag] using present
+  simp only [query,List.mem_append,List.mem_cons,List.not_mem_nil,or_false,
+    List.mem_replicate,Round84.treeTag] at present
+  norm_num at present
 
 theorem no_seed_match : ¬ Round167.secretInput seeds Round168.seedCandidate query := by
   rintro ⟨j,eq⟩
+  have decoded : Round168.seedCandidate query = List.replicate 32 0 := by
+    simp only [Round168.seedCandidate,query,Round84.privateTag,List.length_cons,
+      List.length_nil,Nat.reduceAdd,List.drop_append,List.drop_cons_succ,
+      List.drop_nil,List.nil_append,List.drop_replicate,List.take_replicate,Nat.reduceSub,
+      Nat.reduceMin]
+  rw [decoded] at eq
   have h := congrArg (fun l : Bytes => l[0]?) eq
-  norm_num [seeds,query,Round168.seedCandidate,Round84.privateTag,
-    Round123.seedSuffix,bytes] at h
+  norm_num [seeds,Round123.seedSuffix,bytes] at h
 
 theorem query_safe (tag : Fin 256) :
     ¬ Round167.boundaryDanger (labels tag) seeds Round168.seedCandidate query := by
@@ -115,7 +124,11 @@ theorem retained_target (sample : Fin Round174.B → State) (H : Bytes → State
     apply List.mem_append_left
     have mem := Round170.indexed_leaf_issued
       (Round168.Fixed.saltAt tape K (Round156.base 0)) (Round156.base 0) K 18 0 2 (by decide)
-    simpa only [Nat.mul_zero,Nat.zero_add,Round168.Fixed.indexedAddress,address] using mem
+    simp only [Nat.mul_zero,Nat.zero_add] at mem
+    change (Round168.Fixed.indexedAddress tape (Round156.base 0) K 2,
+      K (Round168.Fixed.indexedAddress tape (Round156.base 0) K 2)) ∈ _ at mem
+    rw [address] at mem
+    exact mem
   have consistent : ∀ entry ∈ Round174.pairLog tape K, entry.2 = K entry.1 := by
     have h := FS.eval_consistent K (Round174.honestPair tape)
     rw [Round174.honest_pair_eval] at h
