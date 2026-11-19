@@ -10,7 +10,8 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
-attribute [local irreducible] mean Round102.install
+attribute [local irreducible] mean Round102.install Round163.T Round163.campaign
+  Round104.materialize Round154.mass
 
 /-- The exact salted leaf frame of the round163 campaign. -/
 def leafAddress (salt : Fin Round163.N → State) (i : Fin Round163.N) : Bytes :=
@@ -54,7 +55,7 @@ theorem satisfier_adaptive_law (D : LiteralByteProtocol.Decoder)
         (Round102.install Round163.address salt emptyTable)
         (fun r => if E r.2 then (1:ℚ) else 0)) := by
   exact adaptive_event_log_law (Round163.T D) Round163.N Round163.N
-    Round163.address leafAddress Function.Injective Round163.address_injective
+    Round163.address leafAddress (fun s => Function.Injective s) Round163.address_injective
     leafAddress_injective (fun s _ => derivation_leaf_separate s) E
 
 /-- The salt-vector exceptional branch has its derived birthday estimate.
@@ -79,7 +80,7 @@ theorem noninjective_salt_bound (N : Nat) :
     · rintro ⟨i,j,lt,eq⟩ injective
       exact (ne_of_lt lt) (injective eq)
   simp_rw [equivalent]
-  exact Round124.birthday_generic N
+  exact Round124.birthday_generic (A := State) N
 
 /-- Under the staged complete oracle, each actual round163 leaf address
 is the fixed second-stage address selected by its already installed salt. -/
