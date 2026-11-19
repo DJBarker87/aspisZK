@@ -119,7 +119,7 @@ theorem guarded_public_cell (danger : Bytes → Prop) (publicKey : Bytes)
         exact publicHit
       · exact valid.1.elim (fun fresh => Or.inr ⟨fresh,privateCell⟩) Or.inl
     · by_cases eq : publicKey = e.1
-      · simp only [put,if_pos eq,head,eq]
+      · simp only [put,head,eq,ite_true]
       · simp only [put,if_neg eq,publicHit]
 
 /-- Concrete corrected sampler phase. The public cell is retained as public
