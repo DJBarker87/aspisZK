@@ -96,7 +96,9 @@ theorem antecedent_from_source22 (pool token : solana_pubkey.Pubkey)
       dsimp only [b]
       rw [entry_at22 a unique cells lamports rest 12]; exact owners.2.2.2
     have nn := (token_image_amount10 base token (Head14 mint authority) 1#u8).1
-    simpa only [NonNative3,own,entryData 12,vaultImage] using nn
+    refine ⟨own,?_⟩
+    rw [entryData 12,vaultImage]
+    exact nn.2
 
 #print axioms antecedent_from_source22
 end AspisRefine.BorrowFix22
