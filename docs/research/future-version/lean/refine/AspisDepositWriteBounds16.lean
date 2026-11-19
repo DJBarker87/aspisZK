@@ -42,7 +42,10 @@ theorem append_ends_positive16 (header : history.RootPageHeaderV1)
     0 < append.root_end.val ∧ 0 < append.filled_end.val := by
   let f := core.convert.num.FromUsizeU16.from header.filled
   have fv : f.val = header.filled.val := by simp [f,core.convert.num.FromUsizeU16.from_val_eq]
-  have fb : header.filled.val ≤ 65535 := by simpa [U16.max,U16.numBits] using header.filled.hmax
+  have fb : header.filled.val ≤ 65535 := by
+    have bound := header.filled.hmax
+    norm_num [U16.max,U16.numBits] at bound
+    omega
   have mul : (Usize.wrapping_mul f (32#usize)).val = header.filled.val * 32 := by
     rw [Usize.wrapping_mul_val_eq,fv]
     simp only [UScalar.ofNatCore_val_eq]
