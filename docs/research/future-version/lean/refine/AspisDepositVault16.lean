@@ -17,7 +17,7 @@ theorem ne_false16 (row : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (observed : core.cmp.PartialEq.ne.trait_default
       solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey p q = .ok false) : p = q := by
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at row
-  simpa [core.cmp.PartialEq.ne.trait_default,row,lift,bind_tc_eq] using observed
+  simpa [core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,row,lift,bind_tc_eq] using observed
 
 theorem plan_identity16
     (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
@@ -49,7 +49,7 @@ theorem identity_vault16
   unfold vault.plan_legacy_deposit_transfer_from_identity_v1 at success
   rw [exact_five10 a unique row] at success
   simp only [bind_ok,uncurry_apply_pair] at success
-  simp only [Array.index_usize,Array.make_val,List.getElem?_cons_zero,List.getElem?_cons_succ,bind_ok] at success
+  simp [Array.index_usize,Array.make] at success
   accepted_steps success
   all_goals repeat' (source_option10 success <;> accepted_steps success)
   all_goals
