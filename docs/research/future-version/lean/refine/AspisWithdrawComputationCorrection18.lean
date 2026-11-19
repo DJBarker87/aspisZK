@@ -59,12 +59,16 @@ theorem bad_anchor_rejects18 :
     aspis_statement.pool_v1.payment_relation.validate_pool_v1_withdrawal_public_v1 BadAnchorPublic18 =
       .ok (.Err aspis_statement.pool_v1.payment_relation.PoolV1PaymentStatementFormatError.InvalidAnchorSequence) := by
   have capacity : aspis_statement.pool_v1.incremental_merkle.POOL_V1_LEAF_CAPACITY = .ok (1048576#u64) := by
-    decide
+    simp only [aspis_statement.pool_v1.incremental_merkle.POOL_V1_LEAF_CAPACITY,
+      aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,HShiftLeft.hShiftLeft,
+      UScalar.shiftLeft_UScalar,UScalar.shiftLeft,UScalar.ofNatCore_val_eq,
+      UScalarTy.U64_numBits_eq,Nat.reduceLT,ite_true]
+    congr 1
   simp [aspis_statement.pool_v1.payment_relation.validate_pool_v1_withdrawal_public_v1,
     aspis_statement.pool_v1.payment_relation.withdrawal_common,
     aspis_statement.pool_v1.payment_relation.validate_common,BadAnchorPublic18,OneBytes18,capacity,
     core.array.equality.PartialEqArray.eq,core.slice.cmp.PartialEqSlice.eq,
-    core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
+    core.result.Result.Insts.CoreOpsTry.branch,pure,lift,bind_tc_eq]
 
 theorem request_domain_counterexample18
     (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) : ¬ WithdrawalRequestGoal18 := by
