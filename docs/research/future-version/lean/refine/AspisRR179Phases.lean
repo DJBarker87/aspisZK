@@ -113,6 +113,8 @@ theorem phase_program_eval {O : Type} (coins : Fin Round168.coinCount)
         (eval H (program (Round178.fixedLeaf salt 1) (perfect 18 0))) := by
   exact phase_chain_eval _ _ _ _ _ _ _ _ _ H
 
+-- Local allowance for the eight-phase list congruence, with tree logs opaque.
+set_option maxRecDepth 1024 in
 theorem actual_pair_phased_eval {O : Type} (tape : Nat → State)
     (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
     eval H (Round174.twoCallProgram tape post) =
@@ -163,6 +165,7 @@ theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
   have o1 := staged_openings_eval coins salt labels good H 1
   dsimp only at t0 t1 o0 o1
   rw [t0,t1,o0,o1]
+  simp only [K,tape,Fin.val_zero,Fin.val_one]
 
 /-- Same retained-cache law for every complete-view score, including an
 unnormalized Collision indicator. No property of the suffix is a premise. -/
