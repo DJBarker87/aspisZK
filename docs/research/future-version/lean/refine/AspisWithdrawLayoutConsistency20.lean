@@ -10,6 +10,8 @@ open AspisRefine.BorrowFix13 AspisRefine.BorrowFix14 AspisRefine.BorrowFix18 Asp
 open AspisRefine.PoolHash2 AspisRefine.PoolHash3
 attribute [local instance] Classical.propDecidable
 
+def ZeroKeyBytes20 : Array U8 32#usize := Array.repeat 32#usize (0#u8)
+
 def LayoutReadSites20 : List (Fin 17) := [0,1,2,2,3]
 
 def LayoutCreateSeeds20 (inputs : pair_forest.TerminalInputsV1)
@@ -41,7 +43,7 @@ def ObsLayoutConsistent20 (pool : solana_pubkey.Pubkey) (a : Fin 17 → solana_a
   (∀ i, Cells18 a images (a i).data = images i) ∧
   Functional13 (Assignments14 [0,0,0,1,17,2] (Key19 pool a) (fun i => Result.ok (bytes i))) ∧
   Functional13 (Assignments14 [2] bytes (fun i => Result.ok (Key19 pool a i)) ++
-    [(Array.repeat 32#usize (0#u8),Result.ok zero)]) ∧
+    [(ZeroKeyBytes20,Result.ok zero)]) ∧
   Functional13 (Assignments14 [0,0,2] (Key19 pool a) (fun i => Result.ok (Array.to_slice (bytes i)))) ∧
   (∀ i j, bytes i = bytes j → Key19 pool a i = Key19 pool a j) ∧
   Functional13 (Assignments14 [0,1,2,2,3]
@@ -59,7 +61,7 @@ theorem layout_observations_consistent20
     (bump : U8) (g : Fin 17 → Guard14) (r : Fin 17 → Release14)
     (row : AspisContracts.SdkTypeModels.poolPubkeyBytes)
     (returned : ∀ i, solana_pubkey.Pubkey.to_bytes (Key19 pool a i) = .ok (bytes i))
-    (zeroCtor : solana_pubkey.Pubkey.new_from_array (Array.repeat 32#usize (0#u8)) = .ok zero)
+    (zeroCtor : solana_pubkey.Pubkey.new_from_array (ZeroKeyBytes20) = .ok zero)
     (unique : Function.Injective (fun i => (a i).key))
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (a i).data))
     (master : inputs.master.identity.pool = bytes 0) (mint : inputs.master.identity.asset_mint = bytes 11)
@@ -72,11 +74,11 @@ theorem layout_observations_consistent20
   have keySame : ∀ i j, bytes i = bytes j → Key19 pool a i = Key19 pool a j := by
     intro i j equal
     exact key_bytes_injective14 row _ _ _ (returned i) (by rw [equal]; exact returned j)
-  have zeroBytes := row.2 (Array.repeat 32#usize (0#u8))
+  have zeroBytes := row.2 (ZeroKeyBytes20)
   obtain ⟨zero',zeroCtor',zeroReturned⟩ := zeroBytes
   have same := Result.ok_injective (zeroCtor'.symm.trans zeroCtor)
   subst zero'
-  have zeroCompatible : bytes 2 = Array.repeat 32#usize (0#u8) → Key19 pool a 2 = zero := by
+  have zeroCompatible : bytes 2 = ZeroKeyBytes20 → Key19 pool a 2 = zero := by
     intro equal
     exact key_bytes_injective14 row _ _ _ (returned 2) (by rw [equal]; exact zeroReturned)
   refine ⟨assignments_functional14 _ _ _ infos,assignments_functional14 _ _ _ guards,
@@ -85,7 +87,7 @@ theorem layout_observations_consistent20
     assignments_of_implication14 _ _ _ (fun i j h => congrArg (fun b => Result.ok (Array.to_slice b)) (byteSame i j h)),
     keySame,assignments_functional14 _ _ _ ?_,?_,master,mint,checkpoint,lane⟩
   · change Functional13 [(bytes 2,Result.ok (Key19 pool a 2)),
-      (Array.repeat 32#usize (0#u8),Result.ok zero)]
+      (ZeroKeyBytes20,Result.ok zero)]
     rw [functional_pair13]
     exact fun equal => congrArg Result.ok (zeroCompatible equal)
   · intro i j equal
