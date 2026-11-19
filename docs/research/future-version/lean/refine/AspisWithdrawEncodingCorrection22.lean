@@ -79,7 +79,7 @@ theorem bad_frontier_rejects22 (empty : EmptyRoots12)
 theorem bad_lane_rejects22 (empty : EmptyRoots12)
     (emptyOk : empty_roots.POOL_V1_PAIR_EMPTY_ROOTS = .ok empty) :
     pair_forest.encode_lane_from_authenticated_result_v1 (BadLane22 empty) =
-      .ok (.Err (.Custom (UScalar.cast .U32 (error.PoolV1ProgramError.read_discriminant .StateHistoryMismatch)))) := by
+      .ok (.Err (.Custom (UScalar.cast .U32 (read_discriminant error.PoolV1ProgramError.StateHistoryMismatch)))) := by
   have nz : NonzeroBytes18 OneBytes18 := by simp [NonzeroBytes18,OneBytes18,Array.make_val]
   have loopOk := bad_frontier_rejects22 empty emptyOk
   simp [pair_forest.encode_lane_from_authenticated_result_v1,BadLane22,nonzero_compare3 OneBytes18 nz,
@@ -87,6 +87,17 @@ theorem bad_lane_rejects22 (empty : EmptyRoots12)
     solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError,
     solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError.from,
     error.pool_v1_program_error_code,lift,bind_tc_eq]
+
+/-- The inherited canonical-only target is false on its own positive-index
+input domain. This refutes that target, not the shaped withdrawal witness. -/
+theorem authenticated_lane_encoding_goal_false22 : ¬ AuthenticatedLaneEncodingGoal18 := by
+  intro target
+  obtain ⟨empty,emptyOk,_⟩ := empty_roots_success
+  have nonzero : NonzeroBytes18 OneBytes18 := by simp [NonzeroBytes18,OneBytes18,Array.make_val]
+  obtain ⟨image,encoded⟩ := target (BadLane22 empty) nonzero (by change (0#u8).val < 8; decide)
+    (by change (2#u64).val ≤ 1048576; decide) zero_canonical11 (bad_frontier_canonical22 empty)
+  rw [bad_lane_rejects22 empty emptyOk] at encoded
+  cases Result.ok_injective encoded
 
 /-- Corrected plain encoder target for the positive-index branch consumed
 by this witness. Inactive frontier entries are explicitly linked. -/
@@ -104,6 +115,7 @@ def AuthenticatedLanePositiveGoal22 : Prop :=
 #print axioms bad_frontier_canonical22
 #print axioms bad_frontier_rejects22
 #print axioms bad_lane_rejects22
+#print axioms authenticated_lane_encoding_goal_false22
 #print axioms AuthenticatedLanePositiveGoal22
 end AspisRefine.BorrowFix22
 end
