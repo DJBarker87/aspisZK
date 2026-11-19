@@ -54,9 +54,11 @@ theorem satisfier_adaptive_law (D : LiteralByteProtocol.Decoder)
       else lazyMean (Round104.materialize (Round163.T D))
         (Round102.install Round163.address salt emptyTable)
         (fun r => if E r.2 then (1:ℚ) else 0)) := by
-  exact adaptive_event_log_law (Round163.T D) Round163.N Round163.N
-    Round163.address leafAddress (fun s => Function.Injective s) Round163.address_injective
-    leafAddress_injective (fun s _ => derivation_leaf_separate s) E
+  refine adaptive_event_log_law (Round163.T D) Round163.N Round163.N
+    Round163.address leafAddress (fun s => Function.Injective s) ?_ ?_ ?_ E
+  · exact Round163.address_injective
+  · intro s hs; exact leafAddress_injective s hs
+  · intro s _ i j; exact derivation_leaf_separate s i j
 
 /-- The salt-vector exceptional branch has its derived birthday estimate.
 It is retained as a branch in the equality above, with no conditioning. -/
@@ -80,6 +82,7 @@ theorem noninjective_salt_bound (N : Nat) :
     · rintro ⟨i,j,lt,eq⟩ injective
       exact (ne_of_lt lt) (injective eq)
   simp_rw [equivalent]
+  unfold Round160.duplicateEps
   exact Round124.birthday_generic (A := State) N
 
 /-- Under the staged complete oracle, each actual round163 leaf address
