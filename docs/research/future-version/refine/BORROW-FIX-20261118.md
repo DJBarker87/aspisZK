@@ -2338,3 +2338,18 @@ the same tuple. Whole-handler success, the full antecedent and full observation 
 Rows: candidate row C (Option-U64 equality, "Comparing two optional whole numbers for equality never fails and gives
 the right answer.") was put to the owner by the landing lead and is NOT yet adopted; A and B likewise.
 No suspension is lifted. Status: target not yet established.
+
+## Round 20
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; withdrawal's existing consumer is `withdraw_layer2_with_debit18`.
+not decided — the exact missing positive composition is `MarkerConsumptionBoundary20` at marker consumption/address planning, on the same corrected tuple.
+
+`relative_layout_and_consistent20` reuses `relative_load_and_consistent19` unchanged and joins the actual current-page validator and full SamePage layout, with independent `ObsLoadConsistent19` and `ObsLayoutConsistent20`. The 8256-byte page uses the loaded lane's root and the existing POOL-HASH codec. Stored-hint CREATE returns account 3; the checkpoint/request/master bindings and account-1 CREATE are retained.
+
+A conditional diagnostic proves round 19's shared executable-loader metadata cannot pass both payer/System and Token prechecks when native and BPF loader identities differ. `Accounts20` corrects System/payer owners while preserving every supplied key and data handle. Load locality and transport, the corrected payer check and the program-owned zero-marker classifier compile. Work continued after the finding; the final joint layout result uses the corrected tuple.
+
+The marker SHA/packed-seed/UTF8/create_with_seed composition remains unjoined. The local marker classifier is not a successful marker plan. Prepare, verifier transport, signed settlement, writes, HandlerSuccess, the whole WithdrawAntecedent18 and full-handler observation consistency remain open. The adopted METAS Token frame and deposit WritePhysicalAdmission16/joint witness from round 18 are reused with their accepted receipts.
+
+[Round record](BORROW-FIX-ROUND20-20261118.md), [receipts](BORROW-FIX-ROUND20-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND20-20261118-evidence/STATEMENTS.md).
+
+No suspension is lifted. Status: target not yet established.
