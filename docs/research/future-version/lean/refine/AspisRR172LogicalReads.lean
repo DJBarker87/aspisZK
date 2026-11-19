@@ -3,7 +3,7 @@ import AspisRR171FreshLaw
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round172
-open FS FS2 AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open FS FS2 AspisV8PairedCommitment AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
