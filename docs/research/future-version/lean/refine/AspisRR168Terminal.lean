@@ -46,12 +46,15 @@ theorem terminal_mass (coins : Fin coinCount) (D : LiteralByteProtocol.Decoder) 
     let K := complete (Round102.install a salt emptyTable) H
     have atCell : K Fixed.probe = salt 0 :=
       complete_cached _ H _ _ (Round102.install_at a distinct salt emptyTable 0)
+    change (if Round164.TerminalArm D (run K (T coins D)) then (1:ℚ) else 0) ≤
+      (if salt 0 = 0 then (1:ℚ) else 0)
     by_cases hit : Round164.TerminalArm D (run K (T coins D))
     · have zero : salt 0 = 0 := atCell.symm.trans (terminal_gate coins D K hit)
       simp only [if_pos hit,if_pos zero,le_refl]
     · simp only [if_neg hit]; split <;> norm_num
   apply domination.trans
-  rw [Round123.mean_coordinate 0]
+  rw [Round123.mean_coordinate (a := 1) (0 : Fin 1)
+    (fun s : State => if s = 0 then (1:ℚ) else 0)]
   simp [mean,seed_card]
 
 /-- The three requested charges; two private call seeds, one salt-vector exception. -/
@@ -63,7 +66,7 @@ theorem terminalEps_formula (B C_H k Q : Nat) :
       64*((C_H:ℚ)+k*Round133.C_V)*B/(2:ℚ)^256 +
       (Q:ℚ)*2/(2:ℚ)^256 + (Nat.choose 524288 2:ℚ)/(2:ℚ)^256 := by
   have denom : (256^32:ℚ) = (2:ℚ)^256 := by norm_num
-  simpa only [terminalEps,denom,Fixed.N] using
+  simpa only [terminalEps,denom,Fixed.N,Nat.cast_ofNat] using
     Round167.terminalEps_formula B C_H k Q 2 Fixed.N
 
 /-- A scalar comparison for this fixture, not an attachment of its work ledger. -/
