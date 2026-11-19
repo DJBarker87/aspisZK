@@ -299,3 +299,9 @@ deliverable: attach the honest salt derivation and saved-coordinate census,
 and supply the two remaining END target producers on this same experiment.
 
 Status: target not yet established.
+
+Landing review: `python3 review_landing.py HEAD origin/future-version` at
+8c53477e658 **exited 0**. RR-LEAN-ROUND162-LANDING.json retains the exact
+output and reviewed revision: six of six clean exact-source X20 compiles,
+no forbidden source constructs, no raised limits, no identifiers and no
+trial-merge conflicts. X21/Pool-dependent credit is not claimed.
