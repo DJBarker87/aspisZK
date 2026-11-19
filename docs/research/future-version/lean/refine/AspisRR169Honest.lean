@@ -70,10 +70,16 @@ theorem honest_presampling (secret : PairTape) (score : State × State → ℚ) 
           (fun r => score r.2))
       else lazyMean (honest secret) (Round102.install (derive secret) salt emptyTable)
         (fun r => score r.2)) := by
-  exact Round166.adaptive_presampling 2 2 (derive secret) leaf
-    (fun s : PairTape => Function.Injective s)
-    (derive_injective secret) leaf_injective (fun s _ => derive_leaf_separate secret s)
-    (honest secret) emptyTable (fun _ => rfl) (fun _ _ _ => rfl) _
+  apply Round166.adaptive_presampling (I := Bytes) (A := State) (O := State × State)
+    2 2 (derive secret) leaf (fun s : PairTape => Function.Injective s)
+  · exact derive_injective secret
+  · exact leaf_injective
+  · intro salt _ i j
+    exact derive_leaf_separate secret salt i j
+  · intro i
+    rfl
+  · intro salt good i
+    rfl
 
 /-- Only the fresh parent cells influence a score on the published roots. -/
 theorem parents_fresh (left right : State) (t : Table Bytes State)
@@ -102,8 +108,10 @@ theorem honest_staged_publication (secret salt labels : PairTape)
     rw [Round102.install_outside (leaf salt) labels _ _
       (fun j => (derive_leaf_separate secret salt i j).symm)]
     exact Round102.install_at (derive secret) (derive_injective secret) salt emptyTable i
-  have hl (i : Fin 2) : t (leafOne (salt i)) = some (labels i) :=
-    Round102.install_at (leaf salt) (leaf_injective salt good) labels _ i
+  have hl (i : Fin 2) : t (leafOne (salt i)) = some (labels i) := by
+    have same : leafOne (salt i) = leaf salt i := by unfold leafOne leaf; rfl
+    rw [same]
+    exact Round102.install_at (leaf salt) (leaf_injective salt good) labels _ i
   have hp (label : State) : t (Fixed.nodeAddress label 0) = none := by
     have plen : (Fixed.nodeAddress label 0).length = 65 := by
       simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
