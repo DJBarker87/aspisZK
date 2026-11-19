@@ -44,6 +44,7 @@ theorem indexed_address_frame (σ : Leaf → Nat → State) (b : Leaf) (i : Nat)
       [16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes (σ b i) := by
   unfold Round163Core.indexedAddress
   rw [leaf_exact]
+  rfl
 
 attribute [local irreducible] touchCandidate
 
