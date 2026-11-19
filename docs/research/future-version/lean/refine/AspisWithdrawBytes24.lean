@@ -38,7 +38,8 @@ theorem little_endian_from_bytes24 (bytes : List U8) :
         simpa only [List.length_map] using high
       exact lt_of_lt_of_le high' (Nat.pow_le_pow_right (by decide) (by omega))
     have lowBound : b.bv.toNat < 2^(8*(bs.length+1)) := by
-      exact lt_of_lt_of_le low (Nat.pow_le_pow_right (by decide) (by omega))
+      have powers : 2^8 ≤ 2^(8*(bs.length+1)) := Nat.pow_le_pow_right (by decide) (by omega)
+      exact lt_of_lt_of_le low powers
     rw [Nat.mod_eq_of_lt highBound,Nat.mod_eq_of_lt lowBound]
     norm_num only [Nat.reducePow]
     rw [Nat.mod_eq_of_lt bound]
