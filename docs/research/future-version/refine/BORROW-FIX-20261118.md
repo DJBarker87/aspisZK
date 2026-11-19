@@ -2323,3 +2323,18 @@ The complete handler and WithdrawAntecedent18 remain unproved. Necessary-conditi
 No suspension is lifted. Status: target not yet established.
 
 landing check exits 0.
+
+## Lead review of round 19 (partial): the withdrawal load succeeds relative, with the checkpoint joined; vacuity still undecided (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Six modules, clean in X21; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Layer 2 through withdraw_layer2_with_debit18 (round 18). Nothing new feeds it yet.
+Vacuity answer: NOT DECIDED. relative_load_and_consistent19: on ONE common 17-account tuple, the retained checkpoint
+(a 192-byte image with the same master and deployment binding, sequence 1, the request's anchor root) is joined to
+the same request, master, entry lane and stored-bump CREATE, and the complete emitted withdrawal LOAD succeeds,
+relative to named computation targets (ClosedLoad19) and an explicit observation list, with a finite consistency proof
+for exactly those load observations. The images are the actual encoder outputs, reusing the POOL-HASH codecs.
+Stopped at: marker preparation, validate_lane_current_page; the missing composition is SamePageLayoutBoundary19 for
+the same tuple. Whole-handler success, the full antecedent and full observation consistency remain open.
+Rows: candidate row C (Option-U64 equality, "Comparing two optional whole numbers for equality never fails and gives
+the right answer.") was put to the owner by the landing lead and is NOT yet adopted; A and B likewise.
+No suspension is lifted. Status: target not yet established.
