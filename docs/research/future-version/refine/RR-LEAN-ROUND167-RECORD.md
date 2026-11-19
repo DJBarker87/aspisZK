@@ -13,7 +13,7 @@ when it is neither a leaf input nor a salt-derivation input.
 
 All new claims are MODEL results. No earlier theorem, definition or premise
 is changed. No proposition restricts what the adversary submits or queries.
-The full statements and repository-relative file:line locations of all29
+The full statements and repository-relative file:line locations of all 29
 new theorems are in [RR-LEAN-ROUND167-STATEMENTS.md](RR-LEAN-ROUND167-STATEMENTS.md).
 
 ## The stopping rule has a counterexample
@@ -32,11 +32,11 @@ Pr[root = answer to parent(guess,0) | label != guess] = 1/|State|.
 ```
 
 parent_blindness_counterexample specializes these to two distinct labels,
-with probabilities1 and1/256^32. parent_not_leaf_or_derivation proves that
-the suffix input, length65, differs from every round166 salted leaf input
-(length514) and every round163 derivation input (length138).
+with probabilities 1 and 1/256^32. parent_not_leaf_or_derivation proves that
+the suffix input, length 65, differs from every round166 salted leaf input
+(length 514) and every round163 derivation input (length 138).
 parent_supplies_guess proves the same parent input supplies its guessed
-label at offset1. Thus the corrected stopping set must also cover
+label at offset 1. Thus the corrected stopping set must also cover
 label-bearing retained-cache addresses, or directly stop at the first
 label-window test. Stopping only at leaf and derivation addresses misses
 this dependence. This example uses the actual parent frame; it is not a
@@ -45,8 +45,8 @@ campaign satisfying the full END premise conjunction.
 fixed_satisfier_derivation_not_guessing strengthens round166's fixed-address
 diagnostic with an explicit numerical comparison. For arbitrary sample,
 code and continuation, prefix an otherwise unrestricted END adversary by a
-query at Round163.address0. The first-derivation-hit mass is1, and it is
-strictly greater than524288/256^32. This also permits the actual round163
+query at Round163.address 0. The first-derivation-hit mass is 1, and it is
+strictly greater than 524288/256^32. This also permits the actual round163
 sampler and honest code as parameters. It is not the original round163
 adversary and no full END premise conjunction is asserted for this modified
 campaign. It refutes a universal small derivation-hit charge from a fixed
@@ -131,7 +131,7 @@ which query addresses the suffix chooses.
 AspisRR167Staged.lean retains an outer salt vector of size S. On injective
 salt vectors, p, u and the honest writes may depend on those salts. It
 applies the direct boundary kernel there; the noninjective branch is
-retained with score1. Round166.noninjective_salt_bound bounds that branch.
+retained with score 1. Round166.noninjective_salt_bound bounds that branch.
 staged_boundary_bound proves the resulting scalar estimate with
 
 ```text
@@ -140,7 +140,7 @@ terminalEps(B,C_H,k,Q,N,S)
     + Q*N/256^32 + C(S,2)/256^32.
 ```
 
-C_V is the existing2276439. The three terms occur once each. S counts salts;
+C_V is the existing 2276439. The three terms occur once each. S counts salts;
 N counts secret decoder coordinates, and they are separate parameters.
 The exceptional-salt charge is not identified with DuplicateHonestLeaf.
 This is a theorem of the explicitly displayed product boundary experiment,
@@ -157,7 +157,7 @@ example; the weaker leaf-or-derivation rule does not.
 
 On the unchanged accepting round163 satisfier, satisfier_terminal_target
 proves TerminalMissingTarget with terminalEps524288,0,1,1574126,524288,524288.
-satisfier_terminal_eps_lt_one proves that epsilon below1. C_H=0 is a scalar
+satisfier_terminal_eps_lt_one proves that epsilon below 1. C_H = 0 is a scalar
 comparison using the existing probe gate; it is not a claim that adversary
 or sampler work vanishes. This target is inherited from round166's actual
 fixture estimate and enlarged by nonnegative terms. It is NOT a proof of
@@ -228,10 +228,10 @@ Honest-source, wallet and simulator-to-real attachments remain open.
 
 ## Evidence
 
-[RR-LEAN-ROUND167-RECEIPTS.json](RR-LEAN-ROUND167-RECEIPTS.json) contains14
+[RR-LEAN-ROUND167-RECEIPTS.json](RR-LEAN-ROUND167-RECEIPTS.json) contains 14
 capped X20 attempts: six clean exact-source modules, one clean combined
 axioms audit and seven failed changed-source attempts. The audit
-rr-r167-audit-1 at4eed85eb4d3 exits0 in1.46s, peak RSS4463780KiB, swap0.
+rr-r167-audit-1 at 4eed85eb4d3 exits 0 in 1.46s, peak RSS 4463780 KiB, swap 0.
 All29 final theorem axiom sets are subsets of propext, Classical.choice and
 Quot.sound. All receipts include the exact source hash, source revision,
 measured resources and ordered relative LEAN_PATH.
@@ -243,8 +243,8 @@ indicator cases and inequality composition. teeth-1 also reached the
 recursion limit while reducing a large pair-count expression; its
 replacement uses Nat.choose_two_right before numeral arithmetic. No limit
 was raised. No attempt was killed for memory, swap or timeout.
-Maximum measured RSS4489308KiB; all swaps0. Every launch checked HOLD and
-used one scope with MemoryHigh6GiB, MemoryMax8GiB, MemorySwapMax0.
+Maximum measured RSS 4489308 KiB; all swaps 0. Every launch checked HOLD and
+used one scope with MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0.
 No unchanged compile or package-wide replay was run.
 
 Reused receipts: round133 for the window kernel and budget; round153 for
@@ -257,8 +257,10 @@ by reference. The path-list file
 [RR-LEAN-ROUND167-LEAN-PATH.txt](RR-LEAN-ROUND167-LEAN-PATH.txt) has sha256
 `d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0`.
 
-origin/future-version was merged first, atc9a9567946a. Sources were committed
+origin/future-version was merged first, at c9a9567946a. Sources were committed
 before each compile. Mac free space was checked before every commit,
-including the merge, and remained above5GiB.
+including the merge, and remained above 5 GiB.
+
+landing check exits 0
 
 Status: target not yet established.
