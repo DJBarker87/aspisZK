@@ -147,8 +147,8 @@ theorem known_cut_core (calls : List (Invocation SRun)) (id : CommitmentId) (lab
   rw [known_members,known_members]
   constructor
   · rintro ⟨v,mem,l,vis,hi,hl⟩
-    obtain ⟨w,mem,rfl⟩ := List.mem_map.mp mem
-    exact ⟨w,mem,l,vis,hi,hl⟩
+    obtain ⟨w,wm,rfl⟩ := List.mem_map.mp mem
+    exact ⟨w,wm,l,vis,hi,hl⟩
   · rintro ⟨v,mem,l,vis,hi,hl⟩
     exact ⟨{v with after := []},List.mem_map.mpr ⟨v,mem,rfl⟩,l,vis,hi,hl⟩
 
@@ -187,7 +187,7 @@ theorem eligible_count (tape : Nat → State) (H : Bytes → State) (a : Fin 2)
     (eligible tape H a).card = 262142 := by
   rw [eligible_exact tape H a distinct,Finset.card_sdiff,Finset.inter_univ]
   simp only [Finset.card_univ,Fintype.card_fin]
-  have two : ({0,1} : Finset (Fin Round168.Fixed.L)).card = 2 := by simp
+  have two : ({(⟨0,by decide⟩ : Fin Round168.Fixed.L),(⟨1,by decide⟩ : Fin Round168.Fixed.L)}).card = 2 := by simp
   rw [two]
 
 #print axioms known_members
