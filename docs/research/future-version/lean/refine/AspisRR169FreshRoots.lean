@@ -45,7 +45,8 @@ theorem fresh_roots_boundary_blindness {O : Type}
     exact Round167.boundary_observation_blindness danger
       (eval H (publishParents left right)).1 emptyTable
       (publication_write_shape left right H) _ _
-  exact eraseCache.trans (fresh_roots_law left right different _)
+  exact eraseCache.trans (fresh_roots_law left right different
+    (fun roots => lazyMean (Round167.stopBefore danger (p roots)) emptyTable (score roots)))
 
 /-- The excluded honest-parent alias has positive mass under independent
 uniform hidden leaf answers. Injective salts do not remove this branch. -/
