@@ -164,8 +164,11 @@ arms; RR-LEAN-ROUND160-RECEIPTS.json for fixed-address pre-sampling;
 RR-LEAN-ROUND163-RECEIPTS.json for the unchanged campaign, parse gate fields
 and collision bound; RR-LEAN-ROUND162-RECEIPTS.json for the current END consumer.
 The initial merge of origin/future-version was already up to date at
-e75f5f90492. Source was committed before every compile. Mac free space was
-checked before every commit and merge and remained above5GiB.
+e75f5f90492. Before pushing, origin/future-version094740423ea was merged;
+that integration introduces no source or environment change in this proof
+closure, so the existing exact-source compile evidence is retained. Source
+was committed before every compile. Mac free space was checked before every
+commit and merge and remained above5GiB.
 
 Out of scope: OutsideTarget (11); FreshKS; the real program; any bit figure.
 The next deliverable is an actual publication/cache certificate and hidden
