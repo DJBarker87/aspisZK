@@ -73,7 +73,7 @@ theorem bind_done_law {X Y : Type} (p : Program Bytes State X)
   induction p generalizing t with
   | done x => rfl
   | ask i next ih =>
-    simp only [bind,lazyMean]
+    simp only [AspisV8R19.OracleProgramOps.bind,lazyMean]
     cases hit : t i with
     | some a => simpa only [hit] using ih a t
     | none => simpa only [hit] using mean_congr (fun a => ih a (put t i a))
@@ -98,7 +98,11 @@ theorem terminal_bound (T : Trace SRun (Outcome × Bool)) (D : LiteralByteProtoc
   apply mean_mono
   intro labels
   unfold terminalProgram
-  rw [bind_done_law]
+  rw [bind_done_law (Round104.materialize T)
+    (fun z => some (Round133.terminalReads D z)) _
+    (fun o => o.elim 0 (fun reads => if ∃ i input origin,
+      (origin,input) ∈ reads ∧ Round133.QueryOrigin origin ∧
+        Round56.SuppliedLabel input (labels i) then (1:ℚ) else 0))]
   apply table_score_mono
   intro H
   rw [Round104.materialize_eval]
