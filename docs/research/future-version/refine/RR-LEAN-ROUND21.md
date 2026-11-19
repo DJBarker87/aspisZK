@@ -8878,3 +8878,21 @@ Open: round 168's whole campaign is not proved to be in the class, because the h
 (openings, semantic replays) and those repeats must be factored through their logical cells; the census of eligible
 unshown labels; and the join to the original experiment.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 172 (partial): honest re-reads factored as cache hits; campaign membership still open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Six modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Every-adversary terminal target
+NOT proved for the campaign.
+Proved: logical-cell transport (logical_reads_law): for every program and every complete-view score, the lazy oracle
+equals independent draws at logical FIRST writes only, with hits reconstructed from the cache; complete logs and final
+caches preserved; unnormalized form kept. PublicationFrontier restated with chronological honest reads (a hit returns
+the cached answer and needs no guard; a miss must be fresh and guarded), and publication_frontier_bound re-proved
+for every suffix: first-bad submass <= W*B/2^256 + Q*S/2^256. On round 168's campaign: every honest re-read is a
+cache hit, the tree satisfies the guard grammar, the two opening replays create no logical writes.
+Still open: complete membership of the campaign (the phases outside the tree and openings), the census B of eligible
+unshown labels, and the domination of the terminal event by the first-bad event needed for the END join.
+Attachment obligation recorded (landing lead): the S term assumes the per-call salt seed is never written where the
+adversary can read it; the wallet's retained-recovery path and seed wiping must be checked; this is the same per-call
+draw as the K and FreshSaltInventory attachments.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
