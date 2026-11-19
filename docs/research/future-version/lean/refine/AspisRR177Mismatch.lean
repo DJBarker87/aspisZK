@@ -10,6 +10,8 @@ open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round102.install Round163Core.indexedValue Round163Core.indexedLog
+  Round168.campaign Round168.Fixed.campaign Round104.materialize
+  Round168.Fixed.indexedAddress Round168.Fixed.saltAt
 
 /-- The eligible pre-sampling table deliberately contains leaf position 2
 of the first call. Thus the all-reads-fresh tree law has an empty subbranch
@@ -29,14 +31,16 @@ theorem staged_tree_not_fresh (coins : Fin Round168.coinCount)
     exact Round174.actual_hidden_address coins salt labels good H j
   have cached : base input ≠ none := by
     rw [address]
-    exact (show base (Round174.hiddenAddress salt j) = some (labels j) from
-      Round102.install_at _ (Round174.hiddenAddress_injective salt good) labels _ j).trans_ne
-        (by simp)
+    have hit : base (Round174.hiddenAddress salt j) = some (labels j) :=
+      Round102.install_at (Round174.hiddenAddress salt) (Round174.hiddenAddress_injective salt good)
+        labels (Round102.install (Round168.address coins) salt emptyTable) j
+    rw [hit]
+    exact Option.some_ne_none _
   have issued : (input,K input) ∈ Round163Core.indexedLog
       (Round168.Fixed.saltAt tape K (Round156.base 0)) (Round156.base 0) K 18 0 := by
     have mem := Round170.indexed_leaf_issued (Round168.Fixed.saltAt tape K (Round156.base 0))
       (Round156.base 0) K 18 0 2 (by decide)
-    simpa only [Nat.mul_zero,Nat.zero_add] using mem
+    simpa only [input,Round168.Fixed.indexedAddress,Nat.mul_zero,Nat.zero_add] using mem
   exact Round171.fresh_log_no_repeat _ _ fresh input cached (List.mem_map.mpr ⟨_,issued,rfl⟩)
 
 /-- The corrected logical-cell freshness statement holds on the entire
