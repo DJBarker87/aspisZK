@@ -13,6 +13,7 @@ open AspisRefine.BorrowFix21
 attribute [local instance] Classical.propDecidable
 
 open AspisRefine.BorrowFix1 AspisRefine.Payment AspisRefine.Pool.VaultCons
+open AspisRefine.Pool.VaultCons.Hybrid16
 def WithdrawLayer1Statement22 : Prop :=
   ∀ (pool token : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
@@ -70,8 +71,8 @@ theorem statement22_to18 (layer1 : Statement22) : Statement18 := by
 /-- Every meta sent at the selected verifier call is read-only. -/
 theorem verifier_metas_readonly22 (a : Fin 17 → solana_account_info.AccountInfo)
     (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1) :
-    ∀ meta ∈ (VerifierInstruction18 a dispatch).accounts.val, meta.is_writable = false := by
-  intro meta member
+    ∀ accountMeta ∈ (VerifierInstruction18 a dispatch).accounts.val, accountMeta.is_writable = false := by
+  intro accountMeta member
   simp only [VerifierInstruction18,alloc.vec.Vec.val,Slice.from_val,List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
