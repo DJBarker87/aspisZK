@@ -187,7 +187,7 @@ theorem eligible_count (tape : Nat → State) (H : Bytes → State) (a : Fin 2)
     (eligible tape H a).card = 262142 := by
   rw [eligible_exact tape H a distinct,Finset.card_sdiff,Finset.inter_univ]
   simp only [Finset.card_univ,Fintype.card_fin]
-  have two : ({(⟨0,by decide⟩ : Fin Round168.Fixed.L),(⟨1,by decide⟩ : Fin Round168.Fixed.L)}).card = 2 := by simp
+  have two : ({(⟨0,by decide⟩ : Fin Round168.Fixed.L),(⟨1,by decide⟩ : Fin Round168.Fixed.L)} : Finset (Fin Round168.Fixed.L)).card = 2 := by simp
   rw [two]
 
 #print axioms known_members
