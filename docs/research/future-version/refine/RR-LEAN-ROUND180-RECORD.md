@@ -98,7 +98,7 @@ InterleavedKernelTarget, then substitute its terminal consequence into END.
 
 ## Validation and receipts
 
-Source merge: `3e01defc6ee2bda951071ab2a6b5faba906a4662` merged
+Source merge: `7cb7f62f572bfc0c992d5d521c305efea81dd9ad` merged
 `origin/future-version` before the new proof compiles.
 
 Evidence: `RR-LEAN-ROUND180-RECEIPTS.json` records all 21 focused attempts,
@@ -134,6 +134,36 @@ Existing X20 dependency objects and earlier accepted evidence were reused.
 No unchanged successful compile or package-wide regression was rerun.
 Disk space was checked before every commit, including the initial merge;
 every check exceeded 5 GiB.
+
+## Source revision correspondence
+
+Receipts retain the exact compile-time revisions. Correcting the initial
+merge message recreated its descendants with identical trees. Every source
+hash in the receipts has been verified at the corresponding revision below;
+no compile was repeated for this message correction.
+
+| Compile-time revision | Corresponding revision |
+| --- | --- |
+| `bc778d9da63c8ead58b4d7a9a5c4c225d1150064` | `c0b4c493c8fb39504e385725330230b4b54d6c79` |
+| `a0b4e5edad4b93772ffe94df206c1c8b1a3f4e80` | `f1cf6f4c40cbd8b981022d8650ee3cc92d95d45a` |
+| `c3c2522c24658d6d5a8ad3199ff7e203c784eecc` | `9964b04e8518eef5e6b25eaaf091fe6f3bfee0c5` |
+| `c081f10b63d6d30f023c8fcf81e1ec9e201458f7` | `0ab13bc960cff027c90bb6fddefcca35ba0dd20d` |
+| `1ebfaffde698526d48768e1e580241649dedb70e` | `18c8672c38f7c0eb76446bcfdd7da9983777516f` |
+| `e9a8b88ac6864c182666d9f4e06cd509daca382e` | `50e88f3ad7c50297616dce490b46c77963841b61` |
+| `f7b89ae07f507458ff7a2ac9ba98a098cb9fe4a7` | `858356e06d73f43e80221e90b16a7cb9526b12d7` |
+| `b227ba42b85330ae6e02f544be8171f53fbb14e7` | `09730ad45dcd3ca0bf9a20794af9783aaf164b9e` |
+| `8d4a6a10b442eba93807efca03347eba81625222` | `7450fd9707fff373e9043060b763ea4eb79e57d5` |
+| `b11d06e268454010f7a8930da45f94597c25ad6e` | `21a8010ca17383d27f6d184688a6ef662cf02565` |
+| `513e1de32fa493bbe58ac09faa6b3f0e073e5515` | `78bede8a859fc0f1832172ba99b57f5605981047` |
+| `b53c5e2cce7e476755e93bfd360f1300f0bc85a8` | `140cdbe03c53307b70c87634a3eff186158c4165` |
+| `7a4a61380b9ee02aa7f1c75dfe5e2da5d6c9091e` | `88d562e906fa564769001236358cb579b6674584` |
+| `24ebd595d1fb17a77e752e51d5c0e6b51092a23c` | `bd54ecfc9ef45c35e1bb1073f98623ce3e788840` |
+| `983c3911c613146af19676633d8ef4838c3a671c` | `68214b34e1b8fc6a49943dc7d72459898125edf8` |
+| `e99a8f2faab619b19894a4de33ca6cf459fb1cc6` | `c8919f6b45c675f00532a58e403596ddc7be7b0a` |
+| `acaf5f80409ba9e575447f7bb5ed2783dd03c846` | `6ad66b5cbf40390f03858d8c8ffc3160110eebd2` |
+| `c1b0d46634f62604caa22bc1a79e9d211f88f97a` | `1d9aa3aa7913f3f85a79d327aa386417416a32ce` |
+| `bdce0123abd7c6cc52974df93b386b3805aa8755` | `d2aebd51f1f575a06b4bcfb0831fbada379feb10` |
+| `e6a2cf13849e02962d25b7ec294204632fb7d77c` | `84859fb2d8c5bff90975a0808ee7494ab860a11b` |
 
 landing check exits 0
 
