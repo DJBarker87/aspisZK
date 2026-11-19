@@ -48,7 +48,7 @@ theorem campaign_pair_nodup (tape : Nat → State)
       have jl : j < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul,show (2:Nat)^18 = Round168.Fixed.L from rfl] using jb
       have eq : (Round173.leafAt tape H 0 ⟨i,il⟩).label =
           (Round173.leafAt tape H 1 ⟨j,jl⟩).label := by
-        simpa only [Round173.leafAt,Round173.callLeaf,Round163Core.indexedLeaf,Round177.callLeafAddress,Round168.Fixed.saltAt,Round156.base] using congrArg H same
+        simpa only [Round173.leafAt,Round173.callLeaf,Round163Core.indexedLeaf,Round89.uniformLeaf,Round177.callLeafAddress,Round168.Fixed.saltAt,Round156.base] using congrArg H same
       have inject := Round173.campaign_labels_injective tape f D iv H (by
         simpa only [Round173.queryCap_eq] using clean)
       have pair := inject (a₁ := (0,⟨i,il⟩)) (a₂ := (1,⟨j,jl⟩)) eq
