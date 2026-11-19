@@ -57,22 +57,30 @@ theorem query_replay (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
       (OracleProgramReplay.oracleOf z.1) input.statement input.proof 40))) = _
   rw [same]
 
+theorem input_query (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
+    (ok : Transport.ModelAccepts D H input) :
+    ∃ q, queries (AspisOneTx.take33 (AspisR33.Run.reached40 D (.done input) H)) = some q := by
+  let o : Outcome := ⟨input,[],[],0,0⟩
+  have accepted : (eval H (AspisRR.experiment D AspisR33.dV_aspisR33 (.done o))).2.2 = true := ok
+  obtain ⟨p,q,_,query,_⟩ := Round69.paths_with_query D (.done o) H accepted
+  exact ⟨q,query⟩
+
+theorem query_stored_eq (input : Input) (stored : Bytes) (D : LiteralByteProtocol.Decoder)
+    (H : Bytes → State) :
+    queries (AspisOneTx.take33 (AspisR33.Run.reached40 D (.done {input with stored := stored}) H)) =
+    queries (AspisOneTx.take33 (AspisR33.Run.reached40 D (.done input) H)) := by
+  rw [AspisR33.Run.reached_take33,AspisR33.Run.reached_take33]
+  rfl
+
 theorem fixture_query (D : LiteralByteProtocol.Decoder) :
     ∃ q, Round56.queries D (run HonestCausalSchedule.H
       (Round158.campaign (fixtureInput D) D)) = some q := by
   have gate : HonestCausalSchedule.H Round158.probe = 0 := Round158.indexed_leaf_zero (Round157.base 0) 0
   rw [query_replay _ D _ gate]
-  let o : Outcome := ⟨Round158.acceptedInput D,[],[],0,0⟩
-  have ok : (eval HonestCausalSchedule.H
-      (AspisRR.experiment D AspisR33.dV_aspisR33 (.done o))).2.2 = true :=
-    by
-      simpa only [AspisRR.experiment,eval_bind,eval,o,Transport.ModelAccepts] using Round158.acceptedInput_accepts D
-  obtain ⟨p,q,_,query,_⟩ := Round69.paths_with_query D (.done o) HonestCausalSchedule.H ok
-  refine ⟨q,?_⟩
-  change queries (AspisOneTx.take33 (AspisR33.Run.reached40 D (.done (fixtureInput D)) HonestCausalSchedule.H)) = _
-  change queries (AspisOneTx.take33 (AspisR33.Run.reached40 D (.done (Round158.acceptedInput D)) HonestCausalSchedule.H)) = _ at query
-  rw [AspisR33.Run.reached_take33] at query ⊢
-  exact query
+  change ∃ q, queries (AspisOneTx.take33 (AspisR33.Run.reached40 D
+    (.done {Round158.acceptedInput D with stored := fixtureParsed.wire}) HonestCausalSchedule.H)) = some q
+  rw [query_stored_eq]
+  exact input_query (Round158.acceptedInput D) D HonestCausalSchedule.H (Round158.acceptedInput_accepts D)
 
 /-- Full semantic Reuse on an END campaign, with zero duplicate mass. The
 parsed opening is not authenticated by the event definition. -/
@@ -111,6 +119,8 @@ theorem fixture_witness (D : LiteralByteProtocol.Decoder) :
     exact first_definer input D H
 
 #print axioms query_replay
+#print axioms input_query
+#print axioms query_stored_eq
 #print axioms fixture_query
 #print axioms fixture_witness
 end AspisRR.Round161
