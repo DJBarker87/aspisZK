@@ -7,7 +7,7 @@ namespace AspisRR.Round174
 open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
-open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
+open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round168.Fixed.callCode Round168.Fixed.sample
