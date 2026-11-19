@@ -32,7 +32,7 @@ theorem transfer_built16 (token src mint dst authority : solana_pubkey.Pubkey)
   congr 1
   congr 1
   apply alloc.vec.Vec.ext
-  exact bytes.symm
+  simpa only [alloc.vec.Vec.val,Slice.from_val] using bytes.symm
 
 /-- Every shared field and the entire instruction come from this same
 successful plan, for arbitrary successful amounts and decimals. -/
