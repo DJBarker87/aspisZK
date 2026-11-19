@@ -27,22 +27,27 @@ theorem child_cells_projection (tree : Round176.HashTree) (s : Samples tree) :
   induction tree with
   | leaf _ => rfl
   | node l r il ir =>
-    simp only [childValues,childCells,List.map_append,List.map_map,List.map_cons,List.map_nil,
+    dsimp only [childValues,childCells,Cell]
+    simp only [List.map_append,List.map_map,List.map_cons,List.map_nil,
       Function.comp_def,coordinates,root_coordinate,il,ir]
 
 theorem child_cells_no_root (tree : Round176.HashTree) : rootCell tree ∉ childCells tree := by
   cases tree with
-  | leaf _ => simp only [childCells,List.not_mem_nil]
+  | leaf _ => exact List.not_mem_nil
   | node l r =>
-    simp only [rootCell,childCells,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,
+    dsimp only [rootCell,childCells,Cell]
+    simp only [List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,
       or_false,Sum.inl.injEq,Sum.inr.injEq,reduceCtorEq,exists_false,or_self,not_false_eq_true]
+    intro hit
+    rcases hit with (⟨_,_,eq⟩ | ⟨_,_,eq⟩) | eq <;> cases eq
 
 theorem child_cells_count (tree : Round176.HashTree) :
     (childCells tree).length + tree.leaves.length = tree.cells := by
   induction tree with
   | leaf _ => rfl
   | node l r il ir =>
-    simp only [childCells,leaves,cells,List.length_append,List.length_map,List.length_singleton]
+    dsimp only [childCells,leaves,cells,Cell]
+    simp only [List.length_append,List.length_map,List.length_singleton]
     omega
 
 /-- The entire old evaluated child-guard list, at every height, is the
