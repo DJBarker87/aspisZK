@@ -19,8 +19,8 @@ theorem logical_writes_fresh {I A : Type} [DecidableEq I] [Fintype A] [Nonempty 
   | cons entry rest ih =>
     rcases entry with ⟨input,answer⟩
     rcases valid.1 with fresh | hit
-    · simp only [logicalWrites,fresh,ite_true,Round171.FreshLog]
-      exact ⟨fresh,ih _ valid.2⟩
+    · simpa only [logicalWrites,fresh,ite_true,Round171.FreshLog,true_and] using
+        ih (put t input answer) valid.2
     · have same := put_hit t input answer hit
       simp only [logicalWrites,hit,Option.some_ne_none,ite_false]
       apply ih
@@ -50,8 +50,27 @@ theorem round168_END_logical_cells (coins : Fin Round168.coinCount)
   rw [noCache,← congrArg Prod.fst (run_projection H T)] at valid
   exact ⟨logical_writes_nodup _ _ valid,logical_writes_cache _ _ valid⟩
 
+/-- A nonempty honest parent frontier followed by a genuine reread is in
+this class. The replay answer is the earlier root, for every root list. -/
+theorem one_parent_replay_membership {B S : Nat} (hidden : Fin B)
+    (right : (Fin B → State) → (Fin S → State) → State)
+    (decode : Bytes → Bytes) :
+    PublicationFrontier (fun _ : Fin 1 => hidden)
+      (fun labels secret (_ : Fin 1) => Fixed.nodeAddress (labels hidden) (right labels secret))
+      (fun labels secret (_ : Fin 1) => right labels secret)
+      (fun labels secret roots => frontierEntries
+        (fun labels secret (_ : Fin 1) => Fixed.nodeAddress (labels hidden) (right labels secret))
+        labels secret roots) decode := by
+  refine ⟨fun _ _ _ => rfl,?_⟩
+  intro labels secret roots
+  cases roots with
+  | nil => simp [frontierEntries,GuardedReads]
+  | cons root rest =>
+    simp [frontierEntries,GuardedReads,Round167.cacheWrites,put]
+
 #print axioms logical_writes_fresh
 #print axioms logical_writes_nodup
 #print axioms round168_END_logical_cells
+#print axioms one_parent_replay_membership
 end AspisRR.Round172
 end
