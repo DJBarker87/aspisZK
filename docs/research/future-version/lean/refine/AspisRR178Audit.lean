@@ -1,0 +1,44 @@
+import AspisRR178TerminalProduct
+
+/-! Frozen round 178 declaration manifest. -/
+#print axioms AspisRR.Round178.campaign_pair_nodup
+#print axioms AspisRR.Round178.staged_pair_partial_fresh
+#print axioms AspisRR.Round178.staged_pair_product
+#print axioms AspisRR.Round178.deduplicated_G
+#print axioms AspisRR.Round178.deduplicated_derivations
+#print axioms AspisRR.Round178.seedIndex_surjective
+#print axioms AspisRR.Round178.deduplicated_S
+#print axioms AspisRR.Round178.seed_tests_grouped
+#print axioms AspisRR.Round178.sum_distinct_le
+#print axioms AspisRR.Round178.distinctW_le_issuedW
+#print axioms AspisRR.Round178.distinctW_first_read_cap
+#print axioms AspisRR.Round178.partial_fresh_of_nodup
+#print axioms AspisRR.Round178.SeparateTrees.values_ne
+#print axioms AspisRR.Round178.SeparateTrees.inputs_disjoint
+#print axioms AspisRR.Round178.staged_no_parents
+#print axioms AspisRR.Round178.reference_first_three_term
+#print axioms AspisRR.Round178.guarded_first_three_term
+#print axioms AspisRR.Round178.distinct_test
+#print axioms AspisRR.Round178.distinct_length
+#print axioms AspisRR.Round178.fixed_first_touch
+#print axioms AspisRR.Round178.reference_first_touch
+#print axioms AspisRR.Round178.fixed_first_windows
+#print axioms AspisRR.Round178.reference_first_windows
+#print axioms AspisRR.Round178.suffix_relative_count_counterexample
+#print axioms AspisRR.Round178.staged_leaf_address
+#print axioms AspisRR.Round178.leafCoord_parts
+#print axioms AspisRR.Round178.staged_fixed_leaf
+#print axioms AspisRR.Round178.program_congr_leaves
+#print axioms AspisRR.Round178.staged_fixed_program
+#print axioms AspisRR.Round178.staged_pair_eval
+#print axioms AspisRR.Round178.fixed_pair_product
+#print axioms AspisRR.Round178.extends_put
+#print axioms AspisRR.Round178.partialMean_const
+#print axioms AspisRR.Round178.partial_fresh_law
+#print axioms AspisRR.Round178.partial_bind
+#print axioms AspisRR.Round178.fixed_pair_clean
+#print axioms AspisRR.Round178.fixed_pair_terminal_product
+#print axioms AspisRR.Round178.RootFactor.roots_first
+#print axioms AspisRR.Round178.PartialTree.cell_law
+#print axioms AspisRR.Round178.PartialTree.product_law
+#print axioms AspisRR.Round178.PartialTree.two_tree_law

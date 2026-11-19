@@ -8987,3 +8987,16 @@ Two mismatches, compiled, that the composition must resolve:
 Remaining: those two, plus public-root/background factorization off Collision and deduplicated seed and touch
 accounting; then the every-adversary bound and the END substitution.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 178 (partial): first-read kernels and the partial two-tree law; the interleaved phase transport open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Ten modules, clean in X20; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Terminal-arm target NOT proved.
+Proved: mismatch 2 of round 177 resolved: the touch, seed and window kernels hold with the FIRST-read count from the
+empty table (a repeated query tests nothing new; distinct_test, distinct_length), and the existing work ledger still
+bounds the smaller distinct-window count; combined three-term kernel W*B/2^256 + Q*S/2^256 + Q*G/2^256 with the good
+indicator kept, no independence among inventories and no issued-query budget assumed. Mismatch 1: the partially
+installed two-tree law, for an arbitrary terminal continuation. Deduplicated counts G = 1,048,574 and S = 2.
+Open: transport of the ORIGINAL interleaved phases (sampler, public background, semantic phase, openings, second
+call) and their retained caches into the product form; from it the every-adversary bound and the END substitution.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
