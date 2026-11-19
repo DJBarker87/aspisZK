@@ -58,13 +58,13 @@ theorem accepted_candidate_linkage (H : Bytes → State) (iv : State) (n c Q : N
   have wf := (Round51.wellformed_member H T good v member).2
   obtain ⟨done,height,rootEvent,marker⟩ := inst
   obtain ⟨b,eventEq,rootEq,valid,_⟩ := wf.2.2 done id t height rootEvent _ marker
-  have included := Round51.operational_shared_log H n c sample runs code provider law nc pc adv
+  have included := Round50.operational_shared_log H n c sample runs code provider law nc pc adv
     D AspisR33.dV_aspisR33 v member
   have projection := VisitTrace.erase_experiment D AspisR33.dV_aspisR33 G
   have accepted : (eval H (AspisRR.experiment D AspisR33.dV_aspisR33 (erase G))).2.2 = true := by
     rw [← projection,← run_projection]
     exact accept
-  obtain ⟨p',q',parsed,paths⟩ := OraclePortAllSelectedRecoveryC6.accepted_paths D (erase G) H accepted
+  obtain ⟨p',q',parsed,paths⟩ := Round51.accepted_paths D (erase G) H accepted
   have parsedT : AspisOneTx.parseSummed (run H T).2.1.1.forgery.stored = some p' := by
     have out := congrArg Prod.snd (run_projection H T)
     rw [VisitTrace.erase_experiment, AspisRR.experiment, eval_bind] at out
@@ -86,7 +86,7 @@ theorem accepted_candidate_linkage (H : Bytes → State) (iv : State) (n c Q : N
   · obtain ⟨_,_,⟨j,l,mem,_,addr⟩,_⟩ := Round55.route_positions
       v.publicInput v.history v.call.privateRun k id t _ b 0 route valid
     obtain ⟨owner,_,fallback,pole,commit,origin,event,_⟩ :=
-      Round51.covered_leaf_receipt v.publicInput v.history v.call.privateRun id t _ b 0 j l valid mem
+      Round50.covered_leaf_receipt v.publicInput v.history v.call.privateRun id t _ b 0 j l valid mem
     exact ⟨l,⟨v,member,fallback,pole,commit,origin,List.mem_of_getElem? event⟩,owner,addr⟩
   · exact False.elim (off bad)
 
