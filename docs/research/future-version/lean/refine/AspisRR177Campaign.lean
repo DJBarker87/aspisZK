@@ -58,8 +58,9 @@ theorem install_source {I A : Type} [DecidableEq I] {n : Nat}
     (hit : Round102.install address values base input = some answer) :
     base input = some answer ∨ ∃ j, input = address j ∧ answer = values j := by
   induction n generalizing base with
-  | zero => exact Or.inl hit
+  | zero => exact Or.inl (by simpa only [Round102.install] using hit)
   | succ n ih =>
+    rw [Round102.install] at hit
     rcases ih (fun j => address j.succ) (fun j => values j.succ)
       (put base (address 0) (values 0)) hit with old | ⟨j,eq,value⟩
     · by_cases eq : input = address 0
@@ -86,7 +87,7 @@ theorem campaign_cell_issued (tape : Nat → State)
     (H : Bytes → State) (a : Fin 2) (i : Tree.Cell fullTree) :
     (cellAddress tape H a i,Tree.coordinates fullTree (callSamples tape H a) i) ∈
       (run H (Round168.Fixed.campaign tape f D)).1 := by
-  rw [Tree.evaluated_coordinate,Round176.HashTree.value_address]
+  rw [callSamples,Tree.evaluated_coordinate,Round176.HashTree.value_address]
   apply Round176.campaign_tree_included tape f D H a
   rw [← Round176.HashTree.perfect_inputs]
   exact List.mem_map.mpr ⟨_,List.mem_map.mpr ⟨_,Tree.subtree_mem fullTree i,rfl⟩,rfl⟩
@@ -121,7 +122,9 @@ theorem issued_cell_sample {O : Type} (coins : Fin Round168.coinCount)
     right
     rw [valueEq]
     apply logical_cell_coordinate p base H input hit
-    simpa only [input,value,valueEq] using issued
+    change (input,value) ∈ (eval K p).1 at issued
+    rw [valueEq] at issued
+    exact issued
   | some answer =>
     left
     rcases install_source (Round174.hiddenAddress salt) labels
@@ -157,6 +160,7 @@ theorem campaign_cell_sample (coins : Fin Round168.coinCount)
       ∃ k : Nat, (eval H (Round172.logicalReads base
         (Round104.materialize (Round168.campaign coins f D)))).1[k]? = some (input,value) := by
   apply issued_cell_sample coins _ salt labels H a i
+  dsimp only
   rw [Round104.materialize_eval,Round168.campaign_eq]
   exact campaign_cell_issued _ f D _ a i
 
@@ -194,7 +198,8 @@ theorem two_call_cell_sample {O : Type} (coins : Fin Round168.coinCount)
       ∃ k : Nat, (eval H (Round172.logicalReads base (Round174.twoCallProgram tape post))).1[k]? =
         some (input,value) := by
   apply issued_cell_sample coins _ salt labels H a i
-  rw [Tree.evaluated_coordinate,Round176.HashTree.value_address]
+  dsimp only
+  rw [callSamples,Tree.evaluated_coordinate,Round176.HashTree.value_address]
   apply two_call_tree_included
   rw [← Round176.HashTree.perfect_inputs]
   exact List.mem_map.mpr ⟨_,List.mem_map.mpr ⟨_,Tree.subtree_mem fullTree i,rfl⟩,rfl⟩
