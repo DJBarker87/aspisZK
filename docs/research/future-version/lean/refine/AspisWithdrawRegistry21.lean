@@ -78,8 +78,12 @@ theorem registry_auth21 (fixed : Fixed10)
     simpa only [AspisX2.registry.pool_v1_verifier_entry_address,asref,EntrySeeds21,lift,bind_ok] using findE
   obtain ⟨o7,o8,s7,s8,w7,w8,e7,e8⟩ := readonly
   have and0 (x : U8) : (0#u8 &&& x) = 0#u8 := by apply UScalar.eq_of_val_eq; simp
-  have immutableFlag : aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE = .ok 2#u8 := by decide
-  have pausedFlag : aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_PAUSED = .ok 1#u8 := by decide
+  have immutableFlag : aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE = .ok 2#u8 := by
+    unfold aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE
+    decide
+  have pausedFlag : aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_PAUSED = .ok 1#u8 := by
+    unfold aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_PAUSED
+    decide
   unfold AspisX2.registry.authenticate_verifier_selection_v1
   rw [policy]
   simp [policy3,immutableFlag,pausedFlag,policy_deployment_flag3,policy_registry_flag3,and0,
