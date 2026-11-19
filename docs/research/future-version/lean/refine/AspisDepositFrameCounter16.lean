@@ -24,8 +24,10 @@ theorem flip_copy_diff16 (copy : account_write.AccountCopyV1) :
   intro same
   have bytes := congrArg (fun x : alloc.vec.Vec U8 => x.deref.val) same
   by_cases empty : copy.copied_data.deref.val = []
-  · simp [FlipCopy16,empty,alloc.vec.Vec.deref,alloc.vec.Vec.val] at bytes
-  · simp [FlipCopy16,empty,alloc.vec.Vec.deref,alloc.vec.Vec.val] at bytes
+  · simp only [alloc.vec.Vec.deref,alloc.vec.Vec.val] at empty
+    simp [FlipCopy16,empty,alloc.vec.Vec.deref,alloc.vec.Vec.val] at bytes
+  · simp only [alloc.vec.Vec.deref,alloc.vec.Vec.val] at empty
+    simp [FlipCopy16,empty,alloc.vec.Vec.deref,alloc.vec.Vec.val] at bytes
     exact empty bytes.symm
 
 def ErasePages16 (a : Fin 8 → solana_account_info.AccountInfo) (c : PhysicalAccountState) : PhysicalAccountState :=
@@ -113,7 +115,7 @@ theorem frame_counter16 (h : Antecedent16 pool token a data rent runtime runtime
     obtain ⟨sg,bb,aa,ss,bd,eq⟩ := reached.2
     exact (Execution21.call.inj (shape.symm.trans eq)).1
   have newReached : ReachedInvocation [badRoot] 0 entryIx (EntrySlice10 a) badRoot := by
-    refine ⟨rfl,[],b,w,true,_,?_⟩
+    refine ⟨rfl,[],b,w,true,Body10 plan.instruction (SettlementSlice10 a) signers b c' w w w body,?_⟩
     rw [← ixEq]
   have bodySuccess : AllCallsSucceeded body := by
     simpa [shape,Body10,AllCallsSucceeded] using allSuccess
@@ -130,9 +132,8 @@ theorem frame_counter16 (h : Antecedent16 pool token a data rent runtime runtime
     · intro _; exact height reached
   refine ⟨badRoot,preSame,newH,?_⟩
   intro frame
-  simp only [badRoot,Frames4,Body10,entryProgram,program] at frame
-  have eq : (w (a 6).key).copied_data = (c' (a 6).key).copied_data :=
-    (frame rfl different (fun _ => rfl)).1.2.1
+  have eq : (w (a 6).key).copied_data = (c' (a 6).key).copied_data := by
+    simpa [badRoot,Frames4,Body10,entryProgram,program,different] using frame
   exact flip_copy_diff16 (c (a 6).key) (by
     simpa [w,c',BadWrite16,ErasePages16,vaultLane,vaultPage] using eq)
 
