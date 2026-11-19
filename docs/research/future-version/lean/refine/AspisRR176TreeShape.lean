@@ -1,0 +1,174 @@
+import AspisRR176Addresses
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Round176
+open FS FS2 AspisV8PairedCommitment AspisR1
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
+attribute [local instance] Classical.propDecidable
+
+/-- Syntax of an honest binary hash computation. Leaves name coordinates. -/
+inductive HashTree where
+  | leaf : Nat → HashTree
+  | node : HashTree → HashTree → HashTree
+  deriving DecidableEq
+
+namespace HashTree
+
+def leaves : HashTree → List Nat
+  | .leaf i => [i]
+  | .node l r => leaves l ++ leaves r
+
+def nodes : HashTree → List HashTree
+  | .leaf i => [.leaf i]
+  | .node l r => nodes l ++ nodes r ++ [.node l r]
+
+def cells : HashTree → Nat
+  | .leaf _ => 1
+  | .node l r => cells l + cells r + 1
+
+def value (leafAddress : Nat → Bytes) (H : Bytes → State) : HashTree → State
+  | .leaf i => H (leafAddress i)
+  | .node l r => H (Fixed.nodeAddress (value leafAddress H l) (value leafAddress H r))
+
+def address (leafAddress : Nat → Bytes) (H : Bytes → State) : HashTree → Bytes
+  | .leaf i => leafAddress i
+  | .node l r => Fixed.nodeAddress (value leafAddress H l) (value leafAddress H r)
+
+def inputs (leafAddress : Nat → Bytes) (H : Bytes → State) (tree : HashTree) : List Bytes :=
+  tree.nodes.map (address leafAddress H)
+
+theorem value_address (leafAddress : Nat → Bytes) (H : Bytes → State) (tree : HashTree) :
+    tree.value leafAddress H = H (tree.address leafAddress H) := by cases tree <;> rfl
+
+theorem self_node (tree : HashTree) : tree ∈ tree.nodes := by
+  cases tree with
+  | leaf i => exact List.mem_cons_self
+  | node l r => exact List.mem_append_right _ List.mem_cons_self
+
+theorem cells_positive (tree : HashTree) : 0 < tree.cells := by
+  cases tree <;> simp only [cells] <;> omega
+
+theorem subtree_cells (tree sub : HashTree) (mem : sub ∈ tree.nodes) : sub.cells ≤ tree.cells := by
+  induction tree with
+  | leaf i => cases List.mem_singleton.mp mem; exact le_rfl
+  | node l r il ir =>
+    rcases List.mem_append.mp mem with child | last
+    · rcases List.mem_append.mp child with left | right
+      · have h := il left; dsimp only [cells]; omega
+      · have h := ir right; dsimp only [cells]; omega
+    · cases List.mem_singleton.mp last; exact le_rfl
+
+theorem subtree_leaf (tree sub : HashTree) (mem : sub ∈ tree.nodes) :
+    ∃ i, i ∈ sub.leaves ∧ i ∈ tree.leaves := by
+  induction tree with
+  | leaf i => cases List.mem_singleton.mp mem; exact ⟨i,List.mem_cons_self,List.mem_cons_self⟩
+  | node l r il ir =>
+    rcases List.mem_append.mp mem with child | last
+    · rcases List.mem_append.mp child with left | right
+      · obtain ⟨i,hi,hj⟩ := il left
+        exact ⟨i,hi,List.mem_append_left _ hj⟩
+      · obtain ⟨i,hi,hj⟩ := ir right
+        exact ⟨i,hi,List.mem_append_right _ hj⟩
+    · cases List.mem_singleton.mp last
+      obtain ⟨i,hi,hj⟩ := il (self_node l)
+      exact ⟨i,List.mem_append_left _ hj,List.mem_append_left _ hj⟩
+
+theorem nodes_nodup (tree : HashTree) (distinct : tree.leaves.Nodup) : tree.nodes.Nodup := by
+  induction tree with
+  | leaf i => simp only [nodes,List.nodup_cons,List.not_mem_nil,not_false_eq_true,List.nodup_nil,and_self]
+  | node l r il ir =>
+    have dl : l.leaves.Nodup := (List.nodup_append.mp distinct).1
+    have dr : r.leaves.Nodup := (List.nodup_append.mp distinct).2.1
+    have disjoint : List.Disjoint l.nodes r.nodes := by
+      intro sub hl hr
+      obtain ⟨i,hi,hl'⟩ := subtree_leaf l sub hl
+      have all : ∀ j ∈ sub.leaves, j ∈ r.leaves := by
+        intro j hj
+        clear hi hl' i
+        induction r with
+        | leaf i => cases List.mem_singleton.mp hr; exact hj
+        | node a b ia ib =>
+          rcases List.mem_append.mp hr with child | last
+          · rcases List.mem_append.mp child with ha | hb
+            · exact List.mem_append_left _ (ia ha)
+            · exact List.mem_append_right _ (ib hb)
+          · cases List.mem_singleton.mp last; exact hj
+      exact (List.nodup_append.mp distinct).2.2 hl' (all i hi)
+    have childDistinct : (l.nodes ++ r.nodes).Nodup := List.nodup_append.mpr ⟨il dl,ir dr,disjoint⟩
+    have rootOut : .node l r ∉ l.nodes ++ r.nodes := by
+      intro mem
+      rcases List.mem_append.mp mem with hl | hr
+      · have h := subtree_cells l (.node l r) hl
+        have pos := cells_positive r
+        dsimp only [cells] at h; omega
+      · have h := subtree_cells r (.node l r) hr
+        have pos := cells_positive l
+        dsimp only [cells] at h; omega
+    exact List.nodup_append.mpr ⟨childDistinct,by simp,
+      by intro sub mem eq; cases List.mem_singleton.mp eq; exact rootOut mem⟩
+
+/-- Local oracle injectivity extends from addresses to full hash expressions.
+The leaf/node frame lengths make unequal-height expressions incompatible. -/
+theorem values_injective (leafAddress : Nat → Bytes) (H : Bytes → State)
+    (a b : HashTree)
+    (width : ∀ i, (leafAddress i).length = 514)
+    (distinct : ∀ i ∈ a.leaves ++ b.leaves, ∀ j ∈ a.leaves ++ b.leaves,
+      leafAddress i = leafAddress j → i = j)
+    (clean : ∀ x ∈ a.inputs leafAddress H ++ b.inputs leafAddress H,
+      ∀ y ∈ a.inputs leafAddress H ++ b.inputs leafAddress H,
+      H x = H y → x = y)
+    (same : a.value leafAddress H = b.value leafAddress H) : a = b := by
+  induction a generalizing b with
+  | leaf i =>
+    have eq := clean _ (List.mem_append_left _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩))
+      _ (List.mem_append_right _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩)) same
+    cases b with
+    | leaf j =>
+      have ij := distinct i (by simp [leaves]) j (by simp [leaves]) eq
+      rw [ij]
+    | node l r =>
+      have len := congrArg List.length eq
+      simp only [address,width,Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length] at len
+      omega
+  | node l r il ir =>
+    have eq := clean _ (List.mem_append_left _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩))
+      _ (List.mem_append_right _ (List.mem_map.mpr ⟨_,self_node _,rfl⟩)) same
+    cases b with
+    | leaf j =>
+      have len := congrArg List.length eq
+      simp only [address,width,Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length] at len
+      omega
+    | node u v =>
+      have childEq : l.value leafAddress H = u.value leafAddress H ∧
+          r.value leafAddress H = v.value leafAddress H := by
+        have unpack := BinMerkle32Path.nodeInput_injective eq
+        exact ⟨congrFun unpack 0,congrFun unpack 1⟩
+      have inclL : ∀ input ∈ l.inputs leafAddress H ++ u.inputs leafAddress H,
+          input ∈ (.node l r).inputs leafAddress H ++ (.node u v).inputs leafAddress H := by
+        simp only [inputs,nodes,List.map_append,List.mem_append]
+        tauto
+      have inclR : ∀ input ∈ r.inputs leafAddress H ++ v.inputs leafAddress H,
+          input ∈ (.node l r).inputs leafAddress H ++ (.node u v).inputs leafAddress H := by
+        simp only [inputs,nodes,List.map_append,List.mem_append]
+        tauto
+      have left := il u (by
+        intro i hi j hj eq
+        apply distinct i ?_ j ?_ eq <;> simpa only [leaves,List.mem_append] using
+          (show _ from (by tauto : _)))
+        (fun x hx y hy eq => clean x (inclL x hx) y (inclL y hy) eq) childEq.1
+      have right := ir v (by
+        intro i hi j hj eq
+        apply distinct i ?_ j ?_ eq <;> simpa only [leaves,List.mem_append] using
+          (show _ from (by tauto : _)))
+        (fun x hx y hy eq => clean x (inclR x hx) y (inclR y hy) eq) childEq.2
+      rw [left,right]
+
+#print axioms value_address
+#print axioms nodes_nodup
+#print axioms values_injective
+end HashTree
+end AspisRR.Round176
+end
