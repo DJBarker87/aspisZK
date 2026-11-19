@@ -10,7 +10,7 @@ open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round163Core.indexedValue Round168.Fixed.indexedValue
-  Round168.Fixed.indexedAddress Round168.Fixed.saltAt
+  Round168.Fixed.indexedAddress Round168.Fixed.saltAt Round168.Fixed.campaign Round168.campaign
 
 /-- An actual parent read of the symbolic honest tree, at arbitrary height. -/
 theorem indexed_root_issued (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes → State)
@@ -40,8 +40,10 @@ theorem campaign_root_issued (t : Nat → State)
   unfold Round168.Fixed.jointLog Round163Core.jointLog
   apply List.mem_append_left
   apply List.mem_append_left
-  exact indexed_root_issued (Round168.Fixed.saltAt t H (Round156.base 0))
-    (Round156.base 0) H 17 0
+  simpa only [firstRootAddress,Round168.Fixed.indexedValue,Round168.Fixed.base,
+    Nat.mul_zero,Nat.zero_add] using
+    indexed_root_issued (Round168.Fixed.saltAt t H (Round156.base 0))
+      (Round156.base 0) H 17 0
 
 /-- Off the existing Collision event every first-call leaf answer differs
 from the published root. This includes every KnownLabel-eligible leaf.
@@ -116,6 +118,7 @@ theorem rootSlice_denominator (root : State) :
     funext label; split_ifs <;> simp_all
   rw [eq]
   simp [mean,Finset.sum_sub_distrib]
+  norm_num
 
 /-- Literal normalized uniformity off Collision is false even before a
 suffix runs: the public root itself has zero conditional leaf probability. -/
@@ -130,7 +133,8 @@ theorem conditional_uniformity_counterexample (root : State) :
   rw [Round168.seed_card,Nat.cast_pow,Nat.cast_ofNat] at den
   have diagonal : mean (fun label : State => if label = root then (1:ℚ) else 0) =
       1/(2:ℚ)^256 := by
-    simp [mean,Round168.seed_card]
+    simp [mean]
+    norm_num
   have zero : rootSlice root (fun label => if label = root then (1:ℚ) else 0) = 0 := by
     unfold rootSlice
     have numerator : (fun label : State =>
