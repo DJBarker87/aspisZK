@@ -1,4 +1,4 @@
-import AspisRR171End
+import AspisRR171Nonvacuity
 
 #print axioms AspisRR.Round171.indexed_root_issued
 #print axioms AspisRR.Round171.campaign_root_issued
@@ -23,3 +23,6 @@ import AspisRR171End
 #print axioms AspisRR.Round171.round168_charged_terminal
 #print axioms AspisRR.Round171.round168_END
 #print axioms AspisRR.Round171.round168_average_END
+#print axioms AspisRR.Round171.complement_mass
+#print axioms AspisRR.Round171.round168_clean_mass_positive
+#print axioms AspisRR.Round171.round168_clean_oracle_exists
