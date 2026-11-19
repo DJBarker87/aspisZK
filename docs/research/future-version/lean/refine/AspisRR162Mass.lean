@@ -41,11 +41,11 @@ theorem accepted_reuse_mass_le (iv : State) (n c Q : Nat)
   rw [Round104.materialize_eval]
   by_cases a : AcceptedReuse D (run H T)
   · by_cases col : Round56.Collision iv Q (run H T)
-    · simp only [if_pos a,if_pos col]; split <;> norm_num
-    · have dup := accepted_reuse_included_duplicate H iv n c Q sample runs code provider law
+    · simp only [ite_eq_left a,ite_eq_left col]; split <;> norm_num
+    · have dup : Round67.DuplicateHonestLeaf (run H T) := accepted_reuse_included_duplicate H iv n c Q sample runs code provider law
         nc pc adv D (honest H) (budget H) a col
-      simp only [if_pos a,if_pos dup,if_neg col]; norm_num
-  · simp only [if_neg a]; split <;> split <;> norm_num
+      simp only [ite_eq_left a,ite_eq_left dup,ite_eq_right col]; norm_num
+  · simp only [ite_eq_right a]; split <;> split <;> norm_num
 
 theorem accepted_reuse_target (iv : State) (n c Q : Nat)
     (sample : Nat → Fin n → Program Bytes State Public)
