@@ -52,6 +52,7 @@ theorem lane_encoding_false_of_cells3 (row : AspisContracts.CoreArraySliceOps.po
   dsimp only at tree
   rw [tree,lane_encode_error3 master (0#u8) (0#u8) _ (badEmpty3 h) nonzero (by scalar_tac)
     (by scalar_tac) PoolV1TreeError.RootMismatch (bad_validation3 h bad cells different)] at encoded
+  simp only [Result.ok.injEq] at encoded
   cases encoded
 
 #print axioms tree_encode_error3
