@@ -10,7 +10,7 @@ open AspisV8R19.OracleResampling
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 
-variable {I A O : Type} [DecidableEq I]
+variable {I A O : Type} [DecidableEq I] [Fintype A] [Nonempty A]
 
 theorem complete_new_cell (base : Table I A) (H : I → A) (input : I)
     (fresh : base input = none) :
@@ -68,8 +68,8 @@ theorem logical_write_member (base : Table I A) (H : I → A) (tr : List (I × A
         rcases List.mem_cons.mp mem with eq | tail
         · exact False.elim (same (congrArg Prod.fst eq))
         · exact tail
-      have tail := ih (fun e he => consistent e (List.mem_cons_of_mem _ he))
-        (put base entry.1 entry.2) (by simp only [put,if_neg same,fresh]) tailMem
+      have tail := ih (put base entry.1 entry.2)
+        (fun e he => consistent e (List.mem_cons_of_mem _ he)) (by simp only [put,if_neg same,fresh]) tailMem
       by_cases new : base entry.1 = none
       · simpa only [Round172.logicalWrites,if_pos new,List.mem_cons] using Or.inr tail
       · simpa only [Round172.logicalWrites,if_neg new] using tail
@@ -77,7 +77,7 @@ theorem logical_write_member (base : Table I A) (H : I → A) (tr : List (I × A
 theorem logical_cell_coordinate (p : Program I A O) (base : Table I A) (H : I → A)
     (input : I) (fresh : base input = none)
     (issued : (input,complete base H input) ∈ (eval (complete base H) p).1) :
-    ∃ j, (eval H (Round172.logicalReads base p)).1[j]? =
+    ∃ j : Nat, (eval H (Round172.logicalReads base p)).1[j]? =
       some (input,complete base H input) := by
   rw [logical_reads_eval]
   exact List.mem_iff_getElem?.mp (logical_write_member base (complete base H) _
@@ -85,7 +85,7 @@ theorem logical_cell_coordinate (p : Program I A O) (base : Table I A) (H : I �
 
 /-- The original lazy law is an independent chronological draw at precisely
 these logical cells. The complete log and output remain in the observable. -/
-theorem logical_coordinate_law [Fintype A] [Nonempty A]
+theorem logical_coordinate_law
     (p : Program I A O) (base : Table I A)
     (score : List (I × A) → View I A O → ℚ) :
     lazyMean p base (fun r => score (Round172.logicalWrites base r.1) r) =
@@ -97,11 +97,11 @@ theorem logical_coordinate_law [Fintype A] [Nonempty A]
     | some answer =>
       have same := Round172.put_hit base input answer hit
       simp only [lazyMean,hit,Round172.logicalWrites,Option.some_ne_none,ite_false,same,
-        Round172.logicalReads,Round176.renewal_bind,Round171.renewalMean]
+        Round172.logicalReads,Round176.renewal_bind,Round171.renewalMean,List.append_nil]
       exact ih answer base (fun log r => score log ((input,answer)::r.1,r.2))
     | none =>
       simp only [lazyMean,hit,Round172.logicalWrites,ite_true,
-        Round172.logicalReads,Round176.renewal_bind,Round171.renewalMean]
+        Round172.logicalReads,Round176.renewal_bind,Round171.renewalMean,List.append_nil]
       exact mean_congr (fun answer => ih answer (put base input answer)
         (fun log r => score ((input,answer)::log) ((input,answer)::r.1,r.2)))
 

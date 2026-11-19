@@ -112,7 +112,7 @@ theorem campaign_cell_sample (coins : Fin Round168.coinCount)
     let input := cellAddress tape K a i
     let value := Tree.coordinates fullTree (callSamples tape K a) i
     (∃ j, input = Round174.hiddenAddress salt j ∧ value = labels j) ∨
-      ∃ k, (eval H (Round172.logicalReads base
+      ∃ k : Nat, (eval H (Round172.logicalReads base
         (Round104.materialize (Round168.campaign coins f D)))).1[k]? = some (input,value) := by
   intro base K tape input value
   have valueEq : value = K input := by
