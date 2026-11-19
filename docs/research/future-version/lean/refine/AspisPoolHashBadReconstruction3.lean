@@ -23,6 +23,7 @@ theorem reconstruct_loop_image3 (tree : Tree12) (empty : EmptyRoots12) (i : Nat)
     unfold aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
     apply UScalar.eq_of_val_eq
     simp only [UScalar.ofNatCore_val_eq,index_val3]
+  rw [depth] at level
   unfold IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level
   simp only [capacity,bind_ok,low,ite_false,level,empty_read3 empty i bound,depth,image]
 
