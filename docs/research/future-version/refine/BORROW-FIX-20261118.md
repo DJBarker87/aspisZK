@@ -2291,3 +2291,20 @@ The initial request-computation target omitted the anchor capacity and is refute
 No suspension is lifted. Status: target not yet established.
 
 landing check exits 0.
+
+## Lead review of round 18 (partial): metas correction done; the withdrawal statement and its plugs compile; withdrawal vacuity not decided (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Sixteen modules, clean in X21; raised limits none; landing check exits 0.
+Consumer, named first: Layer 2. The plugs compile for one withdrawal and for deposit then withdrawal, with a strictly
+positive debit.
+Metas correction (the landing lead's point): the occurrence clause is now stated over the instruction's METAS (new
+contract file; the round-17 file stays); Statement17m is proved from it, with the admission derived and the deposit
+joint witness extended. This closes the infos-versus-metas link recorded as open at round 17's landing.
+Withdrawal: the emitted debit is the terminal handler (process_pair_forest_terminal_v1, ASQ8 route; the wallet's
+builder at the pin uses it). WithdrawLayer1Statement18 is stated as a PROPOSITION (17 accounts; a read-only verifier
+call, one signed Token call, four writes). Not proved; no clause proved.
+Findings: the first withdrawal request target was too wide (an anchor sequence of 1,048,577 is rejected;
+bad_anchor_rejects); an Option-U64 equality is opaque and now taken under its row (poolOptionU64Eq18). The whole-handler
+vacuity question is NOT decided: the first unjoined boundary is the retained checkpoint (one 192-byte image whose
+bindings agree with this same request and entry tuple, and whose stored-bump CREATE returns account 1).
+No suspension is lifted. Status: target not yet established.
