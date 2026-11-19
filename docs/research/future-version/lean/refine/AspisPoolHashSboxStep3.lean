@@ -8,6 +8,8 @@ namespace AspisRefine.PoolHash3
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
 open AspisRefine.PoolHash1
 
+theorem width16_bound3 : 16 ≤ UScalar.cMax .Usize := by decide
+
 def nextSmall3 (i : Usize) (bound : i.val < 20) : Usize :=
   UScalar.ofNatCore (i.val+1) (by
     have size := (20#usize).hSize
@@ -36,11 +38,11 @@ theorem range_none3 (it : core.ops.range.Range Usize) (ge : it.end.val ≤ it.st
     (core.iter.range.IteratorRange.next_UScalar_none_spec (partialOrdInst := core.cmp.PartialOrdUsize) (fun _ _ => rfl) it ge)
   exact he
 
-theorem sbox_body3 (constants state : Array U32 16#usize) (i : Usize) (bound : i.val < 16)
+theorem sbox_body3 (constants state : Array U32 (Usize.ofNat 16 width16_bound3)) (i : Usize) (bound : i.val < 16)
     (hs : Canon (state.val[i.val]'(by simpa using bound)))
     (hc : Canon (constants.val[i.val]'(by simpa using bound))) :
-    aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body constants ⟨i,16#usize⟩ state =
-      .ok (.cont (⟨nextSmall3 i (by omega),16#usize⟩,
+    aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body constants ⟨i,(Usize.ofNat 16 width16_bound3)⟩ state =
+      .ok (.cont (⟨nextSmall3 i (by omega),(Usize.ofNat 16 width16_bound3)⟩,
         Aeneas.Std.Array.set state i (pow5Word3 (modWord3
           ((state.val[i.val]'(by simpa using bound)).val+(constants.val[i.val]'(by simpa using bound)).val))))) := by
   obtain ⟨_,sg,rfl⟩ := spec_result (Array.index_usize_spec state i (by simpa using bound))
@@ -48,11 +50,11 @@ theorem sbox_body3 (constants state : Array U32 16#usize) (i : Usize) (bound : i
   obtain ⟨_,ug,rfl⟩ := spec_result (Array.update_spec state i
     (pow5Word3 (modWord3 ((state.val[i.val]'(by simpa using bound)).val+
       (constants.val[i.val]'(by simpa using bound)).val))) (by simpa using bound))
-  have rn : core.iter.range.IteratorRange.next core.iter.range.StepUsize ⟨i,16#usize⟩
-      ⦃ fun p => p = (some i,(⟨nextSmall3 i (by omega),16#usize⟩ : core.ops.range.Range Usize)) ⦄ := by
+  have rn : core.iter.range.IteratorRange.next core.iter.range.StepUsize ⟨i,(Usize.ofNat 16 width16_bound3)⟩
+      ⦃ fun p => p = (some i,(⟨nextSmall3 i (by omega),(Usize.ofNat 16 width16_bound3)⟩ : core.ops.range.Range Usize)) ⦄ := by
     rw [range_next3 _ (by simpa using bound) (by scalar_tac),spec_ok]
-  have bspec : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body constants ⟨i,16#usize⟩ state
-      ⦃ fun r => r = .cont (⟨nextSmall3 i (by omega),16#usize⟩,
+  have bspec : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body constants ⟨i,(Usize.ofNat 16 width16_bound3)⟩ state
+      ⦃ fun r => r = .cont (⟨nextSmall3 i (by omega),(Usize.ofNat 16 width16_bound3)⟩,
         Aeneas.Std.Array.set state i (pow5Word3 (modWord3
           ((state.val[i.val]'(by simpa using bound)).val+(constants.val[i.val]'(by simpa using bound)).val)))) ⦄ := by
     unfold aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body
@@ -64,6 +66,7 @@ theorem sbox_body3 (constants state : Array U32 16#usize) (i : Usize) (bound : i
   obtain ⟨_,he,rfl⟩ := spec_result bspec
   exact he
 
+#print axioms width16_bound3
 #print axioms next_small_val3
 #print axioms range_next3
 #print axioms range_none3
