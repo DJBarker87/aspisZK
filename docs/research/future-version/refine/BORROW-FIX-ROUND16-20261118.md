@@ -168,3 +168,6 @@ Out of scope: other execution kinds; P1-ACC, STATE-RAW and VAULT-CONFIG re-estab
 Remaining blocker and next deliverable: establish the occurrence-level unpassed-account frame, transport the successful source bounds to all three physical write sites, discharge `WritePhysicalAdmission16`, and include it in the joint witness. The candidate A/B owner disposition and deployed observation boundary remain as in round 15.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND16-20261118-evidence/LANDING.json).

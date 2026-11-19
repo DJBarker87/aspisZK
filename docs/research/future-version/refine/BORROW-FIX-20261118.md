@@ -2209,3 +2209,6 @@ to the joint witness, remains the exact blocker.
 Twenty-four modules and 42 theorem declarations have clean exact-source X21
 evidence; no unchanged compile was rerun. No suspension is lifted.
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND16-20261118-evidence/LANDING.json).
