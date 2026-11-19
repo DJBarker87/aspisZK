@@ -11,7 +11,7 @@ open aspis_statement.pool_v1.incremental_merkle
 theorem field_array_ne3 {N : Usize} (a b : Array U32 N) (ne : a ≠ b) :
     core.array.equality.PartialEqArray.ne aspis_core.field.M31.Insts.CoreCmpPartialEqM31 a b = .ok true := by
   have valNe : a.val ≠ b.val := by intro eq; exact ne (Aeneas.Std.Array.ext _ _ eq)
-  simp only [core.array.equality.PartialEqArray.ne,field_array_eq3,bind_tc_eq,bind_ok,valNe,decide_false,Bool.not_false]
+  simp only [core.array.equality.PartialEqArray.ne,field_array_eq3,bind_tc_eq,bind_ok,valNe,decide_false,Bool.false_eq_true,not_false_eq_true,decide_true]
 
 theorem bad_append_root3 (h : Nat → Digest12) (bad : Digest12)
     (cell : aspis_statement.pool_v1.format.pool_v1_tree_parent (h 19) (h 0) = .ok bad) :

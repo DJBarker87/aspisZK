@@ -212,6 +212,7 @@ theorem {name} : aspis_statement.poseidon2.internal_linear_lazy {mixed(p,j)} = .
             name=f'sbox_loop_{p:02d}_{j:02d}_3'
             sboxes+=f'''theorem {name} : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨{u(0)},{u(16)}⟩ {state(p,j)} {cname} = .ok {mixed(p,j)} := by
 '''
+            sboxes+=f'  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨{u(0)},{u(16)}⟩ progress_{p:02d}_{j:02d}_00 {cname} = .ok progress_{p:02d}_{j:02d}_16\n'
             for i in range(16):sboxes+=f'  rw [sbox_continue3 _ _ _ _ _ sbox_body_{p:02d}_{j:02d}_{i:02d}_3]\n'
             sboxes+='  exact sbox_finished3 _ _\n'+f'#print axioms {name}\n'
         files[f'Sboxes{p:02d}']=sboxes+END

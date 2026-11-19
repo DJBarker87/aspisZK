@@ -72,6 +72,7 @@ theorem sbox_body_21_00_15_3 : aspis_statement.poseidon2.permute_optimized_untra
   convert sbox_body3 initial_constant_00 progress_21_00_15 (index3 15 (by decide)) (by decide) (by decide) (by decide) using 1 <;> congr 1
 #print axioms sbox_body_21_00_15_3
 theorem sbox_loop_21_00_3 : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ state_21_00 initial_constant_00 = .ok mixed_21_00 := by
+  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ progress_21_00_00 initial_constant_00 = .ok progress_21_00_16
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_00_00_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_00_01_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_00_02_3]
@@ -156,6 +157,7 @@ theorem sbox_body_21_01_15_3 : aspis_statement.poseidon2.permute_optimized_untra
   convert sbox_body3 initial_constant_01 progress_21_01_15 (index3 15 (by decide)) (by decide) (by decide) (by decide) using 1 <;> congr 1
 #print axioms sbox_body_21_01_15_3
 theorem sbox_loop_21_01_3 : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ state_21_01 initial_constant_01 = .ok mixed_21_01 := by
+  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ progress_21_01_00 initial_constant_01 = .ok progress_21_01_16
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_01_00_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_01_01_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_01_02_3]
@@ -240,6 +242,7 @@ theorem sbox_body_21_02_15_3 : aspis_statement.poseidon2.permute_optimized_untra
   convert sbox_body3 initial_constant_02 progress_21_02_15 (index3 15 (by decide)) (by decide) (by decide) (by decide) using 1 <;> congr 1
 #print axioms sbox_body_21_02_15_3
 theorem sbox_loop_21_02_3 : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ state_21_02 initial_constant_02 = .ok mixed_21_02 := by
+  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ progress_21_02_00 initial_constant_02 = .ok progress_21_02_16
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_02_00_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_02_01_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_02_02_3]
@@ -324,6 +327,7 @@ theorem sbox_body_21_03_15_3 : aspis_statement.poseidon2.permute_optimized_untra
   convert sbox_body3 initial_constant_03 progress_21_03_15 (index3 15 (by decide)) (by decide) (by decide) (by decide) using 1 <;> congr 1
 #print axioms sbox_body_21_03_15_3
 theorem sbox_loop_21_03_3 : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ state_21_03 initial_constant_03 = .ok mixed_21_03 := by
+  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ progress_21_03_00 initial_constant_03 = .ok progress_21_03_16
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_03_00_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_03_01_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_03_02_3]
@@ -408,6 +412,7 @@ theorem sbox_body_21_18_15_3 : aspis_statement.poseidon2.permute_optimized_untra
   convert sbox_body3 final_constant_00 progress_21_18_15 (index3 15 (by decide)) (by decide) (by decide) (by decide) using 1 <;> congr 1
 #print axioms sbox_body_21_18_15_3
 theorem sbox_loop_21_18_3 : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ state_21_18 final_constant_00 = .ok mixed_21_18 := by
+  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ progress_21_18_00 final_constant_00 = .ok progress_21_18_16
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_18_00_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_18_01_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_18_02_3]
@@ -492,6 +497,7 @@ theorem sbox_body_21_19_15_3 : aspis_statement.poseidon2.permute_optimized_untra
   convert sbox_body3 final_constant_01 progress_21_19_15 (index3 15 (by decide)) (by decide) (by decide) (by decide) using 1 <;> congr 1
 #print axioms sbox_body_21_19_15_3
 theorem sbox_loop_21_19_3 : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ state_21_19 final_constant_01 = .ok mixed_21_19 := by
+  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ progress_21_19_00 final_constant_01 = .ok progress_21_19_16
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_19_00_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_19_01_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_19_02_3]
@@ -576,6 +582,7 @@ theorem sbox_body_21_20_15_3 : aspis_statement.poseidon2.permute_optimized_untra
   convert sbox_body3 final_constant_02 progress_21_20_15 (index3 15 (by decide)) (by decide) (by decide) (by decide) using 1 <;> congr 1
 #print axioms sbox_body_21_20_15_3
 theorem sbox_loop_21_20_3 : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ state_21_20 final_constant_02 = .ok mixed_21_20 := by
+  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ progress_21_20_00 final_constant_02 = .ok progress_21_20_16
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_20_00_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_20_01_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_20_02_3]
@@ -660,6 +667,7 @@ theorem sbox_body_21_21_15_3 : aspis_statement.poseidon2.permute_optimized_untra
   convert sbox_body3 final_constant_03 progress_21_21_15 (index3 15 (by decide)) (by decide) (by decide) (by decide) using 1 <;> congr 1
 #print axioms sbox_body_21_21_15_3
 theorem sbox_loop_21_21_3 : aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ state_21_21 final_constant_03 = .ok mixed_21_21 := by
+  change aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 ⟨(index3 0 (by decide)),(index3 16 (by decide))⟩ progress_21_21_00 final_constant_03 = .ok progress_21_21_16
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_21_00_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_21_01_3]
   rw [sbox_continue3 _ _ _ _ _ sbox_body_21_21_02_3]
