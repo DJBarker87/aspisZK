@@ -2353,3 +2353,5 @@ The marker SHA/packed-seed/UTF8/create_with_seed composition remains unjoined. T
 [Round record](BORROW-FIX-ROUND20-20261118.md), [receipts](BORROW-FIX-ROUND20-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND20-20261118-evidence/STATEMENTS.md).
 
 No suspension is lifted. Status: target not yet established.
+
+landing check exits 0.

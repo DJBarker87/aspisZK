@@ -111,3 +111,8 @@ Read the governing instructions, the required lead reviews and source/record con
 Out of scope: other execution kinds; P1-ACC, STATE-RAW and VAULT-CONFIG re-establishments; installing the corrected failed-transaction relation. No suspension is lifted. Lead review of a COMPLETE Layer 1 theorem plus its joint satisfier is still required.
 
 Status: target not yet established.
+
+The final lead merge `63245bc4f88` brought only unrelated RR sources/records; none of this round's proved dependency closure changed, so its focused evidence is reused.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND20-20261118-evidence/LANDING.json).
