@@ -8755,3 +8755,20 @@ No proposition constrains what the adversary submits or queries.
 Remaining at model level: the terminal-arm target (the adaptive label transport; TerminalTransport to be proved),
 OutsideTarget (11), FreshKS.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 166 (partial): the adaptive two-stage pre-sampling is an equality of laws; blindness not yet proved (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Eight modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. The terminal-arm target is NOT
+proved for general campaigns; it is proved, with the END substitution, only on round 163's satisfier.
+Proved in general: adaptive_presampling and adaptive_event_log_law: on the END experiment, installing the salt answers
+first and then, for each salt vector, independent uniform answers at second-stage addresses that may depend on all
+the salts (when injective, fresh and disjoint from the first stage), is an EXACT equality of the law of every
+complete observation. On round 163: the honest code uses exactly those second-stage leaf addresses at all 524,288
+coordinates (actual_leaf_address); the exceptional branch (salt vector not injective) has mass at most
+C(N, 2)/|State| (noninjective_salt_bound), a new birthday term NOT identified with the duplicate-leaf event already
+charged; it must be charged separately when used.
+What this is not: an equality of laws does not show that the labels are hidden from the adversary's view; the
+publication and retained caches can depend on them. That blindness argument for the campaign's suffix is the next
+deliverable.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
