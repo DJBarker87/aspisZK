@@ -37,7 +37,7 @@ theorem tracked_source (H : Bytes → State) :
     Round155.fixed_public_source (firstHistory H)
   have second := Round163Core.source_eval (salts (nextHistory H)) (base 1) 18 0 H Round155.fixedPublic
     Round155.fixed_public_source (nextHistory H)
-  simp only [firstTrack,secondTrack,track_eval,callCode,(ledger_lengths H).1,(ledger_lengths H).2]
+  simp only [firstTrack,secondTrack,track_eval,callCode,Round163Core.publishedCode,(ledger_lengths H).1,(ledger_lengths H).2]
   simpa only [jointLog,jointRun,indexedValue,saltAt,historyFor,base,Round156.base,
     Nat.zero_eq,ite_true,show (1:Nat) ≠ 0 from by omega,ite_false] using
     (show _ ∧ _ ∧ _ ∧ _ from ⟨congrArg Prod.fst first,congrArg Prod.fst second,
