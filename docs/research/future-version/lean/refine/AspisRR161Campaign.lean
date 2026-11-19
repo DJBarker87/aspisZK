@@ -39,11 +39,11 @@ theorem encoded_repeat {A : Type} (a : A) (f : A → Bytes) (k : Nat)
     (block : f a = List.replicate k 0) (n : Nat) :
     (List.replicate n a).flatMap f = List.replicate (n*k) 0 := by
   induction n with
-  | zero => rfl
+  | zero => simp only [List.replicate_zero,List.flatMap_nil,Nat.zero_mul]
   | succ n ih =>
     rw [List.replicate_succ,List.flatMap_cons,block,ih,← List.replicate_add]
     congr 1
-    omega
+    ring
 
 theorem zero_m31_bytes : ExactLeafFieldCodec.encodeM31 0 = List.replicate 4 0 := by rfl
 theorem zero_qm31_bytes : ExactLeafFieldCodec.encodeQM31 0 = List.replicate 16 0 := by rfl
@@ -56,14 +56,34 @@ theorem zero_slot_bytes : MixedLeafEncoding.encodeC1Slot (fun _ => 0,0) =
 theorem zero_c1_bytes : MixedLeafEncoding.encodeC1 (zeroC1 0) = List.replicate 480 0 := by
   rw [MixedLeafEncoding.encodeC1,List.ofFn_const,encoded_repeat _ _ 120 zero_slot_bytes]
 
+theorem stored_leaf (r0 r2 : State) (p : SemanticPrefixCodec.Full)
+    (a : Fin 116 → SemanticCoefficientCodec.LowWide) (b y : Fin 29 → SemanticCoefficientCodec.LowWide)
+    (inactive : Fin 8 → AspisWideTower.WideExact) (polys : Fin 71 → AspisWideTower.WideExact)
+    (c1 : Nat → MixedLeafEncoding.C1) (c2 : Nat → MixedLeafEncoding.C2)
+    (v : Nat → FoldedLeafCodec.Folded) (s : Nat → Nat → State)
+    (n0 n1 : Fin (32*296) → Fin 256) (n2 : Fin (32*254) → Fin 256)
+    (pairs : Fin 6 → HonestCertificate.Pair) (pos : Fin 22) (kind : Fin 3) :
+    leaf (HonestStoredRun.parsed r0 r2 p a b y inactive polys c1 c2 v s n0 n1 n2 pairs)
+      kind.val pos.val = HonestPackedOpenings.preimage c1 c2 v s kind.val
+        (index HonestMergedOrder.queries kind.val pos.val) := by
+  have h := HonestPackedOpenings.leaf_read c1 c2 v s
+    (HonestStoredProof.front r0 r2 p a b y inactive polys)
+    (List.ofFn n0 ++ List.ofFn n1 ++ List.ofFn n2 ++ HonestCertificate.certificate pairs)
+    (HonestStoredProof.front_length ..)
+    (SemanticPrefixCodec.encodeFull p ++
+      [HonestCompactRows.header 25 ++ FixedWidthDecoder.encode SemanticCoefficientCodec.encodeLow a,
+       HonestCompactRows.header 26 ++ FixedWidthDecoder.encode SemanticCoefficientCodec.encodeLow b]) pos kind
+  simpa only [HonestStoredRun.parsed,HonestStoredRun.stored,HonestStoredRun.preCertificate,
+    List.append_assoc] using h
+
 theorem fixture_leaf : leaf fixtureParsed 0 0 = Round158.probe := by
   have h : leaf fixtureParsed 0 0 = HonestPackedOpenings.preimage zeroC1 zeroC2 zeroV
-      (fun _ _ => 0) 0 (index HonestMergedOrder.queries 0 0) := by
-    exact HonestPackedOpenings.leaf_read _ _ _ _ _ _ (HonestStoredProof.front_length ..)
-      _ (0:Fin 22) (0:Fin 3)
+      (fun _ _ => 0) 0 (index HonestMergedOrder.queries 0 0) :=
+    stored_leaf _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (0:Fin 22) (0:Fin 3)
   rw [h]
-  change BinMerkle32Leaf.leafInput 0x71 (MixedLeafEncoding.encodeC1 (zeroC1 0)) (bytes (0:State)) = _
-  rw [zero_c1_bytes]
+  simp only [HonestPackedOpenings.preimage,ite_true]
+  rw [show MixedLeafEncoding.encodeC1 (zeroC1 (index HonestMergedOrder.queries 0 0)) =
+    List.replicate 480 0 from zero_c1_bytes]
   rfl
 
 /-- Symbolic first cell: no reduction of the height-18 tree. -/
