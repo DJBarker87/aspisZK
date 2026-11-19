@@ -39,6 +39,7 @@ theorem invariant_lane_image19 (target : InvariantFrontierGoal19)
     pair_forest.decode_lane_bytes_from_program_invariant_v1
       (Array.to_slice (laneBytes3 masterBytes laneId bump tree)) master laneId bump =
       .ok (.Ok ⟨bump,masterBytes,laneId,tree⟩) := by
+  change masterBytes.val ≠ List.replicate 32 (0#u8) at nonzero
   have row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe := fixed.2.2.2.2.1
   obtain ⟨magic,version,lane,count,depth,format,masterRead,reserved,bumpRead,treeRead⟩ :=
     lane_parts3 masterBytes laneId bump tree
@@ -66,7 +67,7 @@ theorem invariant_lane_image19 (target : InvariantFrontierGoal19)
   simp only [index,copy_array_slice10,core.result.Result.unwrap,u64_bytes_roundtrip,lift,bind_ok,
     pair_capacity_value3,lane_index_guard3 tree indexRange,ite_false,root,shared_array_slice2,
     decode_encoded2 tree.root canonical,loopOk,zero,bumpRead]
-  all_goals simp [reserved,zero_byte_scan3,nonzero_compare3 masterBytes nonzero,
+  all_goals simp [-List.reduceReplicate,reserved,page_zero3,nonzero_compare3 masterBytes nonzero,
     byte_array_eq3,NonzeroBytes18,Array.repeat_val,nonzero,bind_ok]
 
 /-- Stored-bump lane account boundary. Both borrows reuse exactly one guard
