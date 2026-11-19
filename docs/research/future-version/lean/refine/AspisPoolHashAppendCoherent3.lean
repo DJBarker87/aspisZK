@@ -45,6 +45,7 @@ theorem append_coherent3 : TreeAppendCoherentGoal3 := by
   obtain ⟨cap,capacity,cv⟩ := spec_result capacity3
   have ncap : ¬n = cap := by scalar_tac
   obtain ⟨history,location,_⟩ := root_location_success nextIndex
+  dsimp only [nextIndex] at location
   by_cases full : l.val = 20
   · have nextFull : nextIndex.val = 2^20 := nv.trans (full_after_carry3 n l bound full inv.2.2.2.1)
     have nextShape := frontier_after_full3 n nextIndex empty frontier f c l inv full
@@ -67,6 +68,7 @@ theorem append_coherent3 : TreeAppendCoherentGoal3 := by
     obtain ⟨_,update,rfl⟩ := spec_result (Array.update_spec f l c (by scalar_tac))
     obtain ⟨_,reconstruction,root,rfl,rootCanon⟩ := spec_result (reconstruct3
       ⟨nextIndex,Array.repeat 8#usize (0#u32),nextF⟩ empty l nextBound inv.2.2.1 nextCanon ec)
+    dsimp only [nextIndex,nextF] at reconstruction
     have zeros : ∀ i < l.val, bitNat3 nextIndex.val i = 0 := by
       intro i hi
       have b := trailing_increment3 l.val n.val inv.2.2.2.1 zero i
