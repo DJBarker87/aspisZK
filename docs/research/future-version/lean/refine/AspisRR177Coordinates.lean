@@ -34,8 +34,8 @@ def rootCell : (tree : Round176.HashTree) → Cell tree
 
 def coordinates : (tree : Round176.HashTree) → Samples tree → Cell tree → State
   | .leaf _,s,_ => s
-  | .node l r,s,.inl i => coordinates l s.1 i
-  | .node l r,s,.inr (.inl i) => coordinates r s.2.1 i
+  | .node l _,s,.inl i => coordinates l s.1 i
+  | .node _ r,s,.inr (.inl i) => coordinates r s.2.1 i
   | .node _ _,s,.inr (.inr _) => s.2.2
 
 def ofCoordinates : (tree : Round176.HashTree) → (Cell tree → State) → Samples tree
@@ -47,7 +47,9 @@ theorem coordinates_inverse (tree : Round176.HashTree) (s : Samples tree) :
     ofCoordinates tree (coordinates tree s) = s := by
   induction tree with
   | leaf _ => rfl
-  | node l r il ir => simp only [ofCoordinates,coordinates,il,ir]
+  | node l r il ir =>
+    rcases s with ⟨sl,sr,root⟩
+    simp only [ofCoordinates,coordinates,il,ir]
 
 theorem ofCoordinates_inverse (tree : Round176.HashTree) (v : Cell tree → State) :
     coordinates tree (ofCoordinates tree v) = v := by
@@ -96,6 +98,7 @@ theorem evaluated_log (leafAddress : Nat → Bytes) (H : Bytes → State)
     simp only [sampleLog,evaluated,evaluated_root,inputs,nodes,List.map_append,
       List.map_cons,List.map_nil] at *
     rw [il,ir]
+    rfl
 
 /-- This is an exact product law at occurrence coordinates. Freshness stays
 inside the score; no posterior uniformity is asserted. -/
