@@ -29,7 +29,7 @@ theorem token_frame_at17m
     (body : Execution21)
     (frame : TokenFrame17m (.call entryIx (EntrySlice10 a) [] b w3 true
       (Body10 ix (SettlementSlice10 a) signers b c w1 w2 w3 body))) :
-    ∀ key, (∀ meta ∈ ix.accounts.val, meta.pubkey ≠ key) → c key = b key := by
+    ∀ key, (∀ m ∈ ix.accounts.val, m.pubkey ≠ key) → c key = b key := by
   have reached : ReachedCall [Execution21.call ix (SettlementSlice10 a) signers b c true body]
       0 ix (SettlementSlice10 a) (.call ix (SettlementSlice10 a) signers b c true body) :=
     ⟨rfl,signers,b,c,body,rfl⟩
@@ -48,10 +48,10 @@ theorem lane_page_unpassed17m (token : solana_pubkey.Pubkey)
     (unique : Function.Injective (fun i => (a i).key))
     (amount : U64) (decimals : U8) (ix : solana_instruction.Instruction)
     (built : TransferChecked10 token (a 4).key (a 3).key (a 6).key (a 5).key amount decimals = .ok ix) :
-    (∀ meta ∈ ix.accounts.val, meta.pubkey ≠ (a 1).key) ∧
-    (∀ meta ∈ ix.accounts.val, meta.pubkey ≠ (a 2).key) := by
+    (∀ m ∈ ix.accounts.val, m.pubkey ≠ (a 1).key) ∧
+    (∀ m ∈ ix.accounts.val, m.pubkey ≠ (a 2).key) := by
   rw [transfer_metas18 _ _ _ _ _ _ _ _ built]
-  constructor <;> intro meta member <;>
+  constructor <;> intro m member <;>
     simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   all_goals rcases member with rfl | rfl | rfl | rfl
   all_goals intro eq; have bad := congrArg Fin.val (unique eq); norm_num at bad
