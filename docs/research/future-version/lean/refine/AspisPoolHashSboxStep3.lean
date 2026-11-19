@@ -44,14 +44,7 @@ theorem sbox_body3 (constants state : Array U32 16#usize) (i : Usize) (bound : i
       (constants.val[i.val]'(by simpa using bound)).val))) (by simpa using bound))
   unfold aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body
   rw [range_next3 _ (by simpa using bound) (by scalar_tac)]
-  change (do
-    let m ← Array.index_usize state i
-    let c ← Array.index_usize constants i
-    let a ← aspis_core.field.M31.add m c
-    let b ← aspis_statement.poseidon2.pow5 a
-    let out ← Array.update state i b
-    (.ok (.cont ((⟨Usize.wrapping_add i (1#usize),16#usize⟩ : core.ops.range.Range Usize),out))) :
-      Result (ControlFlow (core.ops.range.Range Usize × Array U32 16#usize) (Array U32 16#usize))) = _
+  simp only [bind_tc_eq,bind_ok]
   simp only [sg,cg,add_returns3 _ _ hs hc,pow5_returns3 _ (mod_word_canonical3 _),ug,bind_ok,bind_tc_eq]
 
 #print axioms range_next3
