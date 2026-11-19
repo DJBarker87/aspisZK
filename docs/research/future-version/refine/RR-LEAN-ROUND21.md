@@ -8896,3 +8896,22 @@ Attachment obligation recorded (landing lead): the S term assumes the per-call s
 adversary can read it; the wallet's retained-recovery path and seed wiping must be checked; this is the same per-call
 draw as the K and FreshSaltInventory attachments.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 173 (partial): census B and the terminal inclusion proved; campaign law factorization open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Six modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. The every-adversary terminal-arm
+target is NOT proved.
+Proved on round 168's two-call campaign, off Collision, for every submitted input and decoder: the census at the
+cut the terminal arm uses: B = 524,284 eligible unshown labels (262,142 per instance: all positions except the two
+opened), as distinct labels (campaign_B_labels), and S = 2 seeds (campaign_S); and the pointwise inclusion of the
+terminal arm in the window event over exactly those eligible labels (terminal_eligible_window). The count is a
+clean-branch statement: with a constant oracle the eligible set is empty (constant_oracle_no_eligible), so the count
+needs the Collision exclusion that chargedTerminal already carries.
+Finding: the honest sampler reads the empty address, which no guard covers, so the guard grammar as stated fails for
+the campaign (sampler_not_guarded); corrected with a public background cache (BackgroundFrontier) and its first-bad
+law; the sampler and the 73-read semantic phase are classified and factored.
+Still open: the equality of the campaign's law with the phase sequence in which the independent hidden coordinates are
+exactly the eligible unshown labels (the tree grammar still uses salt and child guards), and from it the END join with
+eps_terminal = terminalEps 524284 C_H k Q 2 for every adversary.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
