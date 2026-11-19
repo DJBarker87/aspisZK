@@ -33,7 +33,11 @@ theorem guarded_logical_writes {I A : Type} [DecidableEq I]
   | cons entry rest ih =>
     rcases entry with ⟨input,answer⟩
     rcases shape.1 with hit | ⟨fresh,guard⟩
-    · have same := put_hit t input answer hit
+    · have same : put t input answer = t := by
+        funext key
+        by_cases eq : key = input
+        · subst key; simp only [put,ite_true,hit]
+        · simp only [put,if_neg eq]
       simp only [logicalWrites,hit,Option.some_ne_none,ite_false]
       apply ih
       simpa only [same] using shape.2
