@@ -19,7 +19,7 @@ theorem marker_valid21 (master deployment profile release : Array U8 32#usize)
     (nonzero : ∀ b ∈ [master,deployment,profile,release], NonzeroBytes18 b) :
     aspis_statement.pool_v1.nullifier_marker.validate_pool_v1_nullifier_marker
       (MarkerPlain21 master deployment profile release) = .ok (.Ok ()) := by
-  obtain ⟨cap,capOk,capVal⟩ := Aeneas.Std.WP.spec_result capacity3
+  obtain ⟨cap,capOk,capVal⟩ := AspisRefine.PoolHash1.spec_result capacity3
   have capEq : cap = 1048576#u64 := by apply UScalar.eq_of_val_eq; exact capVal
   rw [capEq] at capOk
   have nz (b) (mem : b ∈ [master,deployment,profile,release]) := nonzero b mem
