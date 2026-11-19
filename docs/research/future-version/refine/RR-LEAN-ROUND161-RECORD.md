@@ -260,3 +260,9 @@ including its rejected-submission cases, or a compiled obstruction to that
 attachment; FreshSaltInventory must also be instantiated on the client.
 
 Status: target not yet established.
+
+Landing review: `python3 review_landing.py HEAD origin/future-version`
+was run at e223ec49de5 and **exited 0**. RR-LEAN-ROUND161-LANDING.json
+retains the output: nine of nine clean exact-source X20 compiles, no
+forbidden source constructs, no raised limits, no identifiers and no
+trial-merge conflicts. X21 is not claimed; these are model-only X20 results.
