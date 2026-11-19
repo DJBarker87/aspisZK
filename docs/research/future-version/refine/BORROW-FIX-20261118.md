@@ -2408,3 +2408,15 @@ bytes it returns are an observation of that one call (environment-dependent, tak
 verifier accepted for a reason. Its correctness is the verifier's own Layer 1 and the join, not this witness.
 Candidate rows A, B, C remain with the owner, not adopted. No suspension is lifted.
 Status: target not yet established.
+
+## Round 22
+
+withdrawal handler success holds relative to Closed and Obs, and Obs is consistent
+
+`relative_whole_and_consistent22c` completes the common 17-account relative witness, whole `WithdrawAntecedent18`, checkpoint stored-bump CREATE to account1, and independent full finite observation/row check. One readonly verifier invoke/read observation exposes its registered callee, exact instruction/metas, outcome and reported return program/bytes. New Statement22 preserves Statement18 and its compiled Layer2 consumer plug. Statement22 itself and thirteen Closed computation targets remain unproved.
+
+The old canonical-only authenticated lane encoder target is refuted by a compiled first-cell rejection. Work continued with the explicit positive-index/frontier-shape corrected target; the final corrected witness compiles. Owner decisions12–14 adopt former rows A/B/C. Deposit admission/joint receipts are reused unchanged. No suspension is lifted.
+
+[Round22 record](BORROW-FIX-ROUND22-20261118.md), [receipts](BORROW-FIX-ROUND22-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND22-20261118-evidence/STATEMENTS.md).
+
+Status: target not yet established.
