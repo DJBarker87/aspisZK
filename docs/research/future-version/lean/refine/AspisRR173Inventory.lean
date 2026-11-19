@@ -11,6 +11,7 @@ open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round163Core.indexedValue Round163Core.indexedLog
   Round163Core.indexedBuild Round163Core.jointRun Round168.Fixed.callCode
+  Round168.Fixed.campaign Round168.Fixed.Q
 
 /-- Symbolic coverage of every leaf, without expanding a height-18 tree. -/
 theorem indexed_leaf_saved_position (σ : Leaf → Nat → State) (b : Leaf)
@@ -25,6 +26,7 @@ theorem indexed_leaf_saved_position (σ : Leaf → Nat → State) (b : Leaf)
     exact ⟨off,by simp only [pow_zero,one_mul,Nat.add_zero,Round163Core.indexedBuild,
       Round50.TreeBuild.leaves,List.mem_singleton,Round163Core.indexedValue]⟩
   | succ n ih =>
+    rw [Round163Core.indexedBuild,Round50.TreeBuild.leaves]
     by_cases left : j < 2^n
     · obtain ⟨event,mem⟩ := ih (2*i) off j left
       have eq : 2^n*(2*i)+j = 2^(n+1)*i+j := by rw [pow_succ]; ring
