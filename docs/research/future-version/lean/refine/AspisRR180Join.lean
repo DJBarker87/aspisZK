@@ -21,13 +21,13 @@ theorem middle_eval (coins : Fin Round168.coinCount) (salt : Fin Round168.Fixed.
         (eval H (openings (fixedLeaf salt 0))).1 ++
         Round168.Fixed.sampleLog (Round168.expand (Round168.decodeCoins coins)) H 1,()) := by
   simp only [middlePhase,eval_bind,Round173.semantic_phase_eval,Round168.Fixed.sample_eval,
-    Round168.Fixed.sampleLog,eval,List.append_nil]
+    Round168.Fixed.sampleLog,eval,List.append_nil,List.append_assoc]
 
 theorem tree_eval_inputs (salt : Fin Round168.Fixed.N → State) (a : Fin 2)
     (H : Bytes → State) (tree : Round176.HashTree) :
     (eval H (program (fixedLeaf salt a) tree)).1.map Prod.fst =
       tree.inputs (fixedLeaf salt a) H := by
-  simp only [program_eval,List.map_map,Function.comp_def,List.map_id_fun]
+  simp only [program_eval,List.map_map,Function.comp_def,List.map_id]
 
 theorem captured_suffix_log {O : Type} (tape : Nat → State)
     (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
@@ -60,7 +60,7 @@ theorem clean_blocks_fresh {O : Type} (coins : Fin Round168.coinCount)
   let r := eval K (program (fixedLeaf salt 1) (perfect 18 0))
   let z := eval K (tailPhase salt suffix l.2 r.2)
   have data : (eval K (blocksProgram coins salt suffix)).2 = (p,l,m,r,z) :=
-    collect_eval _ _ _ _ _ K
+    by unfold blocksProgram; exact collect_eval _ _ _ _ _ K
   have view : eval K (phaseProgram coins salt suffix) =
       (p.1 ++ l.1 ++ m.1 ++ r.1 ++ z.1,z.2) := by
     rw [← blocks_eval coins salt suffix K,data]
@@ -73,7 +73,9 @@ theorem clean_blocks_fresh {O : Type} (coins : Fin Round168.coinCount)
     intro input mem
     rw [view]
     simp only [List.map_append,List.mem_append] at mem ⊢
-    tauto
+    rcases mem with left|right
+    · exact Or.inl (Or.inl (Or.inl (Or.inr left)))
+    · exact Or.inl (Or.inr right)
   have inject : ∀ x ∈ l.1.map Prod.fst ++ r.1.map Prod.fst,
       ∀ y ∈ l.1.map Prod.fst ++ r.1.map Prod.fst, K x = K y → x = y := by
     intro x hx y hy same
@@ -86,8 +88,8 @@ theorem clean_blocks_fresh {O : Type} (coins : Fin Round168.coinCount)
   have ri : r.1.map Prod.fst = (perfect 18 0).inputs (fixedLeaf salt 1) K :=
     tree_eval_inputs salt 1 K _
   have trees := clean_fixed_trees salt good K (by simpa only [li,ri] using inject)
-  have ndl : (l.1.map Prod.fst).Nodup := li ▸ trees.1
-  have ndr : (r.1.map Prod.fst).Nodup := ri ▸ trees.2.1
+  have ndl : (l.1.map Prod.fst).Nodup := by rw [li]; exact trees.1
+  have ndr : (r.1.map Prod.fst).Nodup := by rw [ri]; exact trees.2.1
   have apart : ∀ x ∈ l.1.map Prod.fst, ∀ y ∈ r.1.map Prod.fst, x ≠ y := by
     simpa only [li,ri] using trees.2.2
   have pLog : p.1 = Round168.Fixed.sampleLog tape K 0 := by
@@ -130,7 +132,9 @@ theorem clean_phase_join (O : Type) (iv : State) (Q : Nat) : CleanPhaseJoin O iv
   intro coins salt labels good post budget
   let t := Round174.stagedTable coins salt labels
   let suffix := fun l r => Round87.capture (post l r)
-  let score := fun p l m r z => cleanSuffixScore labels iv Q (joinedSuffixView p l m r z)
+  let score := fun (p : View Bytes State Public) (l : View Bytes State State)
+    (m : View Bytes State Unit) (r : View Bytes State State)
+    (z : View Bytes State (View Bytes State O)) => cleanSuffixScore labels iv Q (joinedSuffixView p l m r z)
   rw [← blocks_indicator_law coins salt labels suffix score]
   apply cached_eval_transport
   intro H
