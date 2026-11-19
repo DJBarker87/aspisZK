@@ -44,8 +44,10 @@ theorem lane_encoding_false_of_cells3 (row : AspisContracts.CoreArraySliceOps.po
     (badFrontier3 h) (badEmpty3 h) nonzero (by scalar_tac) (by scalar_tac)
     (canonical 0 (by decide)) (bad_frontier_canonical3 h canonical)
     (bad_empty_canonical3 h canonical) (bad_initial_shape3 h)
-  have pair : (next,append') = ((⟨524288#u64,bad,nextFrontier3 h⟩ : Tree12),append) :=
-    core.result.Result.Ok.inj (Result.ok.inj (success.symm.trans actual))
+  have pair : (next,append') = ((⟨524288#u64,bad,nextFrontier3 h⟩ : Tree12),append) := by
+    have eq := success.symm.trans actual
+    simp only [Result.ok.injEq] at eq
+    exact core.result.Result.Ok.inj eq
   have tree := congrArg Prod.fst pair
   rw [tree,lane_encode_error3 master (0#u8) (0#u8) _ (badEmpty3 h) nonzero (by scalar_tac)
     (by scalar_tac) PoolV1TreeError.RootMismatch (bad_validation3 h bad cells different)] at encoded

@@ -53,8 +53,10 @@ theorem tree_append_false_of_cells3 (h : Nat → Digest12) (bad : Digest12)
   obtain ⟨next,append',success,_,_,_,_,_,_,_,valid⟩ := goal (524287#u64) (h 0) (h 0)
     (badFrontier3 h) (badEmpty3 h) (by scalar_tac) (canonical 0 (by decide))
     (bad_frontier_canonical3 h canonical) (bad_empty_canonical3 h canonical) (bad_initial_shape3 h)
-  have pair : (next,append') = ((⟨524288#u64,bad,nextFrontier3 h⟩ : Tree12),append) :=
-    core.result.Result.Ok.inj (Result.ok.inj (success.symm.trans actual))
+  have pair : (next,append') = ((⟨524288#u64,bad,nextFrontier3 h⟩ : Tree12),append) := by
+    have eq := success.symm.trans actual
+    simp only [Result.ok.injEq] at eq
+    exact core.result.Result.Ok.inj eq
   have tree := congrArg Prod.fst pair
   rw [tree,bad_validation3 h bad cells different] at valid
   cases valid
