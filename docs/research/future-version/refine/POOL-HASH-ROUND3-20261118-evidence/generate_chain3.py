@@ -23,10 +23,10 @@ def u(n):
     return f'(index3 {n} (by decide))'
 
 def w(n):
-    return f'(modWord3 {n})'
+    return f'{n}#u32'
 
 def arr(xs):
-    return '(Array.make '+u(len(xs))+' ['+','.join(w(x) for x in xs)+'])'
+    return '(Array.make '+str(len(xs))+'#usize ['+','.join(w(x) for x in xs)+'])'
 
 def state(p, r):
     return f'state_{p:02d}_{r:02d}'
@@ -92,7 +92,7 @@ def canonical(name, values):
   change x ∈ [{cells}] at hx
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
   rcases hx with {cases}
-  all_goals exact mod_word_canonical3 _
+  all_goals decide
 #print axioms canonical_{name}
 '''
 
