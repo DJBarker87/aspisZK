@@ -1,5 +1,6 @@
 import AspisDepositSourceBounds17
 import AspisDepositCpiFrame18
+import AspisDepositTransferChecked16
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
