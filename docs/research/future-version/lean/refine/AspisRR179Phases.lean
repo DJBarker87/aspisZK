@@ -121,11 +121,11 @@ theorem phase_program_eval {O : Type} (coins : Fin Round168.coinCount)
   exact phase_chain_eval _ _ _ _ _ _ _ _ _ H
 
 theorem phase_view_join {O : Type} (v : View Bytes State O)
-    (prefix s0 s1 l0 l1 o0 o1 : List (Bytes × State))
+    (before s0 s1 l0 l1 o0 o1 : List (Bytes × State))
     (sem0 sem1 : State → List (Bytes × State)) (post : State → State → View Bytes State O)
     (left right : State)
-    (law : v = (prefix ++ (post left right).1,(post left right).2))
-    (phases : prefix = s0 ++ (l0 ++ sem0 left ++ o0) ++
+    (law : v = (before ++ (post left right).1,(post left right).2))
+    (phases : before = s0 ++ (l0 ++ sem0 left ++ o0) ++
       s1 ++ (l1 ++ sem1 right ++ o1)) :
     v = joinPhases s0 s1 sem0 sem1 o0 o1 post (l0,left) (l1,right) := by
   rw [law,phases]
@@ -195,7 +195,7 @@ theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
   have o1 := staged_openings_eval coins salt labels good H 1
   dsimp only at t0 t1 o0 o1
   rw [t0,t1,o0,o1]
-  simp only [Round168.Fixed.sample_eval,← Round168.Fixed.sampleLog,
+  simp only [Round168.Fixed.sample_eval,Round168.Fixed.sampleLog,
     Round173.semantic_phase_eval,openings_eval,K,tape,Fin.val_zero,Fin.val_one]
 
 /-- Same retained-cache law for every complete-view score, including an
