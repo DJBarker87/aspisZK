@@ -1,0 +1,567 @@
+{
+  "compiles": [
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162Binding.lean",
+      "source_sha256": "ede91bbde6d8b3cf34eb187f3425d674d52707cad555754dbbc1418ae4744321",
+      "git_revision": "9fa956916d5be98530677f47adfd121ac5b7ca20",
+      "attempt": "rr-r162-binding-1",
+      "exit": 1,
+      "wall_time": "0:01.54",
+      "peak_RSS_KiB": 4357836,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162Binding"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162Binding.olean.new src/AspisRR162Binding.lean",
+      "axioms": [
+        "'AspisRR.Round162.reuse_ignores_decision' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_candidate_linkage' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_reuse_included_duplicate' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "1\n",
+        "stdout.log": "src/AspisRR162Binding.lean:61:19: error(lean.unknownIdentifier): Unknown identifier `Round51.operational_shared_log`\nsrc/AspisRR162Binding.lean:49:59: error: unsolved goals\nH : Bytes \u2192 State\niv : State\nn c Q : \u2115\nsample : \u2115 \u2192 Fin n \u2192 Program Bytes State Public\nruns : Public \u2192 History \u2192 Law SRun\ncode : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun)\nprovider : ChronologicalProviderFixed n c code\nlaw : ConditionalTableLawFixed (Round47.simulator runs) n code\nnc pc : \u2115 \u2192 Fin n\nadv : Adversary\nD : LiteralByteProtocol.Decoder\nG : Trace SRun Outcome :=\n  VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }\nT : Trace SRun (Outcome \u00d7 Bool) := VisitTrace.experiment D AspisR33.dV_aspisR33 G\nhonest : Round95.HonestRunsClassified code (run H T).2.2.2\nbudget : firstReads emptyTable (eval H (erase T)).1 \u2264 Q\naccept : (run H T).2.1.2 = true\nnoCollision : \u00acRound56.Collision iv Q (run H T)\np : Parsed\nq : Fin 22 \u2192 Fin 262144\nkind k : \u2115\nv : Invocation SRun\nid : CommitmentId\nt : Provenance.Tree\ncandidate : Round56.Candidate D (run H T) p q kind k v\npos : \u2115\nposBound : pos < 22\nmember : v \u2208 (run H T).2.2.2\ngood : Round51.WellFormedVisits H T\nwf : Round50.WellFormedTree v.publicInput v.history v.call.privateRun\ndone height rootEvent : \u2115\nmarker : v.call.privateRun.eventAt done = some (SEvent.treeBuilt id t height rootEvent (committedRoot p kind))\nb : Round50.TreeBuild height\neventEq : b.event = rootEvent\nrootEq : b.root = committedRoot p kind\nvalid : Round50.TreeBuild.valid v.publicInput v.history v.call.privateRun id t (committedRoot p kind) 0 b\nright\u271d : rootEvent < done\n\u22a2 \u2203 l, Round67.HonestSave (run H T).2.2.2 t l \u2227 l.instanceId = id \u2227 l.address = leaf p kind pos\n'AspisRR.Round162.reuse_ignores_decision' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.accepted_candidate_linkage' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'AspisRR.Round162.accepted_reuse_included_duplicate' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "Command exited with non-zero status 1\n\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162Binding\"\n\tUser time (seconds): 1.18\n\tSystem time (seconds): 0.36\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.54\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4357836\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 103193\n\tVoluntary context switches: 162\n\tInvoluntary context switches: 58\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 8\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162Binding\n",
+        "admission.log": "2026-11-19T00:28:31Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59439669248 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "372588544\n",
+        "scope_wall": "1795048111.997112278 1795048113.607628564\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162Binding.lean",
+      "source_sha256": "0a1719cb0f732f99bf9996fef76567f0f6f30d40823b96b12cec335c0769174a",
+      "git_revision": "c688972a8c95a61b874bf0bd8503b7bc121f99cf",
+      "attempt": "rr-r162-binding-2",
+      "exit": 1,
+      "wall_time": "0:01.71",
+      "peak_RSS_KiB": 4357664,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162Binding"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162Binding.olean.new src/AspisRR162Binding.lean",
+      "axioms": [
+        "'AspisRR.Round162.reuse_ignores_decision' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_candidate_linkage' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_reuse_included_duplicate' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "1\n",
+        "stdout.log": "src/AspisRR162Binding.lean:71:4: error: Type mismatch: After simplification, term\n  parsed\n has type\n  AspisOneTx.parseSummed (eval H (erase G)).2.forgery.stored = some p'\nbut is expected to have type\n  AspisOneTx.parseSummed (run H T).2.1.1.forgery.stored = some p'\nsrc/AspisRR162Binding.lean:79:15: error(lean.unknownIdentifier): Unknown identifier `tag`\nsrc/AspisRR162Binding.lean:79:72: error(lean.unknownIdentifier): Unknown identifier `salt`\n'AspisRR.Round162.reuse_ignores_decision' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.accepted_candidate_linkage' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'AspisRR.Round162.accepted_reuse_included_duplicate' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "Command exited with non-zero status 1\n\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162Binding\"\n\tUser time (seconds): 1.36\n\tSystem time (seconds): 0.34\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.71\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4357664\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 103166\n\tVoluntary context switches: 190\n\tInvoluntary context switches: 63\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 8\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162Binding\n",
+        "admission.log": "2026-11-19T00:28:46Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59433328640 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "372727808\n",
+        "scope_wall": "1795048126.363895555 1795048128.132725840\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162Binding.lean",
+      "source_sha256": "4de937bc701227bcbec0de06fa713023d925c5067a7e5ac30a3044fb1d6483ec",
+      "git_revision": "d5c4deb279a2243a1f6c28fe936bb3637981997a",
+      "attempt": "rr-r162-binding-3",
+      "exit": 0,
+      "wall_time": "0:01.64",
+      "peak_RSS_KiB": 4366008,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162Binding"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162Binding.olean.new src/AspisRR162Binding.lean",
+      "axioms": [
+        "'AspisRR.Round162.reuse_ignores_decision' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_candidate_linkage' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_reuse_included_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "0\n",
+        "stdout.log": "'AspisRR.Round162.reuse_ignores_decision' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.accepted_candidate_linkage' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.accepted_reuse_included_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162Binding\"\n\tUser time (seconds): 1.23\n\tSystem time (seconds): 0.40\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.64\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4366008\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 103745\n\tVoluntary context switches: 234\n\tInvoluntary context switches: 55\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 496\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162Binding\n",
+        "admission.log": "2026-11-19T00:29:03Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59405389824 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "383049728\n",
+        "scope_wall": "1795048143.151913468 1795048144.842294902\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162Mass.lean",
+      "source_sha256": "de5393d78ea877663d13f4dc421fe84cc0f190e857af7b9a164faf6a39b54b01",
+      "git_revision": "88ca48b712700f906afb2c9fcf268c4e345141fb",
+      "attempt": "rr-r162-mass-1",
+      "exit": 1,
+      "wall_time": "0:02.30",
+      "peak_RSS_KiB": 4366896,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162Mass"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162Mass.olean.new src/AspisRR162Mass.lean",
+      "axioms": [
+        "'AspisRR.Round162.accepted_reuse_mass_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_reuse_target' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.reused_mass_composition' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.average_accepted_reuse_target' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "1\n",
+        "stdout.log": "src/AspisRR162Mass.lean:44:17: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332\nsrc/AspisRR162Mass.lean:44:26: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332\nsrc/AspisRR162Mass.lean:47:17: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332\nsrc/AspisRR162Mass.lean:47:26: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332\nsrc/AspisRR162Mass.lean:47:37: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332\nsrc/AspisRR162Mass.lean:45:4: error: unsolved goals\ncase neg\niv : State\nn c Q : \u2115\nsample : \u2115 \u2192 Fin n \u2192 Program Bytes State Public\nruns : Public \u2192 History \u2192 Law SRun\ncode : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun)\nprovider : ChronologicalProviderFixed n c code\nlaw : ConditionalTableLawFixed (Round47.simulator runs) n code\nnc pc : \u2115 \u2192 Fin n\nadv : Adversary\nD : LiteralByteProtocol.Decoder\nT : Trace SRun (Outcome \u00d7 Bool) :=\n  VisitTrace.experiment D AspisR33.dV_aspisR33\n    (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] })\nhonest : \u2200 (H : Bytes \u2192 State), Round95.HonestRunsClassified code (run H T).2.2.2\nbudget : \u2200 (H : Bytes \u2192 State), firstReads emptyTable (eval H (erase T)).1 \u2264 Q\nH : Bytes \u2192 State\na : AcceptedReuse D (run H T)\ncol : \u00acRound56.Collision iv Q (run H T)\ndup :\n  Round67.DuplicateHonestLeaf\n    (run H\n      (VisitTrace.experiment D AspisR33.dV_aspisR33\n        (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] })))\n\u22a2 1 \u2264 if Round67.DuplicateHonestLeaf (run H T) then 1 else 0\nsrc/AspisRR162Mass.lean:48:15: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332\nsrc/AspisRR162Mass.lean:47:26: warning: This simp argument is unused:\n  if_pos dup\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [if_pos a, if_neg col]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'AspisRR.Round162.accepted_reuse_mass_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'AspisRR.Round162.accepted_reuse_target' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'AspisRR.Round162.reused_mass_composition' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.average_accepted_reuse_target' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "Command exited with non-zero status 1\n\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162Mass\"\n\tUser time (seconds): 1.92\n\tSystem time (seconds): 0.37\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.30\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4366896\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 103481\n\tVoluntary context switches: 326\n\tInvoluntary context switches: 67\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 8\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162Mass\n",
+        "admission.log": "2026-11-19T00:30:02Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59407781888 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "377761792\n",
+        "scope_wall": "1795048202.586908711 1795048204.952257704\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162Mass.lean",
+      "source_sha256": "c22e758fef9ddedcd641ef4cc9371dd3a5b039bfeedd053d084575c433ef3ea0",
+      "git_revision": "b80462f1ecddc67f79bb902039f0528942b18799",
+      "attempt": "rr-r162-mass-2",
+      "exit": 0,
+      "wall_time": "0:02.28",
+      "peak_RSS_KiB": 4376108,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162Mass"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162Mass.olean.new src/AspisRR162Mass.lean",
+      "axioms": [
+        "'AspisRR.Round162.accepted_reuse_mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_reuse_target' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.reused_mass_composition' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.average_accepted_reuse_target' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "0\n",
+        "stdout.log": "'AspisRR.Round162.accepted_reuse_mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.accepted_reuse_target' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.reused_mass_composition' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.average_accepted_reuse_target' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162Mass\"\n\tUser time (seconds): 1.90\n\tSystem time (seconds): 0.37\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.28\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4376108\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 103480\n\tVoluntary context switches: 334\n\tInvoluntary context switches: 71\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 384\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162Mass\n",
+        "admission.log": "2026-11-19T00:30:13Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59409760256 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "387543040\n",
+        "scope_wall": "1795048213.710285432 1795048216.051031798\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162End.lean",
+      "source_sha256": "160724023ce78d198d3e1ce69e67ba82818348f7e0a6da4ad97d50eefe67c1c1",
+      "git_revision": "b95e36636c9b3c08471baaba75a7709c2cadae49",
+      "attempt": "rr-r162-end-1",
+      "exit": 1,
+      "wall_time": "0:01.68",
+      "peak_RSS_KiB": 4368796,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162End"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162End.olean.new src/AspisRR162End.lean",
+      "axioms": [
+        "'AspisRR.Round162.residual_bound_one' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.RR_end_one_collision_charged' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.RR_end_one_collision_duplicate_reuse' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "1\n",
+        "stdout.log": "src/AspisRR162End.lean:78:20: error(lean.unknownIdentifier): Unknown identifier `collisionEps`\n\nNote: It is not possible to treat `collisionEps` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.\nsrc/AspisRR162End.lean:90:2: error: linarith failed to find a contradiction\nx0 : Public\niv : State\nn c Q Q_H Q_S : \u2115\nsample : \u2115 \u2192 Fin n \u2192 Program Bytes State Public\nruns : Public \u2192 History \u2192 Law SRun\ncode : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun)\nprovider : ChronologicalProviderFixed n c code\nlaw : ConditionalTableLawFixed (Round47.simulator runs) n code\nsourceBudget : Round71.SourceOpeningBudget code\nnc pc : \u2115 \u2192 Fin n\nadv : Adversary\nD : LiteralByteProtocol.Decoder\ncoins : HonestIdeal.Coins\neps_missing eps_duplicate eps_outside : \u211a\nT : Trace SRun (Outcome \u00d7 Bool) :=\n  VisitTrace.experiment D AspisR33.dV_aspisR33\n    (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] })\nhonest : \u2200 (H : Bytes \u2192 State), Round95.HonestRunsClassified code (run H T).2.2.2\nbudget : \u2200 (H : Bytes \u2192 State), firstReads emptyTable (eval H (erase T)).1 \u2264 Q\nhashBudget : \u2200 (H : Bytes \u2192 State), (eval H (erase T)).2.1.hashCalls \u2264 Q_H\nsamplerTotal : \u2200 (H : Bytes \u2192 State), Round75.samplerReads H T = Q_S\nhm : mass T (Round64.MissingLabelSHA2 D) \u2264 eps_missing\nhd : mass T Round67.DuplicateHonestLeaf \u2264 eps_duplicate\nho : mass T (Round80.Outside2 D) \u2264 eps_outside\nresidual :\n  mass\n      (VisitTrace.experiment D AspisR33.dV_aspisR33\n        (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n      (Round117.acceptedResidual D iv Q\n        (VisitTrace.experiment D AspisR33.dV_aspisR33\n          (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n        coins) \u2264\n    \u2191(Q_H + Q_S + 1111) * (\u2191(Nat.choose 264 22) / \u2191(Nat.choose 262144 22))\nunion :\n  mass\n      (VisitTrace.experiment D AspisR33.dV_aspisR33\n        (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n      (reused\n        (VisitTrace.experiment D AspisR33.dV_aspisR33\n          (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n        coins) \u2264\n    mass\n              (VisitTrace.experiment D AspisR33.dV_aspisR33\n                (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n              (Round117.acceptedResidual D iv Q\n                (VisitTrace.experiment D AspisR33.dV_aspisR33\n                  (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n                coins) +\n            mass\n              (VisitTrace.experiment D AspisR33.dV_aspisR33\n                (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n              (Round64.MissingLabelSHA2 D) +\n          mass\n            (VisitTrace.experiment D AspisR33.dV_aspisR33\n              (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n            (Round56.Collision iv Q) +\n        mass\n          (VisitTrace.experiment D AspisR33.dV_aspisR33\n            (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n          Round67.DuplicateHonestLeaf +\n      mass\n        (VisitTrace.experiment D AspisR33.dV_aspisR33\n          (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] }))\n        (Round80.Outside2 D)\nendpoint :\n  weakMass (erase T) \u2264\n    lazyMean (erase T) emptyTable (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own T))) + mass T (reused T coins)\ncollision : mass T (Round56.Collision iv Q) \u2264 Round159.collisionEps Q\na\u271d :\n  lazyMean (erase T) emptyTable (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own T))) +\n              \u2191(Q_H + Q_S + 1111) * (\u2191(Nat.choose 264 22) / \u2191(Nat.choose 262144 22)) +\n            eps_missing +\n          sorry +\n        eps_duplicate +\n      eps_outside <\n    weakMass (erase T)\n\u22a2 False\nfailed\nsrc/AspisRR162End.lean:92:8: warning: declaration uses `sorry`\nsrc/AspisRR162End.lean:92:46: warning: Variable name `x0` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _x0\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nsrc/AspisRR162End.lean:92:60: warning: Variable name `iv` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _iv\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nsrc/AspisRR162End.lean:96:5: warning: Variable name `provider` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _provider\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nsrc/AspisRR162End.lean:97:5: warning: Variable name `law` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _law\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nsrc/AspisRR162End.lean:98:5: warning: Variable name `sourceBudget` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _sourceBudget\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nsrc/AspisRR162End.lean:100:5: warning: Variable name `coins` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _coins\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nsrc/AspisRR162End.lean:117:2: warning: Unused tactic linter: `exact\n  RR_end_one_collision_charged x0 iv n c Q Q_H Q_S sample runs code provider law sourceBudget nc pc adv D coins\n    eps_missing (Round160.duplicateEps N) eps_outside honest budget hashBudget samplerTotal hm\n    (Round160.duplicate_target T N address coord salts) ho` does not change the goal.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\n'AspisRR.Round162.residual_bound_one' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.RR_end_one_collision_charged' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'AspisRR.Round162.RR_end_one_collision_duplicate_reuse' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "Command exited with non-zero status 1\n\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162End\"\n\tUser time (seconds): 1.31\n\tSystem time (seconds): 0.37\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.68\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4368796\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 103680\n\tVoluntary context switches: 259\n\tInvoluntary context switches: 64\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 16\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162End\n",
+        "admission.log": "2026-11-19T00:30:46Z try=0 running_scopes=2 running_memory_max_bytes=8589934592 mem_available_bytes=58869182464 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "374235136\n",
+        "scope_wall": "1795048246.226827423 1795048247.971452553\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162End.lean",
+      "source_sha256": "a858fddae70c8966a877c3dcf743bf25e8c0faacdd6b7b8c501ee166474bb0dc",
+      "git_revision": "784eedd9b740f853721cf6af77e3c7d1293077c2",
+      "attempt": "rr-r162-end-2",
+      "exit": 0,
+      "wall_time": "0:01.62",
+      "peak_RSS_KiB": 4377016,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162End"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162End.olean.new src/AspisRR162End.lean",
+      "axioms": [
+        "'AspisRR.Round162.residual_bound_one' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.RR_end_one_collision_charged' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.RR_end_one_collision_duplicate_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "0\n",
+        "stdout.log": "'AspisRR.Round162.residual_bound_one' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.RR_end_one_collision_charged' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.RR_end_one_collision_duplicate_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162End\"\n\tUser time (seconds): 1.25\n\tSystem time (seconds): 0.37\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.62\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4377016\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 103747\n\tVoluntary context switches: 265\n\tInvoluntary context switches: 66\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 368\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162End\n",
+        "admission.log": "2026-11-19T00:30:54Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59447771136 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "382169088\n",
+        "scope_wall": "1795048254.390324800 1795048256.075641852\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162Average.lean",
+      "source_sha256": "97fce171087c89549a62e42fae74ca1463ece4ad247a77205e9a7da1db44482d",
+      "git_revision": "35e58211bf5c3f223eeddfe811fdadf2e38c89b6",
+      "attempt": "rr-r162-average-1",
+      "exit": 0,
+      "wall_time": "0:01.48",
+      "peak_RSS_KiB": 4377180,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162Average"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162Average.olean.new src/AspisRR162Average.lean",
+      "axioms": [
+        "'AspisRR.Round162.RR_end_average_collision_duplicate_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "0\n",
+        "stdout.log": "'AspisRR.Round162.RR_end_average_collision_duplicate_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162Average\"\n\tUser time (seconds): 1.10\n\tSystem time (seconds): 0.38\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.48\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4377180\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 103734\n\tVoluntary context switches: 236\n\tInvoluntary context switches: 58\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 328\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162Average\n",
+        "admission.log": "2026-11-19T00:31:49Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59449790464 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "382038016\n",
+        "scope_wall": "1795048309.979108166 1795048311.521257684\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162Teeth.lean",
+      "source_sha256": "f11f6302f1b77ede7b7994d8e8f68bd8d032e3d073a246295c345431def4af5d",
+      "git_revision": "9bf58a28e8f89b58501c7db48b62d78ca4e446c7",
+      "attempt": "rr-r162-teeth-1",
+      "exit": 0,
+      "wall_time": "0:01.52",
+      "peak_RSS_KiB": 4451940,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162Teeth"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162Teeth.olean.new src/AspisRR162Teeth.lean",
+      "axioms": [
+        "'AspisRR.Round162.indexed_campaign_fails_fresh_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.round161_teeth' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.round158_accepted_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.round158_END' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "0\n",
+        "stdout.log": "'AspisRR.Round162.indexed_campaign_fails_fresh_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.round161_teeth' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.round158_accepted_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.Round162.round158_END' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162Teeth\"\n\tUser time (seconds): 1.08\n\tSystem time (seconds): 0.44\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.52\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4451940\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 105752\n\tVoluntary context switches: 321\n\tInvoluntary context switches: 80\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 240\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162Teeth\n",
+        "admission.log": "2026-11-19T00:33:10Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59448758272 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "387547136\n",
+        "scope_wall": "1795048390.998384882 1795048392.578512692\n"
+      }
+    },
+    {
+      "module": "docs/research/future-version/lean/refine/AspisRR162Audit.lean",
+      "source_sha256": "9397a86f50f95fbccabb530d464626f03108a827698f8eaa58bbf010a34899b7",
+      "git_revision": "7f0cb80769c347d628932ef549b8c4fe9f76ada1",
+      "attempt": "rr-r162-audit-1",
+      "exit": 0,
+      "wall_time": "0:01.47",
+      "peak_RSS_KiB": 4433744,
+      "swap": 0,
+      "cgroup_cap": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "LEAN_PATH": [
+        "objs-x20",
+        "../../p0/rebuild-x20/round8/out",
+        "../../p0/rebuild-x20/round7/bound/out",
+        "../../p0/rebuild-x20/round6/bound/out",
+        "../../x20/joint/out",
+        "../../x20/aeneas-objs",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+        "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+      ],
+      "path_list_sha256": "d5ea3b6cdb14b5a15f93941233eac4a1905e2461ee52dd58465a8325f8fc9ee0",
+      "command": [
+        "bash",
+        "rr149-lean.sh",
+        "AspisRR162Audit"
+      ],
+      "lean_command": "lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisRR162Audit.olean.new src/AspisRR162Audit.lean",
+      "axioms": [
+        "'AspisRR.Round162.RR_end_average_collision_duplicate_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.reuse_ignores_decision' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_candidate_linkage' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_reuse_included_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.residual_bound_one' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.RR_end_one_collision_charged' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.RR_end_one_collision_duplicate_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_reuse_mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.accepted_reuse_target' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.reused_mass_composition' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.average_accepted_reuse_target' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.indexed_campaign_fails_fresh_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.round161_teeth' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.round158_accepted_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'AspisRR.Round162.round158_END' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "receipt": {
+        "exit": "0\n",
+        "stdout.log": "AspisRR.Round162.RR_end_average_collision_duplicate_reuse {Tape : Type} [Fintype Tape] [Nonempty Tape] (x0 : Public)\n  (iv : AspisV8R19.SourceDuplexStep.State) (n c Q Q_H Q_S N : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code)\n  (sourceBudget : Round71.SourceOpeningBudget code) (nc pc : Tape \u2192 \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins)\n  (address : Tape \u2192 Fin N \u2192 AspisV8R19.DuplexFrames.Bytes)\n  (coord : Tape \u2192 Fin N \u2192 Repaired.CommitmentId \u00d7 PVSim.Round23.Provenance.Tree \u00d7 \u2115) (eps_missing eps_outside : \u211a) :\n  have T := fun t =>\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code (nc t) (pc t) adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  (\u2200 (t : Tape) (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n      Round95.HonestRunsClassified code (VisitTrace.run H (T t)).2.2.2) \u2192\n    (\u2200 (t : Tape) (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n        FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase (T t))).1 \u2264 Q) \u2192\n      (\u2200 (t : Tape) (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n          (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase (T t))).2.1.hashCalls \u2264 Q_H) \u2192\n        (\u2200 (t : Tape) (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n            Round75.samplerReads H (T t) = Q_S) \u2192\n          Round154.AverageMissingTarget T D eps_missing \u2192\n            Round154.AverageOutsideTarget T D eps_outside \u2192\n              (\u2200 (t : Tape), Round160.FreshSaltInventory (T t) N (address t) (coord t)) \u2192\n                (AspisV8R19.OracleResampling.mean fun t => weakMass (VisitTrace.erase (T t))) \u2264\n                  (AspisV8R19.OracleResampling.mean fun t =>\n                              AspisV8R19.MemoizedProgramLaw.lazyMean (VisitTrace.erase (T t)) FS.emptyTable\n                                (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own (T t))))) +\n                            \u2191(Q_H + Q_S + 1111) * (\u2191(Nat.choose 264 22) / \u2191(Nat.choose 262144 22)) +\n                          eps_missing +\n                        Round159.collisionEps Q +\n                      Round160.duplicateEps N +\n                    eps_outside\n'AspisRR.Round162.RR_end_average_collision_duplicate_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.reuse_ignores_decision (D : AspisR1.LiteralByteProtocol.Decoder)\n  (log : List (AspisV8R19.DuplexFrames.Bytes \u00d7 AspisV8R19.SourceDuplexStep.State)) (o : Outcome)\n  (origins : List VisitTrace.Origin) (calls : List (VisitTrace.Invocation PVSim.Round23.Provenance.SRun)) (a b : Bool) :\n  Round56.Reuse D (log, (o, a), origins, calls) \u2194 Round56.Reuse D (log, (o, b), origins, calls)\n'AspisRR.Round162.reuse_ignores_decision' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.accepted_candidate_linkage (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State)\n  (iv : AspisV8R19.SourceDuplexStep.State) (n c Q : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code) (nc pc : \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) :\n  have G := VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] };\n  have T := VisitTrace.experiment D AspisR33.dV_aspisR33 G;\n  Round95.HonestRunsClassified code (VisitTrace.run H T).2.2.2 \u2192\n    FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).1 \u2264 Q \u2192\n      (VisitTrace.run H T).2.1.2 = true \u2192\n        \u00acRound56.Collision iv Q (VisitTrace.run H T) \u2192\n          \u2200 (p : AspisR1.OraclePortCompactDraft.Parsed) (q : Fin 22 \u2192 Fin 262144) (kind k : \u2115)\n            (v : VisitTrace.Invocation PVSim.Round23.Provenance.SRun) (id : Repaired.CommitmentId)\n            (t : PVSim.Round23.Provenance.Tree),\n            Round56.Candidate D (VisitTrace.run H T) p q kind k v \u2192\n              Round56.Instance v id t (AspisR1.OraclePortBatchDraft.committedRoot p kind) \u2192\n                \u2200 pos < 22,\n                  \u2203 l,\n                    Round67.HonestSave (VisitTrace.run H T).2.2.2 t l \u2227\n                      l.instanceId = id \u2227 l.address = AspisR1.OraclePortSelectedDraft.leaf p kind pos\n'AspisRR.Round162.accepted_candidate_linkage' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.accepted_reuse_included_duplicate\n  (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State) (iv : AspisV8R19.SourceDuplexStep.State)\n  (n c Q : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code) (nc pc : \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) :\n  have T :=\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  Round95.HonestRunsClassified code (VisitTrace.run H T).2.2.2 \u2192\n    FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).1 \u2264 Q \u2192\n      AcceptedReuse D (VisitTrace.run H T) \u2192\n        \u00acRound56.Collision iv Q (VisitTrace.run H T) \u2192 Round67.DuplicateHonestLeaf (VisitTrace.run H T)\n'AspisRR.Round162.accepted_reuse_included_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.residual_bound_one (x0 : Public) (iv : AspisV8R19.SourceDuplexStep.State) (n c Q Q_H Q_S : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code)\n  (sourceBudget : Round71.SourceOpeningBudget code) (nc pc : \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :\n  have T :=\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n      Round95.HonestRunsClassified code (VisitTrace.run H T).2.2.2) \u2192\n    (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n        FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).1 \u2264 Q) \u2192\n      (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n          (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).2.1.hashCalls \u2264 Q_H) \u2192\n        (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State), Round75.samplerReads H T = Q_S) \u2192\n          Round154.mass T (Round117.acceptedResidual D iv Q T coins) \u2264\n            \u2191(Q_H + Q_S + 1111) * (\u2191(Nat.choose 264 22) / \u2191(Nat.choose 262144 22))\n'AspisRR.Round162.residual_bound_one' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.RR_end_one_collision_charged (x0 : Public) (iv : AspisV8R19.SourceDuplexStep.State) (n c Q Q_H Q_S : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code)\n  (sourceBudget : Round71.SourceOpeningBudget code) (nc pc : \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) (eps_missing eps_duplicate eps_outside : \u211a) :\n  have T :=\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n      Round95.HonestRunsClassified code (VisitTrace.run H T).2.2.2) \u2192\n    (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n        FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).1 \u2264 Q) \u2192\n      (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n          (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).2.1.hashCalls \u2264 Q_H) \u2192\n        (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State), Round75.samplerReads H T = Q_S) \u2192\n          Round154.MissingTarget T D eps_missing \u2192\n            Round154.DuplicateTarget T eps_duplicate \u2192\n              Round154.OutsideTarget T D eps_outside \u2192\n                weakMass (VisitTrace.erase T) \u2264\n                  AspisV8R19.MemoizedProgramLaw.lazyMean (VisitTrace.erase T) FS.emptyTable\n                              (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own T))) +\n                            \u2191(Q_H + Q_S + 1111) * (\u2191(Nat.choose 264 22) / \u2191(Nat.choose 262144 22)) +\n                          eps_missing +\n                        Round159.collisionEps Q +\n                      eps_duplicate +\n                    eps_outside\n'AspisRR.Round162.RR_end_one_collision_charged' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.RR_end_one_collision_duplicate_reuse (x0 : Public) (iv : AspisV8R19.SourceDuplexStep.State)\n  (n c Q Q_H Q_S N : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code)\n  (sourceBudget : Round71.SourceOpeningBudget code) (nc pc : \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins)\n  (address : Fin N \u2192 AspisV8R19.DuplexFrames.Bytes)\n  (coord : Fin N \u2192 Repaired.CommitmentId \u00d7 PVSim.Round23.Provenance.Tree \u00d7 \u2115) (eps_missing eps_outside : \u211a) :\n  have T :=\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n      Round95.HonestRunsClassified code (VisitTrace.run H T).2.2.2) \u2192\n    (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n        FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).1 \u2264 Q) \u2192\n      (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n          (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).2.1.hashCalls \u2264 Q_H) \u2192\n        (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State), Round75.samplerReads H T = Q_S) \u2192\n          Round154.MissingTarget T D eps_missing \u2192\n            Round160.FreshSaltInventory T N address coord \u2192\n              Round154.OutsideTarget T D eps_outside \u2192\n                weakMass (VisitTrace.erase T) \u2264\n                  AspisV8R19.MemoizedProgramLaw.lazyMean (VisitTrace.erase T) FS.emptyTable\n                              (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own T))) +\n                            \u2191(Q_H + Q_S + 1111) * (\u2191(Nat.choose 264 22) / \u2191(Nat.choose 262144 22)) +\n                          eps_missing +\n                        Round159.collisionEps Q +\n                      Round160.duplicateEps N +\n                    eps_outside\n'AspisRR.Round162.RR_end_one_collision_duplicate_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.accepted_reuse_mass_le (iv : AspisV8R19.SourceDuplexStep.State) (n c Q : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code) (nc pc : \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) :\n  have T :=\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n      Round95.HonestRunsClassified code (VisitTrace.run H T).2.2.2) \u2192\n    (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n        FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).1 \u2264 Q) \u2192\n      Round154.mass T (AcceptedReuse D) \u2264\n        Round154.mass T Round67.DuplicateHonestLeaf + Round154.mass T (Round56.Collision iv Q)\n'AspisRR.Round162.accepted_reuse_mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.accepted_reuse_target (iv : AspisV8R19.SourceDuplexStep.State) (n c Q : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code) (nc pc : \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) (N : \u2115) (address : Fin N \u2192 AspisV8R19.DuplexFrames.Bytes)\n  (coord : Fin N \u2192 Repaired.CommitmentId \u00d7 PVSim.Round23.Provenance.Tree \u00d7 \u2115) :\n  have T :=\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n      Round95.HonestRunsClassified code (VisitTrace.run H T).2.2.2) \u2192\n    (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n        FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).1 \u2264 Q) \u2192\n      Round160.FreshSaltInventory T N address coord \u2192\n        AcceptedReuseTarget T D (Round160.duplicateEps N + Round159.collisionEps Q)\n'AspisRR.Round162.accepted_reuse_target' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.reused_mass_composition (iv : AspisV8R19.SourceDuplexStep.State) (n c Q : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code) (nc pc : \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :\n  have T :=\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n      Round95.HonestRunsClassified code (VisitTrace.run H T).2.2.2) \u2192\n    (\u2200 (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n        FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase T)).1 \u2264 Q) \u2192\n      Round154.mass T (Round154.reused T coins) \u2264\n        Round154.mass T (Round117.acceptedResidual D iv Q T coins) + Round154.mass T (Round64.MissingLabelSHA2 D) +\n              Round154.mass T (Round56.Collision iv Q) +\n            Round154.mass T Round67.DuplicateHonestLeaf +\n          Round154.mass T (Round80.Outside2 D)\n'AspisRR.Round162.reused_mass_composition' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.average_accepted_reuse_target {Tape : Type} [Fintype Tape] [Nonempty Tape]\n  (iv : AspisV8R19.SourceDuplexStep.State) (n c Q N : \u2115)\n  (sample :\n    \u2115 \u2192\n      Fin n \u2192\n        AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Public)\n  (runs : Public \u2192 History \u2192 Law PVSim.Round23.Provenance.SRun)\n  (code :\n    Fin n \u2192\n      Public \u2192\n        History \u2192\n          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State\n            (Repaired.JointCall PVSim.Round23.Provenance.SRun))\n  (provider : Repaired.ChronologicalProviderFixed n c code)\n  (law : Repaired.ConditionalTableLawFixed (Round47.simulator runs) n code) (nc pc : Tape \u2192 \u2115 \u2192 Fin n) (adv : Adversary)\n  (D : AspisR1.LiteralByteProtocol.Decoder) (address : Tape \u2192 Fin N \u2192 AspisV8R19.DuplexFrames.Bytes)\n  (coord : Tape \u2192 Fin N \u2192 Repaired.CommitmentId \u00d7 PVSim.Round23.Provenance.Tree \u00d7 \u2115) :\n  have T := fun t =>\n    VisitTrace.experiment D AspisR33.dV_aspisR33\n      (VisitTrace.game sample code (nc t) (pc t) adv 0 [] [] 0 { table := FS.emptyTable, log := [], replies := [] });\n  (\u2200 (t : Tape) (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n      Round95.HonestRunsClassified code (VisitTrace.run H (T t)).2.2.2) \u2192\n    (\u2200 (t : Tape) (H : AspisV8R19.DuplexFrames.Bytes \u2192 AspisV8R19.SourceDuplexStep.State),\n        FS.firstReads FS.emptyTable (AspisV8R19.MemoizedProgramLaw.eval H (VisitTrace.erase (T t))).1 \u2264 Q) \u2192\n      (\u2200 (t : Tape), Round160.FreshSaltInventory (T t) N (address t) (coord t)) \u2192\n        (Round154.averageMass T fun x => AcceptedReuse D) \u2264 Round160.duplicateEps N + Round159.collisionEps Q\n'AspisRR.Round162.average_accepted_reuse_target' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.indexed_campaign_fails_fresh_inventory (input : AspisR1.OraclePortStoredExperimentC4.Input)\n  (D : AspisR1.LiteralByteProtocol.Decoder) (N : \u2115) (address : Fin N \u2192 AspisV8R19.DuplexFrames.Bytes)\n  (coord : Fin N \u2192 Repaired.CommitmentId \u00d7 PVSim.Round23.Provenance.Tree \u00d7 \u2115) :\n  \u00acRound160.FreshSaltInventory (Round158.campaign input D) N address coord\n'AspisRR.Round162.indexed_campaign_fails_fresh_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.round161_teeth (D : AspisR1.LiteralByteProtocol.Decoder) (N : \u2115)\n  (address : Fin N \u2192 AspisV8R19.DuplexFrames.Bytes)\n  (coord : Fin N \u2192 Repaired.CommitmentId \u00d7 PVSim.Round23.Provenance.Tree \u00d7 \u2115) :\n  Round56.Reuse D (VisitTrace.run AspisRefine.HonestCausalSchedule.H (Round158.campaign (Round161.fixtureInput D) D)) \u2227\n    \u00acRound67.DuplicateHonestLeaf\n          (VisitTrace.run AspisRefine.HonestCausalSchedule.H (Round158.campaign (Round161.fixtureInput D) D)) \u2227\n      \u00acRound160.FreshSaltInventory (Round158.campaign (Round161.fixtureInput D) D) N address coord\n'AspisRR.Round162.round161_teeth' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.round158_accepted_reuse (D : AspisR1.LiteralByteProtocol.Decoder) :\n  AcceptedReuseTarget (Round158.T D) D (Round160.duplicateEps Round160.leafCensus + Round159.collisionEps Round158.Q)\n'AspisRR.Round162.round158_accepted_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]\nAspisRR.Round162.round158_END (D : AspisR1.LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :\n  weakMass (VisitTrace.erase (Round158.T D)) \u2264\n    Round157.residualExpression + 2 + Round159.collisionEps Round158.Q + Round160.duplicateEps Round160.leafCensus\n'AspisRR.Round162.round158_END' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "stderr.log": "",
+        "time.log": "\tCommand being timed: \"timeout 180 bash rr149-lean.sh AspisRR162Audit\"\n\tUser time (seconds): 1.09\n\tSystem time (seconds): 0.37\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.47\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4433744\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 105414\n\tVoluntary context switches: 129\n\tInvoluntary context switches: 58\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 56\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "argv.txt": "bash\nrr149-lean.sh\nAspisRR162Audit\n",
+        "admission.log": "2026-11-19T00:35:01Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=59439091712 load=0 admit\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "cgroup_memory_peak": "382644224\n",
+        "scope_wall": "1795048501.612626389 1795048503.135197726\n"
+      }
+    }
+  ]
+}

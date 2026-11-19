@@ -1,0 +1,35 @@
+import AspisRR162Teeth
+
+set_option autoImplicit false
+namespace AspisRR.Round162
+#check RR_end_average_collision_duplicate_reuse
+#print axioms RR_end_average_collision_duplicate_reuse
+#check reuse_ignores_decision
+#print axioms reuse_ignores_decision
+#check accepted_candidate_linkage
+#print axioms accepted_candidate_linkage
+#check accepted_reuse_included_duplicate
+#print axioms accepted_reuse_included_duplicate
+#check residual_bound_one
+#print axioms residual_bound_one
+#check RR_end_one_collision_charged
+#print axioms RR_end_one_collision_charged
+#check RR_end_one_collision_duplicate_reuse
+#print axioms RR_end_one_collision_duplicate_reuse
+#check accepted_reuse_mass_le
+#print axioms accepted_reuse_mass_le
+#check accepted_reuse_target
+#print axioms accepted_reuse_target
+#check reused_mass_composition
+#print axioms reused_mass_composition
+#check average_accepted_reuse_target
+#print axioms average_accepted_reuse_target
+#check indexed_campaign_fails_fresh_inventory
+#print axioms indexed_campaign_fails_fresh_inventory
+#check round161_teeth
+#print axioms round161_teeth
+#check round158_accepted_reuse
+#print axioms round158_accepted_reuse
+#check round158_END
+#print axioms round158_END
+end AspisRR.Round162
