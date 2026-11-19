@@ -76,6 +76,38 @@ theorem publication_frontier_first_bad_law {O : Type}
       (fun roots => lazyMean (p roots) emptyTable
         (fun s => if ∃ input answer, (input,answer) ∈ s.1 ∧ danger input then (1:ℚ) else 0))
 
+/-- Equality for every stopped observable, with published roots retained.
+The arbitrary suffix is stopped only by the honest-write boundary grammar. -/
+theorem publication_frontier_stopped_law {O : Type} {b n r : Nat}
+    (left : Fin r → Fin b)
+    (address : (Fin b → State) → (Fin n → State) → Fin r → Bytes)
+    (right : (Fin b → State) → (Fin n → State) → Fin r → State)
+    (extra : (Fin b → State) → (Fin n → State) → List State → List (Bytes × State))
+    (decode : Bytes → Bytes) (honest : PublicationFrontier left address right extra decode)
+    (labels : Fin b → State) (secret : Fin n → State)
+    (distinct : Function.Injective (address labels secret))
+    (p : List State → Program Bytes State O)
+    (score : List State → View Bytes State (Option O) → ℚ) :
+    let danger := Round167.boundaryDanger labels secret decode
+    lazyMean (Round170.readFrontier (List.ofFn (address labels secret))) emptyTable (fun v =>
+      lazyMean (Round167.stopBefore danger (p (v.1.map Prod.snd)))
+        (Round167.cacheWrites (extra labels secret (v.1.map Prod.snd) ++ v.1) emptyTable)
+        (score (v.1.map Prod.snd))) =
+    mean (fun roots : Fin r → State =>
+      lazyMean (Round167.stopBefore danger (p (List.ofFn roots))) emptyTable
+        (score (List.ofFn roots))) := by
+  intro danger
+  calc
+    _ = lazyMean (Round170.readFrontier (List.ofFn (address labels secret))) emptyTable
+        (fun v => lazyMean (Round167.stopBefore danger (p (v.1.map Prod.snd))) emptyTable
+          (score (v.1.map Prod.snd))) := by
+      apply OracleProgramLawExt.lazyMean_eq_of_eval
+      intro H
+      exact Round167.boundary_observation_blindness danger _ emptyTable
+        (publication_frontier_write_shape left address right extra decode honest labels secret H) _ _
+    _ = _ := Round170.finite_fresh_roots r (address labels secret) distinct
+      (fun roots => lazyMean (Round167.stopBefore danger (p roots)) emptyTable (score roots))
+
 /-- Terminal-boundary estimate for EVERY suffix of this honest frontier.
 The alias branch has mass zero in the left subdistribution; it receives no
 additional birthday charge here. Connecting its exclusion to the campaign's
@@ -117,10 +149,10 @@ theorem publication_frontier_bound {O : Type} (b n r W Q : Nat)
     · rw [if_neg good]
       change 0 ≤ mean (fun roots : Fin r → State => _)
       have zero : mean (fun _ : Fin r → State => (0:ℚ)) = 0 := mean_const _
-      rw [← zero]
+      conv_lhs => rw [← zero]
       apply mean_mono
       intro roots
-      rw [← lazyMean_const (p (List.ofFn roots)) emptyTable (0:ℚ)]
+      conv_lhs => rw [← lazyMean_const (p (List.ofFn roots)) emptyTable (0:ℚ)]
       apply Round164.table_score_mono
       intro H
       split <;> norm_num
@@ -156,6 +188,7 @@ theorem parent_frontier_membership (b n r : Nat) (left : Fin r → Fin b)
 
 #print axioms publication_frontier_write_shape
 #print axioms publication_frontier_first_bad_law
+#print axioms publication_frontier_stopped_law
 #print axioms publication_frontier_bound
 #print axioms parent_frontier_membership
 end AspisRR.Round171
