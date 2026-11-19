@@ -39,7 +39,7 @@ theorem invariant_lane_image19 (target : InvariantFrontierGoal19)
     pair_forest.decode_lane_bytes_from_program_invariant_v1
       (Array.to_slice (laneBytes3 masterBytes laneId bump tree)) master laneId bump =
       .ok (.Ok ⟨bump,masterBytes,laneId,tree⟩) := by
-  have row := fixed.2.2.2.2.1
+  have row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe := fixed.2.2.2.2.1
   obtain ⟨magic,version,lane,count,depth,format,masterRead,reserved,bumpRead,treeRead⟩ :=
     lane_parts3 masterBytes laneId bump tree
   obtain ⟨treeMagic,treeVersion,treeDepth,hash,encoding,index,root⟩ := tree_parts3 tree
