@@ -10,14 +10,15 @@ open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] campaign sample inputs readAll callCode
 
 abbrev Q : Nat := 2*Round89.cellCount 18+1264+2*L
 abbrev Q_S : Nat := 2*(L+1)
 
-theorem numerical_Q : Q = 1574126 := by rw [Q,Round155.count18]
+theorem numerical_Q : Q = 1574126 := by rw [Q,Round155.count18]; rfl
 
 theorem sampleLog_length (H : Bytes → State) (a : Nat) : (sampleLog H a).length = L+1 := by
-  simpa only [sample_eval] using sample_length H a
+  simpa only [sample_eval,sampleLog] using sample_length H a
 
 theorem budget (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     firstReads emptyTable (eval H (erase (campaign input D))).1 ≤ Q := by
@@ -31,7 +32,7 @@ theorem budget (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → 
   apply (VerifierCallBudget.firstReads_le_length _ _).trans
   rw [← run_projection,(actual input D H).1]
   simp only [firstTrack,secondTrack,track_eval,List.length_append,List.length_cons,sampleLog_length]
-  simp only [firstHistory,nextHistory] at cap0 cap1
+  simp only [firstHistory,nextHistory] at cap0 cap1 ⊢
   dsimp only [Q]
   omega
 
@@ -56,9 +57,10 @@ theorem ownerBound (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes 
   obtain ⟨tail,split⟩ := (Round72.cut_prefix H (campaign input D) [] [] f (List.mem_of_getElem? hit)).2
   have whole : (run H (campaign input D)).2.2.2 = f.beforeCalls ++ tail := by simpa using split
   have structuredVisits : Round69.StructuredVisits H (campaign input D) := by
+    unfold campaign VisitTrace.experiment
     apply Round69.structured_seq H _ _ (Round69.structured_game H
       sample callCode call_classified.1.1.2
-      Round155.tape Round155.tape (adv input) 0 [] [] 0 ⟨emptyTable,[],[]⟩
+      Round155.tape Round155.tape (adv input) 0 [] [] 0 initial
       (by intro a v h; cases h))
     apply Round69.structured_lift; trivial
   apply Round156.k_le_one _ (Round156.instance_prefix _ tail (by rw [← whole]; exact (honest input D H).2))
