@@ -28,7 +28,13 @@ theorem next_requires_candidate21 (lane next : Lane12) (result : TerminalResult1
     core.cmp.PartialEq.ne.default,core.option.Option.Insts.CoreCmpPartialEqOption] at success
   unfold CandidateCAt21
   accepted_steps success
-  all_goals first | assumption | simp_all [Bool.not_eq_false,core.convert.FromSame.from]
+  all_goals
+    have comparison : (do
+        let b ← core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
+          (some 2#u64) (some result.verified_afterstate.next_pair_index)
+        Result.ok (!b)) = .ok false := by assumption
+    accepted_steps comparison
+    all_goals first | assumption | simp_all [Bool.not_eq_false]
 
 /-- The adopted-row inventory cannot silently supply C: applying the
 separately proposed row gives its exact occurrence, conditional on the
