@@ -9,6 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 open Round176.HashTree
 attribute [local instance] Classical.propDecidable
+attribute [local reducible] Cell
 attribute [local irreducible] mean Round163Core.indexedValue
 
 /-- Fixed occurrences of the left-child guards. No sampled value chooses
@@ -38,8 +39,7 @@ theorem child_cells_no_root (tree : Round176.HashTree) : rootCell tree ∉ child
     dsimp only [rootCell,childCells,Cell]
     simp only [List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,
       or_false,Sum.inl.injEq,Sum.inr.injEq,reduceCtorEq,exists_false,or_self,not_false_eq_true]
-    intro hit
-    rcases hit with (⟨_,_,eq⟩ | ⟨_,_,eq⟩) | eq <;> cases eq
+
 
 theorem child_cells_count (tree : Round176.HashTree) :
     (childCells tree).length + tree.leaves.length = tree.cells := by
