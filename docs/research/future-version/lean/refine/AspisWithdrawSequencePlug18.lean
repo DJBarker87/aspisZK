@@ -31,7 +31,7 @@ theorem deposit_then_withdraw_layer2_plug18
     (systemD : solana_pubkey.Pubkey) (tD : ObservedTransaction13) (rssD : List (List Receipt1))
     (systemDifferentD : systemD ≠ token)
     (preprocessD : AspisContracts.RUNTIME_CUSTODY21.preprocess13 systemD tD.1)
-    (committedD : tD.1.committedD = true)
+    (committedD : tD.1.committed = true)
     (rootEnumerationD : tD.1.instructions = tD.2.map Prod.fst)
     (soleRootD : tD.2.map Prod.fst = [rootD])
     (threadingD : Thread21 tD.1.instructions tD.1.entry tD.1.tentative)
@@ -91,9 +91,8 @@ theorem withdraw_debit_positive18 (layer1 : Statement18)
       layer1 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
   have assembled : rss = [scopedReceipts16 token [] root] := by
     rw [receiptAssembly]
-    change (t.2.map (fun r => scopedReceipts16 token [] r.1)) = _
-    rw [← List.map_map,soleRoot]
-    rfl
+    have eq := congrArg (List.map (scopedReceipts16 token [])) soleRoot
+    simpa only [List.map_map,Function.comp_def,List.map_cons,List.map_nil] using eq
   have unique := h.2.2.2.2.2.2.1
   have different : (a 12).key ≠ (a 13).key := by
     intro eq
