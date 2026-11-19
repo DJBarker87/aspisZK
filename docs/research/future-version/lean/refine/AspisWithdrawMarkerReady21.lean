@@ -32,6 +32,7 @@ theorem marker_ready21 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
   simp [processor.create_pair_forest_nullifier_marker_if_needed_v1,
     nullifier.PlannedPairForestNullifierMarkerV1.impl.preparation,
     nullifier.NullifierMarkerPreparationV1.Insts.CoreCmpPartialEqNullifierMarkerPreparationV1.eq,
+    nullifier.NullifierMarkerPreparationV1.read_discriminant,
     nullifier.recheck_pair_forest_nullifier_marker_v1,zero,
     core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,
     balance,exempt,aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES,
@@ -72,10 +73,11 @@ theorem prepare_from_plan21 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
   have at5 : Slice.index_usize (Entry18 a) 5#usize = .ok (a 5) := by simp [Entry18,Slice.index_usize]
   have at6 : Slice.index_usize (Entry18 a) 6#usize = .ok (a 6) := by simp [Entry18,Slice.index_usize]
   simp only [MasterSeeds12] at ready
+  simp only [MarkerValue20] at marker
   simp [pair_forest.prepare_terminal_marker_v1,at0,layout,Layout18,at4,at5,at6,payer,request,bytes,
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.transition_kind,
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.nullifier,
-    ← MarkerValue20,marker,planned,ready,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
+    marker,planned,ready,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms marker_ready21
 #print axioms prepare_from_plan21
