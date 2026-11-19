@@ -28,7 +28,6 @@ theorem projected_guesses (M G : Nat) (pick : Fin G → Fin M)
       (∃ i q, q ∈ queries i ∧ bytes (values (pick i)) = Round123.seedSuffix q) ↔
       (∃ i, ∃ q ∈ queries i, bytes (values (pick i)) = Round123.seedSuffix q) := by
     constructor <;> rintro ⟨i,q,mem,eq⟩ <;> exact ⟨i,q,mem,eq⟩
-  simp_rw [same]
   apply le_trans union
   calc
     _ = ∑ i : Fin G, mean (fun value : State =>
@@ -58,8 +57,8 @@ theorem fixed_touch_bound (M G : Nat) (pick : Fin G → Fin M)
     · rintro ⟨input,answer,mem,i,eq⟩
       exact ⟨i,decode i input,List.mem_map.mpr ⟨(input,answer),mem,rfl⟩,eq⟩
     · rintro ⟨i,q,mem,eq⟩
-      obtain ⟨⟨input,answer⟩,mem,rfl⟩ := List.mem_map.mp mem
-      exact ⟨input,answer,mem,i,eq⟩
+      obtain ⟨⟨input,answer⟩,member,rfl⟩ := List.mem_map.mp mem
+      exact ⟨input,answer,member,i,eq⟩
   simp_rw [same]
   exact projected_guesses M G pick _ log.length (fun _ => by rw [List.length_map])
 
