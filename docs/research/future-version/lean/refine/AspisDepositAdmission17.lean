@@ -59,7 +59,9 @@ theorem write_physical_admission17
   have shapes := shape'.symm.trans shape
   simp only [Body10,Execution21.call.injEq,Execution21.seq.injEq,Execution21.atom.injEq] at shapes
   have states : b' = b ∧ c' = c ∧ w1' = w1 ∧ w2' = w2 := by aesop
-  obtain ⟨rfl,rfl,rfl,rfl⟩ := states
+  obtain ⟨hb,hc,hw1,hw2⟩ := states
+  rw [hc,hw1] at wl
+  rw [hw1,hw2] at wr
   have laneBounds : WriteBounds16 (a 1) 0#usize 768#usize (Array.to_slice inputs.next_lane_image) c := by
     refine ⟨lo,ls,?_⟩
     rw [laneFrame,← laneLength]
