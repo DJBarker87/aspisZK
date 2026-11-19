@@ -61,8 +61,7 @@ theorem sbox_body3 (constants state : Array U32 (Usize.ofNat 16 width16_bound3))
     apply spec_bind rn
     intro p hp
     subst p
-    try simp only [uncurry'_pair]
-    trace_state
+    simp only [uncurry_apply_pair]
     simp only [sg,cg,add_returns3 _ _ hs hc,pow5_returns3 _ (mod_word_canonical3 _),ug,bind_ok,spec_ok]
   obtain ⟨_,he,rfl⟩ := spec_result bspec
   exact he
