@@ -99,9 +99,15 @@ theorem reference_three_term {O : Type} (M B S G W Q : Nat)
         danger labels seeds guards seedDecode guardDecode values input
     · rw [if_pos hit]
       obtain ⟨input,answer,mem,hit | hit | hit⟩ := hit
-      · rw [if_pos ⟨input,answer,mem,hit⟩]; split <;> split <;> norm_num
-      · rw [if_pos ⟨input,answer,mem,hit⟩]; split <;> split <;> norm_num
-      · rw [if_pos ⟨input,answer,mem,hit⟩]; split <;> split <;> norm_num
+      · have one : ∃ q v, (q,v) ∈ (eval (complete base H) p).1 ∧
+            projectedWindow labels values q := ⟨input,answer,mem,hit⟩
+        simp only [if_pos one]; split <;> split <;> norm_num
+      · have one : ∃ q v, (q,v) ∈ (eval (complete base H) p).1 ∧
+            Round176.coordinateHit seeds seedDecode values q := ⟨input,answer,mem,hit⟩
+        simp only [if_pos one]; split <;> split <;> norm_num
+      · have one : ∃ q v, (q,v) ∈ (eval (complete base H) p).1 ∧
+            Round176.coordinateHit guards guardDecode values q := ⟨input,answer,mem,hit⟩
+        simp only [if_pos one]; split <;> split <;> norm_num
     · rw [if_neg hit]; split <;> split <;> split <;> norm_num
   have integrated := mean_mono union
   simp only [AspisRR.HonestIdeal.mean_add] at integrated
