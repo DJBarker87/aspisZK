@@ -94,13 +94,16 @@ theorem token_plan21 (fixed : Fixed10)
       (a 15).key = token ∧ (a 15).is_signer = false ∧ (a 15).is_writable = false ∧ (a 15).executable = true := by
     simp [a,Accounts20,Accounts19,tokenKey]
   obtain ⟨o11,o12,o13,e11,e12,e13,s11,s12,s13,w11,w12,w13,o14,s14,w14,e14,k15,s15,w15,e15⟩ := metadata
+  have c11 : solana_pubkey.Pubkey.new_from_array (bytes 11) = .ok (a 11).key := ctor 11
+  have c13 : solana_pubkey.Pubkey.new_from_array (bytes 13) = .ok (a 13).key := ctor 13
+  have five := exact_five21 a uniqueA fixed.1
   dsimp only [a] at *
   simp only [pair_forest.plan_terminal_withdrawal_v1,end16,lift,bind_ok,token_suffix21,
     tokenAt,programOk,WithdrawalValue19,
-    ctor 13,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,
+    c13,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,
     core.result.Result.Insts.CoreOpsTry.branch]
-  simp [-corrected_key20,-corrected_data20,vault.plan_legacy_withdrawal_transfer_from_identity_v1,exact_five21 a uniqueA fixed.1,
-    Array.index_usize,Array.make_val,MasterValue12,WithdrawalValue19,tokenId,tbytes,ctor 11,
+  simp [-corrected_key20,-corrected_data20,vault.plan_legacy_withdrawal_transfer_from_identity_v1,five,c13,
+    Array.index_usize,Array.make_val,MasterValue12,WithdrawalValue19,tokenId,tbytes,c11,
     eqRow,tokenKey,core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,
     core.array.equality.PartialEqArray.ne,byte_array_eq3,vault.require_token_owned_account,bm,rm,bv,rv,bd,rd,mint_parses14,sourceParse,destParse,
     empty,vault.withdrawal_vault_authority_v1,vault.withdrawal_vault_address_ok_v1,asref,authorityAddress,vaultMatch,
