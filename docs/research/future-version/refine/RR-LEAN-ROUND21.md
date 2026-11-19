@@ -8692,3 +8692,22 @@ proves the campaign violates FreshSaltInventory for any submission. So the END t
 assumes FreshSaltInventory, has NO real-shaped satisfier yet. Round 163 builds one (salts derived by oracle reads at
 per-leaf unique addresses), before any further target is proved on top.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 163: a real-shaped satisfier of the END theorem in its fresh-salt form (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. Thirty modules, clean in X20; landing check exits 0.
+Consumer, named first: RR_end_one_collision_duplicate_reuse (round 162). Answer: "real-shaped satisfier exists",
+checked against that theorem's CURRENT premise list, FreshSaltInventory included.
+The campaign: round 158's, with all 524,288 saved leaf salts obtained from actual oracle reads at derivation
+addresses (the existing private leaf-salt tag, a 32-byte encoding of the per-call seed and the leaf position,
+padding to the 138-byte frame), proved injective; two complete height-18 calls with attempts 0 and 1, two openings
+per call, the adversary hash, a selected cut with k = 1, and the round-158 new-statement submission with strictly
+positive acceptance and reused-accept mass. The END theorem is instantiated in numbers on it.
+For the attachment later: the model's derivation address is built from the per-call seed and the position; the
+client's (by the privacy lead's reading) also includes the pool binding. The landing lead asked that the fixture
+mirror the client's construction; it does not yet include the binding. That is a difference to close when the
+attachment is stated, not a defect here (injectivity is what the theorem uses).
+Remaining for redirect resistance at model level: MissingTarget (12, through transports C and D and the stored-arm
+routing) and OutsideTarget (11); the FreshKS term. Then the attachments to the real prover and wallet (one
+per-call-draw distinctness fact with two consumers; fresh per-leaf salt derivation), and the simulator-to-real step.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
