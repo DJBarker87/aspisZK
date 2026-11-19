@@ -53,7 +53,7 @@ theorem sbox_body3 (constants state : Array U32 16#usize) (i : Usize) (bound : i
     apply spec_bind rn
     intro p hp
     subst p
-    dsimp only
+    try dsimp only
     simp only [sg,cg,add_returns3 _ _ hs hc,pow5_returns3 _ (mod_word_canonical3 _),ug,bind_ok,spec_ok]
   obtain ⟨_,he,rfl⟩ := spec_result bspec
   exact he
