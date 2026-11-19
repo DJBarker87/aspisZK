@@ -60,6 +60,7 @@ theorem antecedent_from_source22 (pool token : solana_pubkey.Pubkey)
   let cells := Cells18 a images
   let b := EntryWorld22 a cells lamports rest
   have entryData (i : Fin 17) : (b (a i).key).copied_data.deref = images i := by
+    dsimp only [b]
     rw [entry_at22 a unique cells lamports rest i]
     simpa [InfoCopy10,alloc.vec.Vec.deref,alloc.vec.Vec.val] using cells_at18 a images handles i
   have beforeV := amount_from_data10 (b (a 12).key) base token (Head14 mint authority) 1#u8
@@ -87,6 +88,7 @@ theorem antecedent_from_source22 (pool token : solana_pubkey.Pubkey)
     rw [entryData 4]; exact zeroMarker
   · change NonNative3 token (b (a 12).key)
     have own : (b (a 12).key).copied_owner = token := by
+      dsimp only [b]
       rw [entry_at22 a unique cells lamports rest 12]; exact owners.2.2.2
     have nn := (token_image_amount10 base token (Head14 mint authority) 1#u8).1
     simpa only [NonNative3,own,entryData 12,vaultImage] using nn
