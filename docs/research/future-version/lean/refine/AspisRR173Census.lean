@@ -119,15 +119,55 @@ theorem pair_known (tape : Nat → State) (H : Bytes → State) (a : Fin 2) (lab
       · exact Or.inr (Fin.ext eq)
     rcases casesA with rfl | rfl
     · rcases known with known | known
-      · exact ⟨0,callAt tape H 0,leafAt tape H 0 ⟨0,by decide⟩,by decide,rfl,
+      · exact ⟨0,callAt tape H 0,leafAt tape H 0 ⟨0,by decide⟩,by simp only [List.length_cons,List.length_nil]; omega,rfl,
           (callAt_visible tape H 0 _).mpr (Or.inl rfl),rfl,known.symm⟩
-      · exact ⟨0,callAt tape H 0,leafAt tape H 0 ⟨1,by decide⟩,by decide,rfl,
+      · exact ⟨0,callAt tape H 0,leafAt tape H 0 ⟨1,by decide⟩,by simp only [List.length_cons,List.length_nil]; omega,rfl,
           (callAt_visible tape H 0 _).mpr (Or.inr rfl),rfl,known.symm⟩
     · rcases known with known | known
-      · exact ⟨1,callAt tape H 1,leafAt tape H 1 ⟨0,by decide⟩,by decide,rfl,
+      · exact ⟨1,callAt tape H 1,leafAt tape H 1 ⟨0,by decide⟩,by simp only [List.length_cons,List.length_nil]; omega,rfl,
           (callAt_visible tape H 1 _).mpr (Or.inl rfl),rfl,known.symm⟩
-      · exact ⟨1,callAt tape H 1,leafAt tape H 1 ⟨1,by decide⟩,by decide,rfl,
+      · exact ⟨1,callAt tape H 1,leafAt tape H 1 ⟨1,by decide⟩,by simp only [List.length_cons,List.length_nil]; omega,rfl,
           (callAt_visible tape H 1 _).mpr (Or.inr rfl),rfl,known.symm⟩
+
+/-- KnownLabel depends on the completed calls, not their after-logs. -/
+theorem known_members (calls : List (Invocation SRun)) (id : CommitmentId) (label : State) :
+    Round59.KnownLabel calls id label ↔
+      ∃ v ∈ calls, ∃ l, Round56.Visible v l ∧ l.instanceId = id ∧ l.label = label := by
+  constructor
+  · rintro ⟨k,v,l,_,hit,vis,hi,hl⟩
+    exact ⟨v,List.mem_of_getElem? hit,l,vis,hi,hl⟩
+  · rintro ⟨v,mem,l,vis,hi,hl⟩
+    obtain ⟨k,hit⟩ := List.mem_iff_getElem?.mp mem
+    exact ⟨k,v,l,(List.getElem?_eq_some_iff.mp hit).1,hit,vis,hi,hl⟩
+
+def cutCore (calls : List (Invocation SRun)) := calls.map fun v => {v with after := []}
+
+theorem known_cut_core (calls : List (Invocation SRun)) (id : CommitmentId) (label : State) :
+    Round59.KnownLabel (cutCore calls) id label ↔ Round59.KnownLabel calls id label := by
+  rw [known_members,known_members]
+  constructor
+  · rintro ⟨v,mem,l,vis,hi,hl⟩
+    obtain ⟨w,mem,rfl⟩ := List.mem_map.mp mem
+    exact ⟨w,mem,l,vis,hi,hl⟩
+  · rintro ⟨v,mem,l,vis,hi,hl⟩
+    exact ⟨{v with after := []},List.mem_map.mpr ⟨v,mem,rfl⟩,l,vis,hi,hl⟩
+
+/-- The pre-terminal KnownLabel cut is exactly the two modeled calls;
+no assumption about the submitted proof is used. -/
+theorem campaign_known_cut (tape : Nat → State)
+    (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
+    (H : Bytes → State) (id : CommitmentId) (label : State) :
+    Round59.KnownLabel (run H (Round168.Fixed.campaign tape f D)).2.2.2 id label ↔
+      Round59.KnownLabel [callAt tape H 0,callAt tape H 1] id label := by
+  rw [← known_cut_core]
+  have eq : cutCore (run H (Round168.Fixed.campaign tape f D)).2.2.2 =
+      [callAt tape H 0,callAt tape H 1] := by
+    rw [(Round168.Fixed.actual tape f D H).2.2]
+    simp only [cutCore,List.map_cons,List.map_nil]
+    rw [(Round168.Fixed.tracked_source tape H).2.2.1,
+      (Round168.Fixed.tracked_source tape H).2.2.2]
+    rfl
+  rw [eq]
 
 /-- Eligible coordinates use the literal complement of KnownLabel. -/
 def eligible (tape : Nat → State) (H : Bytes → State) (a : Fin 2) : Finset (Fin Round168.Fixed.L) :=
@@ -147,10 +187,12 @@ theorem eligible_count (tape : Nat → State) (H : Bytes → State) (a : Fin 2)
     (eligible tape H a).card = 262142 := by
   rw [eligible_exact tape H a distinct,Finset.card_sdiff,Finset.inter_univ]
   simp only [Finset.card_univ,Fintype.card_fin]
-  have two : ({(⟨0,by decide⟩ : Fin Round168.Fixed.L),⟨1,by decide⟩} : Finset _).card = 2 := by
-    rw [Finset.card_insert_of_notMem (by simp),Finset.card_singleton]
+  have two : ({0,1} : Finset (Fin Round168.Fixed.L)).card = 2 := by simp
   rw [two]
 
+#print axioms known_members
+#print axioms known_cut_core
+#print axioms campaign_known_cut
 #print axioms replay_visible
 #print axioms joint_visible
 #print axioms callAt_visible
