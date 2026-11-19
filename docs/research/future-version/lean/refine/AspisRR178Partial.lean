@@ -37,14 +37,14 @@ def PartialFresh (installed : Table I A) : Table I A → List (I × A) → Prop
 def Extends (installed current : Table I A) : Prop :=
   ∀ input answer, installed input = some answer → current input = some answer
 
-theorem extends_put (installed current : Table I A) (extends : Extends installed current)
+theorem extends_put (installed current : Table I A) (extension : Extends installed current)
     (input : I) (answer : A)
     (valid : ∀ value, installed input = some value → answer = value) :
     Extends installed (put current input answer) := by
   intro key value hit
   by_cases same : key = input
   · subst key; simp only [put,ite_true,valid value hit]
-  · simpa only [put,if_neg same] using extends key value hit
+  · simpa only [put,if_neg same] using extension key value hit
 
 theorem partialMean_const (p : Program I A O) (installed : Table I A) (c : ℚ) :
     partialMean installed p (fun _ => c) = c := by
@@ -55,7 +55,7 @@ theorem partialMean_const (p : Program I A O) (installed : Table I A) (c : ℚ) 
 /-- Exact partially pre-sampled law on its good subdistribution. Cached
 labels are retained; non-label writes are independent, without normalization. -/
 theorem partial_fresh_law (p : Program I A O) (installed current : Table I A)
-    (extends : Extends installed current) (score : View I A O → ℚ) :
+    (extension : Extends installed current) (score : View I A O → ℚ) :
     lazyMean p current (fun r => if PartialFresh installed current r.1 then score r else 0) =
       partialMean installed p (fun r => if PartialFresh installed current r.1 then score r else 0) := by
   induction p generalizing current score with
@@ -63,9 +63,9 @@ theorem partial_fresh_law (p : Program I A O) (installed current : Table I A)
   | ask input next ih =>
     cases hit : installed input with
     | some value =>
-      have actual := extends input value hit
+      have actual := extension input value hit
       simp only [lazyMean,actual,partialMean,hit,PartialFresh,true_and]
-      exact ih value (put current input value) (extends_put installed current extends input value
+      exact ih value (put current input value) (extends_put installed current extension input value
         (fun v hv => Option.some.inj (hit.symm.trans hv))) _
     | none =>
       cases cached : current input with
@@ -76,7 +76,7 @@ theorem partial_fresh_law (p : Program I A O) (installed current : Table I A)
         simp only [lazyMean,cached,partialMean,hit,PartialFresh,true_and]
         apply mean_congr
         intro value
-        exact ih value (put current input value) (extends_put installed current extends input value
+        exact ih value (put current input value) (extends_put installed current extension input value
           (fun v hv => False.elim (by rw [hit] at hv; cases hv))) _
 
 theorem partial_bind {X Y : Type} (p : Program I A X) (next : X → Program I A Y)

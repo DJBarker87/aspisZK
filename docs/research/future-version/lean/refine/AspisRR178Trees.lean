@@ -82,7 +82,7 @@ theorem product_law (a : Nat → Bytes) (installed : Table Bytes State)
 consume no randomness; the remaining tree cells have the product law on the
 unnormalized partial-fresh branch, including between-tree alias exclusion. -/
 theorem two_tree_law (a b : Nat → Bytes) (left right : Round176.HashTree)
-    (installed current : Table Bytes State) (extends : Extends installed current)
+    (installed current : Table Bytes State) (extension : Extends installed current)
     (noParents : ∀ l r, installed (Round176.Fixed.nodeAddress l r) = none)
     (score : View Bytes State (State × State) → ℚ) :
     let p := bind (program a left) fun l => bind (program b right) fun r => .done (l,r)
@@ -92,7 +92,7 @@ theorem two_tree_law (a b : Nat → Bytes) (left right : Round176.HashTree)
           (root a installed left s.1,root b installed right s.2))
         if PartialFresh installed current r.1 then score r else 0) := by
   intro p
-  rw [partial_fresh_law p installed current extends]
+  rw [partial_fresh_law p installed current extension]
   simp only [p,partial_bind,product_law _ installed noParents,partialMean,List.append_nil]
   rw [mean_prod]
 
