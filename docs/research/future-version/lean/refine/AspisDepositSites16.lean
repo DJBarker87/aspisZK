@@ -50,8 +50,9 @@ theorem write_append16 (a : Fin 8 → solana_account_info.AccountInfo)
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX]
   rw [lane] at success
   simp only [bind_ok] at success
-  accepted_steps success
-  all_goals exact ⟨_,by assumption⟩
+  obtain ⟨out,inner,_⟩ := bind_ok_inv _ _ _ success
+  obtain ⟨append,appended,_⟩ := bind_ok_inv _ _ _ inner
+  exact ⟨append,appended⟩
 
 variable {pool token : solana_pubkey.Pubkey} {a : Fin 8 → solana_account_info.AccountInfo}
   {data : Slice U8} {rent : solana_rent.Rent} {runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1}
