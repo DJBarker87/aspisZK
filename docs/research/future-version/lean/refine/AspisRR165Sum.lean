@@ -73,7 +73,7 @@ theorem accepted_residual_sum (x0 : Public) (iv : State) (n c Q K : Nat)
         (by change ¬ Round67.DuplicateHonestLeaf (run J T); rw [replay]; exact noDuplicate)
         (by change ¬ Round80.Outside2 D (run J T); rw [replay]; exact noOutside)
         (by change ¬ Round56.Reuse D (run J T); rw [replay]; exact noReuse) (le_refl _) rfl
-    change ∃ j, Round116.E_j iv Q (Round56.oracle (run H T)) T j at hit
+    change ∃ j, _root_.AspisRR.Round116.E_j iv Q (Round56.oracle (run H T)) T j at hit
     have event : acceptedResidual D iv Q T coins (run H T) :=
       ⟨accepted,noMissing,noCollision,noDuplicate,noOutside,noReuse⟩
     simp only [ite_eq_left event,ite_eq_left hit,le_refl]
