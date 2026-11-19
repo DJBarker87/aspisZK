@@ -15,16 +15,7 @@ theorem nodes_read_bang3 {N : Usize} (nodes : Array Digest12 N) (i : Usize) (bou
 
 theorem nodes_set_self3 {N : Usize} (nodes : Array Digest12 N) (i : Usize) (bound : i.val < N.val) :
     Aeneas.Std.Array.set nodes i (nodes[i.val]!) = nodes := by
-  apply Aeneas.Std.Array.ext
-  apply List.ext_getElem
-  · simp only [Array.set_val_eq,List.length_set]
-  · intro j hj hj'
-    have lhs : j < (Aeneas.Std.Array.set nodes i (nodes[i.val]!)).val.length := hj
-    have eq : (Aeneas.Std.Array.set nodes i (nodes[i.val]!))[j]! = nodes[j]! := by
-      by_cases same : i.val = j
-      · rw [Array.getElem!_Nat_set_eq _ _ _ _ ⟨same,hj'⟩,same]
-      · rw [Array.getElem!_Nat_set_ne _ _ _ _ same]
-    simpa only [Array.getElem!_Nat_eq,getElem!_pos,lhs,hj'] using eq
+  simpa only [Array.getElem!_Usize_eq,Array.getElem!_Nat_eq] using Array.set_getElem!_eq nodes i
 
 theorem reconstruct_zero_step3 (n : U64) (f : Frontier12) (empty : EmptyRoots12)
     (i : Nat) (bound : i < 20) (node out : Digest12) (zero : bitNat3 n.val i = 0)
@@ -57,7 +48,7 @@ theorem reconstruct_one_step3 (n : U64) (f : Frontier12) (empty : EmptyRoots12)
 theorem reconstruct_finished3 (n : U64) (f : Frontier12) (empty : EmptyRoots12) (node : Digest12) :
     reconstructBody3 n f empty (⟨index3 20 (by decide),index3 20 (by decide)⟩,node) = .ok (.done node) := by
   unfold reconstructBody3 IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level_loop.body
-  simp only [range_none3,bind_ok,uncurry_apply_pair]
+  simp only [range_none3 (⟨index3 20 (by decide),index3 20 (by decide)⟩ : core.ops.range.Range Usize) (by omega),bind_ok,uncurry_apply_pair]
 
 theorem mask_bit3 (m i : Nat) (small : i < m) : bitNat3 (2^m-1) i = 1 := by
   have h := Nat.testBit_two_pow_sub_one m i
