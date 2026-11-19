@@ -9018,3 +9018,16 @@ quantified in both.
 Note for the owner's progress report: the terminal arm has taken rounds 164 to 179. Each round has closed a named
 piece or compiled a precise obstacle; none repeated another. The remaining work is these two Props.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 180 (partial): CleanPhaseJoin proved; InterleavedKernelTarget is the one remaining Prop (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Terminal-arm target NOT proved.
+Proved: clean_phase_join : CleanPhaseJoin O iv Q, exactly round 179's Prop, for every suffix (AspisRR180Join.lean:131);
+clean_original_product and clean_average_product (the original two-call clean suffix score equals the product mean,
+before and after averaging coins, salts and eligible labels; nothing normalized); terminal_product_domination (the
+original campaign's charged terminal mass is dominated by that clean product score).
+Open: InterleavedKernelTarget (the three-term kernel on the product form, with the budgets carried through the
+transport), then the numerical bound and the END substitution. The blocker named by the round: factoring the
+independent reference and the public background with the transported budgets.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
