@@ -104,6 +104,7 @@ theorem perfect_inputs (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes → S
     simp only [inputs,perfect,nodes,List.map_append,List.map_cons,List.map_nil,address,
       perfect_value,Round163Core.indexedLog]
     rw [← ih (2*i),← ih (2*i+1)]
+    rfl
 
 /-- A local fresh-tree criterion stated on the original indexed log.
 The clean hypothesis is address-output injectivity, not an independence law. -/
