@@ -40,7 +40,7 @@ theorem entry_selected22 (a : Fin 17 → solana_account_info.AccountInfo)
     simp [Slice.index_usize,bad] at member
   refine ⟨⟨i.val,bound⟩,?_⟩
   have selected : Slice.index_usize (Entry18 a) i = .ok (a ⟨i.val,bound⟩) := by
-    simp [Entry18,Slice.index_usize,bound]
+    simp only [Entry18,Slice.index_usize,Slice.from_val,List.length_ofFn,bound,ite_true,List.getElem_ofFn]
   exact (Result.ok_injective (selected.symm.trans member)).symm
 
 theorem entry_rows22 (a : Fin 17 → solana_account_info.AccountInfo)
