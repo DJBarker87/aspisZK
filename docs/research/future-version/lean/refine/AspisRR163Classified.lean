@@ -40,17 +40,17 @@ theorem joint_satisfier (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (h
     · simp only [jointCode,if_pos pub,(joint_eval σ)]
       have tree := (joint_wellformed σ) base n x h H
       exact ⟨Round86.tree_implies_commit x h _ tree,tree⟩
-    · simpa only [(jointCode σ),if_neg pub,Round49.emptyCode,eval,Round47.replay] using
+    · simpa only [jointCode,if_neg pub,Round49.emptyCode,eval,Round47.replay] using
         (Round54.honest_satisfier.1 seed x h H)
   refine ⟨⟨⟨(Round86.h2_corrected_iff ((jointCode σ) base n)).mpr wf,?_⟩,?_⟩,?_⟩
   · intro seed x h H
     by_cases pub : SourcePublic x
-    · simpa only [(jointCode σ),if_pos pub,(joint_eval σ),Round47.replay] using (joint_structured σ) base n (complete h.table H) x
-    · simpa only [(jointCode σ),if_neg pub,Round49.emptyCode,eval,Round47.replay] using
+    · simpa only [jointCode,if_pos pub,(joint_eval σ),Round47.replay] using (joint_structured σ) base n (complete h.table H) x
+    · simpa only [jointCode,if_neg pub,Round49.emptyCode,eval,Round47.replay] using
         (Round68.honest_satisfier.2 seed x h H)
   · intro seed x h H
     by_cases pub : SourcePublic x
-    · simpa only [(jointCode σ),if_pos pub,(joint_eval σ)] using (joint_log_chained σ) base n (complete h.table H) x
+    · simpa only [jointCode,if_pos pub,(joint_eval σ)] using (joint_log_chained σ) base n (complete h.table H) x
     · intro i s v hit; simp [jointCode,pub,eval] at hit
   · intro seed x h H i a v
     dsimp only

@@ -22,13 +22,13 @@ theorem openings_eq (σ : Leaf → Nat → State) (r : SRun) : Round71.openings 
     | cons e es ih =>
       cases e with
       | ordinary e => cases e <;>
-          simpa [Round71.openings,SRun.erase,SEvent.erase,(explicitOpenings σ)] using ih
+          simpa [Round71.openings,SRun.erase,SEvent.erase,explicitOpenings] using ih
       | commit t l v p c o =>
-          simpa [Round71.openings,SRun.erase,SEvent.erase,(explicitOpenings σ)] using ih
+          simpa [Round71.openings,SRun.erase,SEvent.erase,explicitOpenings] using ih
       | buildNode id t n i le re a b v p c o =>
-          simpa [Round71.openings,SRun.erase,SEvent.erase,(explicitOpenings σ)] using ih
+          simpa [Round71.openings,SRun.erase,SEvent.erase,explicitOpenings] using ih
       | treeBuilt id t n e root =>
-          simpa [Round71.openings,SRun.erase,SEvent.erase,(explicitOpenings σ)] using ih
+          simpa [Round71.openings,SRun.erase,SEvent.erase,explicitOpenings] using ih
 
 theorem explicit_append (σ : Leaf → Nat → State) (es fs : List SEvent) :
     (explicitOpenings σ) (es ++ fs) = (explicitOpenings σ) es ++ (explicitOpenings σ) fs := by
@@ -46,7 +46,7 @@ theorem query_no_openings (σ : Leaf → Nat → State) (x : Public) (log : List
     (explicitOpenings σ) ((log.map (Round87.queryEvent x)).map SEvent.ordinary) = [] := by
   induction log with
   | nil => rfl
-  | cons av log ih => simpa only [List.map_cons,(explicitOpenings σ),Round87.queryEvent,List.filterMap_cons] using ih
+  | cons av log ih => simpa only [List.map_cons,explicitOpenings,Round87.queryEvent,List.filterMap_cons] using ih
 
 theorem joint_openings (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public) :
     Round71.openings ((jointRun σ) base n K x) =

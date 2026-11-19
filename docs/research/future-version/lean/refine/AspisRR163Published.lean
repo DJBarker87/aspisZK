@@ -106,7 +106,7 @@ theorem published_classified (σ : Leaf → Nat → State) (base : Leaf) : Round
     simp only [publishedCode,(published_eval σ)]
     exact old.1.1.2 seed x h H
   · intro seed x h H
-    simpa only [(publishedCode σ),(published_eval σ),(code σ)] using old.1.2 seed x h H
+    simpa only [publishedCode,(published_eval σ),code] using old.1.2 seed x h H
   · intro seed x h H i a v
     dsimp only
     simp only [publishedCode,(published_eval σ)]

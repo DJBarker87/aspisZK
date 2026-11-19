@@ -44,7 +44,7 @@ theorem indexed_valid (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes →
   | zero =>
     refine ⟨rfl,rfl,rfl,(indexedValue σ) base K 0 i,false,false,((indexedValue σ) base K 0 i,[]),?_,?_⟩
     · rw [← offset]
-      exact (slice_event σ) r before after _ (by simpa only [(indexedEvents σ),List.append_assoc,List.singleton_append] using eq)
+      exact (slice_event σ) r before after _ (by simpa only [indexedEvents,List.append_assoc,List.singleton_append] using eq)
     · exact (raw_received σ) K x h r agree consistent off ((indexedAddress σ) base i)
   | succ n ih =>
     have leftLen := (indexed_events_length σ) base K root n (2*i) off
@@ -69,9 +69,9 @@ theorem indexed_valid (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes →
         have hit := (slice_event σ) r
           (before ++ (indexedEvents σ) base K root n (2*i) off ++
             (indexedEvents σ) base K root n (2*i+1) (off+cellCount n)) after _
-          (by simpa only [(indexedEvents σ),List.append_assoc,List.singleton_append] using eq)
+          (by simpa only [indexedEvents,List.append_assoc,List.singleton_append] using eq)
         simpa only [List.length_append,leftLen,rightLen,offset] using hit
-      · simpa only [(indexedBuild σ),(indexed_build_root σ),(indexedValue σ)] using
+      · simpa only [indexedBuild,(indexed_build_root σ),indexedValue] using
           (raw_received σ) K x h r agree consistent (off+cellCount n+cellCount n)
             (Fixed.nodeAddress ((indexedValue σ) base K n (2*i)) ((indexedValue σ) base K n (2*i+1)))
     · exact ih (2*i) off before
@@ -81,7 +81,7 @@ theorem indexed_valid (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes →
             ((indexedBuild σ) base K root n (2*i+1) (off+cellCount n)).event
             ((indexedValue σ) base K n (2*i)) ((indexedValue σ) base K n (2*i+1)) ((indexedValue σ) base K (n+1) i)
             false false ((indexedValue σ) base K (n+1) i,[])] ++ after) offset
-        (by simpa only [(indexedEvents σ),List.append_assoc] using eq)
+        (by simpa only [indexedEvents,List.append_assoc] using eq)
     · exact ih (2*i+1) (off+cellCount n)
         (before ++ (indexedEvents σ) base K root n (2*i) off)
         ([SEvent.buildNode base.instanceId .C1 n i
@@ -90,7 +90,7 @@ theorem indexed_valid (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes →
             ((indexedValue σ) base K n (2*i)) ((indexedValue σ) base K n (2*i+1)) ((indexedValue σ) base K (n+1) i)
             false false ((indexedValue σ) base K (n+1) i,[])] ++ after)
         (by simp only [List.length_append,leftLen,offset])
-        (by simpa only [(indexedEvents σ),List.append_assoc] using eq)
+        (by simpa only [indexedEvents,List.append_assoc] using eq)
 
 #print axioms raw_received
 #print axioms slice_event

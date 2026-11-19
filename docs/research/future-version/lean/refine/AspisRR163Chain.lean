@@ -132,7 +132,7 @@ theorem joint_log_chained (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) 
         K (Fixed.challengeInput (Round77.buildState K x ((indexedValue σ) base K n 0) Round87.payload 71)))])
     [((indexedAddress σ) base 0,K ((indexedAddress σ) base 0)),((indexedAddress σ) base 1,K ((indexedAddress σ) base 1))]
     middle ((indexed_no_challenge σ) base K n x) post
-  simpa only [(jointLog σ),List.append_assoc,List.singleton_append] using result
+  simpa only [jointLog,List.append_assoc,List.singleton_append] using result
 
 #print axioms indexed_leaf_mem
 #print axioms indexed_second_mem

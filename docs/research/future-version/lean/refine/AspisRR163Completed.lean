@@ -40,7 +40,7 @@ theorem indexed_run_lookup (σ : Leaf → Nat → State) (base : Leaf) (K : Byte
 
 theorem indexed_run_reads (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (n : Nat) (x : Public) :
     allReads x ((indexedRun σ) base K n).erase.events = (indexedLog σ) base K n 0 := by
-  simpa only [(indexedRun σ),SRun.erase,List.flatMap_append,List.flatMap_cons,
+  simpa only [indexedRun,SRun.erase,List.flatMap_append,List.flatMap_cons,
     List.flatMap_nil,SEvent.erase,List.nil_append,List.append_nil] using
     (indexed_raw_reads σ) base K ((indexedValue σ) base K n 0) n 0 0 x
 
