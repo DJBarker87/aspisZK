@@ -27,23 +27,15 @@ theorem child_cells_projection (tree : Round176.HashTree) (s : Samples tree) :
   induction tree with
   | leaf _ => rfl
   | node l r il ir =>
-    change childValues l s.1 ++ childValues r s.2.1 ++ [sampleRoot l s.1] =
-      (((childCells l).map (fun i => (Sum.inl i : Cell (Round176.HashTree.node l r)))) ++
-        (childCells r).map (fun i => Sum.inr (Sum.inl i)) ++ [Sum.inl (rootCell l)]).map
-        (coordinates (Round176.HashTree.node l r) s)
-    simp only [List.map_append,List.map_map,List.map_cons,List.map_nil,
-      Function.comp_def,coordinates,il,ir,root_coordinate]
+    simp only [childValues,childCells,List.map_append,List.map_map,List.map_cons,List.map_nil,
+      Function.comp_def,coordinates,root_coordinate,il,ir]
 
 theorem child_cells_no_root (tree : Round176.HashTree) : rootCell tree ∉ childCells tree := by
   cases tree with
   | leaf _ => exact List.not_mem_nil
   | node l r =>
-    change (Sum.inr (Sum.inr ()) : Cell (Round176.HashTree.node l r)) ∉
-      ((childCells l).map (fun i => (Sum.inl i : Cell (Round176.HashTree.node l r)))) ++
-        (childCells r).map (fun i => Sum.inr (Sum.inl i)) ++ [Sum.inl (rootCell l)]
-    simp only [List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,
+    simp only [rootCell,childCells,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,
       or_false,Sum.inl.injEq,Sum.inr.injEq,reduceCtorEq,exists_false,or_self,not_false_eq_true]
-
 
 theorem child_cells_count (tree : Round176.HashTree) :
     (childCells tree).length + tree.leaves.length = tree.cells := by

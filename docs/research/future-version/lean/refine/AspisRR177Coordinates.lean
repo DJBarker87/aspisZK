@@ -15,7 +15,7 @@ namespace Tree
 open Round176.HashTree
 
 /-- Occurrences, so two equal syntactic subtrees still have different cells. -/
-def Cell : Round176.HashTree → Type
+@[reducible] def Cell : Round176.HashTree → Type
   | .leaf _ => Unit
   | .node l r => Cell l ⊕ (Cell r ⊕ Unit)
 
