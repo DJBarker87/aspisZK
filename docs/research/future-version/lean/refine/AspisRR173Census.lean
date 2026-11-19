@@ -1,0 +1,146 @@
+import AspisRR173Phases
+import AspisRR170TreeBoundary
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Round173
+open FS FS2 AspisV8PairedCommitment AspisR1
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
+open PVSim.Round23 PVSim.Round23.Provenance
+attribute [local instance] Classical.propDecidable
+attribute [local irreducible] Round163Core.indexedValue Round163Core.indexedLog
+  Round163Core.indexedBuild Round163Core.jointRun
+
+/-- Visibility of a replay is exactly its opening list when every opening
+has a save. The save condition is discharged below for the concrete tree. -/
+theorem replay_visible (x : Public) (h : History) (r : SRun) (after : List (Bytes × State))
+    (saved : ∀ l ∈ Round71.openings r, ∃ t, Round49.Saved r t l) (l : Leaf) :
+    Round56.Visible ⟨x,h,Round47.replay x h r,after⟩ l ↔ l ∈ Round71.openings r := by
+  have exactVis := Round58.visible_exact x h (Round47.replay x h r) l
+  change l ∈ (Round71.openings r).filter
+    (fun l => l.saved ∈ Round47.trace x h (Round47.replay x h r)) ↔ _ at exactVis
+  rw [← exactVis]
+  simp only [List.mem_filter,decide_eq_true_eq]
+  constructor
+  · exact And.left
+  · intro mem
+    obtain ⟨t,sv⟩ := saved l mem
+    exact ⟨mem,Round155.saved_trace x h r t l sv⟩
+
+def callLeaf (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes → State) (n p : Nat) : Leaf :=
+  Round163Core.indexedLeaf σ b p (H (Round163Core.indexedAddress σ b p))
+    (Round163Core.indexedValue σ b H n 0)
+
+theorem joint_visible (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes → State)
+    (n : Nat) (x : Public) (h : History) (agree : TableAgrees H h.table)
+    (result : Reply) (after : List (Bytes × State)) (l : Leaf) :
+    Round56.Visible ⟨x,h,Round47.replay x h
+      {Round163Core.jointRun σ b (n+1) H x with result := result},after⟩ l ↔
+      l = callLeaf σ b H (n+1) 0 ∨ l = callLeaf σ b H (n+1) 1 := by
+  let r := {Round163Core.jointRun σ b (n+1) H x with result := result}
+  have opens : Round71.openings r = [callLeaf σ b H (n+1) 0,callLeaf σ b H (n+1) 1] :=
+    Round163Core.joint_openings σ b (n+1) H x
+  have saved : ∀ l ∈ Round71.openings r, ∃ t, Round49.Saved r t l := by
+    intro q mem
+    rw [opens] at mem
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
+    rcases mem with rfl | rfl
+    · exact ⟨.C1,Round163Core.joint_saved σ b H (n+1) x h agree 0 _
+        (Round163Core.indexed_first σ b H _ (n+1))⟩
+    · exact ⟨.C1,Round163Core.joint_saved σ b H (n+1) x h agree 1 _
+        (Round163Core.indexed_second σ b H _ n)⟩
+  rw [replay_visible x h r after saved l,opens]
+  simp only [List.mem_cons,List.not_mem_nil,or_false]
+
+/-- Exactly the two completed invocations at the terminal cut, omitting
+only their irrelevant after-logs. -/
+def callAt (tape : Nat → State) (H : Bytes → State) (a : Fin 2) : Invocation SRun :=
+  let h := Round168.Fixed.historyFor tape H a.val
+  let σ := Round168.Fixed.salts tape h
+  let b := Round156.base a.val
+  ⟨Round155.fixedPublic,h,
+    Round47.replay Round155.fixedPublic h
+      {Round163Core.jointRun σ b 18 H Round155.fixedPublic with
+        result := some (Round155.proofInput Round155.fixedPublic
+          (Round163Core.indexedValue σ b H 18 0))},[]⟩
+
+def leafAt (tape : Nat → State) (H : Bytes → State) (a : Fin 2) (p : Fin Round168.Fixed.L) : Leaf :=
+  callLeaf (Round168.Fixed.salts tape (Round168.Fixed.historyFor tape H a.val))
+    (Round156.base a.val) H 18 p.val
+
+theorem callAt_visible (tape : Nat → State) (H : Bytes → State) (a : Fin 2) (l : Leaf) :
+    Round56.Visible (callAt tape H a) l ↔
+      l = leafAt tape H a ⟨0,by decide⟩ ∨ l = leafAt tape H a ⟨1,by decide⟩ := by
+  have agree : TableAgrees H (Round168.Fixed.historyFor tape H a.val).table := by
+    have casesA : a.val = 0 ∨ a.val = 1 := by omega
+    rcases casesA with eq | eq
+    · simpa only [Round168.Fixed.historyFor,eq,ite_true] using
+        (Round168.Fixed.histories_agree tape H).1
+    · simpa only [Round168.Fixed.historyFor,eq,show (1:Nat) ≠ 0 from by omega,ite_false] using
+        (Round168.Fixed.histories_agree tape H).2
+  exact joint_visible _ _ H 17 _ _ agree _ _ l
+
+/-- KnownLabel is an instance-indexed union; the other call's openings
+cannot make this call's labels known. -/
+theorem pair_known (tape : Nat → State) (H : Bytes → State) (a : Fin 2) (label : State) :
+    Round59.KnownLabel [callAt tape H 0,callAt tape H 1]
+      (Round156.base a.val).instanceId label ↔
+    label = (leafAt tape H a ⟨0,by decide⟩).label ∨
+      label = (leafAt tape H a ⟨1,by decide⟩).label := by
+  constructor
+  · rintro ⟨k,v,l,bound,hit,visible,id,lab⟩
+    have casesK : k = 0 ∨ k = 1 := by change k < 2 at bound; omega
+    rcases casesK with rfl | rfl
+    all_goals
+      cases Option.some.inj hit
+      rcases (callAt_visible tape H _ l).mp visible with rfl | rfl
+    all_goals
+      have own := congrArg CommitmentId.attempt id
+      change _ = a.val at own
+      have ae : a = (⟨_,by decide⟩ : Fin 2) := Fin.ext own.symm
+      subst a
+      first | exact Or.inl lab.symm | exact Or.inr lab.symm
+  · intro known
+    have casesA : a = 0 ∨ a = 1 := by
+      have bound := a.isLt
+      rcases (show a.val = 0 ∨ a.val = 1 by omega) with eq | eq
+      · exact Or.inl (Fin.ext eq)
+      · exact Or.inr (Fin.ext eq)
+    rcases casesA with rfl | rfl
+    all_goals
+      rcases known with known | known
+      refine ⟨_,_,_,by decide,rfl,(callAt_visible tape H _ _).mpr ?_,rfl,known.symm⟩
+      first | exact Or.inl rfl | exact Or.inr rfl
+
+/-- Eligible coordinates use the literal complement of KnownLabel. -/
+def eligible (tape : Nat → State) (H : Bytes → State) (a : Fin 2) : Finset (Fin Round168.Fixed.L) :=
+  Finset.univ.filter fun p => ¬ Round59.KnownLabel [callAt tape H 0,callAt tape H 1]
+    (Round156.base a.val).instanceId (leafAt tape H a p).label
+
+theorem eligible_exact (tape : Nat → State) (H : Bytes → State) (a : Fin 2)
+    (distinct : Function.Injective (fun p => (leafAt tape H a p).label)) :
+    eligible tape H a = Finset.univ \ {⟨0,by decide⟩,⟨1,by decide⟩} := by
+  ext p
+  simp only [eligible,Finset.mem_filter,Finset.mem_univ,true_and,pair_known,
+    Finset.mem_sdiff,Finset.mem_insert,Finset.mem_singleton]
+  rw [distinct.eq_iff,distinct.eq_iff]
+
+theorem eligible_count (tape : Nat → State) (H : Bytes → State) (a : Fin 2)
+    (distinct : Function.Injective (fun p => (leafAt tape H a p).label)) :
+    (eligible tape H a).card = 262142 := by
+  rw [eligible_exact tape H a distinct,Finset.card_sdiff (Finset.subset_univ _)]
+  simp only [Finset.card_univ,Fintype.card_fin]
+  have two : ({(⟨0,by decide⟩ : Fin Round168.Fixed.L),⟨1,by decide⟩} : Finset _).card = 2 := by
+    rw [Finset.card_insert_of_notMem (by simp),Finset.card_singleton]
+  rw [two]
+
+#print axioms replay_visible
+#print axioms joint_visible
+#print axioms callAt_visible
+#print axioms pair_known
+#print axioms eligible_exact
+#print axioms eligible_count
+end AspisRR.Round173
+end

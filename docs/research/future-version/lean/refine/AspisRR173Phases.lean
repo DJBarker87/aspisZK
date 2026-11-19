@@ -48,8 +48,9 @@ theorem sampler_not_guarded {B S : Nat} (labels : Fin B → State)
     ¬ Round172.GuardedReads (Round167.boundaryDanger labels secret Round168.seedCandidate)
       emptyTable (Round168.Fixed.sampleLog tape H a) := by
   intro shape
-  have mem : ([],H []) ∈ Round168.Fixed.sampleLog tape H a :=
-    List.mem_append_right _ List.mem_cons_self
+  have mem : ([],H []) ∈ Round168.Fixed.sampleLog tape H a := by
+    rw [Round168.Fixed.sampleLog]
+    exact List.mem_append_right _ List.mem_cons_self
   exact guarded_safe_absent _ _ _ shape [] (H []) (empty_safe labels secret) rfl mem
 
 /-- Public-background cache projection. Its premise is an honest read
@@ -76,6 +77,7 @@ theorem sampler_write_classification (seeds : Round168.SeedTape)
     (H : Bytes → State) (a : Nat) (entry : Bytes × State)
     (mem : entry ∈ Round168.Fixed.sampleLog (Round168.expand seeds) H a) :
     entry.1 = [] ∨ Round167.secretInput seeds Round168.seedCandidate entry.1 := by
+  rw [Round168.Fixed.sampleLog] at mem
   rcases List.mem_append.mp mem with derivation | publicCell
   · obtain ⟨input,hi,eq⟩ := List.mem_map.mp derivation
     subst entry
