@@ -39,8 +39,10 @@ theorem transfer_metas18 (token source mint vault authority : solana_pubkey.Pubk
     (amount : U64) (decimals : U8) (ix : solana_instruction.Instruction)
     (built : TransferChecked10 token source mint vault authority amount decimals = .ok ix) :
     ix.accounts.val = [⟨source,false,true⟩,⟨mint,false,false⟩,⟨vault,false,true⟩,⟨authority,true,false⟩] := by
-  simp only [TransferChecked10,bind,lift,pure,Result.bind,Result.ok.injEq] at built
-  subst ix
+  unfold TransferChecked10 at built
+  simp only [Result.ok_bind] at built
+  have eq := Result.ok_injective built
+  rw [← eq]
   rfl
 
 theorem lane_page_unpassed17m (token : solana_pubkey.Pubkey)
