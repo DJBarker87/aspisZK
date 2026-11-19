@@ -28,14 +28,16 @@ theorem little_endian_from_bytes24 (bytes : List U8) :
       rw [Nat.mul_add,Nat.pow_add]
       norm_num only [Nat.mul_one,Nat.reducePow]
       omega
-    dsimp only [List.map_cons,BitVec.fromLEBytes]
+    change (b.bv.setWidth (8*(bs.length+1)) |||
+      ((BitVec.fromLEBytes (bs.map U8.bv)).setWidth (8*(bs.length+1)) <<< 8)).toNat =
+        b.val + 256 * littleEndian1 bs
     rw [BitVec.toNat_or,BitVec.toNat_setWidth,BitVec.toNat_shiftLeft,BitVec.toNat_setWidth]
     simp only [List.length_cons,List.length_map,Nat.shiftLeft_eq]
     rw [Nat.mod_eq_of_lt (by exact lt_of_lt_of_le low (Nat.pow_le_pow_right (by decide) (by omega))),
       Nat.mod_eq_of_lt (by simpa only [List.length_map] using lt_of_lt_of_le high (Nat.pow_le_pow_right (by decide) (by omega))),
       Nat.mod_eq_of_lt bound]
     rw [Nat.or_comm,← Nat.two_pow_add_eq_or_of_lt low,ih]
-    simp only [littleEndian1,Nat.reducePow]
+    norm_num only [Nat.reducePow]
     omega
 
 theorem u64_from_bytes24 (bytes : Array U8 8#usize) :
