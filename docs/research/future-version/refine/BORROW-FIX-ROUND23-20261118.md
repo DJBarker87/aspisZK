@@ -81,7 +81,7 @@ Still suspended/out of scope: other execution kinds (fresh-page deposit, rollove
 
 ## New validation and resources
 
-Merged origin/future-version first; already current at b61b355e484. Read the full governing AGENTS.md, the round-10 through round-22 lead reviews, round-10 through round-14 records and Lean sources, POOL-HASH's three lead reviews and round-3 record, and the round-12 external-site table. The X21 pin is 25693841f3e; installed Pool Funs/Types hashes were rechecked as `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc` and `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`.
+Merged origin/future-version first; already current at b61b355e484. The later merge d6fe1428910 incorporates the unrelated RR round-180 sources and lead records; no deposit dependency changed, so its compiled evidence is reused. Read the full governing AGENTS.md, the round-10 through round-22 lead reviews, round-10 through round-14 records and Lean sources, POOL-HASH's three lead reviews and round-3 record, and the round-12 external-site table. The X21 pin is 25693841f3e; installed Pool Funs/Types hashes were rechecked as `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc` and `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`.
 
 The existing runner and reference links were reused. Own objs-x21 first, followed by the read-only phash, state-rekey, rekey, vault, vcons, sraw overlays and the X21 joint roots; no retired lane overlay is used. The committed ordered path-list SHA256 is `3b1232a43217f861bf52ed1f6cc12444f706e18351ef93b189cc2212480f083a`. Each new compile has its exact committed source digest/revision and ordered relative LEAN_PATH in COMPILES.json. Raw logs remain on the build host under the lane's receipts directory.
 
@@ -98,6 +98,7 @@ All three new top theorems printed axioms. The two separation theorems use prope
 New sources/evidence/round record only, with the expressly requested Round 23 append to the lane index. Mac free space was checked before every commit and merge, above 160 GiB. No wallet, key, funds or authority operation occurred.
 
 landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND23-20261118-evidence/LANDING.json).
 
 Remaining blocker: explicit lead review of the adopted-row occurrence encoding and the complete ExistingSamePage Layer 1 theorem plus this joint satisfier, before any decision on the scoped VAULT-CONS lift. Next deliverable: the landing lead's review and owner disposition of that exact scope; all other re-establishments remain separate work.
 
