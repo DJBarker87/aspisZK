@@ -431,6 +431,8 @@ theorem scan_row2_20 (a : Fin 17 → solana_account_info.AccountInfo) (zero : so
   repeat (rw [loop]; simp [processor.keys_repeat_loop.body,eqRow,unique.eq_iff,lift,bind_tc_eq,Array.index_usize,Array.make_val,UniqueKeys20,w2,w3,w4,w5,w6,w7,w8,w9,w10,w11,w12,w13,w14,w15,w16,w17,scan_row3_20 a zero unique eqRow])
 
 /-- One symbolic row of the seventeen-key scan. -/
+-- The bounded row traverses seventeen symbolic key positions; no byte or hash reduction.
+set_option maxHeartbeats 400000 in
 theorem scan_row1_20 (a : Fin 17 → solana_account_info.AccountInfo) (zero : solana_pubkey.Pubkey)
     (unique : Function.Injective (fun i => (a i).key))
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq) :
@@ -474,6 +476,8 @@ theorem scan_row1_20 (a : Fin 17 → solana_account_info.AccountInfo) (zero : so
   repeat (rw [loop]; simp [processor.keys_repeat_loop.body,eqRow,unique.eq_iff,lift,bind_tc_eq,Array.index_usize,Array.make_val,UniqueKeys20,w1,w2,w3,w4,w5,w6,w7,w8,w9,w10,w11,w12,w13,w14,w15,w16,w17,scan_row2_20 a zero unique eqRow])
 
 /-- One symbolic row of the seventeen-key scan. -/
+-- The bounded row traverses seventeen symbolic key positions; no byte or hash reduction.
+set_option maxHeartbeats 400000 in
 theorem scan_row0_20 (a : Fin 17 → solana_account_info.AccountInfo) (zero : solana_pubkey.Pubkey)
     (unique : Function.Injective (fun i => (a i).key))
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq) :
@@ -525,9 +529,8 @@ theorem unique_seventeen20 (a : Fin 17 → solana_account_info.AccountInfo)
     processor.require_unique_accounts (Entry18 a) = .ok (.Ok ()) := by
   obtain ⟨zero,ctor,_⟩ := bytesRow.2 (Array.repeat 32#usize (0#u8))
   have scan := scan_row0_20 a zero unique eqRow
-  simp only [processor.keys_repeat] at *
   unfold UniqueKeys20 at scan
-  simp [processor.require_unique_accounts,processor.UNIQUE_ACCOUNTS_MAX,
+  simp [processor.require_unique_accounts,processor.keys_repeat,processor.UNIQUE_ACCOUNTS_MAX,
     processor.account_key_or_zero,Entry18,Slice.len,Slice.index_usize,ctor,scan]
 
 #print axioms scan_row0_20
