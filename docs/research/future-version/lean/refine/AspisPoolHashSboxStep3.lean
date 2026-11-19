@@ -13,7 +13,7 @@ theorem range_next3 (it : core.ops.range.Range Usize) (lt : it.start.val < it.en
     core.iter.range.IteratorRange.next core.iter.range.StepUsize it =
       .ok (some it.start,⟨Usize.wrapping_add it.start (1#usize),it.end⟩) := by
   obtain ⟨⟨opt,next⟩,he,hopt,hs,heq⟩ := spec_result
-    (core.iter.range.IteratorRange.next_UScalar_some_spec (fun _ => rfl) (fun _ _ => rfl) it lt)
+    (core.iter.range.IteratorRange.next_UScalar_some_spec (cloneInst := core.clone.CloneUsize) (partialOrdInst := core.cmp.PartialOrdUsize) (fun _ => rfl) (fun _ _ => rfl) it lt)
   have ws : (Usize.wrapping_add it.start (1#usize)).val = it.start.val+1 := by
     rw [Usize.wrapping_add_val_eq,Nat.mod_eq_of_lt]
     · scalar_tac
@@ -27,7 +27,7 @@ theorem range_next3 (it : core.ops.range.Range Usize) (lt : it.start.val < it.en
 theorem range_none3 (it : core.ops.range.Range Usize) (ge : it.end.val ≤ it.start.val) :
     core.iter.range.IteratorRange.next core.iter.range.StepUsize it = .ok (none,it) := by
   obtain ⟨⟨opt,next⟩,he,rfl,rfl⟩ := spec_result
-    (core.iter.range.IteratorRange.next_UScalar_none_spec (fun _ _ => rfl) it ge)
+    (core.iter.range.IteratorRange.next_UScalar_none_spec (partialOrdInst := core.cmp.PartialOrdUsize) (fun _ _ => rfl) it ge)
   exact he
 
 theorem sbox_body3 (constants state : Array U32 16#usize) (i : Usize) (bound : i.val < 16)
@@ -44,7 +44,7 @@ theorem sbox_body3 (constants state : Array U32 16#usize) (i : Usize) (bound : i
       (constants.val[i.val]'(by simpa using bound)).val))) (by simpa using bound))
   unfold aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body
   rw [range_next3 _ (by simpa using bound) (by scalar_tac)]
-  simp only [bind_ok]
+  try simp only [bind_ok]
   simp only [sg,cg,add_returns3 _ _ hs hc,pow5_returns3 _ (mod_word_canonical3 _),ug,bind_ok]
 
 #print axioms range_next3
