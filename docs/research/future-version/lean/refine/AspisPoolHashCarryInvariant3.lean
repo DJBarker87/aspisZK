@@ -34,7 +34,7 @@ theorem carry_shape_step3 (n : U64) (empty : EmptyRoots12) (original f : Frontie
   · intro j
     rw [carry_next_val3 l bound]
     by_cases same : l.val = j.val
-    · rw [Array.getElem!_Nat_set_eq _ _ _ _ ⟨same,by change j.val < f.val.length; simp; omega⟩]
+    · rw [Array.getElem!_Nat_set_eq _ _ _ _ ⟨same,by change j.val < f.val.length; simpa using j.isLt⟩]
       simp only [same,show j.val < j.val+1 from by omega,ite_true]
     · rw [Array.getElem!_Nat_set_ne _ _ _ _ same,frame j]
       by_cases lower : j.val < l.val
