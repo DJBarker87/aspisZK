@@ -93,6 +93,8 @@ theorem request_accounts19 (fixed : Fixed10)
   unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   have mask := initialized13 laneId laneRange
   have shiftNonzero : U8.wrapping_shl (1#u8) (core.convert.num.FromU32U8.from laneId) ≠ 0#u8 := by simpa using mask
+  have scalarSelf : core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
+      (1#u32) (1#u32) = .ok false := by rfl
   have range : ¬8 ≤ laneId.val := by omega
   simp only [LaneSeeds13] at pda
   change checkpointBytes.val ≠ List.replicate 32 (0#u8) at checkpointNonzero
@@ -106,8 +108,7 @@ theorem request_accounts19 (fixed : Fixed10)
     AspisX2.registry.stored_bump_address_matches,pda,combinator,eqRow,mask,
     AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
     AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
-    core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,
-    aspis_core.field.M31.Insts.CoreCmpPartialEqM31,aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq,
+    scalarSelf,
     shiftNonzero,core.array.equality.PartialEqArray.ne,byte_array_eq3,field_array_eq3,
     checkpointNonzero,destinationNonzero,Array.repeat_val,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
@@ -154,7 +155,7 @@ theorem load_relative19
     (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto) (by decide)
   have cpBindings := checkpoint_request_bindings19 masterBytes deployment destination checkpointBump
   obtain ⟨checkpointImage,checkpointEncoded,checkpointDecoded⟩ := checkpointTarget fixed.2.2.2.2.1
-    (CheckpointValue19 masterBytes deployment checkpointBump) (nz _ (by simp)) (nz _ (by simp)) zero_canonical11 cpBindings.2.2.2.2
+    (CheckpointValue19 masterBytes deployment checkpointBump) (nz masterBytes (by simp)) (nz deployment (by simp)) zero_canonical11 cpBindings.2.2.2.2
   obtain ⟨laneId,laneOk,laneRange⟩ := deposit_lane_success ZeroDigest11 zero_canonical11
   have outputOk : pool_v1_pair_forest_output_lane_v1 ZeroDigest11 = .ok (.Ok laneId) := laneOk
   obtain ⟨empty,tree,emptyOk,indexOne,canonical,nodes,shape,valid⟩ := initial_tree19
@@ -183,11 +184,12 @@ theorem load_relative19
   have accountsOk := request_accounts19 fixed pool a program masterBytes mint tokenBytes deployment registry authority binding
     checkpointBytes destination profile release masterBump laneBump checkpointBump laneId tree laneRange
     (nz _ (by simp)) (nz _ (by simp)) outputOk programOk masterBytesOk checkpointBytesOk pdaL
+  dsimp only [a] at masterSuccess checkpointSuccess laneSuccess accountsOk
   simp [pair_forest.load_terminal_inputs_v1,Entry18,Slice.index_usize,Slice.len,core.slice.Slice.is_empty,
     splitOk,pair_forest.decode_terminal_request_box_v1,requestDecoded,
     masterSuccess,checkpointSuccess,laneSuccess,accountsOk,
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.nullifier,
-    outputOk,inputs,master,checkpoint,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
+    outputOk,WithdrawalValue19,inputs,master,checkpoint,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms initial_tree19
 #print axioms request_accounts19
