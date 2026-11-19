@@ -43,7 +43,7 @@ theorem published_law (σ : Leaf → Nat → State) (base : Leaf) :
   have same (x : Public) (h : History) :
       Round47.simulator ((publishedRuns σ) base) x h = outputs ((publishedCode σ) base 0 x h) h.table := by
     simp only [Round47.simulator,publishedRuns,runLaw,List.map_map,Function.comp_def]
-    conv_rhs => rw [← List.map_id (outputs (publishedCode base 0 x h) h.table)]
+    conv_rhs => rw [← List.map_id (outputs (publishedCode σ base 0 x h) h.table)]
     apply List.map_congr_left
     intro ow mem
     obtain ⟨H,_,eq⟩ := outputs_witness _ _ ow mem
@@ -68,7 +68,7 @@ theorem published_provider (σ : Leaf → Nat → State) (base : Leaf) :
   refine ⟨by omega,?_⟩
   intro seed x h H
   change _ = _ ∧ _ = _ ∧ _ ≤ _
-  rw [show publishedCode base seed x h = publishedCodeAt base 18 seed x h from rfl,(published_eval σ)]
+  rw [show publishedCode σ base seed x h = publishedCodeAt σ base 18 seed x h from rfl,(published_eval σ)]
   exact ((providerAt σ) base 18).2 seed x h H
 
 theorem published_sourceBudget (σ : Leaf → Nat → State) (base : Leaf) : Round71.SourceOpeningBudget ((publishedCode σ) base) := by

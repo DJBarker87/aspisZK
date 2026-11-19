@@ -31,7 +31,7 @@ theorem lawAt (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) :
   have same (x : Public) (h : History) :
       Round47.simulator ((runsAt σ) base n) x h = outputs ((codeAt σ) base n 0 x h) h.table := by
     simp only [Round47.simulator,runsAt,runLaw,List.map_map,Function.comp_def]
-    conv_rhs => rw [← List.map_id (outputs (codeAt base n 0 x h) h.table)]
+    conv_rhs => rw [← List.map_id (outputs (codeAt σ base n 0 x h) h.table)]
     apply List.map_congr_left
     intro ow mem
     obtain ⟨H,_,eq⟩ := outputs_witness _ _ ow mem
