@@ -1104,4 +1104,3 @@ theorem produced_zero (seedTape : Nat → State) (D : LiteralByteProtocol.Decode
 theorem reused_witness (seedTape : Nat → State) (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :
     Round154.reused ((T seedTape) D) coins (run HonestCausalSchedule.H ((T seedTape) D))
 ```
-
