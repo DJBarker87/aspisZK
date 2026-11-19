@@ -68,7 +68,7 @@ theorem reconstruct_empty_body3 (n : U64) (frontier : Frontier12) (empty : Empty
     simpa only [index_val3,bitNat3,UScalar.ofNatCore_val_eq] using zero
   have parent := chain ⟨i,bound⟩
   unfold reconstructBody3 IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level_loop.body
-  simp only [range_next3 _ (by simpa only [index_val3] using bound) (by simpa only [index_val3] using Nat.le_refl 20),
+  simp only [range_next3 (⟨index3 i (by omega),index3 20 (by decide)⟩ : core.ops.range.Range Usize) (by simpa only [index_val3] using bound) (by simpa only [index_val3] using Nat.le_refl 20),
     bind_ok,uncurry_apply_pair,lift,bitZero,eq_self_iff_true,ite_true,empty_read3 empty i (by omega),parent,
     next_index3 i bound]
 
