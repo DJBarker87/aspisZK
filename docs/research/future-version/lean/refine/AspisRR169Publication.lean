@@ -4,7 +4,7 @@ import AspisRR168Transport
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round169
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
