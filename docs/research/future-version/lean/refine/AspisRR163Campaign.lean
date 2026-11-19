@@ -74,11 +74,9 @@ theorem actual (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → Stat
        ⟨Round155.fixedPublic,nextHistory H,(secondTrack H).2.1,
         (probe,H probe) :: (eval H (terminal f D H)).1⟩] := by
   rw [shape]
-  simp only [Round97.run_seq,Round155.run_lift,sampled_eval,run]
-  fold firstHistory firstTrack afterFirst nextHistory secondTrack
-  fold outcome terminal
-  have props := Round154.Toy.finish_properties H (outcome f (secondTrack H).2.1 (H probe)) (terminal f D H)
-  simp only [props.1,props.2.1,props.2.2,List.map_nil,List.nil_append,
+  simp only [Round97.run_seq,Round155.run_lift,sampled_eval,run,
+    Round154.Toy.finish_properties,List.map_nil,List.nil_append]
+  simp only [firstHistory,firstTrack,afterFirst,nextHistory,secondTrack,outcome,terminal,
     List.append_assoc,List.cons_append,and_self]
 
 theorem ledger_lengths (H : Bytes → State) :
