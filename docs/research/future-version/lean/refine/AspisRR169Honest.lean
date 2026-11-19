@@ -70,16 +70,17 @@ theorem honest_presampling (secret : PairTape) (score : State × State → ℚ) 
           (fun r => score r.2))
       else lazyMean (honest secret) (Round102.install (derive secret) salt emptyTable)
         (fun r => score r.2)) := by
-  apply Round166.adaptive_presampling (I := Bytes) (A := State) (O := State × State)
+  have law := Round166.adaptive_presampling (I := Bytes) (A := State) (O := State × State)
     2 2 (derive secret) leaf (fun s : PairTape => Function.Injective s)
-  · exact derive_injective secret
-  · exact leaf_injective
-  · intro salt _ i j
-    exact derive_leaf_separate secret salt i j
-  · intro i
-    rfl
-  · intro salt good i
-    rfl
+    (derive_injective secret) leaf_injective (fun salt _ => derive_leaf_separate secret salt)
+    (honest secret) (emptyTable : Table Bytes State) (fun _ => rfl) (fun _ _ _ => rfl)
+    (fun r : View Bytes State (State × State) => score r.2)
+  convert law using 1
+  apply mean_congr
+  intro salt
+  by_cases good : Function.Injective salt
+  · simp only [if_pos good]
+  · simp only [if_neg good]
 
 /-- Only the fresh parent cells influence a score on the published roots. -/
 theorem parents_fresh (left right : State) (t : Table Bytes State)
