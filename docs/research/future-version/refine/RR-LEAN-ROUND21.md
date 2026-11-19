@@ -8772,3 +8772,27 @@ What this is not: an equality of laws does not show that the labels are hidden f
 publication and retained caches can depend on them. That blindness argument for the campaign's suffix is the next
 deliverable.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 167 (partial): two of the lead's assumptions refuted; the satisfier's salt seed is not secret (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. The general terminal-arm target is
+NOT proved.
+Two findings, both against the lead's brief:
+ 1. Blindness that stops only at leaf and salt-derivation addresses is FALSE (parent_blindness_counterexample): an
+    honest parent node with an unopened child label and a published root; the adversary queries the parent input
+    with a guessed child and compares with the root (probability 1 if the guess is right, 1/2^256 otherwise). A parent
+    input is neither a leaf nor a derivation input. The stopping set must include every label-bearing address the
+    honest code hashes (parents up the tree), or stop at the first label-window test directly. Proved instead:
+    blindness and a three-term first-bad bound for that corrected stopping rule, on an honest-boundary experiment
+    not yet identified with the END campaign.
+ 2. The salt-guessing charge the brief proposed does not hold for round 163's construction
+    (fixed_satisfier_derivation_not_guessing): its derivation addresses are FIXED by a per-call seed that is part of
+    the code, not drawn from the honest prover's coins, so an adversary that queries derivation address 0 learns a
+    salt with probability 1. The real client derives salts from a SECRET per-call salt seed (the privacy lead's
+    alphabet report). So round 163's satisfier is real-shaped in structure but its salts are not secret; it cannot
+    exhibit a small missing-label mass, and it is the wrong fixture for the attachment.
+Next: round 168 moves the per-call salt seed into the honest coins (a secret, uniformly drawn per call, part of the
+attempt's private material), re-proves the satisfier with it, and states blindness with the corrected stopping rule
+for that campaign.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
