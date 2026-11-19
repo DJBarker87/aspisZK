@@ -50,6 +50,7 @@ theorem coordinates_inverse (tree : Round176.HashTree) (s : Samples tree) :
   | node l r il ir =>
     rcases s with ⟨sl,sr,root⟩
     simp only [ofCoordinates,coordinates,il,ir]
+    rfl
 
 theorem ofCoordinates_inverse (tree : Round176.HashTree) (v : Cell tree → State) :
     coordinates tree (ofCoordinates tree v) = v := by
