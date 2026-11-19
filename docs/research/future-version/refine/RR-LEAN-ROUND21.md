@@ -8915,3 +8915,19 @@ Still open: the equality of the campaign's law with the phase sequence in which 
 exactly the eligible unshown labels (the tree grammar still uses salt and child guards), and from it the END join with
 eps_terminal = terminalEps 524284 C_H k Q 2 for every adversary.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 174 (partial): exact law over the 524,284 hidden labels and the terminal domination; the reference transport open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Six modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. The every-adversary
+terminalEps 524284 C_H k Q 2 bound is NOT proved.
+Proved: the original campaign law equals pre-sampling exactly the 524,284 unopened leaf labels after the salt vector,
+composed with the logical-cell law, for every program and every complete-view score (eligible_presampling,
+campaign_phase_law); the exact issued-input sequence of the campaign (campaign_phase_log); the same equality for
+every adversary continuation (continuation_phase_law, two_call_eval); on non-injective salt vectors the charged
+terminal score is exactly 0 (Collision already paid); chargedTerminal dominated by the first-bad event of the actual
+terminal program on the original cache (unnormalized).
+Open: the reference transport: that until the first-bad event the suffix behaves as a label-INDEPENDENT reference
+program, despite the honest tree's retained cache (salt and child guards). Equality of laws reconstructs the caches;
+it does not by itself make the suffix independent of the labels.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
