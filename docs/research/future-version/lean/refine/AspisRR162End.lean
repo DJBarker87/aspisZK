@@ -75,7 +75,7 @@ theorem RR_end_one_collision_charged (x0 : Public) (iv : State) (n c Q Q_H Q_S :
       lazyMean (erase T) emptyTable (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own T))) +
     ((Q_H + Q_S + 1111 : Nat) : ℚ) *
       ((Nat.choose 264 22 : ℚ) / Nat.choose 262144 22) +
-      eps_missing + collisionEps Q + eps_duplicate + eps_outside := by
+      eps_missing + Round159.collisionEps Q + eps_duplicate + eps_outside := by
   intro T honest budget hashBudget samplerTotal hm hd ho
   have residual := residual_bound_one x0 iv n c Q Q_H Q_S sample runs code provider law sourceBudget
     nc pc adv D coins honest budget hashBudget samplerTotal
