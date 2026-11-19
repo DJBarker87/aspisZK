@@ -92,5 +92,5 @@ theorem write_physical_admission17m
 
 #print axioms write_preserves_length17m
 #print axioms write_physical_admission17m
-end AspisRefine.BorrowFix17
+end AspisRefine.BorrowFix18m
 end
