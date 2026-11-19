@@ -28,19 +28,18 @@ theorem child_cells_projection (tree : Round176.HashTree) (s : Samples tree) :
   | leaf _ => rfl
   | node l r il ir =>
     change childValues l s.1 ++ childValues r s.2.1 ++ [sampleRoot l s.1] =
-      (((childCells l).map (fun i => (Sum.inl i : Cell l ⊕ (Cell r ⊕ Unit)))) ++
+      (((childCells l).map (fun i => (Sum.inl i : Cell (Round176.HashTree.node l r)))) ++
         (childCells r).map (fun i => Sum.inr (Sum.inl i)) ++ [Sum.inl (rootCell l)]).map
-        (fun i => Sum.elim (coordinates l s.1)
-          (Sum.elim (coordinates r s.2.1) (fun _ => s.2.2)) i)
+        (coordinates (Round176.HashTree.node l r) s)
     simp only [List.map_append,List.map_map,List.map_cons,List.map_nil,
-      Function.comp_def,Sum.elim_inl,Sum.elim_inr,il,ir,root_coordinate]
+      Function.comp_def,coordinates,il,ir,root_coordinate]
 
 theorem child_cells_no_root (tree : Round176.HashTree) : rootCell tree ∉ childCells tree := by
   cases tree with
   | leaf _ => exact List.not_mem_nil
   | node l r =>
-    change (Sum.inr (Sum.inr ()) : Cell l ⊕ (Cell r ⊕ Unit)) ∉
-      ((childCells l).map (fun i => (Sum.inl i : Cell l ⊕ (Cell r ⊕ Unit)))) ++
+    change (Sum.inr (Sum.inr ()) : Cell (Round176.HashTree.node l r)) ∉
+      ((childCells l).map (fun i => (Sum.inl i : Cell (Round176.HashTree.node l r)))) ++
         (childCells r).map (fun i => Sum.inr (Sum.inl i)) ++ [Sum.inl (rootCell l)]
     simp only [List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,
       or_false,Sum.inl.injEq,Sum.inr.injEq,reduceCtorEq,exists_false,or_self,not_false_eq_true]
