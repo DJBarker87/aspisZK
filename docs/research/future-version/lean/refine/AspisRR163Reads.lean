@@ -37,7 +37,7 @@ theorem indexed_log_receipts (σ : Leaf → Nat → State) (base : Leaf) (K : By
     have eq := List.mem_singleton.mp mem
     cases eq
     exact Or.inl ⟨off,(indexedLeaf σ) base i (K ((indexedAddress σ) base i)) root,
-      List.mem_cons_self,(indexed_leaf_source σ) ..,rfl,rfl⟩
+      List.mem_cons_self,indexed_leaf_source σ ..,rfl,rfl⟩
   | succ n ih =>
     rcases List.mem_append.mp mem with old | last
     · rcases List.mem_append.mp old with left | right

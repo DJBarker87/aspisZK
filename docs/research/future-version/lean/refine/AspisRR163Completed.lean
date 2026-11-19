@@ -56,7 +56,7 @@ theorem indexed_run_wellformed (σ : Leaf → Nat → State) (base : Leaf) (K : 
     have ev := (indexed_build_event σ) base K ((indexedValue σ) base K n 0) n 0 0
     change b.event+1 = 0+cellCount n at ev
     omega
-  have root : b.root = (indexedValue σ) base K n 0 := (indexed_build_root σ) ..
+  have root : b.root = (indexedValue σ) base K n 0 := indexed_build_root σ ..
   refine ⟨?_,?_,?_⟩
   · intro t l saved
     obtain ⟨v,p,c,o,mem⟩ := saved
