@@ -41,11 +41,18 @@ theorem adaptive_law (coins : Fin coinCount) (D : LiteralByteProtocol.Decoder)
       else lazyMean (Round104.materialize (T coins D))
         (Round102.install (address coins) salt emptyTable)
         (fun r => if E r.2 then (1:ℚ) else 0)) := by
-  exact Round166.adaptive_event_log_law (T coins D) Fixed.N Fixed.N
-    (address coins) leafAddress (fun s => Function.Injective s)
-    (show Function.Injective (address coins) from
-      Fixed.address_injective (expand (decodeCoins coins))) Round166.leafAddress_injective
-    (fun s _ => derivation_leaf_separate coins s) E
+  have distinct : Function.Injective (address coins) := by
+    unfold address
+    exact Fixed.address_injective (expand (decodeCoins coins))
+  have law := Round166.adaptive_event_log_law (T coins D) Fixed.N Fixed.N
+    (address coins) leafAddress (fun s => Function.Injective s) distinct
+    Round166.leafAddress_injective (fun s _ => derivation_leaf_separate coins s) E
+  convert law using 1
+  apply mean_congr
+  intro salt
+  by_cases hs : Function.Injective salt
+  · simp only [if_pos hs]
+  · simp only [if_neg hs]
 
 /-- The already sampled salts and the honest tape are independent product coordinates. -/
 theorem salt_tape_law (D : LiteralByteProtocol.Decoder) (E : Round56.Observation → Prop) :
