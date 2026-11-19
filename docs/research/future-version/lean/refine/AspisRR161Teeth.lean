@@ -36,7 +36,6 @@ theorem first_receipt (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byt
   have logFirst := first_indexed_log (Round157.base 0) H 18
   have global : (run H (Round158.campaign input D)).1[1]? = some (Round158.probe,H Round158.probe) := by
     rw [(Round158.actual input D H).1]
-    simp only [List.getElem?_cons_succ]
     rw [List.getElem?_append_left (by
       rw [(Round157.tracked_source H).1,Round157.joint_log_length]; omega)]
     rw [(Round157.tracked_source H).1,Round157.jointLog,List.getElem?_append_left (by
@@ -49,13 +48,18 @@ theorem first_receipt (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byt
     change (Round157.jointRun (Round157.base 0) 18 H Round155.fixedPublic).events[0]? = _
     simp only [Round157.jointRun,Round87.extend,Round157.indexedRun]
     rw [List.getElem?_append_left (by
-      rw [List.length_append,Round157.indexed_events_length]; omega),
+      rw [List.length_append,Round157.indexed_events_length,List.length_singleton]; omega),
       List.getElem?_append_left (by rw [Round157.indexed_events_length]; norm_num [Round89.cellCount])]
     exact first_indexed_event _ _ _ _
   · simp only [Round50.receivedAt,List.take_zero,List.flatMap_nil,List.foldl_nil,firstInvocation,
       Round158.firstHistory,Round157.firstHistory,Round155.sampledHistory]
-    simp [firstLeaf,Round157.indexed_leaf_address,put,emptyTable,
-      Round158.probe,Round157.probe,Round157.indexedAddress,Leaf.address]
+    change (put emptyTable [] (H [])) (firstLeaf H).address |>.getD (H Round158.probe) = (firstLeaf H).label
+    have addr : (firstLeaf H).address = Round158.probe := rfl
+    have ne : Round158.probe ≠ [] := by
+      simp only [Round158.probe,Round157.probe,Round157.indexedAddress,Leaf.address,
+        Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput,List.cons_ne_nil,not_false_eq_true]
+    rw [addr,put,if_neg ne]
+    rfl
   · rw [offset]
     exact global
 
@@ -76,7 +80,7 @@ theorem first_definer (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byt
     rw [(Round158.actual input D H).1] at hit
     have eq := Option.some.inj hit
     cases eq
-    simp [Round158.probe,Round157.probe,Round157.indexedAddress,Leaf.address]
+    simp [Round158.probe,Round157.probe,Round157.indexedAddress,Leaf.address,Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput]
 
 #print axioms first_receipt
 #print axioms first_definer
