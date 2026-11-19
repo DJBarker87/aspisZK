@@ -66,7 +66,7 @@ theorem relative_whole_and_consistent17m
   obtain ⟨handler,hyp⟩ := whole carried cloneRow obs
   have antecedent := witness_antecedent16 pool token _ _ _ _ rent runtime runtime handler hyp
   obtain ⟨i,hdr,p,app,source,built⟩ := transferChecked16 antecedent
-  have chosen := chosen_sites10 pool token _ _ _ i hdr p app source
+  have chosen := chosen_sites10 pool token (Accounts13 pool token loader raw) inputs.next_lane_image rootBytes i hdr p app source
   have built' := built
   rw [← chosen] at built'
   exact ⟨handler,hyp,antecedent,
