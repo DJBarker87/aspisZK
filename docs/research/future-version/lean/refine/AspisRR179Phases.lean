@@ -120,25 +120,50 @@ theorem phase_program_eval {O : Type} (coins : Fin Round168.coinCount)
         (eval H (program (Round178.fixedLeaf salt 1) (perfect 18 0))) := by
   exact phase_chain_eval _ _ _ _ _ _ _ _ _ H
 
+theorem phase_view_join {O : Type} (v : View Bytes State O)
+    (prefix s0 s1 l0 l1 o0 o1 : List (Bytes × State))
+    (sem0 sem1 : State → List (Bytes × State)) (post : State → State → View Bytes State O)
+    (left right : State)
+    (law : v = (prefix ++ (post left right).1,(post left right).2))
+    (phases : prefix = s0 ++ (l0 ++ sem0 left ++ o0) ++
+      s1 ++ (l1 ++ sem1 right ++ o1)) :
+    v = joinPhases s0 s1 sem0 sem1 o0 o1 post (l0,left) (l1,right) := by
+  rw [law,phases]
+  simp only [joinPhases,List.append_assoc]
+
+theorem two_call_public_eval {O : Type} (tape : Nat → State)
+    (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
+    eval H (Round174.twoCallProgram tape post) =
+      let z := eval H (post
+        (some (Round155.proofInput Round155.fixedPublic
+          (Round168.Fixed.indexedValue tape (Round156.base 0) H 18 0)))
+        (some (Round155.proofInput Round155.fixedPublic
+          (Round168.Fixed.indexedValue tape (Round156.base 1) H 18 0))))
+      (Round174.pairLog tape H ++ z.1,z.2) := by
+  simpa only [(pair_replies tape H).1,(pair_replies tape H).2] using
+    Round174.two_call_eval tape post H
+
 theorem actual_pair_phased_eval {O : Type} (tape : Nat → State)
     (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
     eval H (Round174.twoCallProgram tape post) =
-      joinPhases (eval H (Round168.Fixed.sample tape 0 0)).1
-        (eval H (Round168.Fixed.sample tape 1 0)).1
-        (fun r => (eval H (Round173.semanticPhase Round155.fixedPublic r)).1)
-        (fun r => (eval H (Round173.semanticPhase Round155.fixedPublic r)).1)
-        (eval H (openings (Round168.Fixed.indexedAddress tape (Round156.base 0) H))).1
-        (eval H (openings (Round168.Fixed.indexedAddress tape (Round156.base 1) H))).1
+      joinPhases (Round168.Fixed.sampleLog tape H 0) (Round168.Fixed.sampleLog tape H 1)
+        (Round173.semanticLog H Round155.fixedPublic) (Round173.semanticLog H Round155.fixedPublic)
+        [(Round168.Fixed.indexedAddress tape (Round156.base 0) H 0,
+            H (Round168.Fixed.indexedAddress tape (Round156.base 0) H 0)),
+          (Round168.Fixed.indexedAddress tape (Round156.base 0) H 1,
+            H (Round168.Fixed.indexedAddress tape (Round156.base 0) H 1))]
+        [(Round168.Fixed.indexedAddress tape (Round156.base 1) H 0,
+            H (Round168.Fixed.indexedAddress tape (Round156.base 1) H 0)),
+          (Round168.Fixed.indexedAddress tape (Round156.base 1) H 1,
+            H (Round168.Fixed.indexedAddress tape (Round156.base 1) H 1))]
         (fun l r => eval H (post (some (Round155.proofInput Round155.fixedPublic l))
           (some (Round155.proofInput Round155.fixedPublic r))))
         (Round163Core.indexedLog (Round168.Fixed.saltAt tape H (Round156.base 0))
           (Round156.base 0) H 18 0,Round168.Fixed.indexedValue tape (Round156.base 0) H 18 0)
         (Round163Core.indexedLog (Round168.Fixed.saltAt tape H (Round156.base 1))
-          (Round156.base 1) H 18 0,Round168.Fixed.indexedValue tape (Round156.base 1) H 18 0) := by
-  rw [Round174.two_call_eval,(pair_replies tape H).1,(pair_replies tape H).2]
-  rw [Round174.honest_pair_phases]
-  simp only [joinPhases,Round168.Fixed.sample_eval,Round173.semantic_phase_eval,openings_eval,
-    Round168.Fixed.sampleLog,← indexed_value_eq,List.append_assoc,List.cons_append,List.nil_append]
+          (Round156.base 1) H 18 0,Round168.Fixed.indexedValue tape (Round156.base 1) H 18 0) :=
+  phase_view_join _ _ _ _ _ _ _ _ _ _ _ _ _ (two_call_public_eval tape post H)
+    (Round174.honest_pair_phases tape H)
 
 theorem staged_openings_eval (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
@@ -170,7 +195,8 @@ theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
   have o1 := staged_openings_eval coins salt labels good H 1
   dsimp only at t0 t1 o0 o1
   rw [t0,t1,o0,o1]
-  simp only [K,tape,Fin.val_zero,Fin.val_one]
+  simp only [Round168.Fixed.sample_eval,← Round168.Fixed.sampleLog,
+    Round173.semantic_phase_eval,openings_eval,K,tape,Fin.val_zero,Fin.val_one]
 
 /-- Same retained-cache law for every complete-view score, including an
 unnormalized Collision indicator. No property of the suffix is a premise. -/
@@ -191,6 +217,8 @@ theorem staged_phase_law {O : Type} (coins : Fin Round168.coinCount)
 #print axioms staged_tree_eval
 #print axioms pair_replies
 #print axioms phase_program_eval
+#print axioms phase_view_join
+#print axioms two_call_public_eval
 #print axioms actual_pair_phased_eval
 #print axioms staged_openings_eval
 #print axioms staged_phase_eval
