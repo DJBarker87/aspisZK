@@ -60,7 +60,7 @@ theorem staged_safe_empty (coins : Fin Round168.coinCount)
     apply leaf_position_touch
     apply Round180.perfect_leaf_mem 18 0 (i.val % Round168.Fixed.L) (by omega)
     exact Nat.mod_lt _ (by decide)
-  dsimp only [t,Round174.stagedTable]
+  unfold t Round174.stagedTable
   rw [Round102.install_outside _ _ _ input hidden,
     Round102.install_outside _ _ _ input derivation]
   rfl
