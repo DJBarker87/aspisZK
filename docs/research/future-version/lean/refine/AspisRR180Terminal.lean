@@ -108,6 +108,40 @@ theorem end_terminal_replay (tape : Nat → State) (f : Input)
     simp only [List.map_append,List.map_cons,List.mem_append,List.mem_cons]
     exact Or.inr (Or.inr mem)
 
+theorem terminal_suffix_window (coins : Fin Round168.coinCount)
+    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (good : Function.Injective salt) (f : Input) (D : LiteralByteProtocol.Decoder)
+    (iv : State) (H : Bytes → State)
+    (hit : Round170.chargedTerminal D iv Round168.Fixed.Q
+      (run (complete (Round174.stagedTable coins salt labels) H) (Round168.campaign coins f D))) :
+    let K := complete (Round174.stagedTable coins salt labels) H
+    let tape := Round168.expand (Round168.decodeCoins coins)
+    suffixWindow labels (eval K (endSuffix f D (Round168.Fixed.firstTrack tape K).2.1.reply
+      (Round168.Fixed.secondTrack tape K).2.1.reply)).1 := by
+  intro K tape
+  have bad := Round174.charged_terminal_first_bad coins f D iv salt labels good H hit
+  obtain ⟨input,answer,mem,j,window⟩ := (Round174.terminal_first_bad_iff labels D _).mp bad
+  rw [Round168.campaign_eq,end_terminal_replay] at mem
+  rw [end_suffix_log]
+  exact ⟨j,input,answer,List.mem_cons_of_mem _ mem,window⟩
+
+theorem captured_window {O : Type} (labels : Fin Round174.B → State) (tape : Nat → State)
+    (post : Reply → Reply → Program Bytes State O) (H : Bytes → State)
+    (hit : suffixWindow labels (eval H (post (Round168.Fixed.firstTrack tape H).2.1.reply
+      (Round168.Fixed.secondTrack tape H).2.1.reply)).1) :
+    suffixWindow labels
+      (eval H (Round174.twoCallProgram tape (fun l r => Round87.capture (post l r)))).2.1 := by
+  rw [captured_post_log]
+  exact hit
+
+theorem end_captured_log (coins : Fin Round168.coinCount) (f : Input)
+    (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
+    (eval H (Round174.twoCallProgram (Round168.expand (Round168.decodeCoins coins))
+      (fun l r => Round87.capture (endSuffix f D l r)))).1 =
+    (Round56.view (run H (Round168.campaign coins f D))).1 := by
+  rw [Round168.campaign_eq]
+  exact (captured_suffix_log _ (endSuffix f D) H).trans (end_program_log _ f D H)
+
 /-- Pointwise consumer inclusion into the exact clean suffix score. -/
 theorem terminal_clean_score (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
@@ -120,26 +154,12 @@ theorem terminal_clean_score (coins : Fin Round168.coinCount)
       (eval K (Round174.twoCallProgram (Round168.expand (Round168.decodeCoins coins))
         (fun l r => Round87.capture (endSuffix f D l r)))) := by
   intro K
-  let tape := Round168.expand (Round168.decodeCoins coins)
-  let v := eval K (Round174.twoCallProgram tape (fun l r => Round87.capture (endSuffix f D l r)))
-  change (if Round170.chargedTerminal D iv Round168.Fixed.Q (run K (Round168.campaign coins f D))
-    then (1:ℚ) else 0) ≤ cleanSuffixScore labels iv Round168.Fixed.Q v
   by_cases hit : Round170.chargedTerminal D iv Round168.Fixed.Q (run K (Round168.campaign coins f D))
   · rw [if_pos hit]
-    have bad := Round174.charged_terminal_first_bad coins f D iv salt labels good H hit
-    obtain ⟨input,answer,mem,j,window⟩ := (Round174.terminal_first_bad_iff labels D _).mp bad
-    have suffixLog : v.2.1 = (Round168.Fixed.probe,K Round168.Fixed.probe) ::
-        (eval K (Round168.Fixed.terminal tape f D K)).1 := by
-      exact (captured_post_log tape (endSuffix f D) K).trans (end_suffix_log tape f D K)
-    have hitWindow : suffixWindow labels v.2.1 := by
-      rw [suffixLog]
-      refine ⟨j,input,answer,List.mem_cons_of_mem _ ?_,window⟩
-      rw [Round168.campaign_eq,end_terminal_replay] at mem
-      exact mem
-    have logs : v.1 = (run K (Round168.campaign coins f D)).1 := by
-      rw [Round168.campaign_eq]
-      exact (captured_suffix_log tape (endSuffix f D) K).trans (end_program_log tape f D K)
-    exact clean_score_one labels iv Round168.Fixed.Q v (Round56.view _) hit.2 logs hitWindow
+    exact clean_score_one labels iv Round168.Fixed.Q _ (Round56.view _) hit.2
+      (end_captured_log coins f D K)
+      (captured_window labels _ (endSuffix f D) K
+        (terminal_suffix_window coins salt labels good f D iv H hit))
   · rw [if_neg hit]
     exact clean_suffix_score_nonnegative labels iv _ _
 
@@ -178,6 +198,17 @@ theorem terminal_product_domination (coins : Fin Round168.coinCount)
     exact terminal_clean_score coins salt labels good f D iv H
   · simp only [if_neg good,le_refl]
 
+theorem average_terminal_product_domination (f : Input) (D : LiteralByteProtocol.Decoder) (iv : State) :
+    Round154.averageMass (fun coins : Fin Round168.coinCount => Round168.campaign coins f D)
+      (fun _ => Round170.chargedTerminal D iv Round168.Fixed.Q) ≤
+    mean (fun coins : Fin Round168.coinCount =>
+      mean (fun salt : Fin Round168.Fixed.N → State =>
+        if Function.Injective salt then mean (fun labels : Fin Round174.B → State =>
+          productMean coins salt labels (fun l r => Round87.capture (endSuffix f D l r))
+            (fun p l m r z => cleanSuffixScore labels iv Round168.Fixed.Q (joinedSuffixView p l m r z)))
+        else 0)) :=
+  mean_mono (fun coins => terminal_product_domination coins f D iv)
+
 #print axioms coll_log
 #print axioms captured_post_eval
 #print axioms captured_post_log
@@ -187,8 +218,12 @@ theorem terminal_product_domination (coins : Fin Round168.coinCount)
 #print axioms end_program_log
 #print axioms end_program_budget
 #print axioms end_terminal_replay
+#print axioms terminal_suffix_window
+#print axioms captured_window
+#print axioms end_captured_log
 #print axioms terminal_clean_score
 #print axioms cached_eval_domination
 #print axioms terminal_product_domination
+#print axioms average_terminal_product_domination
 end AspisRR.Round180
 end
