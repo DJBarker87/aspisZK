@@ -2308,3 +2308,16 @@ bad_anchor_rejects); an Option-U64 equality is opaque and now taken under its ro
 vacuity question is NOT decided: the first unjoined boundary is the retained checkpoint (one 192-byte image whose
 bindings agree with this same request and entry tuple, and whose stored-bump CREATE returns account 1).
 No suspension is lifted. Status: target not yet established.
+
+## Round 19
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; withdrawal's existing consumer is `withdraw_layer2_with_debit18`.
+not decided — the retained checkpoint is now joined, and the next missing positive composition is `SamePageLayoutBoundary19` at the terminal handler's bumped current-page validation inside marker preparation.
+
+`relative_load_and_consistent19` selects one 17-account tuple's key representations before Obs, then its request/master/checkpoint/lane images. It proves the actual emitted load relative to four named plain computation targets and primitive observations, with an independently proved `ObsLoadConsistent19` for that exact prefix. Checkpoint master/deployment/sequence/root bindings agree with the SAME request; its stored-bump CREATE returns account 1. The lane's repeated borrows use the same guard/release/image. Background images of the other roles are supplied and retained.
+
+The complete handler and WithdrawAntecedent18 remain unproved. Necessary-condition theorems identify the exact role-3 page validation required next; marker preparation, registry/verifier transport, signed settlement, writes and final return are not yet composed. The whole-handler observation set and its full ObsConsistent result are not claimed. The METAS Token clause remains the installed round-18 antecedent; there is no constructed withdrawal Token occurrence yet.
+
+[Round record](BORROW-FIX-ROUND19-20261118.md), [receipts](BORROW-FIX-ROUND19-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND19-20261118-evidence/STATEMENTS.md).
+
+No suspension is lifted. Status: target not yet established.
