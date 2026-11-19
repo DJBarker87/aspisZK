@@ -11,6 +11,8 @@ open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean Round176.HashTree.perfect Round176.HashTree.program
   Round168.campaign Round168.Fixed.campaign Round174.stagedTable
+  Round163Core.indexedLog Round163Core.indexedValue pairTreeLog Round168.Fixed.saltAt
+  Round177.callLeafAddress fixedLeaf
 open Round176.HashTree
 
 /-- The freshness indicator of the fixed-address product law is entailed
@@ -54,6 +56,7 @@ theorem fixed_pair_terminal_product {O : Type} (coins : Fin Round168.coinCount)
     lazyMean (post r.2) (Round167.cacheWrites r.1 (Round174.stagedTable coins salt labels)) (score r))
 
 namespace RootFactor
+attribute [local reducible] Round176.HashTree.perfect
 
 abbrev Body (a : Nat → Bytes) (t : Table Bytes State) (n i : Nat) :=
   PartialTree.Samples a t (perfect n (2*i)) × PartialTree.Samples a t (perfect n (2*i+1))
@@ -79,7 +82,7 @@ theorem roots_first (a b : Nat → Bytes) (t : Table Bytes State) (n i : Nat)
       mean (fun body : Body a t n i × Body b t n i =>
         score (assemble a t n i body.1 roots.1,assemble b t n i body.2 roots.2))) := by
   rw [← mean_equiv (splitEquiv a b t n i) score]
-  exact mean_prod (fun (roots : State × State) (body : Body a t n i × Body b t n i) =>
+  simpa only [splitEquiv,Equiv.coe_fn_mk] using mean_prod (fun (roots : State × State) (body : Body a t n i × Body b t n i) =>
     score (assemble a t n i body.1 roots.1,assemble b t n i body.2 roots.2))
 end RootFactor
 
