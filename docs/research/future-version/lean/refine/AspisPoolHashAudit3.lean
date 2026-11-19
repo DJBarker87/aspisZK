@@ -1,0 +1,57 @@
+import AspisPoolHashAppendComputation3
+import AspisPoolHashArithmetic3
+import AspisPoolHashArithmeticCells3
+import AspisPoolHashBytes3
+import AspisPoolHashEntry3
+import AspisPoolHashFirstAppend3
+import AspisPoolHashIdentity3
+import AspisPoolHashIdentityDecode3
+import AspisPoolHashLaneBridge3
+import AspisPoolHashLaneCounter3
+import AspisPoolHashLaneDecode3
+import AspisPoolHashLaneEncode3
+import AspisPoolHashLinearCell3
+import AspisPoolHashMasterConstants3
+import AspisPoolHashMasterDecode3
+import AspisPoolHashMasterEncode3
+import AspisPoolHashMasterLoop3
+import AspisPoolHashMasterSequences3
+import AspisPoolHashMasterShape3
+import AspisPoolHashMasterStep3
+import AspisPoolHashMatExact3
+import AspisPoolHashPageDecode3
+import AspisPoolHashPageLoop3
+import AspisPoolHashPageWire3
+import AspisPoolHashPolicy3
+import AspisPoolHashPolicyDecode3
+import AspisPoolHashPrepareBridge3
+import AspisPoolHashReconstruct3
+import AspisPoolHashRequest14
+import AspisPoolHashTreeBits3
+import AspisPoolHashTreeDecode3
+import AspisPoolHashTreeEncode3
+import AspisPoolHashTreeFrontier3
+import AspisPoolHashTreeParts3
+import AspisPoolHashValidate3
+import AspisPoolHashZeroScans3
+
+/-! Final composition audit of round-three codec results and explicit open
+append dependencies. This is not a complete deposit refinement theorem. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.PoolHash3
+open AspisRefine.BorrowFix12 AspisRefine.BorrowFix13
+
+ theorem closed_codec_targets3 : EntryLaneCodecGoal12 ∧ MasterCodecGoal12 ∧
+    PageImageDecodesGoal13 ∧ RequestCodecGoal14 :=
+  ⟨entry_lane_codec3,master_codec3,page_image_decodes3,request_codec14⟩
+
+ theorem append_dependents3 (appendTarget : TreeAppendGoal12) :
+    PrepareAppendGoal12 ∧ LaneEncodingGoal12 :=
+  ⟨prepare_append_of_append3 appendTarget,lane_encoding_of_append3 appendTarget⟩
+
+#print axioms closed_codec_targets3
+#print axioms append_dependents3
+#print axioms linear_put_exact3
+end AspisRefine.PoolHash3
+end

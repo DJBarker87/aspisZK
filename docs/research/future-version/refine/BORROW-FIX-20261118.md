@@ -2125,3 +2125,56 @@ What the result is still RELATIVE to, in full:
 This is NOT a satisfier of DepositLayer1Statement10 yet, and no clause of that statement is proved. When items 1 and
 3 are discharged and item 4's handle conditions are justified, it is one.
 No suspension is lifted. Status: target not yet established.
+
+## Round 15
+
+Consumer: Layer 2, through `deposit_layer2_plug11`.
+Answer (3): handler success holds relative to the retained rows and Obs,
+and Obs is consistent. Every Closed computation hypothesis is discharged.
+
+`relative_whole_and_consistent15`
+(`AspisDepositRelativeWitness15.lean:58`) preserves round 14's complete
+statement with `closed : Closed14` removed. `closed_targets15` supplies all
+nine members from POOL-HASH theorems. The fixed-table instance
+`fixed_empty_chain15` and corrected amount-one wire instance
+`request_wire_decodes15` compile too. The refuted arbitrary-table and
+wide-request propositions are not retained as hypotheses.
+
+Remaining classes: adopted `Fixed10` and owner decision 18 November item 11;
+candidate row A `PubkeyBytesTotality14`; candidate row B
+`dataHandlesDistinct14` / `refGuardsDistinct14`; the unchanged program/key
+and nonzero-binding domains. The same conditional S2 carried-cell/clone
+rows and primitive `Obs14` observations remain explicit in the conclusion.
+Their independent finite check is preserved. No unconditional deployed
+observation or Layer 1 clause is established.
+
+One new module compiles in X21, attempt `BFIX15-relative-witness-01`:
+exit 0, wall 0:01.60, peak RSS 4,734,212 KiB, swap 0, MemoryHigh 6 GiB,
+MemoryMax 8 GiB, MemorySwapMax 0. All four theorem axiom outputs were
+printed; the final closure contains the three standard logical axioms and
+52 pinned emitted declarations mapped individually to their rows.
+Accepted earlier proofs and receipts were reused without unchanged replay.
+
+The [round record](BORROW-FIX-ROUND15-20261118.md) gives full before/after
+statements, every remaining hypothesis by class, domain corrections and
+[receipts](BORROW-FIX-ROUND15-20261118-evidence/COMPILES.json).
+No suspension is lifted. Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND15-20261118-evidence/LANDING.json).
+
+## Lead review of round 15: every computation hypothesis of the deposit witness discharged (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. One new module, clean in X21 (1.6 s, peak 4.7 GiB, no swap); landing check exits 0.
+Consumer, named first: Layer 2 through deposit_layer2_plug11.
+relative_whole_and_consistent15 (AspisDepositRelativeWitness15.lean:58) is round 14's witness with its Closed
+hypothesis removed: all nine members are now POOL-HASH theorems (closed_targets15), with the emitted fixed table and
+the one-unit amount where the corrected forms apply. Conclusion unchanged: the five handler stages, HandlerSuccess10
+and the whole round-10 antecedent for one execution, with ObsConsistent13 proved before Obs14 is assumed.
+Remaining relative to: adopted rows (Fixed10; item 11), candidate rows A (key bytes) and B (distinct data and borrow
+state per distinct address), both with the owner; the stated domain conditions; and the primitive SDK observation set
+Obs14, which is consistent but whose existence for a deployed execution is the runtime's, by the adopted rows.
+This is the satisfier the deposit's Layer 1 statement needed, relative to those; once the owner answers A and B, the
+only premises left are adopted rows and the observation boundary. Next: the Layer 1 statement itself, clause by
+clause. No Layer 1 clause is proved yet; no suspension is lifted.
+Status: target not yet established.
