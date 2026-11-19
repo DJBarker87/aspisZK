@@ -2375,3 +2375,36 @@ Stopped at: marker consumption (plan_pair_forest_nullifier_marker_consumption_v1
 UTF-8 and create_with_seed): MarkerConsumptionBoundary20 open.
 Candidate rows A, B and C remain with the owner, not adopted. No suspension is lifted.
 Status: target not yet established.
+
+
+## Round 21
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; withdrawal consumer `withdraw_layer2_with_debit18`.
+not decided — `VerifierContinuationBoundary21` at actual terminal dispatch and `verify_terminal_v1` remains unproved on the common tuple.
+
+`relative_prepare_tail21` reuses `relative_layout_and_consistent20` unchanged, joins the actual marker SHA/packed ASCII/UTF8/create_with_seed plan, Token plan and complete marker preparation, and proves signed settlement, all four writes and a METAS-form Token child frame relative to primitive tail observations for an arbitrary supplied verified value. The same 17-account tuple, retained checkpoint bindings/account1 CREATE and real image widths are preserved. The verified value is not constructed by a successful verifier call. HandlerSuccess and the whole WithdrawAntecedent18 remain open.
+
+Independent prefix consistency and `obs_consistent21` compile, including returned-byte inverse/zero compatibility, repeated reads, FIND/CREATE alignment and equal comparison answers. The latter is a conditional finite-table schema, not a completed reachable full-handler observation set. Local registry/verifier-precheck and allocation consistency results do not join their premises on the common execution.
+
+Two necessary Option-U64 equality occurrences compile: next-lane and late statement encoding, both `(some 2, some result.next_pair_index)`, requiring true. Their answers agree; no conflict is proved. Candidate C remains proposed and unadopted, as do A/B. The exact missing continuation, all premises, stage limitations and receipt references are in the [round record](BORROW-FIX-ROUND21-20261118.md), [statements](BORROW-FIX-ROUND21-20261118-evidence/STATEMENTS.md) and [receipts](BORROW-FIX-ROUND21-20261118-evidence/COMPILES.json).
+
+The accepted deposit WritePhysicalAdmission16 and joint witness from round18 are reused. No suspension is lifted. Status: target not yet established.
+
+landing check exits 0.
+
+## Lead review of round 21 (partial): marker, Token settlement, writes and the METAS frame joined; the verifier continuation is the last gap (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Eighteen modules, clean in X21; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Layer 2 through withdraw_layer2_with_debit18; nothing new feeds it yet. Vacuity: NOT DECIDED.
+On the SAME 17-account tuple, real widths (request 320 + 4 hint bytes, master 384, checkpoint 192, lane 768, page
+8,256, marker 208, mint 82, Token images 165): the marker address and consumption (SHA-256 input, packed ASCII seed,
+UTF-8, create_with_seed to key 4); the Token plan and the complete prepare_terminal_marker_v1; the signed Token
+settlement (clones in order 12, 11, 13, 14, 15; vault 1 to 0, destination 0 to 1; delta check); the four writes;
+the METAS-form Token frame (only vault and destination change); finite-table consistency of those observations.
+Open: VerifierContinuationBoundary21: terminal dispatch and verify_terminal_v1 on the common tuple (the verifier CPI,
+its authentication and the decoding of its return), then handler return. Ruling for the next round: the verifier is a
+SEPARATE Aspis execution; inside the Pool's Layer 1 its CPI is one occurrence of the adopted CPI contract, and the
+bytes it returns are an observation of that one call (environment-dependent, taken once), NOT a claim that the
+verifier accepted for a reason. Its correctness is the verifier's own Layer 1 and the join, not this witness.
+Candidate rows A, B, C remain with the owner, not adopted. No suspension is lifted.
+Status: target not yet established.
