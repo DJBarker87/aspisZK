@@ -28,14 +28,14 @@ theorem bad_carry_step3 (h : Nat → Digest12) (i : Nat) (small : i < 19)
     apply UScalar.eq_of_val_eq
     rw [carry_next_val3 _ (by simp only [index_val3]; omega),index_val3,index_val3]
   rw [er,←fr,nodes_set_self3 _ _ (by simp only [index_val3,UScalar.ofNatCore_val_eq]; omega),next] at body
-  exact body
+  simpa only [fr] using body
 
 theorem bad_carry_trace3 (h : Nat → Digest12)
     (cells : ∀ i < 19, aspis_statement.pool_v1.format.pool_v1_tree_parent (h i) (h i) = .ok (h (i+1))) :
     append_one_core_v1_loop (524287#u64) (badEmpty3 h) (badFrontier3 h) (h 0) (0#usize) =
       .ok (badFrontier3 h,h 19,index3 19 (by decide)) := by
   let states : Fin 20 → Frontier12 × Digest12 × Usize := fun i => (badFrontier3 h,h i.val,index3 i.val (by omega))
-  have prefix := loop_prefix_fin3 (carryBody3 (524287#u64) (badEmpty3 h)) 19 states (by
+  have segment := loop_prefix_fin3 (carryBody3 (524287#u64) (badEmpty3 h)) 19 states (by
     intro i
     exact bad_carry_step3 h i.val i.isLt (cells i.val i.isLt))
   have stop : bitNat3 (524287#u64).val (index3 19 (by decide)).val = 0 := by
@@ -48,7 +48,7 @@ theorem bad_carry_trace3 (h : Nat → Digest12)
     apply UScalar.eq_of_val_eq
     simp only [index_val3,UScalar.ofNatCore_val_eq]
   rw [carry_loop_frame3,←z]
-  exact prefix.trans terminal
+  exact segment.trans terminal
 
 #print axioms bad_carry_step3
 #print axioms bad_carry_trace3
