@@ -8669,3 +8669,26 @@ event, already bounded by 6 Q^2 / 256^32. So the target to prove is ReuseTarget 
 (at most) the collision term, under FreshSaltInventory only, OR a compiled reason why Merkle binding does not give the
 link (for example because the Reuse event does not require the opened path to be checked).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 162: accepted reuse bounded through Merkle binding; a correction of the lead's round-160 review (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. Six modules, clean in capped X20 slots; landing check exits 0.
+Consumer, named first: RR_end_one_collision; this round feeds it.
+Finding: the raw Round56.Reuse event does not require a verified opening (reuse_ignores_decision), so Merkle binding
+cannot bound it, and the original ReuseTarget (which also counts rejected submissions) is NOT proved. The round uses
+the corrected event AcceptedReuse := accepted and Reuse, re-checks that the residual decomposition still holds with
+it (reused_mass_composition), and proves, through the verifier's own path checks (accepted_candidate_linkage), that
+an accepted reuse off Collision is a duplicate honest leaf. No proposition about the submitted bytes is used;
+ParsedLeafInventory is gone.
+Proved on the END experiment, under FreshSaltInventory only:
+  mass(AcceptedReuse) <= C(N, 2)/256^32 + 6 Q^2/256^32, and the END bound
+  weakMass(erase T) <= mass(FreshKS) + (Q_H + Q_S + 1111) * C(264, 22)/C(262144, 22)
+                       + eps_missing + 6 Q^2/256^32 + C(N, 2)/256^32 + eps_outside,
+with the collision term and the duplicate term each charged ONCE (RR_end_one_collision_duplicate_reuse; averaged
+form RR_end_average_collision_duplicate_reuse). Two eps left: missing (12) and outside (11).
+CORRECTION of the lead's review of round 160: it said round 158's satisfier "meets" FreshSaltInventory. It does
+NOT: round 158's salts are deterministic indexed bytes, not oracle answers, and indexed_campaign_fails_fresh_inventory
+proves the campaign violates FreshSaltInventory for any submission. So the END theorem in its new form, which
+assumes FreshSaltInventory, has NO real-shaped satisfier yet. Round 163 builds one (salts derived by oracle reads at
+per-leaf unique addresses), before any further target is proved on top.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
