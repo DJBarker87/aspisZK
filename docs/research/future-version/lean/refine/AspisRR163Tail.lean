@@ -45,7 +45,7 @@ theorem suffix_cut (H : Bytes → State) (G : Trace SRun Outcome)
     (fun o => Round154.Toy.finish o (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 o.forgery)))
   simp only [Round154.Toy.finish_properties,List.append_nil] at calls
   rw [shape,calls] at mem
-  exact mem
+  simpa only [Round154.Toy.finish_properties] using mem
 
 #print axioms prelude_actual
 #print axioms suffix_cut
