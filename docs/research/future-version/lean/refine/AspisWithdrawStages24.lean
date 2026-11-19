@@ -34,21 +34,21 @@ theorem handler_stages24
       .ok (.Ok ()) := by
   have at0 : Slice.index_usize (Entry18 a) 0#usize = .ok (a 0) := by simp [Entry18,Slice.index_usize]
   unfold pair_forest.process_pair_forest_terminal_v1 at success
-  obtain ⟨⟨result,run,unit⟩,call,done⟩ := bind_ok_inv _ _ _ success
+  obtain ⟨⟨result,run,hostValue⟩,call,done⟩ := bind_ok_inv _ _ _ success
   have equal := Result.ok_injective done
   have resultEq := congrArg Prod.fst equal
   have runtimeEq := congrArg Prod.snd equal
-  simp only at resultEq runtimeEq
-  subst result; subst run; cases unit
+  dsimp only at resultEq
+  subst result
+  rw [Subsingleton.elim run runtimeOut] at call
+  cases hostValue
   unfold pair_forest.process_pair_forest_terminal_with_host_v1 at call
-  simp only [at0,bind_ok] at call
+  simp only [at0,bind_ok,nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker] at call
   have success := call
   accepted_steps success
   all_goals
     have he := Result.ok_injective success
-    have runtimeEq := congrArg (fun x => x.2.1) he
-    simp only at runtimeEq
-    rw [← runtimeEq]
+    try casesm* Unit
     exact ⟨_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,by assumption⟩
 
 #print axioms handler_stages24
