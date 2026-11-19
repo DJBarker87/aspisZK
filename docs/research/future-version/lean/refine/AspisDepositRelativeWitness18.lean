@@ -68,7 +68,8 @@ theorem relative_whole_and_consistent17m
   obtain ⟨i,hdr,p,app,source,built⟩ := transferChecked16 antecedent
   have chosen := chosen_sites10 pool token (Accounts13 pool token loader raw) inputs.next_lane_image rootBytes i hdr p app source
   have built' := built
-  rw [← chosen] at built'
+  have chosenIx := congrArg Prod.fst chosen
+  rw [← chosenIx] at built'
   exact ⟨handler,hyp,antecedent,
     witness_token_frame17m pool token _ _ _ _ _ _ _ _ _ _ _ built'⟩
 
