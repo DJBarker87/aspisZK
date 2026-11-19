@@ -1,0 +1,101 @@
+import AspisDepositDepth16
+import AspisDepositJointInterface10
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+noncomputable section
+namespace AspisRefine.BorrowFix16
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
+open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix4
+open AspisRefine.BorrowFix6Corrected AspisRefine.BorrowFix10
+open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
+attribute [local instance] Classical.propDecidable
+local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+
+/-- Extract the three source stages preceding preparation, on this same call. -/
+theorem handler_stages16
+    (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (data : Slice U8) (rent : solana_rent.Rent)
+    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
+    (success : pair_forest.process_pair_forest_deposit_with_runtime_v1 solana pool
+      (EntrySlice10 a) data rent runtime = .ok (.Ok (),runtimeOut)) :
+    ∃ inputs mode start count plan,
+      pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) data = .ok (.Ok inputs) ∧
+      pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2)
+        inputs.lane inputs.append.root_sequence = .ok (.Ok (mode,start,count)) ∧
+      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs start count = .ok (.Ok plan) := by
+  have lane : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX = .ok (a 1) := by
+    simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX]
+  have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
+    simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
+  unfold pair_forest.process_pair_forest_deposit_with_runtime_v1 at success
+  simp only [lane,page,bind_ok] at success
+  accepted_steps success
+  all_goals exact ⟨_,_,_,_,_,by assumption,by assumption,by assumption⟩
+
+theorem plan_count16
+    (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (inputs : pair_forest.DepositInputsV1) (start count : Usize) (plan : vault.LegacyDepositTransferPlanV1)
+    (success : pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs start count = .ok (.Ok plan)) :
+    count = 8#usize := by
+  unfold pair_forest.plan_deposit_transfer_v1 at success
+  obtain ⟨r,observed,success⟩ := bind_ok_inv _ _ _ success
+  have exactCount : r = .Ok () := by
+    cases r with
+    | Ok value => cases value; rfl
+    | Err error =>
+      simp [core.result.Result.Insts.CoreOpsTry.branch,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at success
+  rw [exactCount] at observed
+  unfold pair_forest.require_exact_account_count at observed
+  simp only [Slice.len,EntrySlice10,Slice.from_val,List.length_cons,List.length_nil] at observed
+  split at observed
+  · assumption
+  · accepted_steps observed
+
+theorem select_eight16
+    (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (lane : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)
+    (sequence : U64) (mode : pair_forest.PairForestDepositPageModeV1) (start : Usize)
+    (success : pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2)
+      lane sequence = .ok (.Ok (mode,start,8#usize))) :
+    ∃ header, mode = .ExistingSamePage header ∧ start = 3#usize := by
+  unfold pair_forest.select_deposit_page_mode_v1 at success
+  accepted_steps success
+  all_goals
+    have he := core.result.Result.Ok.inj (Result.ok_injective success)
+    first
+    | have impossible := congrArg (fun x => x.2.2.val) he
+      norm_num [pair_forest.FOREST_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT,
+        pair_forest.FOREST_DEPOSIT_ROLLOVER_ACCOUNT_COUNT] at impossible
+    | have hs := congrArg (fun x => x.2.1) he
+      have hm := congrArg Prod.fst he
+      exact ⟨_,hm.symm,hs.symm⟩
+
+/-- Successful preparation is irrelevant to this classification: an eight-
+account handler success can only select ExistingSamePage. -/
+theorem handler_same_page16
+    (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (data : Slice U8) (rent : solana_rent.Rent)
+    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
+    (success : pair_forest.process_pair_forest_deposit_with_runtime_v1 solana pool
+      (EntrySlice10 a) data rent runtime = .ok (.Ok (),runtimeOut)) :
+    ∃ inputs header plan,
+      pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) data = .ok (.Ok inputs) ∧
+      pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2)
+        inputs.lane inputs.append.root_sequence = .ok (.Ok (.ExistingSamePage header,3#usize,8#usize)) ∧
+      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok plan) := by
+  obtain ⟨inputs,mode,start,count,plan,loaded,selected,planned⟩ := handler_stages16 pool a data rent runtime runtimeOut success
+  have countEq := plan_count16 pool a inputs start count plan planned
+  subst count
+  obtain ⟨header,modeEq,startEq⟩ := select_eight16 pool a inputs.lane inputs.append.root_sequence mode start selected
+  subst mode; subst start
+  exact ⟨inputs,header,plan,loaded,selected,planned⟩
+
+#print axioms handler_stages16
+#print axioms plan_count16
+#print axioms select_eight16
+#print axioms handler_same_page16
+end AspisRefine.BorrowFix16
+end
