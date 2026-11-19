@@ -33,17 +33,34 @@ theorem fixture_parse : AspisOneTx.parseSummed fixtureParsed.wire = some fixture
   HonestStoredRun.stored_parse ..
 
 theorem fixture_root : committedRoot fixtureParsed 0 = 0 :=
-  HonestStoredRoots.roots .. (0 : Fin 3)
+  HonestStoredRoots.roots _ _ _ _ _ _ _ _ _ _ _ _ _ (0 : Fin 3)
+
+theorem encoded_repeat {A : Type} (a : A) (f : A → Bytes) (k : Nat)
+    (block : f a = List.replicate k 0) (n : Nat) :
+    (List.replicate n a).flatMap f = List.replicate (n*k) 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.replicate_succ,List.flatMap_cons,block,ih,← List.replicate_add]
+    congr 1
+    omega
+
+theorem zero_m31_bytes : ExactLeafFieldCodec.encodeM31 0 = List.replicate 4 0 := by rfl
+theorem zero_qm31_bytes : ExactLeafFieldCodec.encodeQM31 0 = List.replicate 16 0 := by rfl
+
+theorem zero_slot_bytes : MixedLeafEncoding.encodeC1Slot (fun _ => 0,0) =
+    List.replicate 120 0 := by
+  rw [MixedLeafEncoding.encodeC1Slot,List.ofFn_const,
+    encoded_repeat _ _ 4 zero_m31_bytes,zero_qm31_bytes,← List.replicate_add]
 
 theorem zero_c1_bytes : MixedLeafEncoding.encodeC1 (zeroC1 0) = List.replicate 480 0 := by
-  simp [MixedLeafEncoding.encodeC1,MixedLeafEncoding.encodeC1Slot,
-    ExactLeafFieldCodec.encodeM31,ExactLeafFieldCodec.encodeQM31,
-    FixedWidthEncoding.leBytes]
+  rw [MixedLeafEncoding.encodeC1,List.ofFn_const,encoded_repeat _ _ 120 zero_slot_bytes]
 
 theorem fixture_leaf : leaf fixtureParsed 0 0 = Round158.probe := by
-  have h := HonestPackedOpenings.leaf_read zeroC1 zeroC2 zeroV (fun _ _ => 0)
-    _ _ (HonestStoredProof.front_length ..) _ (0:Fin 22) (0:Fin 3)
-  change leaf fixtureParsed 0 0 = _ at h
+  have h : leaf fixtureParsed 0 0 = HonestPackedOpenings.preimage zeroC1 zeroC2 zeroV
+      (fun _ _ => 0) 0 (index HonestMergedOrder.queries 0 0) := by
+    exact HonestPackedOpenings.leaf_read _ _ _ _ _ _ (HonestStoredProof.front_length ..)
+      _ (0:Fin 22) (0:Fin 3)
   rw [h]
   change BinMerkle32Leaf.leafInput 0x71 (MixedLeafEncoding.encodeC1 (zeroC1 0)) (bytes (0:State)) = _
   rw [zero_c1_bytes]
@@ -53,14 +70,14 @@ theorem fixture_leaf : leaf fixtureParsed 0 0 = Round158.probe := by
 theorem first_indexed_log (b : Leaf) (H : Bytes → State) (n : Nat) :
     (Round157.indexedLog b H n 0)[0]? = some (Round157.indexedAddress b 0,H (Round157.indexedAddress b 0)) := by
   induction n with
-  | zero => rfl
+  | zero => simp only [Round157.indexedLog,List.getElem?_cons_zero]
   | succ n ih =>
+    have pos : 0 < Round89.cellCount n := by cases n <;> simp only [Round89.cellCount] <;> omega
     rw [Round157.indexedLog,List.getElem?_append_left (by
       rw [List.length_append,Round157.indexed_log_length,Round157.indexed_log_length]
-      have : 0 < Round89.cellCount n := by rw [Round89.cellCount_closed]; omega
       omega),List.getElem?_append_left (by
         rw [Round157.indexed_log_length]
-        rw [Round89.cellCount_closed]; omega)]
+        omega)]
     exact ih
 
 theorem first_indexed_event (b : Leaf) (H : Bytes → State) (root : State) (n : Nat) :
@@ -68,12 +85,13 @@ theorem first_indexed_event (b : Leaf) (H : Bytes → State) (root : State) (n :
       (.commit .C1 (Round157.indexedLeaf b 0 (H (Round157.indexedAddress b 0)) root)
         (H (Round157.indexedAddress b 0)) false false (H (Round157.indexedAddress b 0),[])) := by
   induction n with
-  | zero => rfl
+  | zero => simp only [Round157.indexedEvents,Round157.indexedValue,List.getElem?_cons_zero]
   | succ n ih =>
+    have pos : 0 < Round89.cellCount n := by cases n <;> simp only [Round89.cellCount] <;> omega
     rw [Round157.indexedEvents,List.getElem?_append_left (by
       rw [List.length_append,Round157.indexed_events_length,Round157.indexed_events_length]
-      rw [Round89.cellCount_closed]; omega),List.getElem?_append_left (by
-        rw [Round157.indexed_events_length,Round89.cellCount_closed]; omega)]
+      omega),List.getElem?_append_left (by
+        rw [Round157.indexed_events_length]; omega)]
     exact ih
 
 #print axioms fixture_parse
