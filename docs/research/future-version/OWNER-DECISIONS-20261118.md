@@ -256,3 +256,23 @@ Class: Rust core library, member of CoreSliceIteratorModel (slice Chunks).
 Scope: this one row only. It does not adopt totality for any other standard-library row (slice and array
 comparison, indexing, the codecs); that is a separate question, to be put once for the class with each row's
 precondition listed. Consequence: HashFieldsGoal12 and NoteCommitmentGoal12 are statements under an adopted row.
+
+## 12 to 15. Four standard-library, SDK and runtime rows ADOPTED (owner, 19 November)
+
+Put to the owner as one list with the recommendation to adopt each; he ticked all four in the landing lead's session.
+
+12. SDK type model (candidate A): "Turning an account address into its 32 bytes never fails." Lean form:
+    PubkeyBytesTotality14 (Pubkey.to_bytes returns 32 bytes for every key). Used by the deposit and withdrawal joint
+    witnesses.
+13. Runtime row (candidate B): "Each distinct account address handed to a program has its own data and its own
+    borrow state; two different addresses never share them." Lets dataHandlesDistinct14 and refGuardsDistinct14 follow
+    from the distinct keys the Layer 1 statements already assume; it says nothing about one address listed twice.
+14. Rust core library row (candidate C): "Comparing two optional whole numbers for equality never fails and gives the
+    right answer." Lean form: contracts/CoreOptionResultCombinators_poolOptionU64Eq18.lean (a return equation for
+    Option U64 equality), precondition none.
+15. Rust core library row (candidate D, from 18 November): "Reversing the bits of a 32-bit number returns the reversed
+    number." Lean form: StdU32ReverseBits (core.num.U32.reverse_bits x = ok (reverseWord x)). Used only by the scoped
+    domain helper domain.fibre_point; the table-backed helpers the guards use need no row.
+
+Scope: these four only. The class question (totality for the other standard-library rows that are stated as
+projections) remains to be put once, with each row's precondition listed.
