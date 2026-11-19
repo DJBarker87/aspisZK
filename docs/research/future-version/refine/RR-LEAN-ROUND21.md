@@ -8624,3 +8624,24 @@ met with eps below 1 for a non-trivial reason (the landing lead's test).
 No figure: the formula is stated; it is not converted into bits, and Q is not yet attached to anything real.
 Remaining targets: MissingTarget (12), DuplicateTarget and ReuseTarget (10), OutsideTarget (11).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 160: DuplicateTarget needs a fresh-salt attachment; proved under it (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. Three modules, clean in X20; landing check exits 0.
+Consumer, named first: RR_end_one_collision.
+Finding: DuplicateTarget is NOT implied by RR_end's premises. END_counterexample keeps every premise and has
+duplicate mass 1 (round 156's uniform tree). The provider and the conditional table law say the simulator matches the
+code's law; neither says how the honest code draws salts.
+Proved, under one explicit structural proposition, FreshSaltInventory (AspisRR160Duplicate.lean, sha256 c6ce79f2b35f26144be71d557b5cf2665be69d8834ec296ad52ea08b2f099982): every
+honest saved leaf's salt IS the oracle's answer at one of N pairwise distinct addresses, read in the run. Then, on
+EXACTLY the END experiment, DuplicateTarget holds with eps_duplicate = C(N, 2) / |State| = C(N, 2) / 256^32, and the
+averaged form. The salt law is DERIVED by pre-sampling the oracle at those addresses (salt_log_law), not assumed.
+On the landing lead's request (state the estimate against a named salt law so attachment is one equality): the law
+here is the oracle's own law at the derivation addresses; what the attachment must prove is structural:
+the client derives each leaf's salt by one hash at an address unique to that leaf (the alphabet report reads the
+client as doing exactly this, from the pool binding and the per-call salt seed). N counts the campaign's saved leaf
+coordinates.
+Teeth: the bound fails on round 156's campaign, whose leaves share one salt and violate FreshSaltInventory; round 158's
+satisfier meets it.
+Remaining targets: MissingTarget (12), ReuseTarget (10), OutsideTarget (11).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
