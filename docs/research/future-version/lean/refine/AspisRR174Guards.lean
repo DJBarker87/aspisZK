@@ -60,7 +60,7 @@ theorem campaign_guard_census (σ τ : Leaf → Nat → State) (b c : Leaf) (H :
   have second := child_guards_length τ c H 18 0
   rw [salt_guards_length,salt_guards_length]
   norm_num only [show (2:Nat)^18 = 262144 from by norm_num] at first second ⊢
-  constructor <;> dsimp [saltGuardCount,childGuardCount] <;> omega
+  constructor <;> omega
 
 /-- A salt-window guard does not imply an eligible-label window or seed
 match. This refutes predicate containment, not the terminal epsilon. -/
