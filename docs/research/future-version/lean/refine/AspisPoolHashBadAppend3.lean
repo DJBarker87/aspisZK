@@ -58,6 +58,7 @@ theorem tree_append_false_of_cells3 (h : Nat → Digest12) (bad : Digest12)
     simp only [Result.ok.injEq] at eq
     exact core.result.Result.Ok.inj eq
   have tree := congrArg Prod.fst pair
+  dsimp only at tree
   rw [tree,bad_validation3 h bad cells different] at valid
   cases valid
 
