@@ -38,10 +38,14 @@ theorem verify_from_calls22 (pool : solana_pubkey.Pubkey)
       .ok (.Ok (VerifiedImage21 result nextImage resultImage),()) := by
   have add7 : Usize.wrapping_add 7#usize 2#usize = 9#usize := by
     apply UScalar.eq_of_val_eq
-    simp [Usize.wrapping_add_val_eq,small_mod12 9 (by decide)]
+    simp only [Usize.wrapping_add_val_eq,UScalar.ofNatCore_val_eq]
+    change 9 % UScalar.size .Usize = 9
+    exact small_mod12 9 (by decide)
   have add16 : Usize.wrapping_add 16#usize 1#usize = 17#usize := by
     apply UScalar.eq_of_val_eq
-    simp [Usize.wrapping_add_val_eq,small_mod12 17 (by decide)]
+    simp only [Usize.wrapping_add_val_eq,UScalar.ofNatCore_val_eq]
+    change 17 % UScalar.size .Usize = 17
+    exact small_mod12 17 (by decide)
   have registrySlice : core.slice.index.Slice.index
       (core.slice.index.SliceIndexRangeUsizeSlice solana_account_info.AccountInfo) (Entry18 a)
       ⟨7#usize,9#usize⟩ = .ok (Registry18 a) := by
@@ -89,10 +93,25 @@ theorem handler_from_stages22 (pool : solana_pubkey.Pubkey)
     (returnSet : solana_program.program.set_return_data (Array.to_slice verified.result_bytes) = .ok ()) :
     pair_forest.process_pair_forest_terminal_v1 solana pool (Entry18 a) wire slot rent runtime = .ok (.Ok (),runtime) := by
   have at0 : Slice.index_usize (Entry18 a) 0#usize = .ok (a 0) := by simp [Entry18,Slice.index_usize]
-  simp [pair_forest.process_pair_forest_terminal_v1,pair_forest.process_pair_forest_terminal_with_host_v1,
-    loaded,prepared,checked,at0,Layout18,settled,nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker,
-    written,pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1,pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data,
-    returnSet,lift,bind_ok,uncurry_apply_pair]
+  unfold pair_forest.process_pair_forest_terminal_v1 pair_forest.process_pair_forest_terminal_with_host_v1
+  simp only [loaded,bind_ok,prepared,uncurry_apply_pair]
+  rw [checked]
+  simp only [bind_ok,uncurry_apply_pair,at0]
+  change (do
+    let (r,rt,_) ← (do
+      let (settledResult,rt) ← pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize (some plan)
+      match settledResult with
+      | .Ok _ => do
+        let result ← pair_forest.write_terminal_accounts_v1 (Entry18 a)
+          (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩) inputs.lane verified marker.encoded_marker none
+        match result with
+        | .Ok _ => do
+          solana_program.program.set_return_data (Array.to_slice verified.result_bytes)
+          Result.ok (core.result.Result.Ok (),rt,())
+        | .Err _ => Result.ok (result,rt,())
+      | .Err _ => Result.ok (settledResult,rt,()))
+    Result.ok (r,rt)) = _
+  simp only [settled,bind_ok,uncurry_apply_pair,written,returnSet]
 
 #print axioms verify_from_calls22
 #print axioms handler_from_stages22
