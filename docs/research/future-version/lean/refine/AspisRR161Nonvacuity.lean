@@ -21,9 +21,11 @@ theorem fixture_reuse_gate (input : Input) (D : LiteralByteProtocol.Decoder)
   obtain ⟨p,q,kind,k,v,id,t,candidate,_⟩ := hit
   have stored := Round158.off_gate_stored input D H off
   rw [← run_projection] at stored
-  rw [stored] at candidate
+  have parsed := candidate.1
+  change (run H (Round158.campaign input D)).2.1.1.forgery.stored = [] at stored
+  rw [stored] at parsed
   have len := ((AspisOneTx.acceptsSummed_iff []).mp
-    (AspisOneTx.parseSummed_header [] p candidate.1).1).1
+    (AspisOneTx.parseSummed_header [] p parsed).1).1
   simp at len
 
 /-- Direct pre-sampling of ONE cell of the same oracle bounds the fixture;
@@ -33,8 +35,13 @@ theorem fixture_reuse_bound (input : Input) (D : LiteralByteProtocol.Decoder) :
       1 / (Fintype.card State : ℚ) := by
   unfold Round154.mass
   rw [Round102.presample_cell _ emptyTable Round158.probe rfl]
-  apply le_trans (FS.mean_mono (fun value => ?_))
-  · apply Round102.lazyMean_bound
+  have upper : ∀ value : State,
+      lazyMean (Round104.materialize (Round158.campaign input D))
+        (put emptyTable Round158.probe value)
+        (fun r => if Round56.Reuse D r.2 then (1:ℚ) else 0) ≤
+          (if value = 0 then (1:ℚ) else 0) := by
+    intro value
+    apply Round102.lazyMean_bound
     intro H
     rw [Round104.materialize_eval]
     let K := complete (put emptyTable Round158.probe value) H
@@ -44,7 +51,7 @@ theorem fixture_reuse_bound (input : Input) (D : LiteralByteProtocol.Decoder) :
       simp only [if_pos hit,if_pos zero,le_refl]
     · simp only [if_neg hit]
       split <;> norm_num
-  · simp [AspisV8R19.OracleResampling.mean]
+  exact (FS.mean_mono upper).trans (le_of_eq (by simp [AspisV8R19.OracleResampling.mean]))
 
 /-- Round158 meets the new numerical ReuseTarget with a strictly smaller
 fixture-specific estimate. It is not claimed to satisfy ParsedLeafInventory
