@@ -49,6 +49,19 @@ theorem samplerTotal (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
     List.length_nil,Nat.zero_add,Nat.add_zero,sampleLog_length]
   rfl
 
+theorem actual_structured (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
+    (v : Invocation SRun) (mem : v ∈ (run H (campaign input D)).2.2.2) :
+    Round68.RunSavesStructured v.call.privateRun := by
+  rw [(actual input D H).2.2] at mem
+  simp only [List.mem_cons,List.mem_singleton] at mem
+  rcases mem with rfl | rfl
+  · have old := call_classified.1.1.2 0 Round155.fixedPublic (firstHistory H) H
+    rw [complete_agrees H _ (histories_agree H).1] at old
+    simpa only [firstTrack,track_eval] using old
+  · have old := call_classified.1.1.2 0 Round155.fixedPublic (nextHistory H) H
+    rw [complete_agrees H _ (histories_agree H).2] at old
+    simpa only [secondTrack,track_eval] using old
+
 theorem ownerBound (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (j : Nat)
     (f : Round72.QueryCut) (s : Round105.Selection)
     (hit : (Round72.cuts H (campaign input D) [] [])[j]? = some f)
@@ -56,16 +69,9 @@ theorem ownerBound (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes 
     Round71.k f.beforeCalls f.beforeCalls.length s.owner.2.1 ≤ 1 := by
   obtain ⟨tail,split⟩ := (Round72.cut_prefix H (campaign input D) [] [] f (List.mem_of_getElem? hit)).2
   have whole : (run H (campaign input D)).2.2.2 = f.beforeCalls ++ tail := by simpa using split
-  have structuredVisits : Round69.StructuredVisits H (campaign input D) := by
-    unfold campaign VisitTrace.experiment
-    apply Round69.structured_seq H _ _ (Round69.structured_game H
-      sample callCode call_classified.1.1.2
-      Round155.tape Round155.tape (adv input) 0 [] [] 0 initial
-      (by intro a v h; cases h))
-    apply Round69.structured_lift; trivial
   apply Round156.k_le_one _ (Round156.instance_prefix _ tail (by rw [← whole]; exact (honest input D H).2))
   intro v mem
-  apply Round69.structured_member H (campaign input D) structuredVisits v
+  apply actual_structured input D H v
   rw [whole]
   exact List.mem_append_left _ mem
 
@@ -80,6 +86,7 @@ theorem hashBudget (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes 
 #print axioms sampleLog_length
 #print axioms budget
 #print axioms samplerTotal
+#print axioms actual_structured
 #print axioms ownerBound
 #print axioms hashBudget
 end AspisRR.Round163
