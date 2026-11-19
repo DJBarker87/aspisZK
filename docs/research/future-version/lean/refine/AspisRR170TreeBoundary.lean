@@ -39,8 +39,10 @@ theorem tree_write_shape (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes →
     refine ⟨σ b i,List.mem_cons_self,482,?_,?_⟩
     · change 482+32 ≤ ([16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes (σ b i)).length
       simp only [List.length_append,List.length_cons,List.length_nil,List.length_replicate,bytes_length]
+      omega
     · change (([16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes (σ b i)).drop 482).take 32 = _
-      have prelen : ([16,Round84.treeTag .C1] ++ List.replicate 480 0 : Bytes).length = 482 := by simp
+      have prelen : ([16,Round84.treeTag .C1] ++ List.replicate 480 0 : Bytes).length = 482 := by
+        simp only [List.length_append,List.length_cons,List.length_nil,List.length_replicate]
       rw [← prelen,List.drop_left,← bytes_length (σ b i),List.take_length]
   | succ n ih =>
     rcases List.mem_append.mp mem with children | parent
@@ -89,7 +91,7 @@ theorem round168_reply_factorization (t : Nat → State) (H : Bytes → State) :
     (Round168.Fixed.secondTrack t H).2.1.reply =
       some (Round155.proofInput Round155.fixedPublic
         (Round168.Fixed.indexedValue t (Round156.base 1) H 18 0)) := by
-  rw [(Round168.Fixed.tracked_source t H).2.1,(Round168.Fixed.tracked_source t H).2.2]
+  rw [(Round168.Fixed.tracked_source t H).2.2.1,(Round168.Fixed.tracked_source t H).2.2.2]
   exact ⟨rfl,rfl⟩
 
 /-- Equal saved leaf labels at distinct logical coordinates are covered even
