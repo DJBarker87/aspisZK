@@ -40,7 +40,7 @@ theorem transfer_metas18 (token source mint vault authority : solana_pubkey.Pubk
     (built : TransferChecked10 token source mint vault authority amount decimals = .ok ix) :
     ix.accounts.val = [⟨source,false,true⟩,⟨mint,false,false⟩,⟨vault,false,true⟩,⟨authority,true,false⟩] := by
   unfold TransferChecked10 at built
-  simp only [Result.ok_bind] at built
+  simp only [lift,bind_ok] at built
   have eq := Result.ok_injective built
   rw [← eq]
   rfl
