@@ -177,6 +177,7 @@ def build(funs,indices):
         for tag,_,_,input_name,out_name in external:
             name=f'external_{p:02d}_{tag}_3'
             body=ext_body.replace('@INPUT@',input_name).replace('@OUTPUT@',out_name)
+            body=body.replace('[Array.set_val_eq,Array.make_val','[Array.set_val_eq,Array.from_val,Array.make_val')
             body=body.replace('[Array.index_usize,lift','[Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,lift')
             body=body.replace('    unfold aspis_statement.poseidon2.external_linear_lazy',f'    dsimp only [{input_name},{out_name}]\n    unfold aspis_statement.poseidon2.external_linear_lazy')
             for k in range(4): body=body.replace(f'mat_probe_{k}_3',f'mat_{p:02d}_{tag}_{k}_3')
@@ -189,6 +190,7 @@ theorem {name} : aspis_statement.poseidon2.external_linear_lazy {input_name} = .
             for j in js:
                 name=f'internal_{p:02d}_{j:02d}_3'
                 body=int_body.replace('@INPUT@',mixed(p,j)).replace('@OUTPUT@',state(p,j+1))
+                body=body.replace('[Array.set_val_eq,Array.make_val','[Array.set_val_eq,Array.from_val,Array.make_val')
                 body=body.replace('[Array.index_usize,aspis_statement','[Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement')
                 body=body.replace('    unfold aspis_statement.poseidon2.internal_linear_lazy',f'    dsimp only [{mixed(p,j)},{state(p,j+1)}]\n    unfold aspis_statement.poseidon2.internal_linear_lazy')
                 internal_text+=f'''set_option maxRecDepth 4000 in

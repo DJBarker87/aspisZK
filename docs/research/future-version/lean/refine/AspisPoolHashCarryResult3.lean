@@ -35,7 +35,8 @@ theorem frontier_after_stop3 (n next : U64) (empty : EmptyRoots12) (original f :
     intro eq
     have b := bits
     simp only [←eq,Nat.lt_irrefl,ite_false,ite_true] at b
-    omega
+    rw [←eq,b] at zero
+    contradiction
   rw [Array.getElem!_Nat_set_ne _ _ _ _ ne,inv.2.2.2.2 j]
   by_cases lower : j.val < l.val
   · simp only [lower,ite_true]

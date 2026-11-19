@@ -16,7 +16,7 @@ theorem internal_00_04_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq]
     all_goals norm_num [List.getElem_set,modWord3,U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
       UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
       U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
@@ -36,7 +36,7 @@ theorem internal_00_05_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq]
     all_goals norm_num [List.getElem_set,modWord3,U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
       UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
       U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
@@ -56,7 +56,7 @@ theorem internal_00_06_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq]
     all_goals norm_num [List.getElem_set,modWord3,U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
       UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
       U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
@@ -76,7 +76,7 @@ theorem internal_00_07_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq]
     all_goals norm_num [List.getElem_set,modWord3,U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
       UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
       U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
@@ -96,7 +96,7 @@ theorem internal_00_08_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq]
     all_goals norm_num [List.getElem_set,modWord3,U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
       UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
       U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
@@ -116,7 +116,7 @@ theorem internal_00_09_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq]
     all_goals norm_num [List.getElem_set,modWord3,U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
       UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
       U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
@@ -136,7 +136,7 @@ theorem internal_00_10_3 : aspis_statement.poseidon2.internal_linear_lazy mixed_
     simp [Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,index3,index_val3,aspis_statement.poseidon2.INTERNAL_SHIFTS,aspis_core.field.P,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq]
     all_goals norm_num [List.getElem_set,modWord3,U64.wrapping_add_val_eq,U64.wrapping_sub_val_eq,shl_mod3,
       UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,core.convert.num.FromU32U8.from_val_eq,
       U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *

@@ -17,7 +17,7 @@ theorem external_00_lead_3 : aspis_statement.poseidon2.external_linear_lazy inpu
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
@@ -37,7 +37,7 @@ theorem external_00_r00_3 : aspis_statement.poseidon2.external_linear_lazy mixed
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
@@ -57,7 +57,7 @@ theorem external_00_r01_3 : aspis_statement.poseidon2.external_linear_lazy mixed
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
@@ -77,7 +77,7 @@ theorem external_00_r02_3 : aspis_statement.poseidon2.external_linear_lazy mixed
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
@@ -97,7 +97,7 @@ theorem external_00_r03_3 : aspis_statement.poseidon2.external_linear_lazy mixed
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
@@ -117,7 +117,7 @@ theorem external_00_r18_3 : aspis_statement.poseidon2.external_linear_lazy mixed
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
@@ -137,7 +137,7 @@ theorem external_00_r19_3 : aspis_statement.poseidon2.external_linear_lazy mixed
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
@@ -157,7 +157,7 @@ theorem external_00_r20_3 : aspis_statement.poseidon2.external_linear_lazy mixed
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
@@ -177,7 +177,7 @@ theorem external_00_r21_3 : aspis_statement.poseidon2.external_linear_lazy mixed
     step*
     all_goals try (norm_num [Canon,matResult3,modWord3])
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
+    all_goals simp_all only [Array.set_val_eq,Array.from_val,Array.make_val,UScalar.ofNatCore_val_eq,matResult3,modWord3]
     all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
