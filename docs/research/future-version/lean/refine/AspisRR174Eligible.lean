@@ -3,6 +3,7 @@ import AspisRR173Background
 import AspisRR170CampaignCollision
 
 set_option autoImplicit false
+set_option maxRecDepth 4096
 noncomputable section
 namespace AspisRR.Round174
 open FS FS2 AspisV8PairedCommitment AspisR1
@@ -46,6 +47,7 @@ theorem hiddenCoord_injective : Function.Injective hiddenCoord := by
   have di : i.val / perCall = j.val / perCall := by rw [← hi.1,← hj.1,v]
   have mi : i.val % perCall = j.val % perCall := by rw [v] at hi; omega
   apply Fin.ext
+  dsimp [perCall] at *
   omega
 
 theorem hiddenIndex_parts (a : Fin 2) (p : Fin Round168.Fixed.L) (h : 2 ≤ p.val) :
@@ -65,8 +67,9 @@ theorem eligible_iff_unopened (tape : Nat → State)
     p ∈ Round173.eligible tape H a ↔ 2 ≤ p.val := by
   rw [Round173.eligible_exact tape H a (by
     intro p q eq
-    exact congrArg Prod.snd (Round173.campaign_labels_injective tape f D iv H clean
-      (show (Round173.leafAt tape H a p).label = (Round173.leafAt tape H a q).label from eq)))]
+    have inj := Round173.campaign_labels_injective tape f D iv H clean
+    have same : (a,p) = (a,q) := inj (a₁ := (a,p)) (a₂ := (a,q)) eq
+    exact congrArg Prod.snd same))]
   simp only [Finset.mem_sdiff,Finset.mem_univ,Finset.mem_insert,Finset.mem_singleton,
     true_and,Fin.ext_iff]
   omega
@@ -142,6 +145,7 @@ theorem actual_hidden_address (coins : Fin Round168.coinCount)
   change [16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes
     (Round168.Fixed.saltAt t K (Round156.base (i.val / Round168.Fixed.L))
       (Round156.base (i.val / Round168.Fixed.L)) (i.val % Round168.Fixed.L)) = _
+  change K (Round168.address coins i) = salt i at atSalt
   rw [hs,atSalt]
   rfl
 
