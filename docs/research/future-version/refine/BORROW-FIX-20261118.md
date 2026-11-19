@@ -2389,3 +2389,5 @@ Independent prefix consistency and `obs_consistent21` compile, including returne
 Two necessary Option-U64 equality occurrences compile: next-lane and late statement encoding, both `(some 2, some result.next_pair_index)`, requiring true. Their answers agree; no conflict is proved. Candidate C remains proposed and unadopted, as do A/B. The exact missing continuation, all premises, stage limitations and receipt references are in the [round record](BORROW-FIX-ROUND21-20261118.md), [statements](BORROW-FIX-ROUND21-20261118-evidence/STATEMENTS.md) and [receipts](BORROW-FIX-ROUND21-20261118-evidence/COMPILES.json).
 
 The accepted deposit WritePhysicalAdmission16 and joint witness from round18 are reused. No suspension is lifted. Status: target not yet established.
+
+landing check exits 0.

@@ -112,3 +112,6 @@ Read the governing instructions, all requested lead reviews, round10–14 record
 Out of scope: other execution kinds; P1-ACC, STATE-RAW and VAULT-CONFIG re-establishments; installing the corrected failed-transaction relation. No suspension is lifted. Lead review of a COMPLETE Layer 1 theorem plus its joint satisfier is still required.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND21-20261118-evidence/LANDING.json).
