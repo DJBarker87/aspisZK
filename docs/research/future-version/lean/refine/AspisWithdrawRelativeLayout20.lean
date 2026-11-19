@@ -1,5 +1,5 @@
 import AspisWithdrawLayoutConsistency20
-import AspisWithdrawLoadFields20
+import AspisWithdrawAccountMetadata20
 import AspisPoolHashPageDecode3
 
 set_option autoImplicit false
@@ -26,14 +26,14 @@ def ObsLayout20 (pool : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_inf
 This retains relative_load_and_consistent19 unchanged. It does not assert
 success of marker preparation, verification, settlement, writes or handler. -/
 theorem relative_layout_and_consistent20
-    (pool token loader system : solana_pubkey.Pubkey) (raw : Fin 17 → solana_account_info.AccountInfo)
+    (pool token loader system nativeLoader : solana_pubkey.Pubkey) (raw : Fin 17 → solana_account_info.AccountInfo)
     (deployment registry authority binding profile release : Array U8 32#usize)
     (masterBump checkpointBump laneBump : U8) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
     (background : Fin 17 → Slice U8) (g : Fin 17 → Guard14) (r : Fin 17 → Release14)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
     (unique : Function.Injective (fun i => (raw i).key))
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (raw i).data)) :
-    let a := Accounts19 pool token loader system raw
+    let a := Accounts20 pool token loader system nativeLoader raw
     ∃ (bytes : Fin 18 → Array U8 32#usize) (zero : solana_pubkey.Pubkey),
       (∀ i, solana_pubkey.Pubkey.to_bytes (Key19 pool a i) = .ok (bytes i)) ∧
       ∀ closed : ClosedLoad19,
@@ -60,12 +60,18 @@ theorem relative_layout_and_consistent20
           .ok (.Ok (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩)) ∧
         SamePageLayoutBoundary19 pool a inputs) := by
   dsimp only
-  let a := Accounts19 pool token loader system raw
+  let a := Accounts20 pool token loader system nativeLoader raw
   obtain ⟨bytes,returned,loadWitness⟩ := relative_load_and_consistent19 pool token loader system raw
     deployment registry authority binding profile release masterBump checkpointBump laneBump hints background g r
     fixed total unique guards handles
+  let old := Accounts19 pool token loader system raw
+  have keyRoles : Key19 pool a = Key19 pool old := by
+    funext i
+    simp [Key19,a,old,Accounts19]
+  have returnedA : ∀ i, solana_pubkey.Pubkey.to_bytes (Key19 pool a i) = .ok (bytes i) := by
+    simpa only [keyRoles] using returned
   obtain ⟨zero,zeroCtor,_⟩ := fixed.2.1.2 (Array.repeat 32#usize (0#u8))
-  refine ⟨bytes,zero,returned,?_⟩
+  refine ⟨bytes,zero,returnedA,?_⟩
   intro closed nonzero nextZero
   obtain ⟨wire,requestImage,masterImage,checkpointImage,laneImage,inputs,requestEq,masterEq,checkpointEq,
     laneMaster,indexOne,wireBytes,checkpointEncoded,loadChecked,_,load⟩ := loadWitness closed nonzero
@@ -74,22 +80,27 @@ theorem relative_layout_and_consistent20
   have master : inputs.master.identity.pool = bytes 0 := by rw [masterEq]; rfl
   have mint : inputs.master.identity.asset_mint = bytes 11 := by rw [masterEq]; rfl
   have checkpoint : inputs.checkpoint.master = bytes 0 := by rw [checkpointEq]; rfl
-  have uniqueA : Function.Injective (fun i => (a i).key) := unique
-  have handlesA : Function.Injective (fun i => (a i).data) := handles
-  have keyChecked := loadChecked.2.2.2.2.1
+  have uniqueA : Function.Injective (fun i => (a i).key) := by simpa only [a,corrected_key20] using unique
+  have handlesA : Function.Injective (fun i => (a i).data) := by simpa only [a,corrected_data20] using handles
+  have keyChecked : KeyConsistent19 (Key19 pool a) bytes := by
+    simpa only [keyRoles] using loadChecked.2.2.2.2.1
   refine ⟨wire,requestImage,masterImage,checkpointImage,laneImage,inputs,requestEq,masterEq,checkpointEq,
     laneMaster,indexOne,wireBytes,checkpointEncoded,
     load_observations_consistent19 pool a bytes images inputs g r uniqueA guards handlesA keyChecked master mint checkpoint laneMaster,
-    layout_observations_consistent20 pool a bytes zero images inputs hints.current_page g r fixed.2.1 returned zeroCtor
+    layout_observations_consistent20 pool a bytes zero images inputs hints.current_page g r fixed.2.1 returnedA zeroCtor
       uniqueA guards handlesA master mint checkpoint laneMaster,?_⟩
   intro obs
-  have loaded := load obs.1
+  have oldObs : ObsLoad19 pool old (bytes 17) (bytes 1) inputs masterImage checkpointImage laneImage g r := by
+    simpa [ObsLoad19,ObsCheckpoint19,a,old,Accounts20] using obs.1
+  have loaded : pair_forest.load_terminal_inputs_v1 pool (Entry18 a) wire = .ok (.Ok inputs) := by
+    rw [corrected_load20]
+    exact load oldObs
   have fields := load_fields20 pool a wire (Array.to_slice requestImage) hints inputs
     (split_wire20 closed.2.1 requestImage hints wire wireBytes) loaded
   have withdrawal : inputs.withdrawal = true := by simpa only [requestEq] using fields.2
   have hintNext : inputs.hints.next_page = 0#u8 := by rw [fields.1]; exact nextZero
   have page := page_boundary20 fixed pool a inputs.lane (bytes 2) hints.current_page (g 3) (r 3)
-    (by simp [a,Accounts19]) (by simp [a,Accounts19]) (by simp [a,Accounts19]) (by simp [a,Accounts19])
+    (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19])
     indexOne (load_root_canonical20 pool a wire inputs loaded) obs.2.1
   have page' : pair_forest.validate_lane_current_page pool (a 2) (a 3) inputs.lane true (some inputs.hints.current_page) =
       .ok (.Ok ⟨(a 2).key,0#u64,0#u64,2#u16⟩) := by rw [fields.1]; exact page

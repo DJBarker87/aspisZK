@@ -18,6 +18,18 @@ def Accounts20 (pool token loader system nativeLoader : solana_pubkey.Pubkey)
   else if i = 5 then { Accounts19 pool token loader system raw i with owner := system }
   else Accounts19 pool token loader system raw i
 
+@[simp] theorem corrected_key20 (pool token loader system nativeLoader : solana_pubkey.Pubkey)
+    (raw : Fin 17 → solana_account_info.AccountInfo) (i : Fin 17) :
+    (Accounts20 pool token loader system nativeLoader raw i).key = (raw i).key := by
+  unfold Accounts20
+  split <;> first | rfl | (split <;> rfl)
+
+@[simp] theorem corrected_data20 (pool token loader system nativeLoader : solana_pubkey.Pubkey)
+    (raw : Fin 17 → solana_account_info.AccountInfo) (i : Fin 17) :
+    (Accounts20 pool token loader system nativeLoader raw i).data = (raw i).data := by
+  unfold Accounts20
+  split <;> first | rfl | (split <;> rfl)
+
 /-- The actual load observes only accounts zero, one and two. -/
 theorem load_local20 (pool : solana_pubkey.Pubkey)
     (a b : Fin 17 → solana_account_info.AccountInfo) (wire : Slice U8)
@@ -83,6 +95,8 @@ theorem shared_loader_no_joint20 (fixed : Fixed10)
     have bad := Result.ok_injective accepted
     cases bad
 
+#print axioms corrected_key20
+#print axioms corrected_data20
 #print axioms load_local20
 #print axioms corrected_load20
 #print axioms payer_native_owner20
