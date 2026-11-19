@@ -13,7 +13,11 @@ attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round168.Fixed.sample Round168.Fixed.callCode
   Round168.Fixed.sampleLog Round168.Fixed.inputs Round163Core.indexedLog
   Round163Core.indexedValue Round174.stagedTable Round178.fixedLeaf
-  Round177.callLeafAddress perfect program
+  Round177.callLeafAddress Round168.Fixed.indexedValue perfect program
+
+theorem indexed_value_eq (tape : Nat → State) (b : Leaf) (H : Bytes → State) (n i : Nat) :
+    Round168.Fixed.indexedValue tape b H n i =
+      Round163Core.indexedValue (Round168.Fixed.saltAt tape H b) b H n i := rfl
 
 def openings (a : Nat → Bytes) : Program Bytes State Unit :=
   .ask (a 0) fun _ => .ask (a 1) fun _ => .done ()
@@ -113,8 +117,6 @@ theorem phase_program_eval {O : Type} (coins : Fin Round168.coinCount)
         (eval H (program (Round178.fixedLeaf salt 1) (perfect 18 0))) := by
   exact phase_chain_eval _ _ _ _ _ _ _ _ _ H
 
--- Local allowance for the eight-phase list congruence, with tree logs opaque.
-set_option maxRecDepth 1024 in
 theorem actual_pair_phased_eval {O : Type} (tape : Nat → State)
     (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
     eval H (Round174.twoCallProgram tape post) =
@@ -133,7 +135,7 @@ theorem actual_pair_phased_eval {O : Type} (tape : Nat → State)
   rw [Round174.two_call_eval,(pair_replies tape H).1,(pair_replies tape H).2]
   rw [Round174.honest_pair_phases]
   simp only [joinPhases,Round168.Fixed.sample_eval,Round173.semantic_phase_eval,openings_eval,
-    Round168.Fixed.sampleLog,Round168.Fixed.indexedValue,List.append_assoc,List.cons_append,List.nil_append]
+    Round168.Fixed.sampleLog,indexed_value_eq,List.append_assoc,List.cons_append,List.nil_append]
 
 theorem staged_openings_eval (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
@@ -180,6 +182,7 @@ theorem staged_phase_law {O : Type} (coins : Fin Round168.coinCount)
   intro H
   rw [staged_phase_eval coins salt labels good post H]
 
+#print axioms indexed_value_eq
 #print axioms phase_chain_eval
 #print axioms openings_eval
 #print axioms staged_tree_eval
