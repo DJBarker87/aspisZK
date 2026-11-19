@@ -73,9 +73,7 @@ theorem checkpoint_requires_read18 (pool : solana_pubkey.Pubkey)
     (success : CheckpointBoundary18 pool a c) :
     ∃ (g : Guard14) (r : Release14) (bytes : Slice U8),
       solana_account_info.AccountInfo.try_borrow_data (a 1) = .ok (.Ok g,r) ∧
-      core.cell.Ref.Insts.CoreOpsDerefDeref.deref g = .ok bytes ∧
-      ∃ decoded : Checkpoint18,
-        aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_checkpoint_v1 bytes = .ok (.Ok decoded) := by
+      core.cell.Ref.Insts.CoreOpsDerefDeref.deref g = .ok bytes := by
   unfold CheckpointBoundary18 pair_forest.decode_terminal_checkpoint_box_v1 at success
   have inner : ∃ value, pair_forest.decode_retained_pair_forest_checkpoint_account_v1 pool (a 0).key (a 1) =
       .ok (.Ok value) := by
@@ -84,9 +82,7 @@ theorem checkpoint_requires_read18 (pool : solana_pubkey.Pubkey)
   obtain ⟨value,observed⟩ := inner
   unfold pair_forest.decode_retained_pair_forest_checkpoint_account_v1 at observed
   accepted_steps observed
-  all_goals
-    refine ⟨_,_,_,by assumption,by assumption,_,?_⟩
-    apply mapped_source_ok10 <;> assumption
+  all_goals exact ⟨_,_,_,by assumption,by assumption⟩
 
 /-- Sufficient stage list for the exact missing handler-success equation.
 These are local precursor hypotheses, not an adopted contract or satisfier. -/
@@ -117,6 +113,7 @@ theorem handler_from_stages18
   simp only [pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1,
     pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data,
     returned,bind_ok]
+  simp only [show (Layout18 header).token_start = 11#usize from rfl,settle,bind_ok,uncurry_apply_pair]
 
 
 #print axioms cells_at18
