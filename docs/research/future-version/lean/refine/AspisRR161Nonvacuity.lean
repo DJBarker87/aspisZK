@@ -46,6 +46,7 @@ theorem fixture_reuse_bound (input : Input) (D : LiteralByteProtocol.Decoder) :
     rw [Round104.materialize_eval]
     let K := complete (put emptyTable Round158.probe value) H
     have atProbe : K Round158.probe = value := by simp [K,complete,put]
+    change (if Round56.Reuse D (run K (Round158.campaign input D)) then (1:ℚ) else 0) ≤ _
     by_cases hit : Round56.Reuse D (run K (Round158.campaign input D))
     · have zero : value = 0 := atProbe.symm.trans (fixture_reuse_gate input D K hit)
       simp only [if_pos hit,if_pos zero,le_refl]
