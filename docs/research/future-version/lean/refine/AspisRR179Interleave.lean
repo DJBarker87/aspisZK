@@ -12,7 +12,7 @@ attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 
 /-- A chronological, consistent public phase preserves installed cells. -/
-theorem extends_reads {I A : Type} [DecidableEq I]
+theorem extends_reads {I A : Type} [DecidableEq I] [Fintype A] [Nonempty A]
     (installed current : Table I A) (tr : List (I × A))
     (extension : Round178.Extends installed current) (valid : Round172.ReadLog current tr) :
     Round178.Extends installed (Round167.cacheWrites tr current) := by
@@ -28,7 +28,7 @@ theorem extends_reads {I A : Type} [DecidableEq I]
     · exact Option.some.inj (cached.symm.trans atCurrent)
 
 /-- The renewed tree branch also preserves every installed cell. -/
-theorem extends_partial {I A : Type} [DecidableEq I]
+theorem extends_partial {I A : Type} [DecidableEq I] [Fintype A] [Nonempty A]
     (installed current : Table I A) (tr : List (I × A))
     (extension : Round178.Extends installed current) (fresh : PartialFresh installed current tr) :
     Round178.Extends installed (Round167.cacheWrites tr current) := by
