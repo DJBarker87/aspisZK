@@ -21,6 +21,7 @@ theorem replay_visible (x : Public) (h : History) (r : SRun) (after : List (Byte
   have exactVis := Round58.visible_exact x h (Round47.replay x h r) l
   change l ∈ (Round71.openings r).filter
     (fun l => l.saved ∈ Round47.trace x h (Round47.replay x h r)) ↔ _ at exactVis
+  change Round56.Visible ⟨x,h,Round47.replay x h r,[]⟩ l ↔ _
   rw [← exactVis]
   simp only [List.mem_filter,decide_eq_true_eq]
   constructor
@@ -89,30 +90,44 @@ theorem pair_known (tape : Nat → State) (H : Bytes → State) (a : Fin 2) (lab
       (Round156.base a.val).instanceId label ↔
     label = (leafAt tape H a ⟨0,by decide⟩).label ∨
       label = (leafAt tape H a ⟨1,by decide⟩).label := by
+  have owner (b : Fin 2) (l : Leaf) (vis : Round56.Visible (callAt tape H b) l)
+      (id : l.instanceId = (Round156.base a.val).instanceId) : a = b := by
+    rcases (callAt_visible tape H b l).mp vis with rfl | rfl
+    all_goals
+      apply Fin.ext
+      exact (congrArg CommitmentId.attempt id).symm
   constructor
   · rintro ⟨k,v,l,bound,hit,visible,id,lab⟩
     have casesK : k = 0 ∨ k = 1 := by change k < 2 at bound; omega
     rcases casesK with rfl | rfl
-    all_goals
-      cases Option.some.inj hit
-      rcases (callAt_visible tape H _ l).mp visible with rfl | rfl
-    all_goals
-      have own := congrArg CommitmentId.attempt id
-      change _ = a.val at own
-      have ae : a = (⟨_,by decide⟩ : Fin 2) := Fin.ext own.symm
+    · cases Option.some.inj hit
+      have ae := owner 0 l visible id
       subst a
-      first | exact Or.inl lab.symm | exact Or.inr lab.symm
+      rcases (callAt_visible tape H 0 l).mp visible with eq | eq
+      · exact Or.inl (lab.symm.trans (congrArg Leaf.label eq))
+      · exact Or.inr (lab.symm.trans (congrArg Leaf.label eq))
+    · cases Option.some.inj hit
+      have ae := owner 1 l visible id
+      subst a
+      rcases (callAt_visible tape H 1 l).mp visible with eq | eq
+      · exact Or.inl (lab.symm.trans (congrArg Leaf.label eq))
+      · exact Or.inr (lab.symm.trans (congrArg Leaf.label eq))
   · intro known
     have casesA : a = 0 ∨ a = 1 := by
-      have bound := a.isLt
       rcases (show a.val = 0 ∨ a.val = 1 by omega) with eq | eq
       · exact Or.inl (Fin.ext eq)
       · exact Or.inr (Fin.ext eq)
     rcases casesA with rfl | rfl
-    all_goals
-      rcases known with known | known
-      refine ⟨_,_,_,by decide,rfl,(callAt_visible tape H _ _).mpr ?_,rfl,known.symm⟩
-      first | exact Or.inl rfl | exact Or.inr rfl
+    · rcases known with known | known
+      · exact ⟨0,callAt tape H 0,leafAt tape H 0 ⟨0,by decide⟩,by decide,rfl,
+          (callAt_visible tape H 0 _).mpr (Or.inl rfl),rfl,known.symm⟩
+      · exact ⟨0,callAt tape H 0,leafAt tape H 0 ⟨1,by decide⟩,by decide,rfl,
+          (callAt_visible tape H 0 _).mpr (Or.inr rfl),rfl,known.symm⟩
+    · rcases known with known | known
+      · exact ⟨1,callAt tape H 1,leafAt tape H 1 ⟨0,by decide⟩,by decide,rfl,
+          (callAt_visible tape H 1 _).mpr (Or.inl rfl),rfl,known.symm⟩
+      · exact ⟨1,callAt tape H 1,leafAt tape H 1 ⟨1,by decide⟩,by decide,rfl,
+          (callAt_visible tape H 1 _).mpr (Or.inr rfl),rfl,known.symm⟩
 
 /-- Eligible coordinates use the literal complement of KnownLabel. -/
 def eligible (tape : Nat → State) (H : Bytes → State) (a : Fin 2) : Finset (Fin Round168.Fixed.L) :=
@@ -130,7 +145,7 @@ theorem eligible_exact (tape : Nat → State) (H : Bytes → State) (a : Fin 2)
 theorem eligible_count (tape : Nat → State) (H : Bytes → State) (a : Fin 2)
     (distinct : Function.Injective (fun p => (leafAt tape H a p).label)) :
     (eligible tape H a).card = 262142 := by
-  rw [eligible_exact tape H a distinct,Finset.card_sdiff (Finset.subset_univ _)]
+  rw [eligible_exact tape H a distinct,Finset.card_sdiff,Finset.inter_univ]
   simp only [Finset.card_univ,Fintype.card_fin]
   have two : ({(⟨0,by decide⟩ : Fin Round168.Fixed.L),⟨1,by decide⟩} : Finset _).card = 2 := by
     rw [Finset.card_insert_of_notMem (by simp),Finset.card_singleton]
