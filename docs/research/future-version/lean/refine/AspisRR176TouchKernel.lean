@@ -24,11 +24,24 @@ theorem projected_guesses (M G : Nat) (pick : Fin G → Fin M)
         then (1:ℚ) else 0) ≤ (Q:ℚ)*G/(2:ℚ)^256 := by
   have union := Round123.finite_union (fun (values : Fin M → State) (i : Fin G) =>
     ∃ q ∈ queries i, bytes (values (pick i)) = Round123.seedSuffix q)
-  have same (values : Fin M → State) :
-      (∃ i q, q ∈ queries i ∧ bytes (values (pick i)) = Round123.seedSuffix q) ↔
-      (∃ i, ∃ q ∈ queries i, bytes (values (pick i)) = Round123.seedSuffix q) := by
-    constructor <;> rintro ⟨i,q,mem,eq⟩ <;> exact ⟨i,q,mem,eq⟩
-  apply le_trans union
+  have first : mean (fun values : Fin M → State =>
+      if ∃ i q, q ∈ queries i ∧ bytes (values (pick i)) = Round123.seedSuffix q
+        then (1:ℚ) else 0) ≤
+      ∑ i : Fin G, mean (fun values : Fin M → State =>
+        if ∃ q ∈ queries i, bytes (values (pick i)) = Round123.seedSuffix q
+          then (1:ℚ) else 0) := by
+    convert union using 1
+    · apply mean_congr
+      intro values
+      by_cases hit : ∃ i q, q ∈ queries i ∧
+          bytes (values (pick i)) = Round123.seedSuffix q <;> simp [hit]
+    · apply Finset.sum_congr rfl
+      intro i _
+      apply mean_congr
+      intro values
+      by_cases hit : ∃ q ∈ queries i, bytes (values (pick i)) = Round123.seedSuffix q <;>
+        simp [hit]
+  apply le_trans first
   calc
     _ = ∑ i : Fin G, mean (fun value : State =>
         if ∃ q ∈ queries i, bytes value = Round123.seedSuffix q then (1:ℚ) else 0) := by
