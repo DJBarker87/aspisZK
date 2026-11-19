@@ -9,6 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
+section Terminal
 attribute [local irreducible] mean Round176.HashTree.perfect Round176.HashTree.program
   Round168.campaign Round168.Fixed.campaign Round174.stagedTable
   Round163Core.indexedLog Round163Core.indexedValue pairTreeLog Round168.Fixed.saltAt
@@ -55,8 +56,9 @@ theorem fixed_pair_terminal_product {O : Type} (coins : Fin Round168.coinCount)
   fixed_pair_product coins salt labels (fun r =>
     lazyMean (post r.2) (Round167.cacheWrites r.1 (Round174.stagedTable coins salt labels)) (score r))
 
+end Terminal
 namespace RootFactor
-attribute [local reducible] Round176.HashTree.perfect
+open Round176.HashTree
 
 abbrev Body (a : Nat → Bytes) (t : Table Bytes State) (n i : Nat) :=
   PartialTree.Samples a t (perfect n (2*i)) × PartialTree.Samples a t (perfect n (2*i+1))
