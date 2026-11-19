@@ -3,7 +3,7 @@ import AspisRR171PublicationFinding
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round171
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 FS2.Duplex AspisV8PairedCommitment
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 attribute [local instance] Classical.propDecidable
@@ -96,18 +96,18 @@ theorem fresh_log_nodup (t : Table I A) (tr : List (I × A))
     rcases entry with ⟨key,answer⟩
     apply List.nodup_cons.mpr
     refine ⟨fresh_log_no_repeat _ rest fresh.2 key ?_,ih _ fresh.2⟩
-    simp only [put,if_pos rfl,ne_eq,Option.some_ne_none,not_false_eq_true]
+    simp [put]
 
 /-- The one-leaf publication has the corrected unnormalized law for EVERY
 nonnegative joint observable, including a collision-exclusion indicator. -/
 theorem oneLeaf_off_collision_domination
-    (salt : AspisV8R19.DuplexFrames.State)
-    (score : AspisV8R19.DuplexFrames.State × AspisV8R19.DuplexFrames.State → ℚ)
+    (salt : State)
+    (score : State × State → ℚ)
     (positive : ∀ r, 0 ≤ score r) :
     lazyMean (oneLeaf salt) emptyTable (fun r =>
       if r.2.1 ≠ r.2.2 then score r.2 else 0) ≤
-      mean (fun label : AspisV8R19.DuplexFrames.State =>
-        mean (fun root : AspisV8R19.DuplexFrames.State => score (label,root))) := by
+      mean (fun label : State =>
+        mean (fun root : State => score (label,root))) := by
   rw [oneLeaf_product]
   apply mean_mono
   intro label
