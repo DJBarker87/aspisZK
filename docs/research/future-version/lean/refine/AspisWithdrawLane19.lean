@@ -49,7 +49,7 @@ theorem invariant_lane_image19 (target : InvariantFrontierGoal19)
   simp only [array_len12,lane_size12,bind_ok,bne_self_eq_false,Bool.false_eq_true,ite_false]
   simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
     version,POOL_V1_PAIR_FOREST_LANE_VERSION,bne_self_eq_false]
-  unfold POOL_V1_PAIR_FOREST_LANE_COUNT aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
+  unfold POOL_V1_PAIR_FOREST_LANE_COUNT aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_DEPTH
   simp only [lane,lift,bind_ok,lane_id_guard3 laneId laneRange,ite_false,
     count,cast8_3,depth,cast20_3,bne_self_eq_false,Bool.false_eq_true]
   simp only [format,binding_success3,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
