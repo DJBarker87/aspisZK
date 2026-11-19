@@ -30,8 +30,6 @@ theorem sbox_loops_same3 (constants state : Array U32 16#usize) (it : core.ops.r
   unfold aspis_statement.poseidon2.permute_optimized_untraced_loop2_loop0
     aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0
   congr 1
-  funext ⟨iter,node⟩
-  exact sbox_bodies_same3 constants node iter
 
 #print axioms loop_cont3
 #print axioms loop_done3
