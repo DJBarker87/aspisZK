@@ -36,11 +36,14 @@ theorem first_receipt (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byt
   have logFirst := first_indexed_log (Round157.base 0) H 18
   have global : (run H (Round158.campaign input D)).1[1]? = some (Round158.probe,H Round158.probe) := by
     rw [(Round158.actual input D H).1]
+    simp only [List.cons_append,List.append_assoc,List.getElem?_cons_succ]
     rw [List.getElem?_append_left (by
-      rw [(Round157.tracked_source H).1,Round157.joint_log_length]; omega)]
-    rw [(Round157.tracked_source H).1,Round157.jointLog,List.getElem?_append_left (by
-      rw [List.length_append,Round157.indexed_log_length]; omega),
-      List.getElem?_append_left (by rw [Round157.indexed_log_length]; norm_num [Round89.cellCount])]
+      rw [(Round157.tracked_source H).1,Round157.jointLog]
+      simp only [List.length_append,List.length_cons,List.length_nil]
+      omega)]
+    rw [(Round157.tracked_source H).1,Round157.jointLog]
+    simp only [List.append_assoc]
+    rw [List.getElem?_append_left (by rw [Round157.indexed_log_length,Round155.count18]; omega)]
     exact logFirst
   refine ⟨H Round158.probe,false,false,(H Round158.probe,[]),?_,?_,?_⟩
   · change (Round158.firstTrack H).2.1.privateRun.eventAt 0 = _
@@ -53,7 +56,7 @@ theorem first_receipt (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byt
     exact first_indexed_event _ _ _ _
   · simp only [Round50.receivedAt,List.take_zero,List.flatMap_nil,List.foldl_nil,firstInvocation,
       Round158.firstHistory,Round157.firstHistory,Round155.sampledHistory]
-    change (put emptyTable [] (H [])) (firstLeaf H).address |>.getD (H Round158.probe) = (firstLeaf H).label
+    change ((put emptyTable [] (H [])) (firstLeaf H).address).getD (H Round158.probe) = (firstLeaf H).label
     have addr : (firstLeaf H).address = Round158.probe := rfl
     have ne : Round158.probe ≠ [] := by
       simp only [Round158.probe,Round157.probe,Round157.indexedAddress,Leaf.address,
