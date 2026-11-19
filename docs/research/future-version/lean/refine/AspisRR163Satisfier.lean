@@ -28,8 +28,9 @@ theorem call_nonempty (H : Bytes → State) (h : History) (agree : TableAgrees H
     Round155.fixed_public_source h agree
   refine ⟨l,(Round163Core.indexedBuild (salts h) b H root 18 0 0).event,root,?_,rfl,?_,?_⟩
   · simpa only [callCode,Round163Core.publishedCode] using shaped.2.2.1
-  · simpa only [callCode,Round163Core.publishedCode] using shaped.2.1
-  · simp only [callCode,Round163Core.publishedCode,shaped.2.2.2.1,List.length_cons,List.length_nil]
+  · simpa only [callCode,Round163Core.publishedCode,l,Round163Core.indexedLeaf,Round89.uniformLeaf,b,root] using shaped.2.1
+  · have len := congrArg List.length shaped.2.2.2.1
+    simpa only [callCode,Round163Core.publishedCode,b,List.length_cons,List.length_nil] using len
 
 theorem two_source_calls (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     ∃ (v w : Invocation SRun) (l m : Leaf) (e d : Nat) (root other : State),
