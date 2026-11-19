@@ -74,21 +74,17 @@ theorem source_write_bounds17 (a : Fin 8 → solana_account_info.AccountInfo)
     pair_forest.created_or_account_data_len_v1] at success
   accepted_steps success
   all_goals
-    match goal with
-    | hl : pair_forest.account_data_len_v1 (a 1) = .ok (.Ok ?laneLen),
-      hp : pair_forest.account_data_len_v1 (a 2) = .ok (.Ok ?pageLen),
-      lf : pair_forest.write_range_fits_v1 ?laneLen _ _ _ = .ok true,
-      pf : pair_forest.root_page_write_fits_v1 _ ?pageLen = .ok true |- _ =>
-      have rootFits := pf
-      unfold pair_forest.root_page_write_fits_v1 at rootFits
-      simp only [lift,bind_ok] at rootFits
-      accepted_steps rootFits
-      all_goals
-        have laneFit := range_fits17 laneLen (0#usize) (768#usize) (Array.to_slice inputs.next_lane_image) lf
-        have rootFit := range_fits17 pageLen append.root_start append.root_end (Array.to_slice append.root_bytes) (by assumption)
-        have filledFit := range_fits17 pageLen append.filled_start append.filled_end (Array.to_slice append.filled_bytes) (by assumption)
-        exact ⟨laneLen,pageLen,hl,hp,laneFit.1,laneFit.2.1,laneFit.2.2,
-          rootFit.1,rootFit.2.1,rootFit.2.2,filledFit⟩
+    rename_i laneLen hl sl pageLen hp sp lf sf pf sw unit hw
+    have rootFits := pf
+    unfold pair_forest.root_page_write_fits_v1 at rootFits
+    simp only [lift,bind_ok] at rootFits
+    accepted_steps rootFits
+    all_goals
+      have laneFit := range_fits17 laneLen (0#usize) (768#usize) (Array.to_slice inputs.next_lane_image) lf
+      have rootFit := range_fits17 pageLen append.root_start append.root_end (Array.to_slice append.root_bytes) (by assumption)
+      have filledFit := range_fits17 pageLen append.filled_start append.filled_end (Array.to_slice append.filled_bytes) (by assumption)
+      exact ⟨laneLen,pageLen,hl,hp,laneFit.1,laneFit.2.1,laneFit.2.2,
+        rootFit.1,rootFit.2.1,rootFit.2.2,filledFit⟩
 
 #print axioms range_fits17
 #print axioms entry_length17
