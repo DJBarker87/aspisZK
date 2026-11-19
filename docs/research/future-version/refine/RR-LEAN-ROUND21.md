@@ -8815,3 +8815,25 @@ adversary; it is not a statement about all adversaries.
 Still open for obligation 12: blindness for a general campaign (published roots and retained caches, with round
 167's corrected stopping rule), from which the terminal-arm eps follows for every adversary.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 169 (partial): exact blindness fails by an honest-node alias; corrected with an explicit birthday-type allowance (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. The every-adversary terminal-arm
+target is NOT proved.
+Finding (publication_blindness_counterexample, embedded in honest code with secret seeds and four oracle-derived salts
+and salted leaves): the hidden labels are NOT exactly uniform after the roots are published. If two unopened leaf
+labels happen to be equal (possible even with injective salts, probability 1/2^256 per pair), the parents built on
+them hash the same input and the published roots are equal; so root equality leaks label equality before any
+suffix query. This is a model observation about an honest hashing sub-experiment, not an attack and not a lower
+bound on the terminal arm: the leak occurs only on an event of birthday-size probability.
+Corrected and proved: when the honest parent inputs are distinct, the published roots have the independent product
+law and blindness holds for ANY suffix, terminal verifier included (fresh_roots_law, fresh_roots_boundary_blindness);
+the excluded branch costs exactly 1/2^256 per pair (honest_parent_alias_mass), with a general allowance
+(boundary_alias_bound). On round 168's tree, global pairwise distinctness of honest parent inputs fails on a branch of
+the exact law (campaign_honest_parent_alias), so it must be charged, not assumed.
+Next: whether the existing Collision event (charged at 6 Q^2/256^32 in the END theorem) already covers equal honest
+parent inputs; if so this allowance is paid there and must not be charged twice; if not, a birthday term over the
+campaign's honest hashed inputs is added once. Then the publication factorization for the campaign and the
+every-adversary terminal eps.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
