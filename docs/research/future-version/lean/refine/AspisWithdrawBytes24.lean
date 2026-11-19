@@ -28,9 +28,9 @@ theorem little_endian_from_bytes24 (bytes : List U8) :
       rw [Nat.mul_add,Nat.pow_add]
       norm_num only [Nat.mul_one,Nat.reducePow]
       omega
-    trace_state
-    simp only [List.map_cons,BitVec.fromLEBytes,BitVec.toNat_or,BitVec.toNat_setWidth,
-      BitVec.toNat_shiftLeft,List.length_cons,List.length_map,Nat.shiftLeft_eq]
+    dsimp only [List.map_cons,BitVec.fromLEBytes]
+    rw [BitVec.toNat_or,BitVec.toNat_setWidth,BitVec.toNat_shiftLeft,BitVec.toNat_setWidth]
+    simp only [List.length_cons,List.length_map,Nat.shiftLeft_eq]
     rw [Nat.mod_eq_of_lt (by exact lt_of_lt_of_le low (Nat.pow_le_pow_right (by decide) (by omega))),
       Nat.mod_eq_of_lt (by simpa only [List.length_map] using lt_of_lt_of_le high (Nat.pow_le_pow_right (by decide) (by omega))),
       Nat.mod_eq_of_lt bound]
