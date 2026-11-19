@@ -12,7 +12,7 @@ open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRefine OraclePortStoredExperimentC4
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round163Core.indexedValue Round163Core.jointRun
-  Round163Core.jointLog readAll inputs sample callCode (campaign seedTape) (indexedValue seedTape) (jointRun seedTape) (jointLog seedTape)
+  Round163Core.jointLog readAll inputs sample callCode campaign indexedValue jointRun jointLog
 
 def T (seedTape : Nat → State) (D : LiteralByteProtocol.Decoder) := (campaign seedTape) (Round158.acceptedInput D) D
 
