@@ -59,8 +59,7 @@ theorem dispatch22 (fixed : Fixed10) (pool loader : solana_pubkey.Pubkey)
   unfold ObsLoaderMap22 at mapNone
   unfold pair_forest_dispatch.plan_pair_forest_terminal_dispatch_v1
   simp only [encoded,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,bind_ok]
-  simp only [alloc.slice.Slice.to_vec,alloc.slice.Slice.to_vec_in,bytesVec,bind_ok]
-  simp only [bind_ok]
+  simp only [alloc.slice.Slice.to_vec,Slice.clone,bytesVec,bind_ok]
   unfold pair_forest_dispatch.plan_pair_forest_terminal_dispatch_with_bytes_v1
   simp [poolBytes,transportOk,programOk,distinct,verifierBytes,authenticated,masterBytes,
     AspisX2.registry.AuthenticatedVerifierSelectionV1.matches_verifier_owner,
