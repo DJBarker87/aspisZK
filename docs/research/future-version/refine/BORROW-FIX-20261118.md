@@ -2338,3 +2338,40 @@ the same tuple. Whole-handler success, the full antecedent and full observation 
 Rows: candidate row C (Option-U64 equality, "Comparing two optional whole numbers for equality never fails and gives
 the right answer.") was put to the owner by the landing lead and is NOT yet adopted; A and B likewise.
 No suspension is lifted. Status: target not yet established.
+
+## Round 20
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; withdrawal's existing consumer is `withdraw_layer2_with_debit18`.
+not decided — the exact missing positive composition is `MarkerConsumptionBoundary20` at marker consumption/address planning, on the same corrected tuple.
+
+`relative_layout_and_consistent20` reuses `relative_load_and_consistent19` unchanged and joins the actual current-page validator and full SamePage layout, with independent `ObsLoadConsistent19` and `ObsLayoutConsistent20`. The 8256-byte page uses the loaded lane's root and the existing POOL-HASH codec. Stored-hint CREATE returns account 3; the checkpoint/request/master bindings and account-1 CREATE are retained.
+
+A conditional diagnostic proves round 19's shared executable-loader metadata cannot pass both payer/System and Token prechecks when native and BPF loader identities differ. `Accounts20` corrects System/payer owners while preserving every supplied key and data handle. Load locality and transport, the corrected payer check and the program-owned zero-marker classifier compile. Work continued after the finding; the final joint layout result uses the corrected tuple.
+
+The marker SHA/packed-seed/UTF8/create_with_seed composition remains unjoined. The local marker classifier is not a successful marker plan. Prepare, verifier transport, signed settlement, writes, HandlerSuccess, the whole WithdrawAntecedent18 and full-handler observation consistency remain open. The adopted METAS Token frame and deposit WritePhysicalAdmission16/joint witness from round 18 are reused with their accepted receipts.
+
+[Round record](BORROW-FIX-ROUND20-20261118.md), [receipts](BORROW-FIX-ROUND20-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND20-20261118-evidence/STATEMENTS.md).
+
+No suspension is lifted. Status: target not yet established.
+
+landing check exits 0.
+
+## Lead review of round 20 (partial): current page and SamePage layout joined; vacuity still undecided at marker consumption (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Ten modules, clean in X21; checker raised-limits line, verbatim:
+"raised limits: [('set_option maxHeartbeats 400000 in', 2)]": two DECLARATION-scoped options in
+AspisWithdrawUnique20.lean, each with the comment "The bounded row traverses seventeen symbolic key positions; no
+byte or hash reduction" (the 17-account uniqueness scan, one symbolic row per position). Accepted as scoped and
+explained; no file-level option.
+Consumer, named first: Layer 2 through withdraw_layer2_with_debit18; nothing new feeds it. Vacuity: NOT DECIDED.
+Proved, on the same tuple: relative_layout_and_consistent20: round 19's load transported to corrected entry
+metadata, the actual current-page validation (the 8,256-byte page with the loaded lane root, via POOL-HASH's page
+decoder), the 17-key uniqueness scan, and the complete SamePage layout; independent consistency of the prefix
+observations.
+Finding (conditional): round 19's choice of a shared loader for the System program contradicts the payer/System
+precheck under the adopted key-equality row and the observed loader constants (shared_loader_no_joint20); corrected
+metadata used from here on. It is a defect of the witness's choice, not of the code.
+Stopped at: marker consumption (plan_pair_forest_nullifier_marker_consumption_v1, the marker address by SHA-256,
+UTF-8 and create_with_seed): MarkerConsumptionBoundary20 open.
+Candidate rows A, B and C remain with the owner, not adopted. No suspension is lifted.
+Status: target not yet established.
