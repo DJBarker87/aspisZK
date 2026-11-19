@@ -1,5 +1,6 @@
 import AspisRR163Cuts
 import AspisRR163End
+import AspisRR163Saves
 
 set_option autoImplicit false
 noncomputable section
@@ -57,14 +58,8 @@ theorem actual_carries_saves (input : OraclePortStoredExperimentC4.Input) (D : L
       (carry : Round95.Carries {jointRun b 18 H Round155.fixedPublic with result := result} id) :
       ∃ root pos label, .save id root pos label ∈ Round47.trace Round155.fixedPublic h
         (Round47.replay Round155.fixedPublic h {jointRun b 18 H Round155.fixedPublic with result := result}) := by
-    have same := Round163Core.joint_ids (saltAt H b) b H 18 Round155.fixedPublic id carry
-    let l := indexedLeaf b H 0 (H (indexedAddress b H 0)) (indexedValue b H 18 0)
-    have saved : Round49.Saved {jointRun b 18 H Round155.fixedPublic with result := result} .C1 l :=
-      Round163Core.joint_saved (saltAt H b) b H 18 _ h agree 0 l (Round163Core.indexed_first (saltAt H b) b H _ 18)
-    have trace := Round155.saved_trace Round155.fixedPublic h _ .C1 l saved
-    refine ⟨l.root,l.position,l.label,?_⟩
-    rw [same]
-    exact trace
+    apply carried_save (saltAt H b) b H h agree result id
+    simpa only [jointRun] using carry
   rw [(actual input D H).2.2] at mem
   simp only [List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at mem
   rcases mem with rfl | rfl
