@@ -4,6 +4,8 @@ import AspisPoolHashValidate3
 /-! Reconstruction and validation join at the first non-carry level.
 Canonical digests do not imply the empty-chain premise. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.PoolHash3
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
@@ -46,8 +48,8 @@ theorem reconstruction_join3 (tree : Tree12) (empty : EmptyRoots12) (level : Usi
     apply UScalar.eq_of_val_eq
     simp only [index_val3,UScalar.ofNatCore_val_eq]
   unfold IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level
-  simp only [cap,bind_ok,low,ite_false,zle,le,empty_read_level3 _ _ (by scalar_tac),
-    empty_read_level3 _ _ hl]
+  simp only [cap,bind_ok,low,ite_false,zle,le,empty_read_level3 empty (0#usize) (by scalar_tac),
+    empty_read_level3 empty level hl]
   have join := reconstruction_prefix3 tree.next_leaf_index tree.frontier empty level.val hl chain zeros
   rw [idx,zeroIdx,←depth] at join
   rw [join]
