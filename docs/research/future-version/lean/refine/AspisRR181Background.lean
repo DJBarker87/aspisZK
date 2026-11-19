@@ -51,16 +51,16 @@ theorem cache_lookup (H : Bytes → State) (log : List (Bytes × State))
     exact mem (List.mem_map.mpr ⟨e,he,same.symm⟩)
 
 theorem project_consistent_cache (H : Bytes → State) (danger : Bytes → Prop)
-    (full public : List (Bytes × State))
+    (full shownLog : List (Bytes × State))
     (consistent : ∀ e ∈ full, e.2 = H e.1)
-    (subset : ∀ e ∈ public, e ∈ full)
-    (shape : ∀ e ∈ full, e ∈ public ∨ danger e.1) :
+    (subset : ∀ e ∈ shownLog, e ∈ full)
+    (shape : ∀ e ∈ full, e ∈ shownLog ∨ danger e.1) :
     ∀ input, ¬ danger input →
       Round167.cacheWrites full emptyTable input =
-        Round167.cacheWrites public emptyTable input := by
+        Round167.cacheWrites shownLog emptyTable input := by
   intro input safe
-  rw [cache_lookup H full consistent,cache_lookup H public (fun e he => consistent e (subset e he))]
-  have support : input ∈ full.map Prod.fst ↔ input ∈ public.map Prod.fst := by
+  rw [cache_lookup H full consistent,cache_lookup H shownLog (fun e he => consistent e (subset e he))]
+  have support : input ∈ full.map Prod.fst ↔ input ∈ shownLog.map Prod.fst := by
     constructor
     · intro mem
       obtain ⟨e,he,same⟩ := List.mem_map.mp mem
