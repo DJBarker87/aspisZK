@@ -65,6 +65,35 @@ theorem sourceBudget (f : Public → SRun → Input) (σ : Leaf → Nat → Stat
   rw [code_eval]
   exact Round163Core.sourceBudget σ b seed x h H
 
+def runs (f : Public → SRun → Input) (σ : Leaf → Nat → State) (b : Leaf)
+    (x : Public) (h : History) : Law SRun :=
+  Round155.runLaw (code f σ b 0 x h) h.table
+
+theorem law (f : Public → SRun → Input) (σ : Leaf → Nat → State) (b : Leaf) :
+    ConditionalTableLawFixed (Round47.simulator (runs f σ b)) 1 (code f σ b) := by
+  have same (x : Public) (h : History) :
+      Round47.simulator (runs f σ b) x h = Round155.outputs (code f σ b 0 x h) h.table := by
+    simp only [Round47.simulator,runs,Round155.runLaw,List.map_map,Function.comp_def]
+    conv_rhs => rw [← List.map_id (Round155.outputs (code f σ b 0 x h) h.table)]
+    apply List.map_congr_left
+    intro ow mem
+    obtain ⟨H,_,eq⟩ := Round155.outputs_witness _ _ ow mem
+    have rep : (eval H (code f σ b 0 x h)).2 =
+        Round47.replay x h (eval H (code f σ b 0 x h)).2.privateRun := by
+      rw [code_eval]
+      have old := Round163Core.replay_output σ b 18 x h H
+      change (eval H (Round163Core.code σ b 0 x h)).2 = _ at old
+      conv_lhs => rw [old]
+      rfl
+    rw [eq] at rep
+    exact Prod.ext rep.symm rfl
+  refine ⟨by omega,?_,?_⟩
+  · intro x h; rw [same]; exact Round155.outputs_isLaw _ _
+  · intro x h score
+    rw [same,Round155.outputs_score]
+    simp only [AspisV8R19.OracleResampling.mean,Fin.sum_univ_one,Fintype.card_fin,
+      Nat.cast_one,div_one]
+
 /-- A publication can copy a structured save without adding an opening. -/
 def copyAt (j : Nat) (x : Public) (r : SRun) : Input :=
   let label := match r.eventAt j with | some (.commit _ l _ _ _ _) => l.label | _ => 0
@@ -123,6 +152,7 @@ theorem staged_publication_counterexample :
 #print axioms classified
 #print axioms provider
 #print axioms sourceBudget
+#print axioms law
 #print axioms copied_commit
 #print axioms copied_hidden_unshown
 #print axioms staged_publication_counterexample
