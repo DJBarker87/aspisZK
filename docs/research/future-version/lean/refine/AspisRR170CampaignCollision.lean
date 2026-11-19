@@ -11,7 +11,9 @@ open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] Round168.Fixed.indexedAddress Round168.Fixed.indexedValue
-  Round168.Fixed.saltAt Round102.install
+  Round168.Fixed.saltAt Round102.install Round168.Fixed.campaign Round168.campaign
+  Round168.Fixed.callCode Round168.Fixed.sample Round168.Fixed.readAll
+  Round163Core.indexedValue Round163Core.jointRun Round163Core.jointLog
 
 /-- Symbolic leaf coverage; no concrete height-18 tree is normalized. -/
 theorem indexed_leaf_issued (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes → State)
@@ -49,8 +51,10 @@ theorem campaign_leaf_issued (t : Nat → State)
     (a,H a) ∈ (run H (Round168.Fixed.campaign t f D)).1 := by
   intro a
   rw [(Round168.Fixed.actual t f D H).1]
-  apply List.mem_append_right
   apply List.mem_append_left
+  apply List.mem_append_left
+  apply List.mem_append_left
+  apply List.mem_append_right
   rw [(Round168.Fixed.tracked_source t H).1]
   apply List.mem_append_left
   have mem := indexed_leaf_issued (Round168.Fixed.saltAt t H (Round156.base 0))
@@ -78,6 +82,12 @@ theorem campaign_alias_paid (coins : Fin Round168.coinCount)
     let j : Fin Round168.Fixed.N := ⟨4,by decide⟩
     have ai := Round168.actual_leaf_address coins salt (fun _ => 0) good H i
     have bj := Round168.actual_leaf_address coins salt (fun _ => 0) good H j
+    have di : i.val / Round168.Fixed.L = 0 := rfl
+    have mi : i.val % Round168.Fixed.L = 2 := rfl
+    have dj : j.val / Round168.Fixed.L = 0 := rfl
+    have mj : j.val % Round168.Fixed.L = 4 := rfl
+    simp only [di,mi] at ai
+    simp only [dj,mj] at bj
     change a = Round168.leafAddress salt i at ai
     change b = Round168.leafAddress salt j at bj
     rw [ai,bj]
@@ -117,12 +127,15 @@ theorem campaign_noninjective_salt_paid (coins : Fin Round168.coinCount)
     rw [Round168.campaign_eq,(Round168.Fixed.actual _ f D K).1]
     rcases either with first | second
     · apply List.mem_append_left
+      apply List.mem_append_left
+      apply List.mem_append_left
+      apply List.mem_append_left
       simpa only [Round168.address,Round168.Fixed.address,first] using
         Round168.Fixed.sample_read (Round168.expand (Round168.decodeCoins coins)) K 0
           (i.val % Round168.Fixed.L) bound
-    · apply List.mem_append_right
-      apply List.mem_append_right
+    · apply List.mem_append_left
       apply List.mem_append_left
+      apply List.mem_append_right
       simpa only [Round168.address,Round168.Fixed.address,second] using
         Round168.Fixed.sample_read (Round168.expand (Round168.decodeCoins coins)) K 1
           (i.val % Round168.Fixed.L) bound
