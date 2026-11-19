@@ -36,8 +36,12 @@ theorem verify_from_calls22 (pool : solana_pubkey.Pubkey)
     pair_forest.verify_terminal_v1 hostRuntime pool (Entry18 a) inputs
       (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩) slot () =
       .ok (.Ok (VerifiedImage21 result nextImage resultImage),()) := by
-  have add7 : Usize.wrapping_add 7#usize 2#usize = 9#usize := by rfl
-  have add16 : Usize.wrapping_add 16#usize 1#usize = 17#usize := by rfl
+  have add7 : Usize.wrapping_add 7#usize 2#usize = 9#usize := by
+    apply UScalar.eq_of_val_eq
+    simp [Usize.wrapping_add_val_eq,small_mod12 9 (by decide)]
+  have add16 : Usize.wrapping_add 16#usize 1#usize = 17#usize := by
+    apply UScalar.eq_of_val_eq
+    simp [Usize.wrapping_add_val_eq,small_mod12 17 (by decide)]
   have registrySlice : core.slice.index.Slice.index
       (core.slice.index.SliceIndexRangeUsizeSlice solana_account_info.AccountInfo) (Entry18 a)
       ⟨7#usize,9#usize⟩ = .ok (Registry18 a) := by
@@ -53,12 +57,15 @@ theorem verify_from_calls22 (pool : solana_pubkey.Pubkey)
       (VerifierCheckpoint18 a) inputs.request slot = .ok (.Ok ⟨result,Array.to_slice resultImage⟩,()) := by
     simp only [pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.verify,
       pair_forest_dispatch.dispatch_pair_forest_terminal_readonly_v1,dispatched,
-      core.result.Result.Insts.CoreOpsTry.branch,invoked,bind_ok]
+      core.result.Result.Insts.CoreOpsTry.branch,invoked,bind_ok,uncurry_apply_pair]
+  have at0 : Slice.index_usize (Entry18 a) 0#usize = .ok (a 0) := by simp [Entry18,Slice.index_usize]
+  have at1 : Slice.index_usize (Entry18 a) 1#usize = .ok (a 1) := by simp [Entry18,Slice.index_usize]
+  have at2 : Slice.index_usize (Entry18 a) 2#usize = .ok (a 2) := by simp [Entry18,Slice.index_usize]
+  have at9 : Slice.index_usize (Entry18 a) 9#usize = .ok (a 9) := by simp [Entry18,Slice.index_usize]
+  have at10 : Slice.index_usize (Entry18 a) 10#usize = .ok (a 10) := by simp [Entry18,Slice.index_usize]
   unfold pair_forest.verify_terminal_v1
-  simp only [Layout18,add7,add16,lift,bind_ok,registrySlice,checkpointSlice]
-  simp only [hostRuntime,Entry18,Slice.index_usize,Slice.from_val,List.ofFn_succ,Fin.val_zero,
-    Fin.val_succ,Fin.val_last]
-  simp [hostCall,pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value,validated,
+  simp only [Layout18,add7,add16,lift,bind_ok,registrySlice,checkpointSlice,at0,at1,at2,at9,at10]
+  simp [pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1,hostCall,pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value,validated,
     pair_forest.next_lane_image_box_v1,nextOk,nextEncoded,pair_forest.terminal_result_bytes_box_v1,
     resultEncoded,VerifiedImage21,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
@@ -82,10 +89,10 @@ theorem handler_from_stages22 (pool : solana_pubkey.Pubkey)
     (returnSet : solana_program.program.set_return_data (Array.to_slice verified.result_bytes) = .ok ()) :
     pair_forest.process_pair_forest_terminal_v1 solana pool (Entry18 a) wire slot rent runtime = .ok (.Ok (),runtime) := by
   have at0 : Slice.index_usize (Entry18 a) 0#usize = .ok (a 0) := by simp [Entry18,Slice.index_usize]
-  simp only [pair_forest.process_pair_forest_terminal_v1,pair_forest.process_pair_forest_terminal_with_host_v1,
+  simp [pair_forest.process_pair_forest_terminal_v1,pair_forest.process_pair_forest_terminal_with_host_v1,
     loaded,prepared,checked,at0,Layout18,settled,nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker,
-    written,hostRuntime,pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data,
-    returnSet,lift,bind_ok]
+    written,pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1,pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data,
+    returnSet,lift,bind_ok,uncurry_apply_pair]
 
 #print axioms verify_from_calls22
 #print axioms handler_from_stages22
