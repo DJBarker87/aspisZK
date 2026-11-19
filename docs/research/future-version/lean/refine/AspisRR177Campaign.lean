@@ -99,21 +99,20 @@ theorem cell_address_width (tape : Nat → State) (H : Bytes → State)
   rw [callLeafAddress,Round176.indexed_address_frame]
   simp only [List.length_append,List.length_cons,List.length_nil,List.length_replicate,bytes_length]
 
-/-- A cached tree cell is one of exactly the pre-sampled eligible labels.
-Every other cell is a logical first-write coordinate. This includes all
-evaluated children, rather than only the leaves or the published roots. -/
-theorem campaign_cell_sample (coins : Fin Round168.coinCount)
-    (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
-    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
-    (H : Bytes → State) (a : Fin 2) (i : Tree.Cell fullTree) :
+/-- Structural bridge from an issued honest tree cell to its sampling stage. -/
+theorem issued_cell_sample {O : Type} (coins : Fin Round168.coinCount)
+    (p : Program Bytes State O) (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (H : Bytes → State) (a : Fin 2) (i : Tree.Cell fullTree)
+    (issued : let K := complete (Round174.stagedTable coins salt labels) H
+      let tape := Round168.expand (Round168.decodeCoins coins)
+      (cellAddress tape K a i,Tree.coordinates fullTree (callSamples tape K a) i) ∈ (eval K p).1) :
     let base := Round174.stagedTable coins salt labels
     let K := complete base H
     let tape := Round168.expand (Round168.decodeCoins coins)
     let input := cellAddress tape K a i
     let value := Tree.coordinates fullTree (callSamples tape K a) i
     (∃ j, input = Round174.hiddenAddress salt j ∧ value = labels j) ∨
-      ∃ k : Nat, (eval H (Round172.logicalReads base
-        (Round104.materialize (Round168.campaign coins f D)))).1[k]? = some (input,value) := by
+      ∃ k : Nat, (eval H (Round172.logicalReads base p)).1[k]? = some (input,value) := by
   intro base K tape input value
   have valueEq : value = K input := by
     exact (Tree.evaluated_coordinate _ _ _ _).trans (Round176.HashTree.value_address _ _ _)
@@ -121,9 +120,7 @@ theorem campaign_cell_sample (coins : Fin Round168.coinCount)
   | none =>
     right
     rw [valueEq]
-    apply logical_cell_coordinate _ base H input hit
-    rw [Round104.materialize_eval,Round168.campaign_eq]
-    have issued := campaign_cell_issued tape f D K a i
+    apply logical_cell_coordinate p base H input hit
     simpa only [input,value,valueEq] using issued
   | some answer =>
     left
@@ -143,6 +140,64 @@ theorem campaign_cell_sample (coins : Fin Round168.coinCount)
         omega
     · refine ⟨j,eq,?_⟩
       rw [valueEq,show K input = answer from complete_cached base H input answer hit,atLabel]
+
+/-- A cached tree cell is one of exactly the pre-sampled eligible labels.
+Every other cell is a logical first-write coordinate. This includes all
+evaluated children, rather than only the leaves or the published roots. -/
+theorem campaign_cell_sample (coins : Fin Round168.coinCount)
+    (f : OraclePortStoredExperimentC4.Input) (D : LiteralByteProtocol.Decoder)
+    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (H : Bytes → State) (a : Fin 2) (i : Tree.Cell fullTree) :
+    let base := Round174.stagedTable coins salt labels
+    let K := complete base H
+    let tape := Round168.expand (Round168.decodeCoins coins)
+    let input := cellAddress tape K a i
+    let value := Tree.coordinates fullTree (callSamples tape K a) i
+    (∃ j, input = Round174.hiddenAddress salt j ∧ value = labels j) ∨
+      ∃ k : Nat, (eval H (Round172.logicalReads base
+        (Round104.materialize (Round168.campaign coins f D)))).1[k]? = some (input,value) := by
+  apply issued_cell_sample coins _ salt labels H a i
+  rw [Round104.materialize_eval,Round168.campaign_eq]
+  exact campaign_cell_issued _ f D _ a i
+
+/-- Every suffix retains the original two honest tree logs. No condition
+on that suffix's inputs, outputs or queries is used. -/
+theorem two_call_tree_included {O : Type} (tape : Nat → State)
+    (post : Reply → Reply → Program Bytes State O) (H : Bytes → State)
+    (a : Fin 2) (entry : Bytes × State)
+    (mem : entry ∈ Round163Core.indexedLog
+      (Round168.Fixed.saltAt tape H (Round156.base a.val)) (Round156.base a.val) H 18 0) :
+    entry ∈ (eval H (Round174.twoCallProgram tape post)).1 := by
+  rw [Round174.two_call_eval]
+  apply List.mem_append_left
+  rw [Round174.pairLog]
+  have inCall : entry ∈ Round168.Fixed.jointLog tape (Round156.base a.val) 18 H Round155.fixedPublic :=
+    List.mem_append_left _ (List.mem_append_left _ mem)
+  rcases (show a.val = 0 ∨ a.val = 1 by omega) with eq | eq
+  · rw [eq,← (Round168.Fixed.tracked_source tape H).1] at inCall
+    exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ inCall))
+  · rw [eq,← (Round168.Fixed.tracked_source tape H).2.1] at inCall
+    exact List.mem_append_right _ inCall
+
+/-- The sampled-coordinate identification covers every public adversary
+continuation, including any terminal verifier placed in that continuation. -/
+theorem two_call_cell_sample {O : Type} (coins : Fin Round168.coinCount)
+    (post : Reply → Reply → Program Bytes State O)
+    (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
+    (H : Bytes → State) (a : Fin 2) (i : Tree.Cell fullTree) :
+    let base := Round174.stagedTable coins salt labels
+    let K := complete base H
+    let tape := Round168.expand (Round168.decodeCoins coins)
+    let input := cellAddress tape K a i
+    let value := Tree.coordinates fullTree (callSamples tape K a) i
+    (∃ j, input = Round174.hiddenAddress salt j ∧ value = labels j) ∨
+      ∃ k : Nat, (eval H (Round172.logicalReads base (Round174.twoCallProgram tape post))).1[k]? =
+        some (input,value) := by
+  apply issued_cell_sample coins _ salt labels H a i
+  rw [Tree.evaluated_coordinate,Round176.HashTree.value_address]
+  apply two_call_tree_included
+  rw [← Round176.HashTree.perfect_inputs]
+  exact List.mem_map.mpr ⟨_,List.mem_map.mpr ⟨_,Tree.subtree_mem fullTree i,rfl⟩,rfl⟩
 
 /-- Exact END submass after adaptive pre-sampling and logical first writes.
 Both noninjective salts and the original Collision indicator retain their
@@ -171,7 +226,10 @@ theorem charged_terminal_coordinate_law (coins : Fin Round168.coinCount)
 #print axioms install_source
 #print axioms campaign_cell_issued
 #print axioms cell_address_width
+#print axioms issued_cell_sample
 #print axioms campaign_cell_sample
+#print axioms two_call_tree_included
+#print axioms two_call_cell_sample
 #print axioms charged_terminal_coordinate_law
 end AspisRR.Round177
 end
