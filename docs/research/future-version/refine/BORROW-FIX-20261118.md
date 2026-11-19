@@ -2125,3 +2125,37 @@ What the result is still RELATIVE to, in full:
 This is NOT a satisfier of DepositLayer1Statement10 yet, and no clause of that statement is proved. When items 1 and
 3 are discharged and item 4's handle conditions are justified, it is one.
 No suspension is lifted. Status: target not yet established.
+
+## Round 15
+
+Consumer: Layer 2, through `deposit_layer2_plug11`.
+Answer (3): handler success holds relative to the retained rows and Obs,
+and Obs is consistent. Every Closed computation hypothesis is discharged.
+
+`relative_whole_and_consistent15`
+(`AspisDepositRelativeWitness15.lean:58`) preserves round 14's complete
+statement with `closed : Closed14` removed. `closed_targets15` supplies all
+nine members from POOL-HASH theorems. The fixed-table instance
+`fixed_empty_chain15` and corrected amount-one wire instance
+`request_wire_decodes15` compile too. The refuted arbitrary-table and
+wide-request propositions are not retained as hypotheses.
+
+Remaining classes: adopted `Fixed10` and owner decision 18 November item 11;
+candidate row A `PubkeyBytesTotality14`; candidate row B
+`dataHandlesDistinct14` / `refGuardsDistinct14`; the unchanged program/key
+and nonzero-binding domains. The same conditional S2 carried-cell/clone
+rows and primitive `Obs14` observations remain explicit in the conclusion.
+Their independent finite check is preserved. No unconditional deployed
+observation or Layer 1 clause is established.
+
+One new module compiles in X21, attempt `BFIX15-relative-witness-01`:
+exit 0, wall 0:01.60, peak RSS 4,734,212 KiB, swap 0, MemoryHigh 6 GiB,
+MemoryMax 8 GiB, MemorySwapMax 0. All four theorem axiom outputs were
+printed; the final closure contains the three standard logical axioms and
+52 pinned emitted declarations mapped individually to their rows.
+Accepted earlier proofs and receipts were reused without unchanged replay.
+
+The [round record](BORROW-FIX-ROUND15-20261118.md) gives full before/after
+statements, every remaining hypothesis by class, domain corrections and
+[receipts](BORROW-FIX-ROUND15-20261118-evidence/COMPILES.json).
+No suspension is lifted. Status: target not yet established.
