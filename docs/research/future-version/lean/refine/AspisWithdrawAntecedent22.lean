@@ -31,7 +31,7 @@ theorem antecedent_from_source22 (pool token : solana_pubkey.Pubkey)
     (different : pool ≠ token) (verifierPool : (a 9).key ≠ pool) (verifierToken : (a 9).key ≠ token)
     (owners : (a 2).owner = pool ∧ (a 3).owner = pool ∧ (a 4).owner = pool ∧ (a 12).owner = token)
     (tag : wire.val[5]? = some (2#u8))
-    (counter : ∃ prefix : Array U8 88#usize, ∃ suffix : Array U8 672#usize, images 2 = LaneCounter10 prefix suffix)
+    (counter : ∃ headBytes : Array U8 88#usize, ∃ tailBytes : Array U8 672#usize, images 2 = LaneCounter10 headBytes tailBytes)
     (zeroMarker : (images 4).val = List.replicate 208 (0#u8))
     (vaultImage : images 12 = (TokenImage10 base token (Head14 mint authority) 1#u8).copied_data.deref)
     (destinationImage : images 13 = (TokenImage10 base token (Head14 mint destination) 0#u8).copied_data.deref)
@@ -78,8 +78,8 @@ theorem antecedent_from_source22 (pool token : solana_pubkey.Pubkey)
       unique source bytes planEq sdk beforeV beforeD vInfo.2 dInfo.2,tokenId,
     runtimeRows.1,runtimeRows.2.1,top,rfl,rfl,runtimeRows.2.2,handler⟩
   · change SamePageEntry10 b (a 2).key 1
-    obtain ⟨prefix,suffix,counter⟩ := counter
-    have shape := lane_counter10 prefix suffix
+    obtain ⟨headBytes,tailBytes,counter⟩ := counter
+    have shape := lane_counter10 headBytes tailBytes
     refine ⟨?_,?_,by decide,by decide,by decide⟩
     · rw [entryData 2,counter]; exact shape.1
     · rw [entryData 2,counter]; exact shape.2
