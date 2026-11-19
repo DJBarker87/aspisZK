@@ -8,7 +8,8 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 attribute [local instance] Classical.propDecidable
-attribute [local irreducible] mean
+attribute [local irreducible] mean Round168.Fixed.sampleLog Round168.Fixed.inputs
+  Round168.Fixed.sample Round168.Fixed.readAll
 
 /-- Corrected structural form with a public background, fixed independently
 of hidden labels and seeds after the root list is fixed. The original class
@@ -112,9 +113,9 @@ theorem guarded_public_cell (danger : Bytes → Prop) (publicKey : Bytes)
     refine ⟨?_,ih (put t e.1 e.2) valid.2
       (fun q mem => consistent q (List.mem_cons_of_mem _ mem)) ?_
       (fun q mem => shape q (List.mem_cons_of_mem _ mem))⟩
-    · rcases shape e List.mem_cons_self with public | privateCell
+    · rcases shape e List.mem_cons_self with publicCell | privateCell
       · left
-        rw [public,head,public]
+        rw [publicCell,head,publicCell]
         exact publicHit
       · exact valid.1.elim (fun fresh => Or.inr ⟨fresh,privateCell⟩) Or.inl
     · by_cases eq : publicKey = e.1
@@ -132,9 +133,9 @@ theorem sampler_guarded_background {B : Nat} (labels : Fin B → State)
     by_cases eq : key = [] <;> simp [complete,put,emptyTable,eq]
   have valid := Round172.eval_read_log (Round168.Fixed.sample (Round168.expand seeds) a 0)
     (put emptyTable [] (H [])) H
-  rw [completeEq,Round168.Fixed.sample_eval] at valid
+  rw [completeEq,Round168.Fixed.sample_eval,← Round168.Fixed.sampleLog] at valid
   have consistent := FS.eval_consistent H (Round168.Fixed.sample (Round168.expand seeds) a 0)
-  rw [Round168.Fixed.sample_eval] at consistent
+  rw [Round168.Fixed.sample_eval,← Round168.Fixed.sampleLog] at consistent
   apply guarded_public_cell _ [] H _ _ valid consistent (by simp [put])
   intro entry mem
   exact (sampler_write_classification seeds H a entry mem).elim Or.inl
