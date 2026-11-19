@@ -62,9 +62,9 @@ LeafRead's logged answer. Its publication list is exactly Round132.shownFor;
 Round153.consumer_visibility retains the original same-instance KnownLabel.
 This is a deterministic END-observation projection, not a finite-table law.
 
-table_score_mono at50 proves supported-evaluation monotonicity with the
+table_score_mono at46 proves supported-evaluation monotonicity with the
 current table; its hypothesis is the pointwise score inequality it transports.
-bind_done_law at68 proves output projection for any program and current table,
+bind_done_law at69 proves output projection for any program and current table,
 with no Prop premise. These are generic integration helpers.
 
 terminal_bound at83 combines event_log_law, the round133 terminal inclusion,
