@@ -37,6 +37,21 @@ theorem captured_post_eval {O : Type} (tape : Nat → State)
         (Round168.Fixed.secondTrack tape H).2.1.reply) := by
   simp only [Round174.two_call_eval,Round87.capture_eval]
 
+theorem captured_post_log {O : Type} (tape : Nat → State)
+    (post : Reply → Reply → Program Bytes State O) (H : Bytes → State) :
+    (eval H (Round174.twoCallProgram tape (fun l r => Round87.capture (post l r)))).2.1 =
+      (eval H (post (Round168.Fixed.firstTrack tape H).2.1.reply
+        (Round168.Fixed.secondTrack tape H).2.1.reply)).1 :=
+  congrArg Prod.fst (captured_post_eval tape post H)
+
+theorem clean_score_one {O P : Type} (labels : Fin Round174.B → State) (iv : State) (Q : Nat)
+    (v : View Bytes State (View Bytes State O)) (w : View Bytes State P)
+    (clean : ¬ BinCombinedMerkleCollision.Coll iv Q w) (logs : v.1 = w.1)
+    (window : suffixWindow labels v.2.1) :
+    (1:ℚ) ≤ cleanSuffixScore labels iv Q v := by
+  have good : ¬ BinCombinedMerkleCollision.Coll iv Q v := fun bad => clean ((coll_log iv Q v w logs).mp bad)
+  rw [cleanSuffixScore,if_pos ⟨good,window⟩]
+
 theorem terminal_log_replay (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (log : List (Bytes × State)) (o : Outcome) (row : Program Bytes State Bool)
     (same : row = AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 o.forgery)
@@ -45,7 +60,7 @@ theorem terminal_log_replay (D : LiteralByteProtocol.Decoder) (H : Bytes → Sta
     (eval (OracleProgramReplay.oracleOf log)
       (AspisRR.experiment D AspisR33.dV_aspisR33 (.done o))).1 = (eval H row).1 := by
   have replay := OracleProgramReplay.eval_oracleOf H row log consistent sub
-  simpa only [same,AspisRR.experiment,eval_bind,eval,List.nil_append] using congrArg Prod.fst replay
+  simpa only [same,AspisRR.experiment,eval_bind,eval,List.nil_append,List.append_nil] using congrArg Prod.fst replay
 
 theorem end_suffix_log (tape : Nat → State) (f : Input)
     (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
@@ -84,6 +99,7 @@ theorem end_terminal_replay (tape : Nat → State) (f : Input)
   apply terminal_log_replay D H (run H T).1 (run H T).2.1.1
     (Round168.Fixed.terminal tape f D H)
   · rw [(Round168.Fixed.actual tape f D H).2.1]
+    unfold Round168.Fixed.terminal
     rfl
   · rw [projection]; exact FS.eval_consistent H _
   · intro input mem
@@ -114,8 +130,7 @@ theorem terminal_clean_score (coins : Fin Round168.coinCount)
     obtain ⟨input,answer,mem,j,window⟩ := (Round174.terminal_first_bad_iff labels D _).mp bad
     have suffixLog : v.2.1 = (Round168.Fixed.probe,K Round168.Fixed.probe) ::
         (eval K (Round168.Fixed.terminal tape f D K)).1 := by
-      rw [show v.2 = _ from captured_post_eval tape (endSuffix f D) K]
-      exact end_suffix_log tape f D K
+      exact (captured_post_log tape (endSuffix f D) K).trans (end_suffix_log tape f D K)
     have hitWindow : suffixWindow labels v.2.1 := by
       rw [suffixLog]
       refine ⟨j,input,answer,List.mem_cons_of_mem _ ?_,window⟩
@@ -124,12 +139,7 @@ theorem terminal_clean_score (coins : Fin Round168.coinCount)
     have logs : v.1 = (run K (Round168.campaign coins f D)).1 := by
       rw [Round168.campaign_eq]
       exact (captured_suffix_log tape (endSuffix f D) K).trans (end_program_log tape f D K)
-    have clean : ¬ BinCombinedMerkleCollision.Coll iv Round168.Fixed.Q v := by
-      intro collision
-      apply hit.2
-      change BinCombinedMerkleCollision.Coll iv Round168.Fixed.Q (Round56.view _)
-      exact (coll_log iv Round168.Fixed.Q v (Round56.view _) logs).mp collision
-    rw [cleanSuffixScore,if_pos (And.intro clean hitWindow)]
+    exact clean_score_one labels iv Round168.Fixed.Q v (Round56.view _) hit.2 logs hitWindow
   · rw [if_neg hit]
     exact clean_suffix_score_nonnegative labels iv _ _
 
@@ -170,6 +180,8 @@ theorem terminal_product_domination (coins : Fin Round168.coinCount)
 
 #print axioms coll_log
 #print axioms captured_post_eval
+#print axioms captured_post_log
+#print axioms clean_score_one
 #print axioms terminal_log_replay
 #print axioms end_suffix_log
 #print axioms end_program_log
