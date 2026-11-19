@@ -78,15 +78,17 @@ theorem registry_auth21 (fixed : Fixed10)
     simpa only [AspisX2.registry.pool_v1_verifier_entry_address,asref,EntrySeeds21,lift,bind_ok] using findE
   obtain ⟨o7,o8,s7,s8,w7,w8,e7,e8⟩ := readonly
   have and0 (x : U8) : (0#u8 &&& x) = 0#u8 := by apply UScalar.eq_of_val_eq; simp
-  simp [AspisX2.registry.authenticate_verifier_selection_v1,policy,policy3,policy_deployment_flag3,policy_registry_flag3,and0,
+  have immutableFlag : aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE = .ok 2#u8 := by decide
+  have pausedFlag : aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_PAUSED = .ok 1#u8 := by decide
+  unfold AspisX2.registry.authenticate_verifier_selection_v1
+  rw [policy]
+  simp [policy3,immutableFlag,pausedFlag,policy_deployment_flag3,policy_registry_flag3,and0,
     Registry18,Slice.len,Slice.index_usize,registryCtor,AspisX2.registry.require_readonly_registry_account,
     o7,o8,s7,s8,w7,w8,e7,e8,core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,
     core.cmp.PartialEq.ne.trait_default,eqRow,addressR,addressE,br,rr,be,re,decodedR,decodedE,
     Registry21,RegistryEntry21,masterBytes,core.array.equality.PartialEqArray.ne,byte_array_eq3,
     aspis_statement.pool_v1.verifier_registry.VerifierRegistryV1.is_immutable,
     aspis_statement.pool_v1.verifier_registry.VerifierRegistryV1.is_paused,
-    aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE,
-    aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_FLAG_PAUSED,
     aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_ENTRY_NO_RETIREMENT_SLOT,
     aspis_statement.pool_v1.verifier_registry.VerifierEntryStatusV1.Insts.CoreCmpPartialEqVerifierEntryStatusV1.eq,
     aspis_statement.pool_v1.verifier_registry.VerifierEntryStatusV1.read_discriminant,
