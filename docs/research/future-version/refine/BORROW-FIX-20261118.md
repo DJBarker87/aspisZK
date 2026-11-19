@@ -2162,3 +2162,19 @@ No suspension is lifted. Status: target not yet established.
 
 landing check exits 0.
 [LANDING.json](BORROW-FIX-ROUND15-20261118-evidence/LANDING.json).
+
+## Lead review of round 15: every computation hypothesis of the deposit witness discharged (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. One new module, clean in X21 (1.6 s, peak 4.7 GiB, no swap); landing check exits 0.
+Consumer, named first: Layer 2 through deposit_layer2_plug11.
+relative_whole_and_consistent15 (AspisDepositRelativeWitness15.lean:58) is round 14's witness with its Closed
+hypothesis removed: all nine members are now POOL-HASH theorems (closed_targets15), with the emitted fixed table and
+the one-unit amount where the corrected forms apply. Conclusion unchanged: the five handler stages, HandlerSuccess10
+and the whole round-10 antecedent for one execution, with ObsConsistent13 proved before Obs14 is assumed.
+Remaining relative to: adopted rows (Fixed10; item 11), candidate rows A (key bytes) and B (distinct data and borrow
+state per distinct address), both with the owner; the stated domain conditions; and the primitive SDK observation set
+Obs14, which is consistent but whose existence for a deployed execution is the runtime's, by the adopted rows.
+This is the satisfier the deposit's Layer 1 statement needed, relative to those; once the owner answers A and B, the
+only premises left are adopted rows and the observation boundary. Next: the Layer 1 statement itself, clause by
+clause. No Layer 1 clause is proved yet; no suspension is lifted.
+Status: target not yet established.
