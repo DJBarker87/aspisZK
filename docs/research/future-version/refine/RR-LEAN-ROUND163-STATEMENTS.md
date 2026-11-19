@@ -1589,4 +1589,3 @@ theorem produced_zero (D : LiteralByteProtocol.Decoder) :
 theorem reused_witness (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :
     Round154.reused (T D) coins (run HonestCausalSchedule.H (T D))
 ```
-
