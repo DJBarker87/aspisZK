@@ -72,7 +72,9 @@ theorem publication_frontier_first_bad_law {O : Type}
       intro H
       exact Round167.cache_first_bad_law danger _ emptyTable
         (publication_frontier_write_shape left address right extra decode honest labels secret H) _
-    _ = _ := Round170.finite_fresh_roots r (address labels secret) distinct _
+    _ = _ := Round170.finite_fresh_roots r (address labels secret) distinct
+      (fun roots => lazyMean (p roots) emptyTable
+        (fun s => if ∃ input answer, (input,answer) ∈ s.1 ∧ danger input then (1:ℚ) else 0))
 
 /-- Terminal-boundary estimate for EVERY suffix of this honest frontier.
 The alias branch has mass zero in the left subdistribution; it receives no
@@ -113,7 +115,9 @@ theorem publication_frontier_bound {O : Type} (b n r W Q : Nat)
       exact le_of_eq (publication_frontier_first_bad_law left address right extra decode
         honest labels secret good p)
     · rw [if_neg good]
-      apply le_trans (le_of_eq (mean_const (0:ℚ)).symm)
+      change 0 ≤ mean (fun roots : Fin r → State => _)
+      have zero : mean (fun _ : Fin r → State => (0:ℚ)) = 0 := mean_const _
+      rw [← zero]
       apply mean_mono
       intro roots
       rw [← lazyMean_const (p (List.ofFn roots)) emptyTable (0:ℚ)]
@@ -136,7 +140,8 @@ theorem publication_frontier_bound {O : Type} (b n r W Q : Nat)
     mean (fun roots : Fin r → State => _))) = _ from swap]
   apply le_trans (mean_mono (fun roots =>
     Round167.boundary_first_bad_bound b n W Q decode (p (List.ofFn roots)) emptyTable
-      (fun _ _ => []) (by intros; simp) (fun H => windows roots _) (fun H => queries roots _)))
+      (fun _ _ => []) (by intro labels secret entry mem; simp at mem)
+      (fun H => windows roots _) (fun H => queries roots _)))
   exact le_of_eq (mean_const _)
 
 /-- Honest parent encoders with no extra writes belong to this class.
