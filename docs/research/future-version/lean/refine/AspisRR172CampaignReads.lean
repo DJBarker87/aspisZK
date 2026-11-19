@@ -66,8 +66,8 @@ theorem cached_pair_no_writes (t : Table Bytes State) (a b : Bytes) (u v : State
   simp only [logicalWrites,first,second,Option.some_ne_none,ite_false,
     Round167.cacheWrites,List.foldl_cons,List.foldl_nil,pa,pb,and_self]
 
-/-- The real honest call, including semantic reads and publication packing,
-has the exact logical-cell law on its whole emitted domain. -/
+/-- The modeled honest call, including semantic reads and publication packing,
+has the exact logical-cell law on its whole input domain. -/
 theorem round168_call_logical_law (coins : Fin Round168.coinCount)
     (x : Public) (h : History)
     (score : View Bytes State (JointCall SRun) → ℚ) :

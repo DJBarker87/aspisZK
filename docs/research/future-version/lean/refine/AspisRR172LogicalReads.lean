@@ -101,7 +101,7 @@ theorem logical_writes_cache (t : Table I A) (tr : List (I × A))
       exact ih t tail
 
 /-- Every original evaluated program obeys the hit discipline on its entire
-emitted domain; no premise about its submitted values or query addresses. -/
+input domain; no premise about its submitted values or query addresses. -/
 theorem eval_read_log (p : Program I A O) (t : Table I A) (H : I → A) :
     ReadLog t (eval (complete t H) p).1 := by
   induction p generalizing t with
