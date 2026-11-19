@@ -15,6 +15,12 @@ attribute [local instance] Classical.propDecidable
 open AspisRefine.BorrowFix1 AspisRefine.Payment
 /-- Complete relative withdrawal witness. All keys and plain source outputs
 are selected before Obs. Consistency is proved before Obs is assumed. -/
+-- This declaration composes thirteen symbolic targets with seventeen-account
+-- tables; it performs no concrete hash, tree or recurrence reduction.
+set_option maxHeartbeats 400000 in
+-- Resolve the normalized AccountInfo aliases transparently during composition.
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem relative_whole_and_consistent22
     (pool token loader system nativeLoader : solana_pubkey.Pubkey)
     (raw : Fin 17 → solana_account_info.AccountInfo)
