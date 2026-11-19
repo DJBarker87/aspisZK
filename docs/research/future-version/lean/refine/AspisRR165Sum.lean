@@ -13,15 +13,8 @@ open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
 attribute [local instance] Classical.propDecidable
 
-/-- Exactly the accepted reused event off the five unchanged charged events,
-on the same materialized observation. No budget or gate is added to it. -/
-def acceptedResidual (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)
-    (T : Trace SRun (Outcome × Bool)) (coins : HonestIdeal.Coins)
-    (z : List (Bytes × State) × ((Outcome × Bool) × List VisitTrace.Origin × List (Invocation SRun))) : Prop :=
-  RootSplit.ReusedAccept (Round47.own T) (z.1,z.2.1) coins ∧
-  ¬ Round164.TerminalArm D z ∧ ¬ Round56.Collision iv Q z ∧
-  ¬ Round67.DuplicateHonestLeaf z ∧ ¬ Round80.Outside2 D z ∧ ¬ Round56.Reuse D z
-
+/-- Reused acceptance off terminal recovery and the other four charges,
+on the same materialized observation. -/
 def acceptedResidual (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)
     (T : Trace SRun (Outcome × Bool)) (coins : HonestIdeal.Coins)
     (z : List (Bytes × State) × ((Outcome × Bool) × List VisitTrace.Origin × List (Invocation SRun))) : Prop :=
