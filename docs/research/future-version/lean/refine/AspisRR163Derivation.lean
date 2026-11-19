@@ -32,9 +32,10 @@ theorem derive_injective (a b i j : Nat) (ha : a ≤ 1) (hb : b ≤ 1)
   have suffix := congrArg (fun x : Bytes => (x.drop (Round84.privateTag 6).length).take 32) eq
   have same : Round157.salt (Round156.base a) i = Round157.salt (Round156.base b) j := by
     apply ReadScope.bytes_injective
+    have take32 (s : State) : (bytes s).take 32 = bytes s := by
+      rw [← bytes_length s,List.take_length]
     simpa only [derive,List.append_assoc,List.drop_left,List.take_append,bytes_length,
-      Nat.sub_self,List.take_zero,List.append_nil,← bytes_length (Round157.salt (Round156.base a) i),
-      ← bytes_length (Round157.salt (Round156.base b) j),List.take_length] using suffix
+      Nat.sub_self,List.take_zero,List.append_nil,take32] using suffix
   exact ⟨Round157.salt_call a b i j ha hb same,
     Round157.salt_position _ _ i j (by dsimp [L] at hi; omega) (by dsimp [L] at hj; omega) same⟩
 
@@ -48,7 +49,7 @@ theorem address_injective : Function.Injective address := by
   have a := Nat.mod_add_div i.val L
   have b := Nat.mod_add_div j.val L
   rw [pair.1,pair.2] at a
-  exact a.trans b.symm
+  exact a.symm.trans b
 
 def readAll : List Bytes → Program Bytes State Unit
   | [] => .done ()
