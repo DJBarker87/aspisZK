@@ -65,8 +65,8 @@ theorem partial_fresh_law (p : Program I A O) (installed current : Table I A)
     | some value =>
       have actual := extension input value hit
       simp only [lazyMean,actual,partialMean,hit,PartialFresh,true_and]
-      exact ih value (put current input value) (extends_put installed current extension input value
-        (fun v hv => Option.some.inj (hit.symm.trans hv))) _
+      rw [Round172.put_hit current input value actual]
+      exact ih value current extension _
     | none =>
       cases cached : current input with
       | some value =>
