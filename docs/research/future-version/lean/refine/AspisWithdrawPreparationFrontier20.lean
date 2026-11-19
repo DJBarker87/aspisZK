@@ -45,8 +45,7 @@ theorem marker_zero20 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   simp only [nullifier.classify_nullifier_marker_account_v1,owner,signer,writable,executable,
     eqRow,borrow,read,array_len12,aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES,
-    page_zero3,bind_ok,decide_true,Bool.false_eq_true,ite_false,ite_true,bne_self_eq_false]
-  dsimp only
+    page_zero3,uncurry_apply_pair,bind_ok,decide_true,Bool.false_eq_true,ite_false,ite_true,bne_self_eq_false]
   simp only [read,bind_ok,array_len12,bne_self_eq_false,Bool.false_eq_true,ite_false,page_zero3,ite_true]
 
 /-- Exact next source obligation after the proved layout and payer check.
