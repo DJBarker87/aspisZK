@@ -1,0 +1,125 @@
+import AspisWithdrawPureValues22
+import AspisWithdrawJointTail21
+import AspisPoolHashRequestDecode2
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.BorrowFix22
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Pool
+open AspisRefine.BorrowFix10 AspisRefine.BorrowFix11 AspisRefine.BorrowFix12
+open AspisRefine.BorrowFix13 AspisRefine.BorrowFix14 AspisRefine.BorrowFix18 AspisRefine.BorrowFix19
+open AspisRefine.BorrowFix20 AspisRefine.PoolHash2 AspisRefine.PoolHash3
+open AspisRefine.BorrowFix21
+attribute [local instance] Classical.propDecidable
+
+open AspisRefine.BorrowFix1 AspisRefine.Payment
+/-- Complete relative withdrawal witness. All keys and plain source outputs
+are selected before Obs. Consistency is proved before Obs is assumed. -/
+theorem relative_whole_and_consistent22
+    (pool token loader system nativeLoader : solana_pubkey.Pubkey)
+    (raw : Fin 17 → solana_account_info.AccountInfo)
+    (deployment registry authority binding profile release : Array U8 32#usize)
+    (masterBump checkpointBump laneBump rb eb : U8) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (background : Fin 17 → Slice U8) (digest : Array U8 32#usize) (hash : solana_hash.Hash)
+    (base : account_write.AccountCopyV1) (rent : solana_rent.Rent) (runtime : processor.SolanaPoolCpiRuntimeV1)
+    (lamports : PoolCellLamports) (rest : PhysicalAccountState) (slot : U64)
+    (g : Fin 17 → Guard14) (r : Fin 17 → Release14) (back : Fin 17 → solana_account_info.AccountInfo → Unit)
+    (fixed : Fixed10) (total : PubkeyBytesTotality14)
+    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
+    (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
+    (unique : Function.Injective (fun i => (raw i).key))
+    (systemKey : (raw 6).key = system) (tokenKey : (raw 15).key = token)
+    (guards : Function.Injective g) (handles : Function.Injective (fun i => (raw i).data)) :
+    ∃ (registryKey : solana_pubkey.Pubkey) (bytes : Fin 18 → Array U8 32#usize) (zero : solana_pubkey.Pubkey),
+    let a := Accounts22 pool token loader system nativeLoader registryKey raw
+    solana_pubkey.Pubkey.new_from_array registry = .ok registryKey ∧
+    solana_pubkey.Pubkey.to_bytes registryKey = .ok registry ∧
+    solana_pubkey.Pubkey.new_from_array ZeroKeyBytes20 = .ok zero ∧
+    (∀ i, solana_pubkey.Pubkey.to_bytes (Key19 pool a i) = .ok (bytes i)) ∧
+    ∀ closed : Closed22,
+    (∀ b ∈ [bytes 17,bytes 0,bytes 11,bytes 15,deployment,registry,authority,binding,bytes 1,bytes 13,profile,release,bytes 2,bytes 9],
+      NonzeroBytes18 b) → hints.next_page = 0#u8 →
+    ∃ (wire : Slice U8) (requestImage : Array U8 320#usize) (m : Array U8 384#usize)
+      (c : Array U8 192#usize) (l : Array U8 768#usize) (inputs : pair_forest.TerminalInputsV1)
+      (markerImage : Array U8 208#usize) (seed : Array U8 32#usize)
+      (ri : Array U8 128#usize) (ei : Array U8 192#usize) (result : TerminalResult18)
+      (nextImage : Array U8 768#usize) (resultImage : Array U8 792#usize),
+    inputs.request = ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩ ∧
+    inputs.master = MasterValue12 (bytes 0) (bytes 11) (bytes 15) deployment registry authority binding 1#u32 masterBump ∧
+    inputs.checkpoint = CheckpointValue19 (bytes 0) deployment checkpointBump ∧
+    inputs.lane.master = bytes 0 ∧ inputs.lane.tree.next_leaf_index = 1#u64 ∧
+    wire.val = requestImage.val ++ [hints.current_page,hints.next_page,hints.vault_authority,hints.vault_token_account] ∧
+    aspis_statement.pool_v1.pair_forest_accounts.encode_pool_v1_pair_forest_checkpoint_v1 inputs.checkpoint = .ok (.Ok c) ∧
+    aspis_statement.pool_v1.nullifier_marker.encode_pool_v1_nullifier_marker
+      (MarkerPlain21 (bytes 0) deployment profile release) = .ok (.Ok markerImage) ∧
+    nullifier.pack_pool_v1_pair_forest_marker_seed_v1 digest = .ok seed ∧ (∀ x ∈ seed.val, x.val < 128) ∧
+    result.verified_afterstate.next_pair_index = 2#u64 ∧
+    let images := FullImages22 ri ei (PrefixImages21 background m c l (Page20 (bytes 2) inputs.lane) token base bytes)
+    let dispatch := Dispatch22 a requestImage
+    let verified := VerifiedImage21 result nextImage resultImage
+    ObsConsistent21 pool token loader system nativeLoader zero registryKey a bytes registry images inputs hints profile release rb eb
+      digest seed hash rent g r back lamports dispatch verified
+      (TokenImage10 base token (Head14 (bytes 11) (bytes 14)) 0#u8)
+      (TokenImage10 base token (Head14 (bytes 11) (bytes 13)) 1#u8) markerImage ∧
+    AllocationConsistent22 result nextImage resultImage ∧
+    (AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried (Cells18 a images) →
+      AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone →
+      Obs22 pool token loader system nativeLoader registryKey a bytes inputs m c l ri ei images profile release rb eb
+        hints digest seed hash base rent lamports g r back dispatch verified markerImage →
+      Completed22 pool token a wire slot rent runtime images lamports rest base bytes inputs markerImage seed dispatch verified
+        (RegistryEntry21 (bytes 0) (bytes 9) profile release binding eb) ei g r hints.vault_authority ∧
+      solana_pubkey.Pubkey.create_program_address
+        (CheckpointSeeds19 inputs.checkpoint.master inputs.checkpoint.checkpoint_sequence inputs.checkpoint.bump) pool = .ok (.Ok (a 1).key)) := by
+  obtain ⟨registryKey,registryCtor,registryReturned⟩ := fixed.2.1.2 registry
+  let a := Accounts22 pool token loader system nativeLoader registryKey raw
+  obtain ⟨bytes,returned,_⟩ := select_key_table19 fixed.2.1 total (Key19 pool a)
+  obtain ⟨zero,zeroCtor,_⟩ := fixed.2.1.2 ZeroKeyBytes20
+  refine ⟨registryKey,bytes,zero,registryCtor,registryReturned,zeroCtor,returned,?_⟩
+  intro closed nonzero nextZero
+  have nz (b) (hb : b ∈ [bytes 17,bytes 0,bytes 11,bytes 15,deployment,registry,authority,binding,bytes 1,bytes 13,profile,release,bytes 2,bytes 9]) := nonzero b hb
+  obtain ⟨wire,requestImage,m,c,l,inputs,markerImage,seed,requestEq,masterEq,checkpointEq,laneMaster,indexOne,
+    laneOutput,laneRange,canonical,nodes,counter,routed,requestEncoded,wireBytes,checkpointEncoded,markerEncoded,packed,ascii,prepared⟩ :=
+    relative_prefix22 pool token loader system nativeLoader registryKey raw bytes deployment registry authority binding profile release
+      masterBump checkpointBump laneBump hints digest hash base rent runtime (lamports (a 4).lamports) g r
+      fixed closed.1 closed.2.1 unique systemKey tokenKey returned
+      (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto) nextZero
+  obtain ⟨ri,ei,decodedR,decodedE⟩ := closed.2.2.1 fixed.2.2.2.2.1 (bytes 0) (bytes 9) authority binding profile release rb eb
+    (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto)
+  obtain ⟨result,next,nextImage,resultImage,nextIndex,against,nextOk,nextEncoded,resultEncoded,resultDecoded⟩ :=
+    continuation_values_final22 fixed candidateC closed.2.2.2.1 (bytes 0) (bytes 1) (bytes 2) deployment (bytes 13)
+      inputs.lane inputs.output_lane
+      (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto)
+      laneMaster laneRange indexOne canonical nodes routed
+  have tagImage := closed.2.2.2.2 inputs.request (WithdrawalValue19 (bytes 0) deployment (bytes 13)) requestImage
+    (by rw [requestEq]) requestEncoded
+  have tag : wire.val[5]? = some (2#u8) := by
+    rw [wireBytes]
+    simpa only [List.getElem?_append,requestImage.length_eq,UScalar.ofNatCore_val_eq,
+      show (5:Nat) < 320 from by decide,ite_true] using tagImage
+  let images := FullImages22 ri ei (PrefixImages21 background m c l (Page20 (bytes 2) inputs.lane) token base bytes)
+  let dispatch := Dispatch22 a requestImage
+  let verified := VerifiedImage21 result nextImage resultImage
+  have uniqueA : Function.Injective (fun i => (a i).key) := by simpa only [a,Accounts22,corrected_key20,raw_key22] using unique
+  have handlesA : Function.Injective (fun i => (a i).data) := by simpa only [a,Accounts22,corrected_data20,raw_data22] using handles
+  have master : inputs.master.identity.pool = bytes 0 := by rw [masterEq]; rfl
+  have mint : inputs.master.identity.asset_mint = bytes 11 := by rw [masterEq]; rfl
+  have checkpoint : inputs.checkpoint.master = bytes 0 := by rw [checkpointEq]; rfl
+  have consistent := obs_consistent21 fixed pool token loader system nativeLoader zero registryKey a bytes registry images inputs hints
+    profile release rb eb digest seed hash rent g r back lamports dispatch verified _ _ markerImage
+    uniqueA guards handlesA returned registryReturned zeroCtor master mint checkpoint laneMaster
+    (by simp [images,FullImages22,PrefixImages21]) nextIndex
+  refine ⟨wire,requestImage,m,c,l,inputs,markerImage,seed,ri,ei,result,nextImage,resultImage,
+    requestEq,masterEq,checkpointEq,laneMaster,indexOne,wireBytes,checkpointEncoded,markerEncoded,packed,ascii,nextIndex,
+    consistent,allocation_consistent22 result nextImage resultImage,?_⟩
+  intro carried cloneRow obs
+  have completed := complete_observed22 pool token loader system nativeLoader registryKey raw bytes deployment registry authority binding profile release
+    masterBump checkpointBump rb eb hints background wire requestImage m c l inputs markerImage digest seed hash base rent runtime lamports rest
+    g r back ri ei result next nextImage resultImage slot fixed unique handles different verifierPool verifierToken tokenKey registryCtor returned
+    (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto)
+    requestEq masterEq checkpointEq counter requestEncoded tag decodedR decodedE against nextOk nextEncoded resultEncoded resultDecoded prepared
+    carried cloneRow obs
+  exact ⟨completed,obs.1.1.1.2.2.2.2.1.2.2.2⟩
+
+#print axioms relative_whole_and_consistent22
+end AspisRefine.BorrowFix22
+end
