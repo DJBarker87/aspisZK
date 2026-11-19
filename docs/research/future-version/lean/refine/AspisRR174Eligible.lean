@@ -69,7 +69,7 @@ theorem eligible_iff_unopened (tape : Nat → State)
     intro p q eq
     have inj := Round173.campaign_labels_injective tape f D iv H clean
     have same : (a,p) = (a,q) := inj (a₁ := (a,p)) (a₂ := (a,q)) eq
-    exact congrArg Prod.snd same))]
+    exact congrArg Prod.snd same)]
   simp only [Finset.mem_sdiff,Finset.mem_univ,Finset.mem_insert,Finset.mem_singleton,
     true_and,Fin.ext_iff]
   omega
@@ -96,11 +96,18 @@ theorem eligible_presampling {O : Type} (coins : Fin Round168.coinCount)
       if Function.Injective salt then mean (fun labels : Fin B → State =>
         lazyMean p (stagedTable coins salt labels) score)
       else lazyMean p (Round102.install (Round168.address coins) salt emptyTable) score) := by
-  exact Round166.adaptive_presampling Round168.Fixed.N B (Round168.address coins)
+  have law := Round166.adaptive_presampling Round168.Fixed.N B (Round168.address coins)
     hiddenAddress (fun salt => Function.Injective salt)
     (Round168.Fixed.address_injective _) hiddenAddress_injective
     (fun salt _ i j => Round168.derivation_leaf_separate coins salt i (hiddenCoord j))
     p emptyTable (fun _ => rfl) (fun _ _ _ => rfl) score
+  convert law using 1
+  apply mean_congr
+  intro salt
+  by_cases hs : Function.Injective salt
+  · simp only [if_pos hs]
+    rfl
+  · simp only [if_neg hs]
 
 /-- All staged samples obey their intended first- and second-stage cells. -/
 theorem staged_values (coins : Fin Round168.coinCount)
