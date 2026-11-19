@@ -8967,3 +8967,23 @@ Open: the composition of these into the complete two-call END transport (identif
 values with the sampled coordinates), and from it the every-adversary terminal bound
 W*B/2^256 + Q*S/2^256 + Q*G/2^256 with B = 524,284, S = 2, G = 1,048,574, and the END substitution.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 177 (partial): the composition attempted; two interface mismatches compiled (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Terminal-arm target NOT proved.
+Proved: the evaluated tree children identified with an occurrence-indexed coordinate vector (Tree.coordinateEquiv,
+evaluated_coordinate), excluding the published root; the logical-cell law with complete reconstruction for every
+two-call continuation (logical_coordinate_law, two_call_cell_sample); every actual tree cell is either an installed
+eligible label or an answer at a sampled logical first write (campaign_cell_sample); charged_terminal_coordinate_law
+on the original END experiment, the non-injective salt branch zero by the Collision accounting.
+Two mismatches, compiled, that the composition must resolve:
+ 1. after pre-sampling the eligible labels, the honest tree's reads are no longer all fresh, so the tree law's
+    all-reads-fresh premise fails on the campaign; a PARTIALLY pre-sampled two-tree product law is needed;
+ 2. END's budget Q bounds FIRST reads, not the length of the issued log; the touch and seed kernels as proved count
+    issued queries. Either prove they hold with first reads (a repeated query returns the cached answer and tests no
+    new candidate) or carry an issued-query budget as a parameter, stated. The lead expects the first: a repeat is a
+    cache hit.
+Remaining: those two, plus public-root/background factorization off Collision and deduplicated seed and touch
+accounting; then the every-adversary bound and the END substitution.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
