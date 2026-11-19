@@ -298,7 +298,50 @@ theorem pair_table_image3 : empty_roots.POOL_V1_PAIR_EMPTY_ROOTS = .ok (construc
     apply Aeneas.Std.Array.ext
     simp_all only [constructedEmpty3,Array.make_val,UScalar.ofNatCore_val_eq]
     change [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17,chain3 18,chain3 19,chain3 20,chain3 21] = rootPrefix3 chain3 21
-    exact Eq.refl _
+    have prefix00 : ([] : List Digest12) = rootPrefix3 chain3 0 := root_prefix_zero3 chain3
+    have prefix01 : [chain3 1] = rootPrefix3 chain3 1 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 0 [] prefix00
+    have prefix02 : [chain3 1,chain3 2] = rootPrefix3 chain3 2 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 1 [chain3 1] prefix01
+    have prefix03 : [chain3 1,chain3 2,chain3 3] = rootPrefix3 chain3 3 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 2 [chain3 1,chain3 2] prefix02
+    have prefix04 : [chain3 1,chain3 2,chain3 3,chain3 4] = rootPrefix3 chain3 4 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 3 [chain3 1,chain3 2,chain3 3] prefix03
+    have prefix05 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5] = rootPrefix3 chain3 5 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 4 [chain3 1,chain3 2,chain3 3,chain3 4] prefix04
+    have prefix06 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6] = rootPrefix3 chain3 6 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 5 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5] prefix05
+    have prefix07 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7] = rootPrefix3 chain3 7 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 6 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6] prefix06
+    have prefix08 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8] = rootPrefix3 chain3 8 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 7 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7] prefix07
+    have prefix09 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9] = rootPrefix3 chain3 9 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 8 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8] prefix08
+    have prefix10 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10] = rootPrefix3 chain3 10 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 9 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9] prefix09
+    have prefix11 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11] = rootPrefix3 chain3 11 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 10 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10] prefix10
+    have prefix12 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12] = rootPrefix3 chain3 12 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 11 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11] prefix11
+    have prefix13 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13] = rootPrefix3 chain3 13 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 12 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12] prefix12
+    have prefix14 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14] = rootPrefix3 chain3 14 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 13 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13] prefix13
+    have prefix15 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15] = rootPrefix3 chain3 15 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 14 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14] prefix14
+    have prefix16 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16] = rootPrefix3 chain3 16 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 15 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15] prefix15
+    have prefix17 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17] = rootPrefix3 chain3 17 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 16 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16] prefix16
+    have prefix18 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17,chain3 18] = rootPrefix3 chain3 18 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 17 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17] prefix17
+    have prefix19 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17,chain3 18,chain3 19] = rootPrefix3 chain3 19 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 18 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17,chain3 18] prefix18
+    have prefix20 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17,chain3 18,chain3 19,chain3 20] = rootPrefix3 chain3 20 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 19 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17,chain3 18,chain3 19] prefix19
+    have prefix21 : [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17,chain3 18,chain3 19,chain3 20,chain3 21] = rootPrefix3 chain3 21 := by
+      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 20 [chain3 1,chain3 2,chain3 3,chain3 4,chain3 5,chain3 6,chain3 7,chain3 8,chain3 9,chain3 10,chain3 11,chain3 12,chain3 13,chain3 14,chain3 15,chain3 16,chain3 17,chain3 18,chain3 19,chain3 20] prefix20
+    exact prefix21
   obtain ⟨_,success,rfl⟩ := spec_result hs
   exact success
 #print axioms pair_table_image3

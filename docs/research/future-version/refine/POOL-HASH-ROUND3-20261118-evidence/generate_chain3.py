@@ -155,7 +155,13 @@ theorem pair_table_image3 : empty_roots.POOL_V1_PAIR_EMPTY_ROOTS = .ok (construc
     simp_all only [constructedEmpty3,Array.make_val,UScalar.ofNatCore_val_eq]
 '''
     source+='    change ['+','.join(f'chain3 {i}' for i in range(1,22))+'] = rootPrefix3 chain3 21\n'
-    source+='''    exact Eq.refl _
+    source+='    have prefix00 : ([] : List Digest12) = rootPrefix3 chain3 0 := root_prefix_zero3 chain3\n'
+    for n in range(1,22):
+        previous='['+','.join(f'chain3 {i}' for i in range(1,n))+']'
+        current='['+','.join(f'chain3 {i}' for i in range(1,n+1))+']'
+        source+=f'    have prefix{n:02d} : {current} = rootPrefix3 chain3 {n} := by\n'
+        source+=f'      simpa only [List.nil_append,List.cons_append] using root_prefix_extend3 chain3 {n-1} {previous} prefix{n-1:02d}\n'
+    source+='''    exact prefix21
   obtain ⟨_,success,rfl⟩ := spec_result hs
   exact success
 #print axioms pair_table_image3

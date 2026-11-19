@@ -42,6 +42,15 @@ theorem table_constructs3 (h : Nat → Digest12)
     congr 1
     simp only [rootPrefix3,List.range_succ,List.map_append,List.map_singleton]
 
+theorem root_prefix_zero3 (h : Nat → Digest12) : ([] : List Digest12) = rootPrefix3 h 0 := by
+  simp only [rootPrefix3,List.range_zero,List.map_nil]
+
+theorem root_prefix_extend3 (h : Nat → Digest12) (n : Nat) (xs : List Digest12)
+    (previous : xs = rootPrefix3 h n) : xs ++ [h (n+1)] = rootPrefix3 h (n+1) := by
+  rw [previous]
+  simp only [rootPrefix3,List.range_succ,List.map_append,List.map_singleton]
+
+
 def constructedEmpty3 (h : Nat → Digest12) : EmptyRoots12 :=
   Array.make 21#usize (rootPrefix3 h 21) (by simp only [rootPrefix3,List.length_map,List.length_range,UScalar.ofNatCore_val_eq])
 
@@ -65,6 +74,8 @@ theorem constructed_empty_chain3 (h : Nat → Digest12)
   rw [constructed_empty_at3 h i.val (by omega),constructed_empty_at3 h (i.val+1) (by omega)]
   exact cells (i.val+1) (by omega)
 
+#print axioms root_prefix_zero3
+#print axioms root_prefix_extend3
 #print axioms root_constructs3
 #print axioms table_constructs3
 #print axioms constructed_empty_at3
