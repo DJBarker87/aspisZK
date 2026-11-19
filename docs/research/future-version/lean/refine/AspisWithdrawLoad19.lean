@@ -133,6 +133,7 @@ theorem load_relative19
     inputs.request = ⟨profile,release,program,.Withdrawal (WithdrawalValue19 masterBytes deployment destination)⟩ ∧
     inputs.master = MasterValue12 masterBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump ∧
     inputs.checkpoint = CheckpointValue19 masterBytes deployment checkpointBump ∧
+    inputs.lane.master = masterBytes ∧
     inputs.lane.tree.next_leaf_index = 1#u64 ∧
     wire.val = requestImage.val ++ [hints.current_page,hints.next_page,hints.vault_authority,hints.vault_token_account] ∧
     aspis_statement.pool_v1.pair_forest_accounts.encode_pool_v1_pair_forest_checkpoint_v1 inputs.checkpoint = .ok (.Ok checkpointImage) ∧
@@ -167,7 +168,7 @@ theorem load_relative19
   let inputs : pair_forest.TerminalInputsV1 :=
     ⟨⟨profile,release,program,.Withdrawal (WithdrawalValue19 masterBytes deployment destination)⟩,
       hints,master,checkpoint,⟨laneBump,masterBytes,laneId,tree⟩,laneId,true⟩
-  refine ⟨wire,requestImage,masterImage,checkpointImage,laneImage,inputs,rfl,rfl,rfl,indexOne,wireBytes,checkpointEncoded,?_⟩
+  refine ⟨wire,requestImage,masterImage,checkpointImage,laneImage,inputs,rfl,rfl,rfl,rfl,indexOne,wireBytes,checkpointEncoded,?_⟩
   intro g r obs
   obtain ⟨borrowM,readM,masterBytesOk,pdaM,checkpointObs,borrowL,readL,pdaL,programOk,checkpointBytesOk⟩ := obs
   have normalM : MasterInfo12 (a 0) pool = a 0 := by simp [a,Accounts19,MasterInfo12]

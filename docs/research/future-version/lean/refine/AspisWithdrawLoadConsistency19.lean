@@ -93,7 +93,7 @@ def PrepareBoundary19 (pool : solana_pubkey.Pubkey) (a : Fin 17 → solana_accou
     (inputs : pair_forest.TerminalInputsV1) (rent : solana_rent.Rent)
     (runtime : processor.SolanaPoolCpiRuntimeV1) : Prop :=
   ∃ header marker plan,
-    marker.preparation = nullifier.PairForestNullifierMarkerPreparationV1.PopulateProgramOwnedZeroed ∧
+    marker.preparation = nullifier.NullifierMarkerPreparationV1.PopulateProgramOwnedZeroed ∧
     pair_forest.prepare_terminal_marker_v1
       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1 pool (Entry18 a) inputs rent runtime =
       .ok (.Ok (Layout18 header,marker,some plan,none),runtime)
