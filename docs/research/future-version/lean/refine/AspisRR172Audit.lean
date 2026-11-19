@@ -1,0 +1,33 @@
+import AspisRR172Cells
+
+#print axioms AspisRR.Round172.logical_reads_law
+#print axioms AspisRR.Round172.logical_reads_fresh
+#print axioms AspisRR.Round172.put_hit
+#print axioms AspisRR.Round172.logical_writes_cache
+#print axioms AspisRR.Round172.eval_read_log
+#print axioms AspisRR.Round172.guarded_reads_valid
+#print axioms AspisRR.Round172.guarded_reads_safe
+#print axioms AspisRR.Round172.read_frontier_entries
+#print axioms AspisRR.Round172.publication_cache_safe
+#print axioms AspisRR.Round172.publication_frontier_first_bad_law
+#print axioms AspisRR.Round172.publication_frontier_bound
+#print axioms AspisRR.Round172.parent_frontier_membership
+#print axioms AspisRR.Round172.earlier_read_cached
+#print axioms AspisRR.Round172.opening_replays_hit
+#print axioms AspisRR.Round172.cached_pair_no_writes
+#print axioms AspisRR.Round172.round168_call_logical_law
+#print axioms AspisRR.Round172.round168_call_read_log
+#print axioms AspisRR.Round172.round168_END_logical_law
+#print axioms AspisRR.Round172.round168_END_repeat_hit
+#print axioms AspisRR.Round172.logical_reads_unnormalized
+#print axioms AspisRR.Round172.guarded_of_read_log
+#print axioms AspisRR.Round172.guarded_logical_writes
+#print axioms AspisRR.Round172.round168_tree_guarded
+#print axioms AspisRR.Round172.opening_replay_guarded
+#print axioms AspisRR.Round172.publication_frontier_stopped_law
+#print axioms AspisRR.Round172.frontier_work_bound
+#print axioms AspisRR.Round172.round168_seed_coordinate_count
+#print axioms AspisRR.Round172.logical_writes_fresh
+#print axioms AspisRR.Round172.logical_writes_nodup
+#print axioms AspisRR.Round172.round168_END_logical_cells
+#print axioms AspisRR.Round172.one_parent_replay_membership
