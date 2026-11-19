@@ -11,7 +11,7 @@ open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRefine OraclePortStoredExperimentC4 Round154
 attribute [local instance] Classical.propDecidable
-attribute [local irreducible] T campaign sample inputs readAll callCode
+attribute [local irreducible] sample inputs readAll callCode
 
 def delta : ℚ := (1 / (256^32 : ℚ))^1574126
 
@@ -37,11 +37,11 @@ theorem atom_lower (P : Trace SRun (Outcome × Bool)) (H : Bytes → State)
 theorem positive_acceptance (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :
     delta ≤ mass (T D) (fun z => z.2.1.2 = true) ∧
     delta ≤ mass (T D) (reused (T D) coins) :=
-  ⟨atom_lower _ _ _ (accepts_witness D) (budget _ D _),
-    atom_lower _ _ _ (reused_witness D coins) (budget _ D _)⟩
+  ⟨atom_lower _ _ _ (accepts_witness D) (budget (Round158.acceptedInput D) D _),
+    atom_lower _ _ _ (reused_witness D coins) (budget (Round158.acceptedInput D) D _)⟩
 
 theorem probe_read (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
-    Read (eval H (erase (campaign f D))).1 probe := by
+    probe ∈ (eval H (erase (campaign f D))).1.map Prod.fst := by
   rw [← run_projection,(actual f D H).1]
   apply List.mem_map.mpr
   refine ⟨(probe,H probe),?_,rfl⟩
@@ -59,8 +59,8 @@ theorem collision_bounds (D : LiteralByteProtocol.Decoder) :
     delta ≤ mass (T D) (Round56.Collision 0 Q) ∧
       mass (T D) (Round56.Collision 0 Q) ≤ 6*1574126^2/(256^32 : ℚ) := by
   refine ⟨atom_lower _ _ _
-    (gate_collision _ D _ (Round158.indexed_leaf_zero (base 0) 0)) (budget _ D _),?_⟩
-  have upper := Round159.collision_target (T D) 0 Q (budget _ D)
+    (gate_collision _ D _ (Round158.indexed_leaf_zero (base 0) 0)) (budget (Round158.acceptedInput D) D _),?_⟩
+  have upper := Round159.collision_target (T D) 0 Q (budget (Round158.acceptedInput D) D)
   rw [Round159.collisionEps_formula,numerical_Q] at upper
   exact upper
 
@@ -68,7 +68,7 @@ theorem duplicate_bounds (D : LiteralByteProtocol.Decoder) :
     0 ≤ mass (T D) Round67.DuplicateHonestLeaf ∧
       mass (T D) Round67.DuplicateHonestLeaf ≤ (Nat.choose 524288 2 : ℚ)/(256^32 : ℚ) := by
   refine ⟨Round158.mass_nonnegative _ _,?_⟩
-  have upper := Round160.duplicate_target (T D) N address coord (fresh_inventory _ D)
+  have upper := Round160.duplicate_target (T D) N address coord (fresh_inventory (Round158.acceptedInput D) D)
   rw [Round160.duplicateEps_formula] at upper
   exact upper
 
@@ -77,10 +77,10 @@ theorem accepted_reuse_bounds (D : LiteralByteProtocol.Decoder) :
       mass (T D) (Round162.AcceptedReuse D) ≤
         (Nat.choose 524288 2 : ℚ)/(256^32 : ℚ) + 6*1574126^2/(256^32 : ℚ) := by
   refine ⟨Round158.mass_nonnegative _ _,?_⟩
-  have upper := Round162.accepted_reuse_target Round155.fixedPublic 0 1 (Round89.cellCount 18+75)
-    Q N sample callRuns callCode call_provider call_law
-    Round155.tape Round155.tape (adv (Round158.acceptedInput D)) D address coord
-    (honest _ D) (budget _ D) (fresh_inventory _ D)
+  have upper := Round162.accepted_reuse_target 0 1 (Round89.cellCount 18+75)
+    Q sample callRuns callCode call_provider call_law
+    Round155.tape Round155.tape (adv (Round158.acceptedInput D)) D N address coord
+    (honest (Round158.acceptedInput D) D) (budget (Round158.acceptedInput D) D) (fresh_inventory (Round158.acceptedInput D) D)
   rw [Round160.duplicateEps_formula,Round159.collisionEps_formula,numerical_Q] at upper
   exact upper
 
@@ -95,8 +95,8 @@ theorem campaign_satisfier (D : LiteralByteProtocol.Decoder) :
     (∀ H, Round75.samplerReads H (T D) = Q_S) ∧
     MissingTarget (T D) D 1 ∧
     Round160.FreshSaltInventory (T D) N address coord ∧ OutsideTarget (T D) D 1 :=
-  ⟨call_provider,call_law,call_sourceBudget,honest _ D,budget _ D,
-    fun H => (hashBudget _ D H).2,samplerTotal _ D,Toy.mass_le_one _ _,fresh_inventory _ D,
+  ⟨call_provider,call_law,call_sourceBudget,honest (Round158.acceptedInput D) D,budget (Round158.acceptedInput D) D,
+    fun H => (hashBudget (Round158.acceptedInput D) D H).2,samplerTotal (Round158.acceptedInput D) D,Toy.mass_le_one _ _,fresh_inventory (Round158.acceptedInput D) D,
     Toy.mass_le_one _ _⟩
 
 theorem END_instantiated (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :
@@ -107,8 +107,8 @@ theorem END_instantiated (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.
   have result := Round162.RR_end_one_collision_duplicate_reuse Round155.fixedPublic 0 1
     (Round89.cellCount 18+75) Q 1 Q_S N sample callRuns callCode call_provider call_law
     call_sourceBudget Round155.tape Round155.tape (adv (Round158.acceptedInput D)) D coins
-    address coord 1 1 (honest _ D) (budget _ D) (fun H => (hashBudget _ D H).2)
-    (samplerTotal _ D) (Toy.mass_le_one _ _) (fresh_inventory _ D) (Toy.mass_le_one _ _)
+    address coord 1 1 (honest (Round158.acceptedInput D) D) (budget (Round158.acceptedInput D) D) (fun H => (hashBudget (Round158.acceptedInput D) D H).2)
+    (samplerTotal (Round158.acceptedInput D) D) (Toy.mass_le_one _ _) (fresh_inventory (Round158.acceptedInput D) D) (Toy.mass_le_one _ _)
   simpa only [T,campaign,initial,Round159.collisionEps_formula,Round160.duplicateEps_formula,
     numerical_Q,show 1+Q_S+1111=525402 from rfl,Nat.cast_ofNat] using result
 
