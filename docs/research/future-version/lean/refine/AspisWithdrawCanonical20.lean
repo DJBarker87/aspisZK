@@ -20,7 +20,7 @@ theorem word_decode_canonical20 (bytes : Array U8 4#usize) (x : U32)
   next h =>
     have same : core.num.U32.from_le_bytes bytes = x := by simpa using success
     subst x
-    change ¬2147483647 ≤ (core.num.U32.from_le_bytes bytes).val at h
+    simp only [ge_iff_le,UScalar.le_equiv,aspis_core.field.P,UScalar.ofNatCore_val_eq] at h
     omega
 
 /-- Successful plain digest parsing forces canonical output words. -/
@@ -29,6 +29,7 @@ theorem digest_decode_canonical20 (bytes : Array U8 32#usize) (digest : Digest12
     CanonicalWords11 digest := by
   unfold aspis_statement.atomic_statement.decode_digest_canonical at success
   accepted_steps success
+  all_goals trace_state
   all_goals
     intro x member
     simp only [Array.make_val,List.mem_cons,List.not_mem_nil,or_false] at member
