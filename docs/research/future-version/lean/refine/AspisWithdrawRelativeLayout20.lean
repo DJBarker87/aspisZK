@@ -105,8 +105,10 @@ theorem relative_layout_and_consistent20
   have page' : pair_forest.validate_lane_current_page pool (a 2) (a 3) inputs.lane true (some inputs.hints.current_page) =
       .ok (.Ok ⟨(a 2).key,0#u64,0#u64,2#u16⟩) := by rw [fields.1]; exact page
   have layout := layout_from_page20 fixed pool a inputs.lane inputs.hints _ uniqueA indexOne hintNext obs.2.2 page'
-  rw [←withdrawal] at layout
-  exact ⟨loaded,page',layout,⟨_,layout⟩⟩
+  have layout' : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry18 a) inputs.lane inputs.withdrawal inputs.hints =
+      .ok (.Ok (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩)) := by
+    simpa only [withdrawal] using layout
+  exact ⟨loaded,page',layout',⟨_,layout'⟩⟩
 
 #print axioms relative_layout_and_consistent20
 end AspisRefine.BorrowFix20
