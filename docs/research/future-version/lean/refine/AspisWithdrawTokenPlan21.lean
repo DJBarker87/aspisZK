@@ -44,12 +44,20 @@ theorem token_plan21 (fixed : Fixed10)
     (obs : ObsTokenPlan21 pool token loader system (Accounts20 pool token loader system nativeLoader raw)
       bytes hints base g r) :
     let a := Accounts20 pool token loader system nativeLoader raw
+  change pair_forest.plan_terminal_withdrawal_v1 pool (Entry18 a) (a 0)
+    (MasterValue12 (bytes 0) (bytes 11) (bytes 15) deployment registry authority binding 1#u32 masterBump)
+    ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩ 11#usize hints =
+    .ok (.Ok (some (Plan21 token a hints.vault_authority)))
     pair_forest.plan_terminal_withdrawal_v1 pool (Entry18 a) (a 0)
       (MasterValue12 (bytes 0) (bytes 11) (bytes 15) deployment registry authority binding 1#u32 masterBump)
       ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩ 11#usize hints =
       .ok (.Ok (some (Plan21 token a hints.vault_authority))) := by
   dsimp only
   let a := Accounts20 pool token loader system nativeLoader raw
+  change pair_forest.plan_terminal_withdrawal_v1 pool (Entry18 a) (a 0)
+    (MasterValue12 (bytes 0) (bytes 11) (bytes 15) deployment registry authority binding 1#u32 masterBump)
+    ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩ 11#usize hints =
+    .ok (.Ok (some (Plan21 token a hints.vault_authority)))
   have uniqueA : Function.Injective (fun i => (a i).key)  := by simpa only [a,corrected_key20] using unique
   have ctor (i : Fin 17) : solana_pubkey.Pubkey.new_from_array (bytes ⟨i.val,by omega⟩) = .ok (a i).key :=
     fixed.2.1.1 _ _ (by simpa [Key19,a] using returned ⟨i.val,by omega⟩)
@@ -94,7 +102,7 @@ theorem token_plan21 (fixed : Fixed10)
     tokenAt,programOk,WithdrawalValue19,
     ctor 13,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,
     core.result.Result.Insts.CoreOpsTry.branch]
-  simp [vault.plan_legacy_withdrawal_transfer_from_identity_v1,exact_five21 a uniqueA fixed.1,
+  simp [-corrected_key20,-corrected_data20,vault.plan_legacy_withdrawal_transfer_from_identity_v1,exact_five21 a uniqueA fixed.1,
     Array.index_usize,Array.make_val,MasterValue12,WithdrawalValue19,tokenId,tbytes,ctor 11,
     eqRow,tokenKey,core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,
     core.array.equality.PartialEqArray.ne,byte_array_eq3,vault.require_token_owned_account,bm,rm,bv,rv,bd,rd,mint_parses14,sourceParse,destParse,
