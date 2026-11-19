@@ -58,8 +58,8 @@ theorem campaign_tree_inputs_nodup (tape : Nat → State)
   · intro j hj k hk same
     have jb := (HashTree.perfect_leaf_bounds 18 0 j hj).2
     have kb := (HashTree.perfect_leaf_bounds 18 0 k hk).2
-    have jlt : j < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul] using jb
-    have klt : k < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul] using kb
+    have jlt : j < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul,show (2:Nat)^18 = Round168.Fixed.L from rfl] using jb
+    have klt : k < Round168.Fixed.L := by simpa only [Nat.zero_add,Nat.one_mul,show (2:Nat)^18 = Round168.Fixed.L from rfl] using kb
     let p : Fin Round168.Fixed.L := ⟨j,jlt⟩
     let q : Fin Round168.Fixed.L := ⟨k,klt⟩
     have addr : Round163Core.indexedAddress σ b j = Round163Core.indexedAddress σ b k := by
