@@ -25,7 +25,8 @@ theorem preparation_requires_layout19
       inputs.lane inputs.withdrawal inputs.hints = .ok (.Ok layout) := by
   have at0 : Slice.index_usize (Entry18 a) 0#usize = .ok (a 0) := by simp [Entry18,Slice.index_usize]
   unfold pair_forest.prepare_terminal_marker_v1 at success
-  simp only [at0,bind_ok] at success
+  simp only [at0,bind_ok,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+    core.convert.FromSame] at success
   accepted_steps success
   all_goals exact ⟨_,by assumption⟩
 
@@ -34,20 +35,16 @@ theorem locations_one_two19 :
     aspis_statement.pool_v1.root_history.root_history_location (1#u64) = .ok ⟨0#u64,1#u16⟩ ∧
     aspis_statement.pool_v1.root_history.root_history_location (2#u64) = .ok ⟨0#u64,2#u16⟩ := by
   constructor
-  all_goals
-    obtain ⟨loc,observed,page,slot⟩ := root_location_success _
-    have pageEq : loc.page_number = 0#u64 := by apply UScalar.eq_of_val_eq; simpa using page
-    have slotEq := slot
-    cases loc
-    simp only at pageEq slotEq observed
-    cases pageEq
-    first
-      | have same : slot = 1#u16 := by apply UScalar.eq_of_val_eq; simpa using slotEq
-        cases same
-        exact observed
-      | have same : slot = 2#u16 := by apply UScalar.eq_of_val_eq; simpa using slotEq
-        cases same
-        exact observed
+  · obtain ⟨loc,observed,page,slot⟩ := root_location_success (1#u64)
+    have hp : loc.page_number = 0#u64 := by apply UScalar.eq_of_val_eq; simpa using page
+    have hs : loc.slot = 1#u16 := by apply UScalar.eq_of_val_eq; simpa using slot
+    have same : loc = ⟨0#u64,1#u16⟩ := by cases loc; simp_all
+    simpa only [same] using observed
+  · obtain ⟨loc,observed,page,slot⟩ := root_location_success (2#u64)
+    have hp : loc.page_number = 0#u64 := by apply UScalar.eq_of_val_eq; simpa using page
+    have hs : loc.slot = 2#u16 := by apply UScalar.eq_of_val_eq; simpa using slot
+    have same : loc = ⟨0#u64,2#u16⟩ := by cases loc; simp_all
+    simpa only [same] using observed
 
 /-- The new load's positive index fixes the SamePage branch before marker
 or registry work. This gives the exact still-unjoined primitive page site. -/
@@ -61,12 +58,12 @@ theorem layout_requires_page19
       (some inputs.hints.current_page) = .ok (.Ok header) := by
   have at2 : Slice.index_usize (Entry18 a) 2#usize = .ok (a 2) := by simp [Entry18,Slice.index_usize]
   have at3 : Slice.index_usize (Entry18 a) 3#usize = .ok (a 3) := by simp [Entry18,Slice.index_usize]
-  have width : Slice.len (Entry18 a) = 17#usize := by simp [Entry18,Slice.len]
+  have width : Slice.len (Entry18 a) = 17#usize := by apply UScalar.eq_of_val_eq; simp [Entry18,Slice.len]
   have next : U64.wrapping_add (1#u64) (1#u64) = 2#u64 := by decide
   unfold pair_forest.plan_pair_forest_spend_layout_v1 at success
   simp only [pair_capacity_value3,indexOne,width,at2,at3,next,locations_one_two19.1,locations_one_two19.2,
     lift,bind_ok] at success
-  norm_num only [ge_iff_le,UScalar.le_equiv,UScalar.ofNatCore_val_eq,Nat.reduceLe,
+  norm_num only [ge_iff_le,UScalar.le_equiv,UScalar.ofNatCore_val_eq,
     Nat.reduceLT,ite_false,ite_true] at success
   accepted_steps success
   all_goals exact ⟨_,by assumption⟩
