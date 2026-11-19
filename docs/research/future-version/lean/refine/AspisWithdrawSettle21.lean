@@ -51,8 +51,9 @@ theorem withdrawal_infos21 (fixed : Fixed10) (a : Fin 17 → solana_account_info
       solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a i) = .ok (a i,back i)) :
     ∃ release, vault.exact_withdrawal_transfer_account_infos_v1 (Token18 a) =
       .ok (.Ok (Array.make 5#usize [a 12,a 11,a 13,a 14,a 15]),release) := by
-  simp [vault.exact_withdrawal_transfer_account_infos_v1,exact_five21 a unique fixed.1,
-    Token18,Slice.index_usize,clones 12 (by simp),clones 11 (by simp),clones 13 (by simp),
+  unfold vault.exact_withdrawal_transfer_account_infos_v1
+  rw [exact_five21 a unique fixed.1]
+  simp [Token18,Slice.index_usize,clones 12 (by simp),clones 11 (by simp),clones 13 (by simp),
     clones 14 (by simp),clones 15 (by simp),lift,bind_tc_eq]
 
 /-- Signed settlement at the same five-info order and exact authority seed.
@@ -87,8 +88,8 @@ theorem settle21 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
     Plan21,asref,ss,signed,processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1,
     processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1]
   have copy := obs.2
-  simp only [Plan21] at copy
-  simp only [copy,bind_ok,core.result.Result.Insts.CoreOpsTry.branch,delta]
+  simp only [Plan21] at copy delta
+  simp only [uncurry_apply_pair,ss,copy,bind_ok,core.result.Result.Insts.CoreOpsTry.branch,delta]
 
 #print axioms withdrawal_delta21
 #print axioms withdrawal_infos21
