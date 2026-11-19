@@ -33,7 +33,8 @@ theorem campaign_zero_leaf (coins : Fin Round168.coinCount)
   have div : i.val / Round168.Fixed.L = 0 := Nat.div_eq_of_lt bound
   have mod : i.val % Round168.Fixed.L = position := Nat.mod_eq_of_lt bound
   simp only [div,mod] at addr
-  change zeroLeafOracle coins salt H _ = _ at addr
+  change Round168.Fixed.indexedAddress (Round168.expand (Round168.decodeCoins coins))
+    (Round156.base 0) (zeroLeafOracle coins salt H) position = Round168.leafAddress salt i at addr
   rw [addr]
   exact complete_cached _ H _ _
     (Round102.install_at (Round168.leafAddress salt)
@@ -52,8 +53,8 @@ theorem campaign_honest_parent_alias (coins : Fin Round168.coinCount)
   intro K t value
   have atLeaf (position : Nat) (bound : position < Round168.Fixed.L) :
       value 0 position = 0 := by
-    change K (Round168.Fixed.indexedAddress t (Round156.base 0) K position) = 0
-    exact campaign_zero_leaf coins salt good H position bound
+    simpa only [value,Round168.Fixed.indexedValue,Round163Core.indexedValue,
+      Round168.Fixed.indexedAddress] using campaign_zero_leaf coins salt good H position bound
   rw [atLeaf 2 (by decide),atLeaf 3 (by decide),atLeaf 4 (by decide),atLeaf 5 (by decide)]
 
 #print axioms campaign_zero_leaf
