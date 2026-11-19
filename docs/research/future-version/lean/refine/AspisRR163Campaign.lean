@@ -9,6 +9,8 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] Round163Core.indexedValue Round163Core.jointRun
+  Round163Core.jointLog readAll inputs sample callCode
 
 open OraclePortStoredExperimentC4
 abbrev probe := Round157.probe
@@ -72,12 +74,12 @@ theorem actual (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → Stat
        ⟨Round155.fixedPublic,nextHistory H,(secondTrack H).2.1,
         (probe,H probe) :: (eval H (terminal f D H)).1⟩] := by
   rw [shape]
-  simp only [Round97.run_seq,Round155.run_lift,sampled_eval]
+  simp only [Round97.run_seq,Round155.run_lift,sampled_eval,run]
+  fold firstHistory firstTrack afterFirst nextHistory secondTrack
+  fold outcome terminal
   have props := Round154.Toy.finish_properties H (outcome f (secondTrack H).2.1 (H probe)) (terminal f D H)
-  change _ = _ ∧ _ = _ ∧ _ = _
-  simp only [run,props.1,props.2.1,props.2.2,List.map_nil,List.nil_append,
-    firstHistory,nextHistory,afterFirst,firstTrack,secondTrack,terminal,outcome] at props ⊢
-  simp only [props.1,props.2.1,props.2.2,List.append_assoc,List.cons_append,and_self]
+  simp only [props.1,props.2.1,props.2.2,List.map_nil,List.nil_append,
+    List.append_assoc,List.cons_append,and_self]
 
 theorem ledger_lengths (H : Bytes → State) :
     (firstHistory H).replies.length = 0 ∧ (nextHistory H).replies.length = 1 := by
@@ -87,6 +89,7 @@ theorem ledger_lengths (H : Bytes → State) :
 theorem call_ids (H : Bytes → State) (h : History) (id : CommitmentId)
     (carried : Round95.Carries (eval H (callCode 0 Round155.fixedPublic h)).2.privateRun id) :
     id.attempt = h.replies.length := by
+  simp only [callCode,Round163Core.publishedCode] at carried
   change Round95.Carries (eval H (Round163Core.publishedCodeAt (salts h) (Round156.base h.replies.length) 18 0
     Round155.fixedPublic h)).2.privateRun id at carried
   rw [Round163Core.source_eval _ _ _ _ _ _ Round155.fixed_public_source] at carried
