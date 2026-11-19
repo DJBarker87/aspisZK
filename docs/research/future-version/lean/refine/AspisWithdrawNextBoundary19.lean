@@ -28,7 +28,7 @@ theorem preparation_requires_layout19
   simp only [at0,bind_ok,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame] at success
   accepted_steps success
-  all_goals exact ⟨_,by assumption⟩
+  all_goals first | exact ⟨_,by assumption⟩ | simp_all [core.convert.FromSame.from,bind_ok]
 
 /-- Pure locations specialized through the existing POOL-HASH theorem. -/
 theorem locations_one_two19 :
