@@ -78,7 +78,7 @@ theorem read_frontier_entries (addresses : List Bytes) (H : Bytes → State) :
   induction addresses with
   | nil => rfl
   | cons input rest ih =>
-    simpa only [Round170.readFrontier,eval,List.map_cons,List.zip_cons_cons] using
+    simpa only [Round170.readFrontier,Round168.Fixed.readAll,eval,List.map_cons,List.zip_cons_cons] using
       congrArg (List.cons (input,H input)) ih
 
 /-- Full safe-cache erasure, derived from the hit/miss grammar. -/
