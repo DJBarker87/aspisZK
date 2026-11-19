@@ -121,8 +121,10 @@ theorem honest (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → Stat
 
 theorem hash_calls (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     (eval H (erase (campaign f D))).2.1.hashCalls = 1 := by
-  rw [← run_projection,(actual f D H).2.1]
-  rfl
+  have projected := congrArg (fun r => r.2.1.hashCalls)
+    (run_projection H (campaign f D))
+  have observed := congrArg (fun o : Outcome => o.hashCalls) (actual f D H).2.1
+  exact projected.symm.trans observed
 
 theorem two_calls (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     (run H (campaign f D)).2.2.2.length = 2 := by
