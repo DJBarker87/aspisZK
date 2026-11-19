@@ -94,10 +94,9 @@ theorem clean_blocks_fresh {O : Type} (coins : Fin Round168.coinCount)
   have apart : ∀ x ∈ l.1.map Prod.fst, ∀ y ∈ r.1.map Prod.fst, x ≠ y := by
     simpa only [li,ri] using trees.2.2
   have pLog : p.1 = Round168.Fixed.sampleLog tape K 0 := by
-    rw [← hp]; exact congrArg Prod.fst (Round168.Fixed.sample_eval tape K 0)
-  have mLog : m.1 = Round173.semanticLog K Round155.fixedPublic l.2 ++
-      (eval K (openings (fixedLeaf salt 0))).1 ++ Round168.Fixed.sampleLog tape K 1 := by
-    rw [← hm]; exact congrArg Prod.fst (middle_eval coins salt l.2 K)
+    rw [← hp]; simpa only [Round168.Fixed.sampleLog] using congrArg Prod.fst (Round168.Fixed.sample_eval tape K 0)
+  have mLog := congrArg (fun v : View Bytes State Unit => v.1) (middle_eval coins salt l.2 K)
+  rw [hm] at mLog
   have absentP (a : Fin 2) (input : Bytes)
       (mem : input ∈ (perfect 18 0).inputs (fixedLeaf salt a) K)
       (absent : t input = none) : Round167.cacheWrites p.1 t input = none := by
