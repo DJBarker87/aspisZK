@@ -1,4 +1,5 @@
 import AspisRR163Meta
+import AspisRR163Projection
 
 set_option autoImplicit false
 noncomputable section
@@ -124,10 +125,8 @@ theorem outcome_hash (f : Input) (c : JointCall SRun) (v : State) :
 
 theorem hash_calls (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     (eval H (erase (campaign f D))).2.1.hashCalls = 1 := by
-  have projected := congrArg (fun r : View Bytes State (Outcome × Bool) => r.2.1.hashCalls)
-    (run_projection H (campaign f D))
-  have observed := congrArg (fun o : Outcome => o.hashCalls) (actual f D H).2.1
-  exact projected.symm.trans (observed.trans (outcome_hash f (secondTrack H).2.1 (H probe)))
+  exact counter H (campaign f D) (outcome f (secondTrack H).2.1 (H probe))
+    (actual f D H).2.1 (outcome_hash f (secondTrack H).2.1 (H probe))
 
 theorem two_calls (f : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     (run H (campaign f D)).2.2.2.length = 2 := by
