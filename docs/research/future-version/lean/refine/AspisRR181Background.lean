@@ -64,9 +64,9 @@ theorem project_consistent_cache (H : Bytes → State) (danger : Bytes → Prop)
     constructor
     · intro mem
       obtain ⟨e,he,same⟩ := List.mem_map.mp mem
-      rcases shape e he with shown | private
+      rcases shape e he with shown | guarded
       · exact List.mem_map.mpr ⟨e,shown,same⟩
-      · exact False.elim (safe (same ▸ private))
+      · exact False.elim (safe (same ▸ guarded))
     · intro mem
       obtain ⟨e,he,same⟩ := List.mem_map.mp mem
       exact List.mem_map.mpr ⟨e,subset e he,same⟩
