@@ -2274,3 +2274,18 @@ kind (ExistingSamePage deposit). The VAULT-CONS suspension for this execution ki
 answered rows A and B; it is NOT lifted by this review. Other execution kinds (fresh page, rollover, withdrawal,
 transfer) and the other suspended lanes are untouched.
 Status: target not yet established.
+
+
+## Round 18
+
+Consumer: Layer 2 through `deposit_layer2_plug11`. Answer (3): statement-level one-withdrawal and deposit-then-withdrawal plugs compile, with a strictly positive debit. Withdrawal vacuity is not decided: the whole-handler success member of WithdrawAntecedent18 is unmet on one common constructed tuple; the exact checkpoint/registry frontier and sufficient stage list are recorded.
+
+The installed RuntimeCpi occurrence form now uses instruction metas, because the callee receives the metas and infos may contain extras. `deposit_layer1_17m : Statement17m`, its Layer 2 plug and joint relative witness compile. The latter also returns derived WritePhysicalAdmission16, preserving the independent observation check and candidate A/B boundary.
+
+`WithdrawLayer1Statement18` is a proposition for SamePage terminal Withdrawal with a program-owned zero marker and a verifier invocation with no descendant CPI. Its successful-root clauses and signed instruction/PDA/debit values are explicit. `deposit_then_withdraw_proved_consumer18` uses the proved deposit correction and the withdrawal proposition as hypothesis, then applies layer2_proved7 to both transactions. No withdrawal clause is proved.
+
+The initial request-computation target omitted the anchor capacity and is refuted by a compiled InvalidAnchorSequence instance at 1048577. The separate corrected target adds the cap. Next-lane update is explicitly row-relative to opaque Option-U64 equality. A finite read/cell/clone table check compiles, but full registry/PDA/SHA/return-data compatibility and emitted handler success remain open. Work continued after the finding.
+
+[Round record](BORROW-FIX-ROUND18-20261118.md), [receipts](BORROW-FIX-ROUND18-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND18-20261118-evidence/STATEMENTS.md), [observation frontier](BORROW-FIX-ROUND18-20261118-evidence/EXTERNAL-SITES.md).
+
+No suspension is lifted. Status: target not yet established.
