@@ -2178,3 +2178,56 @@ This is the satisfier the deposit's Layer 1 statement needed, relative to those;
 only premises left are adopted rows and the observation boundary. Next: the Layer 1 statement itself, clause by
 clause. No Layer 1 clause is proved yet; no suspension is lifted.
 Status: target not yet established.
+
+## Round 16
+
+Consumer: Layer 2 through `deposit_layer2_plug11`, with corrected consumer
+`deposit_layer2_plug16`. Answer (3): handler success holds relative to the
+retained rows and Obs, and Obs is consistent.
+
+All requested clauses were reached. Depth, vault PDA, each Token instruction
+operand/equality, SourceSites, scoped receipts, and RootSuccess, Endpoints4,
+Nested4, TokenEffects4 and Scope4 compile from the same unchanged antecedent.
+`Frames4` is false from that antecedent: `frame_counter16` preserves all its
+source/SDK facts and entry state while changing the unlinked physical
+lane/page lengths so the write guards fail. `round15_counterexample16`
+applies this construction to the exact round-15 relative witness and preserves
+its independent observation check.
+
+`frames16` proves the corrected clause under named
+`WritePhysicalAdmission16`, the three writes' numeric guards at their physical
+pre-states. `deposit_layer1_16 : Statement16` retains the entire original
+conclusion with that added RT admission target; the old statement is unchanged.
+The corrected Layer 2 plug compiles to the same single-transaction conclusion.
+The admission target is not claimed discharged or adopted by its name; deriving
+it from the RuntimeCpi unpassed-account frame and source bounds, and adding it
+to the joint witness, remains the exact blocker.
+
+[Round record](BORROW-FIX-ROUND16-20261118.md),
+[short receipts](BORROW-FIX-ROUND16-20261118-evidence/COMPILES.json), and
+[full statements](BORROW-FIX-ROUND16-20261118-evidence/STATEMENTS.md).
+Twenty-four modules and 42 theorem declarations have clean exact-source X21
+evidence; no unchanged compile was rerun. No suspension is lifted.
+Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND16-20261118-evidence/LANDING.json).
+
+## Lead review of round 16: the deposit Layer 1 statement, all clauses but one proved; Frames4 needs the unpassed-account frame (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted. 24 new modules, clean in X21; landing check exits 0.
+Consumer, named first: Layer 2 through deposit_layer2_plug11; the corrected statement is consumed by
+deposit_layer2_plug16, which compiles.
+Proved from the UNCHANGED round-10 antecedent, each as its own theorem: depth = 1; the vault PDA derivation; the
+complete TransferChecked instruction and its program id, source, mint, vault, authority and amount; SourceSites10;
+scopedReceipts16; and five of the six physical clauses: RootSuccess, Endpoints4, Nested4, TokenEffects4, Scope4.
+FINDING: Frames4 does NOT follow from the antecedent (frame_counter16; statement10_false16, against round 15's
+witness). The antecedent constrains the Token call only through the two copies and the amount effect, so a physical
+trace in which the Token call alters the lane and page accounts (which it was not passed) satisfies every hypothesis
+and breaks the frame clause. DepositLayer1Statement10 as stated is therefore false; Statement16 adds one premise,
+WritePhysicalAdmission16, and with it the whole conclusion is proved and the Layer 2 plug compiles.
+The missing fact is already an adopted row: RuntimeCpi, "a CPI changes no account it is not passed as writable
+(read-only and unpassed accounts are untouched)" (trust rows R:131). The settlement passes accounts 4, 3, 6, 5, 7;
+the lane (1) and page (2) are unpassed. So the next round derives WritePhysicalAdmission16 from that adopted row at
+this one occurrence (no new trust), and extends the joint witness to Statement16.
+No suspension is lifted. Status: target not yet established.
