@@ -33,6 +33,17 @@ def phaseChain {P O : Type}
       bind sample1 fun _ => bind tree1 fun right =>
         bind (semantic1 right) fun _ => bind opening1 fun _ => post left right
 
+/-- Assemble views without evaluating either tree expression. -/
+def joinPhases {O : Type} (sample0 sample1 : List (Bytes × State))
+    (semantic0 semantic1 : State → List (Bytes × State))
+    (opening0 opening1 : List (Bytes × State))
+    (post : State → State → View Bytes State O)
+    (left right : View Bytes State State) : View Bytes State O :=
+  (sample0 ++ left.1 ++ semantic0 left.2 ++ opening0 ++ sample1 ++ right.1 ++
+    semantic1 right.2 ++ opening1 ++ (post left.2 right.2).1,(post left.2 right.2).2)
+
+attribute [local irreducible] joinPhases
+
 theorem phase_chain_eval {P O : Type}
     (sample0 : Program Bytes State P) (tree0 : Program Bytes State State)
     (semantic0 : State → Program Bytes State Unit) (opening0 : Program Bytes State Unit)
@@ -40,13 +51,11 @@ theorem phase_chain_eval {P O : Type}
     (semantic1 : State → Program Bytes State Unit) (opening1 : Program Bytes State Unit)
     (post : State → State → Program Bytes State O) (H : Bytes → State) :
     eval H (phaseChain sample0 tree0 semantic0 opening0 sample1 tree1 semantic1 opening1 post) =
-      let l := eval H tree0
-      let r := eval H tree1
-      let z := eval H (post l.2 r.2)
-      ((eval H sample0).1 ++ l.1 ++ (eval H (semantic0 l.2)).1 ++
-        (eval H opening0).1 ++ (eval H sample1).1 ++ r.1 ++
-        (eval H (semantic1 r.2)).1 ++ (eval H opening1).1 ++ z.1,z.2) := by
-  simp only [phaseChain,eval_bind,List.append_assoc]
+      joinPhases (eval H sample0).1 (eval H sample1).1
+        (fun r => (eval H (semantic0 r)).1) (fun r => (eval H (semantic1 r)).1)
+        (eval H opening0).1 (eval H opening1).1 (fun l r => eval H (post l r))
+        (eval H tree0) (eval H tree1) := by
+  simp only [phaseChain,eval_bind,joinPhases,List.append_assoc]
 
 /-- Original chronological order, including the public empty cell and hits. -/
 def phaseProgram {O : Type} (coins : Fin Round168.coinCount)
@@ -89,9 +98,6 @@ theorem pair_replies (tape : Nat → State) (H : Bytes → State) :
 
 /-- The explicit phase program has exactly the original complete issued log
 and output for every suffix program, on the injective-salt stage. -/
-/-- The limit applies only to checking the eight-phase congruence proof;
-the tree evaluations are supplied by staged_tree_eval. -/
-set_option maxRecDepth 2048 in
 theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
     (good : Function.Injective salt)
@@ -111,8 +117,10 @@ theorem staged_phase_eval {O : Type} (coins : Fin Round168.coinCount)
   change eval K (program (Round178.fixedLeaf salt 0) (perfect 18 0)) = _ at tree0
   change eval K (program (Round178.fixedLeaf salt 1) (perfect 18 0)) = _ at tree1
   rw [Round174.two_call_eval,(pair_replies tape K).1,(pair_replies tape K).2]
-  simp only [phaseProgram,phase_chain_eval,Round168.Fixed.sample_eval,
-    tree0,tree1,Round173.semantic_phase_eval,openings_eval]
+  simp only [phaseProgram,phase_chain_eval]
+  rw [tree0,tree1]
+  unfold joinPhases
+  simp only [Round168.Fixed.sample_eval,Round173.semantic_phase_eval,openings_eval]
   rw [Round174.honest_pair_phases]
   simp only [leaf 0 0 (by decide),leaf 0 1 (by decide),
     leaf 1 0 (by decide),leaf 1 1 (by decide),Round168.Fixed.sampleLog,
