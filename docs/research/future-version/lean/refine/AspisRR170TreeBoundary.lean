@@ -41,9 +41,7 @@ theorem tree_write_shape (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes →
       simp only [List.length_append,List.length_cons,List.length_nil,List.length_replicate,bytes_length]
     · change (([16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes (σ b i)).drop 482).take 32 = _
       have prelen : ([16,Round84.treeTag .C1] ++ List.replicate 480 0 : Bytes).length = 482 := by simp
-      rw [List.drop_append_of_le_length (by omega),List.drop_eq_nil_of_le (by omega),
-        List.nil_append,show 482-482=0 from rfl,List.drop_zero,
-        ← bytes_length (σ b i),List.take_length]
+      rw [← prelen,List.drop_left,← bytes_length (σ b i),List.take_length]
   | succ n ih =>
     rcases List.mem_append.mp mem with children | parent
     · rcases List.mem_append.mp children with left | right
