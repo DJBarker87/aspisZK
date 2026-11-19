@@ -27,13 +27,15 @@ theorem deduplicated_G (tape : Nat → State)
   rw [touchAddresses,List.toFinset_card_of_nodup (campaign_pair_nodup tape f D iv H clean)]
   simp only [List.length_map,pairTreeLog,List.length_append,Round163Core.indexed_log_length]
   rw [Round155.count18]
-  rfl
 
 /-- Distinct derivation addresses: each is counted once even when the
 sampler or another honest phase later replays the cached read. -/
 theorem deduplicated_derivations (coins : Fin Round168.coinCount) :
     (Finset.univ.image (Round168.address coins)).card = Round168.Fixed.N := by
-  rw [Finset.card_image_of_injective _ (Round168.Fixed.address_injective _)]
+  have inject : Function.Injective (Round168.address coins) := by
+    simpa only [Round168.address] using Round168.Fixed.address_injective
+      (Round168.expand (Round168.decodeCoins coins))
+  rw [Finset.card_image_of_injective _ inject]
   simp only [Finset.card_univ,Fintype.card_fin]
 
 def seedIndex (i : Fin Round168.Fixed.N) : Fin S :=
@@ -81,7 +83,7 @@ theorem sum_distinct_le (inputs : List Bytes) (weight : Bytes → Nat) :
 theorem distinctW_le_issuedW (log : List (Bytes × State)) :
     distinctW log ≤ Round133.W (Round167.inputReads log) := by
   have bound := sum_distinct_le (log.map Prod.fst) (fun input => input.length-31)
-  simpa only [distinctW,distinctLog,Round133.W,Round167.inputReads,
+  simpa [distinctW,distinctLog,Round133.W,Round167.inputReads,
     Round133.QueryOrigin,Round80.NonHonest,List.filter_map,List.filter_true,List.map_map,
     Function.comp_def,Finset.sum_map_toList] using bound
 
@@ -90,12 +92,12 @@ theorem distinctW_first_read_cap (log : List (Bytes × State)) (L : Nat)
     distinctW log ≤ firstReads emptyTable log * (L-31) := by
   have all : ∀ entry ∈ distinctLog log, entry.1.length ≤ L := by
     intro entry mem
-    obtain ⟨input,answer,mem',eq⟩ := List.mem_map.mp mem
+    obtain ⟨input,mem',eq⟩ := List.mem_map.mp mem
     obtain ⟨old,member,same⟩ := List.mem_map.mp (List.mem_toFinset.mp (Finset.mem_toList.mp mem'))
     have keyEq : old.1 = entry.1 := same.trans (congrArg Prod.fst eq)
     simpa only [keyEq] using width old member
   have bound := Round153.suffixW_read_lengths (distinctLog log) L all
-  rw [Round153.suffixW_consumer _ .adversary (Or.inl (by trivial)),distinct_length] at bound
+  rw [Round153.suffixW_consumer _ .adversary (Or.inl (by simp [Round80.NonHonest])),distinct_length] at bound
   exact bound
 
 #print axioms deduplicated_G
