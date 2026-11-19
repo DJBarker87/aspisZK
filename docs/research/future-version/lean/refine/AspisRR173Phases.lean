@@ -81,6 +81,7 @@ theorem sampler_write_classification (seeds : Round168.SeedTape)
   rcases List.mem_append.mp mem with derivation | publicCell
   · obtain ⟨input,hi,eq⟩ := List.mem_map.mp derivation
     subst entry
+    rw [Round168.Fixed.inputs] at hi
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hi
     exact Or.inr (Round168.derivation_is_seed_guess seeds a i.val)
   · cases List.mem_singleton.mp publicCell
