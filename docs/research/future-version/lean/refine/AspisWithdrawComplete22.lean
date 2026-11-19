@@ -117,10 +117,9 @@ theorem complete_observed22
       (a 7).is_signer = false ∧ (a 8).is_signer = false ∧ (a 7).is_writable = false ∧ (a 8).is_writable = false ∧
       (a 7).executable = false ∧ (a 8).executable = false := by simp [a,Accounts22,Accounts20,Accounts19,Raw22]
   have entry : ∀ i ∈ ([0,1,2] : List (Fin 17)), (a i).owner = pool ∧ (a i).executable = false ∧ (a i).is_signer = false := by
-    intro i hi; simp only [List.mem_cons,List.mem_singleton] at hi
+    intro i hi; simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
     rcases hi with rfl | rfl | rfl <;> simp [a,Accounts22,Accounts20,Accounts19]
-  have loaderId := obsPrepare.2.2.1.2.2.2.2.2.2.2.2.2.2.2.1
-  have tokenId := obsPrepare.2.2.1.2.2.2.2.2.2.2.2.2.2.1
+  obtain ⟨_,_,_,_,_,_,_,_,_,loaderId,tokenId,_⟩ := obsPrepare.2.2.1
   have auth := registry_auth21 fixed a registryKey (bytes 0) (bytes 9) registry authority binding profile release rb eb ri ei slot g r
     nonzero readonly (returned 0) registryCtor decodedR decodedE br rr be re findR findE
   have dispatched := dispatch22 fixed pool loader a (bytes 17) (bytes 0) (bytes 9) registry authority binding profile release
