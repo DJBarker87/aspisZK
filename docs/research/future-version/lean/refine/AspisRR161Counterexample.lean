@@ -22,6 +22,27 @@ theorem fixture_reuse_positive (D : LiteralByteProtocol.Decoder) :
   rw [Round104.materialize_eval]
   exact fixture_witness D
 
+/-- Explicit atom lower bound and same-oracle gate upper bound. -/
+theorem fixture_mass_bounds (D : LiteralByteProtocol.Decoder) :
+    Round158.delta ≤ mass (Round158.campaign (fixtureInput D) D) (Round56.Reuse D) ∧
+    mass (Round158.campaign (fixtureInput D) D) (Round56.Reuse D) ≤
+      1 / (Fintype.card State : ℚ) := by
+  let T := Round158.campaign (fixtureInput D) D
+  let H := AspisRefine.HonestCausalSchedule.H
+  have hit : Round56.Reuse D (eval H (Round104.materialize T)).2 := by
+    rw [Round104.materialize_eval]
+    exact fixture_witness D
+  have atom := Round158.atom_bound (Round104.materialize T) H (Round56.Reuse D) hit
+  have cap : firstReads emptyTable (eval H (Round104.materialize T)).1 ≤ Round158.Q := by
+    rw [Round104.materialize_eval,congrArg Prod.fst (run_projection H T)]
+    exact Round158.budget _ D H
+  have small : 1 / (Fintype.card State : ℚ) ≤ 1 := by
+    apply (div_le_one (by positivity)).mpr
+    exact_mod_cast Fintype.card_pos (α := State)
+  have lower := pow_le_pow_of_le_one (by positivity : (0:ℚ) ≤ 1/(Fintype.card State:ℚ)) small cap
+  rw [AspisV8R19.UniformStateFirstHit.state_card,Nat.cast_pow,Nat.cast_ofNat] at lower atom
+  exact ⟨lower.trans atom,fixture_reuse_bound _ D⟩
+
 theorem fixture_fails_inventory (D : LiteralByteProtocol.Decoder) :
     ¬ ParsedLeafInventory (Round158.campaign (fixtureInput D) D) := by
   intro inventory
@@ -83,6 +104,7 @@ theorem round158_END (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coin
   linarith
 
 #print axioms fixture_reuse_positive
+#print axioms fixture_mass_bounds
 #print axioms fixture_fails_inventory
 #print axioms END_counterexample
 #print axioms reuse_not_dominated_by_duplicate
