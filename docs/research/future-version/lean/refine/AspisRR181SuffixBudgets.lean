@@ -15,11 +15,12 @@ attribute [local irreducible] productMean chronologicalMean phaseProgram
 theorem first_reads_subset (small large : List (Bytes × State))
     (included : ∀ input ∈ small.map Prod.fst, input ∈ large.map Prod.fst) :
     firstReads emptyTable small ≤ firstReads emptyTable large := by
-  simp only [AllAddressCollisionTrace.firstReads_eq_card_finiteSupport,emptyTable,
-    Finset.filter_true_of_mem] 
+  rw [AllAddressCollisionTrace.firstReads_eq_card_finiteSupport,
+    AllAddressCollisionTrace.firstReads_eq_card_finiteSupport]
   apply Finset.card_le_card
   intro input mem
-  exact List.mem_toFinset.mpr (included input (List.mem_toFinset.mp mem))
+  exact Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr
+    (included input (List.mem_toFinset.mp (Finset.mem_filter.mp mem).1)),rfl⟩
 
 /-- Suffix tests count every distinct suffix input from emptyTable, including
 inputs already installed or read by the honest prefix. -/
@@ -29,9 +30,7 @@ theorem captured_suffix_queries {O : Type} (tape : Nat → State)
       (eval H (Round174.twoCallProgram tape (fun l r => Round87.capture (post l r)))).2.1 ≤
     firstReads emptyTable (eval H (Round174.twoCallProgram tape post)).1 := by
   simp only [Round174.two_call_eval,Round87.capture_eval]
-  apply first_reads_subset
-  intro input mem
-  exact List.mem_append_right _ mem
+  exact first_reads_subset _ _ (fun input mem => List.mem_append_right _ mem)
 
 theorem phase_suffix_query_budget {O : Type} (coins : Fin Round168.coinCount)
     (salt : Fin Round168.Fixed.N → State) (labels : Fin Round174.B → State)
