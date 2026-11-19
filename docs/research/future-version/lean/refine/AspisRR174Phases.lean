@@ -1,7 +1,6 @@
 import AspisRR174Eligible
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 noncomputable section
 namespace AspisRR.Round174
 open FS FS2 AspisV8PairedCommitment AspisR1

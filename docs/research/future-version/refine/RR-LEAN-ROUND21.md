@@ -8931,3 +8931,25 @@ Open: the reference transport: that until the first-bad event the suffix behaves
 program, despite the honest tree's retained cache (salt and child guards). Equality of laws reconstructs the caches;
 it does not by itself make the suffix independent of the labels.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 175 (partial): the round-174 limits removed; pointwise reference invariance refuted, full-guard form proved (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; checker raised-limits line: "raised limits: none"; landing
+check exits 0.
+Correction done: the file-level maxRecDepth options are removed from AspisRR174Eligible, Phases, Terminal and
+Continuation; all four compile with the DEFAULT limit and no declaration needed a raised one (receipts
+rr-r175-eligible-1, -phases-1, -terminal-1, -continuation-1). No statement changed.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Every-adversary
+terminalEps 524284 C_H k Q 2 NOT proved.
+Finding (reference_transport_counterexample): for a FIXED salt vector, a suffix can read a retained hidden leaf answer
+by querying that leaf's salted address directly, before any label window or seed match. So the invariance cannot be
+stated pointwise with only label windows and seed matches as stopping points; the stopping set must also include the
+salt and child guards (any query to a salted leaf address or a parent above it). On the real campaign the salts are
+oracle answers, so reaching a salted leaf address is a salt guess; that is a cost to charge in an INTEGRATED transport
+(averaged over salts, keeping the Collision indicator), not a defect of the bound. The round says itself that the
+witness does not refute the averaged terminal bound.
+Proved: the corrected structural form: agreement of honest cache tables outside the full salt-and-child guard gives
+round 132's StoppedCoverage for every suffix (AspisRR175Reference.lean).
+Next: the integrated transport with the salt and child touches charged (expected: a term in Q times the number of
+salted addresses over 2^256), and the END join.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
