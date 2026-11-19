@@ -55,7 +55,7 @@ theorem terminal_mass (coins : Fin coinCount) (D : LiteralByteProtocol.Decoder) 
   apply domination.trans
   rw [Round123.mean_coordinate (a := 1) (0 : Fin 1)
     (fun s : State => if s = 0 then (1:ℚ) else 0)]
-  simp [mean,seed_card]
+  norm_num [mean,seed_card]
 
 /-- The three requested charges; two private call seeds, one salt-vector exception. -/
 def terminalEps (B C_H k Q : Nat) : ℚ :=
