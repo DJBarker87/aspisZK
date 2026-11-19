@@ -35,7 +35,7 @@ theorem logical_reads_law (p : Program I A O) (t : Table I A)
     induction q generalizing s with
     | done x => rfl
     | ask input next ih =>
-      simp only [bind,Round171.renewalMean]
+      simp only [AspisV8R19.OracleProgramOps.bind,Round171.renewalMean]
       exact mean_congr (fun a => ih a _)
   induction p generalizing t score with
   | done o => rfl
