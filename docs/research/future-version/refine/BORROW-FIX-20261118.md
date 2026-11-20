@@ -2487,3 +2487,18 @@ fresh-page deposit, rollover, withdrawal, transfer; transactions with other root
 VAULT-CONFIG; the corrected failed-transaction relation. The lift is the owner's decision; this review does not lift
 anything.
 Status: target not yet established.
+
+
+## Round 24
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; the withdrawal consequence is `withdraw_layer2_with_debit24`. Answer (3): Statement24 and its joint witness compile. Source values and all six physical clauses are proved separately from WithdrawAntecedent18 under the candidate `poolThenSomeUsize24` std equation. The V1-entry registration clause additionally has the explicit candidate legacy-policy restriction, derived for the same joint witness. The unrestricted V1-only registration claim remains open.
+
+WritePhysicalAdmission24 is derived from the emitted fit checks, carried entry lengths and the already adopted METAS/read-only frames at both CPI sites. No physical conclusion is an extra premise. `withdraw_layer1_18_24` proves Statement18 under the candidate std equation alone; `withdraw_layer1_24` proves Statement24. `relative_whole_and_consistent24` retains round 22's Closed22c and finite-consistent observation boundary and includes the entire Layer 1 conclusion for its same root. The Layer 2 plug concludes the same physical transaction, solvency inequality and positive debit as the round-22 consumer.
+
+Forty-seven new Lean sources have clean exact-source X21 receipts; the final import audit exits 0. No limits were raised. The new std equation is a candidate, not an additional adopted owner decision. Other execution kinds, P1-ACC, STATE-RAW, VAULT-CONFIG and corrected failed-transaction installation remain out of scope. No suspension is lifted.
+
+[Round record](BORROW-FIX-ROUND24-20261118.md), [receipts](BORROW-FIX-ROUND24-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND24-20261118-evidence/STATEMENTS.md), [premises](BORROW-FIX-ROUND24-20261118-evidence/PREMISES.md), [axioms](BORROW-FIX-ROUND24-20261118-evidence/AXIOMS.md).
+
+landing check exits 0.
+
+Status: target not yet established.
