@@ -7,9 +7,9 @@ open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
-open PVSim.Round23 Round84 Round176.HashTree Round178
+open AspisRR.Repaired PVSim.Round23 Round84 Round176.HashTree Round178
 attribute [local instance] Classical.propDecidable
-attribute [local irreducible] Round174.stagedTable fixedLeaf perfect mean
+attribute [local irreducible] Round174.stagedTable fixedLeaf perfect mean Round77.buildProgram Round173.semanticPhase
 
 def PublicAddress (input : Bytes) : Prop :=
   input = [] ∨ ∃ k, Round87.TranscriptKind k ∧ Frame Round155.fixedPublic k input
@@ -36,8 +36,11 @@ theorem private_not_public (input : Bytes) (h : PrivateAddress input) : ¬ Publi
 theorem build_public_reads (root : State) (n : Nat) (bound : n ≤ 71) :
     PublicReads PublicAddress (Round77.buildProgram Round155.fixedPublic root Round87.payload n) := by
   induction n with
-  | zero => exact ⟨Or.inr ⟨.initial,Or.inl rfl,Frame.initial root ⟨by decide,Or.inl rfl⟩⟩,fun _ => True.intro⟩
+  | zero =>
+    rw [Round77.buildProgram]
+    exact ⟨Or.inr ⟨.initial,Or.inl rfl,Frame.initial root ⟨by decide,Or.inl rfl⟩⟩,fun _ => True.intro⟩
   | succ n ih =>
+    rw [Round77.buildProgram]
     apply public_reads_bind _ _ _ (ih (by omega))
     intro s
     obtain ⟨k,kind,fr⟩ := Round87.producing_source Round155.fixedPublic
@@ -46,6 +49,7 @@ theorem build_public_reads (root : State) (n : Nat) (bound : n ≤ 71) :
 
 theorem semantic_public_reads (root : State) :
     PublicReads PublicAddress (Round173.semanticPhase Round155.fixedPublic root) := by
+  unfold Round173.semanticPhase
   apply public_reads_bind _ _ _ (build_public_reads root 71 (by omega))
   intro s
   exact ⟨Or.inr ⟨.squeeze,by simp [Round87.TranscriptKind],Frame.squeeze s⟩,fun _ => True.intro⟩
@@ -80,12 +84,12 @@ theorem staged_public_empty (coins : Fin Round168.coinCount)
     intro same
     apply private_not_public input _ visible
     rw [← same]
-    let l : AspisRR.Repaired.Leaf := { Round156.base 0 with tag := treeTag .C1,
+    let l : Leaf := { Round156.base 0 with tag := treeTag .C1,
       payload := List.replicate 480 0, salt := salt (Round174.hiddenCoord j) }
     have fr := Frame.leaf (x := Round155.fixedPublic) .C1 l
       (show SourceLeaf .C1 l from ⟨rfl,List.length_replicate⟩)
     exact Or.inl (by simpa only [Round174.hiddenAddress,Round168.leafAddress,
-      Round166.leafAddress,l,AspisRR.Repaired.Leaf.address,Fixed.saltedLeafAddress,
+      Round166.leafAddress,l,Leaf.address,Fixed.saltedLeafAddress,
       BinMerkle32Leaf.leafInput,List.cons_append,List.nil_append,List.append_assoc] using fr)
   unfold Round174.stagedTable
   rw [Round102.install_outside _ _ _ input leaf,Round102.install_outside _ _ _ input derivation]
