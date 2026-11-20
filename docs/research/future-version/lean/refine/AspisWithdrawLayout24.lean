@@ -57,7 +57,7 @@ theorem layout_same_page24 (pool : solana_pubkey.Pubkey)
   all_goals
     simp only [width,at2,at3,currentOk,nextOk,lift,bind_ok,ite_eq_right nonzero,ite_eq_left pageEq,
       Bool.false_eq_true,ite_false,ite_true,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,
-      checkedTrue,checkedFalse,thenRow,core.option.Option.is_some,core.convert.num.FromUsizeBool.from,
+      checkedTrue,checkedFalse,thenRow,core.option.Option.is_some,Option.isSome,core.convert.num.FromUsizeBool.from,
       w16_1,w11_1,count12,count17,core.result.Result.Insts.CoreOpsTry.branch] at success
     accepted_steps success
     all_goals
