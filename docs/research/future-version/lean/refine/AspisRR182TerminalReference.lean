@@ -35,7 +35,9 @@ theorem campaign_suffix_budgets {O : Type} (coins : Fin Round168.coinCount)
   rw [Round179.two_call_public_eval,Round87.capture_eval] at q
   have w := windows H
   rw [Round179.two_call_public_eval,Round87.capture_eval] at w
-  exact ⟨q.trans (queries H),w⟩
+  constructor
+  · simpa only [publicSuffix,Round181.actualRoots,Fin.val_zero,Fin.val_one] using q.trans (queries H)
+  · simpa only [publicSuffix,Round181.actualRoots,Fin.val_zero,Fin.val_one] using w
 
 /-- The independent public reference's cap preserves the actual campaign's
 entire suffix at every completion, including a pre-sampled completion. -/
