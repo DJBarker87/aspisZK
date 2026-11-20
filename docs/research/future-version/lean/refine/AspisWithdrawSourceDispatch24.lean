@@ -38,8 +38,14 @@ theorem host_dispatch24 (pool : solana_pubkey.Pubkey)
       inputs.master.verifier_policy (Registry18 a) (a 9) (a 10) (VerifierCheckpoint18 a) inputs.request slot = .ok (.Ok dispatch) ∧
     pair_forest_dispatch.invoke_pair_forest_terminal_with_runtime_v1 verifierRuntime dispatch
       (a 10) (a 0) (a 1) (a 2) (Registry18 a) (a 9) (VerifierCheckpoint18 a) () = .ok (.Ok auth,()) := by
-  unfold pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.verify
-    pair_forest_dispatch.dispatch_pair_forest_terminal_readonly_v1 at success
+  unfold pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.verify at success
+  obtain ⟨result,dispatched,done⟩ := bind_ok_inv _ _ _ success
+  have resultEq := congrArg Prod.fst (Result.ok_injective done)
+  dsimp only at resultEq
+  rw [resultEq] at dispatched
+  unfold pair_forest_dispatch.dispatch_pair_forest_terminal_readonly_v1 at dispatched
+  clear success done resultEq
+  rename_i success
   accepted_steps24 success
   all_goals
     have same := congrArg Prod.fst (Result.ok_injective success)
