@@ -55,7 +55,10 @@ theorem layout_same_page24 (pool : solana_pubkey.Pubkey)
   all_goals
     simp only [w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,checkedTrue,checkedFalse,thenRow,
       core.option.Option.is_some,core.convert.num.FromUsizeBool.from,w16_1,w11_1,ite_true,lift,bind_ok] at success
-    simp [pair_forest.require_exact_account_count,width] at success
+    simp only [w16_1,w11_1,core.option.Option.is_some,core.convert.num.FromUsizeBool.from,
+      ite_true,lift,bind_ok] at success
+    simp [pair_forest.require_exact_account_count,width,w16_1,w11_1] at success
+    trace_state
     accepted_steps success
     all_goals
       have same := core.result.Result.Ok.inj (Result.ok_injective success)
