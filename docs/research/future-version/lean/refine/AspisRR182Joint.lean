@@ -31,6 +31,7 @@ theorem root_mean (a : Nat → Bytes) (t : Table Bytes State) (l r : Round176.Ha
     mean score = mean (fun root : State => mean (fun c : Children a t l r =>
       score (packRoot a t l r c root))) := by
   rw [← mean_equiv (splitRoot a t l r).symm score]
+  change mean (fun x : Children a t l r × State => score (packRoot a t l r x.1 x.2)) = _
   rw [mean_prod]
   exact mean_comm _
 
@@ -55,6 +56,10 @@ theorem arbitrary_trees_public_cache_law (coins : Fin Round168.coinCount)
 
 def rootsOf (left right : State) : Fin 2 → State := fun i => if i = 0 then left else right
 
+theorem root_pack (a : Nat → Bytes) (t : Table Bytes State) (l r : Round176.HashTree)
+    (c : Children a t l r) (root : State) :
+    PartialTree.root a t (.node l r) (packRoot a t l r c root) = root := rfl
+
 /-- Exact joint boundary factorization, including arbitrary scores coupling
 private data, both roots, both tree logs and every public read. The independent
 reference runs outside all private means. No indicator is normalized away. -/
@@ -69,7 +74,9 @@ theorem joint_tree_public_factorization {V : Type} [Fintype V] [Nonempty V]
       let t := Round174.stagedTable (coins v) (salt v) (labels v)
       mean (fun s0 : PartialTree.Samples (fixedLeaf (salt v) 0) t (.node l0 r0) =>
         mean (fun s1 : PartialTree.Samples (fixedLeaf (salt v) 1) t (.node l1 r1) =>
-          lazyMean (publicProgram (rootsOf s0.2.2 s1.2.2))
+          lazyMean (publicProgram (rootsOf
+            (PartialTree.root (fixedLeaf (salt v) 0) t (.node l0 r0) s0)
+            (PartialTree.root (fixedLeaf (salt v) 1) t (.node l1 r1) s1)))
             (Round167.cacheWrites
               (PartialTree.log (fixedLeaf (salt v) 0) t (.node l0 r0) s0 ++
                 PartialTree.log (fixedLeaf (salt v) 1) t (.node l1 r1) s1) t)
@@ -82,7 +89,7 @@ theorem joint_tree_public_factorization {V : Type} [Fintype V] [Nonempty V]
             mean (fun c1 : Children (fixedLeaf (salt v) 1) t l1 r1 =>
               score v (packRoot _ t l0 r0 c0 root0) (packRoot _ t l1 r1 c1 root1) publicView)))))) := by
   simp_rw [arbitrary_trees_public_cache_law]
-  simp_rw [root_mean]
+  simp_rw [root_mean,root_pack]
   simp_rw [mean_comm (fun (c0 : Children _ _ l0 r0) (root1 : State) => _)]
   simp_rw [← lazyMean_mean]
   rw [mean_comm]
