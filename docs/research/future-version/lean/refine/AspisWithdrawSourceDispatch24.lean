@@ -49,7 +49,7 @@ theorem host_dispatch24 (pool : solana_pubkey.Pubkey)
   accepted_steps24 success
   all_goals
     have same := Result.ok_injective success
-    dsimp only at same
+    try dsimp only at same
     refine ⟨_,by assumption,?_⟩
     have observed : ∃ out,
       pair_forest_dispatch.invoke_pair_forest_terminal_with_runtime_v1 verifierRuntime _
