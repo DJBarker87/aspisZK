@@ -65,6 +65,7 @@ theorem retained_suffix_budgets {O : Type} (coins : Fin Round168.coinCount)
     simp only [Round181.actualRoots,tape,Fin.val_zero,Fin.val_one]
   have replies := congrArg Prod.snd replay
   rw [actual] at replies
+  dsimp only [tape] at replies
   have total := queries (complete current J)
   simp only [Round174.twoCallProgram,eval_bind,replies] at total
   have q := (Round181.first_reads_append_right _ _).trans total
