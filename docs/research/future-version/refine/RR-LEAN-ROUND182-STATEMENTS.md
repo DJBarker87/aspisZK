@@ -4,6 +4,8 @@ All declarations are mathematical or operational model theorems. They do not ref
 
 ## `root_mean`
 
+Separates an internal root from its two child sample carriers without reducing a concrete tree.
+
 Location: `lean/refine/AspisRR182Joint.lean:29`.
 
 ```lean
@@ -14,6 +16,8 @@ theorem root_mean (a : Nat → Bytes) (t : Table Bytes State) (l r : Round176.Ha
 ```
 
 ## `arbitrary_trees_public_cache_law`
+
+Erases both arbitrary sampled tree caches and the staged table from the canonical public program; it does not rewrite the interleaved product.
 
 Location: `lean/refine/AspisRR182Joint.lean:38`.
 
@@ -34,6 +38,8 @@ theorem arbitrary_trees_public_cache_law (coins : Fin Round168.coinCount)
 
 ## `root_pack`
 
+Identifies the reconstructed sample root with the separated root coordinate.
+
 Location: `lean/refine/AspisRR182Joint.lean:59`.
 
 ```lean
@@ -43,6 +49,8 @@ theorem root_pack (a : Nat → Bytes) (t : Table Bytes State) (l r : Round176.Ha
 ```
 
 ## `joint_tree_public_factorization`
+
+Factors the joint two-root/public-view law outside every private mean at the stated boundary; the original product-to-boundary join is open.
 
 Location: `lean/refine/AspisRR182Joint.lean:66`.
 
@@ -60,6 +68,8 @@ theorem joint_tree_public_factorization {V : Type} [Fintype V] [Nonempty V]
 
 ## `public_reads_bind`
 
+Preserves the honest public-read grammar under program sequencing.
+
 Location: `lean/refine/AspisRR182PublicLaw.lean:18`.
 
 ```lean
@@ -71,6 +81,8 @@ theorem public_reads_bind {X Y : Type} (visible : Bytes → Prop)
 
 ## `public_reads_law`
 
+Gives complete-view law equality when two tables agree on the honest public-read domain.
+
 Location: `lean/refine/AspisRR182PublicLaw.lean:27`.
 
 ```lean
@@ -81,6 +93,8 @@ theorem public_reads_law {O : Type} (visible : Bytes → Prop)
 ```
 
 ## `public_cache_law`
+
+Removes classified private writes from an honest public phase starting without public cells.
 
 Location: `lean/refine/AspisRR182PublicLaw.lean:49`.
 
@@ -95,6 +109,8 @@ theorem public_cache_law {O : Type} (visible : Bytes → Prop)
 ```
 
 ## `joint_public_factorization`
+
+Commutes independent finite means with the honest public phase while retaining every coupled score.
 
 Location: `lean/refine/AspisRR182PublicLaw.lean:65`.
 
@@ -116,6 +132,8 @@ theorem joint_public_factorization {Private Roots O : Type}
 
 ## `private_not_public`
 
+Separates leaf, node and private tagged frames from the public frame domain.
+
 Location: `lean/refine/AspisRR182PublicPhase.lean:21`.
 
 ```lean
@@ -123,6 +141,8 @@ theorem private_not_public (input : Bytes) (h : PrivateAddress input) : ¬ Publi
 ```
 
 ## `build_public_reads`
+
+Proves the public-read grammar for the fixed semantic construction through row 71.
 
 Location: `lean/refine/AspisRR182PublicPhase.lean:36`.
 
@@ -133,6 +153,8 @@ theorem build_public_reads (root : State) (n : Nat) (bound : n ≤ 71) :
 
 ## `semantic_public_reads`
 
+Proves the public-read grammar for each concrete semantic phase including the challenge.
+
 Location: `lean/refine/AspisRR182PublicPhase.lean:50`.
 
 ```lean
@@ -142,6 +164,8 @@ theorem semantic_public_reads (root : State) :
 
 ## `public_program_reads`
 
+Proves the public-read grammar for the canonical two-root public reference prefix.
+
 Location: `lean/refine/AspisRR182PublicPhase.lean:63`.
 
 ```lean
@@ -149,6 +173,8 @@ theorem public_program_reads (roots : Fin 2 → State) : PublicReads PublicAddre
 ```
 
 ## `public_program_eval`
+
+Identifies the canonical public prefix with the exact publicEntries log.
 
 Location: `lean/refine/AspisRR182PublicPhase.lean:69`.
 
@@ -158,6 +184,8 @@ theorem public_program_eval (roots : Fin 2 → State) (H : Bytes → State) :
 ```
 
 ## `staged_public_empty`
+
+Proves the installed salts and eligible labels occupy no public-domain cell.
 
 Location: `lean/refine/AspisRR182PublicPhase.lean:74`.
 
@@ -169,6 +197,8 @@ theorem staged_public_empty (coins : Fin Round168.coinCount)
 
 ## `partial_tree_private`
 
+Classifies every sampled partial-tree log entry as a private frame.
+
 Location: `lean/refine/AspisRR182PublicPhase.lean:97`.
 
 ```lean
@@ -179,6 +209,8 @@ theorem partial_tree_private (salt : Fin Round168.Fixed.N → State) (call : Fin
 ```
 
 ## `two_tree_public_cache_law`
+
+Erases both sampled height-18 tree caches from the canonical public phase at fixed roots; the chronological campaign join is not asserted.
 
 Location: `lean/refine/AspisRR182PublicPhase.lean:118`.
 
@@ -199,6 +231,8 @@ theorem two_tree_public_cache_law (coins : Fin Round168.coinCount)
 
 ## `inputQ_log`
 
+Identifies the input-support cardinality with the original firstReads-from-emptyTable ledger.
+
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:15`.
 
 ```lean
@@ -207,6 +241,8 @@ theorem inputQ_log (log : List (Bytes × State)) :
 ```
 
 ## `inputW_log`
+
+Identifies the weighted distinct-input support with the original distinct-window ledger.
 
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:20`.
 
@@ -217,6 +253,8 @@ theorem inputW_log (log : List (Bytes × State)) :
 
 ## `inputQ_mono`
 
+Proves first-read support-cardinality monotonicity under list-support inclusion.
+
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:26`.
 
 ```lean
@@ -225,6 +263,8 @@ theorem inputQ_mono (xs ys : List Bytes) (sub : ∀ x ∈ xs, x ∈ ys) : inputQ
 
 ## `inputW_mono`
 
+Proves distinct-window monotonicity under list-support inclusion.
+
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:31`.
 
 ```lean
@@ -232,6 +272,8 @@ theorem inputW_mono (xs ys : List Bytes) (sub : ∀ x ∈ xs, x ∈ ys) : inputW
 ```
 
 ## `budget_reference_cap`
+
+Proves both accumulated reference caps at every evaluation from an initially capped input list.
 
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:48`.
 
@@ -245,6 +287,8 @@ theorem budget_reference_cap {O : Type} (Q W : Nat) (seen : List Bytes)
 
 ## `budget_reference_preserves`
 
+Preserves the full log and output whenever the original complete execution meets both caps.
+
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:65`.
 
 ```lean
@@ -257,6 +301,8 @@ theorem budget_reference_preserves {O : Type} (Q W : Nat) (seen : List Bytes)
 
 ## `reference_budgets`
 
+Proves Q first reads and W distinct windows for the independent reference at every table completion.
+
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:87`.
 
 ```lean
@@ -268,6 +314,8 @@ theorem reference_budgets {O : Type} (Q W : Nat) (p : Program Bytes State O)
 
 ## `reference_preserves_budgeted_suffix`
 
+Preserves every budget-compliant suffix from the empty accumulated input list.
+
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:95`.
 
 ```lean
@@ -278,6 +326,8 @@ theorem reference_preserves_budgeted_suffix {O : Type} (Q W : Nat)
 ```
 
 ## `budget_reference_three_term`
+
+Applies round 178 to the bounded reference with exactly three terms; no original campaign law is inferred.
 
 Location: `lean/refine/AspisRR182ReferenceBudget.lean:104`.
 
@@ -294,6 +344,8 @@ theorem budget_reference_three_term {O : Type} (M B S G W Q : Nat)
 
 ## `eval_agrees_on_log`
 
+Proves deterministic complete replay from equality at the original issued inputs.
+
 Location: `lean/refine/AspisRR182Stopped.lean:15`.
 
 ```lean
@@ -302,6 +354,8 @@ theorem eval_agrees_on_log {O : Type} (p : Program Bytes State O) (H J : Bytes �
 ```
 
 ## `retained_prefix_replay`
+
+Derives deterministic replay at every completion of an actual retained honest log.
 
 Location: `lean/refine/AspisRR182Stopped.lean:26`.
 
@@ -312,6 +366,8 @@ theorem retained_prefix_replay {O : Type} (p : Program Bytes State O)
 ```
 
 ## `retained_suffix_budgets`
+
+Carries the original Q and W to every completion of the concrete retained suffix boundary.
 
 Location: `lean/refine/AspisRR182Stopped.lean:40`.
 
@@ -330,6 +386,8 @@ theorem retained_suffix_budgets {O : Type} (coins : Fin Round168.coinCount)
 
 ## `capped_hit_law`
 
+Preserves the full-guard hit law under caps justified at every current-table completion.
+
 Location: `lean/refine/AspisRR182Stopped.lean:78`.
 
 ```lean
@@ -344,6 +402,8 @@ theorem capped_hit_law {O : Type} (p : Program Bytes State O) (current : Table B
 ```
 
 ## `staged_terminal_capped_reference`
+
+Dominates the original clean terminal-boundary submass by the capped public-background full-guard event; the distribution of the before oracle is not factored here.
 
 Location: `lean/refine/AspisRR182Stopped.lean:93`.
 
@@ -362,6 +422,8 @@ theorem staged_terminal_capped_reference {O : Type} (coins : Fin Round168.coinCo
 ```
 
 ## `campaign_suffix_budgets`
+
+Extracts both original ledgers for the actual public suffix, including terminal-verifier reads.
 
 Location: `lean/refine/AspisRR182TerminalReference.lean:22`.
 
@@ -382,6 +444,8 @@ theorem campaign_suffix_budgets {O : Type} (coins : Fin Round168.coinCount)
 
 ## `campaign_reference_preserves`
 
+Shows the caps preserve the original campaign suffix at its actual two-root boundary.
+
 Location: `lean/refine/AspisRR182TerminalReference.lean:44`.
 
 ```lean
@@ -397,6 +461,8 @@ theorem campaign_reference_preserves {O : Type} (coins : Fin Round168.coinCount)
 ```
 
 ## `public_reference_three_term`
+
+Proves the three-term bound after the independent canonical public prefix; inventory attachment and original campaign substitution are open.
 
 Location: `lean/refine/AspisRR182TerminalReference.lean:59`.
 
