@@ -1,4 +1,5 @@
 import AspisWithdrawObservations24
+import AspisPoolHashPolicy3
 import AspisWithdrawLayer1Statement22
 import AspisDepositVault16
 
@@ -10,6 +11,7 @@ namespace AspisRefine.BorrowFix24
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
 open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix4
 open AspisRefine.BorrowFix6Corrected AspisRefine.BorrowFix10 AspisRefine.BorrowFix16
+open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.BorrowFix13 AspisRefine.BorrowFix14
 open AspisRefine.BorrowFix18 AspisRefine.BorrowFix19 AspisRefine.BorrowFix20
 open AspisRefine.BorrowFix21 AspisRefine.BorrowFix22
 open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
@@ -54,7 +56,7 @@ theorem legacy_registry_entry24 (pool : solana_pubkey.Pubkey)
     apply UScalar.eq_of_val_eq; simp [Registry18,Slice.len_val]
   have registry0 : Slice.index_usize (Registry18 a) 0#usize = .ok (a 7) := by simp [Registry18,Slice.index_usize]
   have registry1 : Slice.index_usize (Registry18 a) 1#usize = .ok (a 8) := by simp [Registry18,Slice.index_usize]
-  have immFlag : aspis_statement.pool_v1.format.POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT = .ok (2#u8) := by rfl
+  have immFlag : aspis_statement.pool_v1.format.POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT = .ok (2#u8) := AspisRefine.PoolHash3.policy_deployment_flag3
   have zeroAnd : ((0#u8) &&& (2#u8)) = 0#u8 := by decide
   unfold registry.authenticate_verifier_selection_v1 at success
   simp only [flag,immFlag,zeroAnd,registryLength,registry0,registry1,lift,bind_ok,
