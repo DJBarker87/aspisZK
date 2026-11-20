@@ -1,5 +1,6 @@
 import AspisWithdrawLayout24
 import AspisDepositVault16
+import AspisWithdrawSourceSteps24
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -29,7 +30,7 @@ theorem prepare_layout24 (pool : solana_pubkey.Pubkey)
   unfold pair_forest.prepare_terminal_marker_v1 at success
   simp only [at0,bind_ok,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame,core.convert.FromSame.from] at success
-  accepted_steps success
+  accepted_steps24 success
   all_goals
     have same := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective success))
     have layoutEq := congrArg Prod.fst same
@@ -45,7 +46,7 @@ theorem classify_owned24 (pool : solana_pubkey.Pubkey) (info : solana_account_in
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at row
   unfold nullifier.classify_nullifier_marker_account_v1 at success
   simp only [owner,row,decide_true,bind_ok] at success
-  accepted_steps success
+  accepted_steps24 success
   all_goals exact (core.result.Result.Ok.inj (Result.ok_injective success)).symm
 
 theorem marker_plan_owned24 (pool : solana_pubkey.Pubkey) (info : solana_account_info.AccountInfo)
@@ -57,7 +58,7 @@ theorem marker_plan_owned24 (pool : solana_pubkey.Pubkey) (info : solana_account
   unfold nullifier.plan_pair_forest_nullifier_marker_consumption_v1 at success
   simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame,core.convert.FromSame.from] at success
-  accepted_steps success
+  accepted_steps24 success
   all_goals
     have same := core.result.Result.Ok.inj (Result.ok_injective success)
     rw [←same]
@@ -78,7 +79,7 @@ theorem marker_no_allocate24 (pool : solana_pubkey.Pubkey)
     nullifier.NullifierMarkerPreparationV1.read_discriminant,lift,bind_ok,
     Bool.false_eq_true,ite_false,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame,core.convert.FromSame.from] at success
-  accepted_steps success
+  accepted_steps24 success
   all_goals
     have same := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective success))
     exact ⟨(congrArg Prod.fst same).symm,(congrArg Prod.snd same).symm⟩
@@ -90,7 +91,7 @@ theorem loaded_withdrawal24 (pool : solana_pubkey.Pubkey)
     ∃ pub : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1,
       inputs.request.public = .Withdrawal pub := by
   unfold pair_forest.load_terminal_inputs_v1 at success
-  accepted_steps success
+  accepted_steps24 success
   all_goals
     have same := core.result.Result.Ok.inj (Result.ok_injective success)
     rw [←same] at flag ⊢
@@ -119,7 +120,7 @@ theorem prepare_selected24 (pool : solana_pubkey.Pubkey)
   simp only [at0,selected,Layout18,at4,at5,at6,bind_ok,core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame,core.convert.FromSame.from] at success
-  accepted_steps success
+  accepted_steps24 success
   all_goals
     have prep := marker_plan_owned24 pool (a 4) _ _ row owner (by assumption)
     have noAlloc := marker_no_allocate24 pool a _ _ _ _ rent runtime runtimeOut prep (by assumption)

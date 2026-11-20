@@ -1,5 +1,6 @@
 import AspisWithdrawPrepare24
 import AspisDepositVault16
+import AspisWithdrawSourceSteps24
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -39,7 +40,7 @@ theorem host_dispatch24 (pool : solana_pubkey.Pubkey)
       (a 10) (a 0) (a 1) (a 2) (Registry18 a) (a 9) (VerifierCheckpoint18 a) () = .ok (.Ok auth,()) := by
   unfold pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.verify
     pair_forest_dispatch.dispatch_pair_forest_terminal_readonly_v1 at success
-  accepted_steps success
+  accepted_steps24 success
   all_goals
     have same := congrArg Prod.fst (Result.ok_injective success)
     dsimp only at same
@@ -74,7 +75,7 @@ theorem verify_dispatch24 (pool : solana_pubkey.Pubkey)
   have w16 : Usize.wrapping_add (16#usize) (1#usize) = 17#usize := usize_add_eq _ _ _ (by decide)
   unfold pair_forest.verify_terminal_v1 at success
   simp only [Layout18,at0,at1,at2,at9,at10,w7,w16,(verifier_ranges24 a).1,(verifier_ranges24 a).2,lift,bind_ok] at success
-  accepted_steps success
+  accepted_steps24 success
   all_goals
     have same := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective success))
     rw [←same]
