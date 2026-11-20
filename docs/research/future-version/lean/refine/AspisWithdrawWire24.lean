@@ -29,7 +29,7 @@ theorem amount_wire24 (amount : U64) :
     exact List.map_id _
   have natural := congrArg (fun bytes => (BitVec.fromLEBytes bytes).toNat) mapped
   have roundtrip := congrArg BitVec.toNat (BitVec.fromLEBytes_toLEBytes (w := 64) (by decide) amount.bv)
-  exact decoded.symm.trans (natural.trans (by simpa only [BitVec.toNat_cast] using roundtrip))
+  exact decoded.symm.trans (natural.trans (by simpa only [BitVec.toNat_cast,UScalar.val] using roundtrip))
 
 theorem transfer_operation24 (token src mint dst authority : solana_pubkey.Pubkey)
     (amount : U64) (decimals : U8) (ix : solana_instruction.Instruction)
