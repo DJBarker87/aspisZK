@@ -49,17 +49,19 @@ theorem layout_same_page24 (pool : solana_pubkey.Pubkey)
   have checkedTrue : Usize.checked_add (11#usize) (5#usize) = some (16#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
   have checkedFalse : Usize.checked_add (11#usize) (0#usize) = some (11#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
   unfold AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24 at thenRow
-  unfold pair_forest.plan_pair_forest_spend_layout_v1 at success
-  simp only [width,at2,at3,currentOk,nextOk,lift,bind_ok,if_neg nonzero,if_pos pageEq] at success
-  accepted_steps success
+  have count12 : pair_forest.require_exact_account_count (Entry18 a) (12#usize) = .ok (.Err solana_program_error.ProgramError.InvalidArgument) := by
+    simp [pair_forest.require_exact_account_count,width]
+  have count17 : pair_forest.require_exact_account_count (Entry18 a) (17#usize) = .ok (.Ok ()) := by
+    simp [pair_forest.require_exact_account_count,width]
+  cases withdrawal <;> unfold pair_forest.plan_pair_forest_spend_layout_v1 at success
   all_goals
-    simp_all only [w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,checkedTrue,checkedFalse,thenRow,
-      core.option.Option.is_some,core.convert.num.FromUsizeBool.from,w16_1,w11_1,ite_true,lift,bind_ok,
-      Result.ok.injEq,Option.some.injEq]
-    first
-    | have bad : pair_forest.require_exact_account_count (Entry18 a) (12#usize) = .ok (.Ok ()) := by assumption
-      simp [pair_forest.require_exact_account_count,width] at bad
-    | have same := core.result.Result.Ok.inj (Result.ok_injective success)
+    simp only [width,at2,at3,currentOk,nextOk,lift,bind_ok,ite_eq_right nonzero,ite_eq_left pageEq,
+      Bool.false_eq_true,ite_false,ite_true,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,
+      checkedTrue,checkedFalse,thenRow,core.option.Option.is_some,core.convert.num.FromUsizeBool.from,
+      w16_1,w11_1,count12,count17,core.result.Result.Insts.CoreOpsTry.branch] at success
+    accepted_steps success
+    all_goals
+      have same := core.result.Result.Ok.inj (Result.ok_injective success)
       exact ⟨_,same.symm,rfl,by assumption⟩
 
 #print axioms layout_same_page24
