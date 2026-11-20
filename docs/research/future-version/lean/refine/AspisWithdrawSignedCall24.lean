@@ -59,8 +59,13 @@ theorem signed_call_at_source24 (pool : solana_pubkey.Pubkey)
   all_goals
     have infosValue := withdrawal_infos24 a _ _ fixed unique clones (by assumption)
     rw [infosValue] at *
-    refine ⟨_,_,?_⟩
-    simpa only [SignedSeeds18,AuthoritySeeds18,Array.to_slice,Array.make_val] using (by assumption)
+    have observed : ∃ out : account_write.AccountCopyV1 × account_write.AccountCopyV1,
+      account_write.invoke_signed_copy_two_v1 plan.instruction (Settlement18 a)
+        (SignedSeeds18 masterBytes plan.authority_bump) 0#usize 2#usize = .ok (.Ok out) := by
+      simp only [SignedSeeds18,AuthoritySeeds18,Array.to_slice,Array.make_val]
+      exact ⟨_,by assumption⟩
+    obtain ⟨⟨vaultCopy,destinationCopy⟩,invoked⟩ := observed
+    exact ⟨vaultCopy,destinationCopy,invoked⟩
 
 #print axioms withdrawal_infos24
 #print axioms signed_call_at_source24
