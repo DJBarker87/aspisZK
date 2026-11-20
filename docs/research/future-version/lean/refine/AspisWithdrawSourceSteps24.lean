@@ -36,37 +36,16 @@ elab "source_product24" h:ident : tactic => withMainContext do
 open Lean Meta Elab Tactic in
 elab "source_pure_bind24" h:ident : tactic => withMainContext do
   let before := (← (← getFVarId h).getDecl).type
-  evalTactic (← `(tactic| simp only [core.convert.FromSame.from,bind_ok] at $h:ident))
+  evalTactic (← `(tactic| simp only [core.convert.FromSame.from,bind_tc_eq,lift,bind_ok] at $h:ident))
   withMainContext do
     let after := (← (← getFVarId h).getDecl).type
     if before == after then throwError "no pure bind reduction"
-
-open Lean Meta Elab Tactic in
-elab "source_pure_predecessor24" h:ident : tactic => withMainContext do
-  let fv ← getFVarId h
-  let decl ← fv.getDecl
-  let args := decl.type.getAppArgs
-  let lhs := args[1]!
-  unless lhs.isAppOf ``Aeneas.Std.bind || lhs.isAppOf ``Bind.bind do throwError "not bind"
-  let mut changed := false
-  let mut newArgs := lhs.getAppArgs
-  for i in [:newArgs.size] do
-    let p := newArgs[i]!
-    if p.isAppOf ``Aeneas.Std.bind || p.isAppOf ``Bind.bind then
-      let red ← withReducible (whnf p)
-      if red != p then
-        newArgs := newArgs.set! i red
-        changed := true
-  unless changed do throwError "no pure predecessor"
-  let newType ← mkEq (mkAppN lhs.getAppFn newArgs) args[2]!
-  liftMetaTactic fun goal => return [← goal.changeLocalDecl fv newType]
 
 macro "accepted_steps24" h:ident : tactic => `(tactic|
   repeat' first
   | source_pure_bind24 $h
   | source_head $h
   | (guard_source_ok $h; solve | (have he := Result.ok_injective $h; cases he))
-  | source_pure_predecessor24 $h
   | source_product24 $h
   | source_try $h
   | (guard_source_bind $h; obtain ⟨x, hx, $h⟩ := bind_ok_inv _ _ _ $h)
