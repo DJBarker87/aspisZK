@@ -18,6 +18,40 @@ attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.BorrowFix13 AspisRefine.BorrowFix14
 open AspisRefine.PoolHash2 AspisRefine.PoolHash3
+def Layer1Conclusion24 (pool token : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_info.AccountInfo)
+    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
+    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1) (root : Execution21) (depth : Usize) : Prop :=
+  LocalPhysical10 pool token (a 12).key root ∧ depth = 1#usize ∧
+  ∃ (inputs : pair_forest.TerminalInputsV1) (header : history.RootPageHeaderV1)
+    (marker : nullifier.PlannedPairForestNullifierMarkerV1) (plan : vault.LegacyWithdrawalTransferPlanV1)
+    (verified : pair_forest.TerminalVerifiedV1) (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1)
+    (append : history.RootPageAppendOneV1)
+    (pub : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
+    (masterBytes : Array U8 32#usize),
+    SourceSites18 pool a data slot rent runtime runtimeOut inputs header marker plan verified dispatch append ∧
+    inputs.request.public = .Withdrawal pub ∧
+    plan.instruction.program_id = token ∧ plan.vault = (a 12).key ∧ plan.mint = (a 11).key ∧
+    plan.destination = (a 13).key ∧ plan.authority = (a 14).key ∧
+    plan.amount.val = pub.amount.val ∧ 0 < plan.amount.val ∧
+    TransferChecked10 token (a 12).key (a 11).key (a 13).key (a 14).key
+      plan.amount plan.decimals = .ok plan.instruction ∧
+    instructionOp3 (plan.instruction,[pool]) = some (.transfer (a 12).key (a 13).key plan.amount.val) ∧
+    scopedReceipts16 token [] root = [(plan.instruction,[pool])] ∧
+    solana_pubkey.Pubkey.to_bytes (a 0).key = .ok masterBytes ∧
+    solana_pubkey.Pubkey.create_program_address
+      (AuthoritySeeds18 masterBytes plan.authority_bump) pool = .ok (.Ok (a 14).key) ∧
+    solana_pubkey.Pubkey.create_program_address
+      (VaultSeeds18 masterBytes inputs.hints.vault_token_account) pool = .ok (.Ok (a 12).key) ∧
+    ∃ (reported : solana_pubkey.Pubkey) (returnedBytes : alloc.vec.Vec U8)
+      (entry : EntryValue21) (entryImage : Slice U8) (guard : Guard14) (release : Release14),
+      solana_account_info.AccountInfo.try_borrow_data (a 8) = .ok (.Ok guard,release) ∧
+      core.cell.Ref.Insts.CoreOpsDerefDeref.deref guard = .ok entryImage ∧
+      aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1 entryImage = .ok (.Ok entry) ∧
+      VerifierConclusion22 a dispatch reported returnedBytes entry ∧
+      alloc.vec.Vec.into_boxed_slice alloc.alloc.Global returnedBytes = .ok verified.authenticated.exact_bytes ∧
+      aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1 returnedBytes.deref =
+        .ok (.Ok verified.authenticated.value)
+
 def Completed24 (pool token : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_info.AccountInfo)
     (wire : Slice U8) (slot : U64) (rent : solana_rent.Rent) (runtime : processor.SolanaPoolCpiRuntimeV1)
     (images : Fin 17 → Slice U8) (lamports : PoolCellLamports) (rest : PhysicalAccountState)
@@ -26,7 +60,14 @@ def Completed24 (pool token : solana_pubkey.Pubkey) (a : Fin 17 → solana_accou
     (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1) (verified : pair_forest.TerminalVerifiedV1)
     (entry : EntryValue21) (entryImage : Array U8 192#usize)
     (g : Fin 17 → Guard14) (r : Fin 17 → Release14) (bump : U8) : Prop :=
-  Completed22 pool token a wire slot rent runtime images lamports rest base bytes inputs markerImage seed dispatch verified entry entryImage g r bump ∧ LegacyRegistryMode24 pool a wire
+  Completed22 pool token a wire slot rent runtime images lamports rest base bytes inputs markerImage seed dispatch verified entry entryImage g r bump ∧ LegacyRegistryMode24 pool a wire ∧
+  let plan := Plan21 token a bump
+  let marker : nullifier.PlannedPairForestNullifierMarkerV1 := ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩
+  let append := PageAppend12 (digestEncoderBytes verified.authenticated.value.verified_afterstate.next_root)
+  let root := WitnessRoot22 pool a wire (Cells18 a images) lamports rest dispatch plan verified marker append
+    (TokenImage10 base token (Head14 (bytes 11) (bytes 14)) 0#u8)
+    (TokenImage10 base token (Head14 (bytes 11) (bytes 13)) 1#u8)
+  Layer1Conclusion24 pool token a wire slot rent runtime runtime root 1#usize
 
 theorem legacy_mode_of_loaded24 (pool : solana_pubkey.Pubkey)
     (a : Fin 17 → solana_account_info.AccountInfo) (wire : Slice U8) (inputs : pair_forest.TerminalInputsV1)
@@ -108,7 +149,8 @@ theorem relative_whole_and_consistent24
   intro carried cloneRow obs
   obtain ⟨completed,checkpointAddress⟩ := complete carried cloneRow obs
   have mode := legacy_mode_of_loaded24 pool _ wire inputs completed.1.1 (by rw [masterEq]; rfl)
-  exact ⟨⟨completed,mode⟩,checkpointAddress⟩
+  have concluded := withdraw_layer1_24 thenRow _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ completed.2.2.1 mode
+  exact ⟨⟨completed,mode,concluded⟩,checkpointAddress⟩
 
 /-- The adopted std row agrees with the finite checkpoint-selector observation. -/
 theorem then_some_observation24
