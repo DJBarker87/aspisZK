@@ -24,7 +24,7 @@ theorem amount_wire24 (amount : U64) :
     exact Array.from_val _ _
   rw [bytesValue]
   have decoded := little_endian_from_bytes24 (amount.bv.toLEBytes.map (@UScalar.mk .U8))
-  simp only [List.map_map] at decoded
+  try simp only [List.map_map] at decoded
   change (BitVec.fromLEBytes (amount.bv.toLEBytes.map id)).toNat = _ at decoded
   simp only [List.map_id,BitVec.fromLEBytes_toLEBytes (w := 64) (by decide),BitVec.toNat_cast] at decoded
   exact decoded.symm
