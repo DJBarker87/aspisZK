@@ -78,6 +78,7 @@ theorem write_physical_admission24
   have laneFrame := tokenFrame (a 2).key (write_accounts_unpassed24 token a plan unique built 2 (by decide))
   have pageFrame := tokenFrame (a 3).key (write_accounts_unpassed24 token a plan unique built 3 (by decide))
   have markerFrame := tokenFrame (a 4).key (write_accounts_unpassed24 token a plan unique built 4 (by decide))
+  simp only [Execution21.pre,Execution21.post] at laneFrame pageFrame markerFrame
   have pageDifferent : (a 3).key ≠ (a 2).key := by
     intro eq; have bad := congrArg Fin.val (unique eq); norm_num at bad
   have markerLaneDifferent : (a 4).key ≠ (a 2).key := by
