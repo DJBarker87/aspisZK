@@ -52,9 +52,26 @@ theorem writes_at_source24
   rw [layoutEq] at verifiedOk writes
   rw [markerEq,createdEq] at writes
   have verifiedEq := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective (verifiedOk.symm.trans source.2.2.2.2.1)))
-  dsimp only at verifiedEq
+  try dsimp only at verifiedEq
   rw [verifiedEq] at writes
   exact writes
+
+theorem source_plan_unique24
+    {otherInputs : pair_forest.TerminalInputsV1} {otherHeader : history.RootPageHeaderV1}
+    {otherMarker : nullifier.PlannedPairForestNullifierMarkerV1} {otherPlan : vault.LegacyWithdrawalTransferPlanV1}
+    {otherVerified : pair_forest.TerminalVerifiedV1} {otherDispatch : pair_forest_dispatch.PlannedPairForestDispatchV1}
+    {otherAppend : history.RootPageAppendOneV1}
+    (left : SourceSites18 pool a data slot rent runtime runtimeOut inputs header marker plan verified dispatch append)
+    (right : SourceSites18 pool a data slot rent runtime runtimeOut otherInputs otherHeader otherMarker otherPlan otherVerified otherDispatch otherAppend) :
+    inputs = otherInputs ∧ plan = otherPlan := by
+  have inputsEq := core.result.Result.Ok.inj (Result.ok_injective (left.1.symm.trans right.1))
+  subst otherInputs
+  have prepEq := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective (left.2.1.symm.trans right.2.1)))
+  have planEq := congrArg (fun x => x.2.2.1) prepEq
+  dsimp only at planEq
+  exact ⟨rfl,Option.some.inj planEq⟩
+
+#print axioms source_plan_unique24
 
 #print axioms invoke_at_source24
 #print axioms writes_at_source24
