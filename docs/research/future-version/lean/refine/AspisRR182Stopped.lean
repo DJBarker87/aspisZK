@@ -62,14 +62,14 @@ theorem retained_suffix_budgets {O : Type} (coins : Fin Round168.coinCount)
       (some (Round155.proofInput Round155.fixedPublic (Round181.actualRoots (Round168.decodeCoins coins) K 0)),
        some (Round155.proofInput Round155.fixedPublic (Round181.actualRoots (Round168.decodeCoins coins) K 1))) := by
     rw [Round174.honest_pair_eval,(Round179.pair_replies tape K).1,(Round179.pair_replies tape K).2]
-    rfl
+    simp only [Round181.actualRoots,tape,Fin.val_zero,Fin.val_one]
   have replies := congrArg Prod.snd replay
   rw [actual] at replies
   have total := queries (complete current J)
-  rw [Round174.twoCallProgram,eval_bind,replies] at total
+  simp only [Round174.twoCallProgram,eval_bind,replies] at total
   have q := (Round181.first_reads_append_right _ _).trans total
   have w := windows (complete current J)
-  rw [Round174.twoCallProgram,eval_bind,replies,Round87.capture_eval] at w
+  simp only [Round174.twoCallProgram,eval_bind,replies,Round87.capture_eval] at w
   constructor
   · simpa only [p,publicSuffix] using q
   · simpa only [p,publicSuffix] using w
