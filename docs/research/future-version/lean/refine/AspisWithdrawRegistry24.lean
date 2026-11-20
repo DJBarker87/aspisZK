@@ -42,6 +42,19 @@ theorem array_ne_false24 {n : Usize} (a b : Array U8 n)
   apply Aeneas.Std.Array.ext
   simpa [Array.to_slice] using congrArg Slice.val hab
 
+open Lean Meta Elab Tactic in
+elab "name_registry_entry24" name:ident : tactic => withMainContext do
+  for decl in ← getLCtx do
+    if decl.type.isAppOf ``Eq then
+      let lhs := decl.type.getAppArgs[1]!
+      if lhs.isAppOf ``core.array.equality.PartialEqArray.ne then
+        for arg in lhs.getAppArgs do
+          if arg.isAppOf ``aspis_statement.pool_v1.verifier_registry.VerifierRegistryEntryV1.verifier_program then
+            let es ← Term.exprToSyntax arg.getAppArgs.back!
+            evalTactic (← `(tactic| let $name:ident := $es))
+            return
+  throwError "no checked registry entry"
+
 theorem legacy_registry_entry24 (pool : solana_pubkey.Pubkey)
     (a : Fin 17 → solana_account_info.AccountInfo) (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
     (selection : registry.VerifierSelectionV1) (slot : U64) (authenticated : registry.AuthenticatedVerifierSelectionV1)
@@ -64,7 +77,8 @@ theorem legacy_registry_entry24 (pool : solana_pubkey.Pubkey)
     Bool.false_eq_true,ite_false] at success
   accepted_steps24 success
   all_goals
-    refine ⟨_,_,_,_,by assumption,by assumption,?_,?_⟩
+    name_registry_entry24 entry
+    refine ⟨entry,_,_,_,by assumption,by assumption,?_,?_⟩
     · eapply mapped_source_ok10 <;> assumption
     · apply array_ne_false24
       assumption
