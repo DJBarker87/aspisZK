@@ -54,14 +54,16 @@ theorem source_write_bounds24 (a : Fin 17 → solana_account_info.AccountInfo)
   unfold pair_forest.write_root_page_v1 at success
   accepted_steps24 success
   all_goals
-    have reads : ∃ laneLen pageLen markerLen,
+    try casesm* Unit
+    have observations : ∃ laneLen pageLen markerLen,
       pair_forest.account_data_len_v1 (a 2) = .ok (.Ok laneLen) ∧
       pair_forest.account_data_len_v1 (a 3) = .ok (.Ok pageLen) ∧
-      pair_forest.account_data_len_v1 (a 4) = .ok (.Ok markerLen) := ⟨_,_,_,by assumption,by assumption,by assumption⟩
-    obtain ⟨laneLen,pageLen,markerLen,laneRead,pageRead,markerRead⟩ := reads
-    have laneFits : pair_forest.write_range_fits_v1 laneLen 0#usize 768#usize (Slice.len (Array.to_slice verified.next_lane_image)) = .ok true := by assumption
-    have markerFits : pair_forest.write_range_fits_v1 markerLen 0#usize 208#usize (Slice.len (Array.to_slice marker.encoded_marker)) = .ok true := by assumption
-    have rootFits : pair_forest.root_page_write_fits_v1 (.AppendOne append) pageLen = .ok true := by assumption
+      pair_forest.account_data_len_v1 (a 4) = .ok (.Ok markerLen) ∧
+      pair_forest.write_range_fits_v1 laneLen 0#usize 768#usize (Slice.len (Array.to_slice verified.next_lane_image)) = .ok true ∧
+      pair_forest.write_range_fits_v1 markerLen 0#usize 208#usize (Slice.len (Array.to_slice marker.encoded_marker)) = .ok true ∧
+      pair_forest.root_page_write_fits_v1 (.AppendOne append) pageLen = .ok true :=
+      ⟨_,_,_,by assumption,by assumption,by assumption,by assumption,by assumption,by assumption⟩
+    obtain ⟨laneLen,pageLen,markerLen,laneRead,pageRead,markerRead,laneFits,markerFits,rootFits⟩ := observations
     unfold pair_forest.root_page_write_fits_v1 at rootFits
     simp only [lift,bind_ok] at rootFits
     accepted_steps24 rootFits
@@ -84,7 +86,7 @@ theorem entry_length24 (a : Fin 17 → solana_account_info.AccountInfo)
   all_goals
     have same := carried (a j) _ _ _ (by assumption) (by assumption)
     have physical := entry (Usize.ofNat j.val (by have := j.isLt; scalar_tac)) (a j)
-      (by simp [Entry18,Slice.index_usize])
+      (by fin_cases j <;> simp [Entry18,Slice.index_usize])
     have equal := core.result.Result.Ok.inj (Result.ok_injective read)
     subst len
     rw [Slice.len_val,same,physical]
