@@ -33,8 +33,16 @@ elab "source_product24" h:ident : tactic => withMainContext do
   let ds ← Term.exprToSyntax base
   evalTactic (← `(tactic| cases ($ds)))
 
+open Lean Meta Elab Tactic in
+elab "source_pure_bind24" h:ident : tactic => withMainContext do
+  let before := (← (← getFVarId h).getDecl).type
+  evalTactic (← `(tactic| simp only [bind_ok] at $h:ident))
+  let after := (← (← getFVarId h).getDecl).type
+  if before == after then throwError "no pure bind reduction"
+
 macro "accepted_steps24" h:ident : tactic => `(tactic|
   repeat' first
+  | source_pure_bind24 $h
   | source_head $h
   | (guard_source_ok $h; solve | (have he := Result.ok_injective $h; cases he))
   | source_product24 $h
