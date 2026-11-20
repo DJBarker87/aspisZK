@@ -52,6 +52,8 @@ theorem verifier_return24 (a : Fin 17 → solana_account_info.AccountInfo)
   accepted_steps24 success
   all_goals
     source_clones24 clones
+    accepted_steps24 success
+  all_goals
     have same := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective success))
     rw [←same]
     refine ⟨_,_,selected_program24 (a 9) _ fixed.1 (by assumption),ne_false16 fixed.1 (by assumption),?_,by assumption,?_⟩
