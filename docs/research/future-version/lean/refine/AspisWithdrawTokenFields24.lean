@@ -58,7 +58,7 @@ theorem identity_checked24 (pool : solana_pubkey.Pubkey)
   unfold vault.plan_legacy_withdrawal_transfer_from_identity_v1 at success
   rw [exact_five21 a unique fixed.1] at success
   simp only [bind_ok,uncurry_apply_pair] at success
-  simp only [Array.index_usize,Array.make] at success
+  simp [Array.index_usize,Array.make] at success
   accepted_steps success
   all_goals
     refine ⟨_,_,_,_,success,?_,_,_,by assumption,by assumption⟩
