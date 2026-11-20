@@ -19,9 +19,12 @@ local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProc
 
 theorem amount_wire24 (amount : U64) :
     littleEndian1 (core.num.U64.to_le_bytes amount).val = amount.val := by
-  have decoded := (little_endian_from_bytes24 (core.num.U64.to_le_bytes amount).val).symm
-  simpa only [core.num.U64.to_le_bytes,Array.from_val,List.map_map,Function.comp_def,
-    List.map_id_fun,BitVec.fromLEBytes_toLEBytes (by decide),BitVec.toNat_cast] using decoded
+  change littleEndian1 (amount.bv.toLEBytes.map (@UScalar.mk .U8)) = amount.bv.toNat
+  have decoded := little_endian_from_bytes24 (amount.bv.toLEBytes.map (@UScalar.mk .U8))
+  simp only [List.map_map] at decoded
+  change (BitVec.fromLEBytes (amount.bv.toLEBytes.map id)).toNat = _ at decoded
+  simp only [List.map_id,BitVec.fromLEBytes_toLEBytes (w := 64) (by decide),BitVec.toNat_cast] at decoded
+  exact decoded.symm
 
 theorem transfer_operation24 (token src mint dst authority : solana_pubkey.Pubkey)
     (amount : U64) (decimals : U8) (ix : solana_instruction.Instruction)

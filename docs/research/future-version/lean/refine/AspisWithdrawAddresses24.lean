@@ -37,6 +37,7 @@ theorem authority_source24 (pool : solana_pubkey.Pubkey)
       exact (core.result.Result.Ok.inj (Result.ok_injective success)).symm
     obtain ⟨key,foundBump,returned,keyEq,pairEq⟩ := found
     have bumpEq := congrArg Prod.snd pairEq
+    dsimp only at bumpEq
     unfold vault.pool_v1_vault_authority_address at returned
     simp only [asRef,lift,bind_ok] at returned
     rw [bumpEq,keyEq]
