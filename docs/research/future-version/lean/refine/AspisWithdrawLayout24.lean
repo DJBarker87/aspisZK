@@ -32,7 +32,7 @@ theorem layout_same_page24 (pool : solana_pubkey.Pubkey)
   have nextValue : (U64.wrapping_add lane.tree.next_leaf_index (1#u64)).val = n+1 := by
     rw [U64.wrapping_add_val_eq,counter]
     simp only [UScalar.ofNatCore_val_eq]
-    exact Nat.mod_eq_of_lt bounded
+    exact Nat.mod_eq_of_lt (by simpa [UScalar.size_def] using bounded)
   obtain ⟨current,currentOk,currentPage,_⟩ := AspisRefine.PoolHash2.root_location_success lane.tree.next_leaf_index
   obtain ⟨next,nextOk,nextPage,_⟩ := AspisRefine.PoolHash2.root_location_success (U64.wrapping_add lane.tree.next_leaf_index (1#u64))
   have pageEq : current.page_number = next.page_number := by
@@ -45,7 +45,7 @@ theorem layout_same_page24 (pool : solana_pubkey.Pubkey)
   have w4_6 : Usize.wrapping_add (4#usize) (6#usize) = 10#usize := usize_add_eq _ _ _ (by decide)
   have w4_7 : Usize.wrapping_add (4#usize) (7#usize) = 11#usize := usize_add_eq _ _ _ (by decide)
   have w16_1 : Usize.wrapping_add (16#usize) (1#usize) = 17#usize := usize_add_eq _ _ _ (by decide)
-  have w11_0 : Usize.wrapping_add (11#usize) (0#usize) = 11#usize := usize_add_eq _ _ _ (by decide)
+  have w11_1 : Usize.wrapping_add (11#usize) (1#usize) = 12#usize := usize_add_eq _ _ _ (by decide)
   have checkedTrue : Usize.checked_add (11#usize) (5#usize) = some (16#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
   have checkedFalse : Usize.checked_add (11#usize) (0#usize) = some (11#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
   unfold AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24 at thenRow
@@ -54,13 +54,12 @@ theorem layout_same_page24 (pool : solana_pubkey.Pubkey)
   accepted_steps success
   all_goals
     simp only [w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,checkedTrue,checkedFalse,thenRow,
-      core.option.Option.is_some,core.convert.num.FromUsizeBool.from,w16_1,w11_0,lift,bind_ok] at success
-    cases withdrawal <;> simp only [Bool.false_eq_true,ite_false,ite_true] at success
-    · simp [pair_forest.require_exact_account_count,width] at success
-    · accepted_steps success
-      all_goals
-        have same := core.result.Result.Ok.inj (Result.ok_injective success)
-        exact ⟨_,same.symm,rfl,by assumption⟩
+      core.option.Option.is_some,core.convert.num.FromUsizeBool.from,w16_1,w11_1,ite_true,lift,bind_ok] at success
+    simp [pair_forest.require_exact_account_count,width] at success
+    accepted_steps success
+    all_goals
+      have same := core.result.Result.Ok.inj (Result.ok_injective success)
+      exact ⟨_,same.symm,rfl,by assumption⟩
 
 #print axioms layout_same_page24
 end AspisRefine.BorrowFix24
