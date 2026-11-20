@@ -41,7 +41,9 @@ theorem verifier_return24 (a : Fin 17 → solana_account_info.AccountInfo)
         .ok (.Ok (some (reported,returnedBytes))) ∧
       alloc.vec.Vec.into_boxed_slice alloc.alloc.Global returnedBytes = .ok auth.exact_bytes ∧
       aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1 returnedBytes.deref = .ok (.Ok auth.value) := by
-  have registryLength : Slice.len (Registry18 a) = 2#usize := by simp [Registry18,Slice.len]
+  have registryLength : Slice.len (Registry18 a) = 2#usize := by
+    apply UScalar.eq_of_val_eq
+    simp [Registry18,Slice.len_val]
   have registry0 : Slice.index_usize (Registry18 a) 0#usize = .ok (a 7) := by simp [Registry18,Slice.index_usize]
   have registry1 : Slice.index_usize (Registry18 a) 1#usize = .ok (a 8) := by simp [Registry18,Slice.index_usize]
   have checkpoint0 : Slice.index_usize (VerifierCheckpoint18 a) 0#usize = .ok (a 16) := by simp [VerifierCheckpoint18,Slice.index_usize]
