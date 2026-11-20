@@ -30,7 +30,9 @@ theorem retained_prefix_replay {O : Type} (p : Program Bytes State O)
   intro entry mem
   have consistent := FS.eval_consistent H p
   have logged : (entry.1,H entry.1) ∈ (eval H p).1 := by
-    simpa only [consistent entry mem] using mem
+    have eq : entry = (entry.1,H entry.1) := Prod.ext rfl (consistent entry mem)
+    rw [← eq]
+    exact mem
   exact complete_cached _ J _ _ (Round172.earlier_read_cached H (eval H p).1 t entry.1 consistent logged)
 
 /-- Reference caps preserve the suffix at every completion of the actual
@@ -53,7 +55,8 @@ theorem retained_suffix_budgets {O : Type} (coins : Fin Round168.coinCount)
       Round178.distinctW (eval (complete current J) p).1 ≤ W := by
   intro t K tape current p
   have replay := retained_prefix_replay (Round174.honestPair tape) t K J
-  rw [Round174.honest_pair_eval] at replay
+  have logged := congrArg Prod.fst (Round174.honest_pair_eval tape K)
+  rw [logged] at replay
   change eval (complete current J) (Round174.honestPair tape) = _ at replay
   have actual : (eval K (Round174.honestPair tape)).2 =
       (some (Round155.proofInput Round155.fixedPublic (Round181.actualRoots (Round168.decodeCoins coins) K 0)),
@@ -61,13 +64,15 @@ theorem retained_suffix_budgets {O : Type} (coins : Fin Round168.coinCount)
     rw [Round174.honest_pair_eval,(Round179.pair_replies tape K).1,(Round179.pair_replies tape K).2]
     rfl
   have replies := congrArg Prod.snd replay
-  rw [← Round174.honest_pair_eval,actual] at replies
+  rw [actual] at replies
   have total := queries (complete current J)
   rw [Round174.twoCallProgram,eval_bind,replies] at total
   have q := (Round181.first_reads_append_right _ _).trans total
   have w := windows (complete current J)
   rw [Round174.twoCallProgram,eval_bind,replies,Round87.capture_eval] at w
-  exact ⟨q,w⟩
+  constructor
+  · simpa only [p,publicSuffix] using q
+  · simpa only [p,publicSuffix] using w
 
 theorem capped_hit_law {O : Type} (p : Program Bytes State O) (current : Table Bytes State)
     (Q W : Nat) (danger : Bytes → Prop)
