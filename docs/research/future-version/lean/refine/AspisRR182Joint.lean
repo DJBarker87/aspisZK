@@ -32,7 +32,7 @@ theorem root_mean (a : Nat → Bytes) (t : Table Bytes State) (l r : Round176.Ha
       score (packRoot a t l r c root))) := by
   rw [← mean_equiv (splitRoot a t l r).symm score]
   change mean (fun x : Children a t l r × State => score (packRoot a t l r x.1 x.2)) = _
-  rw [mean_prod]
+  rw [mean_prod (fun (c : Children a t l r) (root : State) => score (packRoot a t l r c root))]
   exact mean_comm _
 
 theorem arbitrary_trees_public_cache_law (coins : Fin Round168.coinCount)
