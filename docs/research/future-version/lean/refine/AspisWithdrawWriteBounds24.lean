@@ -28,6 +28,20 @@ def FourWrites24 (a : Fin 17 → solana_account_info.AccountInfo)
   account_write.write_account_data_v1 (a 3) append.filled_start append.filled_end (Array.to_slice append.filled_bytes) = .ok (.Ok ()) ∧
   account_write.write_account_data_v1 (a 4) 0#usize 208#usize (Array.to_slice marker.encoded_marker) = .ok (.Ok ())
 
+open Lean Meta Elab Tactic in
+elab "source_fact24" : tactic => withMainContext do
+  let target ← instantiateMVars (← getMainTarget)
+  unless target.isAppOf ``Eq do throwError "not equality"
+  let head := target.getAppArgs[1]!.getAppFn
+  for decl in ← getLCtx do
+    if decl.type.isAppOf ``Eq && decl.type.getAppArgs[1]!.getAppFn == head then
+      let fits ← withoutModifyingState <| withReducible <| isDefEq target decl.type
+      if fits then
+        unless ← withReducible (isDefEq target decl.type) do throwError "changed unification"
+        closeMainGoal decl.toExpr
+        return
+  throwError "no matching source fact"
+
 theorem source_write_bounds24 (a : Fin 17 → solana_account_info.AccountInfo)
     (inputs : pair_forest.TerminalInputsV1) (header : history.RootPageHeaderV1)
     (verified : pair_forest.TerminalVerifiedV1) (marker : nullifier.PlannedPairForestNullifierMarkerV1)
@@ -62,7 +76,7 @@ theorem source_write_bounds24 (a : Fin 17 → solana_account_info.AccountInfo)
       pair_forest.write_range_fits_v1 laneLen 0#usize 768#usize (Slice.len (Array.to_slice verified.next_lane_image)) = .ok true ∧
       pair_forest.write_range_fits_v1 markerLen 0#usize 208#usize (Slice.len (Array.to_slice marker.encoded_marker)) = .ok true ∧
       pair_forest.root_page_write_fits_v1 (.AppendOne append) pageLen = .ok true :=
-      ⟨_,_,_,by assumption,by assumption,by assumption,by assumption,by assumption,by assumption⟩
+      ⟨_,_,_,by source_fact24,by source_fact24,by source_fact24,by source_fact24,by source_fact24,by source_fact24⟩
     obtain ⟨laneLen,pageLen,markerLen,laneRead,pageRead,markerRead,laneFits,markerFits,rootFits⟩ := observations
     unfold pair_forest.root_page_write_fits_v1 at rootFits
     simp only [lift,bind_ok] at rootFits
@@ -70,10 +84,10 @@ theorem source_write_bounds24 (a : Fin 17 → solana_account_info.AccountInfo)
     all_goals
       refine ⟨laneLen,pageLen,markerLen,laneRead,pageRead,markerRead,
         AspisRefine.BorrowFix17.range_fits17 _ _ _ _ laneFits,
-        AspisRefine.BorrowFix17.range_fits17 _ _ _ _ (by assumption),
-        AspisRefine.BorrowFix17.range_fits17 _ _ _ _ (by assumption),
+        AspisRefine.BorrowFix17.range_fits17 _ _ _ _ (by source_fact24),
+        AspisRefine.BorrowFix17.range_fits17 _ _ _ _ (by source_fact24),
         AspisRefine.BorrowFix17.range_fits17 _ _ _ _ markerFits,?_⟩
-      exact ⟨by assumption,by assumption,by assumption,by assumption⟩
+      exact ⟨by source_fact24,by source_fact24,by source_fact24,by source_fact24⟩
 
 theorem entry_length24 (a : Fin 17 → solana_account_info.AccountInfo)
     (cells : PoolCellBytes) (root : Execution21) (j : Fin 17) (len : Usize)
@@ -84,7 +98,7 @@ theorem entry_length24 (a : Fin 17 → solana_account_info.AccountInfo)
   unfold pair_forest.account_data_len_v1 at read
   accepted_steps24 read
   all_goals
-    have same := carried (a j) _ _ _ (by assumption) (by assumption)
+    have same := carried (a j) _ _ _ (by source_fact24) (by source_fact24)
     have physical := entry (Usize.ofNat j.val (by have := j.isLt; scalar_tac)) (a j)
       (by fin_cases j <;> simp [Entry18,Slice.index_usize])
     have equal := core.result.Result.Ok.inj (Result.ok_injective read)
