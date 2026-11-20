@@ -57,6 +57,7 @@ theorem host_dispatch24 (pool : solana_pubkey.Pubkey)
       ⟨_,by assumption,same⟩
     obtain ⟨⟨r,hostValue⟩,call,eq⟩ := observed
     cases hostValue
+    dsimp only at eq
     rw [eq] at call
     exact call
 
