@@ -152,7 +152,7 @@ theorem relative_whole_and_consistent24
   have concluded := withdraw_layer1_24 thenRow _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ completed.2.2.1 mode
   exact ⟨⟨completed,mode,concluded⟩,checkpointAddress⟩
 
-/-- The adopted std row agrees with the finite checkpoint-selector observation. -/
+/-- The candidate std row agrees with the finite checkpoint-selector observation. -/
 theorem then_some_observation24
     (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
     core.bool.Bool.then_some true (16#usize) = .ok (some (16#usize)) := thenRow true (16#usize)
