@@ -43,7 +43,7 @@ theorem array_ne_false24 {n : Usize} (a b : Array U8 n)
   simpa [Array.to_slice] using congrArg Slice.val hab
 
 open Lean Meta Elab Tactic in
-elab "name_registry_entry24" name:ident : tactic => withMainContext do
+elab "name_registry_entry24" entryName:ident : tactic => withMainContext do
   for decl in ← getLCtx do
     if decl.type.isAppOf ``Eq then
       let lhs := decl.type.getAppArgs[1]!
@@ -51,7 +51,7 @@ elab "name_registry_entry24" name:ident : tactic => withMainContext do
         for arg in lhs.getAppArgs do
           if arg.isAppOf ``aspis_statement.pool_v1.verifier_registry.VerifierRegistryEntryV1.verifier_program then
             let es ← Term.exprToSyntax arg.getAppArgs.back!
-            evalTactic (← `(tactic| let $name:ident := $es))
+            evalTactic (← `(tactic| let $entryName:ident := $es))
             return
   throwError "no checked registry entry"
 
