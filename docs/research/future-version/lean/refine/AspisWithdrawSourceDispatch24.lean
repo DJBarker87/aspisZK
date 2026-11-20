@@ -45,7 +45,7 @@ theorem host_dispatch24 (pool : solana_pubkey.Pubkey)
   rw [resultEq] at dispatched
   unfold pair_forest_dispatch.dispatch_pair_forest_terminal_readonly_v1 at dispatched
   clear success done resultEq
-  rename_i success
+  rename dispatched => success
   accepted_steps24 success
   all_goals
     have same := congrArg Prod.fst (Result.ok_injective success)
