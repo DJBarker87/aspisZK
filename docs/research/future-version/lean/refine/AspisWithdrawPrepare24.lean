@@ -122,6 +122,7 @@ theorem prepare_selected24 (pool : solana_pubkey.Pubkey)
     core.convert.FromSame,core.convert.FromSame.from] at success
   accepted_steps24 success
   all_goals
+    try casesm* Unit
     have prep := marker_plan_owned24 pool (a 4) _ _ row owner (by assumption)
     have noAlloc := marker_no_allocate24 pool a _ _ _ _ rent runtime runtimeOut prep (by assumption)
     have same := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective success))
