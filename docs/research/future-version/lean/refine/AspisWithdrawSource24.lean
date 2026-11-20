@@ -60,9 +60,7 @@ additional premise is the explicit std value row for the checkpoint selector. -/
 theorem source24
     (h : WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
     (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
-    ∃ inputs header marker plan verified dispatch append
-      (pub : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
-      (masterBytes : Array U8 32#usize) (destination : solana_pubkey.Pubkey),
+    ∃ inputs header marker plan verified dispatch append pub masterBytes destination,
       SourceSites18 pool a data slot rent runtime runtimeOut inputs header marker plan verified dispatch append ∧
       inputs.request.public = .Withdrawal pub ∧
       solana_pubkey.Pubkey.to_bytes (a 0).key = .ok masterBytes ∧
