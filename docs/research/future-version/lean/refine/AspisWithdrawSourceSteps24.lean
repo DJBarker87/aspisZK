@@ -37,8 +37,9 @@ open Lean Meta Elab Tactic in
 elab "source_pure_bind24" h:ident : tactic => withMainContext do
   let before := (← (← getFVarId h).getDecl).type
   evalTactic (← `(tactic| simp only [bind_ok] at $h:ident))
-  let after := (← (← getFVarId h).getDecl).type
-  if before == after then throwError "no pure bind reduction"
+  withMainContext do
+    let after := (← (← getFVarId h).getDecl).type
+    if before == after then throwError "no pure bind reduction"
 
 macro "accepted_steps24" h:ident : tactic => `(tactic|
   repeat' first
