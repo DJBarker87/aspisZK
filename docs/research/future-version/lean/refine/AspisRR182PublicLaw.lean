@@ -83,7 +83,7 @@ theorem joint_public_factorization {Private Roots O : Type}
     intro roots
     exact public_cache_law visible (p roots) (hp roots) (t v) (empty v)
       (entries v roots) (hidden v roots) (score v roots)
-  · rw [HonestIdeal.mean_comm]
+  · rw [mean_comm]
     apply mean_congr
     intro roots
     exact lazyMean_mean (p roots) emptyTable (fun v r => score v roots r)
