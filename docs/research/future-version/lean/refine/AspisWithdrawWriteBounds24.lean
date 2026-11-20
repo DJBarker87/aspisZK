@@ -38,7 +38,8 @@ elab "source_fact24" : tactic => withMainContext do
       let fits ← withoutModifyingState <| withReducible <| isDefEq target decl.type
       if fits then
         unless ← withReducible (isDefEq target decl.type) do throwError "changed unification"
-        closeMainGoal decl.toExpr
+        (← getMainGoal).assign decl.toExpr
+        replaceMainGoal []
         return
   throwError "no matching source fact"
 
