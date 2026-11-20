@@ -48,7 +48,7 @@ theorem host_dispatch24 (pool : solana_pubkey.Pubkey)
   have success := dispatched
   accepted_steps24 success
   all_goals
-    have same := congrArg Prod.fst (Result.ok_injective success)
+    have same := Result.ok_injective success
     dsimp only at same
     refine ⟨_,by assumption,?_⟩
     have observed : ∃ out,
