@@ -86,7 +86,7 @@ theorem joint_public_factorization {Private Roots O : Type}
   · rw [mean_comm]
     apply mean_congr
     intro roots
-    exact lazyMean_mean (p roots) emptyTable (fun v r => score v roots r)
+    exact (lazyMean_mean (p roots) emptyTable (fun v r => score v roots r)).symm
 
 #print axioms public_reads_bind
 #print axioms public_reads_law
