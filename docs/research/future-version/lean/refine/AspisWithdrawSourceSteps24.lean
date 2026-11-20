@@ -54,7 +54,7 @@ elab "source_pure_predecessor24" h:ident : tactic => withMainContext do
     let p := newArgs[i]!
     if p.isAppOf ``Aeneas.Std.bind || p.isAppOf ``Bind.bind then
       let red ← withReducible (whnf p)
-      if red.isAppOf ``Aeneas.Std.Result.ok then
+      if red != p then
         newArgs := newArgs.set! i red
         changed := true
   unless changed do throwError "no pure predecessor"
