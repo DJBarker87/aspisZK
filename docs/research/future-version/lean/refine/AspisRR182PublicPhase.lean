@@ -84,8 +84,7 @@ theorem staged_public_empty (coins : Fin Round168.coinCount)
     intro same
     apply private_not_public input _ visible
     rw [← same]
-    let l : Leaf := { Round156.base 0 with tag := treeTag .C1,
-      payload := List.replicate 480 0, salt := salt (Round174.hiddenCoord j) }
+    let l : Leaf := { Round156.base 0 with tag := treeTag .C1, payload := List.replicate 480 0, salt := salt (Round174.hiddenCoord j) }
     have fr := Frame.leaf (x := Round155.fixedPublic) .C1 l
       (show SourceLeaf .C1 l from ⟨rfl,List.length_replicate⟩)
     exact Or.inl (by simpa only [Round174.hiddenAddress,Round168.leafAddress,
