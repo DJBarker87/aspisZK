@@ -3,14 +3,14 @@ import AspisRR182PublicLaw
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round182
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 attribute [local instance] Classical.propDecidable
 
 def inputQ (inputs : List Bytes) : Nat := inputs.toFinset.card
-def inputW (inputs : List Bytes) : Nat := ∑ input ∈ inputs.toFinset, input.length - 31
+def inputW (inputs : List Bytes) : Nat := ∑ input ∈ inputs.toFinset, (input.length - 31)
 
 theorem inputQ_log (log : List (Bytes × State)) :
     inputQ (log.map Prod.fst) = firstReads emptyTable log := by
@@ -29,6 +29,7 @@ theorem inputQ_mono (xs ys : List Bytes) (sub : ∀ x ∈ xs, x ∈ ys) : inputQ
   exact List.mem_toFinset.mpr (sub x (List.mem_toFinset.mp mem))
 
 theorem inputW_mono (xs ys : List Bytes) (sub : ∀ x ∈ xs, x ∈ ys) : inputW xs ≤ inputW ys := by
+  unfold inputW
   apply Finset.sum_le_sum_of_subset_of_nonneg
   · intro x mem
     exact List.mem_toFinset.mpr (sub x (List.mem_toFinset.mp mem))
