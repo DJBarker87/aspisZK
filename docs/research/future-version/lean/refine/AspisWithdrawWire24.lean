@@ -1,0 +1,42 @@
+import AspisWithdrawBytes24
+import AspisDepositTokenEffects16
+import AspisWithdrawLayer1Statement22
+import AspisDepositVault16
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+noncomputable section
+namespace AspisRefine.BorrowFix24
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
+open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix4
+open AspisRefine.BorrowFix6Corrected AspisRefine.BorrowFix10 AspisRefine.BorrowFix16
+open AspisRefine.BorrowFix18 AspisRefine.BorrowFix19 AspisRefine.BorrowFix20
+open AspisRefine.BorrowFix21 AspisRefine.BorrowFix22
+open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
+attribute [local instance] Classical.propDecidable
+local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+
+theorem amount_wire24 (amount : U64) :
+    littleEndian1 (core.num.U64.to_le_bytes amount).val = amount.val := by
+  have decoded := (little_endian_from_bytes24 (core.num.U64.to_le_bytes amount).val).symm
+  simpa only [core.num.U64.to_le_bytes,Array.from_val,List.map_map,Function.comp_def,
+    List.map_id_fun,BitVec.fromLEBytes_toLEBytes (by decide),BitVec.toNat_cast] using decoded
+
+theorem transfer_operation24 (token src mint dst authority : solana_pubkey.Pubkey)
+    (amount : U64) (decimals : U8) (ix : solana_instruction.Instruction)
+    (ancestors : List solana_pubkey.Pubkey)
+    (built : TransferChecked10 token src mint dst authority amount decimals = .ok ix) :
+    instructionOp3 (ix,ancestors) = some (.transfer src dst amount.val) := by
+  unfold TransferChecked10 at built
+  simp only [lift,bind_ok] at built
+  have same := Result.ok_injective built
+  subst ix
+  have width := (core.num.U64.to_le_bytes amount).length_eq
+  simp [instructionOp3,decodedFlow1,metaKey1,alloc.vec.Vec.val,Array.to_slice,Array.make_val,
+    Slice.from_val,List.length_append,width,List.take_left',amount_wire24]
+
+#print axioms amount_wire24
+#print axioms transfer_operation24
+end AspisRefine.BorrowFix24
+end

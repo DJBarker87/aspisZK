@@ -17,6 +17,16 @@ open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
 attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
+open Lean Meta Elab Tactic in
+elab "inspect_source24" : tactic => withMainContext do
+  for decl in ← getLCtx do
+    let t := decl.type
+    if t.isAppOf ``Eq && t.getAppArgs[1]!.getAppFn.constName? != some ``Aeneas.Std.Result.ok then
+      let e := t.getAppArgs[1]!
+      logInfo m!"SOURCE HEAD {e.getAppFn.constName?}; ARGS {e.getAppArgs.map (fun a => a.getAppFn.constName?)}"
+      if e.isAppOf ``Aeneas.Std.bind then
+        logInfo m!"SOURCE PRED {repr e.getAppArgs[2]!}"
+
 theorem prepare_layout24 (pool : solana_pubkey.Pubkey)
     (a : Fin 17 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1)
     (layout : pair_forest.PairForestSpendLayoutV1) (marker : nullifier.PlannedPairForestNullifierMarkerV1)
@@ -32,6 +42,7 @@ theorem prepare_layout24 (pool : solana_pubkey.Pubkey)
     core.convert.FromSame,core.convert.FromSame.from] at success
   accepted_steps24 success
   all_goals
+    inspect_source24
     have same := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective success))
     have layoutEq := congrArg Prod.fst same
     dsimp only at layoutEq
