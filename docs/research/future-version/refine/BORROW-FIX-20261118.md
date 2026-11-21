@@ -2672,3 +2672,24 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the System-created rollov
 landing check exits 0.
 
 Status: target not yet established.
+
+## Lead review of round 30 (Sonnet worker): the FreshRollover deposit, every clause proved, relative to candidate premises (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 56 modules, clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Vacuity answer: handler success holds relative to adopted rows, domain conditions, the candidate premises below and
+Obs30; ObsConsistent30 proved (rollover_whole_and_consistent30: eleven accounts, lane at index 255, current page with
+256 filled roots, a System-owned next page created by one create_account call; the index-255 lane, 256-root page decode
+and 96-byte prefix proved symbolically). deposit_layer1_30 proves every clause of the Statement26 .rollover conclusion
+(Frames4 via the METAS clause at the Token call and row S at the System call); deposit_layer2_plug30 compiles.
+Premises NOT covered by an adopted row, all to be reduced before any lift:
+ - row S (SystemBodies26): candidate, with the owner;
+ - ReadBack30 (the copy the helper reads back is the post-state of the new page after the last System call),
+   SysMetas30 (the System call's metas are the payer and the new page) and SystemMetas30 on the witness's builder
+   instruction: new candidates. The lead's reading: ReadBack30 should follow from the adopted RuntimeCpi copy-out row
+   (state after a call is stated against its pre-state, copied out by value), and the metas facts from the emitted
+   System instruction builder (argument-determined); they must be DERIVED, not adopted, if they can be;
+ - PageSystemOwned30 (statement restriction: this is the System-created page case) and pool /= system (domain).
+Finding stated but NOT compiled: without ReadBack30 the Frames4 page-write guard cannot be derived after a System call.
+The counterexample must be compiled.
+Not done: the program-owned rollover preparation.
+Status: target not yet established.
