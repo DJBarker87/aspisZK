@@ -9157,3 +9157,18 @@ of the two-call campaign. Remaining for redirect resistance: OutsideTarget (obli
 with more honest calls; attachment to the real prover and wallet (the one per-call-draw attachment; fresh per-leaf salt
 derivation with the pool binding; seed secrecy); the simulator-to-real step.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 189 (Sonnet worker): OutsideTarget is the empty event on the two-call campaign; the averaged END bound has no eps left (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. Three modules, clean in X20; checker exit 0; "raised limits: none"; accepted axioms only.
+not_outside2: Round80.Outside2 NEVER holds on gen coins post D, for every tape, continuation and oracle: the adversary
+reads only after both honest calls, sampler reads have width 138 or 0 while a leaf address has width 514, and
+simulator reads are not an Outside2 origin. Hence OutsideTarget ... 0 (outside_target_zero) and
+average_END_arbitrary_closed: round 188's averaged END bound with NO eps left. Term table in the record; nothing
+counted twice; same Q.
+Limit, stated: this emptiness is a property of the two-honest-call campaign shape, not of Outside2 in general; a
+continuation that triggers a further honest call would need a salt-guess term of the touch type. Q is still a
+parameter.
+Model-level state of the redirect-resistance END bound on the two-call campaign: every eps is now discharged; what is
+left in the bound is the FreshKS mass (retained, not estimated) and the explicit terms. Next: the FreshKS term.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
