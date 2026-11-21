@@ -9193,3 +9193,25 @@ real honest prover is still the simulator family (the simulator-to-real step, Pu
 campaigns with more than two honest calls; a randomized adversary (mixture step not written); a bit figure (none is
 computed here, and none may be stated without its derivation from the security contract).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 191 (partial, Sonnet worker): N honest calls interleaved with the adversary; the expected bound and the mismatches (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none". One repeat compile of two unchanged
+modules to emit missing import objects (the missing-artifact exception) is recorded.
+Stated (expectedEND; equals round 190's bound at N = 2 and no interleaved queries):
+  mean weakMass <= ksEps(N*786,507 + Q_H) + (Q_H + N*262,145 + 1111) * C(264,22)/C(262144,22) + threeTermN
+                   + 6 Q^2/256^32 + Qa*(N-1)*(1 + 262,144)/2^256,
+with B = N*262,142, S = N, G = N*524,287 in threeTermN; the collision term grows as N^2 through Q; the last term is
+the interleaved-query (Outside touch) term, which is not empty once the adversary acts between calls. The Outside and
+FreshKS terms are EXPECTATIONS, not proved.
+Mismatches compiled (lemmas that do not generalize): the salt call index; the two-coordinate seed tape; round 189's
+not_outside2 (an adversary query can precede a later honest read); round 188's two-segment decomposition and round
+190's gen_run_view; the two-tree constants of rounds 173, 174, 178 and 186. Generalized unchanged: round 170's
+consumer, round 183's abstract kernel (generic in B, S, G), round 163's published lemmas.
+Proved for every N and interleaving: sampler_total_N, hash_calls_le_N, the provider, law, source budget and
+classification for callN, deriveN_injective, hidden_census, terminal_three_term_N (and _product), and
+RR_end_collision_partition_N CONDITIONAL on honest-run classification, the first-read budget, the fresh-salt inventory,
+the terminal-arm mass and OutsideTarget.
+Open: those conditions for the N-call campaign (the analogue of round 188's actual), the Outside touch term, the chain
+from chargedTerminal to the kernel for N calls, FreshKS at the N-call trace length.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
