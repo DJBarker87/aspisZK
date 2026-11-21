@@ -9267,3 +9267,24 @@ Open: the fresh-answer lemma for the lazily sampled oracle (the game tree depend
 addresses, so the tape mean does not yet commute with lazyMean; the record names the step: lift the prefix invariance
 to the tree, then pre-sample at the derivation addresses), arm (B) the salt guess, OutsideTarget for N calls.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 195 (Sonnet worker): the Outside term for N calls, averaged; the 256-call scope is a fixture artifact (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. X20 clean (55 of 55); checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: the tape mean commutes with the lazy oracle for tape-dependent programs (lazyMean_family_bound), the prefix
+invariance lifted to a change of oracle (viewN_oracle), pre-sampling at the derivation addresses (Ktau,
+average_mass_le), outside_reduce, arms_bound, and average_outside_target:
+  mean over seeds of mass(Outside2) <= sum over calls m of (Q_m + 262,144*Q_m)/2^256 = (sum_m Q_m)(1 + 262,144)/2^256,
+with Q_m a budget on log entries of EVERY origin before call m (honest sampler and simulator entries included, since
+no lemma yet shows honest reads miss a later call's derivation addresses). Numerically Q_m <= Qa + m*786,507, so the
+term stays of order Q*N/2^238; no bit figure is derived here. RR_end_collision_partition_N_average plugs it into round
+191's consumer, the other per-tape premises unchanged.
+SCOPE, not accepted as final: every statement carries n <= 256, because deriveN_injective uses the fixture's baseN,
+which encodes the call index in one byte. That is a property of the model fixture, not of the protocol. The real
+client's per-call derivation (CallKeys in upload.rs; RR-ATTACHMENT-NOTES) decides: if it includes a call counter, its
+width comes from the code; if distinctness across calls rests on the fresh per-call seed, injectivity is replaced by
+a seed-collision event charged once to the collision term. Either way the theorem may not silently limit how many
+proofs the honest client makes.
+Open: the n <= 256 scope (above), the terminal-arm mass for N calls, the first-read budget and fresh-salt inventory for
+N calls, FreshKS at the N-call trace length. Adversary-only Q_m is optional.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
