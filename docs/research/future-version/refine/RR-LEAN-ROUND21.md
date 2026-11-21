@@ -9118,3 +9118,17 @@ At model level this closes the terminal arm of obligation 12 on the fixture camp
 open for redirect resistance: the window budget; the arbitrary-adversary END form; OutsideTarget (11); FreshKS; the
 attachments to the real prover and wallet; the simulator-to-real step.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 187 (partial, Sonnet worker): the window budget proved; the fixture END bound now has no window premise (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; accepted axioms only. One unchanged
+recompile (rr-r187-windows-3) was run and is recorded as wasted; noted against the no-rerun rule.
+Proved: W = 64 * (C_H + k * C_V) with k = 1 (distinctW_le_compressions, adv_suffix_windows; C_V = 2,276,439); for
+round 168's END suffix W = endW = 64 * (9 + C_V) = 145,692,672 (end_windows); terminal_mass_bound_proved and
+average_END_proved: round 186's bounds with the window premise discharged; the only remaining premise of the averaged
+fixture END bound is OutsideTarget. arbitrary_suffix_window_mass: for ANY adversary program followed by the terminal
+verifier, within a compression budget and the first-read budget, the Collision-free suffix-window score is at most
+threeTerm (64 * (C_H + C_V)) Q.
+Open: the mass-level terminal bound and the averaged END theorem for an arbitrary continuation; the transport
+lemmas (rounds 170, 173, 174, 180) are stated only for round 168's fixed campaign and must be generalized.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
