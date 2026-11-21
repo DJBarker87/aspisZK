@@ -89,3 +89,5 @@ Entry revision `90e56e2775b`; `origin/future-version` already contained in the b
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
+
+landing check exits 0
