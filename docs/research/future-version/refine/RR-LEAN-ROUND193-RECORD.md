@@ -69,3 +69,5 @@ Earlier attempts (`rr-r193-*-x*`) were against changed sources (elaboration erro
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
+
+landing check exits 0
