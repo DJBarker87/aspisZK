@@ -295,3 +295,23 @@ registry existence uses a per-execution antecedent and a named exclusion), and a
 own answer unless proved from these.
 
 Form of the item 16 rows (privacy lead's check against the drafted text): all sixteen are projections conditioned on a successful return; none asserts totality (contrast item 11). In the privacy proofs, the success of each call comes from the execution's same-entry successful-return antecedent, not from these rows.
+
+## 17. VAULT-CONS lifted for the ExistingSamePage one-deposit transaction ONLY (owner; answered in the landing lead's session after the round-23 landing of 19 November, recorded 21 November)
+
+Question put: "The proof that a deposit into an existing, not-full page keeps the vault solvent is now complete, for a
+transaction containing only that one deposit, using only rules you have adopted, plus plain domain conditions. Do you
+lift the vault-solvency suspension for exactly that case?" Answer: lift for that case (the recommendation).
+
+COVERS: the ExistingSamePage deposit execution kind (a deposit into the lane's current page when it is not full) at
+pin 25693841f3e, by deposit_layer1_17m (Statement17m) with the joint satisfier relative_whole_and_consistent23; and its
+one-transaction consequence deposit_layer2_plug17m: one committed transaction whose sole root instruction is this
+deposit, with exactly one Pool invocation in the full call tree, given the named transaction facts (System and Token
+distinct, preprocessing, committed, complete root enumeration, singleton root, threading, receipt assembly),
+concluding: initial vault amount plus counted deposits is at most final vault amount plus counted debits.
+RESTS ON: adopted rows only (Fixed10; items 11, 12 and 13; the RuntimeCpi clause over the instruction's metas; the
+round-10 entry, borrow, copy, amount, write and stack-height rows), the stated domain conditions, and the primitive
+observation boundary (finite-consistent; its existence for a deployed execution rests on the adopted join, not on a
+theorem).
+STAYS SUSPENDED: fresh-page deposit, rollover, withdrawal, transfer; any transaction with other root instructions;
+sequences of several transactions; P1-ACC, STATE-RAW, VAULT-CONFIG; anything relying on the corrected failed-transaction
+relation, which is not yet installed. The 100-bit target is not affected and is not yet established.
