@@ -2536,3 +2536,21 @@ No suspension is lifted. Out of scope: other execution kinds; P1-ACC, STATE-RAW,
 landing check exits 0.
 
 Status: target not yet established.
+
+## Lead review of round 25: withdrawal witness on proved computations; V2 registry branch proved; Statement25 (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. Nine modules, clean in X21 (first round run by a Sonnet subagent worker, per the owner's 21 November
+direction); landing check exits 0; checker raised-limits line, verbatim:
+"raised limits: [('set_option maxHeartbeats 800000 in', 1)]": one declaration-scoped option on relative_coherent25,
+commented as composing the twelve proved targets, the registry domain theorem and seventeen-account tables with no
+concrete hash, tree or recurrence reduction (round 22's form needed 400000). Accepted as scoped and explained.
+Consumer, named first: Layer 2 through withdraw_layer2_with_debit25.
+relative_whole_and_consistent25: the withdrawal joint witness with NO Closed22c hypothesis (POOL-HASH round 4's
+proved targets) and a nonzero registry activation delay. The V2 authentication branch is proved
+(authenticate_v2_entry25 ... RegisteredProgram25), so Statement25 drops the legacy-mode restriction, and
+withdraw_layer1_25 : Statement25 is PROVED; statement25_to18 relates it to the earlier statements.
+Still open: candidate row E (poolThenSomeUsize24, "Turning a true/false value into an optional value never fails.")
+is the ONLY premise no owner decision covers; the joint witness is built in V1 mode only (no V2-mode satisfier; the
+theorem covers both branches, the witness exercises one).
+The record states the withdrawal VAULT-CONS lift scope, mirroring round 23's deposit scope. Not lifted; it needs row E.
+Status: target not yet established.
