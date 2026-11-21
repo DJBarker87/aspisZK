@@ -2502,3 +2502,23 @@ Forty-seven new Lean sources have clean exact-source X21 receipts; the final imp
 landing check exits 0.
 
 Status: target not yet established.
+
+## Lead review of round 24: the withdrawal Layer 1 statement proved, under one candidate std row and one configuration restriction (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 47 modules, clean in X21; checker: "raised limits: none"; landing check exits 0.
+Consumer: Layer 2; the debit plug compiles for Statement24.
+withdraw_layer1_24 : Statement24 is PROVED: every source-determined value (signed Token instruction and its fields,
+vault and authority PDAs with seeds, the debit amount, the registered verifier key, the verifier instruction and seven
+read-only metas, the call outcome, the once-read return program and bytes, the receipt) and all six physical clauses,
+with write admission derived; the joint witness relative_whole_and_consistent24 covers the whole antecedent.
+Two premises remain and are NOT adopted:
+ 1. poolThenSomeUsize24, a universal return equation for Rust core bool::then_some at usize: a candidate std row
+    (candidate row E). Plain wording for the owner: "Turning a true/false value into an optional value never fails."
+ 2. a legacy-mode (V1) registry restriction, needed for the registered-verifier clause only; proved for the witness's
+    registry, but the emitted authentication also has a V2 branch, so unrestricted registration is open. The physical
+    result and the Layer 2 consumer do not need this clause.
+Also: the witness's registry image must have a nonzero activation delay (POOL-HASH round 4 finding).
+VAULT-CONS status: owner decision item 17 lifted it for the ExistingSamePage one-deposit transaction only; the
+withdrawal stays suspended until row E is answered and the registry and V2 questions are settled.
+From round 25 the worker passes are Claude Sonnet subagents.
+Status: target not yet established.
