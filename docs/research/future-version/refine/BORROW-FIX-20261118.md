@@ -2554,3 +2554,31 @@ is the ONLY premise no owner decision covers; the joint witness is built in V1 m
 theorem covers both branches, the witness exercises one).
 The record states the withdrawal VAULT-CONS lift scope, mirroring round 23's deposit scope. Not lifted; it needs row E.
 Status: target not yet established.
+
+
+## Round 26
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the fresh-page modes the new tail is `layer2_of_local26` with `deposit_layer2_plug26_genesis` and `deposit_layer2_plug26_rollover`, over the targets `Statement26 .genesis` and `Statement26 .rollover`. Answer (3): FreshGenesis, not decided; FreshRollover, not decided. No relative witness was built for either mode; the exact site and the new observation and computation targets are listed in the record. Statement26 (ten accounts for genesis, eleven for rollover) is stated in the form of Statement17m with the antecedent classed; round 10's antecedent could not be reused (eight accounts, program-owned page, three-write body). The adopted METAS-form unpassed clause is taken once at every CPI child (Token call and System calls). New candidate row S, plain wording: "A call to the System program changes only the accounts named in that call, and the program makes no further calls." Compiled evidence that it is needed: a System child whose body writes the vault and restores it satisfies the adopted clause and violates the physical frame clause (`metas_clause_not_frames26`); the candidate row excludes it (`gap_tree_violates_S26`). Five new modules compile in X21, exit 0, no raised limits; axioms: the three permitted logical axioms and mapped pinned emitted declarations. No clause of Statement26 is proved. No suspension is lifted. Out of scope: other execution kinds; P1-ACC, STATE-RAW, VAULT-CONFIG; corrected failed-transaction installation.
+
+[Round record](BORROW-FIX-ROUND26-20261118.md), [receipts](BORROW-FIX-ROUND26-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND26-20261118-evidence/STATEMENTS.md), [premises](BORROW-FIX-ROUND26-20261118-evidence/PREMISES.md), [axioms](BORROW-FIX-ROUND26-20261118-evidence/AXIOMS.md).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 26 (partial, Sonnet worker): the two fresh-page deposit modes stated and plugged; a System-call frame gap; candidate row S (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. Five new modules, clean in X21; checker exit 0; its raised-limits line lists round 25's
+one scoped option only; identifiers none.
+Consumer: Layer 2; deposit_layer2_plug26_genesis and deposit_layer2_plug26_rollover compile from Statement26.
+Statement26 .genesis (10 accounts) and .rollover (11 accounts) are STATED as targets; no clause proved. Round 10's
+antecedent did not fit (eight accounts, program-owned page, three-write body).
+Finding (metas_clause_not_frames26): the adopted METAS-form unpassed-account clause, applied at a System call, does
+not give the vault frame: a System child whose body writes the vault and restores it satisfies the clause and breaks
+Frames4. Proposed CANDIDATE ROW S (SystemBodies26), not adopted: "A call to the System program changes only the
+accounts named in that call, and the program makes no further calls." It excludes that tree (gap_tree_violates_S26).
+The lead recommends adoption (the System program is a native runtime program; its instructions write only their
+named accounts and make no calls), to be put to the owner.
+Vacuity: NOT DECIDED for either mode; no witness built. Next: the genesis witness with the program-owned zeroed
+preparation, which makes no System call and does not need row S.
+No suspension is lifted. Status: target not yet established.
