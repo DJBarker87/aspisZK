@@ -2582,3 +2582,14 @@ named accounts and make no calls), to be put to the owner.
 Vacuity: NOT DECIDED for either mode; no witness built. Next: the genesis witness with the program-owned zeroed
 preparation, which makes no System call and does not need row S.
 No suspension is lifted. Status: target not yet established.
+
+
+## Round 27
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode the tail is `layer2_of_local26` with `deposit_layer2_plug26_genesis`, over `Statement26 .genesis`. Answer (3): not decided. The relative joint witness for the genesis mode with the program-owned zeroed preparation was not built; no conflict among the clauses was found and none was refuted. Compiled this round: the genesis computation targets (the index-0 lane validates, encodes and decodes; the first-leaf append through the unchanged `PrepareAppendGoal12` gives leaf index 0, sequence 1 and a canonical root; the emitted `new_root_page_prefix_two_v1` returns the 128-byte header-and-two-roots prefix, given one `Pubkey.to_bytes` observation; the page after the write is the image `PageImage13` read by the proved page decoder), and the body shape: with the zeroed preparation there is no System call, and candidate row S holds of the entry body from `system ≠ token`, so it is not a premise in this mode. The exact next site is the ten-account tables and the Entry26 slice, then load, selection, plan, preparation, settlement, write and the handler composition, each listed in the round record. No hypothesis added; no suspension lifted. Out of scope: other execution kinds; P1-ACC, STATE-RAW and VAULT-CONFIG re-establishments; installing the corrected failed-transaction relation.
+
+[Round record](BORROW-FIX-ROUND27-20261118.md), [receipts](BORROW-FIX-ROUND27-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND27-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
