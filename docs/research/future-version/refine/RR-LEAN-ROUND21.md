@@ -9215,3 +9215,21 @@ the terminal-arm mass and OutsideTarget.
 Open: those conditions for the N-call campaign (the analogue of round 188's actual), the Outside touch term, the chain
 from chargedTerminal to the kernel for N calls, FreshKS at the N-call trace length.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 192 (partial, Sonnet worker): the structural part of the Outside term; two corrections to the expected bound (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none".
+Proved for every N-call campaign, tape, oracle and decoder (AspisRR192Shape): the log-shape lemmas (game_len,
+log_prove_h, sampleN_entry_width, game_safe), sampler_entries_narrow (sampler-origin entries have input width 138 or
+0), leaf_width_N and leaf_not_sampler_entry (honest leaf addresses have width 514). Hence a sampler read is never the
+first read of a salted leaf address: the sampler-origin arm of Outside2 is excluded. The adversary-origin arm, which
+carries the touch term, is NOT bounded; no Outside term is proved.
+Corrections to round 191's expected bound, accepted: (a) the touch constant is the sum over adversary reads of the
+number of calls still to come, at most Qa*N, not Qa*(N-1); expectedEND is restated with Qa*N*(1 + 262,144)/2^256
+pending the proof. (b) The bound is an average over each call's seed coins. This is not a restriction on the attacker:
+the honest seeds are the client's secret coins, so everything the adversary does before call i is a function of a
+view that does not contain call i's seed. That independence must be PROVED from the sampler (each call's seed drawn
+fresh, the pre-call view computed without it), not assumed; a campaign given the tape is not the game.
+Open, in order: the N-call visited-call classification; independence of the pre-call view from that call's seed; a
+fresh-answer lemma; then the seed-test (A) and salt-guess (B) arms; then items 2 to 5 of round 192's brief.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
