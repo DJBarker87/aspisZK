@@ -9132,3 +9132,28 @@ threeTerm (64 * (C_H + C_V)) Q.
 Open: the mass-level terminal bound and the averaged END theorem for an arbitrary continuation; the transport
 lemmas (rounds 170, 173, 174, 180) are stated only for round 168's fixed campaign and must be generalized.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 188 (Sonnet worker): the END bound for an ARBITRARY adversary continuation on the two-call honest campaign (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. Nineteen modules, clean in X20; checker exit 0; "raised limits: none"; no co-author trailers; accepted axioms
+only. Two proofs hit kernel memory exhaustion and were restructured, not rerun larger.
+Consumer, named first: the averaged END bound (round 171 / KSDomain.rr_failure_root_mass). Read in full by the lead:
+average_END_arbitrary. For ANY continuation post (adversary program after the two honest calls, terminal verifier
+included), within a compression budget C_H, a read count Q_H and the campaign's first-read budget Q:
+  mean weakMass <= mean mass(FreshKS) + (Q_H + 524290 + 1111) * C(264, 22)/C(262144, 22)
+                   + threeTerm (64 * (C_H + C_V)) Q + 6 Q^2 / 256^32 + eps_outside,
+given OutsideTarget per coin value. threeTerm = W*524284/2^256 + Q*2/2^256 + Q*1048574/2^256. Round 170's structural
+premises are DISCHARGED for every post (honest_runs, hash_calls_le, sampler_total); the transports of rounds 170, 173,
+174 and 180 are generalized to the continuation; round 187's fixture bounds are recovered as corollaries (so the
+premises are jointly satisfiable).
+The landing lead's checks: three terms in threeTerm, no fourth; Collision charged once (6 Q^2/256^32); the
+quantifier over the continuation post; W = 64*(C_H + C_V) and Q the first-read count, the same as the END statement.
+Limits, stated: Q is a parameter (proved only for the fixture); a continuation that makes a FURTHER honest call is
+outside the model (the campaign has exactly two honest calls); the adversary is deterministic (a randomized adversary
+is a mixture of deterministic ones and the bound is uniform in post, so it extends by averaging, but that step is not
+written); this is the two-call model campaign, not the real program.
+At model level, the terminal (missing-label) term of the END theorem is now bounded for every adversary continuation
+of the two-call campaign. Remaining for redirect resistance: OutsideTarget (obligation 11); the FreshKS term; campaigns
+with more honest calls; attachment to the real prover and wallet (the one per-call-draw attachment; fresh per-leaf salt
+derivation with the pool binding; seed secrecy); the simulator-to-real step.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
