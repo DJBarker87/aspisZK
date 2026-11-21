@@ -9339,3 +9339,18 @@ branch (the theorems assume injective salts over the n*262,144 salts; a coincide
 charged ONCE, and the record must say whether the existing compression collision term already covers it or a new
 term is added to the charging table); the trees-first reorder, terminal_N and its plug.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 199 (partial, Sonnet worker): TouchLab charged; the salt collision inside the existing collision term (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers; one failed
+compile repaired in the next attempt.
+(1) TouchLab: touch_mass, touch_any, touch_any_flat: mass <= sum over calls m of (Qv_m + 262,142*Qv_m)/2^256, the
+Qv_m/2^256 part being the seed-guess arm. New charging-table row, added once.
+(2) The salt-coincidence branch is inside round 170's Collision term (salt_noninj_collision, by event inclusion, using
+the consumer's first-read budget premise, which is itself still open for N calls; noninj_in_collision_mean,
+staged_split). No new term. staged_split makes injectivity a case split instead of a premise; round 198's files keep
+their premise (no old file edited), but the event masses no longer need it.
+(3) Guard freshness for the seed and salt half (view_ref_coord, fresh_coord, fresh_coord_labels, hit_mass). Open: the
+child-value (tree-node answer) half, which needs a third pre-sampling stage at the node addresses; then the trees-first
+reorder, terminal_N and its plug.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
