@@ -9354,3 +9354,17 @@ their premise (no old file edited), but the event masses no longer need it.
 child-value (tree-node answer) half, which needs a third pre-sampling stage at the node addresses; then the trees-first
 reorder, terminal_N and its plug.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 200 (partial, Sonnet worker): node-answer freshness for k trees and the NodeHit event (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: chain_law (for any number of honest trees separated by arbitrary programs, call m's node answers are
+independent uniform cells given the view before it, on the fresh branch; round 179's two-tree law generalized), and the
+NodeHit event (a read before call m is an internal node address of call m's tree): nodeHit_one / nodeHit_view /
+nodeHit_call bound it by (reads before m) * 262,143/2^256 per call on round 197's FullTree carrier. One new
+charging-table row; a possible overlap with the guard term of kernel_XN is noted, not subtracted (an over-count, which
+is safe).
+Open, in order: genN as a lazyF chain; transport of the NodeHit bound from FullTree to the installed-leaf samples; the
+in-tree alias branch (expected inside Collision, to be shown by inclusion); first-bad domination for genN; the
+trees-first reorder; terminal_N and its plug.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
