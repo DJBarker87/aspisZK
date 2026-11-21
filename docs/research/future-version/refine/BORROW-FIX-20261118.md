@@ -2605,3 +2605,13 @@ Vacuity: NOT decided; the witness stops at the ten-account tables and the Entry2
 Process note: two concurrent workers shared one helper script in the session scratchpad and one overwrote it; from
 round 28 each worker keeps its helpers in its own lane-and-round subdirectory.
 Status: target not yet established.
+
+## Round 28
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode the tail is `layer2_of_local26` with `deposit_layer2_plug26_genesis`, over `Statement26 .genesis`. Answer (3): handler success holds relative to the adopted rows (`Fixed10`, `poolChunksM31_12`, item 12, the item 13 occurrence form for ten infos, `poolSystemTokenDistinct`), the stated domain conditions and the primitive observation list `Obs28`, and Obs28 is consistent. One ten-account tuple (lane at index 0, program-owned zeroed page, payer, System program) satisfies the emitted handler, the whole `Antecedent26 .genesis`, `CpiFrames26` and `SystemBodies26`; `genesis_whole_and_consistent28` (AspisGenesisWhole28.lean:19). The four load computation targets are instantiated by POOL-HASH theorems; the genesis lane and append by `genesis_lane_targets27`. No clause of the conclusion of `Statement26 .genesis` is proved. The System-call genesis preparation and the rollover mode are untouched.
+
+[Round record](BORROW-FIX-ROUND28-20261118.md), [receipts](BORROW-FIX-ROUND28-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND28-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
