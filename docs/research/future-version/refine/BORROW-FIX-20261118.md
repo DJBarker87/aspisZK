@@ -2487,3 +2487,38 @@ fresh-page deposit, rollover, withdrawal, transfer; transactions with other root
 VAULT-CONFIG; the corrected failed-transaction relation. The lift is the owner's decision; this review does not lift
 anything.
 Status: target not yet established.
+
+
+## Round 24
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; the withdrawal consequence is `withdraw_layer2_with_debit24`. Answer (3): Statement24 and its joint witness compile. Source values and all six physical clauses are proved separately from WithdrawAntecedent18 under the candidate `poolThenSomeUsize24` std equation. The V1-entry registration clause additionally has the explicit candidate legacy-policy restriction, derived for the same joint witness. The unrestricted V1-only registration claim remains open.
+
+WritePhysicalAdmission24 is derived from the emitted fit checks, carried entry lengths and the already adopted METAS/read-only frames at both CPI sites. No physical conclusion is an extra premise. `withdraw_layer1_18_24` proves Statement18 under the candidate std equation alone; `withdraw_layer1_24` proves Statement24. `relative_whole_and_consistent24` retains round 22's Closed22c and finite-consistent observation boundary and includes the entire Layer 1 conclusion for its same root. The Layer 2 plug concludes the same physical transaction, solvency inequality and positive debit as the round-22 consumer.
+
+Forty-seven new Lean sources have clean exact-source X21 receipts; the final import audit exits 0. No limits were raised. The new std equation is a candidate, not an additional adopted owner decision. Other execution kinds, P1-ACC, STATE-RAW, VAULT-CONFIG and corrected failed-transaction installation remain out of scope. No suspension is lifted.
+
+[Round record](BORROW-FIX-ROUND24-20261118.md), [receipts](BORROW-FIX-ROUND24-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND24-20261118-evidence/STATEMENTS.md), [premises](BORROW-FIX-ROUND24-20261118-evidence/PREMISES.md), [axioms](BORROW-FIX-ROUND24-20261118-evidence/AXIOMS.md).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 24: the withdrawal Layer 1 statement proved, under one candidate std row and one configuration restriction (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 47 modules, clean in X21; checker: "raised limits: none"; landing check exits 0.
+Consumer: Layer 2; the debit plug compiles for Statement24.
+withdraw_layer1_24 : Statement24 is PROVED: every source-determined value (signed Token instruction and its fields,
+vault and authority PDAs with seeds, the debit amount, the registered verifier key, the verifier instruction and seven
+read-only metas, the call outcome, the once-read return program and bytes, the receipt) and all six physical clauses,
+with write admission derived; the joint witness relative_whole_and_consistent24 covers the whole antecedent.
+Two premises remain and are NOT adopted:
+ 1. poolThenSomeUsize24, a universal return equation for Rust core bool::then_some at usize: a candidate std row
+    (candidate row E). Plain wording for the owner: "Turning a true/false value into an optional value never fails."
+ 2. a legacy-mode (V1) registry restriction, needed for the registered-verifier clause only; proved for the witness's
+    registry, but the emitted authentication also has a V2 branch, so unrestricted registration is open. The physical
+    result and the Layer 2 consumer do not need this clause.
+Also: the witness's registry image must have a nonzero activation delay (POOL-HASH round 4 finding).
+VAULT-CONS status: owner decision item 17 lifted it for the ExistingSamePage one-deposit transaction only; the
+withdrawal stays suspended until row E is answered and the registry and V2 questions are settled.
+From round 25 the worker passes are Claude Sonnet subagents.
+Status: target not yet established.
