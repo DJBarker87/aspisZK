@@ -2642,3 +2642,22 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode with the
 landing check exits 0.
 
 Status: target not yet established.
+
+## Lead review of round 29 (Sonnet worker) and acceptance of the FreshGenesis (program-owned page) deposit result (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 25 modules, clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+deposit_layer1_29 : Statement29 is PROVED: every clause of the Statement26 .genesis conclusion (depth, vault PDA,
+TransferChecked and fields, SourceSites, receipts, RootSuccess, Endpoints4, Frames4, Nested4, TokenEffects4, Scope4)
+from Antecedent26 .genesis restricted by PageProgramOwned29 (the page account's entry owner is the Pool, i.e. the
+program-owned zeroed preparation; no System call) and without SystemBodies26. Frames4 uses the METAS-form clause at
+the one Token call, with the write guards derived. No clause was false. genesis_witness29 shows round 28's witness
+satisfies Statement29's antecedent; deposit_layer2_plug29 consumes the proved theorem.
+LEAD ACCEPTANCE: deposit_layer1_29 with genesis_witness29 / genesis_whole_and_consistent28 is the complete Layer 1
+theorem and joint satisfier for the FreshGenesis deposit with a program-owned, pre-zeroed page, relative to adopted rows
+only (Fixed10; items 11, 12, 13 at its ten-account occurrence; RuntimeCpi METAS-form clause; SdkConstant
+poolSystemTokenDistinct) and the domain conditions and observation boundary. The lead recommends the owner lift
+VAULT-CONS for that scope: a committed transaction whose sole root instruction is one such genesis deposit, one Pool
+invocation in the full tree, concluding the solvency inequality. Still suspended: the genesis case where the page is
+created through the System program, rollover, withdrawal, transfer, multi-root transactions and sequences, and the
+other lanes.
+Status: target not yet established.
