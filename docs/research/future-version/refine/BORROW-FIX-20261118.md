@@ -2661,3 +2661,14 @@ invocation in the full tree, concluding the solvency inequality. Still suspended
 created through the System program, rollover, withdrawal, transfer, multi-root transactions and sequences, and the
 other lanes.
 Status: target not yet established.
+
+
+## Round 30
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the System-created rollover page the tail is `layer2_of_local26` through `deposit_layer2_plug30`. Answer (3): handler success holds relative to the adopted rows, the domain conditions, the named candidate premises and `Obs30`, and `Obs30` is consistent; `rollover_whole_and_consistent30` (AspisRolloverWhole30.lean). Every clause of the conclusion of `Statement26 .rollover` is proved for the System-call preparation (`deposit_layer1_30`) with row S (candidate, not adopted) and two further candidate premises, `ReadBack30` and `SysMetas30`. The program-owned rollover preparation is untouched.
+
+[Round record](BORROW-FIX-ROUND30-20261118.md), [receipts](BORROW-FIX-ROUND30-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND30-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.

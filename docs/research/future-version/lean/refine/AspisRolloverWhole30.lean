@@ -1,4 +1,6 @@
 import AspisRolloverWitness30
+import AspisRolloverStatement30
+import AspisRolloverExtras30
 
 /-! Round 30, the deliverable theorem. See AspisRolloverWitness30 for the
 definitions and the statement of what is assumed. -/
@@ -67,7 +69,7 @@ theorem rollover_whole_and_consistent30
        (bytes 4) (bytes 5) pageBump0 pageBump vaultBump authorityBump masterImage laneImage inputs prefixBytes
        cells lamports base g r back m lam ix →
      HandlerSuccess30 pool a rent runtime runtime ∧
-     Antecedent26 .rollover pool token system a OneData10 rent runtime runtime cells lamports root
+     Antecedent30 pool token system a OneData10 rent runtime runtime cells lamports root
        (EntryInstruction30 pool a) 1#usize 1#usize ∧
      CpiFrames26 root ∧ SystemBodies26 system root) := by
   dsimp only
@@ -160,6 +162,11 @@ theorem rollover_whole_and_consistent30
   have prepareOk := prepare_rollover30 fixed pool token loader system nativeLoader raw pageBump (bytes 1) rent rentS
     lam m ix (a 9) (a 3) (a 10) (back 9) (back 3) (back 10) systemKey systemId nativeId cloneRow keyBytes1 exempt
     obsCreate
+  have createOk := create_or_allocate30 fixed pool system nativeLoader a systemId nativeId cloneRow rentS m ix
+    (CreatedPage30 pool lam) (SeedsBump30 (bytes 1) 1#u64 pageBump) (a 9) (a 3) (a 10) (back 9) (back 3) (back 10)
+    (by simp [a,Accounts30]) (by simp [a,Accounts30]) (by simp [a,Accounts30]) (by simp [a,Accounts30])
+    (by simp [a,Accounts30,systemKey]) (by simp [a,Accounts30]) (by simp [a,Accounts30]) (by simp [a,Accounts30])
+    (by simp [a,Accounts30]) (by simp [a,Accounts30]) obsCreate
   obtain ⟨wLaneBorrow,wLaneRead,wLane,wPage⟩ := obsWrite
   have writeOk := write_rollover30 a inputs pageBump prefixBytes (g 1) (r 1) laneImage sequenceEq
     wLaneBorrow wLaneRead prefixOk wLane wPage
@@ -196,7 +203,15 @@ theorem rollover_whole_and_consistent30
     carried cloneRow metas (g 5) (g 7) (g 1) (r 5) (r 7) (r 1) sBorrow sRead vBorrow vRead laneImage wLaneBorrow
     wLaneRead laneCounter nextEmpty lengths emptyTable balances tokenId heightSdk topSdk inputs pageBump ours rfl
     builder copySdk rent runtime runtime handlerOk
-  exact ⟨handlerOk,ante⟩
+  have asRefOk : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 1).key =
+      .ok (Array.to_slice (bytes 1)) := (five_premises_from_fixed14 fixed).2.2.2.2 (a 1).key (bytes 1) keyBytes1
+  have extras := extras30 system
+    ⟨pool,token,a,V,cells,lamports,base,rest,lam,core.cmp.impls.OrdU64.max m 1#u64,
+      Head14 (bytes 3) (bytes 4),Head14 (bytes 3) (bytes 5),inputs.next_lane_image,prefixBytes,ix⟩
+    distinct (systemTokenRow system token systemId tokenId) owner3 metas OneData10 inputs pageBump
+    (Array.to_slice (bytes 1)) loadOk selectOk asRefOk createOk
+  obtain ⟨anteMain,anteFrames,anteBodies⟩ := ante
+  exact ⟨handlerOk,⟨anteMain,poolNotSystem,extras.1,extras.2.1,extras.2.2⟩,anteFrames,anteBodies⟩
 
 #print axioms rollover_whole_and_consistent30
 end AspisRefine.BorrowFix30
