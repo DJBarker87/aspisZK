@@ -9233,3 +9233,21 @@ fresh, the pre-call view computed without it), not assumed; a campaign given the
 Open, in order: the N-call visited-call classification; independence of the pre-call view from that call's seed; a
 fresh-answer lemma; then the seed-test (A) and salt-guess (B) arms; then items 2 to 5 of round 192's brief.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 193 (partial, Sonnet worker): the N-call block structure and the two seed-independence ingredients (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean (42 of 42); checker exit 0; "raised limits: none"; no co-author trailers.
+Proved for every campaign, tape, oracle and decoder: the block decomposition of the log (game_blocks, genN_blocks,
+good_split), the visited-call classification (saved_exactN: every saved leaf is a leaf of some earlier call, computed
+from that call's own history; entry_ownerN: every log entry is in an adversary block, an earlier call's block, or the
+verifier tail), and the two ingredients of seed independence: honest call a reads the tape only at coordinate a
+(sampleN_congr, callCodeN_congr); tapes agreeing below m give the same view before call m's sampler segment
+(prefix_agree, seed_independent_view); a function that does not read a uniform coordinate is independent of it
+(mean_split_coord). This is the independence PROVED from the sampler, as the round 192 review required; the
+adversary is unrestricted.
+Open: the composition, because the common prefix is an existential over block decompositions rather than a function
+of the tape; the block boundary cannot be read off the log alone (round 191's first_read_is_sampler_address). Ruling:
+take route 1, a canonical block function defined by recursion on the campaign, so that "the view before call m" is a
+function of the tape and prefix_agree applies to it directly; route 2 needs an extra invariant through game_blocks.
+Then the fresh-answer lemma and the adversary-origin arm.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
