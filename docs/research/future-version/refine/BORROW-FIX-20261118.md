@@ -2811,3 +2811,19 @@ observation at the tuple's own arguments it adds no premise to Statement25; if a
 arguments it goes to the owner in the next std-row batch.
 Open: the V2 witness withdraw_v2_witness35.
 Status: target not yet established.
+
+## Lead review of round 36 (partial, Sonnet worker): the V2 master codec, the two-loader tuple and the V2 dispatch (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X21 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: the V2 master codec (master_codec_v2_36 and its encode/decode/valid lemmas); AccountsTwoLoader36 (Accounts22
+with only the verifier's owner changed to the upgradeable loader; the Token program keeps the legacy loader); the V2
+observation tables, images and dispatch (obs_registry_auth_v2_36, matches_v2_36, dispatch_v2_36: matches_verifier_owner
+succeeds for the verifier). Hypotheses: adopted rows (Fixed10, poolSliceArrayNe), domain and deployment conditions,
+observations at the tuple's own arguments; row E not used.
+Finding, accepted: the emitted supported_loader accepts either loader id, so the two ids need not be distinct for
+dispatch.
+Open (item 4): clone the prefix chain relative_load19 .. relative_prefix22 over AccountsTwoLoader36; extend the
+consistency tables ObsTailConsistent21 / obs_consistent21 with the four V2 create_program_address entries, under
+key-distinctness conditions that must be REAL deployment facts (the registry program, loader and Pool keys of the
+deployed V2 configuration), stated as such; clone the completion theorems; then the joint witness.
+Status: target not yet established.
