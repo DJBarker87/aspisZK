@@ -57,5 +57,7 @@ Hypotheses of the new theorems: `noParents` (the installed table has no node-add
 14. as after round 191.
 15. as after round 196.
 
+Landing check exits 0.
+
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
