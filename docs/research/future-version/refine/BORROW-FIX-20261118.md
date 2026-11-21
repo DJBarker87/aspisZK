@@ -2693,3 +2693,14 @@ Finding stated but NOT compiled: without ReadBack30 the Frames4 page-write guard
 The counterexample must be compiled.
 Not done: the program-owned rollover preparation.
 Status: target not yet established.
+
+
+## Round 31
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the System-created rollover page the tail is `layer2_of_local26` through `deposit_layer2_plug31`. Answer (3): `ReadBack30`, `SysMetas30` and `SystemMetas30` are no longer premises of the rollover deposit statement, and none is derivable from the adopted rows alone. `ReadBack30` follows (`readback_of31`) from an instance of the adopted copy-out row at the last System call plus the candidate source-occurrence fact `HelperLink31`; `SysMetas30` follows (`sysmetas_of31`) from `HelperLink31` plus the candidate SDK row `SystemBuilderAccounts31`, and so does `SystemMetas30` on the witness builder instruction (`systemMetas_of_builder31`). The four System builders are opaque externals of the emission, and `adopted_rows_leave_metas_open31` compiles that the adopted builder rows leave the metas bound open. The round 30 finding is compiled (`readback_finding31`): a trace satisfying `Antecedent26`, `CpiFrames26`, row S, `PageSystemOwned30` and `SysMetas30` with `ReadBack30` and `Frames4` false. `deposit_layer1_31` restates `deposit_layer1_30` without the three candidates; the remaining candidates are row S, `HelperLink31` and `SystemBuilderAccounts31`. `HelperLink31` holds on the round 30 witness trace (`helper_link_witness31`); one theorem for the joint witness of the new premise conjunction is not built.
+
+[Round record](BORROW-FIX-ROUND31-20261118.md), [receipts](BORROW-FIX-ROUND31-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND31-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
