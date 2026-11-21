@@ -2522,3 +2522,17 @@ VAULT-CONS status: owner decision item 17 lifted it for the ExistingSamePage one
 withdrawal stays suspended until row E is answered and the registry and V2 questions are settled.
 From round 25 the worker passes are Claude Sonnet subagents.
 Status: target not yet established.
+
+## Round 25
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; the withdrawal consequence is `withdraw_layer2_with_debit25`. Answer (3): lifting VAULT-CONS for the withdrawal, once candidate row E is answered, would cover the withdrawal execution kind at pin 25693841f3e: `withdraw_layer1_25 : Statement25` with its six physical clauses, the signed Token instruction, the registered verifier key on both authentication branches and the once-read return, and the one-transaction consequence (sole root, one Pool invocation, the named transaction facts) concluding PhysicalTransaction, SolvencyConclusion4 and a positive debit; not other root instructions, other execution kinds, the verifier's own acceptance, or a V2-mode joint satisfier.
+
+`relative_whole_and_consistent25` is round 24's joint witness with the thirteen Closed22c computation targets discharged by the POOL-HASH theorems and a nonzero activation delay in the registry image (round 4 showed the delay-zero image does not decode). `Statement25` drops the legacy-mode restriction: the V2 authentication branch is proved to give a decoded V2 entry in account 8 with the registered program, and the clause is the two-branch `RegisteredProgram25`. The old V1-entry form is not implied on the V2 branch and is replaced, not refuted. The witness registry is still in the V1 mode. Candidate row E (`poolThenSomeUsize24`) is the only premise of the withdrawal result no owner decision covers. One declaration-scoped heartbeat limit (800000) with its reason. Nine new modules, clean in X21.
+
+[Round record](BORROW-FIX-ROUND25-20261118.md), [receipts](BORROW-FIX-ROUND25-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND25-20261118-evidence/STATEMENTS.md), [premises](BORROW-FIX-ROUND25-20261118-evidence/PREMISES.md), [axioms](BORROW-FIX-ROUND25-20261118-evidence/AXIOMS.md).
+
+No suspension is lifted. Out of scope: other execution kinds; P1-ACC, STATE-RAW, VAULT-CONFIG; the corrected failed-transaction relation.
+
+landing check exits 0.
+
+Status: target not yet established.
