@@ -62,3 +62,5 @@ Earlier attempts `rr-r192-Shape-a1` to `-a3` were against changed sources (elabo
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
+
+landing check exits 0
