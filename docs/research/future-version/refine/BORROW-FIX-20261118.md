@@ -2593,3 +2593,15 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode the tail
 landing check exits 0.
 
 Status: target not yet established.
+
+## Lead review of round 27 (partial, Sonnet worker): genesis computation pieces; witness not built (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X21 clean; checker exit 0; raised-limits line lists only round 25's scoped option.
+Proved: the index-0 lane validates, encodes and decodes; the first-leaf append (via PrepareAppendGoal12) gives index 0,
+sequence 1, canonical root; the 128-byte two-root genesis prefix; the page after the write equals PageImage13; with the
+program-owned zeroed preparation the body has NO System call, and candidate row S holds of it from system /= token
+(system_bodies26_zeroed), so row S is not needed in this mode.
+Vacuity: NOT decided; the witness stops at the ten-account tables and the Entry26 slice.
+Process note: two concurrent workers shared one helper script in the session scratchpad and one overwrote it; from
+round 28 each worker keeps its helpers in its own lane-and-round subdirectory.
+Status: target not yet established.
