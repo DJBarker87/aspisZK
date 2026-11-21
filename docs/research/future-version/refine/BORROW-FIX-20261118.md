@@ -2704,3 +2704,22 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the System-created rollov
 landing check exits 0.
 
 Status: target not yet established.
+
+## Lead review of round 31 (Sonnet worker): the rollover candidates reduced to two named facts; the counterexample compiled (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 64 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Compiled: readback_finding31 (a trace satisfying Antecedent26, CpiFrames26, row S and SysMetas30 in which ReadBack30
+and Frames4 both fail), so the read-back fact is genuinely needed. ReadBack30, SysMetas30 and SystemMetas30 are derived
+(readback_of31, sysmetas_of31, systemMetas_of_builder31) from the adopted copy-out and clone rows plus two named facts:
+HelperLink31 (the entry body's System calls, in order, carry exactly the instructions the helper builds) and
+SystemBuilderAccounts31 (the account lists of the System instruction builders). deposit_layer1_31 and
+deposit_layer2_plug31 compile without the three earlier candidates.
+The lead's reading, to be CHECKED before either becomes a candidate row: both may already be covered. HelperLink31 is
+the join statement's identification 4(c) ("the calls and writes it makes are e's, in e's order"); and the join
+statement (line 110) puts the seven System instruction builders under the adopted SdkInstructionBuilders row
+("produce the stated instruction bytes and metas, or abort on allocation failure"), with contract files already in the
+repository (contracts/SdkInstructionBuilders_poolAllocate.lean, _poolAssign, _poolAllocateWithSeed, _poolAssignWithSeed,
+_createWithSeedWritable and others). Round 32 derives them from those or states exactly what is missing.
+Not built: one joint witness of the whole new premise conjunction. Lead's process note: the round-31 brief carried a
+leftover paragraph from round 27; the worker correctly ignored it.
+Status: target not yet established.
