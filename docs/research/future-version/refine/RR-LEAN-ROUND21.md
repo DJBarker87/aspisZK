@@ -9058,3 +9058,18 @@ that boundary and its uniform inventory; then InterleavedKernelTarget, the numer
 From round 183 the worker passes are Claude Sonnet subagents (owner, 21 November: "continue but with sonnet agents
 not codex"); brief and record form unchanged.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 183 (partial, Sonnet worker): a conditional reduction and a marginal-only kernel (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round; the deliverable (identifying productMean with the two-root boundary) is NOT delivered.
+Checker exit 0; "raised limits: none"; new modules clean in X20; axioms propext, Classical.choice, Quot.sound only.
+Proved: terminal_le_view_reference (the clean-suffix score of the phase program is at most the lazy honest-pair
+average of the capped reference, for every suffix within the original Q and W; Collision kept in the score);
+interleaved_kernel_of_view_target (InterleavedKernelTarget follows from a new Prop ViewReferenceTarget, assumed
+nowhere); an abstract three-term kernel needing only a single-coordinate marginal (SubUniform), recovering round
+177's reference_three_term.
+Open, as the worker listed them: realizer independence of referenceAt; carrying the freshness marker through the
+domination; the trees-first reorder (via cached_eval_transport, two_tree_law, round 182's erasure); SubUniform for the
+label, seed, salt and left-child coordinates (the carriers are nested because sample types depend on the salt vector,
+so the kernel must be restated for a functional commuting with lazyMean); then the bound and the END substitution.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
