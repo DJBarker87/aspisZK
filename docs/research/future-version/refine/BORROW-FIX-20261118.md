@@ -2615,3 +2615,19 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode the tail
 landing check exits 0.
 
 Status: target not yet established.
+
+## Lead review of round 28 (Sonnet worker): the FreshGenesis deposit handler succeeds, relative to adopted rows, with a consistent observation set (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. Sixteen modules, clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Consumer: Layer 2 through deposit_layer2_plug26_genesis.
+Vacuity answer: "handler success holds relative to the adopted rows, the domain conditions and Obs28; Obs28 is
+consistent". genesis_whole_and_consistent28 (AspisGenesisWhole28.lean:19): one ten-account tuple, program-owned zeroed
+preparation; load, selection, preparation, plan, settlement, write and handler success; the whole Antecedent26
+.genesis, CpiFrames26 and SystemBodies26 hold on it; no Closed target remains (POOL-HASH theorems and round 27's
+genesis targets). Rows used: Fixed10, item 11, item 12, item 13 at its ten-account occurrence
+(contracts/EntryAccountSeparation_poolAccountsAt28.lean), and the existing SdkConstant row poolSystemTokenDistinct
+(the System id and the pinned Token id differ; in the repository since 17 November). New domain condition pool /=
+system (not in Antecedent26; to be added to the statement or derived).
+Open: no clause of Statement26 .genesis is proved yet; the System-call genesis preparation and the rollover mode (row
+S) are untouched. No suspension is lifted.
+Status: target not yet established.
