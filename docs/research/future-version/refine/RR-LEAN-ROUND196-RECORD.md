@@ -82,3 +82,5 @@ Entry revision `755177d29512f638da2180ad2fb0c5124d969018`; `origin/future-versio
 Earlier attempts against changed sources are not receipts: `rr-r196-191Fixture-a1` (the first fixture compile; the committed fixture differs only in its header comment, recompiled as `-b1`), `rr-r196-191Run-a1` (missing opening of the round 191 namespace), `rr-r196-195Arms-a1` to `a5` (a recursion-depth failure, repaired by stating the inner bound at `Wref`), `rr-r196-Seeds-a1` to `a4` (a decidable-instance unification, repaired by summing the pair events directly) and two scratch bisection compiles of unfinished variants (`rr-r196-tmp-1` to `rr-r196-tmp-6D`). No proof was rerun with larger limits.
 
 Status: target not yet established.
+
+landing check exits 0
