@@ -9031,3 +9031,19 @@ Open: InterleavedKernelTarget (the three-term kernel on the product form, with t
 transport), then the numerical bound and the END substitution. The blocker named by the round: factoring the
 independent reference and the public background with the transported budgets.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 181 (partial): budgets transported; public background projected; InterleavedKernelTarget still open (soundness lead, session zk-a9, 19 November 2026)
+
+Accepted as a partial round. Six modules, clean in X20; checker: "raised limits: none"; landing check exits 0.
+Consumer, named first: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Terminal-arm target NOT proved.
+Proved: the original first-read budget Q and distinct-window budget W transported to the product submeasure, with zero
+product submass on any overshoot (product_budgets, product_budget_no_overshoot), and the same for the suffix's own
+budgets, counting every verifier-origin read and counting once an input installed by pre-sampling or read by the
+honest prefix (product_suffix_budgets); on the landing lead's check, these are THE SAME Q (first reads from the empty
+table) and W (distinct windows) as the END theorem and the kernel use. The concrete public background: the retained
+cache projects, outside the full guard, to the empty public cell and both semantic transcripts
+(terminal_background_agreement), with full-guard StoppedCoverage for every suffix; all pre-installed salt and
+eligible-leaf cells are guarded (staged_safe_empty).
+Open: the joint independent-reference factorization and the reference-budget transport, then the kernel, the
+numerical terminal bound and the END substitution.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
