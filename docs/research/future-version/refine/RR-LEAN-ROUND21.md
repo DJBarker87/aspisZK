@@ -9073,3 +9073,12 @@ domination; the trees-first reorder (via cached_eval_transport, two_tree_law, ro
 label, seed, salt and left-child coordinates (the carriers are nested because sample types depend on the salt vector,
 so the kernel must be restated for a functional commuting with lazyMean); then the bound and the END substitution.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 184 (partial, Sonnet worker): realizer independence of the reference (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round (item 1 of 5). Checker exit 0; "raised limits: none"; X20 clean.
+Proved: reference_realizer_independent (two completions giving the same honest-pair view give the same referenceAt;
+no premise on salts, suffix or budgets) and view_reference_eq (round 183's choice is immaterial).
+Open, in order: the freshness marker on the trees-first form; the trees-first reorder; SubUniform on the nested
+carriers; ViewReferenceTarget; the bound and the END substitution.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
