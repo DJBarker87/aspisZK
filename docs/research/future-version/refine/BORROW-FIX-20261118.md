@@ -2631,3 +2631,14 @@ system (not in Antecedent26; to be added to the statement or derived).
 Open: no clause of Statement26 .genesis is proved yet; the System-call genesis preparation and the rollover mode (row
 S) are untouched. No suspension is lifted.
 Status: target not yet established.
+
+
+## Round 29
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode with the program-owned page the tail is `layer2_of_local26` through `deposit_layer2_plug29`, whose Layer 1 input is the proved `deposit_layer1_29`. Answer (3): every clause of the conclusion of `Statement26 .genesis` is proved from the same antecedent for the program-owned zeroed preparation (`Statement29` = `Antecedent26 .genesis` plus the page-owner conjunct `PageProgramOwned29`, with `CpiFrames26`; `SystemBodies26` is not taken because no System call occurs). Depth, vault PDA, TransferChecked and its fields, SourceSites26, the receipt, RootSuccess, Endpoints4, Frames4 (the lane and page-prefix write guards derived from the emitted fit checks and the Token-call unpassed-account clause), Nested4, TokenEffects4 and Scope4 compile; no clause is false in this mode. `genesis_witness29` shows the round 28 tuple satisfies the restricted antecedent and `CpiFrames26`. The system-owned-page genesis case and the rollover mode are untouched and still need candidate row S.
+
+[Round record](BORROW-FIX-ROUND29-20261118.md), [receipts](BORROW-FIX-ROUND29-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND29-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
