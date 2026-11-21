@@ -56,5 +56,7 @@ Hypotheses: `internal tree = 262143` (the tree is the perfect tree of height 18;
 14. as after round 191.
 15. as after round 196.
 
+Landing check exits 0.
+
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
