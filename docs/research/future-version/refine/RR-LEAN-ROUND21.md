@@ -9251,3 +9251,19 @@ take route 1, a canonical block function defined by recursion on the campaign, s
 function of the tape and prefix_agree applies to it directly; route 2 needs an extra invariant through game_blocks.
 Then the fresh-answer lemma and the adversary-origin arm.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 194 (partial, Sonnet worker): seed independence composed; the seed-test arm (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean (45 of 45); checker exit 0; "raised limits: none"; no co-author trailers. Two
+compile attempts re-ran an unchanged source; the record says so (a process lapse, no evidence claimed from them).
+Proved: canonBlocks and viewN (the adversary's view before call m as a function of the tape, by recursion on the
+campaign), canon_facts, canon_prefix / viewN_congr / viewN_update (invariance under changing call m's seed),
+canon_view_agrees (it equals the view of any game_blocks decomposition), and seed_fresh_given_view: for each fixed
+oracle, call m's seed is uniform and independent of that view. This closes round 193's composition gap.
+seed_test_A: for a fixed oracle, the mass of "some adversary entry before call m is a derivation address of call m" is
+at most Qa/2^256, where Qa bounds the number of adversary entries before call m (a query budget, not a restriction on
+which queries the adversary makes). Arm (A) of the touch term.
+Open: the fresh-answer lemma for the lazily sampled oracle (the game tree depends on the tape through the derivation
+addresses, so the tape mean does not yet commute with lazyMean; the record names the step: lift the prefix invariance
+to the tree, then pre-sample at the derivation addresses), arm (B) the salt guess, OutsideTarget for N calls.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
