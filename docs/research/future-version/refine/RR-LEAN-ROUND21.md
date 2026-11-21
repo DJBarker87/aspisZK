@@ -9307,3 +9307,20 @@ call where the client draws one per attempt; the transport from the real derivat
 Open: the terminal-arm mass for N calls (about 4,100 lines of rounds 173/174/180/186 fixed to two trees), FreshKS at
 the N-call trace length, obligation 15.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 197 (partial, Sonnet worker): scope of the N-call terminal chain; the kernel for n trees (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Scope (record): the chain from chargedTerminal to the kernel (rounds 173, 174, 180, 186) is 259 declarations: 97
+generic, 102 generalize mechanically (Fin 2 to Fin n, or restated over the round 196 fixture), 60 need a new
+argument. The obstacle is that the chain is written over round 168's fixture and a "two honest calls, then
+continuation" run, while genN interleaves adversary reads. Three new arguments: the phase law as a recursion on CampN;
+freshness of each call's tree inputs against earlier adversary reads; the trees-first reorder with label pre-sampling
+for n calls.
+Proved: kernel_XN (AspisRR197Kernel): for every n, the mean of the first-bad indicator on a carrier of n trees is at
+most threeTermN n W Q, with the guard marginals proved on that carrier: round 186's kernel_X for n trees. Not yet
+connected to genN or chargedTerminal.
+Lead's ruling for the next round: the three new arguments first, in the order given, since the mechanical
+generalizations are worthless without them; the freshness argument should reuse rounds 194-195 (viewN, pre-sampling at
+derivation addresses), which already prove the analogous fact for salts.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
