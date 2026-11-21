@@ -88,3 +88,5 @@ Earlier attempts (`rr-r195-Family-a1`, `rr-r195-Congr-a1`, `rr-r195-Blocks-a1` t
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
+
+landing check exits 0
