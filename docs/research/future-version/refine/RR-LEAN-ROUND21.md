@@ -9047,3 +9047,14 @@ eligible-leaf cells are guarded (staged_safe_empty).
 Open: the joint independent-reference factorization and the reference-budget transport, then the kernel, the
 numerical terminal bound and the END substitution.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 182 (partial): joint two-root/public-boundary factorization proved (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; checker: "raised limits: none"; landing check exits 0.
+Consumer: Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse. Terminal-arm target NOT proved.
+Proved: the joint factorization at the two published roots and the public boundary, and domination of the terminal
+reference by a capped reference with the ORIGINAL Q and W. Open: identifying the original interleaved product with
+that boundary and its uniform inventory; then InterleavedKernelTarget, the numerical bound, the END substitution.
+From round 183 the worker passes are Claude Sonnet subagents (owner, 21 November: "continue but with sonnet agents
+not codex"); brief and record form unchanged.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
