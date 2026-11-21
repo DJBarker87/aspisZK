@@ -97,3 +97,5 @@ Earlier attempts while writing were against changed sources and are not receipts
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
+
+landing check exits 0
