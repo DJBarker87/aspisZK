@@ -2565,3 +2565,20 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the fresh-page modes the 
 landing check exits 0.
 
 Status: target not yet established.
+
+## Lead review of round 26 (partial, Sonnet worker): the two fresh-page deposit modes stated and plugged; a System-call frame gap; candidate row S (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. Five new modules, clean in X21; checker exit 0; its raised-limits line lists round 25's
+one scoped option only; identifiers none.
+Consumer: Layer 2; deposit_layer2_plug26_genesis and deposit_layer2_plug26_rollover compile from Statement26.
+Statement26 .genesis (10 accounts) and .rollover (11 accounts) are STATED as targets; no clause proved. Round 10's
+antecedent did not fit (eight accounts, program-owned page, three-write body).
+Finding (metas_clause_not_frames26): the adopted METAS-form unpassed-account clause, applied at a System call, does
+not give the vault frame: a System child whose body writes the vault and restores it satisfies the clause and breaks
+Frames4. Proposed CANDIDATE ROW S (SystemBodies26), not adopted: "A call to the System program changes only the
+accounts named in that call, and the program makes no further calls." It excludes that tree (gap_tree_violates_S26).
+The lead recommends adoption (the System program is a native runtime program; its instructions write only their
+named accounts and make no calls), to be put to the owner.
+Vacuity: NOT DECIDED for either mode; no witness built. Next: the genesis witness with the program-owned zeroed
+preparation, which makes no System call and does not need row S.
+No suspension is lifted. Status: target not yet established.
