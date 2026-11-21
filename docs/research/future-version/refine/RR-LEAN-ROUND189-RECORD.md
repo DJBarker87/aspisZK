@@ -60,3 +60,5 @@ Entry revision `7d13dbb4ea7`; `origin/future-version` already contained in the b
 
 Out of scope: FreshKS; the real program; any bit figure.
 Status: target not yet established.
+
+landing check exits 0
