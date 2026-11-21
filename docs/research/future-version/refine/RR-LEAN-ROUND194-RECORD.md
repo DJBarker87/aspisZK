@@ -63,3 +63,5 @@ Earlier attempts (`rr-r194-Canon-a1` to `a3`, `rr-r194-Agree-a1` to `a6`) were a
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
+
+landing check exits 0
