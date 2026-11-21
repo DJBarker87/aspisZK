@@ -315,3 +315,11 @@ theorem).
 STAYS SUSPENDED: fresh-page deposit, rollover, withdrawal, transfer; any transaction with other root instructions;
 sequences of several transactions; P1-ACC, STATE-RAW, VAULT-CONFIG; anything relying on the corrected failed-transaction
 relation, which is not yet installed. The 100-bit target is not affected and is not yet established.
+
+## 18. Rust core library row (candidate E) ADOPTED (owner, 21 November, in the landing lead's session)
+
+"Turning a true/false value into an optional value never fails." Lean form:
+contracts/CoreOptionResultCombinators_poolThenSomeUsize24.lean, a return equation for bool::then_some at usize
+(core.bool.Bool.then_some b value = ok (if b then some value else none)), precondition none. Same class as item 14.
+Used by the withdrawal Layer 1 theorem (withdraw_layer1_24, withdraw_layer1_25). Scope: this row only; it lifts no
+suspension.
