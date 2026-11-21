@@ -41,11 +41,11 @@ theorem load_relative30
       CanonicalWords11 inputs.lane.tree.root ∧
       inputs.master = MasterValue12 poolBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump ∧
       littleEndian1 (((AspisRefine.PoolHash3.laneBytes3 poolBytes inputs.lane.lane_id laneBump
-        tree).val.drop 88).take 8) = 255 ∧
+        inputs.lane.tree).val.drop 88).take 8) = 255 ∧
       ∀ (gM gL : core.cell.Ref (Slice U8))
         (rM rL : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit),
       ObsLoad28 pool a inputs.master inputs.lane masterImage
-        (AspisRefine.PoolHash3.laneBytes3 poolBytes inputs.lane.lane_id laneBump tree) gM gL rM rL →
+        (AspisRefine.PoolHash3.laneBytes3 poolBytes inputs.lane.lane_id laneBump inputs.lane.tree) gM gL rM rL →
       pair_forest.load_deposit_inputs_v1 pool (Entry30 a) OneData10 = .ok (.Ok inputs) := by
   obtain ⟨sliceComparisonTotality13,pubkeyEqTotality13,isOkAndTotality13,optionResultTotality13,asRefTotality13⟩ := five_premises_from_fixed14 fixed
   dsimp only
