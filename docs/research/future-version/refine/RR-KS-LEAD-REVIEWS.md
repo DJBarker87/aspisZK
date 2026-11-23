@@ -32,3 +32,27 @@ Next: the white-box composition: reopen the per-proof proof so the collision and
 the single campaign log and only the per-verification terms per submission; the record's candidate shape
 kappa(Q_tot + 1111) + Q_tot*capMax + k*(verifierCharge40 + 2^-126 + 2^-454) is not proved.
 Status: target not yet established.
+
+## Lead review of round 3 (Sonnet worker): white-box campaign theorem; the D4 reading REJECTED as a change of metric (23 November 2026)
+
+Theorems accepted; the D4 derivation rejected. Checker exit 0; 4 of 4 clean in X20; "raised limits: none"; no
+co-author trailers.
+Accepted: the term split (rhs_split: shared kappa(Q+1111) + Q*capMax; per-verification verifierCharge40 + 2^-126 +
+2^-454), camp_weight, camp_collision_mass, camp_hit_mass, and campaign_white_box / campaign_white_box_scan:
+campaignWin <= kappa(N+1111) + N*capMax + k*(verifierCharge40 + 2^-126 + 2^-454), where N bounds the length of the
+WHOLE campaign log, the adversary's reads AND the reads of all k verifier passes. Each shared event is bounded once on
+the one log: this is the white-box composition that round 2 lacked.
+REJECTED: campaign_additive / campaign_D4 as a statement of the contract. The contract (OWNER-DECISIONS-20261117 item
+4) defines t as the ATTACKER's hash invocations plus one per submission. Taking t = N + k with N including the
+verifier's reads redefines t (AGENTS.md section 2: no silent change of metric). In the attacker's count Q_tot, N can be
+as large as Q_tot + k*V (V the verifier's reads per pass), and N*capMax then charges about V*capMax per submission;
+with V of order 1111 and capMax <= 2^-105 that is of order 2^-95 per submission, above the contract's 2^-100 per
+submission. The theorem is true; it does not establish the contract's campaign figure. The record's sentence that the
+choice "over-counts" is wrong as a justification: it over-counts t, which flatters t/eps.
+Next (round 4): charge the earlier verifier passes' reads as the single-pass proof does (through verifierCharge40, not
+capMax each), so that the bound is stated in the attacker's own count:
+win <= kappa(Q_tot + (k+1)*1111) + Q_tot*capMax + k*(verifierCharge40 + 2^-126 + 2^-454), and only then the D4
+derivation with t = Q_tot + k. If the verifier reads of earlier passes cannot be charged that way (for example
+because the adversary can choose inputs that make a verifier read fresh and decoded), compile why and state the
+best proved form in the attacker's count.
+Status: target not yet established. The campaign claim of the contract remains OWED.

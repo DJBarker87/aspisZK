@@ -9523,3 +9523,56 @@ Open: honest-read-free reference programs (the chain's programs read private key
 reads, postR's two leaf reads, the simulator calls) with an equality lemma to the chain's programs; the invariant ha;
 the chain induction; FreshChainBound C D (threeTermN n W Q).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 211 (Sonnet worker): FreshChainBound at threeTermN, relative to one reference budget; the parallel lanes merged (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. X20 clean (7 of 7); checker exit 0; "raised limits: none"; no co-author trailers. One declaration-scoped
+linter option (linter.constructorNameAsVariable false, step_B), not a resource limit.
+(1) midR_addr proves the run-state invariant ha (adv0_inv, midR_inv, stagedTau_derive, updSR_inv, initial_inv).
+(2) Honest-read-free reference programs (adv0Ref, postRef, midRef, runRefG, finRef on StR); adv0_split, postR_split,
+midR_split: the chain's logs are the reference logs with the private entries inserted; terminal arm runC_zero,
+runR_fresh_zero, runR_after_zero.
+(3) terminal_transfer, chain_zero, step_B, chain_le_ref, chain_pointwise, kernel_ref and freshChainBound_of_budget:
+FreshChainBound C D (threeTermN n W Q); RR_end_N_ref is RR_end_N_of_fresh at eps = threeTermN n W Q.
+Remaining premise of this arm: RefBudget C D Q W, a query-count budget on the REFERENCE run (a budget, not a
+restriction on what the adversary queries), not yet derived from round 203's AdvBudgetN; the missing step is realizing
+an arbitrary root vector by an oracle.
+Merged into this branch (lead, 2037f43fb4a): RR-KS rounds 1-2 (mean_freshKS_N, RR_end_N_ks: the FreshKS term at
+ksEps(n*786,507 + Q_H); the black-box campaign theorem) and RR-SALT rounds 1-2 (fresh_salt_inventoryN,
+RR_end_N_of_fresh_inventory; the real-shaped salt fixture). Obligation 9 (N calls) is closed relative to RefBudget;
+obligations 13 and 14 at model level by the parallel lanes. Round 212 composes the three into one N-call END.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 212 (partial, Sonnet worker): the composed N-call END (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers. Attempt a2 re-ran an
+unchanged source (an edit that did not apply); recorded as a lapse, not cited.
+RR_end_N_composed (AspisRR212): for every number of calls n and every interleaving, the mean over the honest coins of
+weakMass is at most
+  ksEps(n*786,507 + Q_H) + (Q_H + QSc n + 1111) C(264,22)/C(262144,22) + threeTermN n W Q
+  + sum over calls j of the alias, duplicate and Pal terms (round 206) + collisionEps(QN n Q_H)
+  + sum over calls m of (Qv_m + 262,144 Qv_m)/2^256 + C(n,2)/2^256,
+combining RR_end_N_ref (round 211), mean_freshKS_N (RR-KS 1) and RR_end_N_of_fresh_inventory (RR-SALT 1). The
+TouchLab multiplier is 262,144 as stated in the theorem (the brief's 262,142 was mine and wrong). Remaining premises:
+AdvBudgetN and viewBudget (query-count budgets) and RefBudget (a query-count budget on the reference run, NOT yet
+derived; the missing step is realising an arbitrary root vector by an oracle and tape across n sequential calls).
+This is the first single theorem bounding redirect resistance for a wallet making any number of payments with the
+attacker acting in between, at model level. Not covered: the real wallet's per-attempt derivation (RR-SALT 2-3), the
+real program, any bit figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 213 (partial, Sonnet worker): RefBudget not derived; the window budget is a compression-count budget (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+(1) The direct route fails, correctly argued: freshChainBound_of_budget needs the budget at every carrier pair
+(rho, J), i.e. hybrid runs with a free root vector, which are not genN runs; the sub-log relations give no oracle and
+tape realising rho. (2) Realisation not proved (informal argument in the record: choose a tape whose derivation and top
+addresses avoid the finite set of reference reads, set H freely off it); no counterexample.
+Compiled: refBudget_of_reads_width: RefBudget C D Q (Q*(L - 31)) from the first-read bound Q and a bound L on every
+input length in the reference log. W counts total window length, not reads.
+Lead's classification: a bound on input length is a hash-COST budget of the same class as the read count, and it is
+not new: rounds 187 and 190 already used W = 64*(C_H + C_V) with C_H, C_V counted in hash compression calls, and the
+contract's work unit for SHA-256 was reported on 18 November as compression calls (OWNER-DECISIONS-20261118 item 6,
+reported, not a decision). It constrains how much hashing the attacker does, not what it queries. Round 214 states
+the N-call budget in compression calls as rounds 187/190 did; no premise of a new class is added.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
