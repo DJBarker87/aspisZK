@@ -3222,3 +3222,28 @@ This is a modelling restriction of the witness, not a premise to discharge. It n
 - the Merkle membership of the deposited leaf in next.
 Item 3 (general amounts): not reached.
 Status: target not yet established.
+
+## Lead review of round 56 (Sonnet worker): separate withdrawal digests, Merkle membership, the note link (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 17 new modules, each with one final clean compile in X21 (8 GiB cap, swap 0); checker exit 0; raised limits
+verbatim "[('set_option maxHeartbeats 800000 in', 2)]" (relative_coherent56 and history56, declaration-scoped with
+reasons); no co-author trailers; axioms propext, Classical.choice, Quot.sound and pinned emitted declarations.
+Item 1. tx_class56_withdrawalV1 takes the anchor root, nullifier digest, change commitment, checkpoint root, result
+root, first retained root and destination owner field as separate parameters. The only equality needed is
+ckr = anr, which matches the emitted comparisons. The other round 53 equalities came from the single parameter z: a
+modelling artefact, now removed. Correction accepted: the lane is routed by the nullifier, not the change commitment.
+Item 2. leaf_membership56 proves the deposited leaf's authentication path in next from the emitted append. That
+discharges these premises of the withdrawal witness: the tree premises (emptyOk, indexTwo, treeRoot, treeNodes,
+treeShape, prevCanonical), hg, the canonicality of anr, and the nullifier routing. The membership path is a conjunct
+of history56's conclusion.
+Item 3. history56. The round 55 cross finding is resolved: cross now allows the source/destination coincidence
+(i = 4, j = 13), with ownerLink (one account, one owner field). A real run satisfies ownerLink: the source account's
+owner is the depositor's wallet in both executions.
+Remaining limits, as the record states them:
+- the nullifier is not shown to derive from the deposited note (that relation is the verifier's, in the soundness
+  lane);
+- the checkpoint update that stores next.root is not in the history;
+- amounts are literal;
+- only V1 and one lane at index 1 to 2 are covered.
+Next: the checkpoint-update transaction in the history, then general amounts.
+Status: target not yet established.
