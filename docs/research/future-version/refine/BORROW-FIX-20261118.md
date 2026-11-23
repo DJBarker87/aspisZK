@@ -3098,3 +3098,23 @@ freeze, thaw, transfer or burn. The worker's candidate row H ("The Token program
 by thawing it or closing it.", source cited in the record) was put to the owner and ADOPTED on 23 November. Round 50
 uses it.
 Status: target not yet established.
+
+## Lead review of round 50 (partial, Sonnet worker): row H; the not-frozen assumption gone from the sequence theorem (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Four modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Row H (item 27): frozenOnlyThawClose50, resting on the pinned processor.rs (frozen checks quoted at 249-251, 364-366,
+403-405, 436-438, 533-535, 601-603; thaw 745-751; close 700-706; CloseAccount 671-709 without a frozen check). It
+states less than the bare wording where the source requires: non-native images only (SyncNative 757-785 has no frozen
+check; a native account cannot be frozen, 727-729), and owner and data compared but not lamports (a close credits
+lamports to its destination). Accepted: a contract may say no more than the source.
+sequence_solvency50: NO not-frozen premise; NonNative3 survives only inside the adopted amountEffect3 / rawAuthority16
+as an antecedent supplied after the vault is shown not frozen (state byte 1). New premises: rows F, G, H and
+AmountDomain50 (domain; replaces AmountDomain6).
+Layer 2 arithmetic now uses ledger(pre) + deposits <= ledger(post) + debits instead of round 7's equation with credits
+(sequence_accounting50, layer2_sequence50): a MintTo into a frozen vault is refused by the source (533-535) but no
+adopted row says so, so its decoded credit has no counterpart in the data. The conclusion SolvencyConclusion4
+(aBase + deposits <= aEnd + debits) never involved credits and is unchanged. Accepted as a genuine weakening of an
+intermediate step only.
+Open: a witness for TxClass50 (every class, the token class on a frozen-then-thawed vault in particular);
+AmountDomain50 derived from Initial11 rather than assumed; the threaded deposit, failed transaction, withdrawal tuple.
+Status: target not yet established.
