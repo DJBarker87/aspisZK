@@ -62,7 +62,7 @@ Reused, not recompiled: every module of rounds 1 to 7 and of RR-LEAN, by referen
 
 ## Landing check
 
-`review_landing.py HEAD origin/future-version`: exit status recorded in the commit message and the handoff that follow it.
+`review_landing.py HEAD origin/future-version` (head 18d40216e86): landing check exits 0.
 
 ## Receipts
 
