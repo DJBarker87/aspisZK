@@ -360,3 +360,21 @@ item 20), and row F, adopted here as item 21:
 (standard Token program behaviour). No Lean contract yet; BORROW-FIX writes it. Consequence: the not-frozen assumption
 can be removed from the vault solvency claim; the owner's earlier decision that the freeze authority is availability
 trust is unchanged. Scope: this row only; it lifts no suspension.
+
+## 22. VAULT-CONS lifted for all six one-instruction transaction kinds (owner, 23 November, in the soundness lead's session, relayed)
+
+Question wording: "Lifting a kind means a one-instruction transaction of that kind joins the plain deposit (already
+lifted) under the solvency theorem; nothing else changes." The owner ticked all three options:
+1. Pool-owned new or rollover page: deposits to a new first page or a rollover page that the Pool already owns and has
+   zeroed (BORROW-FIX rounds 29 and 34; no System call).
+2. System-created pages: deposits whose new first page or rollover page is created through the System program, on all
+   three creation paths (BORROW-FIX round 40; uses item 20).
+3. Withdrawal: the one-instruction withdrawal, registry modes V1 and V2 (rounds 25 and 37; uses item 18). This
+   confirms item 19.
+With item 17 (the existing-page deposit), all six one-instruction kinds are lifted (layer2_all_kinds41, transaction
+witnesses tx_witness42_*).
+
+SCOPE: one Pool instruction per transaction. NOT multi-instruction transactions; NOT other Pool instructions (transfer
+among them); NOT a claim about real sequences or histories (the sequence theorem still has open witnesses); NOT
+entitlement or verifier soundness; P1-ACC, STATE-RAW and VAULT-CONFIG unchanged. The 100-bit target is not affected
+and is not yet established.
