@@ -2605,3 +2605,29 @@ Vacuity: NOT decided; the witness stops at the ten-account tables and the Entry2
 Process note: two concurrent workers shared one helper script in the session scratchpad and one overwrote it; from
 round 28 each worker keeps its helpers in its own lane-and-round subdirectory.
 Status: target not yet established.
+
+## Round 28
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode the tail is `layer2_of_local26` with `deposit_layer2_plug26_genesis`, over `Statement26 .genesis`. Answer (3): handler success holds relative to the adopted rows (`Fixed10`, `poolChunksM31_12`, item 12, the item 13 occurrence form for ten infos, `poolSystemTokenDistinct`), the stated domain conditions and the primitive observation list `Obs28`, and Obs28 is consistent. One ten-account tuple (lane at index 0, program-owned zeroed page, payer, System program) satisfies the emitted handler, the whole `Antecedent26 .genesis`, `CpiFrames26` and `SystemBodies26`; `genesis_whole_and_consistent28` (AspisGenesisWhole28.lean:19). The four load computation targets are instantiated by POOL-HASH theorems; the genesis lane and append by `genesis_lane_targets27`. No clause of the conclusion of `Statement26 .genesis` is proved. The System-call genesis preparation and the rollover mode are untouched.
+
+[Round record](BORROW-FIX-ROUND28-20261118.md), [receipts](BORROW-FIX-ROUND28-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND28-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 28 (Sonnet worker): the FreshGenesis deposit handler succeeds, relative to adopted rows, with a consistent observation set (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. Sixteen modules, clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Consumer: Layer 2 through deposit_layer2_plug26_genesis.
+Vacuity answer: "handler success holds relative to the adopted rows, the domain conditions and Obs28; Obs28 is
+consistent". genesis_whole_and_consistent28 (AspisGenesisWhole28.lean:19): one ten-account tuple, program-owned zeroed
+preparation; load, selection, preparation, plan, settlement, write and handler success; the whole Antecedent26
+.genesis, CpiFrames26 and SystemBodies26 hold on it; no Closed target remains (POOL-HASH theorems and round 27's
+genesis targets). Rows used: Fixed10, item 11, item 12, item 13 at its ten-account occurrence
+(contracts/EntryAccountSeparation_poolAccountsAt28.lean), and the existing SdkConstant row poolSystemTokenDistinct
+(the System id and the pinned Token id differ; in the repository since 17 November). New domain condition pool /=
+system (not in Antecedent26; to be added to the statement or derived).
+Open: no clause of Statement26 .genesis is proved yet; the System-call genesis preparation and the rollover mode (row
+S) are untouched. No suspension is lifted.
+Status: target not yet established.
