@@ -378,3 +378,11 @@ SCOPE: one Pool instruction per transaction. NOT multi-instruction transactions;
 among them); NOT a claim about real sequences or histories (the sequence theorem still has open witnesses); NOT
 entitlement or verifier soundness; P1-ACC, STATE-RAW and VAULT-CONFIG unchanged. The 100-bit target is not affected
 and is not yet established.
+
+## 23. Item 14 covers every width (owner, 23 November, in the landing lead's session)
+
+Question put: item 14's Lean form was written at 64-bit; the privacy lane needs the same statement at 32-bit; does
+item 14 cover 32-bit as well? Answer: yes, any width (the recommendation). Item 14 ("Comparing two optional whole
+numbers for equality never fails and gives the right answer.") therefore also covers StdOptionEqU32
+(evidence/pv-i3-20261118/lean/CompilerRowValueEntry22.lean on codex/pv-i3b-20261118: Option U32 equality returns
+ok (decide (a = b)) for every pair), a return equation like item 14's, precondition none. No other row is changed.
