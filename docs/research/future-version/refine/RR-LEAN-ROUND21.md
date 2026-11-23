@@ -9764,3 +9764,44 @@ re-extracted, any result citing NodeTagSeparated is about the future format only
 Not delivered: ProverFirstPaid itself (the record lists five links: two Reused counts, the canon-to-raw transport, the
 premise derivation with the DomainPrefixAnswer and Ev masses, RR_end_N_comp_G), and the sizes.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 224 (Sonnet worker): ProverFirstPaid and RR_end_N_comp_G (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 14 modules compiled in X20 (cap 8 GiB, swap 0), exit 0; checker exit 0; "raised limits: none" (two linter
+switches, constructorNameAsVariable, as in round 221; not limits); no co-author trailers; axioms propext,
+Classical.choice, Quot.sound.
+Statements read in full.
+- proverFirstPaid_prodNM (AspisRR224Prover.lean:40) proves round 219's ProverFirstPaid, with its definition unchanged,
+  for the freshness predicate FreshN. FreshN means three things: no Reused (over every oracle with the same
+  single-pass view, a corrected form recorded with reused_transport), no DomainPrefixAnswer, and a route predicate N
+  whose logs are NodeInert.
+- RR_end_N_comp_G (AspisRR224End.lean:101) takes the budget premises of RR_end_N_comp_F (viewBudget, AdvBudgetN C Q_H,
+  hcomp) plus the route data (N, hN, mu with the mass of not-N at most mu).
+- RR_end_N_comp_G_ev discharges the route data with N = not Ev, NodeInert.of_notEv and mu = shiftEps(traceLenN n +
+  Q_H + 1111) (mu_ev). Its premises are ONLY the three budgets. ProverFirstPaid and HonestStartsInert are no longer
+  premises.
+- RR_end_N_comp_G_sep uses mu = 0 under NodeSepModel, which is false for the present node address. It speaks of the
+  item-29 format only.
+Size check against the contract (D4, t = the attacker's hash invocations plus one per submitted proof; this experiment
+has one submitted forgery, so t = Q_H + 1):
+- The first bracket is ksEpsG_le_units: kappa(Q + 1111) + (0.02832 Q_H + 0.15068 + 2^-26 + 2^-354 + (Q+1111) 2^-116 +
+  mu 2^100) units, with Q = traceLenN n + Q_H.
+- Honest and verifier reads enter only through collision-type terms. kappa is quadratic over 2^256; shiftEps(Q) is
+  257 Q^2/2^256, about 2^-168 at n = 1000, Q_H = 2^40; and (Q + 1111) 2^-116 is negligible. None is linear at capMax.
+  The verifier enters only as the fixed verifierCharge40, 0.15068 units.
+- The remaining terms are exact-arithmetic evaluations, under c = 2049 Q_H and Qv j = Q + 1111 (both stated): about
+  0.15068 units at n = 1 and n = 1000 with Q_H = 0, and 3.114e10 at Q_H = 2^40.
+- So, for one submitted forgery, eps <= about (0.151 + 0.0284 Q_H) units <= (Q_H + 1) units = t/2^100 for every
+  Q_H >= 0. Round 217's term proportional to n is gone.
+This is the first N-call terminal-arm bound whose premises are budgets only and whose size fits the contract for one
+submission. It is a MODEL theorem.
+What it does not establish:
+(a) Campaigns of many submitted proofs. The D4 campaign figure is RR-KS's campaign_D4_sep, valid under NodeSep, i.e.
+    for the item-29 format only. Under the present format the campaign is about 1.4 bits short for pure-submission
+    attackers (RR-KS rounds 5-8).
+(b) Obligation 9's realisation: hcomp is a compression budget quantified over every oracle and reply, which is
+    allowed, but it is not yet related to the real run's compression count.
+(c) Obligations 1-8, 10-12, 14 and 15 as listed. In particular 15 is the real-run END over CampaignShape3/genR3,
+    which RR-SALT is building.
+(d) Any link to the real program, the new pin, or any bit figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
