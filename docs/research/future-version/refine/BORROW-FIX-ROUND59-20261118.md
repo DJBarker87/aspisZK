@@ -72,3 +72,7 @@ Established: `tx_class59_checkpoint` (the class from a successful run and the id
 Assumptions retained or added: the classed premises of PREMISES.md; replaced: `occurrence` by `sites`; added: two draft array rows (hypotheses).
 Remaining: the corrected withdrawal tower (master and checkpoint value as parameters), the decode of the lane accounts returning the deposit's lane image, a source-shaped run of the checkpoint instruction, `history59`, general amounts.
 Next deliverable: the withdrawal tower with the master of `plan.next_master` and the checkpoint value `Stored59 G ...` as parameters, composed with `checkpoint_run_stored59` for the anchor; then the lane decode.
+
+landing check exits 0.
+
+Status: target not yet established.
