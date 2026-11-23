@@ -2605,3 +2605,476 @@ Vacuity: NOT decided; the witness stops at the ten-account tables and the Entry2
 Process note: two concurrent workers shared one helper script in the session scratchpad and one overwrote it; from
 round 28 each worker keeps its helpers in its own lane-and-round subdirectory.
 Status: target not yet established.
+
+## Round 28
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode the tail is `layer2_of_local26` with `deposit_layer2_plug26_genesis`, over `Statement26 .genesis`. Answer (3): handler success holds relative to the adopted rows (`Fixed10`, `poolChunksM31_12`, item 12, the item 13 occurrence form for ten infos, `poolSystemTokenDistinct`), the stated domain conditions and the primitive observation list `Obs28`, and Obs28 is consistent. One ten-account tuple (lane at index 0, program-owned zeroed page, payer, System program) satisfies the emitted handler, the whole `Antecedent26 .genesis`, `CpiFrames26` and `SystemBodies26`; `genesis_whole_and_consistent28` (AspisGenesisWhole28.lean:19). The four load computation targets are instantiated by POOL-HASH theorems; the genesis lane and append by `genesis_lane_targets27`. No clause of the conclusion of `Statement26 .genesis` is proved. The System-call genesis preparation and the rollover mode are untouched.
+
+[Round record](BORROW-FIX-ROUND28-20261118.md), [receipts](BORROW-FIX-ROUND28-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND28-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 28 (Sonnet worker): the FreshGenesis deposit handler succeeds, relative to adopted rows, with a consistent observation set (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. Sixteen modules, clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Consumer: Layer 2 through deposit_layer2_plug26_genesis.
+Vacuity answer: "handler success holds relative to the adopted rows, the domain conditions and Obs28; Obs28 is
+consistent". genesis_whole_and_consistent28 (AspisGenesisWhole28.lean:19): one ten-account tuple, program-owned zeroed
+preparation; load, selection, preparation, plan, settlement, write and handler success; the whole Antecedent26
+.genesis, CpiFrames26 and SystemBodies26 hold on it; no Closed target remains (POOL-HASH theorems and round 27's
+genesis targets). Rows used: Fixed10, item 11, item 12, item 13 at its ten-account occurrence
+(contracts/EntryAccountSeparation_poolAccountsAt28.lean), and the existing SdkConstant row poolSystemTokenDistinct
+(the System id and the pinned Token id differ; in the repository since 17 November). New domain condition pool /=
+system (not in Antecedent26; to be added to the statement or derived).
+Open: no clause of Statement26 .genesis is proved yet; the System-call genesis preparation and the rollover mode (row
+S) are untouched. No suspension is lifted.
+Status: target not yet established.
+
+
+## Round 29
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode with the program-owned page the tail is `layer2_of_local26` through `deposit_layer2_plug29`, whose Layer 1 input is the proved `deposit_layer1_29`. Answer (3): every clause of the conclusion of `Statement26 .genesis` is proved from the same antecedent for the program-owned zeroed preparation (`Statement29` = `Antecedent26 .genesis` plus the page-owner conjunct `PageProgramOwned29`, with `CpiFrames26`; `SystemBodies26` is not taken because no System call occurs). Depth, vault PDA, TransferChecked and its fields, SourceSites26, the receipt, RootSuccess, Endpoints4, Frames4 (the lane and page-prefix write guards derived from the emitted fit checks and the Token-call unpassed-account clause), Nested4, TokenEffects4 and Scope4 compile; no clause is false in this mode. `genesis_witness29` shows the round 28 tuple satisfies the restricted antecedent and `CpiFrames26`. The system-owned-page genesis case and the rollover mode are untouched and still need candidate row S.
+
+[Round record](BORROW-FIX-ROUND29-20261118.md), [receipts](BORROW-FIX-ROUND29-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND29-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 29 (Sonnet worker) and acceptance of the FreshGenesis (program-owned page) deposit result (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 25 modules, clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+deposit_layer1_29 : Statement29 is PROVED: every clause of the Statement26 .genesis conclusion (depth, vault PDA,
+TransferChecked and fields, SourceSites, receipts, RootSuccess, Endpoints4, Frames4, Nested4, TokenEffects4, Scope4)
+from Antecedent26 .genesis restricted by PageProgramOwned29 (the page account's entry owner is the Pool, i.e. the
+program-owned zeroed preparation; no System call) and without SystemBodies26. Frames4 uses the METAS-form clause at
+the one Token call, with the write guards derived. No clause was false. genesis_witness29 shows round 28's witness
+satisfies Statement29's antecedent; deposit_layer2_plug29 consumes the proved theorem.
+LEAD ACCEPTANCE: deposit_layer1_29 with genesis_witness29 / genesis_whole_and_consistent28 is the complete Layer 1
+theorem and joint satisfier for the FreshGenesis deposit with a program-owned, pre-zeroed page, relative to adopted rows
+only (Fixed10; items 11, 12, 13 at its ten-account occurrence; RuntimeCpi METAS-form clause; SdkConstant
+poolSystemTokenDistinct) and the domain conditions and observation boundary. The lead recommends the owner lift
+VAULT-CONS for that scope: a committed transaction whose sole root instruction is one such genesis deposit, one Pool
+invocation in the full tree, concluding the solvency inequality. Still suspended: the genesis case where the page is
+created through the System program, rollover, withdrawal, transfer, multi-root transactions and sequences, and the
+other lanes.
+Status: target not yet established.
+
+
+## Round 30
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the System-created rollover page the tail is `layer2_of_local26` through `deposit_layer2_plug30`. Answer (3): handler success holds relative to the adopted rows, the domain conditions, the named candidate premises and `Obs30`, and `Obs30` is consistent; `rollover_whole_and_consistent30` (AspisRolloverWhole30.lean). Every clause of the conclusion of `Statement26 .rollover` is proved for the System-call preparation (`deposit_layer1_30`) with row S (candidate, not adopted) and two further candidate premises, `ReadBack30` and `SysMetas30`. The program-owned rollover preparation is untouched.
+
+[Round record](BORROW-FIX-ROUND30-20261118.md), [receipts](BORROW-FIX-ROUND30-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND30-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 30 (Sonnet worker): the FreshRollover deposit, every clause proved, relative to candidate premises (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 56 modules, clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Vacuity answer: handler success holds relative to adopted rows, domain conditions, the candidate premises below and
+Obs30; ObsConsistent30 proved (rollover_whole_and_consistent30: eleven accounts, lane at index 255, current page with
+256 filled roots, a System-owned next page created by one create_account call; the index-255 lane, 256-root page decode
+and 96-byte prefix proved symbolically). deposit_layer1_30 proves every clause of the Statement26 .rollover conclusion
+(Frames4 via the METAS clause at the Token call and row S at the System call); deposit_layer2_plug30 compiles.
+Premises NOT covered by an adopted row, all to be reduced before any lift:
+ - row S (SystemBodies26): candidate, with the owner;
+ - ReadBack30 (the copy the helper reads back is the post-state of the new page after the last System call),
+   SysMetas30 (the System call's metas are the payer and the new page) and SystemMetas30 on the witness's builder
+   instruction: new candidates. The lead's reading: ReadBack30 should follow from the adopted RuntimeCpi copy-out row
+   (state after a call is stated against its pre-state, copied out by value), and the metas facts from the emitted
+   System instruction builder (argument-determined); they must be DERIVED, not adopted, if they can be;
+ - PageSystemOwned30 (statement restriction: this is the System-created page case) and pool /= system (domain).
+Finding stated but NOT compiled: without ReadBack30 the Frames4 page-write guard cannot be derived after a System call.
+The counterexample must be compiled.
+Not done: the program-owned rollover preparation.
+Status: target not yet established.
+
+
+## Round 31
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the System-created rollover page the tail is `layer2_of_local26` through `deposit_layer2_plug31`. Answer (3): `ReadBack30`, `SysMetas30` and `SystemMetas30` are no longer premises of the rollover deposit statement, and none is derivable from the adopted rows alone. `ReadBack30` follows (`readback_of31`) from an instance of the adopted copy-out row at the last System call plus the candidate source-occurrence fact `HelperLink31`; `SysMetas30` follows (`sysmetas_of31`) from `HelperLink31` plus the candidate SDK row `SystemBuilderAccounts31`, and so does `SystemMetas30` on the witness builder instruction (`systemMetas_of_builder31`). The four System builders are opaque externals of the emission, and `adopted_rows_leave_metas_open31` compiles that the adopted builder rows leave the metas bound open. The round 30 finding is compiled (`readback_finding31`): a trace satisfying `Antecedent26`, `CpiFrames26`, row S, `PageSystemOwned30` and `SysMetas30` with `ReadBack30` and `Frames4` false. `deposit_layer1_31` restates `deposit_layer1_30` without the three candidates; the remaining candidates are row S, `HelperLink31` and `SystemBuilderAccounts31`. `HelperLink31` holds on the round 30 witness trace (`helper_link_witness31`); one theorem for the joint witness of the new premise conjunction is not built.
+
+[Round record](BORROW-FIX-ROUND31-20261118.md), [receipts](BORROW-FIX-ROUND31-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND31-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 31 (Sonnet worker): the rollover candidates reduced to two named facts; the counterexample compiled (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 64 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Compiled: readback_finding31 (a trace satisfying Antecedent26, CpiFrames26, row S and SysMetas30 in which ReadBack30
+and Frames4 both fail), so the read-back fact is genuinely needed. ReadBack30, SysMetas30 and SystemMetas30 are derived
+(readback_of31, sysmetas_of31, systemMetas_of_builder31) from the adopted copy-out and clone rows plus two named facts:
+HelperLink31 (the entry body's System calls, in order, carry exactly the instructions the helper builds) and
+SystemBuilderAccounts31 (the account lists of the System instruction builders). deposit_layer1_31 and
+deposit_layer2_plug31 compile without the three earlier candidates.
+The lead's reading, to be CHECKED before either becomes a candidate row: both may already be covered. HelperLink31 is
+the join statement's identification 4(c) ("the calls and writes it makes are e's, in e's order"); and the join
+statement (line 110) puts the seven System instruction builders under the adopted SdkInstructionBuilders row
+("produce the stated instruction bytes and metas, or abort on allocation failure"), with contract files already in the
+repository (contracts/SdkInstructionBuilders_poolAllocate.lean, _poolAssign, _poolAllocateWithSeed, _poolAssignWithSeed,
+_createWithSeedWritable and others). Round 32 derives them from those or states exactly what is missing.
+Not built: one joint witness of the whole new premise conjunction. Lead's process note: the round-31 brief carried a
+leftover paragraph from round 27; the worker correctly ignored it.
+Status: target not yet established.
+
+## Lead review of round 32 (Sonnet worker): the builder-metas gap located; HelperLink31 classified; the witness hypothesis OkOnlyAt32 rejected (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted with one rejection. 68 modules clean in X21; checker exit 0; "raised limits: none"; one unchanged recompile
+made by mistake, first receipt cited.
+(1) SystemBuilderAccounts31: none of the 13 SdkInstructionBuilders contract files states an account list (they give
+the program id and a writable-meta bound). Layer 1 needs only the bound half, "no meta outside payer and target,
+read-only metas included" (SystemBuilderBound32; bound_of_accounts32, antecedent30_of32: a genuine weakening of round
+31's premise). Lead's classification: the adopted SdkInstructionBuilders row says the builders "produce the stated
+instruction bytes and metas", so SystemBuilderBound32 is a PROJECTION of an adopted row, not a new row, provided a
+contract file states it per builder and quotes the pinned solana-system-interface 1.0.0 source of each builder's
+account list verbatim. Round 33 writes that file.
+(2) HelperLink31 is not computable (the emission carries no call trace); it is identification 4(c) of the join
+statement, the same class AtSuccessfulSites26 already uses for the Token call. Accepted as such; not a row.
+(3) deposit_layer1_32 and deposit_layer2_plug32 are proved relative to row S, SystemBuilderBound32 and HelperLink31.
+REJECTED as a witness hypothesis: OkOnlyAt32 says the opaque copy-out call invoke_signed_copy_v1 succeeds at exactly
+one argument tuple and fails everywhere else. The opaque function is a fixed constant of the model, not something a
+witness may choose, and the real call succeeds at many arguments; a witness conditional on OkOnlyAt32 is not
+real-shaped. rollover_joint_witness32 therefore does not count as the one-tuple joint witness. LastSystemCopyRow31 must
+come from the occurrence of the call in the execution (as the Token call does through 4(c)), not from uniqueness of
+success. The witness also still takes SystemBuilderAccounts31 as a hypothesis, to be replaced by the round 33
+contract projection.
+Status: target not yet established.
+
+## Lead review of round 33 (Sonnet worker): the rollover deposit has a real-shaped one-tuple joint witness relative to row S (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 75 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) contracts/SdkInstructionBuilders_systemMetas33.lean (systemMetas33, the bound half) and
+_systemMetasExist33.lean (payer and target appear) state the account lists of create_account, transfer, allocate and
+assign, quoting solana-system-interface 1.0.0 src/instruction.rs verbatim (lines 413-416, 622, 816-819, 1014);
+source_lists_satisfy_contract33 checks the quoted lists against the bound. Lead's classification: both are projections
+of the adopted SdkInstructionBuilders row ("bytes and metas"), not new rows.
+(2) The all-arguments LastSystemCopyRow31 cannot follow from the observed call (allargs_row_not_from_occurrence33,
+compiled). LastSystemCopyRow33 fixes seeds and index to the occurrence's own; it follows from the old row
+(row33_of_row31), so deposit_layer1_33 and deposit_layer2_plug33 rest on a weaker premise. Genuine weakening.
+(3) rollover_joint_witness33 meets every premise of deposit_layer1_33 on one tuple, with no OkOnlyAt32. It takes:
+adopted rows (Fixed10, PubkeyBytesTotality14, poolSystemTokenDistinct, poolCreateAccount, poolAccountsAt30,
+poolChunksM31_12, PoolBorrowCarried, poolAccountInfoClone); the two projections above; real deployment conditions
+(distinct program keys, nonzero configuration bindings, the fresh page holding zero lamports); and observations of the
+opaque builder and externals at the tuple's own arguments (builderEq, Obs30), the ObsConsistent form. HelperLink31
+and the System-body condition are proved on the tuple.
+Result: deposit_layer1_33 (FreshRollover, System-created page) is proved relative to row S (with the owner), and its
+premise conjunction has a real-shaped joint witness. VAULT-CONS for this transaction stays suspended until the owner
+answers row S and a lift is put to him.
+Status: target not yet established.
+
+## Lead review of round 34 (Sonnet worker): FreshRollover deposit with the program-owned page, relative to adopted rows only (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 88 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers; six sources needed a
+repair before their final attempt, the failed attempts listed and not cited.
+(1) From the emitted code: the ProgramOwnedZeroed branch of pair_forest.prepare_deposit_writable_page_v1 calls
+pair_forest.require_program_owned_zeroed (no runtime parameter; runtime unchanged); only the CreateOrAllocateSystemOwned
+branch reaches create_or_allocate_pda_copy_v1. So this preparation makes no System call.
+(2) deposit_layer1_34 and deposit_layer2_plug34: Antecedent26 .rollover restricted by PageProgramOwned34 (the next
+page's entry owner is the Pool) and CpiFrames26, WITHOUT row S, the System builder projections, HelperLink31,
+LastSystemCopyRow33 or pool ≠ system.
+(3) rollover_owned_witness34: one-tuple joint witness for HandlerSuccess34, Antecedent34 and CpiFrames26 on one root,
+with ObsConsistent34; hypotheses are adopted rows only (Fixed10, PubkeyBytesTotality14, poolChunksM31_12,
+poolAccountsAt30, PoolBorrowCarried, poolAccountInfoClone), real deployment conditions (distinct program keys,
+nonzero bindings), and observations at the tuple's own arguments (Obs34, including the rent-exemption check at the
+next page's own balance).
+Result: the FreshRollover deposit with a program-owned zeroed page has the same standing as the FreshGenesis deposit of
+round 29: complete relative to adopted rows. The lead recommends lifting VAULT-CONS for it (one-deposit transaction),
+to be put to the owner by the landing lead together with the pending second lift.
+Status: target not yet established.
+
+## Lead review of round 35 (partial, Sonnet worker): the V2 registry branch authenticates on real-shaped images; the witness not yet built (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. Seven modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+A first combined compile ran ten minutes without a new target and was stopped at the review point (AGENTS.md
+resource rule 4); the cause, a byte-range simp over a long concatenation, was replaced by range_seg35 rather than
+rerun with more resources. Correct handling.
+(1) From the emitted code: the V2 branch (authenticate_verifier_selection_v2) runs when policy flag 2 is set; the
+policy validator then requires flags 3 with a zero authority; it reads the same accounts 7 and 8 as V1, uses a
+256-byte registry image and a 320-byte entry image with stored-bump create_program_address derivations and a zero
+expected upgrade authority, and the authenticated selection requires account 9 to be owned by the upgradeable loader.
+(2) Proved: registry_v2_decode35, entry_v2_decode35, policy_v2_valid35, policy_flag2_rejected35, and
+registry_auth_v2_35 (the emitted V2 authentication succeeds on those images), with adopted Fixed10 rows, domain and
+deployment conditions, and observations at the call's own arguments.
+Findings, none showing V2 unsatisfiable: round 25's chain fixes policy flags 0 with a nonzero authority throughout
+(MasterValue12, the master codec, registry and dispatch theorems), so those pieces must be re-derived for V2; the
+tuple builder Accounts19 gives accounts 9 and 15 one owner, but a real V2 deployment has the verifier under the
+upgradeable loader and the Token program under the legacy loader, so a two-loader builder is needed;
+Option.as_ref has no adopted row. Lead: Option.as_ref is argument-determined; as long as it is used only as an
+observation at the tuple's own arguments it adds no premise to Statement25; if any theorem needs it for all
+arguments it goes to the owner in the next std-row batch.
+Open: the V2 witness withdraw_v2_witness35.
+Status: target not yet established.
+
+## Lead review of round 36 (partial, Sonnet worker): the V2 master codec, the two-loader tuple and the V2 dispatch (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X21 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: the V2 master codec (master_codec_v2_36 and its encode/decode/valid lemmas); AccountsTwoLoader36 (Accounts22
+with only the verifier's owner changed to the upgradeable loader; the Token program keeps the legacy loader); the V2
+observation tables, images and dispatch (obs_registry_auth_v2_36, matches_v2_36, dispatch_v2_36: matches_verifier_owner
+succeeds for the verifier). Hypotheses: adopted rows (Fixed10, poolSliceArrayNe), domain and deployment conditions,
+observations at the tuple's own arguments; row E not used.
+Finding, accepted: the emitted supported_loader accepts either loader id, so the two ids need not be distinct for
+dispatch.
+Open (item 4): clone the prefix chain relative_load19 .. relative_prefix22 over AccountsTwoLoader36; extend the
+consistency tables ObsTailConsistent21 / obs_consistent21 with the four V2 create_program_address entries, under
+key-distinctness conditions that must be REAL deployment facts (the registry program, loader and Pool keys of the
+deployed V2 configuration), stated as such; clone the completion theorems; then the joint witness.
+Status: target not yet established.
+
+## Lead review of round 37 (Sonnet worker): the withdrawal statement has joint witnesses in both registry branches (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 104 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: the load, token plan and prefix over AccountsTwoLoader36 with the V2 master (load_relative37 ..
+relative_prefix37; the other stages reused unchanged), the V2 consistency tables (tail_consistent_v2_37,
+obs_consistent_v2_37), verifier_invoke_v2_37, complete_observed_v2_37, relative_coherent_v2_37 and
+withdraw_v2_witness35: the V2-branch joint witness for withdraw_layer1_25, in the same relative form as round 25's V1
+witness (ObsConsistentV2_37 proved on the tuple; the trusted-SDK borrow rows and the observation table ObsV2_37 as the
+antecedent of the final implication).
+Hypotheses: adopted rows (Fixed10, totality, item 14), row E as a named premise used only to apply
+withdraw_layer1_25, deployment facts (the Pool, the legacy Token program and the verifier are three different
+programs), tuple construction, domain conditions (nonzero delay, activation reached, nonzero ids including the
+upgradeable loader).
+Finding, accepted: the V2 tables need no key-distinctness condition; the ten seed lists differ by first seed constant
+or length, and the only possible coincidence (the two programdata lists) is handled by equal-inputs-equal-outputs.
+The programdata addresses and hashes of the tuple are placeholders consistent with that rule, recorded as not claims
+about the real derivation.
+Result: Statement25 (withdrawal) has real-shaped joint witnesses for both registry branches, relative to row E. The
+withdrawal VAULT-CONS lift remains as stated in round 25, conditional on the owner adopting row E.
+Status: target not yet established.
+
+## Lead review of round 38 (Sonnet worker): the FreshGenesis deposit with a System-created page, relative to row S; the pre-funded-page branches lack witnesses (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted, with one obligation added. 23 new modules clean in X21; checker exit 0; "raised limits: none"; no co-author
+trailers. Five modules received comment-only edits after their dependents compiled and were recompiled alone; the
+dependents were not. Disclosed in the record; the final coherent replay must cover them.
+(1) From the emitted code: the genesis path under CreateOrAllocateSystemOwned calls the same helper
+create_or_allocate_pda_copy_v1 as the rollover path (genesis at Funs.lean line 18208, rollover at 18293); the helper
+makes one to three System calls: create_account; or transfer + allocate + assign; or allocate + assign.
+(2) deposit_layer1_38 and deposit_layer2_plug38, relative to row S, with systemMetas33, poolSystemTokenDistinct,
+HelperLink38, LastSystemCopyRow38 and CpiFrames26.
+(3) genesis_system_witness38: one-tuple joint witness; HelperLink38, LastSystemCopyRow38 and row S hold on the tuple;
+hypotheses are adopted rows, the two builder projections, domain conditions and observations at the tuple's own
+arguments.
+OBLIGATION ADDED (lead): the witness, like round 33's rollover witness, realises only the zero-lamport branch (one
+create_account). The helper's other two branches run when the page address already holds lamports, which anyone can
+arrange by sending lamports to that address before the deposit. Statement38 (and Statement for round 33) covers those
+branches, but with no witness the theorem could be vacuous exactly on an adversary-reachable path. Round 39 builds
+witnesses for the transfer + allocate + assign and allocate + assign branches, for genesis and for rollover.
+Deposit modes now: ExistingSamePage complete (lifted, item 17); FreshGenesis and FreshRollover with a program-owned
+page complete on adopted rows (second and third lifts recommended); FreshGenesis and FreshRollover with a
+System-created page relative to row S, zero-lamport branch witnessed.
+Status: target not yet established.
+
+## Lead review of round 39 (Sonnet worker): FINDING, the System-created deposit statements are vacuous on the pre-funded branches (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a finding round. 134 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Branch conditions (emitted create_or_allocate_pda_copy_v1, X21 Funs.lean): create_account when the page holds zero
+lamports (line 17968); transfer + allocate + assign when it holds lamports and a rent deficit remains (17979-17980);
+allocate + assign when it holds lamports and no deficit (builders at 18024, 18034).
+FINDING (compiled: genesis_prefunded_unsat38, rollover_prefunded_unsat33, helperLink_prefix_false38/31): Antecedent38
+and Antecedent33, with systemMetas33 and a nonzero page balance, imply False. Cause: HelperLink31/38 quantifies over
+EVERY decomposition root = Body26 sys tok rest whose System prefix has the right shape; when the helper makes two or
+three System calls, the decomposition with only the first call in sys also fits, so the link demands two lengths at
+once. The two statements therefore say nothing about the pre-funded branches, which anyone can trigger by sending
+lamports to the page address before the deposit. Round 31's helperInstrs_unique32 checked uniqueness of the
+instruction list, not of the decomposition, and missed this; the lead's acceptance of rounds 31, 33 and 38 is
+corrected accordingly: deposit_layer1_33 and deposit_layer1_38 are sound but cover the zero-lamport branch only.
+No lift is affected: neither statement was lifted (both wait on row S), and the program-owned rounds 29 and 34 do not
+use HelperLink.
+Ruling (lead): restate HelperLink, ReadBack and LastSystemCopyRow on the canonical decomposition, the one in which sys
+is the MAXIMAL prefix of System calls of the entry body (equivalently, tok is the first non-System call, the Token
+transfer). This is the identification 4(c) the join statement intends; it is a correction of a mis-stated premise, not
+a weakening of the security claim. Round 40 restates and re-proves both statements and builds witnesses on all three
+branches.
+Status: target not yet established.
+
+## Lead review of round 40 (Sonnet worker): System-created deposit statements corrected; witnesses on all three helper branches (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 43 new modules clean in X21 (177 of 177 on the branch); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Correction of round 39's finding: HelperLink40, LastSystemCopyRow40, ReadBack40 and SysMetas40 add "tok is not a System
+call", so with PrefixShape26 (every call in sys is a System call) sys is the maximal System prefix; body_unique40 proves
+that decomposition unique. No other all-decompositions premise was found in the antecedents. Before/after: Antecedent38
+and Antecedent33 imply the new antecedents (a genuine weakening); conclusions unchanged.
+deposit_layer1_40_genesis and deposit_layer1_40_rollover, with Layer 2 plugs, relative to row S. Joint witnesses on
+all three helper branches for both: create_account (genesis_system_witness40c, rollover_system_witness40rc, reusing
+rounds 38 and 33), transfer + allocate + assign (40t, 40rt) and allocate + assign (40a, 40ra), pre-funded tuples with
+balance observations consistent with the transfers. Hypotheses: adopted rows, the two builder projections, builder
+equations and observations at the tuple's own arguments, domain conditions.
+Classification: HelperLink40 is identification 4(c) of the join statement, not a row; row S remains the only pending
+owner item for these two statements.
+Deposit standing after round 40: ExistingSamePage complete and lifted (item 17); FreshGenesis and FreshRollover with a
+program-owned page complete on adopted rows (second and third lifts recommended, with the owner); FreshGenesis and
+FreshRollover with a System-created page complete relative to row S on all three branches. Withdrawal complete
+relative to row E, both registry branches.
+Status: target not yet established.
+
+## Lead review of round 41 (Sonnet worker): one composed solvency theorem over the six one-instruction transaction kinds (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 180 of 180 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+layer2_all_kinds41: for every x : Tx41 (six constructors: ExistingSamePage deposit; FreshGenesis and FreshRollover
+with a program-owned page; FreshGenesis and FreshRollover with a System-created page; withdrawal), the transaction is a
+PhysicalTransaction and SolvencyConclusion4 holds for the vault from before to after. Proof by cases from the existing
+plugs; no plug mismatch (the two PoolCalls11 constants proved equal, poolCalls_eq41). Row S enters only the two
+System-created kinds, row E only the withdrawal. Shared premises TxFacts41: system and token differ, the custody
+preprocess, the transaction committed, its sole root instruction is the Pool call, threading, receipt assembly, one
+Pool call.
+kind_witnesses41 cites the Layer 1 witnesses of every kind (rounds 23, 25, 29, 34, 37, 40). GAP, the next deliverable:
+no inhabitant of Tx41 is built at the TRANSACTION level, so TxFacts41 is not shown satisfiable jointly with each kind's
+antecedent. Until it is, the composed theorem is not known to apply to any real transaction.
+Not covered (record, accepted as the scope statement): multi-instruction transactions and sequences, other Pool
+instructions, other roots touching the vault, the proof verifier's soundness, rows S and E, failed transactions,
+release artifacts.
+Status: target not yet established.
+
+## Lead review of round 42 (Sonnet worker): transaction-level inhabitants of the composed theorem for all six kinds (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 191 of 191 clean in X21 (largest 7.5 s, 6.3 GB peak); checker exit 0; "raised limits: none"; no co-author
+trailers.
+tx_witness42_existing, _genesisOwned, _rolloverOwned, _genesisSystem, _rolloverSystem, _withdrawalV1, _withdrawalV2:
+each builds a committed one-root transaction, proves all of TxFacts41 on it together with the kind's antecedent, and
+applies layer2_all_kinds41. No conflict between the transaction facts and any kind. New hypotheses: systemId
+(observation of the SDK constant), systemTokenRow (adopted), nonceSystem (domain: the durable-nonce account is
+System-owned). Row E stays a premise of both withdrawal witnesses; row S holds on the System-created witnesses' own
+tuples (the theorem still takes it as a premise).
+Scope notes, accepted: the System-created kinds are inhabited at transaction level on the create_account branch only
+(the pre-funded branches are witnessed at Layer 1 in round 40); the fee amount and nonce advance are not modelled
+(preprocess13 does not mention lamports). Neither touches the vault's token balance, which is what the solvency
+inequality is about, but the claim is stated without them.
+Result: the composed one-instruction theorem now applies to real-shaped transactions of every kind.
+Next: sequences. Layer2Statement already quantifies over lists of PhysicalTransaction; round 43 composes the six
+kinds, failed transactions (owner, corrected failed-transaction row: fee taken, durable nonce advanced, nothing else)
+and transactions that do not involve the Pool into one sequence theorem.
+Status: target not yet established.
+
+## Lead review of round 43 (Sonnet worker): the sequence theorem; two coverage gaps (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 195 of 195 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: TxClass43 and class_physical43 (every class gives PhysicalTransaction) and sequence_solvency43 (any list of
+transactions each in TxClass43, threaded by Transactions13 from a 165-byte vault image, satisfies SolvencyConclusion4,
+via layer2_proved7; rows S and E enter only through the kinds that use them). Classes: (a) a committed Tx41 kind;
+(b) a failed transaction: the corrected failed-transaction row plus the custody preprocess, system != token and the
+vault Token-owned before (failed_class_witness43; fee_differs43 shows the fee really is taken); (c) a committed
+transaction with no Pool and no Token call anywhere, via rawForeignWrite16 at each atom (foreign_class_witness43).
+Lead's corrections to the record's classification: RuntimeOwnerChange8 IS adopted (OWNER-DECISIONS-20261118 item 3.4,
+in its VAULT-CONS round 9 corrected form: an owner changes only if the current owner reassigns it, the account is
+writable and its data is empty or all zero); the "pending" label in its source file is stale. Since the vault is a
+165-byte Token account with nonzero data, "the vault is Token-owned at every atom" should be DERIVED from it, not
+assumed. The tree-wiring premise of (c) is to be checked against the adopted runtime class and classified.
+GAP 1 (coverage): class (c) excludes every Token call, so an ordinary SPL Token transaction by a third party (for
+example a transfer INTO the vault, or any transfer between other accounts) is in no class, and the sequence theorem
+says nothing about a history containing one. That is not acceptable for a fund-safety claim. The adopted
+SPL-LEGACY-EXEC21 row (OWNER-DECISIONS-20261117: an SPL Token debit, including burn and close, needs the owner's or a
+delegate's authority) together with the vault's authority being the Pool's PDA (vault configuration) should give a
+class (d): Token-program transactions without a Pool instruction, where the vault is credited or unchanged.
+GAP 2 (witness): thread_obligation43: a deposit, failed transaction, withdrawal sequence needs the deposit's post-state
+and the withdrawal's pre-state to agree except on fee payers and nonce accounts; round 42's witnesses are
+existentially closed and do not fix that. Not shown false; a joint witness is owed.
+Status: target not yet established.
+
+## Lead review of round 44 (partial, Sonnet worker): third-party Token transactions in the sequence theorem (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 201 of 201 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) frames_owner44 derives "the vault stays Token-owned at every atom" from the adopted RuntimeOwnerChange8 (a foreign
+program is not the owner; a live vault's state byte is nonzero); the per-transaction vaultOwner premise of classes (b)
+and (c) is replaced by a sequence invariant Inv44. The tree-wiring premise is an instance of the adopted
+RUNTIME-CUSTODY21 trace relation (endpoints_of_raw6).
+(2) Class (d), Token-program transactions without a Pool instruction: tree44 / class_facts44 give PhysicalTransaction
+from the adopted SPL amount-effect row, the round 16 projections of adopted custody/authority rows (delegates and close
+authority excluded by the clean initial configuration compared at every call), and domain conditions.
+sequence_solvency44 over TxClass44 (four classes).
+Open, to be closed before this is cited as covering real histories:
+ - keep (TxClass44.kind): "Inv44 before -> Inv44 after" for each of the six Pool kinds is a PREMISE, not derived. It
+   says the Pool's own transactions preserve the clean vault configuration (no delegate, authority unchanged). It
+   must be proved from the Layer 1 statements; a premise that the honest program preserves an invariant is exactly
+   what this lane exists to prove.
+ - Witnesses: no transfer INTO the vault (the interesting case of class (d)); no threaded deposit and withdrawal
+   (round 25's withdrawal witness closes its input images existentially; it needs a parametrised version).
+   history_witness44 threads a failed transaction and a Token no-op as one tuple, showing class (d)'s premises jointly
+   satisfiable in that case.
+ - AmountDomain6 assumes the vault is not frozen. Under the owner's decision (freeze authority is availability trust,
+   per pool), a frozen vault is an availability matter; but solvency should hold whether or not the vault is frozen,
+   since freezing stops movement. Round 45 checks whether the assumption can be dropped and says so.
+Status: target not yet established.
+
+## Lead review of round 45 (partial, Sonnet worker): the Pool kinds preserve the clean vault configuration; the frozen-vault question needs an owner row (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 212 of 212 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) keep derived for all six kinds (tree45, keep45; receipts_transfer45: each kind's only Token instruction decodes as
+a transfer); no counterexample. sequence_solvency45 over TxClass45 has no keep premise. The kind class gains: trace
+(an adopted RUNTIME-CUSTODY21 instance), rules (a projection of the adopted RuntimeOwnerChange8 at atoms) and spl :
+transferPacks45, stated by the worker as the node-level form of the adopted poolAmount12 (SPL-LEGACY-EXEC21) and marked
+CANDIDATE. Lead: it may not stay a candidate silently; round 46 derives it from poolAmount12 or compiles exactly the
+clause poolAmount12 does not state, and only then is it classified.
+(2) token_in_class45 / history_in_witness45: a third-party transfer of 1 into the vault, threaded after a failed
+transaction (the source's own balance change not modelled).
+(3) history_deposit_witness45: the real ExistingSamePage deposit, then a failed transaction, threaded through
+Transactions13. The withdrawal is not in the tuple (both witnesses close their input images existentially).
+(4) The not-frozen assumption cannot be dropped with the adopted rows: it is used in NonNative3 of every kind
+antecedent, TokenEffects4 and AmountDomain6. Lead: solvency of a frozen vault needs the standard SPL behaviour that the
+Token program refuses any transfer, burn or close involving a frozen account. That is a candidate row for the owner
+(row F), recommended for adoption; until then the claim is stated for an unfrozen vault, and the owner's decision that
+the freeze authority is availability trust stands.
+Status: target not yet established.
+
+## Lead review of round 46 (partial, Sonnet worker): transferPacks45 classified as two named clauses; the lane-counter conflict in the joint witness (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 221 of 221 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) transferPacks45 follows from the adopted poolAmount12 plus two clauses (AspisTransferPacks46): execLink46 (every
+step of the execution model exec is an unsigned or signed invocation post-state, the u / s that poolAmount12 speaks
+about) and tag3Packs46 (the packing conclusion for the legacy Transfer, first byte 3; poolAmount12 covers 12 and 18).
+Lead's classification: execLink46 is the identification of the execution model with the runtime's invocation
+semantics, i.e. identification 4(c) of the join statement, not an SPL row. tag3Packs46 matters only if a Pool kind can
+issue a legacy Transfer: round 47 checks the emitted Token calls of all six kinds; if every one is TransferChecked (12),
+the tag 3 branch is unreachable for the kinds and the clause is dropped there. Third-party transactions (class (d)) are
+covered separately through the round 16 projections and are unaffected.
+(2) shared_lane_conflict46: round 23's deposit writes a lane whose next_leaf_index is 2, while round 25's withdrawal
+witness reads a lane at index 1 with hash targets fixed at index 1, so the two witnesses cannot share images. This is
+a limitation of the existing witnesses, not evidence that a withdrawal after a deposit is impossible. A withdrawal
+witness over the two-leaf lane is owed.
+(3) Kind-class witnesses built for the program-owned genesis and rollover kinds and for the withdrawal (V1, V2), over
+a constructed exec that knows only the root's own call nodes (joint satisfiability). Not built for the two
+System-created kinds: their System legs are existentially closed in rounds 38-40, so the owner rows at those atoms
+cannot be checked; the witnesses must be reopened.
+Status: target not yet established.
+
+## Lead review of round 47 (partial, Sonnet worker): the Pool emits only TransferChecked; System-created kind witnesses (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 230 of 230 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Owner decisions since round 46 (OWNER-DECISIONS on future-version): rows E (item 18), S (item 20) and F (item 21,
+"The Token program refuses any transfer, burn or close that involves a frozen token account.") adopted; VAULT-CONS
+lifted for all six one-instruction kinds (items 17, 19, 22).
+(1) Every Token instruction of the six kinds has first byte 12: the emitted SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT
+(Funs.lean line 19556) is the one pushed in the deposit plan (19855) and the withdrawal plan (26300). tag3Packs46 is
+dropped for the kinds; the Token clause rests on the adopted poolAmount12 and execLink46 (identification 4(c));
+tag12Packs47 is its projection. TxClass47, sequence_solvency47.
+(2) Partial: late_encode_gen47, withdrawal_result_validation47 (old index 2, result index 3) and layout_from_page47; the
+witness tower of rounds 19-25 is still fixed at next_leaf_index 1 and must be re-proved over a given two-leaf tree.
+No deposit-failed-withdrawal tuple yet.
+(3) tx_class47_genesisSystem and tx_class47_rolloverSystem on the create_account branch (the owner-change row at the
+page is proved, not assumed). The pre-funded branches are not done at the kind-class level.
+Not checked: that the round 45/46 witnesses transfer to TxClass47.
+Status: target not yet established.
+
+## Lead review of round 48 (partial, Sonnet worker): row F written; the frozen vault needs one more fact for third-party Token calls (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+contracts/SPL_LEGACY_EXEC21_frozenRefuses48.lean (frozenRefuses48) states row F (OWNER-DECISIONS item 21) in the
+projection form of the adopted SPL rows, the item wording quoted. Its close clause is NOT yet checked against the
+pinned SPL Token processor source; round 49 quotes the source lines and the comparison goes in the record.
+The not-frozen assumption is not removed. nonNative_of_touch48: row F removes the state-byte requirement at a Token
+transfer, burn or close touching the vault. frozen_amount_gap48: row F and the adopted amountEffect3 do not fix the
+vault's amount across a successful Thaw (or Freeze) call, so a third-party history containing one is not covered once
+the vault may be frozen. For the six Pool kinds row F suffices in principle; the six Layer 1 chains still carry the
+state clause and must be re-proved without it.
+Lead: the missing fact is standard Token behaviour ("Freezing or thawing a token account changes only whether it is
+frozen."); it is put to the owner as candidate row G. Freeze and thaw are signed by the mint's freeze authority, which
+is already adopted as availability trust (OWNER-DECISIONS-20261117 item 1); row G concerns only what those calls change.
+Status: target not yet established.

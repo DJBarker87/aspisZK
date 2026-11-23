@@ -386,3 +386,38 @@ item 14 cover 32-bit as well? Answer: yes, any width (the recommendation). Item 
 numbers for equality never fails and gives the right answer.") therefore also covers StdOptionEqU32
 (evidence/pv-i3-20261118/lean/CompilerRowValueEntry22.lean on codex/pv-i3b-20261118: Option U32 equality returns
 ok (decide (a = b)) for every pair), a return equation like item 14's, precondition none. No other row is changed.
+
+## Note on contract-file labels (landing lead, 23 November)
+
+contracts/RuntimeOwnerChange8.lean still opens with "NAMED PENDING runtime row; NOT adopted." That label is out of
+date: the row is ADOPTED in its corrected form (this file, the 18 November decisions, entry 4). The contract file's
+sha256 is recorded in compile receipts, so the file is left byte-identical and this note is the correction. The same
+applies to the remark in contracts/RUNTIME_CUSTODY21_rawForeignWrite16.lean that names it pending.
+
+Contract files that are projections of an adopted row, not new rows (BORROW-FIX round 33):
+contracts/SdkInstructionBuilders_systemMetas33.lean and contracts/SdkInstructionBuilders_systemMetasExist33.lean, both
+projections of the adopted SdkInstructionBuilders row ("bytes and metas"), quoting solana-system-interface 1.0.0
+src/instruction.rs.
+
+## 24. The production wallet pinned at its current version, with one extraction root (owner, 23 November, in the landing lead's session)
+
+Question put: the privacy proof needs to show that the wallet passes the right public statement to the prover; today
+that is an assumption, because the wallet code is not part of the pinned, extracted code. Proposal: pin the wallet as it
+is now (the version that passed devnet run 5; the only difference from the pinned client is the wallet crate itself)
+and extract the one wallet path that builds the statement and calls the prover, so that the assumption becomes a proved
+fact; any later wallet change would need a pin move. Answer: pin and extract (the recommendation).
+
+Pinned: branch aspis/wallet-20261117 at 5ab5e512c1f. Between client pin aee17fea8c4 and that commit, only
+crates/aspis-wallet differs. Extraction root to add: the wallet's spend path (crates/aspis-wallet/src/spend.rs, the
+prove function, which rebuilds the public statement from the stored request and compilation and calls
+prove_for_publication_os; its caller session.rs). No program or client-library code changes; nothing is deployed. Open
+wallet items (the re-proof second signature, the paired timing gate) will need a pin move if they change the wallet.
+
+## 25. SPL Token row (candidate G) ADOPTED (owner, 23 November, in the soundness lead's session, relayed)
+
+"Freezing or thawing a token account changes only whether it is frozen." Class: SPL Token. Context given to the
+owner: item 21 covers a frozen vault for the Pool's own transactions but not a history in which someone freezes and
+later thaws the vault (BORROW-FIX round 48, frozen_amount_gap48); only the mint's freeze authority can make these
+calls, which is already availability trust (17 November decisions, item 1); this row concerns only what the calls
+change. Consequence: the vault solvency claim can drop its not-frozen assumption entirely. Scope: this row only; it
+lifts no suspension.
