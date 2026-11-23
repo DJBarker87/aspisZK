@@ -9738,3 +9738,29 @@ Gap found by the worker and accepted: chain_binding_cross and chain_last_binding
 rows 32-39 sit at phases 73-88. Extending the binding to phase 88 (the resume32 case) is the next concrete deliverable.
 Not delivered: the honest-origin first-read classification, ProverFirstPaid and RR_end_N_comp_G.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 223 (partial, Sonnet worker): the binding to phase 88 and the honest-origin classification (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Eight compiles exit 0 in X20 (cap 8 GiB, swap 0); checker exit 0; "raised limits: none";
+no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1. chain_binding_cross88 (AspisRR223Bind.lean:80) covers every pair of ChainAt chains of a consistent log with a
+first-read budget, resume32 included. Its conclusion: equal phase, public bytes and first root (the tag agrees from
+phase 55 on), or Coll, or DomainPrefixAnswer. No new excluded event. genN_forged_rows_chained_PL fixes the payload
+function to PL of the forged proof.
+FINDING (worker; my round 222 review missed it): round 222's genN_forged_rows_chained is about Round191.genN, whereas
+the endpoint (RR_end_N_comp_F, prodNM, ProverFirstPaid) uses Round196.genN. Round 223's restatement and everything
+after it are on Round196. Round 222's theorem is correct but does not plug into the endpoint, so cite the round 223
+form.
+Item 2. genN_entry_class gives each genN log entry its origin (sampler, simulator, adversary, verifier) and address
+shape. honest_read_forged_binding: an honest-origin read and a forged-row read of one decodable address give "forged
+first root equals an honest call's root, or Coll, or DomainPrefixAnswer".
+Item 3, part. first_read_paid_or_bound (AspisRR223Paid.lean:51) is the core of ProverFirstPaid for prodNM at the level
+of statements. It takes NodeInert v.1 as a hypothesis on the log, which is an excluded event to charge, not a
+restriction on the adversary.
+CAVEAT, accepted and important: NodeSepModel (NodeTagSeparated for the model's node address) is FALSE for the present
+Fixed.nodeAddress (0x12 || l || r). It holds only for the redesigned format of owner item 29. Against the current
+model, the route is NodeInert.of_notEv, which adds Ev (round 216) to the excluded events. Until the new pin is
+re-extracted, any result citing NodeTagSeparated is about the future format only.
+Not delivered: ProverFirstPaid itself (the record lists five links: two Reused counts, the canon-to-raw transport, the
+premise derivation with the DomainPrefixAnswer and Ev masses, RR_end_N_comp_G), and the sizes.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
