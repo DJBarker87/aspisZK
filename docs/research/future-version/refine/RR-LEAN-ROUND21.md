@@ -9805,3 +9805,28 @@ What it does not establish:
     which RR-SALT is building.
 (d) Any link to the real program, the new pin, or any bit figure.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 225 (partial, Sonnet worker): the black-box campaign union (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Compiles exit 0 in X20 (swap 0); checker exit 0; "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1 (black box). campRRMass_le_sum is a union bound over k programs on one shared oracle. RR_campaign_blackbox_ev
+bounds the mean over tapes of the campaign union by the sum of round 224's endBound at each prefix's budgets. Its
+premises are only the round 224 budgets, per prefix.
+FINDING, sized against the contract (my rule: size every term at small attacker work). The black-box route CANNOT
+meet D4 for k >= 2. Each earlier verifier pass enters the later submissions' bound as adversary reads charged at
+capMax, about 31.5 units per earlier pass. At (1000, 2^20, 0) the sum is 1.73e13 units against Q_H + k = 1.05e6.
+bb_exceeds_k2, bb_exceeds_q0 and bb_exceeds_q40 compile the size of the PROVED bound, not an attack. Both node routes
+have the same dominant term, because the charge is FreshKS's capMax on verifier reads, not the node decoding.
+This is the same pattern as round 214's honest reads and RR-KS round 4's verifier tail. The fix is the same white-box
+argument: a decoder lemma that the verifier's reads of earlier submissions are never charged as fresh first reads at
+capMax. RR-KS proved this for the knowledge-soundness campaign under NodeSep (campaign_D4_sep, 0.152 units per
+submission), without observed payments.
+Model gap, accepted: CampN n puts all honest calls before the single submission. Payments after an earlier submission
+are not expressible, and the bridge from a campaign adversary to the prefix family is not proved.
+Item 2 (realisation of hcomp): not delivered, and no counterexample. RefBudget quantifies over every root vector and
+oracle, so the real-run link needs round 213's realisation lemma. The budget stays hcomp.
+Item 3: the table of obligations 1 to 15 is in the record.
+Next: a campaign model with submissions interleaved with payments, and the white-box composition reusing RR-KS's
+decoder lemmas.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
