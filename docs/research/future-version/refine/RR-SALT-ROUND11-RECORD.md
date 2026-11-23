@@ -74,7 +74,7 @@ Search path: `RR-SALT-ROUND11-LEAN-PATH.txt` (sha256 ed26a619999cd14988f58477233
 
 ## Landing check
 
-The landing check is run on the committed head and recorded below.
+`review_landing.py HEAD origin/future-version` (head 903bc93e981): landing check exits 0.
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
