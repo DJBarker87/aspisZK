@@ -66,7 +66,7 @@ The check compile `rr-salt-s10-c1-d2` of `AspisRRSalt10Collide` ran on a source 
 
 ## Landing check
 
-Landing check pending.
+`review_landing.py HEAD origin/future-version` (head 36f85fa52be): landing check exits 0.
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
