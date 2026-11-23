@@ -2827,3 +2827,24 @@ consistency tables ObsTailConsistent21 / obs_consistent21 with the four V2 creat
 key-distinctness conditions that must be REAL deployment facts (the registry program, loader and Pool keys of the
 deployed V2 configuration), stated as such; clone the completion theorems; then the joint witness.
 Status: target not yet established.
+
+## Lead review of round 37 (Sonnet worker): the withdrawal statement has joint witnesses in both registry branches (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 104 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: the load, token plan and prefix over AccountsTwoLoader36 with the V2 master (load_relative37 ..
+relative_prefix37; the other stages reused unchanged), the V2 consistency tables (tail_consistent_v2_37,
+obs_consistent_v2_37), verifier_invoke_v2_37, complete_observed_v2_37, relative_coherent_v2_37 and
+withdraw_v2_witness35: the V2-branch joint witness for withdraw_layer1_25, in the same relative form as round 25's V1
+witness (ObsConsistentV2_37 proved on the tuple; the trusted-SDK borrow rows and the observation table ObsV2_37 as the
+antecedent of the final implication).
+Hypotheses: adopted rows (Fixed10, totality, item 14), row E as a named premise used only to apply
+withdraw_layer1_25, deployment facts (the Pool, the legacy Token program and the verifier are three different
+programs), tuple construction, domain conditions (nonzero delay, activation reached, nonzero ids including the
+upgradeable loader).
+Finding, accepted: the V2 tables need no key-distinctness condition; the ten seed lists differ by first seed constant
+or length, and the only possible coincidence (the two programdata lists) is handled by equal-inputs-equal-outputs.
+The programdata addresses and hashes of the tuple are placeholders consistent with that rule, recorded as not claims
+about the real derivation.
+Result: Statement25 (withdrawal) has real-shaped joint witnesses for both registry branches, relative to row E. The
+withdrawal VAULT-CONS lift remains as stated in round 25, conditional on the owner adopting row E.
+Status: target not yet established.
