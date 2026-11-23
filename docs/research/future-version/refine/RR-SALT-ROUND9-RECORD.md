@@ -48,7 +48,7 @@ Development compiles that failed (a missing import, a decidability-instance mism
 
 ## Landing check
 
-LANDING_PLACEHOLDER
+`review_landing.py HEAD origin/future-version` (head c7198a92811): landing check exits 0.
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
