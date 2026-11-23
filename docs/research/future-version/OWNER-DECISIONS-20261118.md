@@ -523,3 +523,11 @@ AtSitesCk59 from the logged calls. Scope: this row only; it lifts no suspension.
 "Array::each_ref returns a reference to each element of the array, in order." and "Array::map applies the function to
 each element of the array, in order, and returns the results in the same order." Argument-determined, of the same
 kind as item 16. Needed for a concrete checkpoint run (Pool constants). Scope: these two rows only.
+
+## 29, figure corrected (landing lead, 23 November; no decision required)
+
+The figure given to the owner with item 29 (a submitted proof worth about 2.6 attacker queries with the present node
+hashing, about 1.4 bits short) was a target for a better proof, never proved: a reporting error, not a protocol or
+proof error. The proved figure is about 25.9 per submitted proof, about 4.7 bits short for an attacker who only submits
+proofs (RR-LEAN round 227: proved_pass_window, pass_ratio). With the separate node hashing chosen in item 29 the proved
+figure is about 0.15 per submitted proof, inside the target. Item 29's decision is unaffected.
