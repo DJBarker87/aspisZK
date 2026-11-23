@@ -9509,3 +9509,17 @@ Stopped at the reference campaign: the reference program must not depend on seed
 reads derivation addresses and postR reads leaf positions 0 and 1. Missing: a first-danger coupling between the chain
 and lazyMean (budgetReference Q W [] p_rho), the decoders, and the dictionary from staged keys to coordinates.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 210 (partial, Sonnet worker): the dictionary to the kernel coordinates; generic first-danger lemmas (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: the decoders (seedDecodeN, guardDecodeN) and the dictionary (dict_derivation, dict_salt, dict_hidden,
+dict_node: every staged key and every honest tree address is a danger input of the carrier point); kernel_XN_dict
+(round 208's kernel at these decoders); the generic first-danger lemmas (danger_mass_agree, lazy_le_danger_mass), the
+first stage (staged_none_off_danger, first_stage_danger_agree), the label arm (terminal_first_bad_danger); one tree
+stage (root_projS, log_keys, staged_leaf_cell) and tree_log_danger_staged CONDITIONAL on an unproved run-state
+invariant ha (each tree stage's leaf addresses equal the carrier point's salt addresses).
+Open: honest-read-free reference programs (the chain's programs read private keys: the sampler's derivation-address
+reads, postR's two leaf reads, the simulator calls) with an equality lemma to the chain's programs; the invariant ha;
+the chain induction; FreshChainBound C D (threeTermN n W Q).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
