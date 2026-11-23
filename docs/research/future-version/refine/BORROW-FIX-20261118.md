@@ -2723,3 +2723,26 @@ _createWithSeedWritable and others). Round 32 derives them from those or states 
 Not built: one joint witness of the whole new premise conjunction. Lead's process note: the round-31 brief carried a
 leftover paragraph from round 27; the worker correctly ignored it.
 Status: target not yet established.
+
+## Lead review of round 32 (Sonnet worker): the builder-metas gap located; HelperLink31 classified; the witness hypothesis OkOnlyAt32 rejected (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted with one rejection. 68 modules clean in X21; checker exit 0; "raised limits: none"; one unchanged recompile
+made by mistake, first receipt cited.
+(1) SystemBuilderAccounts31: none of the 13 SdkInstructionBuilders contract files states an account list (they give
+the program id and a writable-meta bound). Layer 1 needs only the bound half, "no meta outside payer and target,
+read-only metas included" (SystemBuilderBound32; bound_of_accounts32, antecedent30_of32: a genuine weakening of round
+31's premise). Lead's classification: the adopted SdkInstructionBuilders row says the builders "produce the stated
+instruction bytes and metas", so SystemBuilderBound32 is a PROJECTION of an adopted row, not a new row, provided a
+contract file states it per builder and quotes the pinned solana-system-interface 1.0.0 source of each builder's
+account list verbatim. Round 33 writes that file.
+(2) HelperLink31 is not computable (the emission carries no call trace); it is identification 4(c) of the join
+statement, the same class AtSuccessfulSites26 already uses for the Token call. Accepted as such; not a row.
+(3) deposit_layer1_32 and deposit_layer2_plug32 are proved relative to row S, SystemBuilderBound32 and HelperLink31.
+REJECTED as a witness hypothesis: OkOnlyAt32 says the opaque copy-out call invoke_signed_copy_v1 succeeds at exactly
+one argument tuple and fails everywhere else. The opaque function is a fixed constant of the model, not something a
+witness may choose, and the real call succeeds at many arguments; a witness conditional on OkOnlyAt32 is not
+real-shaped. rollover_joint_witness32 therefore does not count as the one-tuple joint witness. LastSystemCopyRow31 must
+come from the occurrence of the call in the execution (as the Token call does through 4(c)), not from uniqueness of
+success. The witness also still takes SystemBuilderAccounts31 as a hypothesis, to be replaced by the round 33
+contract projection.
+Status: target not yet established.
