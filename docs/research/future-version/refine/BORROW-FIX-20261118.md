@@ -3135,3 +3135,20 @@ Open: kind-class witnesses for the other five Pool kinds in the current class; t
 lane and the deposit, failed transaction, withdrawal tuple. Until then the sequence theorem is still not claimed for
 real histories containing both a deposit and a withdrawal.
 Status: target not yet established.
+
+## Lead review of round 52 (partial, Sonnet worker): the withdrawal over a two-leaf lane (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 19 modules clean in X21; checker exit 0; raised limits line verbatim:
+"raised limits: [('set_option maxHeartbeats 800000 in', 1)]": one declaration-scoped limit on relative_coherent52
+(AspisWithdrawCoherentWitness52.lean line 24), with its reason above it (it composes the twelve proved targets, the
+registry domain theorem and seventeen-account tables plus two decode conjuncts; round 22's form needed 400000; no
+concrete hash, tree or recurrence is reduced). Accepted under the declaration-scoped rule.
+relative_whole_and_consistent52: the round 19-25 withdrawal chain over a given lane tree at k = 2 (three-root page,
+append at slot 3, afterstate index 3), hash targets from the POOL-HASH theorems symbolically; two_leaf_tree52 shows
+the new tree premises jointly satisfiable; tx_class52_withdrawalV1 places it in the class. New premises are domain
+facts about the given tree.
+History not built; blockers recorded: the deposit witness closes its lane, page and root images existentially; lane
+routing is hash-dependent (output_lane_zero52: the withdrawal reads lane 0; deposit_lane_cases52: the deposit lands in
+lane 0 or in another lane); class witnesses for the deposit and the withdrawal in the current class; matching the 17
+account images across the deposit's post-state and the withdrawal's pre-state.
+Status: target not yet established.
