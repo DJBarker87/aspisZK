@@ -94,4 +94,6 @@ Established: `nm_canonical53`, `marker_valid53`, `prefix_consistent53`, `page_bo
 Remaining blockers: 1 and 4 above. Next deliverable: a deposit witness whose conclusion exposes `laneImage`, `inputs.next_lane_image`, `pageImage`, `rootBytes` and the post-append tree with the
 first retained root a parameter, then the world agreement at the 17 keys (failed transaction between), then the threading through `Transactions13` into `sequence_solvency51`.
 
+landing check exits 0.
+
 Status: target not yet established.
