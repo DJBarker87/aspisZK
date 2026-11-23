@@ -89,3 +89,24 @@ is not merely loose accounting: either the decoded start's bad mass for such fra
 proved), or the contract's unit (one step per submission) under-prices what a submission buys, which is an owner-level
 question about the security contract (or a domain-separation question about the protocol). No claim either way yet.
 Status: target not yet established. The contract's campaign claim remains OWED.
+
+## Lead review of round 6 (Sonnet worker): a verifier node read CAN decode as a transcript frame (23 November 2026)
+
+Accepted. Checker exit 0; "raised limits: none"; no co-author trailers.
+node_class_inhabited (AspisRRKS6Witness.lean:324): an explicit table and children with c 0 31 = 0 and c 1 0 = 161 at
+which decFinal(nodeInput c) decodes, as row 1 (semantic class), with a 31-byte message; decFinal_sub: the decoder
+ignores message bytes for rows 1-31 except 26; a row-31 node only conditionally (node_decodes_of_row_frame).
+Attacker choice: partial. In a real pass one child is the verifier's own running digest; with the digest on the right
+the left child is a sibling the attacker supplies; with the digest on the left, the left must reproduce 31 bytes of a
+table state. Bad mass of such a start: capMax at label 191 (row 31), at most capMax/8 otherwise (rowCap_le_eighth).
+FINDING (lead): Merkle node inputs and transcript absorb frames are not domain-separated in the decoder's view: a
+node read can be parsed as a transcript frame. In the accounting a submission may therefore buy up to 909 decoded
+starts for one unit of t. The worker's argument (record, not compiled) puts the expected number near 909/256 because
+the label byte is the running digest's first byte, which the attacker does not control; that would make the
+per-submission charge about 3.6*capMax, roughly 0.1 units of 2^-100, inside the contract. Not proved; and it is not an
+attack. Design note for the owner, not a request: a domain tag on node hashing would remove the question entirely, but
+that changes the verifier and its pin; the proof route is the probabilistic charge.
+Next (round 7): the probabilistic charge for node reads (the label byte is an oracle answer the attacker cannot set
+before the read), then the campaign theorem and the D4 derivation for every Q >= 0, k >= 1, or the exact remaining
+condition.
+Status: target not yet established. The contract's campaign claim remains OWED.
