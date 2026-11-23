@@ -73,3 +73,19 @@ attack; the contract's campaign claim remains OWED in general.
 Next: a decoder lemma: decFinal rejects the addresses of the verifier's tail reads (Merkle leaf and node frames), or
 the count of tail reads that can decode; then the per-submission term drops toward round 3's ~0.152/2^100.
 Status: target not yet established.
+
+## Lead review of round 5 (partial, Sonnet worker): leaf reads never charged; node reads possibly decodable (23 November 2026)
+
+Accepted as a partial round. Ten compiles exit 0; checker exit 0; "raised limits: none"; no co-author trailers.
+decFinal_leaf: the decoder rejects all 66 leaf reads of a verifier pass at every table (the parser's canonical-limb
+scan forces byte 33 of a leaf frame below 128 before any Merkle read). node_class: a node read decodes only if byte 31
+of its left child is 0 and byte 0 of its right child is in 161..199; neither shown empty nor inhabited; at most 909
+node reads per pass. camp_weight_origin2 / campaign_attacker_count2: per-submission term between 25.8 and 25.9 units
+of 2^-100. campaign_D4_attacker2: win <= (Q + k)/2^100 for 26k + 1 <= Q; bound5_exceeds_work for Q < 24k.
+Lead's note, to be settled before anything else: the node read's input is left child || right child, and the
+attacker chooses the Merkle path siblings in the proofs it submits. If the decodable node class is inhabited, a
+submission lets the attacker have the verifier evaluate up to 909 chosen decodable inputs for one unit of t. Then this
+is not merely loose accounting: either the decoded start's bad mass for such frames is much smaller than capMax (to be
+proved), or the contract's unit (one step per submission) under-prices what a submission buys, which is an owner-level
+question about the security contract (or a domain-separation question about the protocol). No claim either way yet.
+Status: target not yet established. The contract's campaign claim remains OWED.
