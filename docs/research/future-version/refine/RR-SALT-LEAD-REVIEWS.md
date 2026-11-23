@@ -234,3 +234,24 @@ the sampler's salt law against the lazy cache. Until it is done, one call's Node
 tabulated terms are node and alias only.
 Not delivered: the campaign chain for genR3 and the sum over n calls; genR2_touch_free over genR3.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 13 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Six X20 compiles exit 0 (about 4.8 GiB, swap 0); checker exit 0, "raised limits: none"; no
+co-author trailers; axioms within propext, Classical.choice, Quot.sound.
+Statement read in full: R3_call_nodehit_mean (AspisRRSalt13Call.lean:154). For a fixed background history h0 and cache
+log vl with |vl| <= q, the mean over one call's derivation answers omega of the call's NodeHit is at most
+nodeTotal q + Bk q 24 + 24 C(2^18,2)/2^256 + 24 PalT/2^256. Its structural hypotheses are DerivInj (charged to the
+existing seed-collision event via derivInj_of_seeds) and a node tag other than 0x10 (true for 0x12 and for the item-29
+format). The stopping attempt is handled by padding to 24 stages. The brief's "(cache size)(stage salts)/|carrier|"
+became Bk because the cache grows inside a call. Corrected form accepted.
+Size: Bk q 24 is about 24 q 2^-238 plus about 2^-215. Every term is far below 1 unit of 2^-100 per call, and nothing
+is charged at capMax.
+Not delivered, the bridge to the real experiment:
+(a) invariance of the chain under the values of the cache log, which holds the call's own sampler reads (argued in
+    the record, not compiled);
+(b) independence of the view before the call from the call's derivation answers, for genR3 (analogue of
+    touch_to_ref / seed_independent_view);
+(c) the campaign chain and the sum over n calls, as a theorem.
+Until (a) and (b) are compiled, R3_call_nodehit_mean is a statement about a fixed background, not about genR3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
