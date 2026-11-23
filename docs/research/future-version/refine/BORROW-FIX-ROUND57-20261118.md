@@ -61,4 +61,6 @@ Established: `global_root57`, `global_root_shape57`, `plan_checkpoint57`, `lane_
 Remaining: the checkpoint-update instruction's execution (decode, accounts, fresh PDA, System CPI, writes) and its `TxClass51` constructor with the vault frame; `history57` with `anr = ckr = G`; general amounts; the other items listed in the round 56 record.
 Next deliverable: the checkpoint-update witness, starting from `process_pair_forest_checkpoint_with_runtime_v1`, with the class named by its effect on the vault (the Pool root call whose only CPI is a System call), then `history57` over the corrected anchor.
 
+landing check exits 0.
+
 Status: target not yet established.
