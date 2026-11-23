@@ -9462,3 +9462,21 @@ negligible against the target; no bit figure is derived here.
 Open: the trees-first reorder of the fresh chain onto kernel_XN's carrier, terminal_N and its plug; then the
 fresh-salt inventory and FreshKS at the N-call trace length; obligation 15 (real per-attempt derivation).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 207 (partial, Sonnet worker): the generic reorder; the N-call consumer corrected to the averaged form (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: trees_first_gen (no hypothesis): the sampled chain equals the mean over a carrier of n full trees of chainD.
+Statement correction, accepted: the terminal premise of RR_end_collision_partition_N_average_adv asks for a per-tape
+bound mass_t <= eps_terminal for every injective tape, which an average over tapes cannot give (argued, not
+compiled; the record must keep it labelled as an argument). The averaged consumer
+RR_end_collision_partition_N_average_term (eps := mass_t per tape, averaged afterwards; the two-call pattern of round
+186) replaces it. terminal_average_N and RR_end_N_of_fresh compose it with rounds 202, 203 and 206, conditional on
+FreshChainBound C D eps.
+N-call END as now composed (record): mean weakMass <= mean FreshKS score + (Q_H + QSc n + 1111) C(264,22)/C(262144,22)
++ eps + sum_j (786,431 Qv_j + 137,438,167,041)/2^256 + collisionEps(QN n Q_H) + sum_m (Qv_m + 262,142 Qv_m)/2^256 +
+C(n,2)/2^256, with premises viewBudget, advBudget, the fresh-salt inventory and FreshChainBound. Not established:
+eps = threeTermN n W Q (the fresh chain onto kernel_XN), the FreshKS mean at the N-call trace length, the inventory.
+Open (four parts named in the record): separating the root coordinates, the reference campaign, every private key a
+danger input, the chain induction with the final stage.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
