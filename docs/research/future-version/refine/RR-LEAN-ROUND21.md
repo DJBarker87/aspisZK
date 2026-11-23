@@ -9619,3 +9619,23 @@ verifier's node reads with attacker-chosen siblings. The honest case differs: th
 oracle answers, so a node input falls in the decodable class only with small probability, and a decoded start must
 then also produce a bad event. Round 216 bounds that directly, without waiting for RR-KS.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 216 (Sonnet worker): honest node reads charged only on a collision event; about 1.11 units at one observed payment (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. Checker exit 0; "raised limits: none"; no co-author trailers.
+node_decodes_class / decFinal_anchor / node_decodes_anchor: an honest node input decodes only if byte 31 of the left
+child is 0, byte 0 of the right child is in 161..199, AND some table cell's answer equals shiftS(left) (0x12 followed
+by the first 31 bytes of the left child); nodeClass_mean: 39/65536 for uniform children. indexed_count_zero /
+prodN_starts_E: honest node reads are decoded first reads only on the event Ev (two answers in the trace related by
+shiftS), Ev_mass <= Q*257*Q/256^32. chain_live_count: of the 73 chain and challenge reads, 39 are never charged and 34
+are (init frame, row absorbs, reseed, Q22 absorbs). mean_freshKS_N_E and RR_end_N_comp_E (premises unchanged).
+Sizes (units of 2^-100): at n = 1, Q_H = 0 about 1.113 (0.963 from the 34 honest chain reads at capMax, 0.15 from
+verifierCharge40, the rest below 1e-30); at n = 1000, Q_H = 2^40 about 3.11e10, almost all of it Q_H*capMax, i.e.
+proportional to the attacker's own work (t/2^100 there is about 1.1e12 units).
+Remaining for the contract: the 34 honest chain reads cost about 0.963 units per OBSERVED PAYMENT, which is not
+attacker work; an attacker that watches many payments while doing little would not meet t/2^100. Two routes for round
+217: (a) charge them with the per-kind caps of their rows (the verifier's 34 starts of the same frames cost
+verifierCharge40, about 0.15 in total), which reduces but does not remove the per-payment cost; (b) show that a bad
+start in an HONEST prover's own transcript cannot contribute to the attacker's win event at all (the honest proof is
+not the forgery; check what the weak-mass event actually requires), which would remove it. (b) first.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
