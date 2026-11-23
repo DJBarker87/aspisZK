@@ -9601,3 +9601,21 @@ redirect resistance can be derived from the current bound. Round 215: show the d
 honest prover's own reads (sampler entries of width 138 or 0, leaf addresses of width 514, simulator reads), or count
 the ones it can, so the FreshKS term charges capMax only for the attacker's reads.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 215 (partial, Sonnet worker): honest sampler and leaf reads never charged; tree-node reads remain (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+decFinal_none_derivation and decFinal_none_leaf: the decoder never starts a charge at the honest sampler's derivation
+reads, the empty read, or the honest leaf reads (the two reopened ones included). prodN_starts: at most liveCall =
+262,218 reads per call can start a decode (down from 786,507): the 262,143 tree-node reads (width 65; node_parse_witness
+shows the frame can parse as an absorb frame) and 73 chain and challenge reads, unclassified. single_pass_KS_Z /
+mean_freshKS_N_Z: mean FreshKS <= kappa(n*786,507 + Q_H + 1111) + (Q_H + 262,218 n)*capMax + verifierCharge40 +
+2^-126 + 2^-454; RR_end_N_composed_Z / RR_end_N_comp_Z restated.
+Sizes (units of 2^-100; arithmetic): each charged read 0.0283; per observed payment about 7,425 (was about 22,270);
+verifierCharge40 about 0.15; everything else below 1e-22 for n <= 1000, Q_H <= 2^40. At n = 1, Q_H = 0 the bound is
+about 7,425 units: still no 100-bit figure.
+The remaining charge is the honest tree-node reads. The same frame question is open in RR-KS round 6 for the
+verifier's node reads with attacker-chosen siblings. The honest case differs: the children of an honest node are
+oracle answers, so a node input falls in the decodable class only with small probability, and a decoded start must
+then also produce a bad event. Round 216 bounds that directly, without waiting for RR-KS.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
