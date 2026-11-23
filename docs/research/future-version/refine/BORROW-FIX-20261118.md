@@ -3152,3 +3152,18 @@ routing is hash-dependent (output_lane_zero52: the withdrawal reads lane 0; depo
 lane 0 or in another lane); class witnesses for the deposit and the withdrawal in the current class; matching the 17
 account images across the deposit's post-state and the withdrawal's pre-state.
 Status: target not yet established.
+
+## Lead review of round 53 (partial, Sonnet worker): the withdrawal for any lane; both kinds in the current class (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 16 modules clean in X21; checker exit 0; raised limits line verbatim:
+"raised limits: [('set_option maxHeartbeats 800000 in', 1)]": one declaration-scoped limit, the round 52 declaration
+with a digest parameter added, its reason in the comment above it (composition of twelve proved targets, registry
+domain theorem and seventeen-account tables; no concrete hash, tree or recurrence reduction). Accepted.
+(1) relative_whole_and_consistent53: the withdrawal with the public-values digest a canonical parameter z; the lane it
+reads is z's output lane; lane_digest53 gives a canonical z for every lane L < 8 and lane_routing53 one for the lane the
+deposit actually lands in, so no hash value is chosen. New premises: z and CanonicalWords11 z (domain).
+(2) tx_class53_existing and tx_class53_withdrawalV1_51: the ExistingSamePage deposit and the two-leaf withdrawal in
+the current class (TxClass51) with row F and tag12Packs47 at their constructed executions. The parametrised deposit
+witness is not built: relative_whole_and_consistent23 still closes its lane, page and root images existentially.
+(3) Not reached; no image conflict found or tested.
+Status: target not yet established.
