@@ -9688,3 +9688,17 @@ Owner decision of 23 November (soundness lead's session): Merkle node hashing is
 and verifier (new tag, new pin, devnet). The Ev node-frame question will then disappear; the chain-frame question
 (ProverFirstPaid) does not depend on it and continues.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 220 (partial, Sonnet worker): cross-phase binding and a new excluded event (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Three compiles exit 0; checker exit 0; "raised limits: none"; no co-author trailers.
+binaryCollision_coll / coll_binaryCollision (the same proposition as Coll); producing_cross (equal producing inputs at
+phases 1 to 88: equal phases, two advance frames with equal state, or a reseed frame against an absorb frame);
+start_cross, reseed_domain; chain_binding_cross / frame_binding (two chains of one log at phases up to 64: equal phases
+and public data, or Coll, or DomainPrefixAnswer).
+Finding accepted: cross-phase byte overlap is Coll only when the reseed or initial frame is read before the state it
+contains; otherwise it needs a new excluded event DomainPrefixAnswer (an oracle answer whose leading 27 bytes equal
+the shared domain prefix). It concerns oracle answers only, so its mass is at most (number of answers)/256^27 on the
+lazy oracle, about 2^-216 per answer: negligible, but it must be proved and added to the charging table once.
+Not delivered: the forged row frames as chains, the classification, ProverFirstPaid, RR_end_N_comp_G.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
