@@ -9399,3 +9399,18 @@ prove, before more results lean on it.
 Open: the N-call first-read budget; the comparison of the staged first-bad mass with the fresh chain plus the charged
 events; the trees-first reorder; terminal_N and its plug.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 203 (partial, Sonnet worker): the N-call first-read budget proved and discharged (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: genN_budget: for every campaign and interleaving, first reads of the erased run <= Q_H + traceLenN n + 1111
+(n*262,145 sampler, n*524,362 simulator, i.e. 786,507 per call, at most 1111 verifier; adversary first reads at most
+Q_H, a query budget); honest_runsN (the N-call honest-run classification, new via call_index). Discharged in
+staged_split_adv, alias_in_collision_adv, salt_noninj_collision_adv, treeAlias_Ktau_adv and
+charged_terminal_domination_N_adv; RR_end_collision_partition_N_average_adv DROPS the honest and budget premises of
+the N-call consumer. Also staged_noParents and staged_fb_le_split (staged first-bad mean <= sampled fresh chain + the
+mass of some tree stage not being fresh).
+Remaining premises of the N-call consumer: the fresh-salt inventory, the terminal arm, and the FreshKS term at the
+N-call trace length. Open in the terminal chain: bound the non-fresh chain mass by the charged events (TouchLab,
+NodeHit, seed test, seed collision, Collision) at chain level; the trees-first reorder; terminal_N.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
