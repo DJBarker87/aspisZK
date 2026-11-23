@@ -272,3 +272,30 @@ the call's possible sampler addresses, and it must not depend on omega. That is 
 genR3, which is not done. Until then the bound is not about the genR3 experiment.
 Not delivered: the view independence for genR3, the campaign sum, and the combined TouchLab + NodeHit theorem.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 15 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Ten X20 compiles exit 0 (swap 0); checker exit 0, "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered:
+- genR3_log_split, cacheLog_sufSub and viewR3_ov: the cache before call m's tree stages is the view plus the sampler
+  log, with key suffixes in kfullR3, which is independent of omega. Overriding the oracle at call m's derivation
+  addresses leaves the view unchanged on the event NoTouch, which is charged separately and is not a restriction on
+  the adversary.
+- R3_experiment_call_nodehit: one call's NodeHit on genR3 for a fixed H elsewhere.
+- campaign_nodehit_mean (AspisRRSalt15Camp.lean:190), statement read: for one fixed tape and oracle H, the mean over
+  all calls' derivation answers of the NodeHit sum restricted to NoTouch is at most sum_m nhCall(Qv m + 6,291,457).
+  The premises hg (global injectivity of the derivation addresses, from distinct seeds: derivAll_inj_of_seeds) and
+  budget are satisfiable (Sat.lean).
+- Corrections accepted: the cache size is Qv + 6,291,457 (the sampler segment), not Qv + 8. Round 14's touch column
+  used the view budget.
+Size: totals between 1.96e-33 and 2.29e-25 units of 2^-100 at the four points; honest reads are charged only at their
+own cache entry.
+Still open:
+(a) the mean over the lazy oracle outside the derivation addresses (the statements hold for every fixed H);
+(b) TouchLab for genR3 itself: the table's touch terms are round 10's WOK-carrying genR2 terms, only the
+    adversary-origin seed-touch arm is instantiated, and the earlier-calls arm and the canonG = canonS bridge are not
+    proved;
+(c) the per-call view growth of 18,874,353 is an arithmetic count, not a length theorem;
+(d) totalBound adds terms from two experiments and is not one theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
