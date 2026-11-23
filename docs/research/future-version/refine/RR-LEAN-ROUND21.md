@@ -9542,3 +9542,21 @@ ksEps(n*786,507 + Q_H); the black-box campaign theorem) and RR-SALT rounds 1-2 (
 RR_end_N_of_fresh_inventory; the real-shaped salt fixture). Obligation 9 (N calls) is closed relative to RefBudget;
 obligations 13 and 14 at model level by the parallel lanes. Round 212 composes the three into one N-call END.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 212 (partial, Sonnet worker): the composed N-call END (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers. Attempt a2 re-ran an
+unchanged source (an edit that did not apply); recorded as a lapse, not cited.
+RR_end_N_composed (AspisRR212): for every number of calls n and every interleaving, the mean over the honest coins of
+weakMass is at most
+  ksEps(n*786,507 + Q_H) + (Q_H + QSc n + 1111) C(264,22)/C(262144,22) + threeTermN n W Q
+  + sum over calls j of the alias, duplicate and Pal terms (round 206) + collisionEps(QN n Q_H)
+  + sum over calls m of (Qv_m + 262,144 Qv_m)/2^256 + C(n,2)/2^256,
+combining RR_end_N_ref (round 211), mean_freshKS_N (RR-KS 1) and RR_end_N_of_fresh_inventory (RR-SALT 1). The
+TouchLab multiplier is 262,144 as stated in the theorem (the brief's 262,142 was mine and wrong). Remaining premises:
+AdvBudgetN and viewBudget (query-count budgets) and RefBudget (a query-count budget on the reference run, NOT yet
+derived; the missing step is realising an arbitrary root vector by an oracle and tape across n sequential calls).
+This is the first single theorem bounding redirect resistance for a wallet making any number of payments with the
+attacker acting in between, at model level. Not covered: the real wallet's per-attempt derivation (RR-SALT 2-3), the
+real program, any bit figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
