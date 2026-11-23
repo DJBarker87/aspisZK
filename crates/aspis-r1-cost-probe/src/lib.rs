@@ -52,3 +52,5 @@ pub(crate) mod differential_hook {
     extern crate std;
     pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 }
+#[cfg(feature = "r1p-check")]
+pub mod publication_binding;

@@ -5,7 +5,7 @@ use crate::{
     upload::{CallKeys, RetainBase, SelectedUpload},
     Error,
 };
-use aspis_r1_cost_probe::RealR1_client;
+use aspis_r1_cost_probe::{publication_binding, RealR1_client};
 use aspis_statement::pool_v1::*;
 
 pub struct PreparedSpend {
@@ -101,18 +101,15 @@ impl PreparedSpend {
         let path = ledger.checked_path()?;
         let call = CallKeys::fresh(upload_program, retain)?;
         let keys = call.keys;
-        // Public is constructed directly from this compilation, never supplied
-        // independently by a caller (the pinned entry's binding obligation).
-        use aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public;
-        let public = match &self.request.public {
-            PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => {
-                Public::Transfer(p, &self.compiled.public_statement)
-            }
-            PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => {
-                Public::Withdrawal(p, &self.compiled.public_statement)
-            }
-        };
-        let result = RealR1_client::prove_for_publication_os(public, &self.compiled, path, keys);
+        // Public is formed inside the pinned client library from this compilation
+        // and the request payload, never supplied independently by a caller (the
+        // pinned entry's binding obligation).
+        let result = publication_binding::prove_payment_for_publication_os(
+            &self.request.public,
+            &self.compiled,
+            path,
+            keys,
+        );
         // Record even failed calls. A durable anchor precedes publication.
         ledger.checked_path()?;
         let result = result.map_err(|_| Error::Failed)?;
