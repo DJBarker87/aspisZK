@@ -9657,3 +9657,19 @@ exact.
 Residue: about 0.164 units per OBSERVED payment plus 0.15 constant. Under the contract an attacker that watches many
 payments while doing little would not meet t/2^100, so the target is still not established. Round 218: route (b).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 218 (partial, Sonnet worker): the paid/unpaid split of decoded starts; the key lemma stated (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+prefixHitAdv / prefixHitHon and prefixHit_partition (unconditional): the round-33 first-hit event splits exactly into
+a hit at an adversary or verifier-row start (paid) or at an honest-call start (unpaid). prefixHitAdv_mass_prodN: the
+paid part has mass at most Q_H*capMax + verifierCharge40, with no per-payment term and no Ev term
+(weighted_paid_hit_mass generic).
+HonestStartsInert, the key lemma (a hit at an honest call's own transcript start cannot be the accepted forgery's), is
+STATED and hitInPrefix40Adv_of_inert reduces the restricted endpoint to it; it is neither proved nor refuted. Missing:
+a faithful-decode statement for the honest chain's 34 live frames and the Ev node frames, so that equal addresses force
+equal first roots, contradicting the redirect event's not-Reused clause.
+Conditional sizes (if HonestStartsInert holds; not a theorem): about 0.150 units of 2^-100 at n = 1 or n = 1000 with
+no attacker queries, i.e. no per-payment residue, only verifierCharge40. As proved today RR_end_N_comp_F (round 217)
+still carries about 0.164 units per observed payment.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
