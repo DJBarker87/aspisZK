@@ -3247,3 +3247,25 @@ Remaining limits, as the record states them:
 - only V1 and one lane at index 1 to 2 are covered.
 Next: the checkpoint-update transaction in the history, then general amounts.
 Status: target not yet established.
+
+## Lead review of round 57 (partial, Sonnet worker): the checkpoint instruction; a correction to history56 (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Three final compiles in X21 (8 GiB cap, swap 0, peak 0.42 GB), exit 0; checker exit 0;
+"raised limits: none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, part. The emitted Pool has a separate checkpoint instruction,
+process_pair_forest_checkpoint_with_runtime_v1, with 12 accounts and no vault among them. Proved:
+- plan_checkpoint57: a successful plan stores exactly the given global_root, bump and sequence, and sets has_checkpoint;
+- global_root57 and global_root_shape57: the emitted combiner over the eight lane roots succeeds for canonical roots,
+  and every result has the three-level shape Global57;
+- lane_path57: three node hashes lead from each lane root to the global root.
+That the instruction moves no vault tokens has only been read from the code; it is not yet a class witness.
+FINDING (correction of my round 56 review): the brief's item 2 was false as worded, and so was what I accepted in
+round 56. The checkpoint stores the GLOBAL root over all eight lanes, three node hashes above next.root, not
+next.root. history56 sets the anchor to the lane's tree root, so its hg : ckr = anr holds by rfl. That is a
+checkpoint state the emitted checkpoint instruction never produces. history56 thus describes a withdrawal against a
+checkpoint no real run creates, a joint-real-satisfier failure that my review missed. history56 is SUPERSEDED on
+this point; citations of the note link must use the corrected form:
+- anchor = G, with Global57 r G and r lane = next.root;
+- the leaf's path to G is leaf_membership56 followed by lane_path57.
+Not delivered: the checkpoint class witness in TxClass51, history57 over the corrected anchor, and general amounts.
+Status: target not yet established.
