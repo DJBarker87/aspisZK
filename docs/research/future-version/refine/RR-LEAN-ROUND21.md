@@ -9639,3 +9639,21 @@ verifierCharge40, about 0.15 in total), which reduces but does not remove the pe
 start in an HONEST prover's own transcript cannot contribute to the attacker's win event at all (the honest proof is
 not the forgery; check what the weak-mass event actually requires), which would remove it. (b) first.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 217 (partial, Sonnet worker): the honest chain reads priced by row; 0.164 units per observed payment remain (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers. One compile was killed by the
+memory cap and RESTRUCTURED rather than rerun with a larger cap (AGENTS.md resource rule 5): correct.
+Route (b) (honest starts cannot help the attacker's forgery) not proved and not refuted: the union bound over decoded
+starts charges honest and attacker reads alike; removing the honest ones needs a restricted prefixHit and a new
+HitInPrefix40; the informal argument (a forgery with a fresh first root never shares the honest frames) is not compiled.
+Route (a) proved (AspisRR217Chain): each of the 34 honest chain reads charged its own row's cap (charge_le_chainCap,
+entry_weight_le, chain_weight_perCall): perCall = 1,795,201*atom + 4*openingCap + 2*queryCap, 0.16363 to 0.16365 units
+of 2^-100 (was 34*capMax, about 0.963). prodN_weight_E, mean_freshKS_N_F, RR_end_N_comp_F (premises as before).
+Totals (units of 2^-100): n = 1, Q_H = 0: about 0.314 (inside t/2^100 for t >= 1); n = 1000, Q_H = 0: about 163.8;
+n = 1000, Q_H = 2^40: about 3.11e10, dominated by Q_H*capMax. The n = 1000, Q_H = 0 column uses the Q_H = 2^40 values
+as upper bounds for the minor terms (monotonicity assumed by the worker, not evaluated); the dominant term n*perCall is
+exact.
+Residue: about 0.164 units per OBSERVED payment plus 0.15 constant. Under the contract an attacker that watches many
+payments while doing little would not meet t/2^100, so the target is still not established. Round 218: route (b).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
