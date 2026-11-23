@@ -3269,3 +3269,29 @@ this point; citations of the note link must use the corrected form:
 - the leaf's path to G is leaf_membership56 followed by lane_path57.
 Not delivered: the checkpoint class witness in TxClass51, history57 over the corrected anchor, and general amounts.
 Status: target not yet established.
+
+## Lead review of round 58 (partial, Sonnet worker): the checkpoint class (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Five modules compiled in X21 (8 GiB cap, swap 0), exit 0; checker exit 0, "raised limits:
+none"; no co-author trailers.
+Item 1, done as a class with a conditional witness.
+- TxClass58 has constructors old (TxClass51) and checkpoint. checkpoint_step58 proves the vault frame from the adopted
+  owner-only data and owner-change rules (for any program other than Token), and sequence_solvency58 carries the class
+  into the sequence theorem. "The vault is not among the twelve accounts" is not used.
+- checkpoint_log_system58: every CPI the emitted instruction logs is a System builder call. This is stronger than
+  GoodLog.
+- tx_class58_checkpoint is the witness.
+REVIEW POINT: the witness takes a NEW premise, occurrence (every direct CPI of the root's body is a logged instruction
+of the run). The worker classes it as one direction of the proposed RuntimeCpi.children28 row, which is NOT adopted. As
+stated it is a runtime trust row that the owner has not adopted, so it may not stand as a modelling premise of a
+claim. The deposit (round 23) and withdrawal (round 53) witnesses link the source run to the physical tree through
+their observation hypotheses (Obs14, Obs53), not through such a row.
+Next round: derive occurrence for the checkpoint instruction by the same route as rounds 23 and 53. If that is
+impossible, compile why and state the minimal runtime row in plain words, so the lead can put it to the owner.
+checkpoint_class_satisfier58 is a consistency check of the structural premises, not a run of the emitted
+instruction. A source-shaped run is still owed: find_program_address and Array.each_ref lie on its path, and
+each_ref has no contract row.
+Item 2, part: leaf_to_global58 composes leaf_membership56 and lane_path57, giving the leaf's path to G under the
+hypotheses Global57 r G and r lane = next.root. These are not yet derived from a checkpoint run.
+Not delivered: the plan stage tying the stored global_root to G, history58, and general amounts.
+Status: target not yet established.
