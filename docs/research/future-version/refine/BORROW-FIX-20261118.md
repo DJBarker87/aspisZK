@@ -3295,3 +3295,40 @@ Item 2, part: leaf_to_global58 composes leaf_membership56 and lane_path57, givin
 hypotheses Global57 r G and r lane = next.root. These are not yet derived from a checkpoint run.
 Not delivered: the plan stage tying the stored global_root to G, history58, and general amounts.
 Status: target not yet established.
+
+## Lead review of round 59 (partial, Sonnet worker): occurrence, the plan stage, read/write mismatches (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Ten modules, each with one final clean compile in X21 (peak 0.45 GB, swap 0); checker
+exit 0, "raised limits: none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound and pinned emitted
+externals.
+Item 1. occurrence_not_forced59 compiles the obstruction. A root body made of one Token call satisfies row S and the
+success of every call, so no adopted row or observation constrains the physical tree's children from the source run.
+occurrence cannot be derived. The worker replaced it with AtSitesCk59 (if the emitted run succeeds, the physical root's
+direct children are at most three System calls), in the class of the deposit's AtSuccessfulSites26.
+LEAD CORRECTION (of my round 32 acceptance): AtSuccessfulSites26 and AtSitesCk59 both state the link from the source
+run to the physical call tree. The obstruction shows that this link IS the content of a runtime row, not a mere
+identification. Calling it "not a row" in round 32 was too lenient. Both are premises with the status of an
+unadopted runtime row until the owner decides. Candidate row (plain wording, to the owner via the landing lead's
+list): "A program makes no calls except the ones its own code asks the runtime to make." With it,
+checkpoint_log_system58 and the deposit's logged calls would discharge both premises; the next round must prove that
+derivation.
+find_program_address needs no new row (poolFind10 plus success as an observation). Two std rows are drafted as
+hypotheses only, not adopted:
+- arrayEachRef59: core array each_ref gives a reference to each element, in order;
+- arrayMapPool59: core array map applies the function to each element, in order, and returns the results in order.
+Item 2, done.
+- plan_stage59, plan_value59, checkpoint_run_plan59 and checkpoint_run_stored59: the checkpoint run gives Global57 r G
+  and stores global_root = G. The stored value is field by field Stored59 G pool deployment bump seq laneSeq, written
+  at accounts[9].
+- same_account59 and read_image59: the withdrawal derives the same account and reads the same image from an equal
+  value.
+FINDING (AspisCheckpointReadWrite59, compiled): the withdrawal tower of rounds 53 to 56 cannot read what the
+checkpoint writes, in three places:
+- its master has has_checkpoint = false;
+- its checkpoint sequence is 1 where the stored sequence is 0;
+- its lane sequences are 1 where a lane at index 2 stores 2.
+That tower therefore describes checkpoint and master images that no real checkpoint run produces, the same
+joint-real-satisfier failure as round 57's anchor. Every history built on it (history54 to history56) inherits this.
+Their vault-amount conclusions stand as theorems, but not as statements about a real deposit-then-withdrawal history.
+Next: the withdrawal tower parameterised over the master and checkpoint values (new files), then history60.
+Status: target not yet established.
