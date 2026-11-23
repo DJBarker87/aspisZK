@@ -3193,3 +3193,32 @@ are covered.
 Next: the note link (membership of the deposited leaf digest in the appended tree, nullifier and change), then
 general amounts.
 Status: target not yet established.
+
+## Lead review of round 55 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Six modules compiled once each in X21 (8 GiB cap, swap 0), exit 0; checker exit 0; raised
+limits verbatim "[('set_option maxHeartbeats 800000 in', 1)]" (history55, declaration-scoped with its reason); no
+co-author trailers. Round 54's stopped attempt ran inside a capped scope: cgroup peak 6.96 GB, and the 11.3 GB figure
+included mapped objects. The resource question is closed.
+Item 1, partly done.
+- Lamport premises: credit_obstruction55 shows that a third party crediting a shared account between the deposit and
+  the withdrawal falsifies l0..l7. history54 has no model on that branch, which an attacker can force. The fix is the
+  right one: history55 drops the l-premises, gives each execution its own lamport table, and threads the credit as a
+  lamports-only foreign transaction (lamp_class55). The deposit, failed transaction, credit and withdrawal go into
+  sequence_solvency51 with vault amounts 0, 1, 1, 1, 0. world_agreement55 identifies owner and data, not lamports.
+  The fee-payer premises are dropped.
+- Key premises: join_satisfier55 shows them jointly satisfiable at pair level, pre-funded page included. It is not yet
+  a satisfier of the whole package: the adopted rows and per-execution observation facts are still separate.
+- FINDING, cross: source_destination_obstruction55 shows that when the withdrawal pays out to the deposit's source
+  token account, the two witnesses' images at that key differ. history55 therefore covers only histories whose
+  withdrawal destination is not the deposit's source account. The withdrawer chooses the destination, so this is an
+  attacker-reachable branch with no model. Until it is fixed, every citation of history55 must state that scope. Next:
+  a withdrawal witness whose destination image's owner field is a parameter, so that cross can drop that case.
+Item 2, the note link: a FINDING with no Lean yet. In the round 53 withdrawal tower, the anchor root, nullifier digest,
+change commitment and checkpoint root are all the single parameter z. z is the page's first retained root, which is
+fixed before the deposit's leaf is appended. So the withdrawal witness cannot yet speak of the deposited note at all.
+This is a modelling restriction of the witness, not a premise to discharge. It needs:
+- a withdrawal tower with a separate anchor root, nullifier and change;
+- the Merkle membership of the deposited leaf in next.
+Item 3 (general amounts): not reached.
+Status: target not yet established.
