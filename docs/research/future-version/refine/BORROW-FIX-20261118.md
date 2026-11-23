@@ -3003,3 +3003,23 @@ Open, to be closed before this is cited as covering real histories:
    per pool), a frozen vault is an availability matter; but solvency should hold whether or not the vault is frozen,
    since freezing stops movement. Round 45 checks whether the assumption can be dropped and says so.
 Status: target not yet established.
+
+## Lead review of round 45 (partial, Sonnet worker): the Pool kinds preserve the clean vault configuration; the frozen-vault question needs an owner row (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 212 of 212 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) keep derived for all six kinds (tree45, keep45; receipts_transfer45: each kind's only Token instruction decodes as
+a transfer); no counterexample. sequence_solvency45 over TxClass45 has no keep premise. The kind class gains: trace
+(an adopted RUNTIME-CUSTODY21 instance), rules (a projection of the adopted RuntimeOwnerChange8 at atoms) and spl :
+transferPacks45, stated by the worker as the node-level form of the adopted poolAmount12 (SPL-LEGACY-EXEC21) and marked
+CANDIDATE. Lead: it may not stay a candidate silently; round 46 derives it from poolAmount12 or compiles exactly the
+clause poolAmount12 does not state, and only then is it classified.
+(2) token_in_class45 / history_in_witness45: a third-party transfer of 1 into the vault, threaded after a failed
+transaction (the source's own balance change not modelled).
+(3) history_deposit_witness45: the real ExistingSamePage deposit, then a failed transaction, threaded through
+Transactions13. The withdrawal is not in the tuple (both witnesses close their input images existentially).
+(4) The not-frozen assumption cannot be dropped with the adopted rows: it is used in NonNative3 of every kind
+antecedent, TokenEffects4 and AmountDomain6. Lead: solvency of a frozen vault needs the standard SPL behaviour that the
+Token program refuses any transfer, burn or close involving a frozen account. That is a candidate row for the owner
+(row F), recommended for adoption; until then the claim is stated for an unfrozen vault, and the owner's decision that
+the freeze authority is availability trust stands.
+Status: target not yet established.
