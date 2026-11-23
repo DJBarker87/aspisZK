@@ -9430,3 +9430,18 @@ lemmas between two descriptions of the same run, not new probability.
 Remaining premises of RR_end_collision_partition_N_average_adv: viewBudget, advBudget, inventory, terminal,
 0 <= eps_terminal.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 205 (partial, Sonnet worker): the chain-to-view bridge; stage failures reduced to three events (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. X20 clean (106 of 106); checker exit 0; "raised limits: none"; no co-author trailers.
+Proved (bridge, round 204's open item): chain_prefix_log (the chain's log through stage m+1 is viewN followed by the
+stage program's log), chain_ref / chain_ref_log (on GoodTape, injective salts and no TouchLab, the chain is unchanged
+when call m's label block is replaced; its log is round 198's reference view), lazyG_pre / stage_le_lazy / stage_lift
+(the stage failure is at most the lazy mean of one program, with the label average inside the complete-oracle
+quantity SFail, given a complete-oracle bound hb not yet discharged). not_fresh_decomp / fail_le_events /
+sfail_le_events reduce SFail pointwise to three events: NHe (a tree node address in the view log), LFe (a
+non-installed leaf address, positions 0 and 1, in the view log), ALe (an address twice in the tree log).
+None of the three is bounded yet; no charged term added. LFe is not covered by an existing lemma (round 195's
+average_outside is on Ktau, round 199's guess lemmas on other addresses); it must be charged and added to the table, or
+shown inside TouchLab/Outside by an oracle-change lemma Ktau vs Kst. ALe is expected inside Collision (rounds 201/202).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
