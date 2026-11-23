@@ -3167,3 +3167,29 @@ the current class (TxClass51) with row F and tag12Packs47 at their constructed e
 witness is not built: relative_whole_and_consistent23 still closes its lane, page and root images existentially.
 (3) Not reached; no image conflict found or tested.
 Status: target not yet established.
+
+## Lead review of round 54 (Sonnet worker): deposit witness with images, account agreement, a three-transaction history (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 16 modules compiled once each in X21 (MemoryHigh 6 GiB, MemoryMax 8 GiB, swap 0), exit 0; checker exit 0;
+raised limits verbatim "[('set_option maxHeartbeats 800000 in', 2)]", both declaration-scoped with reasons
+(relative_coherent54w, history54; projection steps over the 8- and 17-account tables, no concrete hash or tree
+reduced); no co-author trailers; axioms propext, Classical.choice, Quot.sound and pinned emitted declarations.
+Statement read in full: history54 (AspisHistoryTop54.lean:29). Its conclusion starts with exists z, so the lane digest
+is obtained, not assumed; it threads the deposit, a failed transaction and the withdrawal through Transactions13 into
+sequence_solvency51, with rootD.post = rootW.pre and vault amounts 0, 1, 1, 0.
+New premises: k0..k7, cross, l0..l7 (JOIN), bg15 and the fee-payer facts (DOMAIN). Each is an identification between
+two executions of one world, or a fact about the account set. None constrains what an attacker submits. One lamport
+table serves both executions, with the l-equalities for the shared accounts. A real run satisfies this only if the
+deposit leaves the shared accounts' lamports unchanged.
+Required next round (joint real satisfier rule): exhibit one source-shaped pair of executions that satisfies the
+whole premise package of history54 jointly, including the l-equalities, cross and the fee-payer facts. Check every
+branch an attacker can force: a pre-funded page, and a third party moving lamports into a shared account between the
+deposit and the withdrawal. If a branch has no satisfier, state the premise on what the deposit actually changes.
+Resource note: the stopped history54 attempt reached about 11 GB resident, above the 8 GiB slot. The next round states
+whether that attempt ran inside a capped scope. Every attempt, stopped ones included, runs in one.
+Accepted limits, as the record states them: the withdrawn note is not tied to the deposited note (the withdrawal's
+public values are all z). Amounts are literal. The failed transaction is empty. Only V1 and one lane at index 1 to 2
+are covered.
+Next: the note link (membership of the deposited leaf digest in the appended tree, nullifier and change), then
+general amounts.
+Status: target not yet established.
