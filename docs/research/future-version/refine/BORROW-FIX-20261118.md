@@ -2894,3 +2894,24 @@ transfer). This is the identification 4(c) the join statement intends; it is a c
 a weakening of the security claim. Round 40 restates and re-proves both statements and builds witnesses on all three
 branches.
 Status: target not yet established.
+
+## Lead review of round 40 (Sonnet worker): System-created deposit statements corrected; witnesses on all three helper branches (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 43 new modules clean in X21 (177 of 177 on the branch); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Correction of round 39's finding: HelperLink40, LastSystemCopyRow40, ReadBack40 and SysMetas40 add "tok is not a System
+call", so with PrefixShape26 (every call in sys is a System call) sys is the maximal System prefix; body_unique40 proves
+that decomposition unique. No other all-decompositions premise was found in the antecedents. Before/after: Antecedent38
+and Antecedent33 imply the new antecedents (a genuine weakening); conclusions unchanged.
+deposit_layer1_40_genesis and deposit_layer1_40_rollover, with Layer 2 plugs, relative to row S. Joint witnesses on
+all three helper branches for both: create_account (genesis_system_witness40c, rollover_system_witness40rc, reusing
+rounds 38 and 33), transfer + allocate + assign (40t, 40rt) and allocate + assign (40a, 40ra), pre-funded tuples with
+balance observations consistent with the transfers. Hypotheses: adopted rows, the two builder projections, builder
+equations and observations at the tuple's own arguments, domain conditions.
+Classification: HelperLink40 is identification 4(c) of the join statement, not a row; row S remains the only pending
+owner item for these two statements.
+Deposit standing after round 40: ExistingSamePage complete and lifted (item 17); FreshGenesis and FreshRollover with a
+program-owned page complete on adopted rows (second and third lifts recommended, with the owner); FreshGenesis and
+FreshRollover with a System-created page complete relative to row S on all three branches. Withdrawal complete
+relative to row E, both registry branches.
+Status: target not yet established.
