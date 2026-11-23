@@ -97,3 +97,20 @@ block decomposition of the run. Round 6 does the two generic upgrades first: the
 block decomposition for genR2 (as round 193's canonBlocks for genN); then the lead decides whether the terminal-arm
 chain is re-proved for genR2 or made generic in a campaign interface that both runs satisfy.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 6 (partial, Sonnet worker): the inequality partition; genR2 blocks; the CampaignShape interface (23 November 2026)
+
+Accepted as a partial round. Seven modules clean in X20; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) RR_end_collision_partition_le: round 170's partition with the census premise "samplerReads H T <= Q_S"; equality
+was used only pointwise as an upper bound, so none of the 55 equality-carrying modules needs porting.
+(2) genR2's block decomposition (canonG, GoodG, canonG_facts, genR2_blocks, call_shapeR2, entry_classification, viewB
+with viewB_congr / viewB_update).
+(3) CampaignShape (locality, public output, sampler-length bound, the structural END premises, per-call addresses);
+shapeN (genN, inventory included) and shapeR2 satisfy it; shape_end_le is the END theorem for ANY shape. Of the 224
+genN-specific theorems, 58 become generic with the compiled shape, 157 with salt, call-record and sampler-log fields
+added, 183 with the address layout (counted by statement and direct use, not re-proved).
+Open: ShapeInventory(shapeR2): every honest save identified with a leaf whose salt is the table answer at the accepted
+attempt's address. Lead's direction: extend CampaignShape with the salt, call-record, sampler-log and address-layout
+fields so the main chain can be stated once over it (157-183 of 224 generic), rather than re-proving genN material
+on genR2.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
