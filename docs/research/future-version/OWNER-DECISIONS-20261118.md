@@ -481,3 +481,14 @@ redeploy; the contract unchanged.
 Scope: the change is made in BOTH the prover's and the verifier's Merkle node hashing (the prover builds the trees).
 The new node format is validated first at model level (the proof's decoder must reject every node input) before any
 code changes. The 100-bit target and the contract are unchanged.
+
+## 30. Rust core library row StdOptionEqQM31 ADOPTED (owner, 23 November, in the privacy lead's session, relayed)
+
+Question put: approve the standard-library row StdOptionEqQM31 (recommended yes). Answer, verbatim: "yes".
+The row, in projection form (argument-determined; no totality claim): whenever the emitted Option<QM31> equality (core
+Option PartialEq at aspis_core::field::QM31) returns a value, that value is the decision of equality of the two
+options. Lean form (evidence/pv-i3-20261118/lean/CompilerRowOptEq35d.lean on codex/pv-cref-poseidon-20261121):
+  for all a b : Option QM31 and r : Bool, Option.PartialEq.eq QM31.PartialEq a b = ok r -> r = decide (a = b).
+Why it needed its own answer: items 14 and 23 cover Option equality at integer widths; QM31 is a four-limb struct.
+One call site: the b1 helper-sum test of build_with_helper_mode (o != Some(ZERO)). It covers no other struct type and
+does not assert that the call returns.
