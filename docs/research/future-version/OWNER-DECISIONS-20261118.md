@@ -323,3 +323,28 @@ contracts/CoreOptionResultCombinators_poolThenSomeUsize24.lean, a return equatio
 (core.bool.Bool.then_some b value = ok (if b then some value else none)), precondition none. Same class as item 14.
 Used by the withdrawal Layer 1 theorem (withdraw_layer1_24, withdraw_layer1_25). Scope: this row only; it lifts no
 suspension.
+
+## 19. VAULT-CONS lifted for the one-withdrawal transaction ONLY (owner, 21 November, in the landing lead's session)
+
+Question put: the withdrawal's vault-accounting proof is complete on adopted rows (item 18 the last); it shows a
+one-withdrawal transaction moves exactly the counted amount out of the vault and leaves every other account it does not
+name unchanged; it does NOT show the withdrawal was entitled, which is the soundness proof and is still open. Answer:
+lift for that case (the recommendation).
+
+COVERS exactly the scope stated in BORROW-FIX round 25's record (refine/BORROW-FIX-ROUND25-20261118.md, answer (3)):
+the withdrawal execution kind (the terminal handler, ASQ8 route) at pin 25693841f3e, withdraw_layer1_25 : Statement25
+with its six physical clauses and source-determined values (both registry authentication branches), and ONE committed
+transaction whose sole root is this withdrawal with exactly one Pool invocation, under the named transaction facts;
+concluding the solvency inequality and a positive debit equal to the counted debits. RESTS ON adopted rows only
+(Fixed10; items 11 to 15 and 18; the RuntimeCpi metas clause; the earlier entry, borrow, copy, amount, write and
+stack-height rows), the 17-account domain conditions, the accepted depth observation and runtime identification, and
+the finite-consistent observation boundary. NOT COVERED: entitlement (the verifier's acceptance reasons, soundness);
+transactions with other root instructions; other execution kinds; sequences; P1-ACC, STATE-RAW, VAULT-CONFIG.
+At the time of the answer the joint witness exercised the V1 registry mode; a V2-mode witness was added later
+(BORROW-FIX round 37).
+
+## 20. Runtime row (candidate S, SystemBodies26) ADOPTED (owner, 21 November, in the landing lead's session)
+
+"A call to the System program changes only the accounts named in that call, and the program makes no further calls."
+Class: Solana runtime (the native System program). Needed by the deposits whose page is created through the System
+program (BORROW-FIX rounds 26 to 40). Scope: this row only; it lifts no suspension by itself.
