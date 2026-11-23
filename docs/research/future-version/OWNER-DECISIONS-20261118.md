@@ -323,3 +323,66 @@ contracts/CoreOptionResultCombinators_poolThenSomeUsize24.lean, a return equatio
 (core.bool.Bool.then_some b value = ok (if b then some value else none)), precondition none. Same class as item 14.
 Used by the withdrawal Layer 1 theorem (withdraw_layer1_24, withdraw_layer1_25). Scope: this row only; it lifts no
 suspension.
+
+## 19. VAULT-CONS lifted for the one-withdrawal transaction ONLY (owner, 21 November, in the landing lead's session)
+
+Question put: the withdrawal's vault-accounting proof is complete on adopted rows (item 18 the last); it shows a
+one-withdrawal transaction moves exactly the counted amount out of the vault and leaves every other account it does not
+name unchanged; it does NOT show the withdrawal was entitled, which is the soundness proof and is still open. Answer:
+lift for that case (the recommendation).
+
+COVERS exactly the scope stated in BORROW-FIX round 25's record (refine/BORROW-FIX-ROUND25-20261118.md, answer (3)):
+the withdrawal execution kind (the terminal handler, ASQ8 route) at pin 25693841f3e, withdraw_layer1_25 : Statement25
+with its six physical clauses and source-determined values (both registry authentication branches), and ONE committed
+transaction whose sole root is this withdrawal with exactly one Pool invocation, under the named transaction facts;
+concluding the solvency inequality and a positive debit equal to the counted debits. RESTS ON adopted rows only
+(Fixed10; items 11 to 15 and 18; the RuntimeCpi metas clause; the earlier entry, borrow, copy, amount, write and
+stack-height rows), the 17-account domain conditions, the accepted depth observation and runtime identification, and
+the finite-consistent observation boundary. NOT COVERED: entitlement (the verifier's acceptance reasons, soundness);
+transactions with other root instructions; other execution kinds; sequences; P1-ACC, STATE-RAW, VAULT-CONFIG.
+At the time of the answer the joint witness exercised the V1 registry mode; a V2-mode witness was added later
+(BORROW-FIX round 37).
+
+## 20. Runtime row (candidate S, SystemBodies26) ADOPTED (owner, 21 November, in the landing lead's session)
+
+"A call to the System program changes only the accounts named in that call, and the program makes no further calls."
+Class: Solana runtime (the native System program). Needed by the deposits whose page is created through the System
+program (BORROW-FIX rounds 26 to 40). Scope: this row only; it lifts no suspension by itself.
+
+## 21. SPL Token row (candidate F) ADOPTED; items 18 and 20 confirmed (owner, 23 November, in the soundness lead's session, relayed)
+
+Owner's answer, verbatim "yes to all 3", given directly after a list stating three candidate rows word for word:
+row E ("Turning a true/false value into an optional value never fails.", already item 18), row S ("A call to the
+System program changes only the accounts named in that call, and the program makes no further calls.", already
+item 20), and row F, adopted here as item 21:
+
+"The Token program refuses any transfer, burn or close that involves a frozen token account." Class: SPL Token
+(standard Token program behaviour). No Lean contract yet; BORROW-FIX writes it. Consequence: the not-frozen assumption
+can be removed from the vault solvency claim; the owner's earlier decision that the freeze authority is availability
+trust is unchanged. Scope: this row only; it lifts no suspension.
+
+## 22. VAULT-CONS lifted for all six one-instruction transaction kinds (owner, 23 November, in the soundness lead's session, relayed)
+
+Question wording: "Lifting a kind means a one-instruction transaction of that kind joins the plain deposit (already
+lifted) under the solvency theorem; nothing else changes." The owner ticked all three options:
+1. Pool-owned new or rollover page: deposits to a new first page or a rollover page that the Pool already owns and has
+   zeroed (BORROW-FIX rounds 29 and 34; no System call).
+2. System-created pages: deposits whose new first page or rollover page is created through the System program, on all
+   three creation paths (BORROW-FIX round 40; uses item 20).
+3. Withdrawal: the one-instruction withdrawal, registry modes V1 and V2 (rounds 25 and 37; uses item 18). This
+   confirms item 19.
+With item 17 (the existing-page deposit), all six one-instruction kinds are lifted (layer2_all_kinds41, transaction
+witnesses tx_witness42_*).
+
+SCOPE: one Pool instruction per transaction. NOT multi-instruction transactions; NOT other Pool instructions (transfer
+among them); NOT a claim about real sequences or histories (the sequence theorem still has open witnesses); NOT
+entitlement or verifier soundness; P1-ACC, STATE-RAW and VAULT-CONFIG unchanged. The 100-bit target is not affected
+and is not yet established.
+
+## 23. Item 14 covers every width (owner, 23 November, in the landing lead's session)
+
+Question put: item 14's Lean form was written at 64-bit; the privacy lane needs the same statement at 32-bit; does
+item 14 cover 32-bit as well? Answer: yes, any width (the recommendation). Item 14 ("Comparing two optional whole
+numbers for equality never fails and gives the right answer.") therefore also covers StdOptionEqU32
+(evidence/pv-i3-20261118/lean/CompilerRowValueEntry22.lean on codex/pv-i3b-20261118: Option U32 equality returns
+ok (decide (a = b)) for every pair), a return equation like item 14's, precondition none. No other row is changed.
