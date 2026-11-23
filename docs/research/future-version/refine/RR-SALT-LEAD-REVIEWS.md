@@ -24,3 +24,20 @@ up to 3 (families), the non-zero seed adds a factor 1 + O(A/2^256), and the seed
 remain of order Q*n/2^250 or smaller; no bit figure is derived here. Next: a fixture with attempt and family
 coordinates in the address, and the oracle-relabelling transport.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 2 (partial, Sonnet worker): the real-shaped salt fixture (23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+Proved (AspisRRSalt2Fixture): the fixture with coordinates (call, attempt < 8, family 0x71/0xf1/0x72, index) whose
+address is the real 138-byte input (saltFrame_eq_realInput); realAddr_injective (given distinct attempt seeds) and
+realAddr_family_injective (the three families of one seed have distinct addresses); nz_attempt_seeds_not_injective:
+seed-collision mass <= 4n(8n - 1)/(2^256 - 1) with seeds uniform on non-zero values. touch_real_imp_seed_guess: every
+real address ends in its attempt's seed, so touching any family's address guesses the seed (nz_seed_guess: at most
+1/(2^256 - 1) per query; multiplier at most 8 per call, no family factor).
+Conditional, to be discharged: adaptive_seed_guess assumes the adversary's view does not depend on the guessed seed;
+for the real run this is the seed-independence argument of rounds 193-195 (viewN, seed_fresh_given_view), which must
+be re-proved for the real run, not assumed.
+Not yet: the real run (three families, the non-zero rejection, up to 8 attempts) as a model program; the remaining
+events (Outside, NodeHit, salt collision, LFe, ALe, FreshKS) for it; the oracle relabelling; the shared-seed
+dependence across families versus the model's independent seeds.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
