@@ -186,3 +186,28 @@ Not delivered:
 - PartialTree with a parametric tag;
 - the removal of WOK.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 11 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Three X20 compiles exit 0 (about 4.8 GiB peak, swap 0); checker exit 0, "raised limits:
+none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered:
+- The tree laws and the lazy-chain equality with the node tag as a parameter (AspisRRSalt11TreeT; at 0x12 they are
+  the earlier ones).
+- genR3: up to 8 attempts, each with the three family trees and the challenge read. The payload words, challenge
+  address and reply are arbitrary functions of the call's own chain. This removes WOK for genR3, as round 9's review
+  required.
+- lazy_callCodeR3 and R3_call_split: the per-call stage chain.
+- R3_call_node_after (AspisRRSalt11Node.lean:415). For every history, tape, cache log and tag, the mass that some tree
+  stage of one call is non-fresh is at most nodeTotal(|vl0| + Qp) plus the residual OthK.
+Statement read in full. OthK is defined concretely: the first non-fresh stage whose cause is not a node address
+already in the cache. It is the remainder that is NOT bounded yet, so R3_call_node_after is a reduction, not a bound
+on NodeHit.
+Size: nodeTotal(q) = ((24(q+1) + 524,288 * 276) * 262,143)/2^256. Honest prefix reads cost about 2^-233 each, so at
+n = 1000 and Q = 2^40 the total is about 7.6e-26 units of 2^-100.
+Not delivered:
+- the campaign-level chain for genR3 (the number of stages depends on the stopping attempt, so round 201's
+  fixed-length chain does not transfer);
+- the bound on OthK: its leaf-cache part (TouchLab restated over genR3) and its in-tree alias part;
+- genR2_touch_free over genR3 without WOK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
