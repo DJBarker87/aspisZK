@@ -3044,3 +3044,21 @@ a constructed exec that knows only the root's own call nodes (joint satisfiabili
 System-created kinds: their System legs are existentially closed in rounds 38-40, so the owner rows at those atoms
 cannot be checked; the witnesses must be reopened.
 Status: target not yet established.
+
+## Lead review of round 47 (partial, Sonnet worker): the Pool emits only TransferChecked; System-created kind witnesses (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 230 of 230 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Owner decisions since round 46 (OWNER-DECISIONS on future-version): rows E (item 18), S (item 20) and F (item 21,
+"The Token program refuses any transfer, burn or close that involves a frozen token account.") adopted; VAULT-CONS
+lifted for all six one-instruction kinds (items 17, 19, 22).
+(1) Every Token instruction of the six kinds has first byte 12: the emitted SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT
+(Funs.lean line 19556) is the one pushed in the deposit plan (19855) and the withdrawal plan (26300). tag3Packs46 is
+dropped for the kinds; the Token clause rests on the adopted poolAmount12 and execLink46 (identification 4(c));
+tag12Packs47 is its projection. TxClass47, sequence_solvency47.
+(2) Partial: late_encode_gen47, withdrawal_result_validation47 (old index 2, result index 3) and layout_from_page47; the
+witness tower of rounds 19-25 is still fixed at next_leaf_index 1 and must be re-proved over a given two-leaf tree.
+No deposit-failed-withdrawal tuple yet.
+(3) tx_class47_genesisSystem and tx_class47_rolloverSystem on the create_account branch (the owner-change row at the
+page is proved, not assumed). The pre-funded branches are not done at the kind-class level.
+Not checked: that the round 45/46 witnesses transfer to TxClass47.
+Status: target not yet established.
