@@ -3078,3 +3078,23 @@ Lead: the missing fact is standard Token behaviour ("Freezing or thawing a token
 frozen."); it is put to the owner as candidate row G. Freeze and thaw are signed by the mint's freeze authority, which
 is already adopted as availability trust (OWNER-DECISIONS-20261117 item 1); row G concerns only what those calls change.
 Status: target not yet established.
+
+## Lead review of round 49 (partial, Sonnet worker): row F corrected against the source; the not-frozen assumption removed for the six Pool kinds (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 12 new modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Source check (pinned SPL Token processor.rs, sha256 verified against the recorded one; lines 227-251, 586-603, 671-709,
+713-753 quoted): transfer (249-251) and burn (601-603) refuse a frozen account; process_close_account (671-709) has NO
+frozen check (it requires a zero non-native balance). frozenRefuses48 and item 21's adopted wording ("transfer, burn
+or close") overstated the source. CORRECTION: the lead put row F to the owner without checking it against the source.
+The owner restated item 21 the same day (23 November): "The Token program refuses any transfer or burn that involves a
+frozen token account." frozenRefuses49 (transfer and burn only) is the contract; frozenRefuses48 is superseded. No
+proof in this lane used the close clause.
+freezeThawState49 states row G (owner, item 25). With them, the not-frozen assumption is removed for all six Pool kinds
+(full_of_weak per kind; Tx49 / TxClass49 carry the weakened antecedents; NonNativeShape48 and Live11 are domain
+conditions replacing NonNative3); thaw_amount49 closes frozen_amount_gap48. sequence_solvency49.
+Remaining: the third-party Token class still carries AmountDomain6 and the NonNative3 domains; frozen_gap_unrelated49
+shows rows F, G and amountEffect3 leave a frozen vault's amount undetermined across a Token instruction that is not
+freeze, thaw, transfer or burn. The worker's candidate row H ("The Token program changes a frozen token account only
+by thawing it or closing it.", source cited in the record) was put to the owner and ADOPTED on 23 November. Round 50
+uses it.
+Status: target not yet established.
