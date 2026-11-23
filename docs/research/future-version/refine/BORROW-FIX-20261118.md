@@ -2871,3 +2871,26 @@ Deposit modes now: ExistingSamePage complete (lifted, item 17); FreshGenesis and
 page complete on adopted rows (second and third lifts recommended); FreshGenesis and FreshRollover with a
 System-created page relative to row S, zero-lamport branch witnessed.
 Status: target not yet established.
+
+## Lead review of round 39 (Sonnet worker): FINDING, the System-created deposit statements are vacuous on the pre-funded branches (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a finding round. 134 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Branch conditions (emitted create_or_allocate_pda_copy_v1, X21 Funs.lean): create_account when the page holds zero
+lamports (line 17968); transfer + allocate + assign when it holds lamports and a rent deficit remains (17979-17980);
+allocate + assign when it holds lamports and no deficit (builders at 18024, 18034).
+FINDING (compiled: genesis_prefunded_unsat38, rollover_prefunded_unsat33, helperLink_prefix_false38/31): Antecedent38
+and Antecedent33, with systemMetas33 and a nonzero page balance, imply False. Cause: HelperLink31/38 quantifies over
+EVERY decomposition root = Body26 sys tok rest whose System prefix has the right shape; when the helper makes two or
+three System calls, the decomposition with only the first call in sys also fits, so the link demands two lengths at
+once. The two statements therefore say nothing about the pre-funded branches, which anyone can trigger by sending
+lamports to the page address before the deposit. Round 31's helperInstrs_unique32 checked uniqueness of the
+instruction list, not of the decomposition, and missed this; the lead's acceptance of rounds 31, 33 and 38 is
+corrected accordingly: deposit_layer1_33 and deposit_layer1_38 are sound but cover the zero-lamport branch only.
+No lift is affected: neither statement was lifted (both wait on row S), and the program-owned rounds 29 and 34 do not
+use HelperLink.
+Ruling (lead): restate HelperLink, ReadBack and LastSystemCopyRow on the canonical decomposition, the one in which sys
+is the MAXIMAL prefix of System calls of the entry body (equivalently, tok is the first non-System call, the Token
+transfer). This is the identification 4(c) the join statement intends; it is a correction of a mis-stated premise, not
+a weakening of the security claim. Round 40 restates and re-proves both statements and builds witnesses on all three
+branches.
+Status: target not yet established.
