@@ -386,3 +386,15 @@ item 14 cover 32-bit as well? Answer: yes, any width (the recommendation). Item 
 numbers for equality never fails and gives the right answer.") therefore also covers StdOptionEqU32
 (evidence/pv-i3-20261118/lean/CompilerRowValueEntry22.lean on codex/pv-i3b-20261118: Option U32 equality returns
 ok (decide (a = b)) for every pair), a return equation like item 14's, precondition none. No other row is changed.
+
+## Note on contract-file labels (landing lead, 23 November)
+
+contracts/RuntimeOwnerChange8.lean still opens with "NAMED PENDING runtime row; NOT adopted." That label is out of
+date: the row is ADOPTED in its corrected form (this file, the 18 November decisions, entry 4). The contract file's
+sha256 is recorded in compile receipts, so the file is left byte-identical and this note is the correction. The same
+applies to the remark in contracts/RUNTIME_CUSTODY21_rawForeignWrite16.lean that names it pending.
+
+Contract files that are projections of an adopted row, not new rows (BORROW-FIX round 33):
+contracts/SdkInstructionBuilders_systemMetas33.lean and contracts/SdkInstructionBuilders_systemMetasExist33.lean, both
+projections of the adopted SdkInstructionBuilders row ("bytes and metas"), quoting solana-system-interface 1.0.0
+src/instruction.rs.
