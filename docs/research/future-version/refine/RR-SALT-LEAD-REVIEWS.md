@@ -143,3 +143,24 @@ FreshKS with the real census.
 Note: on 23 November the owner decided to domain-separate Merkle node hashing in the prover and verifier (new tag,
 new pin). The node grammar 0x12 || l || r will change; keep the tag a parameter of the tree model from now on.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 9 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0, "raised limits: none", no co-author trailers.
+Delivered: the tree grammar with the node tag as a parameter (nodeAddrT, famLogT, CampaignShape3T; at 0x12 equal to
+round 8's functions; the honest program still builds with 0x12); the staged oracle Kst3 and touch_to_ref over any
+shape with ShapeOK (no Hilbert choice); the probability half of TouchLab: genN_touch_mass3 at most
+Q/2^256 + 262,144 Q/2^256, genR2_touch_mass3 at most 8Q/(2^256 - 1) + 6,291,456 Q/2^256 (Q the view-length budget
+before call m).
+Size against the contract: about Q * 2^-233 per call, so n Q 2^-233 in all. Q here counts the whole view, honest reads
+included, at about 2^-233 each, far below 2^-100 per unit of attacker work for every realistic n. Not a
+capMax-style charge.
+Statement read in full: the event bounded is Injective sigma AND Injective vf AND TouchLab3. The non-injective
+complements are therefore NOT in this term and must appear in the charging table. Seed collisions are already there as
+C(n,2)/2^256. The vf (staged value field) collision term must be added explicitly.
+Scope: genR2_touch_mass3 assumes WOK, a payload table that does not depend on the oracle. The real prover's
+challenge-dependent words fail WOK, so this theorem does not yet apply to the real run (the record says so). The lazy
+chain that removes WOK is the next obligation.
+Not delivered: the probability half of NodeHit (only the counting term genR2_node_guess, 6,291,432 |qs|/2^256), genR3
+and the lazy chain.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
