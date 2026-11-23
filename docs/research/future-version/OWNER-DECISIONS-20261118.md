@@ -398,3 +398,17 @@ Contract files that are projections of an adopted row, not new rows (BORROW-FIX 
 contracts/SdkInstructionBuilders_systemMetas33.lean and contracts/SdkInstructionBuilders_systemMetasExist33.lean, both
 projections of the adopted SdkInstructionBuilders row ("bytes and metas"), quoting solana-system-interface 1.0.0
 src/instruction.rs.
+
+## 24. The production wallet pinned at its current version, with one extraction root (owner, 23 November, in the landing lead's session)
+
+Question put: the privacy proof needs to show that the wallet passes the right public statement to the prover; today
+that is an assumption, because the wallet code is not part of the pinned, extracted code. Proposal: pin the wallet as it
+is now (the version that passed devnet run 5; the only difference from the pinned client is the wallet crate itself)
+and extract the one wallet path that builds the statement and calls the prover, so that the assumption becomes a proved
+fact; any later wallet change would need a pin move. Answer: pin and extract (the recommendation).
+
+Pinned: branch aspis/wallet-20261117 at 5ab5e512c1f. Between client pin aee17fea8c4 and that commit, only
+crates/aspis-wallet differs. Extraction root to add: the wallet's spend path (crates/aspis-wallet/src/spend.rs, the
+prove function, which rebuilds the public statement from the stored request and compilation and calls
+prove_for_publication_os; its caller session.rs). No program or client-library code changes; nothing is deployed. Open
+wallet items (the re-proof second signature, the paired timing gate) will need a pin move if they change the wallet.
