@@ -9830,3 +9830,31 @@ Item 3: the table of obligations 1 to 15 is in the record.
 Next: a campaign model with submissions interleaved with payments, and the white-box composition reusing RR-KS's
 decoder lemmas.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 226 (partial, Sonnet worker): the interleaved campaign model (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Compiles exit 0 in X20 (swap 0); checker exit 0; "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, done.
+- CampNK n k and genNK interleave adversary reads, n payments and k submissions in any order. Each submission is
+  verified on the shared oracle, and its bit is returned.
+- genNK_ofCampN and run_genNK_ofCampN reduce genNK to round 196's genN at one submission with all payments first, for
+  the log, the origins and the visits.
+Item 2, part.
+- run_seq_log, run_lift_track and verifier_pass_log: each verifier pass is a verifier-origin segment of the log.
+- Correction accepted: repeat_second_pass_first_read_verifier compiles the brief's decoder lemma as FALSE. If the same
+  input is submitted twice, every read of the second pass, its forged start included, was first read by the first
+  pass, with no Coll, DomainPrefixAnswer or Ev involved. The supportable form is that a forged start first read by an
+  earlier pass j is one bad-start event, charged once to pass j's verifierCharge40, not again to each later pass. The
+  record states it; it is not yet proved.
+Item 3: sizes only, no genNK bound.
+- (A) The proved black-box sum exceeds Q_H + k by about 15.7 k(k-1).
+- (B) The KS-campaign form under NodeSep is about 0.152 per submission.
+- (C) The KS ev constants are about 25.9 per submission.
+REVIEW POINT: (C) is about 25.9 units per submission, while the RR-KS rounds 5-8 summary in the owner decision of
+23 November said "a submitted proof is worth about 2.6 attacker queries (about 1.4 bits short)". The next round must
+reconcile the two: either (C) uses an earlier, looser charge, or the owner was given too small a figure. Until then,
+no shortfall figure for the present format is quoted anywhere.
+Not delivered: the origin-weighted FreshKS score for genNK, the port of rounds 223 and 224 (entry classification,
+first-read argument) to genNK, and the campaign bound on both routes.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
