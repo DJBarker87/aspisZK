@@ -448,3 +448,16 @@ release-build tests and a devnet rerun pass before the new pin is used; no progr
 "The Token program changes a frozen token account only by thawing it or closing it." Context given: with items 21
 (restated) and 25 it removes the last not-frozen assumption, for histories containing third-party Token transactions;
 a non-empty vault cannot be closed. Scope: this row only; it lifts no suspension.
+
+## 28. Browser prover speed: profile, build settings, and proving during approval (owner, 23 November, in the privacy lead's session, relayed)
+
+Asked for ways to speed up the prover "without losing the formal work", the owner answered "yes do the profile and 1
+and 2" to:
+(0) a profile: one run with the prover's built-in stage timers, native and in the browser;
+(1) build settings only, no source change: WebAssembly simd128 and bulk-memory, opt-level 3, LTO, codegen-units 1;
+gate: the fixed-entropy browser proof stays byte-identical to the native one and passes the pinned native verifier;
+(2) hiding the wait in the flow: start proving once the amount and recipient are fixed, while the user reads the
+confirmation and approves; a wallet change (order of steps), hence a wallet pin move; the prover and its proofs are
+untouched. Conditions from the privacy lead: a proof started before approval reserves a nonce, and a cancelled
+reservation is burned, never released or reused; the output-lane check before proving stays as it is.
+Not approved (listed only): faster function rewrites under the byte-identity gate; threads.
