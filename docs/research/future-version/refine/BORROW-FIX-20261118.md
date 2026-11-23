@@ -2631,3 +2631,33 @@ system (not in Antecedent26; to be added to the statement or derived).
 Open: no clause of Statement26 .genesis is proved yet; the System-call genesis preparation and the rollover mode (row
 S) are untouched. No suspension is lifted.
 Status: target not yet established.
+
+
+## Round 29
+
+Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode with the program-owned page the tail is `layer2_of_local26` through `deposit_layer2_plug29`, whose Layer 1 input is the proved `deposit_layer1_29`. Answer (3): every clause of the conclusion of `Statement26 .genesis` is proved from the same antecedent for the program-owned zeroed preparation (`Statement29` = `Antecedent26 .genesis` plus the page-owner conjunct `PageProgramOwned29`, with `CpiFrames26`; `SystemBodies26` is not taken because no System call occurs). Depth, vault PDA, TransferChecked and its fields, SourceSites26, the receipt, RootSuccess, Endpoints4, Frames4 (the lane and page-prefix write guards derived from the emitted fit checks and the Token-call unpassed-account clause), Nested4, TokenEffects4 and Scope4 compile; no clause is false in this mode. `genesis_witness29` shows the round 28 tuple satisfies the restricted antecedent and `CpiFrames26`. The system-owned-page genesis case and the rollover mode are untouched and still need candidate row S.
+
+[Round record](BORROW-FIX-ROUND29-20261118.md), [receipts](BORROW-FIX-ROUND29-20261118-evidence/COMPILES.json), [ordered search path](BORROW-FIX-ROUND29-20261118-evidence/LEAN-PATH.txt).
+
+landing check exits 0.
+
+Status: target not yet established.
+
+## Lead review of round 29 (Sonnet worker) and acceptance of the FreshGenesis (program-owned page) deposit result (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 25 modules, clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+deposit_layer1_29 : Statement29 is PROVED: every clause of the Statement26 .genesis conclusion (depth, vault PDA,
+TransferChecked and fields, SourceSites, receipts, RootSuccess, Endpoints4, Frames4, Nested4, TokenEffects4, Scope4)
+from Antecedent26 .genesis restricted by PageProgramOwned29 (the page account's entry owner is the Pool, i.e. the
+program-owned zeroed preparation; no System call) and without SystemBodies26. Frames4 uses the METAS-form clause at
+the one Token call, with the write guards derived. No clause was false. genesis_witness29 shows round 28's witness
+satisfies Statement29's antecedent; deposit_layer2_plug29 consumes the proved theorem.
+LEAD ACCEPTANCE: deposit_layer1_29 with genesis_witness29 / genesis_whole_and_consistent28 is the complete Layer 1
+theorem and joint satisfier for the FreshGenesis deposit with a program-owned, pre-zeroed page, relative to adopted rows
+only (Fixed10; items 11, 12, 13 at its ten-account occurrence; RuntimeCpi METAS-form clause; SdkConstant
+poolSystemTokenDistinct) and the domain conditions and observation boundary. The lead recommends the owner lift
+VAULT-CONS for that scope: a committed transaction whose sole root instruction is one such genesis deposit, one Pool
+invocation in the full tree, concluding the solvency inequality. Still suspended: the genesis case where the page is
+created through the System program, rollover, withdrawal, transfer, multi-root transactions and sequences, and the
+other lanes.
+Status: target not yet established.
