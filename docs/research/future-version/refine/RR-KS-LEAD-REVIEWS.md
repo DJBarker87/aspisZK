@@ -130,3 +130,21 @@ rather than (Q + k)/2^100, roughly 1.4 bits short of the contract at worst. That
 charges cached reads with per-label caps (capMax only at label 191, at most capMax/8 otherwise) and counts how many
 reads per pass can reuse a cached digest, to get the exact P.
 Status: target not yet established. The contract's campaign claim remains OWED.
+
+## Lead review of round 8 (partial, Sonnet worker): the per-pass charge cannot be brought under 0.899 in this accounting (23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+verifyMerged_shape (runLevel_level, runLevels_chain): every node read in a merged slot consumes the answer of an
+earlier read of the same slot (a leaf, or a node of the previous level), each answer at most once; the other child is a
+proof sibling. Counts per pass: at most 66 leaf reads, 909 node reads, and 66 node reads that are fresh and consume only
+cached digests (blocks_typeA_total, under the hypothesis NCall that fails only on an unbounded collision event).
+P is not proved below round 7's pass_expected_pathwise. FINDING (hand arithmetic, not compiled): digests whose first
+byte is 191 (right child) or last byte 0 (left child) are produced by earlier verifier passes as well as by the
+attacker, so they cannot be charged to the attacker's queries; no table-independent P below about 2.56 units of 2^-100
+holds in this accounting, and even with no such digests cached P is about 0.92, above the 0.899 that the contract's
+campaign figure needs for every Q.
+Lead's assessment: the obstruction is structural. The verifier's node input is 0x12 || left || right, and the
+decoder accepts frames that begin with 0x12 followed by attacker-influenced bytes (rounds 5-6, 216), so node hashing
+is not separated from transcript framing. Within the current verifier and contract the campaign claim can be proved
+only above a query threshold (about Q >= 1.7k). Put to the owner with options (lead, 23 November).
+Status: target not yet established. The contract's campaign claim remains OWED.
