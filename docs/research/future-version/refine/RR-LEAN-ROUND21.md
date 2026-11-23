@@ -9702,3 +9702,19 @@ the shared domain prefix). It concerns oracle answers only, so its mass is at mo
 lazy oracle, about 2^-216 per answer: negligible, but it must be proved and added to the charging table once.
 Not delivered: the forged row frames as chains, the classification, ProverFirstPaid, RR_end_N_comp_G.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 221 (partial, Sonnet worker): the mass of DomainPrefixAnswer (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. One compile (rr-r221-Domain-a11) exits 0 in X20, swap 0; checker exit 0; "raised limits: none"
+(the one set_option is the linter constructorNameAsVariable on domain_card, a linter switch, not a limit); no co-author
+trailers; axioms propext, Classical.choice, Quot.sound only.
+Statement read in full: domainPrefixAnswer_mass bounds, on the lazy oracle from the empty table and for every program
+with first-read budget Q, the mass of logs that are consistent with one function AND satisfy DomainPrefixAnswer by
+Q/256^27. The consistency conjunct is not a restriction on the adversary: every oracle log is consistent, and
+chain_binding_cross already carries it. Route: domain_card (at most 256^5 domain states, by injection on bytes 27..31),
+domain_density, dpa_hits (a consistent log with a domain answer has a first read with one), FS.lemmaA.
+Size against the contract: Q * 2^-216, i.e. Q * 2^-116 in units of 2^-100; negligible against t/2^100 for every Q.
+The excluded event of round 220 is therefore charged; it enters the charging table as a term Q_first/256^27.
+Not delivered: item 2 (forged row frames as ChainAt chains, classification of honest-origin first reads) and item 3
+(ProverFirstPaid, RR_end_N_comp_G). Both carry to round 222 unchanged.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
