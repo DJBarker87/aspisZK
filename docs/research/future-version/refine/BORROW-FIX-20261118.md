@@ -3062,3 +3062,19 @@ No deposit-failed-withdrawal tuple yet.
 page is proved, not assumed). The pre-funded branches are not done at the kind-class level.
 Not checked: that the round 45/46 witnesses transfer to TxClass47.
 Status: target not yet established.
+
+## Lead review of round 48 (partial, Sonnet worker): row F written; the frozen vault needs one more fact for third-party Token calls (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+contracts/SPL_LEGACY_EXEC21_frozenRefuses48.lean (frozenRefuses48) states row F (OWNER-DECISIONS item 21) in the
+projection form of the adopted SPL rows, the item wording quoted. Its close clause is NOT yet checked against the
+pinned SPL Token processor source; round 49 quotes the source lines and the comparison goes in the record.
+The not-frozen assumption is not removed. nonNative_of_touch48: row F removes the state-byte requirement at a Token
+transfer, burn or close touching the vault. frozen_amount_gap48: row F and the adopted amountEffect3 do not fix the
+vault's amount across a successful Thaw (or Freeze) call, so a third-party history containing one is not covered once
+the vault may be frozen. For the six Pool kinds row F suffices in principle; the six Layer 1 chains still carry the
+state clause and must be re-proved without it.
+Lead: the missing fact is standard Token behaviour ("Freezing or thawing a token account changes only whether it is
+frozen."); it is put to the owner as candidate row G. Freeze and thaw are signed by the mint's freeze authority, which
+is already adopted as availability trust (OWNER-DECISIONS-20261117 item 1); row G concerns only what those calls change.
+Status: target not yet established.
