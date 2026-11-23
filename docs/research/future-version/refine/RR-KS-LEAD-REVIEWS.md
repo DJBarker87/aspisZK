@@ -169,3 +169,11 @@ This is a MODEL result about the redesigned node input: NodeSep is false of the 
 (nodeInput_not_separated), so it becomes a claim about the verifier only after the new pin replaces nodeInput and the
 verifier is re-extracted and the substitution proved.
 Status: target not yet established. The contract's campaign claim remains OWED until the new pin.
+
+Correction to the round 9 review (privacy lead, 23 November): P in {1427, 1455} are the PRE-binding lengths of
+public_bytes. At the source of record 881b95545d0 (pair_forest_semantic_terminal.rs 2181-2245, read by the privacy
+lead, not run) the binding tail is appended: P = 1520 (transfer) and P = 1524 (withdrawal), both divisible by 4. Only
+width_not_public_family (AspisRRKS9Layout.lean:99) has P in {1427, 1455} as a hypothesis; NodeTagSeparated and the
+campaign theorems do not depend on P (they rest on byte 33). The width conclusion holds for every P with P % 4 = 0
+(66 is not divisible by 4; 112 + P and 75 + P exceed 66 for every P); the next RR-KS round restates it in that form,
+and the init-frame row of decFinal_grammar must be re-read against the post-binding lengths.
