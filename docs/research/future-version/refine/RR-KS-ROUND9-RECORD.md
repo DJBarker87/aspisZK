@@ -69,5 +69,7 @@ Source sha256: `AspisRRKS9Layout` 012b1d30..., `AspisRRKS9Counter` 31580ae1..., 
 
 Items 1, 2 and 3 delivered in order. Next deliverable: the model change, the verifier programs with the node input as a parameter (or a proved transport of the node address under the tag), so that `NodeSep` becomes a theorem about the redesigned program rather than a premise.
 
+Landing check exits 0.
+
 Out of scope: the real program; any bit figure.
 Status: target not yet established.
