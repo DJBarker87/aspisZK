@@ -17,6 +17,9 @@ The only new hypotheses of this round are the digest `z : Digest12` and `zc : Ca
 | `withdrawal_result_validation53`, `continuation_values53` | `zc`; `routed : output lane of z = output`; the premises of the round 47 and 52 theorems (`candidateC` = `poolOptionU64Eq18`, nonzero bindings, tree premises) | DOMAIN; ADOPTED |
 | `obs_consistent53`, `complete_observed53`, `relative_coherent53` | `zc`; those of `obs_consistent52`, `complete_observed52`, `relative_coherent52` | as the round 52 theorems |
 | `relative_whole_and_consistent53`, `tx_class53_withdrawalV1` | `zc` and every premise of `relative_whole_and_consistent52` and `tx_class52_withdrawalV1` (rows A, B, C, E, the System constant row; DOMAIN account separation and nonzero registry delay; CONDITIONAL carried-cell, clone and observation antecedents) | as the round 52 theorems |
+| `withdraw_weak53`, `withdraw_shape53` | the antecedent; ownership rows of the four Splice atoms (proved); `hFt`, `hFb` (the Token call's decoded transfer or burn touches no frozen entry image) | DOMAIN (derived in `withdraw_class53`) |
+| `withdraw_class53`, `tx_class53_withdrawalV1_51` | those of `withdraw_class52`, `tx_class52_withdrawalV1`; plus `planIx : plan.instruction = transferOne2 token (a 12).key (a 11).key (a 13).key (a 14).key` (by `rfl` for `Plan21`) | as the round 52 theorems; DOMAIN |
+| `deposit_shape53`, `tx_class53_existing` | those of `tx_class45_existing` (round 45) unchanged; row F is not a premise: it holds of the constructed `exec` | as the round 45 theorem |
 | `lane_digest_byte{0..7}_53`, `lane_digest_canonical53` | none (`k.val < 8` for the last) | none; DOMAIN |
 | `lane_digest53` | `L.val < 8` | DOMAIN |
 | `lane_routing53` | `CanonicalWords11 commitment` | DOMAIN |

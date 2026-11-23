@@ -23,3 +23,9 @@ Final compiled sources only (COMPILES.json has the printed output of every modul
 | AspisLaneDigest53.lean | lane_digest_byte7_53 | propext, Classical.choice, Quot.sound | 0 |
 | AspisLaneDigest53.lean | lane_digest53 | propext, Classical.choice, Quot.sound | 0 |
 | AspisLaneDigest53.lean | lane_routing53 | propext, Classical.choice, Quot.sound | 0 |
+| AspisWithdrawClass53.lean | withdraw_weak53 | propext, Classical.choice, Quot.sound | 63 |
+| AspisWithdrawClass53.lean | withdraw_shape53 | propext, Classical.choice, Quot.sound | 5 |
+| AspisWithdrawClass53.lean | withdraw_class53 | propext, Classical.choice, Quot.sound | 72 |
+| AspisWithdrawV1Class51_53.lean | tx_class53_withdrawalV1_51 | propext, Classical.choice, Quot.sound | 72 |
+| AspisDepositClass53.lean | deposit_shape53 | propext, Classical.choice, Quot.sound | 5 |
+| AspisDepositClass53.lean | tx_class53_existing | propext, Classical.choice, Quot.sound | 72 |
