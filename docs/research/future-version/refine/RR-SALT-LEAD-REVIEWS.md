@@ -255,3 +255,20 @@ Not delivered, the bridge to the real experiment:
 (c) the campaign chain and the sum over n calls, as a theorem.
 Until (a) and (b) are compiled, R3_call_nodehit_mean is a statement about a fixed background, not about genR3.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 14 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Four X20 compiles exit 0 (about 4.8 GiB, swap 0); checker exit 0, "raised limits: none";
+no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1 delivered:
+- ChainL_suf and ChainL_vals: the leaf-cache chain depends on the cache log only through the set of 32-byte key
+  suffixes;
+- ChainL_sub: the monotone form, needed because the call's own sampler keys depend on the stopping attempt.
+Item 2, part. R3_call_nodehit_mean_sub (AspisRRSalt14Call.lean:44), statement read in full: round 13's bound holds for
+any omega-dependent cache log vlf omega whose key suffixes lie in ONE omega-independent list kfull, with |vlf omega|
+<= q and |kfull| <= q.
+Supplying kfull is the obligation the next round must meet. It must be the key list of the view before call m, plus
+the call's possible sampler addresses, and it must not depend on omega. That is exactly the view-independence step for
+genR3, which is not done. Until then the bound is not about the genR3 experiment.
+Not delivered: the view independence for genR3, the campaign sum, and the combined TouchLab + NodeHit theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
