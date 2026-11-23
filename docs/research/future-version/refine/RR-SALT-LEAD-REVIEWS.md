@@ -41,3 +41,23 @@ Not yet: the real run (three families, the non-zero rejection, up to 8 attempts)
 events (Outside, NodeHit, salt collision, LFe, ALe, FreshKS) for it; the oracle relabelling; the shared-seed
 dependence across families versus the model's independent seeds.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 3 (partial, Sonnet worker): the real run genR; seed independence proved (23 November 2026)
+
+Accepted as a partial round, with one modelling correction required. Checker exit 0; 4 of 4 clean in X20; "raised
+limits: none"; no co-author trailers.
+Proved: genR, the real run as a model program (genN's campaign and game; up to 8 attempts per call; the three salt
+families read at the real 138-byte addresses; stop at the first accepted attempt), with the sampler's closed form,
+provider/law/budget/classification, per-call tape coordinates, sampler reads between n*786,433 and n*6,291,457, and
+accIdx_coherent (the code's recomputed accepted attempt is where the sampler stopped). view_prefix and view_inv_real:
+the view before call m0 is invariant under all of call m0's seeds, which DISCHARGES adaptive_seed_guess's premise.
+real_touch_arm: for a fixed oracle, an adversary-origin entry before call m0 hits a real address of call m0 with mass
+at most 8K/(2^256 - 1), K a count budget; no family factor.
+CORRECTION REQUIRED: in genR a call whose eight attempts are all rejected continues with attempt 7. The pinned prover
+(crates/aspis-r1-cost-probe/src/prover.rs at 5ab5e512c1f, retry_attempt: "if k>=ATTEMPT_CAP { return
+Err(Error::AttemptsExhausted); }") returns an error and publishes no proof. The model must publish nothing for an
+exhausted call (the attempts' oracle reads still happen). This changes which salts are ever consumed; round 4 fixes it
+before anything else, and states whether any round 3 theorem changes.
+Scope noted: only family 0 has a consumer in the model's published code; real_touch_arm is for a fixed complete oracle
+(the lazy-oracle interchange not redone); only the adversary-origin arm is covered.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
