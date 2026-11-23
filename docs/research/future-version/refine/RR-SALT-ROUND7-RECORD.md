@@ -42,7 +42,7 @@ None added. `shapeR2_inventory` has the premises of `ShapeInventory` (a good tap
 
 ## Proof hygiene and compile notes
 
-`AspisRRSalt7Inventory` a1 to a5: a missing import; a `rw` that the type `(shapeR2 P acc n).Tape` blocked (replaced by `show` and `Equiv.symm_apply_apply`); recursion depth at structure-valued `rfl` (the same cause as round 6's; replaced by `injection` on the invocation fields). `AspisRRSalt7Shape2` a1 to a4: the same recursion depth at goals that mention `(shapeR2 P acc n).smp t` under a not-yet-built structure; replaced by stand-alone lemmas stated on `Fin (8 n) -> NZ` and `Fin n -> State` (`r2_salt_stop'`, `n_salt_stop'`, ...) and `simp only [shapeR2]` projections. None was rerun unchanged. Peak resident set of every compile below 4.9 GiB, under the 8 GiB cap.
+`AspisRRSalt7Inventory` a1 to a5: a missing import; a `rw` that the type `(shapeR2 P acc n).Tape` blocked (replaced by `show` and `Equiv.symm_apply_apply`); recursion depth at structure-valued `rfl` (the same cause as round 6's; replaced by `injection` on the invocation fields). `AspisRRSalt7Shape2` a1 to a4: the same recursion depth at goals that mention `(shapeR2 P acc n).smp t` under a not-yet-built structure; replaced by stand-alone lemmas stated on `Fin (8 n) -> NZ` and `Fin n -> State` (`r2_salt_stop'`, `n_salt_stop'`, ...) and `simp only [shapeR2]` projections. The two `set_option maxRecDepth 4000 in` lines of the first compiled form of `AspisRRSalt7Shape2` were removed once the stand-alone lemmas were in place (compiled again as `rr-salt-s7-sh2-a7`, `AspisRRSalt7Seeds` rebuilt against the new object as `rr-salt-s7-seeds-a4`); the file has no raised limit. One compile of an unchanged `AspisRRSalt7Shape2` (`rr-salt-s7-sh2-a6`, an edit command that did not apply) is not used as evidence. Peak resident set of every compile below 4.9 GiB, under the 8 GiB cap.
 
 Reused, not recompiled: every module of rounds 1 to 6 and of RR-LEAN, by reference (objects of the lane's own earlier rounds and of the main RR lane's overlay, read only). `AspisRRSalt6ShapeR2` and `AspisRRSalt6ShapeN` were compiled in round 6 as checks (no object was kept); here each was emitted once, from the unchanged source, to give the new modules an object to import (sha256 equal to the round 6 receipt).
 
@@ -60,9 +60,9 @@ Reused, not recompiled: every module of rounds 1 to 6 and of RR-LEAN, by referen
 | AspisRRSalt6ShapeN | 8689b754a14a94fdb3f09ab0cd57833de133f787b41942fc87451056faab5ba8 | rr-salt-s7-shapen-emit-a1 | emit | 0 | 0:03.57 | 4755048 | 0 |
 | AspisRRSalt7Inventory | 011825d5b3a81a5a2ec0a75df032825d5e0f9a0f32c0fbaa128b8700e782a109 | rr-salt-s7-inv-a6 | check | 0 | 0:02.88 | 4730932 | 0 |
 | AspisRRSalt7Inventory | same | rr-salt-s7-inv-emit-a1 | emit | 0 | 0:02.71 | 4728956 | 0 |
-| AspisRRSalt7Shape2 | c145f0a05560f09079c4d0cbc4bd8182737eb868d4e2d820b36a670ab7a10bee | rr-salt-s7-sh2-a5 | check | 0 | 0:06.30 | 4779412 | 0 |
-| AspisRRSalt7Shape2 | same | rr-salt-s7-sh2-emit-a1 | emit | 0 | 0:08.62 | 4800392 | 0 |
-| AspisRRSalt7Seeds | 33b898a46e38374929135132347b6f250da49285c21a369da867b478ccd9e39c | rr-salt-s7-seeds-a3 | check | 0 | 0:04.75 | 4780896 | 0 |
+| AspisRRSalt7Shape2 | 5d61f39d18ebc26f8d5f2003ef5dd422e19765e584933860704f9eb254e64ecf | rr-salt-s7-sh2-a7 | check | 0 | 0:07.21 | 4781484 | 0 |
+| AspisRRSalt7Shape2 | 5d61f39d18ebc26f8d5f2003ef5dd422e19765e584933860704f9eb254e64ecf | rr-salt-s7-sh2-emit-a2 | emit | 0 | 0:07.17 | 4799244 | 0 |
+| AspisRRSalt7Seeds | 33b898a46e38374929135132347b6f250da49285c21a369da867b478ccd9e39c | rr-salt-s7-seeds-a4 | check | 0 | 0:07.40 | 4782760 | 0 |
 
 Out of scope: the real program; any bit figure.
 Status: target not yet established.

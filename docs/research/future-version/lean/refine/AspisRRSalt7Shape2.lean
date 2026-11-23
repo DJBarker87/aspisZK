@@ -187,7 +187,6 @@ theorem r2_smp_mem' (P : PubData) (acc : AccFn) {n : Nat} (t : Fin (8 * n) → R
   rw [shapeR2_smp, shapeR2_derive_at P acc n t m _ i hi]
   exact addr_mem_R2 P acc (tapeOf t) H m i hi
 
-set_option maxRecDepth 4000 in
 def shapeR2' (P : PubData) (acc : AccFn) (n : Nat) : CampaignShape2 n :=
   { shapeR2 P acc n with
     nAtt := 8
@@ -295,7 +294,6 @@ theorem n_slot_local {n : Nat} (t t' : Fin n → State) (j : Nat)
   rw [shapeN_slot, shapeN_slot, n_seedAt, n_seedAt]
   exact h
 
-set_option maxRecDepth 4000 in
 def shapeN2 (n : Nat) : CampaignShape2 n :=
   { shapeN n with
     nAtt := 1
