@@ -9560,3 +9560,19 @@ This is the first single theorem bounding redirect resistance for a wallet makin
 attacker acting in between, at model level. Not covered: the real wallet's per-attempt derivation (RR-SALT 2-3), the
 real program, any bit figure.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 213 (partial, Sonnet worker): RefBudget not derived; the window budget is a compression-count budget (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+(1) The direct route fails, correctly argued: freshChainBound_of_budget needs the budget at every carrier pair
+(rho, J), i.e. hybrid runs with a free root vector, which are not genN runs; the sub-log relations give no oracle and
+tape realising rho. (2) Realisation not proved (informal argument in the record: choose a tape whose derivation and top
+addresses avoid the finite set of reference reads, set H freely off it); no counterexample.
+Compiled: refBudget_of_reads_width: RefBudget C D Q (Q*(L - 31)) from the first-read bound Q and a bound L on every
+input length in the reference log. W counts total window length, not reads.
+Lead's classification: a bound on input length is a hash-COST budget of the same class as the read count, and it is
+not new: rounds 187 and 190 already used W = 64*(C_H + C_V) with C_H, C_V counted in hash compression calls, and the
+contract's work unit for SHA-256 was reported on 18 November as compression calls (OWNER-DECISIONS-20261118 item 6,
+reported, not a decision). It constrains how much hashing the attacker does, not what it queries. Round 214 states
+the N-call budget in compression calls as rounds 187/190 did; no premise of a new class is added.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
