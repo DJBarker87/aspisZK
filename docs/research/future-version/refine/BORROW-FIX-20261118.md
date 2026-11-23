@@ -3332,3 +3332,32 @@ joint-real-satisfier failure as round 57's anchor. Every history built on it (hi
 Their vault-amount conclusions stand as theorems, but not as statements about a real deposit-then-withdrawal history.
 Next: the withdrawal tower parameterised over the master and checkpoint values (new files), then history60.
 Status: target not yet established.
+
+## Lead review of round 60 (partial, Sonnet worker): the tower over real checkpoint values; the load-stage joint check (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 17 modules, each with a clean X21 compile; checker exit 0. Raised limits verbatim:
+"[('set_option maxHeartbeats 800000 in', 1)]". That is relative_coherent60, the round 56 limit carried over; the worker
+tested removing it and restored it with its reason. No co-author trailers. Axioms propext, Classical.choice,
+Quot.sound and pinned externals. The first compile of the class theorem hit Lean's -M7000 limit inside the 8 GiB
+slot. It was restructured (ClassTail60, TxTail60), not raised.
+Item 1, done. tx_class60_withdrawalV1 takes as parameters the anchor and checkpoint sequences, the lane sequences,
+has_checkpoint, the next sequence and the last lane sequences. The map from emitted check to field is in PREMISES.md.
+marker_rejects_large_seq60: a checkpoint sequence above 1048576 cannot be withdrawn against, since the checkpoint
+instruction does not bound it. That is a liveness note, not a vault-safety issue.
+Item 2, load stage only. joint_load60 (AspisCheckpointWithdrawJoint60.lean:48): from a successful checkpoint run h, the
+withdrawal's load stage reads exactly the images the checkpoint wrote, with anchor = G, under ObsLoad19. It takes
+masterCodec (MasterCodecGoal60) as a premise. The master codec is proved only for has_checkpoint = false with zero
+sequences, so a checkpointed master is open: a codec obligation, not a trust row. It also takes validity facts of
+the written values that are not yet derived.
+ITEM 31 STATUS: NOT yet restorable. The restoration criterion is a compiled joint witness over images that a real
+checkpoint run writes. joint_load60 is a theorem under the hypothesis h of a successful run. No source-shaped run
+satisfies h yet, and it is not composed with the later withdrawal stages over one account table. Nothing goes to the
+owner on item 31 from this round.
+Open, in order:
+- prove the checkpointed master codec, removing masterCodec;
+- derive the validity facts from the encoder's success;
+- build a source-shaped checkpoint run satisfying h;
+- compose load and class over one account table, with the lane decode returning the deposit's lane;
+- history60;
+- derive AtSuccessfulSites26 and AtSitesCk59 from item 32.
+Status: target not yet established.
