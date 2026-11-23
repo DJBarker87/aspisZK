@@ -127,3 +127,19 @@ i.e. 8K/(2^256 - 1) for the real run.
 Not restated: TouchLab (needs the family-1 and family-2 trees and their hidden-label addresses, not yet modelled).
 Next: the remaining families' trees in the shape, a generic saved_exact, then the END average for the real run.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 8 (partial, Sonnet worker): the families' trees; counting halves of TouchLab and NodeHit over the shape (23 November 2026)
+
+Accepted as a partial round. Five modules clean in X20; checker exit 0; "raised limits: none"; no co-author trailers.
+The pinned prover's leaf grammar (0x10 || tag || payload || salt) and node grammar (0x12 || l || r) modelled as the
+perfect height-18 tree with the C1, C2 and folded payloads (lines quoted at 881b95545d0); family 0 with zero payload
+equals Round163Core.indexedLog; realTree and genR2_tree_family0. CampaignShape3 (nFam, deriveF, pay), shapeN3 and shapeR3
+(8 attempts, 3 families). shape2_saved_exact / shape2_inventory generic. Counting halves: TouchLab (suffix_guess,
+hid_guess3: multiplier 6,291,456 for the real run, 262,144 for the model) and NodeHit (node_guess3: 6,291,432 vs
+262,143); LFe's guess half inside TouchLab's.
+Remaining before the real-run END: the staged oracle over a shape (Kst3, touch_to_ref), the lazy chain and chain_law
+over a shape, a genR3 querying all three trees, ALe and the birthday terms, RR_end_N_of_fresh, terminal / outside /
+FreshKS with the real census.
+Note: on 23 November the owner decided to domain-separate Merkle node hashing in the prover and verifier (new tag,
+new pin). The node grammar 0x12 || l || r will change; keep the tag a parameter of the tree model from now on.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
