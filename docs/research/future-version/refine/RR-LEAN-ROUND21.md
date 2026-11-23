@@ -9495,3 +9495,17 @@ lemma in the style of round 205's chain_ref. The per-tape counterexample of roun
 Open: reference campaign (with the root-only chain), census, chain induction; FreshKS at the N-call trace length;
 fresh-salt inventory; obligation 15.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 209 (partial, Sonnet worker): the root-only chain, exact (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: post_eval_tr (the reply program after a tree evaluates as round 201's postN using only the root and the later
+history), lazyH_root (the lazy chain with round 201's programs EQUALS the chain with root-only programs; no charged
+term; premise Gen tape z, which holds at St.fresh), fresh_chain_root and freshChainBound_of_root_forest / _roots
+(FreshChainBound from a bound on the forest average of the root-only chain). The expected set of forests needing extra
+charges does not arise: the tree log reaches the reply only through a pure replay function; later adversary reads of
+tree addresses still act through the cache exactly as before.
+Stopped at the reference campaign: the reference program must not depend on seeds or salts, but the real sampler
+reads derivation addresses and postR reads leaf positions 0 and 1. Missing: a first-danger coupling between the chain
+and lazyMean (budgetReference Q W [] p_rho), the decoders, and the dictionary from staged keys to coordinates.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
