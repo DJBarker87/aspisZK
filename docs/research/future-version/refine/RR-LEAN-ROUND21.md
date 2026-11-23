@@ -9414,3 +9414,19 @@ Remaining premises of the N-call consumer: the fresh-salt inventory, the termina
 N-call trace length. Open in the terminal chain: bound the non-fresh chain mass by the charged events (TouchLab,
 NodeHit, seed test, seed collision, Collision) at chain level; the trees-first reorder; terminal_N.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 204 (partial, Sonnet worker): the non-fresh chain split by stage (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers. Round 203's
+unchanged AspisRR203Split had no object and was emitted as a dependency (missing-artifact exception).
+Proved (AspisRR204Union): union_stage (the non-fresh chain <= the sum over stages j of the mass that stage j+1 is the
+first non-fresh one), chain_lawH2, nfL_eq_nfS and union_stage_samp (stage failures with independently drawn tree
+cells), nonfresh_chain_le at the staged table of genN, and staged_fb_le_sum. No stage failure is bounded yet; no new
+charged term.
+Stopped at: charging each stage failure. nodeHit_partial and TouchLab are averaged statements over a fixed view; at
+chain level this needs (a) the cache before stage m equal to round 198's reference view on the no-touch branch, (b)
+the chain log related to viewN under the staged oracle, (c) the label average taken inside sampH. These are bridge
+lemmas between two descriptions of the same run, not new probability.
+Remaining premises of RR_end_collision_partition_N_average_adv: viewBudget, advBudget, inventory, terminal,
+0 <= eps_terminal.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
