@@ -3118,3 +3118,20 @@ intermediate step only.
 Open: a witness for TxClass50 (every class, the token class on a frozen-then-thawed vault in particular);
 AmountDomain50 derived from Initial11 rather than assumed; the threaded deposit, failed transaction, withdrawal tuple.
 Status: target not yet established.
+
+## Lead review of round 51 (partial, Sonnet worker): AmountDomain50 derived; a freeze-and-thaw history witnessed (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+(1) AmountDomain50 is derived (initial_shape51 reads the 165-byte width and zero is_native tag off the pinned parser;
+shape_of_inv51 carries it along the custody invariant); sequence_solvency51 has neither it nor the initial-width
+premise. sequence_solvency51's premises are now the adopted rows (F restated, G, H included), Initial11 and the
+transaction classes.
+(2) Witnesses: token class (freeze_class51, thaw_class51, transfer_in_class51), failed_class51, foreign_class51, and
+tx_class51_genesisOwned (one Pool kind). history_freeze_thaw51: freeze, a refused deposit (refused_while_frozen51:
+row F forces the refusal), thaw, a third-party transfer of 1 into the vault, threaded through Transactions13 into
+sequence_solvency51: vault amounts A, A, A, A, A + 1; state bytes 1, 2, 2, 1, 1; deposits and debits 0. The refused
+Pool root is a plain Pool call (it is a failed transaction, so its body does not matter to the class).
+Open: kind-class witnesses for the other five Pool kinds in the current class; the withdrawal witness over a two-leaf
+lane and the deposit, failed transaction, withdrawal tuple. Until then the sequence theorem is still not claimed for
+real histories containing both a deposit and a withdrawal.
+Status: target not yet established.
