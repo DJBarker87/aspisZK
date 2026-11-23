@@ -9576,3 +9576,28 @@ contract's work unit for SHA-256 was reported on 18 November as compression call
 reported, not a decision). It constrains how much hashing the attacker does, not what it queries. Round 214 states
 the N-call budget in compression calls as rounds 187/190 did; no premise of a new class is added.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 214 (Sonnet worker): RefBudget from a compression budget; FINDING on the size of the N-call bound (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. Checker exit 0; "raised limits: none"; no co-author trailers.
+CampComp J C u c (AspisRR214Comp): the adversary's compression calls are at most c against every oracle and every
+honest reply (the worst-case resource bound of rounds 187/190); postRef_comp (public reads per honest call at most
+73*65 = 4,745), ref_comp, refBudget_of_comp: RefBudget C D (QRef n c) (64*QRef n c), QRef n c = c + n*4,746 + 4,745 +
+C_V. RR_end_N_comp: round 212's bound with premises viewBudget, AdvBudgetN C Q_H and (forall J, CampComp J C 0 c);
+RefBudget is no longer a premise; campComp_example shows the premise satisfiable. Lead's classification: a worst-case
+bound on the attacker's hashing work over every oracle and reply is the standard resource bound, not a restriction on
+what it queries; the realisation lemma is therefore not needed for the model-level result.
+Model-level status: redirect resistance for a wallet making n payments with the attacker acting in between is now ONE
+theorem (RR_end_N_comp) whose premises are resource budgets only.
+FINDING (lead, from the stated terms; arithmetic, not compiled): the bound is NOT small enough for the contract. Its
+FreshKS term is ksEps(n*786,507 + Q_H) = AspisNumeric.rhs(n*786,507 + Q_H), which contains
+(n*786,507 + Q_H)*capMax with capMax about 0.906*2^-105 (capMax_le_tight): about n*2^-85.6. Every honest prover read
+of every observed payment is charged as if it were an attacker query. So an attacker who makes almost no queries but
+watches one payment gets a bound near 2^-85.6, far above the contract's t/2^100 with t counting only the attacker's
+hash work and submissions (OWNER-DECISIONS-20261117 item 4). The same was already true of round 190's two-call bound
+(about 2^-84.6) and was not noticed in its review. This is a property of the bound (the honest reads are over-charged,
+as the verifier's tail reads were in the campaign theorem, RR-KS round 4), not an attack; but no 100-bit figure for
+redirect resistance can be derived from the current bound. Round 215: show the decoder never starts a charge at the
+honest prover's own reads (sampler entries of width 138 or 0, leaf addresses of width 514, simulator reads), or count
+the ones it can, so the FreshKS term charges capMax only for the attacker's reads.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
