@@ -9368,3 +9368,18 @@ Open, in order: genN as a lazyF chain; transport of the NodeHit bound from FullT
 in-tree alias branch (expected inside Collision, to be shown by inclusion); first-bad domination for genN; the
 trees-first reorder; terminal_N and its plug.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 201 (partial, Sonnet worker): the N-call run as a lazy chain; NodeHit transported; the alias branch inside Collision (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round (relaunched after an interrupted worker; its untracked file was reviewed and kept). X20
+clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: genN_chain, with no hypothesis: for every n, tape, campaign, decoder, table and score, the lazy law of the
+erased N-call run equals lazyG over n stages at the actual perfect-18 tree and its leaf addresses (lazyG has a
+view-seeing update, not literally lazyF); chain_lawH and lazyG_le_split (the run is at most the fresh chain plus the
+non-fresh mass). nodeHit_partial: Q*262,143/2^256 per call on the installed-leaf samples, as an AVERAGE over the hidden
+labels (false for one fixed table; correctly stated averaged). not_fresh_cases: a freshness failure is a cache hit or
+an in-tree alias. alias_in_collision: the in-tree alias lies inside round 170's Collision term (no new term), using
+the first-read budget and salts injective on the call's leaf positions.
+Open: link that per-call injectivity to round 199's global salt-injectivity case split, cross-call aliases (expected
+inside Collision likewise), first-bad domination for genN, the trees-first reorder, terminal_N and its plug.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
