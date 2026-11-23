@@ -461,3 +461,10 @@ confirmation and approves; a wallet change (order of steps), hence a wallet pin 
 untouched. Conditions from the privacy lead: a proof started before approval reserves a nonce, and a cancelled
 reservation is burned, never released or reused; the output-lane check before proving stays as it is.
 Not approved (listed only): faster function rewrites under the byte-identity gate; threads.
+
+## 26, carried out (landing lead, 23 November)
+
+The item-26 conditions are met: every declaration of the PIN3 union emission unchanged after normalisation (added
+declarations only: the new function and one type); release tests pass; devnet run 6 passed (lead-pin-checks
+devnet-a4-run6-20261123). The wallet and client source of record is now codex/wallet-bind-20261123 at 881b95545d0
+(evidence commit d1541b731b0); it replaces item 24's 5ab5e512c1f. On-chain programs unchanged (Aspis pin 25693841f3e).
