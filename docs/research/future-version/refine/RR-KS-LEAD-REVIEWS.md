@@ -56,3 +56,20 @@ derivation with t = Q_tot + k. If the verifier reads of earlier passes cannot be
 because the adversary can choose inputs that make a verifier read fresh and decoded), compile why and state the
 best proved form in the attacker's count.
 Status: target not yet established. The campaign claim of the contract remains OWED.
+
+## Lead review of round 4 (partial, Sonnet worker): the campaign bound in the attacker's own count; the verifier's tail reads (23 November 2026)
+
+Accepted as a partial round. 6 compiles exit 0; checker exit 0; "raised limits: none"; no co-author trailers.
+camp_weight_origin: weight <= advReads*capMax + n*(verifierCharge40 + 1111*capMax). The verifier's TAIL reads (the
+Merkle leaf and node reads after the 40 rows) are not shown to be rejected by the decoder decFinal, so in a campaign
+each is charged capMax in every later prefix; the single-pass proof never charges them.
+campaign_attacker_count (and _scan): for every adversary with at most Q reads of its own,
+  win <= kappa(Q + (k+1)*1111) + Q*capMax + k*(verifierCharge40 + 1111*capMax) + k*2^-126,
+the per-submission term between 31/2^100 and 31.7/2^100. campaign_D4_attacker: win <= (Q + k)/2^100 when 32k + 1 <= Q
+(t = Q + k exactly as the contract defines it); bound_exceeds_work: for k >= 1 and Q < 30k this bound exceeds
+(Q + k)/2^100. So the contract's campaign figure is established at model level only for attackers making at least
+about 32 hash queries per submitted proof. This is a property of the bound (the tail reads are over-charged), not an
+attack; the contract's campaign claim remains OWED in general.
+Next: a decoder lemma: decFinal rejects the addresses of the verifier's tail reads (Merkle leaf and node frames), or
+the count of tail reads that can decode; then the per-submission term drops toward round 3's ~0.152/2^100.
+Status: target not yet established.
