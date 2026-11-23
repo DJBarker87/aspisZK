@@ -348,3 +348,15 @@ At the time of the answer the joint witness exercised the V1 registry mode; a V2
 "A call to the System program changes only the accounts named in that call, and the program makes no further calls."
 Class: Solana runtime (the native System program). Needed by the deposits whose page is created through the System
 program (BORROW-FIX rounds 26 to 40). Scope: this row only; it lifts no suspension by itself.
+
+## 21. SPL Token row (candidate F) ADOPTED; items 18 and 20 confirmed (owner, 23 November, in the soundness lead's session, relayed)
+
+Owner's answer, verbatim "yes to all 3", given directly after a list stating three candidate rows word for word:
+row E ("Turning a true/false value into an optional value never fails.", already item 18), row S ("A call to the
+System program changes only the accounts named in that call, and the program makes no further calls.", already
+item 20), and row F, adopted here as item 21:
+
+"The Token program refuses any transfer, burn or close that involves a frozen token account." Class: SPL Token
+(standard Token program behaviour). No Lean contract yet; BORROW-FIX writes it. Consequence: the not-frozen assumption
+can be removed from the vault solvency claim; the owner's earlier decision that the freeze authority is availability
+trust is unchanged. Scope: this row only; it lifts no suspension.
