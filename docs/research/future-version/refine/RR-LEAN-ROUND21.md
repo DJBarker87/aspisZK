@@ -9445,3 +9445,20 @@ None of the three is bounded yet; no charged term added. LFe is not covered by a
 average_outside is on Ktau, round 199's guess lemmas on other addresses); it must be charged and added to the table, or
 shown inside TouchLab/Outside by an oracle-change lemma Ktau vs Kst. ALe is expected inside Collision (rounds 201/202).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 206 (Sonnet worker): the non-fresh chain bounded for N calls (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: nhe_mass (NHe <= (Q + 262,142 Q)/2^256 + 262,143 Q/2^256: the TouchLab and NodeHit rows), lf_mass (LFe <=
+(Q + 262,142 Q)/2^256 + 2Q/2^256: TouchLab again plus a NEW row 2Q/2^256 for the two non-installed leaf positions),
+alias_mass (ALe <= (C(262142,2) + Pal)/2^256 = 137,438,167,041/2^256 per call, Pal = 262,145*262,144/2 +
+262,145*262,142: a NEW birthday row over the independent tree samples; round 205's expectation that it lies inside
+Collision does not transfer, because Collision depends on the oracle H while this term is for a fixed arbitrary H),
+and nonfresh_chain_total: the non-fresh chain <= sum over calls j of (786,431 Qv_j + 137,438,167,041)/2^256, premises
+only the query budget.
+Charging table: two new rows (2Q/2^256 per call; 137,438,167,041/2^256 per call). TouchLab appears in both NHe and LFe;
+this double count is a safe over-count, recorded as such. Each new row is below 2^37 * N / 2^256 or Q*N/2^254 and is
+negligible against the target; no bit figure is derived here.
+Open: the trees-first reorder of the fresh chain onto kernel_XN's carrier, terminal_N and its plug; then the
+fresh-salt inventory and FreshKS at the N-call trace length; obligation 15 (real per-attempt derivation).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
