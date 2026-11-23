@@ -61,3 +61,21 @@ before anything else, and states whether any round 3 theorem changes.
 Scope noted: only family 0 has a consumer in the model's published code; real_touch_arm is for a fixed complete oracle
 (the lazy-oracle interchange not redone); only the adversary-origin arm is covered.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 4 (partial, Sonnet worker): exhausted calls publish nothing; the families' consumers; the naive relabelling refuted (23 November 2026)
+
+Accepted as a partial round. Seven modules clean in X20; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) genR2 (AspisRRSalt4Code): an exhausted call publishes none (exhausted_iff) while its attempts' oracle reads stay,
+matching the pinned prover's AttemptsExhausted; the provider/law/budget/classification premises, callCodeR2_congr,
+genR2_ask_first, sampler_count_R2, the view results and real_touch_arm2 re-proved; sampler, coherence and seed results
+unchanged.
+(2) All three families are published, 22 positions each: C1 and C2 salts derived at prover.rs 321 and 411-422 and
+appended at leaf u (594-595); the folded family (0x72) derived at 456 and appended at leaf u/4 (598). Modelled at
+address level (AspisRRSalt4Consumers); the value-level trees of families 1 and 2 and the tree queries of rejected
+attempts are not modelled yet.
+(3) lazy_touch_arm2: the touch arm on the lazy oracle, 8K/(2^256 - 1), no family factor. census_gap: the relabelling
+of genR2 to genN is FALSE as worded (genN has n*262,145 sampler entries, genR2 at least n*786,433). Accepted; the
+route is to state the main chain's results on genR2 itself.
+Next: classify every component of RR_end_N_comp (RR-LEAN round 214) as generic in the campaign and its census (then
+instantiate it for genR2 with the real counts) or genN-specific (then list it); do the instantiations.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
