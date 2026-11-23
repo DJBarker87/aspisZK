@@ -299,3 +299,24 @@ Still open:
 (c) the per-call view growth of 18,874,353 is an arithmetic count, not a length theorem;
 (d) totalBound adds terms from two experiments and is not one theorem.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 16 (Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. Eight X20 compiles exit 0 (swap 0, about 4.8 GiB); checker exit 0, "raised limits: none"; no co-author
+trailers; axioms within propext, Classical.choice, Quot.sound.
+Delivered:
+- viewR3_length_budget and cacheLogR3_length_budget: the view before call m has at most Q + 18,874,353 m entries,
+  derived from callCodeR3 rather than counted by hand.
+- touch_bg_mean: the mass that the view before call m contains a derivation address of call m is at most
+  8 Qv/(2^256 - 1). Every view entry, adversary or honest, is charged at its own seed-guess probability, never at
+  capMax. No WOK.
+- combined_touch_nodehit (AspisRRSalt16Comb.lean:151), statement read in full: for every fixed oracle H outside the
+  derivation addresses, the mean over seeds and pre-sampled derivation answers of TouchLab + NodeHit + seed collision
+  over all n calls of genR3 is at most C(8n,2)/(2^256 - 1) + sum 8 Qv/(2^256 - 1) + sum nhCall(Qv m + 6,291,457). Its
+  premises are the node tag not 0x10 and view-length budgets only. sat_combined shows they are satisfiable.
+Size: at most 1.53e-25 units of 2^-100 at n = 1000, Q = 2^40.
+Open: identifying the uniform mean over the whole oracle with the fixed-H mixture (combined_mixture covers finite
+families; the product-measure step is not compiled). Then comes the attachment of this genR3 term to RR-LEAN's
+endpoint in place of the genN fixture's terms (obligation 15), and the re-attachment to the item-29 node format after
+the new pin.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
