@@ -9288,3 +9288,22 @@ proofs the honest client makes.
 Open: the n <= 256 scope (above), the terminal-arm mass for N calls, the first-read budget and fresh-salt inventory for
 N calls, FreshKS at the N-call trace length. Adversary-only Q_m is optional.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 196 (partial, Sonnet worker): the 256-call scope removed; distinctness rests on the per-attempt seed (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean (79 of 79); checker exit 0; "raised limits: none"; no co-author trailers.
+(1) From the pinned prover source (aee17fea8c4, crates/aspis-prover/src/state_only_entropy.rs lines 392 and 397):
+each attempt draws a fresh 32-byte leaf-salt seed from the entropy source; the salt hash (lines 802-807) takes the
+domain, attempt binding, mask nonce, tree tag, leaf index and that seed; there is no call counter. CallKeys
+(crates/aspis-wallet/src/upload.rs at b6603e5b334, lines 47-64) feeds only the public mask nonces. So distinctness
+across calls rests on the seed; the lead's attachment notes, which named CallKeys as the per-call draw, are corrected
+accordingly.
+(2) The fixture's call byte is removed (deriveN_inj); the n <= 256 scope is replaced by a seed-collision term
+C(n,2)/2^256 (seeds_not_injective), charged ONCE and kept separate from the compression collision term; it is an honest
+wallet coincidence, not an adversary event. average_outside_target and RR_end_collision_partition_N_average now hold
+for every n, over all tapes; the per-tape premises are weakened to tapes with distinct seeds (before/after recorded).
+New obligation 15, accepted: the model's address omits the real attempt binding and mask nonce and draws one seed per
+call where the client draws one per attempt; the transport from the real derivation to the model's must be proved.
+Open: the terminal-arm mass for N calls (about 4,100 lines of rounds 173/174/180/186 fixed to two trees), FreshKS at
+the N-call trace length, obligation 15.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
