@@ -2788,3 +2788,26 @@ Result: the FreshRollover deposit with a program-owned zeroed page has the same 
 round 29: complete relative to adopted rows. The lead recommends lifting VAULT-CONS for it (one-deposit transaction),
 to be put to the owner by the landing lead together with the pending second lift.
 Status: target not yet established.
+
+## Lead review of round 35 (partial, Sonnet worker): the V2 registry branch authenticates on real-shaped images; the witness not yet built (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. Seven modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+A first combined compile ran ten minutes without a new target and was stopped at the review point (AGENTS.md
+resource rule 4); the cause, a byte-range simp over a long concatenation, was replaced by range_seg35 rather than
+rerun with more resources. Correct handling.
+(1) From the emitted code: the V2 branch (authenticate_verifier_selection_v2) runs when policy flag 2 is set; the
+policy validator then requires flags 3 with a zero authority; it reads the same accounts 7 and 8 as V1, uses a
+256-byte registry image and a 320-byte entry image with stored-bump create_program_address derivations and a zero
+expected upgrade authority, and the authenticated selection requires account 9 to be owned by the upgradeable loader.
+(2) Proved: registry_v2_decode35, entry_v2_decode35, policy_v2_valid35, policy_flag2_rejected35, and
+registry_auth_v2_35 (the emitted V2 authentication succeeds on those images), with adopted Fixed10 rows, domain and
+deployment conditions, and observations at the call's own arguments.
+Findings, none showing V2 unsatisfiable: round 25's chain fixes policy flags 0 with a nonzero authority throughout
+(MasterValue12, the master codec, registry and dispatch theorems), so those pieces must be re-derived for V2; the
+tuple builder Accounts19 gives accounts 9 and 15 one owner, but a real V2 deployment has the verifier under the
+upgradeable loader and the Token program under the legacy loader, so a two-loader builder is needed;
+Option.as_ref has no adopted row. Lead: Option.as_ref is argument-determined; as long as it is used only as an
+observation at the tuple's own arguments it adds no premise to Statement25; if any theorem needs it for all
+arguments it goes to the owner in the next std-row batch.
+Open: the V2 witness withdraw_v2_witness35.
+Status: target not yet established.
