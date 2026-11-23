@@ -3,7 +3,7 @@
 //! Indexed Merkle multiproofs over the fixed 2^18-leaf commitment domain.
 //! `Arity::Eight` is the shipped tree shape (six levels of eight, node grammar
 //! `0x18 || c0..c7`); `Arity::Two` is the candidate binary tree (eighteen
-//! levels, node grammar `BINARY_NODE_TAG || left || right`). Leaf hashing is
+//! levels, node grammar `BINARY_NODE_TAG || left || BINARY_NODE_SEP || right`). Leaf hashing is
 //! unchanged and supplied by the caller.
 //!
 //! Multiproof order: level by level from the leaves; inside a level, occupied
@@ -19,6 +19,9 @@ pub const LEAF_BITS: u32 = 18;
 /// New domain separator for binary parent nodes (leaves use 0x10, eight-way
 /// parents 0x18). UNPROVED: its disjointness is one of the obligations.
 pub const BINARY_NODE_TAG: u8 = 0x12;
+/// Separator byte between the two children of a binary node: the node input is exactly
+/// `BINARY_NODE_TAG || left || BINARY_NODE_SEP || right` (66 bytes).
+pub const BINARY_NODE_SEP: u8 = 0xFF;
 /// Largest index set one multiproof call accepts (one transaction batch).
 pub const MAX_BATCH: usize = 16;
 
@@ -47,7 +50,7 @@ impl Arity {
 
 #[inline(always)]
 pub fn binary_parent<H: Digest32>(hash: H, left: &[u8; 32], right: &[u8; 32]) -> [u8; 32] {
-    hash.digest(&[&[BINARY_NODE_TAG], left, right])
+    hash.digest(&[&[BINARY_NODE_TAG], left, &[BINARY_NODE_SEP], right])
 }
 
 /// Strictly increasing and inside the leaf domain.
@@ -71,13 +74,13 @@ fn root_matches(values: &[[u8; 32]; MAX_BATCH], root: &[u8; 32]) -> bool { value
 
 #[inline(always)]
 fn occupied_binary_parent<H: Digest32>(hash: H, values: &[[u8; 32]; MAX_BATCH], index: usize) -> [u8; 32] {
-    hash.digest(&[&[BINARY_NODE_TAG], &values[index], &values[index + 1]])
+    hash.digest(&[&[BINARY_NODE_TAG], &values[index], &[BINARY_NODE_SEP], &values[index + 1]])
 }
 
 #[inline(always)]
 fn sibling_binary_parent<H: Digest32>(hash: H, values: &[[u8; 32]; MAX_BATCH], index: usize, sibling: &[u8], left: bool) -> [u8; 32] {
-    if left { hash.digest(&[&[BINARY_NODE_TAG], &values[index], sibling]) }
-    else { hash.digest(&[&[BINARY_NODE_TAG], sibling, &values[index]]) }
+    if left { hash.digest(&[&[BINARY_NODE_TAG], &values[index], &[BINARY_NODE_SEP], sibling]) }
+    else { hash.digest(&[&[BINARY_NODE_TAG], sibling, &[BINARY_NODE_SEP], &values[index]]) }
 }
 
 /// Number of supplied sibling nodes for a strictly increasing index set:
@@ -267,6 +270,7 @@ pub fn verify_counting_direct<H: Digest32>(
     let mut other = [[0u8; 32]; MAX_BATCH];
     let (mut cur, mut nxt): (&mut [[u8; 32]; MAX_BATCH], &mut [[u8; 32]; MAX_BATCH]) = (val, &mut other);
     let tag = [BINARY_NODE_TAG];
+    let sep = [BINARY_NODE_SEP];
     let mut at = 0usize;
     for _ in 0..Arity::Two.levels() {
         let mut w = 0;
@@ -274,15 +278,15 @@ pub fn verify_counting_direct<H: Digest32>(
         while i < n {
             let index = idx[i];
             if i + 1 < n && idx[i + 1] == index ^ 1 {
-                hash.digest_into(&[&tag, &cur[i], &cur[i + 1]], &mut nxt[w]);
+                hash.digest_into(&[&tag, &cur[i], &sep, &cur[i + 1]], &mut nxt[w]);
                 i += 2;
             } else {
                 let Some(sibling) = slot.get(at..at + 32) else { return Counted::Short };
                 at += 32;
                 if index & 1 == 0 {
-                    hash.digest_into(&[&tag, &cur[i], sibling], &mut nxt[w]);
+                    hash.digest_into(&[&tag, &cur[i], &sep, sibling], &mut nxt[w]);
                 } else {
-                    hash.digest_into(&[&tag, sibling, &cur[i]], &mut nxt[w]);
+                    hash.digest_into(&[&tag, sibling, &sep, &cur[i]], &mut nxt[w]);
                 }
                 i += 1;
             }
@@ -397,6 +401,7 @@ fn merged_level<H: Digest32>(
     // The entry's index is carried from the previous step (read once per entry); same tests, same
     // digests in the same order, same slot reads.
     let tag = [BINARY_NODE_TAG];
+    let sep = [BINARY_NODE_SEP];
     let mut w = 0;
     let mut i = 0;
     let mut index = if n > 0 { idx[0] } else { 0 };
@@ -405,16 +410,16 @@ fn merged_level<H: Digest32>(
         let next = if has_next { idx[i + 1] } else { 0 };
         let parent = index >> 1u32;
         if has_next && next == index ^ 1 {
-            hash.digest_into(&[&tag, &cur[i], &cur[i + 1]], &mut nxt[w]);
+            hash.digest_into(&[&tag, &cur[i], &sep, &cur[i + 1]], &mut nxt[w]);
             i += 2;
             index = if i < n { idx[i] } else { 0 };
         } else {
             let Some(sibling) = slot.get(at..at + 32) else { return None };
             at += 32;
             if index & 1 == 0 {
-                hash.digest_into(&[&tag, &cur[i], sibling], &mut nxt[w]);
+                hash.digest_into(&[&tag, &cur[i], &sep, sibling], &mut nxt[w]);
             } else {
-                hash.digest_into(&[&tag, sibling, &cur[i]], &mut nxt[w]);
+                hash.digest_into(&[&tag, sibling, &sep, &cur[i]], &mut nxt[w]);
             }
             i += 1;
             index = next;
@@ -583,12 +588,12 @@ mod tests {
             while i < n {
                 let index = idx[i];
                 if i + 1 < n && idx[i + 1] == index ^ 1 {
-                    next[w] = hash.digest(&[&[BINARY_NODE_TAG], &val[i], &val[i + 1]]);
+                    next[w] = hash.digest(&[&[BINARY_NODE_TAG], &val[i], &[BINARY_NODE_SEP], &val[i + 1]]);
                     i += 2;
                 } else {
                     let Some(sibling) = slot.get(at..at + 32) else { return Counted::Short };
                     at += 32;
-                    next[w] = if index & 1 == 0 { hash.digest(&[&[BINARY_NODE_TAG], &val[i], sibling]) } else { hash.digest(&[&[BINARY_NODE_TAG], sibling, &val[i]]) };
+                    next[w] = if index & 1 == 0 { hash.digest(&[&[BINARY_NODE_TAG], &val[i], &[BINARY_NODE_SEP], sibling]) } else { hash.digest(&[&[BINARY_NODE_TAG], sibling, &[BINARY_NODE_SEP], &val[i]]) };
                     i += 1;
                 }
                 idx[w] = index >> 1;
@@ -786,6 +791,7 @@ mod differential_merged_level {
         // The entry's index is carried from the previous step (read once per entry); same tests, same
         // digests in the same order, same slot reads.
         let tag = [BINARY_NODE_TAG];
+        let sep = [BINARY_NODE_SEP];
         let mut w = 0;
         let mut i = 0;
         let mut index = if n > 0 { idx[0] } else { 0 };
@@ -794,16 +800,16 @@ mod differential_merged_level {
             let next = if has_next { idx[i + 1] } else { 0 };
             let parent = index >> 1;
             if has_next && next == index ^ 1 {
-                hash.digest_into(&[&tag, &cur[i], &cur[i + 1]], &mut nxt[w]);
+                hash.digest_into(&[&tag, &cur[i], &sep, &cur[i + 1]], &mut nxt[w]);
                 i += 2;
                 index = if i < n { idx[i] } else { 0 };
             } else {
                 let Some(sibling) = slot.get(at..at + 32) else { return None };
                 at += 32;
                 if index & 1 == 0 {
-                    hash.digest_into(&[&tag, &cur[i], sibling], &mut nxt[w]);
+                    hash.digest_into(&[&tag, &cur[i], &sep, sibling], &mut nxt[w]);
                 } else {
-                    hash.digest_into(&[&tag, sibling, &cur[i]], &mut nxt[w]);
+                    hash.digest_into(&[&tag, sibling, &sep, &cur[i]], &mut nxt[w]);
                 }
                 i += 1;
                 index = next;

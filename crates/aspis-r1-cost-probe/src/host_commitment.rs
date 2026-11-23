@@ -733,7 +733,7 @@ pub fn new<H: Digest32>(hash: H, leaves: Vec<[u8; 32]>) -> Option<Self> {
     }
 }
 pub fn binary_parent<H: Digest32>(hash: H, left: &[u8; 32], right: &[u8; 32]) -> [u8; 32] {
-    hash.digest(&[&[BINARY_NODE_TAG], left, right])
+    hash.digest(&[&[BINARY_NODE_TAG], left, &[0xFF], right])
 }
     struct PinCommitment {
         time:CommitmentTime,lanes:Vec<usize>,messages:Vec<Message<E>>,
