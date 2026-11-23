@@ -9523,3 +9523,22 @@ Open: honest-read-free reference programs (the chain's programs read private key
 reads, postR's two leaf reads, the simulator calls) with an equality lemma to the chain's programs; the invariant ha;
 the chain induction; FreshChainBound C D (threeTermN n W Q).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 211 (Sonnet worker): FreshChainBound at threeTermN, relative to one reference budget; the parallel lanes merged (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. X20 clean (7 of 7); checker exit 0; "raised limits: none"; no co-author trailers. One declaration-scoped
+linter option (linter.constructorNameAsVariable false, step_B), not a resource limit.
+(1) midR_addr proves the run-state invariant ha (adv0_inv, midR_inv, stagedTau_derive, updSR_inv, initial_inv).
+(2) Honest-read-free reference programs (adv0Ref, postRef, midRef, runRefG, finRef on StR); adv0_split, postR_split,
+midR_split: the chain's logs are the reference logs with the private entries inserted; terminal arm runC_zero,
+runR_fresh_zero, runR_after_zero.
+(3) terminal_transfer, chain_zero, step_B, chain_le_ref, chain_pointwise, kernel_ref and freshChainBound_of_budget:
+FreshChainBound C D (threeTermN n W Q); RR_end_N_ref is RR_end_N_of_fresh at eps = threeTermN n W Q.
+Remaining premise of this arm: RefBudget C D Q W, a query-count budget on the REFERENCE run (a budget, not a
+restriction on what the adversary queries), not yet derived from round 203's AdvBudgetN; the missing step is realizing
+an arbitrary root vector by an oracle.
+Merged into this branch (lead, 2037f43fb4a): RR-KS rounds 1-2 (mean_freshKS_N, RR_end_N_ks: the FreshKS term at
+ksEps(n*786,507 + Q_H); the black-box campaign theorem) and RR-SALT rounds 1-2 (fresh_salt_inventoryN,
+RR_end_N_of_fresh_inventory; the real-shaped salt fixture). Obligation 9 (N calls) is closed relative to RefBudget;
+obligations 13 and 14 at model level by the parallel lanes. Round 212 composes the three into one N-call END.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
