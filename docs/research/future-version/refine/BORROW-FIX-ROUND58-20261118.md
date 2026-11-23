@@ -64,4 +64,6 @@ Assumptions retained or added: the classed premises of PREMISES.md; new: `occurr
 Remaining: a successful-run satisfier for the emitted instruction (observations for the address hash, the new `each_ref` row, `occurrence` instantiated); what the instruction writes to the checkpoint account and the master, related to what the withdrawal tower reads; `history58`; general amounts.
 Next deliverable: the plan stage of the checkpoint instruction (`plan_pair_forest_checkpoint_accounts_v1`): from its success, the lane states, `Global57 r G` with `r i` the decoded lane roots, and the stored checkpoint value with `global_root = G`.
 
+landing check exits 0.
+
 Status: target not yet established.
