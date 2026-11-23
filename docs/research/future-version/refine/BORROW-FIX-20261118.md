@@ -2848,3 +2848,26 @@ about the real derivation.
 Result: Statement25 (withdrawal) has real-shaped joint witnesses for both registry branches, relative to row E. The
 withdrawal VAULT-CONS lift remains as stated in round 25, conditional on the owner adopting row E.
 Status: target not yet established.
+
+## Lead review of round 38 (Sonnet worker): the FreshGenesis deposit with a System-created page, relative to row S; the pre-funded-page branches lack witnesses (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted, with one obligation added. 23 new modules clean in X21; checker exit 0; "raised limits: none"; no co-author
+trailers. Five modules received comment-only edits after their dependents compiled and were recompiled alone; the
+dependents were not. Disclosed in the record; the final coherent replay must cover them.
+(1) From the emitted code: the genesis path under CreateOrAllocateSystemOwned calls the same helper
+create_or_allocate_pda_copy_v1 as the rollover path (genesis at Funs.lean line 18208, rollover at 18293); the helper
+makes one to three System calls: create_account; or transfer + allocate + assign; or allocate + assign.
+(2) deposit_layer1_38 and deposit_layer2_plug38, relative to row S, with systemMetas33, poolSystemTokenDistinct,
+HelperLink38, LastSystemCopyRow38 and CpiFrames26.
+(3) genesis_system_witness38: one-tuple joint witness; HelperLink38, LastSystemCopyRow38 and row S hold on the tuple;
+hypotheses are adopted rows, the two builder projections, domain conditions and observations at the tuple's own
+arguments.
+OBLIGATION ADDED (lead): the witness, like round 33's rollover witness, realises only the zero-lamport branch (one
+create_account). The helper's other two branches run when the page address already holds lamports, which anyone can
+arrange by sending lamports to that address before the deposit. Statement38 (and Statement for round 33) covers those
+branches, but with no witness the theorem could be vacuous exactly on an adversary-reachable path. Round 39 builds
+witnesses for the transfer + allocate + assign and allocate + assign branches, for genesis and for rollover.
+Deposit modes now: ExistingSamePage complete (lifted, item 17); FreshGenesis and FreshRollover with a program-owned
+page complete on adopted rows (second and third lifts recommended); FreshGenesis and FreshRollover with a
+System-created page relative to row S, zero-lamport branch witnessed.
+Status: target not yet established.
