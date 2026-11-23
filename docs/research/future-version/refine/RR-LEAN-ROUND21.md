@@ -9480,3 +9480,18 @@ eps = threeTermN n W Q (the fresh chain onto kernel_XN), the FreshKS mean at the
 Open (four parts named in the record): separating the root coordinates, the reference campaign, every private key a
 danger input, the chain induction with the final stage.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 208 (partial, Sonnet worker): root coordinates separated; FreshChainBound reduced to an average over the forest (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: carEquiv / mean_car_fun (the carrier of n trees is Fin n -> FullTree), mean_roots / mean_XN_roots (each tree's
+root separated from the rest), gdN_rPackN / danger_rPackN (no guard, label, seed or danger event reads a root),
+kernel_XN_fixed_roots (kernel_XN with roots frozen; premises internal = 262,143 and a root-free predicate),
+sampH_forest / fresh_chain_forest (no hypothesis) and freshChainBound_of_forest / _of_roots (FreshChainBound from a
+bound on that average).
+Stopped at the reference campaign: the chain state carries each call's full tree view (child values) into later
+stages, so the reference run needs a chain whose update keeps only roots and public data, with an evaluation-equality
+lemma in the style of round 205's chain_ref. The per-tape counterexample of round 207 stays an argument.
+Open: reference campaign (with the root-only chain), census, chain induction; FreshKS at the N-call trace length;
+fresh-salt inventory; obligation 15.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
