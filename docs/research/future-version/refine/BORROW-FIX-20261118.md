@@ -3023,3 +3023,24 @@ Token program refuses any transfer, burn or close involving a frozen account. Th
 (row F), recommended for adoption; until then the claim is stated for an unfrozen vault, and the owner's decision that
 the freeze authority is availability trust stands.
 Status: target not yet established.
+
+## Lead review of round 46 (partial, Sonnet worker): transferPacks45 classified as two named clauses; the lane-counter conflict in the joint witness (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 221 of 221 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) transferPacks45 follows from the adopted poolAmount12 plus two clauses (AspisTransferPacks46): execLink46 (every
+step of the execution model exec is an unsigned or signed invocation post-state, the u / s that poolAmount12 speaks
+about) and tag3Packs46 (the packing conclusion for the legacy Transfer, first byte 3; poolAmount12 covers 12 and 18).
+Lead's classification: execLink46 is the identification of the execution model with the runtime's invocation
+semantics, i.e. identification 4(c) of the join statement, not an SPL row. tag3Packs46 matters only if a Pool kind can
+issue a legacy Transfer: round 47 checks the emitted Token calls of all six kinds; if every one is TransferChecked (12),
+the tag 3 branch is unreachable for the kinds and the clause is dropped there. Third-party transactions (class (d)) are
+covered separately through the round 16 projections and are unaffected.
+(2) shared_lane_conflict46: round 23's deposit writes a lane whose next_leaf_index is 2, while round 25's withdrawal
+witness reads a lane at index 1 with hash targets fixed at index 1, so the two witnesses cannot share images. This is
+a limitation of the existing witnesses, not evidence that a withdrawal after a deposit is impossible. A withdrawal
+witness over the two-leaf lane is owed.
+(3) Kind-class witnesses built for the program-owned genesis and rollover kinds and for the withdrawal (V1, V2), over
+a constructed exec that knows only the root's own call nodes (joint satisfiability). Not built for the two
+System-created kinds: their System legs are existentially closed in rounds 38-40, so the owner rows at those atoms
+cannot be checked; the witnesses must be reopened.
+Status: target not yet established.
