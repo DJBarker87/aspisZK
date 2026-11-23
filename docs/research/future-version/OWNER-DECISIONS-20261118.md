@@ -492,3 +492,34 @@ options. Lean form (evidence/pv-i3-20261118/lean/CompilerRowOptEq35d.lean on cod
 Why it needed its own answer: items 14 and 23 cover Option equality at integer widths; QM31 is a four-limb struct.
 One call site: the b1 helper-sum test of build_with_helper_mode (o != Some(ZERO)). It covers no other struct type and
 does not assert that the call returns.
+
+## 31. CORRECTION of items 19 and 22 (3): the withdrawal kind's VAULT-CONS lift is SUSPENDED again (owner, 23 November, in the landing lead's session)
+
+Question put: the withdrawal's vault-solvency lift was given because its proof had a worked example that looked like
+a real run; that example reads a checkpoint no real checkpoint run could have written (a never-checkpointed pool
+paired with a checkpoint of sequence 1 and an all-zero root); the theorem itself still holds, what is missing is
+evidence that a real state satisfies it; re-suspend until a corrected example exists? Answer: re-suspend until fixed
+(the recommendation).
+What is affected (soundness lead, BORROW-FIX round 59): the satisfiability evidence for withdraw_layer1_25, i.e. the
+joint witnesses of rounds 25 (V1) and 37 (V2), which read CheckpointValue19 (sequence 1, global root ZeroDigest11, all
+lane sequences 1) with a master with has_checkpoint = false; tx_witness42 for V1 and V2; the withdrawal parts of
+layer2_all_kinds41; the withdrawal class witnesses of rounds 46 and 51 to 56; history54, history55 and history56. The
+theorem withdraw_layer1_25 itself is unaffected (a for-all statement). The deposit witnesses are NOT affected (a
+master with has_checkpoint = false and next sequence 0 is the real state before any checkpoint). The other five
+one-instruction kinds of item 22 keep their lift.
+Restoration: when a joint witness over master and checkpoint images written by a real checkpoint run compiles
+(BORROW-FIX round 60 or later), the landing lead puts the restoration to the owner. Both the soundness lead's reviews
+of rounds 25 and 37 and the landing lead's landings missed which instruction writes the images the witness reads.
+
+## 32. Runtime row R ADOPTED (owner, 23 November, in the landing lead's session)
+
+"A program makes no calls except the ones its own code asks the runtime to make." Class: Solana runtime. Why: the
+link from a program's code to the calls the runtime performs; BORROW-FIX round 59 (occurrence_not_forced59) showed it
+cannot be derived from adopted rows. Used to derive the deposit premise AtSuccessfulSites26 and the checkpoint premise
+AtSitesCk59 from the logged calls. Scope: this row only; it lifts no suspension.
+
+## 33. Two Rust core library rows ADOPTED (owner, 23 November, in the landing lead's session)
+
+"Array::each_ref returns a reference to each element of the array, in order." and "Array::map applies the function to
+each element of the array, in order, and returns the results in the same order." Argument-determined, of the same
+kind as item 16. Needed for a concrete checkpoint run (Pool constants). Scope: these two rows only.
