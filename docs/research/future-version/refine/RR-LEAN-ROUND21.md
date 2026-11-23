@@ -9883,3 +9883,26 @@ Item 2, part (AspisRR227Charge.lean). The corrected decoder lemma in combinatori
 These are not yet connected to FreshKS of a genNK run.
 Item 3: constants only, labelled as RR-KS-campaign figures. No genNK bound on either route.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 228 (partial, Sonnet worker): the single-pass view of genNK (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Six compiles exit 0 in X20 (swap 0); checker exit 0; "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, done:
+- gameNK_blocks and genNK_blocks: genNK's log, origins, visits, verdicts and call counts split into adversary,
+  honest-call and submission blocks, where a submission block is the submitted reads plus its verifier pass;
+- genNK_entry_class: round 223's classification ported to genNK.
+Item 2, part:
+- kScore charges each address once, to the first adversary read or verifier pass that reads it, with weights wA and
+  wV;
+- kScore_le bounds it by the adversary's share plus the passes' own charges;
+- genNK_once_blocks: an address is charged at most once over the whole run.
+Not yet linked to FreshKS of any submission.
+Correction accepted: round 224's first_read_paid_or_reused is false as worded for genNK (round 226's twice inp). The
+corrected form needs a fifth case, "first read by an earlier verifier pass, charged there".
+Obstruction accepted: CampN n fixes the number of calls before the single submit, while in CampNK it depends on the
+replies. The ports must therefore be done directly on genNK's prefix, not by reuse of genN.
+Housekeeping: since round 220, "Round N" sections have been appended to docs/research/future-version/RR-LEAN-20261116.md
+instead of refine/RR-LEAN-20261116.md. The next round consolidates the obligation list into the refine/ file, as new
+text and not an edit of earlier sections.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
