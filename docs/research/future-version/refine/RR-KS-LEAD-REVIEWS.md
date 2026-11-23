@@ -148,3 +148,24 @@ decoder accepts frames that begin with 0x12 followed by attacker-influenced byte
 is not separated from transcript framing. Within the current verifier and contract the campaign claim can be proved
 only above a query threshold (about Q >= 1.7k). Put to the owner with options (lead, 23 November).
 Status: target not yet established. The contract's campaign claim remains OWED.
+
+## Lead review of round 9 (Sonnet worker): the decoder's frame grammar; the node layout for the new pin (23 November 2026)
+
+Accepted. Checker exit 0; "raised limits: none"; no co-author trailers.
+decFinal_grammar: a decodable frame is either an init frame (first byte 85, length exactly 75 + P, P in {1427, 1455}
+for parsed statements) or an absorb frame (length >= 34, byte 32 = 0, byte 33 (the label) in 161..199, bytes 0..31 the
+free running state); squeeze, advance and every other shape are rejected at every table. Not proved: the 3751 upper
+length and the lengths of rows 26 and 32-39 (not needed for the verdict, which rests on bytes 32/33).
+nodeA_not_separated: the candidate 0x12 || T || l || r is NOT separated for any T (byte 32 is l[30], free; 66 is an
+accepted length). Proved separated (NodeTagSeparated): nodeC t = 0x12 || l || t || r (byte 33 = t) for any t outside
+161..199, and nodeB t = 0x12 || l[0..30] || t || l[31] || r for any t != 0. RECOMMENDED: nodeC with t = 0xFF (children
+contiguous; one oracle call; a function of (l, r) only; 66 bytes, a length in none of the landing/privacy leads' lists
+for the parsed P values; those lists were taken from the leads, not re-checked here).
+Under NodeSep: pass_expected_sep (per-pass weight verifierCharge40, no node term), campaign_attacker_count5, and
+campaign_D4_sep: the contract's campaign figure, success <= (Q_tot + k)/2^100 with t = Q_tot + k, for EVERY Q and every
+k >= 1, per-submission term 0.152 against 1. Leaf layout: no change needed (decFinal_leaf rests on byte 33 of a leaf
+frame being below 128, independent of the node layout).
+This is a MODEL result about the redesigned node input: NodeSep is false of the pinned nodeInput
+(nodeInput_not_separated), so it becomes a claim about the verifier only after the new pin replaces nodeInput and the
+verifier is re-extracted and the substitution proved.
+Status: target not yet established. The contract's campaign claim remains OWED until the new pin.
