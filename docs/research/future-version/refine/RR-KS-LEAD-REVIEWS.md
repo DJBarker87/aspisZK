@@ -110,3 +110,23 @@ Next (round 7): the probabilistic charge for node reads (the label byte is an or
 before the read), then the campaign theorem and the D4 derivation for every Q >= 0, k >= 1, or the exact remaining
 condition.
 Status: target not yet established. The contract's campaign claim remains OWED.
+
+## Lead review of round 7 (partial, Sonnet worker): expected node charge; cached digests can be re-paired (23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers. One repeat check of an
+unchanged source (rr-ks-R7Lab-x) is recorded and not cited: a lapse.
+fresh_right_expect / fresh_left_expect: a node read consuming a FRESH uniform digest costs (23/1024)*capMax (digest on
+the right) or capMax/256 (on the left) in expectation; labels 161-199 other than 191 dominate, about 20.4*capMax, 0.58
+units of 2^-100 per pass, not the (909/256)*capMax of my brief. expW_cached: a read whose digest is CACHED (read before
+by the attacker or an earlier pass) gets no averaging, and it cannot be charged to the attacker's queries because a
+cached digest can be re-paired with a new sibling in every pass: about 66 reads per pass at capMax, about 1.87 units
+(analytic). campaign_attacker_count3 takes PassExpected P as a premise (proved only at round 5's value);
+campaign_D4_all: the contract's (Q + k)/2^100 holds for every Q and k >= 1 exactly when P <= 0.899 units per pass;
+with the best route here (P about 2.6 to 2.7, arithmetic) it needs (P - 0.999)k + 0.1 <= 0.97Q, i.e. roughly Q >= 1.7k.
+Lead's assessment: if P stays near 2.7 units after a careful charge, then under the accounting a submitted proof is
+worth about 2.7 attacker queries, so an attacker that mostly submits proofs would be bounded near (Q + 2.7k)/2^100
+rather than (Q + k)/2^100, roughly 1.4 bits short of the contract at worst. That would be an owner-level question
+(the contract's unit for a submission, or domain-separating node hashing in the verifier). Not raised yet: round 8 first
+charges cached reads with per-label caps (capMax only at label 191, at most capMax/8 otherwise) and counts how many
+reads per pass can reuse a cached digest, to get the exact P.
+Status: target not yet established. The contract's campaign claim remains OWED.
