@@ -9718,3 +9718,23 @@ The excluded event of round 220 is therefore charged; it enters the charging tab
 Not delivered: item 2 (forged row frames as ChainAt chains, classification of honest-origin first reads) and item 3
 (ProverFirstPaid, RR_end_N_comp_G). Both carry to round 222 unchanged.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 222 (partial, Sonnet worker): the verifier rows' read structure (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Eight cited compiles exit 0 in X20 (cap 8 GiB, swap 0); checker exit 0; "raised limits:
+none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, statements read in full. accepted_verifier_chained (AspisRR222Accept.lean:130): when the verifier accepts,
+every row read for rows 0-39 is either a ChainAt step from the initial frame or a squeeze at a challenge phase. The
+public data is pub, the payloads are PL (the framed message bytes), the chain reaches phase 88, and the classification
+also holds at the shifted indices after any earlier log. The only premise is acceptance. That is no restriction here,
+since the forgery event already requires acceptance. Correction accepted: unconditional_false compiles a counterexample
+to the unconditional wording (all-empty payloads give a row 0 that cannot be classified). The supportable form is
+"under RowShape or acceptance".
+Item 2, first half: genN_forged_rows_chained (AspisRR222Forged.lean:49) places the forged rows as RowRead facts over the
+whole genN log. Note for the next round: here the payload function is existential (exists pl), whereas
+accepted_verifier_chained gives it explicitly as PL. If ProverFirstPaid needs the forged payloads to be the forged
+proof's message bytes, restate it with pl = PL.
+Gap found by the worker and accepted: chain_binding_cross and chain_last_binding cover phases up to 64, but the forged
+rows 32-39 sit at phases 73-88. Extending the binding to phase 88 (the resume32 case) is the next concrete deliverable.
+Not delivered: the honest-origin first-read classification, ProverFirstPaid and RR_end_N_comp_G.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
