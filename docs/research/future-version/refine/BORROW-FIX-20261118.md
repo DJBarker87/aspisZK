@@ -2768,3 +2768,23 @@ Result: deposit_layer1_33 (FreshRollover, System-created page) is proved relativ
 premise conjunction has a real-shaped joint witness. VAULT-CONS for this transaction stays suspended until the owner
 answers row S and a lift is put to him.
 Status: target not yet established.
+
+## Lead review of round 34 (Sonnet worker): FreshRollover deposit with the program-owned page, relative to adopted rows only (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 88 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers; six sources needed a
+repair before their final attempt, the failed attempts listed and not cited.
+(1) From the emitted code: the ProgramOwnedZeroed branch of pair_forest.prepare_deposit_writable_page_v1 calls
+pair_forest.require_program_owned_zeroed (no runtime parameter; runtime unchanged); only the CreateOrAllocateSystemOwned
+branch reaches create_or_allocate_pda_copy_v1. So this preparation makes no System call.
+(2) deposit_layer1_34 and deposit_layer2_plug34: Antecedent26 .rollover restricted by PageProgramOwned34 (the next
+page's entry owner is the Pool) and CpiFrames26, WITHOUT row S, the System builder projections, HelperLink31,
+LastSystemCopyRow33 or pool ≠ system.
+(3) rollover_owned_witness34: one-tuple joint witness for HandlerSuccess34, Antecedent34 and CpiFrames26 on one root,
+with ObsConsistent34; hypotheses are adopted rows only (Fixed10, PubkeyBytesTotality14, poolChunksM31_12,
+poolAccountsAt30, PoolBorrowCarried, poolAccountInfoClone), real deployment conditions (distinct program keys,
+nonzero bindings), and observations at the tuple's own arguments (Obs34, including the rent-exemption check at the
+next page's own balance).
+Result: the FreshRollover deposit with a program-owned zeroed page has the same standing as the FreshGenesis deposit of
+round 29: complete relative to adopted rows. The lead recommends lifting VAULT-CONS for it (one-deposit transaction),
+to be put to the owner by the landing lead together with the pending second lift.
+Status: target not yet established.
