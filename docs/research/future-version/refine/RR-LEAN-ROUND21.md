@@ -9324,3 +9324,18 @@ Lead's ruling for the next round: the three new arguments first, in the order gi
 generalizations are worthless without them; the freshness argument should reuse rounds 194-195 (viewN, pre-sampling at
 derivation addresses), which already prove the analogous fact for salts.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 198 (partial, Sonnet worker): the interleaved phase law and label freshness for N calls (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved for every n: phasedLog by recursion on CampN and its identification with the run's log (phasedLog_eq,
+genN_phase_log); each call's salts and phases as functions of the carrier on the staged oracle (staged_call_block,
+leaf_label_staged); two-stage pre-sampling, derivation answers then hidden labels (stage_law, tape_stage_law,
+average_mass_staged); label freshness on the no-touch event: if the view before call m has not read call m's hidden
+leaf addresses (TouchLab), the label block is uniform and independent of that view (fresh_labels, fresh_labels_flat).
+Open and to be charged, not assumed: TouchLab (an adversary read of a later call's hidden leaf address; the same
+shape as round 195's salt-guess arm and expected to be bounded the same way); the guard freshness; the salt-collision
+branch (the theorems assume injective salts over the n*262,144 salts; a coincidence of oracle-answer salts must be
+charged ONCE, and the record must say whether the existing compression collision term already covers it or a new
+term is added to the charging table); the trees-first reorder, terminal_N and its plug.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
