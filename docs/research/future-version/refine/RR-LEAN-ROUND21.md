@@ -9673,3 +9673,18 @@ Conditional sizes (if HonestStartsInert holds; not a theorem): about 0.150 units
 no attacker queries, i.e. no per-payment residue, only verifierCharge40. As proved today RR_end_N_comp_F (round 217)
 still carries about 0.164 units per observed payment.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 219 (partial, Sonnet worker): HonestStartsInert corrected to ProverFirstPaid; root binding (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+Correction accepted: HonestStartsInert as worded speaks of the bad events of the honest calls' own chains, which no
+decode statement controls; the supportable statement is that the forged hit's start is not FIRST READ by an honest
+call. Compiled: start_root / chain_binding_root (equal duplex state at one phase of two chains gives equal first roots
+unless Coll) and the reduction ProverFirstPaid => ForgedStartPaid => HitInPrefix40Adv (forged_start_charged,
+hit_of_first_paid, hitInPrefix40Adv_of_forgedStartPaid). ProverFirstPaid is the open obligation (missing: the forged
+row frames as chains, cross-phase byte equality, binaryCollision to Coll, the classification of honest-origin first
+reads). Ev node frames: planned (not-Ev in Fresh, charged by round 216's bound), not delivered.
+Owner decision of 23 November (soundness lead's session): Merkle node hashing is to be domain-separated in the prover
+and verifier (new tag, new pin, devnet). The Ev node-frame question will then disappear; the chain-frame question
+(ProverFirstPaid) does not depend on it and continues.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
