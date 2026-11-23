@@ -2953,3 +2953,28 @@ Next: sequences. Layer2Statement already quantifies over lists of PhysicalTransa
 kinds, failed transactions (owner, corrected failed-transaction row: fee taken, durable nonce advanced, nothing else)
 and transactions that do not involve the Pool into one sequence theorem.
 Status: target not yet established.
+
+## Lead review of round 43 (Sonnet worker): the sequence theorem; two coverage gaps (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 195 of 195 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: TxClass43 and class_physical43 (every class gives PhysicalTransaction) and sequence_solvency43 (any list of
+transactions each in TxClass43, threaded by Transactions13 from a 165-byte vault image, satisfies SolvencyConclusion4,
+via layer2_proved7; rows S and E enter only through the kinds that use them). Classes: (a) a committed Tx41 kind;
+(b) a failed transaction: the corrected failed-transaction row plus the custody preprocess, system != token and the
+vault Token-owned before (failed_class_witness43; fee_differs43 shows the fee really is taken); (c) a committed
+transaction with no Pool and no Token call anywhere, via rawForeignWrite16 at each atom (foreign_class_witness43).
+Lead's corrections to the record's classification: RuntimeOwnerChange8 IS adopted (OWNER-DECISIONS-20261118 item 3.4,
+in its VAULT-CONS round 9 corrected form: an owner changes only if the current owner reassigns it, the account is
+writable and its data is empty or all zero); the "pending" label in its source file is stale. Since the vault is a
+165-byte Token account with nonzero data, "the vault is Token-owned at every atom" should be DERIVED from it, not
+assumed. The tree-wiring premise of (c) is to be checked against the adopted runtime class and classified.
+GAP 1 (coverage): class (c) excludes every Token call, so an ordinary SPL Token transaction by a third party (for
+example a transfer INTO the vault, or any transfer between other accounts) is in no class, and the sequence theorem
+says nothing about a history containing one. That is not acceptable for a fund-safety claim. The adopted
+SPL-LEGACY-EXEC21 row (OWNER-DECISIONS-20261117: an SPL Token debit, including burn and close, needs the owner's or a
+delegate's authority) together with the vault's authority being the Pool's PDA (vault configuration) should give a
+class (d): Token-program transactions without a Pool instruction, where the vault is credited or unchanged.
+GAP 2 (witness): thread_obligation43: a deposit, failed transaction, withdrawal sequence needs the deposit's post-state
+and the withdrawal's pre-state to agree except on fee payers and nonce accounts; round 42's witnesses are
+existentially closed and do not fix that. Not shown false; a joint witness is owed.
+Status: target not yet established.
