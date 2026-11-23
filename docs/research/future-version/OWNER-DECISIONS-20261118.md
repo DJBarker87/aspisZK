@@ -412,3 +412,12 @@ crates/aspis-wallet differs. Extraction root to add: the wallet's spend path (cr
 prove function, which rebuilds the public statement from the stored request and compilation and calls
 prove_for_publication_os; its caller session.rs). No program or client-library code changes; nothing is deployed. Open
 wallet items (the re-proof second signature, the paired timing gate) will need a pin move if they change the wallet.
+
+## 25. SPL Token row (candidate G) ADOPTED (owner, 23 November, in the soundness lead's session, relayed)
+
+"Freezing or thawing a token account changes only whether it is frozen." Class: SPL Token. Context given to the
+owner: item 21 covers a frozen vault for the Pool's own transactions but not a history in which someone freezes and
+later thaws the vault (BORROW-FIX round 48, frozen_amount_gap48); only the mint's freeze authority can make these
+calls, which is already availability trust (17 November decisions, item 1); this row concerns only what the calls
+change. Consequence: the vault solvency claim can drop its not-frozen assumption entirely. Scope: this row only; it
+lifts no suspension.
