@@ -9172,3 +9172,24 @@ parameter.
 Model-level state of the redirect-resistance END bound on the two-call campaign: every eps is now discharged; what is
 left in the bound is the FreshKS mass (retained, not estimated) and the explicit terms. Next: the FreshKS term.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 190 (Sonnet worker): the END bound fully explicit on the two-call campaign, for every adversary continuation (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 28 modules, clean in X20; checker exit 0; "raised limits: none"; no co-author trailers.
+The knowledge-soundness endpoint did NOT match mass(FreshKS) as stated; three compiled mismatches, each bridged:
+event (Rust acceptance can have mass 0: rust_mass_can_vanish; the model theorem failure_union_collision_bound40P_model
+underneath is used instead); experiment (AspisR33.exp canonicalises and adds a second verifier pass, so logs never
+agree: exp_log_strictly_longer; the extractor results agree on accepted runs off Collision: extract_exp_eq); budget
+(trace length, not first reads: length <= 1,573,014 + Q_H).
+Proved: freshKS_mass_ks_noscan (mass(FreshKS) <= ksEps(1,573,014 + Q_H), ksEps(Q) = kappa(Q + 1111) + Q * capMax +
+verifierCharge40 + 2^-126 + 2^-454) and, read in full by the lead, average_END_explicit: for every continuation post
+within compression budget C_H, read count Q_H and first-read budget Q,
+  mean weakMass <= ksEps(1,573,014 + Q_H) + (Q_H + 525,401) * C(264, 22)/C(262144, 22)
+                   + threeTerm(64 * (C_H + C_V), Q) + 6 Q^2 / 256^32,
+with premises only hash, count and budget. fixture_average_END_explicit shows them jointly satisfiable.
+What this is: a model theorem about the two-honest-call campaign with a deterministic adversary continuation, every
+term an explicit expression. What it is NOT: anything about the real prover, wallet or verifier (attachment open); the
+real honest prover is still the simulator family (the simulator-to-real step, PublicHybridDensity, is open);
+campaigns with more than two honest calls; a randomized adversary (mixture step not written); a bit figure (none is
+computed here, and none may be stated without its derivation from the security contract).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
