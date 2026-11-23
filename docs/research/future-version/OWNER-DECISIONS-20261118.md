@@ -421,3 +421,30 @@ later thaws the vault (BORROW-FIX round 48, frozen_amount_gap48); only the mint'
 calls, which is already availability trust (17 November decisions, item 1); this row concerns only what the calls
 change. Consequence: the vault solvency claim can drop its not-frozen assumption entirely. Scope: this row only; it
 lifts no suspension.
+
+## 21, RESTATED (owner, 23 November, in the soundness lead's session, relayed). The earlier wording of item 21 is SUPERSEDED.
+
+Superseded wording: "The Token program refuses any transfer, burn or close that involves a frozen token account."
+Why: BORROW-FIX round 49 read the pinned SPL Token processor.rs: transfer (lines 249-251) and burn (601-603) refuse a
+frozen account, but process_close_account (671-709) has no frozen check (it requires only a zero non-native balance).
+The adopted wording was therefore false about close. The owner chose to restate it. Item 21 now reads:
+"The Token program refuses any transfer or burn that involves a frozen token account."
+No proof used the close part. Contract: frozenRefuses49; frozenRefuses48 is superseded. The row was put to the owner
+before it was checked against the source; it is corrected here.
+
+## 26. Small client and wallet pin move to make the wallet's statement binding provable (owner, 23 November, in the landing lead's session)
+
+Question put: the wallet extraction approved in item 24 cannot translate the wallet line that builds the public
+statement (spend.rs, the match forming Public::Transfer / Public::Withdrawal from the stored request and
+compiled.public_statement), so nothing about it can be proved as the code stands. Fix: move that one step into a small
+new function in the pinned client library and have the wallet call it; existing functions untouched, the extraction
+keeps all current names, the step becomes provable; a small pin move on both the client and the wallet; the devnet run
+to be repeated. Answer: approve (the recommendation).
+Conditions carried with it: every declaration of the PIN3 union emission must be unchanged (added declarations only);
+release-build tests and a devnet rerun pass before the new pin is used; no program (on-chain) code changes.
+
+## 27. SPL Token row (candidate H) ADOPTED (owner, 23 November, in the soundness lead's session, relayed)
+
+"The Token program changes a frozen token account only by thawing it or closing it." Context given: with items 21
+(restated) and 25 it removes the last not-frozen assumption, for histories containing third-party Token transactions;
+a non-empty vault cannot be closed. Scope: this row only; it lifts no suspension.
