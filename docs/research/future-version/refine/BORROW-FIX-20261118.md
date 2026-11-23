@@ -2978,3 +2978,28 @@ GAP 2 (witness): thread_obligation43: a deposit, failed transaction, withdrawal 
 and the withdrawal's pre-state to agree except on fee payers and nonce accounts; round 42's witnesses are
 existentially closed and do not fix that. Not shown false; a joint witness is owed.
 Status: target not yet established.
+
+## Lead review of round 44 (partial, Sonnet worker): third-party Token transactions in the sequence theorem (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 201 of 201 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) frames_owner44 derives "the vault stays Token-owned at every atom" from the adopted RuntimeOwnerChange8 (a foreign
+program is not the owner; a live vault's state byte is nonzero); the per-transaction vaultOwner premise of classes (b)
+and (c) is replaced by a sequence invariant Inv44. The tree-wiring premise is an instance of the adopted
+RUNTIME-CUSTODY21 trace relation (endpoints_of_raw6).
+(2) Class (d), Token-program transactions without a Pool instruction: tree44 / class_facts44 give PhysicalTransaction
+from the adopted SPL amount-effect row, the round 16 projections of adopted custody/authority rows (delegates and close
+authority excluded by the clean initial configuration compared at every call), and domain conditions.
+sequence_solvency44 over TxClass44 (four classes).
+Open, to be closed before this is cited as covering real histories:
+ - keep (TxClass44.kind): "Inv44 before -> Inv44 after" for each of the six Pool kinds is a PREMISE, not derived. It
+   says the Pool's own transactions preserve the clean vault configuration (no delegate, authority unchanged). It
+   must be proved from the Layer 1 statements; a premise that the honest program preserves an invariant is exactly
+   what this lane exists to prove.
+ - Witnesses: no transfer INTO the vault (the interesting case of class (d)); no threaded deposit and withdrawal
+   (round 25's withdrawal witness closes its input images existentially; it needs a parametrised version).
+   history_witness44 threads a failed transaction and a Token no-op as one tuple, showing class (d)'s premises jointly
+   satisfiable in that case.
+ - AmountDomain6 assumes the vault is not frozen. Under the owner's decision (freeze authority is availability trust,
+   per pool), a frozen vault is an availability matter; but solvency should hold whether or not the vault is frozen,
+   since freezing stops movement. Round 45 checks whether the assumption can be dropped and says so.
+Status: target not yet established.
