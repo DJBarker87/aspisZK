@@ -468,3 +468,16 @@ The item-26 conditions are met: every declaration of the PIN3 union emission unc
 declarations only: the new function and one type); release tests pass; devnet run 6 passed (lead-pin-checks
 devnet-a4-run6-20261123). The wallet and client source of record is now codex/wallet-bind-20261123 at 881b95545d0
 (evidence commit d1541b731b0); it replaces item 24's 5ab5e512c1f. On-chain programs unchanged (Aspis pin 25693841f3e).
+
+## 29. Separate the Merkle node hashing from the transcript framing (owner, 23 November, in the soundness lead's session, relayed)
+
+Question put (shortened): the verifier's Merkle node input (0x12 || left || right) can be decoded by the soundness
+proof's decoder as a transcript frame, so in the accounting a submitted proof is worth about 2.6 attacker queries; the
+contract's campaign figure then holds only for attackers making about 1.7 or more queries per submitted proof (about
+1.4 bits short for attackers who only submit); this is not an attack. Options: (1) separate node hashing; (2) count a
+proof as 3 steps in the contract; (3) keep proving. Answer: (1), separate node hashing (the recommendation), with the
+consequences stated to the owner: a verifier code change, a new extraction of the verifier, a new pin, a devnet
+redeploy; the contract unchanged.
+Scope: the change is made in BOTH the prover's and the verifier's Merkle node hashing (the prover builds the trees).
+The new node format is validated first at model level (the proof's decoder must reject every node input) before any
+code changes. The 100-bit target and the contract are unchanged.
