@@ -114,3 +114,16 @@ attempt's address. Lead's direction: extend CampaignShape with the salt, call-re
 fields so the main chain can be stated once over it (157-183 of 224 generic), rather than re-proving genN material
 on genR2.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 7 (partial, Sonnet worker): the real run's inventory; two chain links over the shape (23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers.
+shapeR2_inventory (canonG_call_hist, saved_exactR2): every honest save of the real run is a leaf whose salt is the
+table answer at the accepted attempt's address; exhausted calls and rejected attempts save nothing. CampaignShape2
+(address layout, seed, salt rule, call record, sampler log; no probability in any field); shapeN2 and shapeR2'
+satisfy it. shape2_seed_collision: C(nSeed, 2)/|Car|, i.e. C(n,2)/2^256 for the model and 4n(8n - 1)/(2^256 - 1) for
+the real run (no family factor: the families share the attempt's seed). shape2_touch: nAtt*K/|Car| for a fixed oracle,
+i.e. 8K/(2^256 - 1) for the real run.
+Not restated: TouchLab (needs the family-1 and family-2 trees and their hidden-label addresses, not yet modelled).
+Next: the remaining families' trees in the shape, a generic saved_exact, then the END average for the real run.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
