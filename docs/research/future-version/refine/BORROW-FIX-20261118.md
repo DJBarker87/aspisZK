@@ -2746,3 +2746,25 @@ come from the occurrence of the call in the execution (as the Token call does th
 success. The witness also still takes SystemBuilderAccounts31 as a hypothesis, to be replaced by the round 33
 contract projection.
 Status: target not yet established.
+
+## Lead review of round 33 (Sonnet worker): the rollover deposit has a real-shaped one-tuple joint witness relative to row S (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. 75 modules clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+(1) contracts/SdkInstructionBuilders_systemMetas33.lean (systemMetas33, the bound half) and
+_systemMetasExist33.lean (payer and target appear) state the account lists of create_account, transfer, allocate and
+assign, quoting solana-system-interface 1.0.0 src/instruction.rs verbatim (lines 413-416, 622, 816-819, 1014);
+source_lists_satisfy_contract33 checks the quoted lists against the bound. Lead's classification: both are projections
+of the adopted SdkInstructionBuilders row ("bytes and metas"), not new rows.
+(2) The all-arguments LastSystemCopyRow31 cannot follow from the observed call (allargs_row_not_from_occurrence33,
+compiled). LastSystemCopyRow33 fixes seeds and index to the occurrence's own; it follows from the old row
+(row33_of_row31), so deposit_layer1_33 and deposit_layer2_plug33 rest on a weaker premise. Genuine weakening.
+(3) rollover_joint_witness33 meets every premise of deposit_layer1_33 on one tuple, with no OkOnlyAt32. It takes:
+adopted rows (Fixed10, PubkeyBytesTotality14, poolSystemTokenDistinct, poolCreateAccount, poolAccountsAt30,
+poolChunksM31_12, PoolBorrowCarried, poolAccountInfoClone); the two projections above; real deployment conditions
+(distinct program keys, nonzero configuration bindings, the fresh page holding zero lamports); and observations of the
+opaque builder and externals at the tuple's own arguments (builderEq, Obs30), the ObsConsistent form. HelperLink31
+and the System-body condition are proved on the tuple.
+Result: deposit_layer1_33 (FreshRollover, System-created page) is proved relative to row S (with the owner), and its
+premise conjunction has a real-shaped joint witness. VAULT-CONS for this transaction stays suspended until the owner
+answers row S and a lift is put to him.
+Status: target not yet established.
