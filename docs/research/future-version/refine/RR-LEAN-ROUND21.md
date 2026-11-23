@@ -9094,3 +9094,27 @@ round introduces ViewReferenceFreshTarget (marked integrand; assumed nowhere) wi
 interleaved_kernel_of_fresh_view_target; the old Prop is untouched.
 Open: trees-first reorder; SubUniform on the nested carriers; ViewReferenceFreshTarget; the bound; END substitution.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 186 (Sonnet worker): InterleavedKernelTarget proved; the terminal-arm bound on round 168's campaign, with a window premise (soundness lead, session zk-a9, 21 November 2026)
+
+Accepted. Nine modules, clean in X20; checker exit 0; "raised limits: none"; no co-author trailers; accepted axioms only.
+Proved: the trees-first reorder; coordinate marginals on a non-dependent carrier (FullTree); view_reference_fresh_target
+(ViewReferenceFreshTarget for every suffix and every W, Q, no premise); interleaved_kernel (InterleavedKernelTarget
+for every post, W, Q, no premise): the two Props of rounds 179 and 185 are THEOREMS.
+terminal_mass_bound: averageMass over the honest coins of chargedTerminal on round 168's campaign <= threeTerm W Q, for
+every submitted input f, decoder D and initial state, UNDER the hypothesis that the distinct-window count of the
+captured suffix log (adversary plus terminal verifier) is at most W on every coin value and oracle.
+average_END_terminal_substituted: the averaged END bound on round 168's campaign with that term in place of
+eps_terminal; eps_outside is the one eps left.
+Checks (the landing lead's): three terms only (threeTerm), Collision charged once separately (6 Q^2/256^32), same Q
+(Fixed.Q = 1,574,126 first reads). Two limits stated plainly:
+ 1. the window budget W is a HYPOTHESIS, not proved for the actual reads; RR_end_collision_partition has no W
+    parameter. It must be discharged (round 133's count: 64 windows per read, verifier reads at C_V each) or carried
+    into the END statement as a named parameter.
+ 2. the END instance is round 168's campaign with its suffix endSuffix f D (any submitted input and decoder, but that
+    campaign's adversary shape). interleaved_kernel itself holds for every suffix program; the END-level statement
+    for an arbitrary adversary continuation is not yet written.
+At model level this closes the terminal arm of obligation 12 on the fixture campaign modulo the window premise. Still
+open for redirect resistance: the window budget; the arbitrary-adversary END form; OutsideTarget (11); FreshKS; the
+attachments to the real prover and wallet; the simulator-to-real step.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
