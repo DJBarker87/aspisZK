@@ -79,3 +79,21 @@ route is to state the main chain's results on genR2 itself.
 Next: classify every component of RR_end_N_comp (RR-LEAN round 214) as generic in the campaign and its census (then
 instantiate it for genR2 with the real counts) or genN-specific (then list it); do the instantiations.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 5 (partial, Sonnet worker): what of the main chain transfers to the real run (23 November 2026)
+
+Accepted as a partial round. Checker exit 0; "raised limits: none"; no co-author trailers. Pin of record now
+881b95545d0 (OWNER-DECISIONS item 26 addendum); the four quoted files are byte-identical to 5ab5e512c1f (git diff
+--stat empty), so all quotes stand.
+Table (RR-SALT-ROUND5-TABLE.tsv): of the 480 in-scope theorems RR_end_N_comp rests on, 192 are generic in the program
+and census, 64 generic in the program but carrying census numerals, 224 specific to genN (the terminal-arm material of
+rounds 196-211, the RR-KS 1 FreshKS and RR-SALT 1 inventory pieces). Generic: the END partition shell, the lazy-oracle
+family bound, the collision targets, round 214's compression bookkeeping.
+Counterexample compiled (samplerReads_not_constant'): Round170.RR_end_collision_partition requires the sampler count
+to EQUAL one number Q_S for every oracle; for genR2 it ranges from 786,433 to 6,291,457 depending on how many attempts
+are rejected. The corrected premise is "<= Q_S"; about 55 modules (rounds 75-170) carry the equality.
+Lead's assessment: porting 224 genN-specific theorems one by one is not a sensible plan. The shared dependency is the
+block decomposition of the run. Round 6 does the two generic upgrades first: the partition with "<= Q_S", and a
+block decomposition for genR2 (as round 193's canonBlocks for genN); then the lead decides whether the terminal-arm
+chain is re-proved for genR2 or made generic in a campaign interface that both runs satisfy.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
