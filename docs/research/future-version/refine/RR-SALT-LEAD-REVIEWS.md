@@ -211,3 +211,26 @@ Not delivered:
 - the bound on OthK: its leaf-cache part (TouchLab restated over genR3) and its in-tree alias part;
 - genR2_touch_free over genR3 without WOK.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 12 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Four X20 compiles exit 0 (about 4.8 GiB, swap 0); checker exit 0, "raised limits: none"; no
+co-author trailers; axioms within propext, Classical.choice, Quot.sound.
+Delivered:
+- The in-tree alias is closed at the cell level. alias_stage_mass bounds it by PalT/2^256, about 2^-219, under
+  StructOK (leaf addresses injective and disjoint from node addresses).
+- StructOK is not a premise of the call bound. Its failure is carried as an event and charged, as
+  R3_call_nodehit_salt does.
+- OthK_le splits OthK into a leaf-in-cache chain and a structure chain. R3_call_nodehit / _after bound one call's
+  NodeHit by nodeTotal + LeafC + StructC + 24 PalT/2^256, with no OthK residual.
+- R3_call_nodehit_salt (node tag not 0x10) restates LeafC and StructC as events of the call's salts:
+  - a stage salt equals the 32-byte suffix of a key already in the cache;
+  - a stage's salts are not pairwise distinct.
+- Corrected form accepted: leafC_one shows the residual is at least 1 for a fixed history and a cache holding a leaf
+  address of the call's first tree. The mass must therefore be averaged over the seeds and the derivation answers. The
+  record says that "non-fresh with certainty" is not compiled.
+Not bounded yet: the mass of the two salt events over the experiment. That needs the staged-oracle bridge for genR3:
+the sampler's salt law against the lazy cache. Until it is done, one call's NodeHit has no closed bound. The
+tabulated terms are node and alias only.
+Not delivered: the campaign chain for genR3 and the sum over n calls; genR2_touch_free over genR3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
