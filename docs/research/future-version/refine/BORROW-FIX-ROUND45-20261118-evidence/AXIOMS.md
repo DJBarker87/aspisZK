@@ -22,3 +22,10 @@ and FunsExternal files (the trust boundary of the emission; each has a row in th
 | AspisWitnessLemmas45.lean | `le_amount45` | propext, Classical.choice, Quot.sound | 0 |
 | AspisWitness45.lean | `token_in_class45` | propext, Classical.choice, Quot.sound | 72 |
 | AspisWitness45.lean | `history_in_witness45` | propext, Classical.choice, Quot.sound | 72 |
+| AspisDepositShape45.lean | `live_len45` | propext, Classical.choice, Quot.sound | 1 |
+| AspisDepositShape45.lean | `splice_owner_row45` | propext, Classical.choice, Quot.sound | 3 |
+| AspisDepositShape45.lean | `deposit_shape45` | propext, Classical.choice, Quot.sound | 5 |
+| AspisDepositPack45.lean | `token_image_swap45` | propext, Classical.choice, Quot.sound | 1 |
+| AspisDepositPack45.lean | `cpi_pack45` | propext, Classical.choice, Quot.sound | 3 |
+| AspisDepositClass45.lean | `tx_class45_existing` | propext, Classical.choice, Quot.sound | 72 |
+| AspisDepositHistory45.lean | `history_deposit_witness45` | propext, Classical.choice, Quot.sound | 72 |

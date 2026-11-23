@@ -57,3 +57,11 @@ in the domain (`exec ix b = some a`). A frozen account makes the instruction fai
 domain facts of the vault image, as in round 44); `src /= key` and `not NonNative3 token (s src)` (the source is another account
 and not an Initialized non-native Token image, e.g. a wrapped-SOL account: its own balance change is not modelled); `x.val =
 amount + 1` (the new eight amount bytes of the vault). For the history: `payerSystem`, `le` as round 44.
+
+## `tx_class45_existing`, `history_deposit_witness45` (AspisDepositClass45.lean, AspisDepositHistory45.lean)
+
+The hypotheses of `tx_witness42_existing` (round 42), unchanged: adopted rows, stated domain conditions, the accepted depth observation
+and the primitive observation boundary. For the history in addition: `init : Initial11 token mint pda initial` (DOMAIN), `width`
+(DOMAIN), `start : Preimage42 root.pre fp prior nonce (a 6).key = initial` (DOMAIN), `payerSystem` and `le` for the failed transaction
+(DOMAIN, as in round 44). `deposit_shape45` and `cpi_pack45` have no hypothesis beyond the structural ones named in their statements
+(program ids, distinct keys, the two entry images of the vault and the source).
