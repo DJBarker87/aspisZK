@@ -164,3 +164,25 @@ chain that removes WOK is the next obligation.
 Not delivered: the probability half of NodeHit (only the counting term genR2_node_guess, 6,291,432 |qs|/2^256), genR3
 and the lazy chain.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 10 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0, "raised limits: none", no co-author trailers.
+Item 1 delivered. touch_mass3_free (AspisRRSalt10Collide.lean:49) bounds TouchLab3 with no injectivity conjunct in the
+event, for every ShapeOK shape, by:
+- round 9's touch term,
+- C(nSeed,2)/|Car| (seed collisions),
+- C(NF,2)/2^256 (vf collisions, vf_not_inj).
+The complement of round 9's event is now charged. genN_touch_free and genR2_touch_free give the instances;
+genR2_touch_free still carries WOK. Size: at n = 1000 and Q = 2^40, every entry is far below 1 unit of 2^-100
+(record table). No term charges honest reads at capMax.
+Item 2: a compiled counterexample, nodeHit_const_mass. Under a constant background oracle, NodeHit3T has mass 1, so no
+bound for a fixed background oracle exists. This confirms round 9's note: the probability half must average over the
+oracle's answers at node addresses, through the lazy chain. Accepted as the corrected form.
+Not delivered:
+- genR3 (every attempt and all three families at value level);
+- its stage decomposition (the analogue of genN_chain);
+- chain_law instantiated for it;
+- PartialTree with a parametric tag;
+- the removal of WOK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
