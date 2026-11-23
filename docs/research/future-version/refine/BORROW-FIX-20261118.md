@@ -2915,3 +2915,21 @@ program-owned page complete on adopted rows (second and third lifts recommended,
 FreshRollover with a System-created page complete relative to row S on all three branches. Withdrawal complete
 relative to row E, both registry branches.
 Status: target not yet established.
+
+## Lead review of round 41 (Sonnet worker): one composed solvency theorem over the six one-instruction transaction kinds (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 180 of 180 clean in X21; checker exit 0; "raised limits: none"; no co-author trailers.
+layer2_all_kinds41: for every x : Tx41 (six constructors: ExistingSamePage deposit; FreshGenesis and FreshRollover
+with a program-owned page; FreshGenesis and FreshRollover with a System-created page; withdrawal), the transaction is a
+PhysicalTransaction and SolvencyConclusion4 holds for the vault from before to after. Proof by cases from the existing
+plugs; no plug mismatch (the two PoolCalls11 constants proved equal, poolCalls_eq41). Row S enters only the two
+System-created kinds, row E only the withdrawal. Shared premises TxFacts41: system and token differ, the custody
+preprocess, the transaction committed, its sole root instruction is the Pool call, threading, receipt assembly, one
+Pool call.
+kind_witnesses41 cites the Layer 1 witnesses of every kind (rounds 23, 25, 29, 34, 37, 40). GAP, the next deliverable:
+no inhabitant of Tx41 is built at the TRANSACTION level, so TxFacts41 is not shown satisfiable jointly with each kind's
+antecedent. Until it is, the composed theorem is not known to apply to any real transaction.
+Not covered (record, accepted as the scope statement): multi-instruction transactions and sequences, other Pool
+instructions, other roots touching the vault, the proof verifier's soundness, rows S and E, failed transactions,
+release artifacts.
+Status: target not yet established.
