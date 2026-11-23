@@ -2933,3 +2933,23 @@ Not covered (record, accepted as the scope statement): multi-instruction transac
 instructions, other roots touching the vault, the proof verifier's soundness, rows S and E, failed transactions,
 release artifacts.
 Status: target not yet established.
+
+## Lead review of round 42 (Sonnet worker): transaction-level inhabitants of the composed theorem for all six kinds (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 191 of 191 clean in X21 (largest 7.5 s, 6.3 GB peak); checker exit 0; "raised limits: none"; no co-author
+trailers.
+tx_witness42_existing, _genesisOwned, _rolloverOwned, _genesisSystem, _rolloverSystem, _withdrawalV1, _withdrawalV2:
+each builds a committed one-root transaction, proves all of TxFacts41 on it together with the kind's antecedent, and
+applies layer2_all_kinds41. No conflict between the transaction facts and any kind. New hypotheses: systemId
+(observation of the SDK constant), systemTokenRow (adopted), nonceSystem (domain: the durable-nonce account is
+System-owned). Row E stays a premise of both withdrawal witnesses; row S holds on the System-created witnesses' own
+tuples (the theorem still takes it as a premise).
+Scope notes, accepted: the System-created kinds are inhabited at transaction level on the create_account branch only
+(the pre-funded branches are witnessed at Layer 1 in round 40); the fee amount and nonce advance are not modelled
+(preprocess13 does not mention lamports). Neither touches the vault's token balance, which is what the solvency
+inequality is about, but the claim is stated without them.
+Result: the composed one-instruction theorem now applies to real-shaped transactions of every kind.
+Next: sequences. Layer2Statement already quantifies over lists of PhysicalTransaction; round 43 composes the six
+kinds, failed transactions (owner, corrected failed-transaction row: fee taken, durable nonce advanced, nothing else)
+and transactions that do not involve the Pool into one sequence theorem.
+Status: target not yet established.
