@@ -9383,3 +9383,19 @@ the first-read budget and salts injective on the call's leaf positions.
 Open: link that per-call injectivity to round 199's global salt-injectivity case split, cross-call aliases (expected
 inside Collision likewise), first-bad domination for genN, the trees-first reorder, terminal_N and its plug.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 202 (partial, Sonnet worker): every tree-address alias inside Collision; terminal domination (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. X20 clean; checker exit 0; "raised limits: none"; no co-author trailers.
+Proved: per-call salt injectivity from round 199's global case split (call_salts_inj, alias_in_collision_global);
+cross-call tree-address aliases inside Collision (cross_values_ne, cross_alias_in_collision); both sides of the
+staged_split case split (treeAlias_Kst, treeAlias_Ktau, staged_collision_le). No new charged term.
+charged_terminal_first_bad_N (chargedTerminal implies some terminal read supplies a hidden label; no collision or
+injectivity premise) and charged_terminal_domination_N (charged-terminal mass <= the injective-branch staged first-bad
+mean).
+Lead's note: the first-read budget for N calls is now a premise of staged_split, alias_in_collision,
+salt_noninj_collision and charged_terminal_domination_N. It has been open since round 192. It is the next thing to
+prove, before more results lean on it.
+Open: the N-call first-read budget; the comparison of the staged first-bad mass with the fresh chain plus the charged
+events; the trees-first reorder; terminal_N and its plug.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
