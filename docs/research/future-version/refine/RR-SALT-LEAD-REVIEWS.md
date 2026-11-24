@@ -1004,3 +1004,16 @@ Delivered:
 Next: connect an arbitrary commit event to its stage identifier; uniqueness then gives cross-stage leaf coverage.
 Then assemble the whole-visit consumer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 86 and 87 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (26 of 26); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 86: the stage and identifier of a commit at an actual visit index;
+- round 87, visit_commit_marker_same_stage (AspisRRSalt87SameStage.lean:26): a commit and the marker with the same
+  identifier lie in the same generated stage. The hypotheses only select observed events.
+Next: the two stage decompositions (by commit and by marker) have the same absolute offset. Round 85's uniqueness
+should give this directly: same stage occurrence implies same position. Then leaf coverage, and assembly of the
+whole-visit consumer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
