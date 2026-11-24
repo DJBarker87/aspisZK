@@ -1043,3 +1043,23 @@ accepted-run example where the frame's bytes are read first by the adversary, wh
 charge, or a proof that such a read makes the frame's committed root a targeted hit. If neither compiles, record
 exactly which step fails.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 109 and 110 (Codex Terra workers, two-pass): classification still open; RR-KS PAUSED for lead analysis (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (26 of 26); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: an honest-run oracle fact with no hypotheses. The legacy and nodeC zero-child node addresses get different
+answers, so no all-children oracle-equality transport can establish the nodeC fixture.
+The prior-read classification (rounds 103-110) is still open after four rounds of direct requests.
+LANE DECISION (lead): RR-KS is PAUSED. The lead will analyse the prior-read case before more worker rounds. The
+question: in an accepted nodeC run, can a commitment frame's bytes be first read by the adversary before the verifier
+reads that frame, and if so, is the committed root then a targeted hit? The lead writes the answer as a precise
+lemma statement, or as an example, and resumes the lane with it.
+State at the pause:
+- nodeC cut recovery complete;
+- word and law transport;
+- separated masses;
+- clean failure at most 2^-126;
+- decoder tables parameterised;
+- recovery at actual rows below 40 with the prior-read alternative.
+RR-LEAN stays paused behind this lane.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
