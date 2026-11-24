@@ -573,3 +573,18 @@ read so far are strictly increasing and below the leaf bound. Then the caller in
 NodeTagSeparated. The workers report not finishing the reading, so the next brief limits it to the RR-KS reviews from
 round 30 on and the AspisRRKS3*.lean and AspisRRKS4*.lean files.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 45 and 46 (partial, Codex Terra workers, two-pass), with a reprioritisation (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (8 of 8); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: a successful emitted gate has a finite sequence of actual loop-body executions. Its first index is below the
+leaf bound, and every recorded continuing step reads an ordered adjacent pair below the bound. Open: cursor coverage
+and non-wrapping arithmetic, then the full gate invariant.
+REPRIORITISATION (lead). RR-LEAN's many-submission bound now reduces to THIS lane's campaign theorem at nodeC (RR-LEAN
+rounds 266-267 review: prodNK, then the RR-KS campaign mass). So from round 47 the order is:
+- (1) campaign_D4 at nodeC on the MODEL, i.e. the nodeC cut recovery with round 40's terminal_auth, word alignment, the
+  failure-or-collision transport (round 20 correction: keep the theorem's own form) and the campaign figure, this
+  lane's original item;
+- (2) the deployed-verifier refinement (rounds 30-46), continued afterwards.
+The deployed-verifier work is not abandoned; it is the link from the model to the pinned code and resumes after (1).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
