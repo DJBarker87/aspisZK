@@ -921,3 +921,17 @@ Next:
 - average and transport, giving the single-pass theorem at nodeC;
 - then item 3, campaign_D4 in the ask/honest split form. RR-LEAN is paused waiting for it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 89 and 90 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised; checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: enriched_hit_has_read (AspisRRKS90HitRead.lean:16). An enriched transcript hit has a bad row whose first
+address occurs in the charged prefix.
+Next:
+- connect that address's decoder and its following-chain result to the same bad event, so the hit is a charged
+  decoder-first read;
+- average and transport the separate failure and collision masses, giving the single-pass theorem at nodeC;
+- then item 3.
+Also committed: BUILD-SOUNDNESS-LANES.md, the ordered LEAN_PATH per environment actually used by this lane's
+receipts, for the owner's fresh-clone rule (zk-1a's request).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
