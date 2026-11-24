@@ -479,3 +479,17 @@ Not delivered:
 - the terminal satisfier.
 The vacuity warning stands.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 27 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: collect_events (AspisRRSalt27Chain.lean:25). An abstract oracle-stage execution returns exactly the saves
+of its evaluated stages, with no hypotheses and axioms {propext}.
+Not delivered: the bridge to genR3S's chainS. A direct concrete proof hit Lean's memory limit; under AGENTS.md
+resource rule 5, it is not rerun unchanged.
+LEAD ROUTE: do not prove chainS equal to the abstract execution by unfolding. Instead DEFINE the call's stage chain
+as the abstract execution over its stage list (genR3S' := the abstract execution, instantiated), and prove the round
+25 observation equivalence (same erased program, log and output as genR3) at that level, one stage lemma plus
+induction on the list. saved_exactR3 then follows from collect_events directly.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
