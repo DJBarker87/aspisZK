@@ -466,3 +466,16 @@ Not delivered:
 - the terminal-arm satisfier and bound.
 The vacuity warning stands for genR3, and for genR3S until the satisfier exists.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 26 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none";
+no co-author trailers.
+Delivered: the abstract stage-list inventory, applied to round 25's stage save constructor. It is the factored form the
+lead asked for.
+Not delivered:
+- the bridge from a genR3S execution to the stage list, so saved_exactR3 is still open;
+- replay consistency and recovered-label equality (one attempt hit deep recursion and is not claimed);
+- the terminal satisfier.
+The vacuity warning stands.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
