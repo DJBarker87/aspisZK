@@ -369,3 +369,25 @@ no co-author trailers.
 Next: prove that the round 18 charge is a function of the END observation (or restate it as one), then the whole-oracle
 average, the terminal arm, RR_end_R3 and the size table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 20 (Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Four X20 compiles, receipts recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author
+trailers; axioms within propext, Classical.choice, Quot.sound.
+Delivered:
+- charge_agrees_on_end_log and observedCharge_run: round 18's charge is a function of the END observation, which
+  closes round 19's gap.
+- whole_oracle_average (AspisRRSalt20Whole.lean:24), statement read in full: the mean over seeds of the lazy-oracle
+  mean of the observed charge of genR3, the WHOLE oracle lazily sampled, is at most C(8n,2)/(2^256 - 1) +
+  sum 8 Qv/(2^256 - 1) + sum nhCall(Qv m + 6,291,457). Its premises are the node tag not 0x10 and view-length budgets
+  only. Seed collisions are handled inside, so injectivity is not a premise.
+This is the first TouchLab + NodeHit + seed bound for the real-run shape genR3 over the uniform oracle. It is still a
+model theorem: at most about 1.5e-25 units of 2^-100 at n = 1000, Q = 2^40.
+- terminal_mass_window, partial: the genR3 terminal-arm mass is at most the hidden-label window event on the same END
+  observation.
+Open:
+- the numerical terminal bound (adaptive hidden-label transport and the genR3 census);
+- RR_end_R3;
+- the size table.
+The node tag stays a parameter. The item-29 emission (extraction 6e52deafce8) is being attached by RR-KS round 10.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
