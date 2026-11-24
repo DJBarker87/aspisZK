@@ -3422,3 +3422,19 @@ Still open for item 31:
 - the composition with the later withdrawal stages over one account table.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 65 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X21 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: checkpoint_roots65 (AspisCheckpointRoots65.lean:10). Under the adopted item-33 rows, the checkpoint's
+each_ref and map succeed and give the lane roots in order. No checkpoint run is constructed yet.
+The worker's blocker: Vec.into_boxed_slice and Box<[T]>-to-[T; N] try_from, with no contract in the lane's directory.
+LEAD POINTER: both are INSTANCES OF AN ADOPTED CLASS, AllocatorABICompilerSourceToELF + TrustedStd
+(JOIN-STATEMENT-CENSUS-20261118.md lines 86-88 and 125-126; JOIN-STATEMENT-20261118.md line 111), with the census's
+stated contracts:
+- try_from: Ok iff the slice length is N, same allocation, and Err returns the box unchanged (argument-determined);
+- into_boxed_slice: the same elements, with any reallocation the allocator's.
+No owner row is needed. The next round writes these two as Lean contracts citing that class and continues.
+Item 31 stays suspended.
+Status: target not yet established.
