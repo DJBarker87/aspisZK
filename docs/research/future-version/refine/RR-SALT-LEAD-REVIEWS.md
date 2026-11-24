@@ -1077,3 +1077,15 @@ Remaining, in order:
 - then RR_end_R3 and the size table.
 Item 7 is the priority. It shows the premises of the whole RR-SALT chain hold together on one real-shaped run.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 96 and 97 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (47 of 47); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 96: the installed nodeC END trace, pre-sampled;
+- round 97 (AspisRRSalt97Saved.lean): each saved leaf in an installed nodeC visit comes from an actual completed stage,
+  and every saved label in the full campaign equals the executing oracle's answer at its address.
+Next, completing item 6: the bounded stage index, the derivation-address inventory and the visibility attachment. Then
+the stored arm, and the PRIORITY, item 7, the joint satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
