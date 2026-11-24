@@ -808,3 +808,16 @@ Both of round 59's hypotheses are now discharged at visits of the uninstrumented
 Next, item 4: genR3I at nodeC must INSTALL the indexed stage events and the marker as it runs, and replay the
 uninstrumented campaign's execution (same submissions, same answers). Then the terminal predicates and item 7.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 62 and 63 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (10 of 10); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 62: an online indexed nodeC stage;
+- round 63: online_observation, with no propositional hypotheses. The indexed ONLINE tree makes the same oracle-read
+  sequence and returns the same root as the uninstrumented tree, and its leaf templates need not predict oracle
+  answers. This is the right shape for an instrumented campaign: events are written as the run goes, not predicted.
+Next: attach the computed root to the online events after execution, and build genR3I from online stages, with
+campaign replay (same submissions and answers) following from online_observation stage by stage.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
