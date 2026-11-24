@@ -840,3 +840,17 @@ Next, item 2:
 - then item 3, campaign_D4 at nodeC, with the read split (adversary reads at capMax, total reads in collision terms
   only).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 79 and 80 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (29 of 29); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 79: nodeC word recovery and the terminal checks, parameterised;
+- round 80, words_law (AspisRRKS80Law.lean:16): compiler replay preserves the marginal law of the parameterised
+  recovered words for every rational-valued observable.
+That completes the word alignment and the probability transport of item 2.
+Next: the joint extraction-failure transport, i.e. the single-pass failure-or-collision theorem at nodeC in its own
+form, with SEPARATE failure and collision masses (round 20 correction). Then item 3, campaign_D4 at nodeC with the Q/Z
+split, and the figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
