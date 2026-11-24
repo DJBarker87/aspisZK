@@ -9955,3 +9955,15 @@ Not delivered:
 - the sep campaign bound.
 The commit message again lacks the status line.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 232 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile exit 0, receipt recognised; checker exit 0; "raised limits: none"; no
+co-author trailers.
+Delivered: honest_read_forged_binding_vis for genNK (AspisRR232Binding.lean:19). For a selected accepted submission, it
+holds against the WHOLE campaign log. It does not show that the honest visit precedes that submission, which is the
+prefix-local form the first-read argument needs.
+Not delivered: the prefix-local binding, the five-case first-read argument, ProverFirstPaid, FreshKS for genNK, and
+the sep campaign bound.
+The commit message again lacks the status line, despite the brief.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
