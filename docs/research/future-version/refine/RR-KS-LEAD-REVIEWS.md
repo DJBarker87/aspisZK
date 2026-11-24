@@ -472,3 +472,18 @@ Not delivered:
 - the operational query trace (one read per call);
 - the NodeTagSeparated attachment for the deployed verifier.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 32 (partial, Codex Terra worker): deployed-verifier node calls (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (5 of 5), against the item-29 X20-packaged on-chain emission (pin of
+record); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- a successful sibling range has exactly 32 bytes, with no platform-width assumption;
+- each four-slice digest call has a one-read reification whose value agrees with the emitted call under
+  RuntimeSha256Value;
+- the decoder REJECTS that four-slice input when its left slice is 32 bytes.
+Every individual node hash call in the deployed verifier is now a single oracle read at a non-decodable input.
+Not delivered: the composition of the five-branch trace (the operational query trace of the loop), and so the
+attachment of NodeTagSeparated to every deployed-verifier node input; then nodeC recovery and the campaign figure.
+Process change: the next brief runs two consecutive passes (rounds 33 and 34) with one lead review.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
