@@ -552,3 +552,16 @@ genR3S' may be stated or cited.
 Next: genR3M, genR3S' with the treeBuilt marker emitted wherever genN emits it, at the end of each honest tree build.
 Prove observation equivalence and replay as before, then the joint satisfier on every branch.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 32 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none";
+no co-author trailers.
+FINDING (AspisRRSalt32NodeGap.lean): the stage saves of genR3S' contain no internal-node events, and appending a
+treeBuilt marker does not create any. A faithful root reference needs the node events and their indices. Rounds 23,
+31 and 32 have each found one more missing event class in the hand-built instrumentation (saves, the marker, nodes).
+LEAD ROUTE: stop adding events one class at a time. Build each tree stage of genR3 on genN's own instrumented tree
+build (Round77.buildProgram and its Instrumented events), which already emits saves, node events and the treeBuilt
+marker in query order. Instantiate it at the stage's family tag and salt, and prove observation equivalence with
+genR3's value-level stage (same erased program and log).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
