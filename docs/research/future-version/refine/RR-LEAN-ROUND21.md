@@ -10112,3 +10112,31 @@ Not delivered: (c), the five-case composition. The first-read classification doe
 witness, while the bridges need it. Next: return GoodK together with the blocks from genNK_blocks in
 prefix_first_read_classified, or reconstruct it for the same witness.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 244 (Codex Terra worker): the five-case first-read theorem for genNK (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Four X20 compiles, receipts recognised (4 of 4); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- GoodK exposed for the same block witness (AspisRR244First);
+- first_read_paid_or_reusedK, the five-case composition (AspisRR244Cases);
+- prover_first_paidK (AspisRR244Paid.lean:15), statement read in full. For every accepted submission of genNK and
+  every decodable address read by its forged rows and already present before its verifier pass: outside ReusedK, Coll
+  and DomainPrefixAnswer on before ++ V, under NodeInert and a first-read budget, the FIRST read of that address
+  before the pass has origin adversary, or is in an earlier verifier pass (charged there, per round 241).
+This is the genNK analogue of round 224's ProverFirstPaid, the obligation that had been open since round 217 for one
+submission. It holds now for every submission of the interleaved campaign. It does not yet instantiate round 219's
+ProverFirstPaid interface; it is the prefix-level form.
+Next: FreshKS for submission i of genNK with this result and kScore (kScore_le, genNK_once_blocks), then the campaign
+bound with the route predicate as a parameter.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 245 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles exit 0 in X20, receipts recognised; checker exit 0; "raised limits: none"; no
+co-author trailers.
+Delivered (AspisRR245Count.lean:9): an address present in a segment and absent from the preceding seen list is charged
+exactly once.
+Not delivered: the link from an earlier verifier pass to that count and to the campaign score, FreshKS for a selected
+submission, and the campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
