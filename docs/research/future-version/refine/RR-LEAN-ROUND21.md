@@ -9980,3 +9980,15 @@ Not delivered:
 - ProverFirstPaid and FreshKS for genNK;
 - the sep campaign bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 234 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: prefix_verifier_owner (AspisRR234PrefixVerifier.lean:15). A verifier-origin read before a selected
+submission belongs to an earlier verifier pass, identified by its actual evaluation. This is the fifth case's
+ownership half.
+Shared obstruction (AGENTS.md section 7): rounds 232, 233 and 234 each stopped just before the same step, connecting
+the prefix-owned honest visit to its chain and to the accepted forged rows. The next brief states that one lemma
+exactly and asks for nothing else.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
