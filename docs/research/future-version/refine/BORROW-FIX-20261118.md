@@ -3594,3 +3594,16 @@ Delivered:
 Not delivered: the rest of (a), and the join. Item 31 stays suspended.
 Next: finish (a) (positive planning on this table, PDA selection, encoding), then the join.
 Status: target not yet established.
+
+## Lead review of round 79 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: checkpoint_fresh_reuse79. Fresh-PDA planning selects the program-owned reuse branch, under explicit account
+metadata and zero-image observations.
+Not delivered:
+- positive pure planning (the planner, the checkpoint address and the encoders succeeding together on the table
+  premises);
+- the join.
+Item 31 stays suspended.
+Process change: the next brief runs two consecutive passes (rounds 80 and 81) with one lead review.
+Status: target not yet established.
