@@ -10191,3 +10191,52 @@ inside "some address a in kScore's support is a forged start with a hit", and ea
 kScore. So the mass is at most the sum over addresses of their first reader's weight times the hit probability, i.e.
 kScore itself, which kScore_le bounds by wA * (adversary first reads) + the passes' own charges.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 250 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: selected_pass_fresh_charged (AspisRR250Fresh.lean:16). An address absent before a selected pass and present
+in it has a verifier-origin first reader whose weight is in kScore. This is the fresh case. All three cases of
+forged_start_charged_once now exist separately: prefix readers (round 249), the fresh case (this round), and the
+excluded events.
+Also a compiled repeated-address counting example showing that per-submission counts are not first-occurrence counts.
+It supports the address-wise aggregation of the round 249 review and is not a counterexample.
+Not delivered: the unified forged_start_charged_once (the three cases joined to the forged-row witness), the
+address-deduplicated campaign event, and the mass bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 251 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: forged_start_charged_once (AspisRR251Charge.lean:17). It combines the paid-prefix case and the fresh
+selected-pass case with a chained forged-row witness and an exact-once first-entry score witness. As the worker notes,
+the statement does not yet equate the first-entry witness with each classified reader; round 249's least-index
+uniqueness does that and should be applied.
+Not delivered: the address-deduplicated event inclusion, the adaptive mass integration and the campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 252 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: classified_reader_eq_first (AspisRR252Link.lean:15). The classified least reader and the first-entry score
+witness have the same index and entry, which closes the identification left open by round 251. The combinatorial part
+of the campaign argument is now complete: every forged start of every accepted submission is charged once, to its
+first reader, in kScore.
+Also an abstract example confirming that per-submission sums exceed per-address charges; not a counterexample.
+Remaining, the probabilistic part:
+- the event inclusion (campaign win, outside the excluded events, implies a hit at some address in kScore's support);
+- the mass bound, porting round 224's mean_freshKS_N_G argument to genNK with kScore as the score.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 253 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised; checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: address_union_indicator (AspisRR253AddressUnion.lean:11). A finite union is bounded by a sum over DISTINCT
+addresses, which is the deduplication tool for the aggregation.
+Not delivered:
+- the link from a genNK campaign win to a first-reader hit at a forged start;
+- the adaptive first-hit law;
+- the mass bound;
+- the figures.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
