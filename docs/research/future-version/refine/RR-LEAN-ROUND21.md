@@ -9967,3 +9967,16 @@ Not delivered: the prefix-local binding, the five-case first-read argument, Prov
 the sep campaign bound.
 The commit message again lacks the status line, despite the brief.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 233 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile exit 0, receipt recognised; checker exit 0; "raised limits: none"; no
+co-author trailers. The commit message carries the status line.
+Delivered: prefix_simulator_owner (AspisRR233PrefixOwner.lean:16). A simulator-origin read before a selected
+submission belongs to an honest call whose visit lies in that prefix.
+Not delivered:
+- its connection to the honest chain classification and the accepted forged rows, i.e. the prefix-local binding;
+- the five-case first-read argument;
+- ProverFirstPaid and FreshKS for genNK;
+- the sep campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
