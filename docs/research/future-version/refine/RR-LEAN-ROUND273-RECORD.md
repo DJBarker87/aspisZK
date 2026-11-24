@@ -1,0 +1,19 @@
+Consumer: `Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse`. Terminal-arm target: not proved.
+
+Round 273 establishes model-level cut preservation results. It does not establish a source-to-model refinement. The real program and any bit figure are out of scope.
+
+- `AspisRR273Reuse.lean:8`: `selected_before_tail (bs tail pre post : List KBlk) (b : KBlk) (ht : tail.filter KBlk.isSub = []) (hb : KBlk.isSub b = true) (he : bs ++ tail = pre ++ b :: post) : ∃ rest, bs = pre ++ b :: rest`. The hypotheses describe a submission-free suffix and a selected submission in the concatenation. The selected block lies before that suffix.
+- `AspisRR273Reuse.lean:31`: `reusedK_full_to_cut (bs : List KBlk) (i : Nat) : ReusedK bs i → ReusedK (cut bs) i`. The antecedent is the event being transported.
+- `AspisRR273Reuse.lean:39`: `reusedK_cut_iff (bs : List KBlk) (i : Nat) : ReusedK (cut bs) i ↔ ReusedK bs i`. There are no additional hypotheses.
+- `AspisRR273Score.lean:13`: `prefixScore_no_sub (f : List KBlk → KBlk → Nat) (pre tail : List KBlk) (ht : tail.filter KBlk.isSub = []) : prefixScore f pre tail = 0`. The suffix hypothesis describes no submissions.
+- `AspisRR273Score.lean:24`: `prefixScore_append_no_sub (f : List KBlk → KBlk → Nat) (pre bs tail : List KBlk) (ht : tail.filter KBlk.isSub = []) : prefixScore f pre (bs ++ tail) = prefixScore f pre bs`. The suffix hypothesis describes no submissions.
+- `AspisRR273Score.lean:33`: `prefixScore_cut (f : List KBlk → KBlk → Nat) (bs : List KBlk) : prefixScore f [] bs = prefixScore f [] (cut bs)`. There are no additional hypotheses. This is an abstract natural-valued prefix score, not yet the actual FreshKS sum.
+
+The cut itself was established in round 272. Item (2) remains incomplete: the actual FreshKS sum and other per-submission events still require instantiation and preservation. Item (3), prodNK with ordered submission, answer and cut-read correspondence and its adversary-read bound, is not started. The split campaign premise and pointwise step remain subsequent obligations. No hypothesis restricts adversary submissions or queries.
+
+X20 source revision: `5a4775bb4d11de62ee9ba250b37a9f5e0c36ff8e`; committed path-list sha256 `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2`. LEAN_PATH, in order: `p0/rr/objs-x20`, `p0/rr-ks/objs-x20`, `p0/rr-salt/objs-x20`, `p0/rebuild-x20/round8/out`, `p0/rebuild-x20/round7/bound/out`, `p0/rebuild-x20/round6/bound/out`, `x20/joint/out`, `x20/aeneas-objs`, `x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean`, `x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean`, `x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean`, `x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean`, `x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean`, `x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean`, `x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean`, `x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean`.
+
+- `docs/research/future-version/lean/refine/AspisRR273Reuse.lean`; source_sha256: `156fc15e6fb0778f075d9763423b0cc603063469993315261fb907a384501f75`; attempt `rr273-reuse-3`; exit: 0; wall 1.77 s; peak RSS 4776680 KiB; swap 0; cgroup cap 8 GiB. #print axioms: `selected_before_tail`, `reusedK_full_to_cut`, `reusedK_cut_iff`: `[propext, Classical.choice, Quot.sound]`.
+- `docs/research/future-version/lean/refine/AspisRR273Score.lean`; source_sha256: `836d4e940b29f48eedada76a13c72c55fde1043ab5f638ca88316a924b08032f`; attempt `rr273-score-2`; exit: 0; wall 1.85 s; peak RSS 4797228 KiB; swap 0; cgroup cap 8 GiB. #print axioms: `prefixScore_no_sub`, `prefixScore_append_no_sub`, `prefixScore_cut`: `[propext, Classical.choice, Quot.sound]`.
+
+Landing check exits 0.
