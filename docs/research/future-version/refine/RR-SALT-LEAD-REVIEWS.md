@@ -760,3 +760,14 @@ Both are conditional on the starting cache agreeing with the complete oracle, wh
 Ten-item list: items 2 and 3 are substantially advanced (the stage level is done). Next: consumer coverage and the
 downstream terminal predicates on nodeC, then item 4, the concrete indexed campaign genR3I at nodeC.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 54 and 55 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (8 of 8); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- round 54: indexed receipts;
+- round 55: the whole-tree consumer parameterised by the node-address function, specialising to the existing predicate
+  at the old address, and a nodeC stage marker witness, given cache agreement and that the advertised root is the
+  computed stage root.
+Next: reverse event-to-build coverage and the complete nodeC consumer (item 3), then item 4, genR3I at nodeC.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
