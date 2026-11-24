@@ -1,0 +1,15 @@
+# BORROW-FIX round 93 — composition remains open
+
+Base revision: `eab6bf6ff53bdf398fe641b3270aece81bb1c09e`. The branch was up to date with `origin/future-version` before this work. No Lean source was changed and no compile was launched. The lead reviews of rounds 60–61, 73–85 and 88–89 were consulted. The round 91 checkpoint result is reused, not recompiled.
+
+`relative_whole_and_consistent53` (`lean/refine/AspisWithdrawJointWitness53.lean:24`) cannot be instantiated directly for the first-checkpoint run: its checkpoint is `CheckpointValue53`, which fixes sequence 1 and all lane sequences to 1 (`lean/refine/AspisWithdrawBase53.lean:27`), and its master is `MasterValue12`, which has no checkpoint and next sequence 0 (`lean/refine/AspisDepositClosedGoals12.lean:137`). A first-checkpoint run writes the checkpoint at the old sequence 0 and an updated master with `has_checkpoint = true` and successor sequence 1 (`lean/refine/AspisCheckpointRunStored60.lean:46`, `lean/refine/AspisCheckpointPlanFirst82.lean:20`). Equating those values would be inconsistent; no such image premise was added.
+
+The generalized route already exists: `relative_whole_and_consistent60` (`lean/refine/AspisWithdrawJointWitness60.lean:43`) accepts the checkpoint and master sequences as parameters and returns the master and checkpoint encodings, lane image and completed withdrawal conditionally on its observations. `joint_load64` (`lean/refine/AspisCheckpointJoint64.lean:16`) discharges the master codec and relates the load to images from a successful checkpoint run. It does not compose the later withdrawal stages. The remaining work is to join the round 91 run and the generalized whole-withdrawal witness, prove their independently obtained master and checkpoint encodings coincide by encoder determinism, identify the selected withdrawal lane with one of the checkpoint's decoded lanes, and connect `Global57` and `leaf_to_global58` to that same lane and global root. The run's planned write observations and the withdrawal's later observations must be stated at their own arguments. Items 32 and 33 are adopted rows; no derivation from item 32 is claimed here.
+
+## Item 31 scope
+
+No composed withdrawal witness was established in this round. The existing checkpoint construction covers a first checkpoint on the program-owned zeroed-account reuse path, subject to the stated account, codec, allocation, PDA, rent and domain observations; it does not by itself establish any completed withdrawal. Item 31 remains suspended. In particular, neither arbitrary checkpoint histories nor arbitrary withdrawal executions are covered by a new result here.
+
+No new theorem or axiom audit is claimed. Validation reused: round 89 and round 91 lead reviews report successful X21 compiles for their respective checkpoint results; this round did not independently replay those compiles. The next deliverable is the single composed witness with every premise classified and its images tied to the same successful run.
+
+Status: target not yet established.
