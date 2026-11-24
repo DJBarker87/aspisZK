@@ -4050,3 +4050,16 @@ Next: join it to the checkpoint's decoded selected lane (round 123) and the writ
 pattern; then the "Item 31 scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 126 and 127 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (21 of 21) in X21 (8 GiB cap, swap 0); checker exit 0; the one raised
+limit is the declaration-scoped entry accepted in rounds 124-125; no co-author trailers.
+Delivered: checkpoint_selected_images127 (AspisCheckpointSelectedImages127.lean:19), a conditional join. Under the
+physical-read, lane-field and encoding premises, the selected decoded lane = the withdrawal input lane, and the
+withdrawal's master and checkpoint images = the planned images. The premise classification is in the round 127
+record.
+Next: discharge those premises by instantiating with the SAME round 123 endpoint and round 125 witness; then (B), (C),
+(D), (E) and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
