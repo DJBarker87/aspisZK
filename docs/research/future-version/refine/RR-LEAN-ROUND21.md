@@ -10569,3 +10569,19 @@ Next: the two remaining constructors, in the same file shape:
 - call: one honest call from the tape;
 then assemble the executable segment and prodNK by recursion, and the prefix invariant.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 292 and 293 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (6 of 6); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 292 (AspisRR292Segment.lean:17): ordered constructor replay for the ask and call cases, i.e. the honest
+  call's sampler and call reads;
+- round 293 (AspisRR293Segment.lean:17): an executable prefix that follows asks and honest calls up to the first
+  submission. A positive submission count yields an input; the prefix's reads are a prefix of the full game log; the
+  submit case returns the submitted program's reads and input.
+All three CampNK constructors are now covered.
+Next: the segment's exact submission-and-verifier boundary identified with the full run, using round 290's segment
+facts; iterate it into prodNK (segment j applied to the continuation after submission j-1); then the prefix invariant
+and the correspondences.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
