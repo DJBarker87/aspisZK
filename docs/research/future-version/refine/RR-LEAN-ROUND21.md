@@ -10097,3 +10097,18 @@ of genNK. It mirrors RootSplit.Reused, reading submission i's stored bytes and t
 genNK_blocks, with no outcome-shaped trace. Prove the bridge to ReusedK from selected_drawn_root_committed, and use
 ReusedK in the freshness predicate for genNK. It is an excluded event of the same kind, charged in the same way.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 243 (partial, Codex Terra worker; lead route) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRR243Honest.lean), definitions read in full.
+- ReusedK bs i: at submission i, some committed root (k < 3) of its parsed stored bytes is among the drawn roots of a
+  visit in an earlier block. It mirrors RootSplit.Reused (a committed root of the submission equal to an honest
+  drawn root), read directly from the blocks. ReusedK is the reuse arm, and its mass is charged by the terminal and
+  stored arms as RootSplit.Reused's was. It is not a restriction on the adversary.
+- honest_first_read_reusedK: under GoodK, a drawn root equal to the forged first root gives ReusedK.
+Not delivered: (c), the five-case composition. The first-read classification does not expose GoodK for its block
+witness, while the bridges need it. Next: return GoodK together with the blocks from genNK_blocks in
+prefix_first_read_classified, or reconstruct it for the same witness.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
