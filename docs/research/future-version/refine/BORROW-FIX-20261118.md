@@ -3637,3 +3637,21 @@ Remaining for checkpoint_run_success77:
 - joining that with the entry checks, the runtime step, zeroed validation (round 78) and the writes (round 78).
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 84 and 85 (Codex Terra workers, two-pass): no theorem (soundness lead, session zk-a9, 24 November 2026)
+
+No new theorem or compile in either round, only handoff records. Checker exit 0, "raised limits: none"; no co-author
+trailers.
+The useful finding (round 85): the remaining join must keep planned.checkpoint = ck.key for the handler's second
+fresh-PDA planning call. Round 82's account-plan theorem exposes that equality; round 83's planning-join conclusion does
+not. The workers also report not finishing the required reading, so the brief is too broad.
+Shared obstruction (AGENTS.md section 7): the join has stalled two rounds. Next brief: THREE named lemmas only, each
+compiled alone, with a short reading list:
+- (A) checkpoint_planning_join86: round 83's join, restated so that it also concludes planned.checkpoint = ck.key,
+  from round 82;
+- (B) checkpoint_decoders_on_table86: the master decoder (round 76) and the eight lane decoders (round 73), with their
+  root mapping, instantiated on one twelve-account table;
+- (C) checkpoint_run_success86: the join of (A), (B), the entry checks (round 74-75) and the zeroed validation and
+  writes (round 78).
+Item 31 stays suspended.
+Status: target not yet established.
