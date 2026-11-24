@@ -946,3 +946,15 @@ Next: the decoder connection, i.e. show that the fixed decoder's reconstructed p
 nodeC-recovered words. Then the bad-event implication, the separate-mass failure transport and the single-pass
 theorem; then item 3.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 93 and 94 (Codex Terra workers, two-pass): a counterexample settles the decoder question (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (51 of 51); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: AspisRRKS94NodeTables.lean:10, a COUNTEREXAMPLE with no hypotheses. A singleton nodeC log gives an EMPTY
+legacy node table, while nodeC recovery finds the recorded node. So the fixed decoder's word reconstruction, built on
+the legacy table (BinMerkleRecordedLog.nodes with the old grammar), cannot be equal to the nodeC-recovered words.
+LEAD ROUTE: this is the decoder-side counterpart of rounds 59-62. Parameterise the DECODER's node table by the node
+function exactly as round 62 parameterised the recovery tables, with the old-address instance equal to the legacy
+decoder. Then decoder words at nodeC = nodeC-recovered words, by construction plus round 92's stability. After that:
+the bad-event implication, the separate-mass transport, the single-pass theorem, and item 3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
