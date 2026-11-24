@@ -616,3 +616,12 @@ satisfier. The vacuity warning stands.
 Pin note: item 29 was carried out on 24 November (devnet run 7b passed). The source of record is 3f7ef8d44b9, and the
 RR-SALT quoted files are unchanged from 881b95545d0.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 37 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: child_roots (AspisRRSalt37Children.lean:14). Both child positions in every generated subtree resolve to
+their root events.
+Not delivered: lifting these lookups to the full consumer validity predicate, the default consumer transport, genR3I,
+campaign replay and the satisfier. The vacuity warning stands.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
