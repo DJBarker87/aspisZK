@@ -493,3 +493,19 @@ as the abstract execution over its stage list (genR3S' := the abstract execution
 25 observation equivalence (same erased program, log and output as genR3) at that level, one stage lemma plus
 induction on the list. saved_exactR3 then follows from collect_events directly.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 28 (partial, Codex Terra worker; lead route) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Six X20 compiles, receipts recognised (6 of 6); checker exit 0, "raised limits: none"; no
+co-author trailers.
+The lead route worked. genR3S' is defined through the abstract stage execution, and its erased program, oracle log and
+public output are proved equal to genR3's. Event accumulation is exact, and the saved-leaf addresses of each call chain
+are identified.
+Partial item 2: the pointwise terminal-preimage inclusion into the hidden-label query event on genR3S'. It is an
+inclusion, not a probability bound.
+Not delivered:
+- the lift of the call-chain inventory through the campaign visits, i.e. saved_exactR3;
+- replay and label consistency;
+- the joint satisfier, the terminal bound and RR_end_R3.
+The vacuity warning stands until the satisfier exists.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
