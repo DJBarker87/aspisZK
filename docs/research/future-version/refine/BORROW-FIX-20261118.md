@@ -3815,3 +3815,25 @@ Then:
 - sequence_solvency58 on [checkpoint tx, withdrawal tx].
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 100 and 101 (Codex Terra workers, two-pass): the plug alone is not enough; the checkpoint needs its own Layer 1 statement (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round. Checker exit 0, "raised limits: none"; no co-author trailers.
+FINDING (round 101), accepted. The transaction facts of the deposit plug do NOT by themselves place the written images
+in the committed state:
+- Execution21 allows a successful Pool root with an ARBITRARY tentative state;
+- Thread21 threads that state without connecting it to the write occurrences.
+This is a counterexample to the inference my rounds 98-99 review proposed, not to the real execution. My pointer was
+incomplete. The deposit plug works because its Layer 1 statement, Statement17m, supplies the physical properties of
+the root execution: the Frames4, TokenEffects4 and Scope4 clauses. Those are derived from the source-shaped run through
+the OBSERVATION hypotheses (Obs14 in rounds 14-23; Obs53 for the withdrawal), the source-run-to-physical-tree link the
+round 58 review named.
+ROUTE: give the checkpoint the deposit's two-layer shape.
+- (1) Statement_checkpoint: a Layer 1 statement whose conclusion includes a frame clause, i.e. the root execution's
+  tentative state on the master and checkpoint accounts equals the run's written images, with every other account
+  unchanged in data. It is derived from round 91's source-shaped run plus observation hypotheses at the run's own
+  arguments, in the Obs14 and Obs53 form; item 32 (row R) is available for the call-site occurrence.
+- (2) A checkpoint Layer 2 plug consuming it, as deposit_layer2_plug17m consumes Statement17m.
+- (3) Then the two-transaction composition.
+Item 31 stays suspended.
+Status: target not yet established.
