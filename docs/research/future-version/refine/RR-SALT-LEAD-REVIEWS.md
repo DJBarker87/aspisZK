@@ -667,3 +667,14 @@ Progress on the ten-item list:
 - item 2, part: stageBuild, a candidate indexed consumer build, with its root event index and value proved. Lookups and
   recursive child validity are open.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 41 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- every generated stage-tree read records the complete-oracle answer, repeated addresses included (item 1, part);
+- validity of the height-zero candidate in a single-leaf fixture with empty history (item 2, part).
+Open: campaign cache agreement and received answers; recursive lookups and child validity.
+Process change: to save lead review usage, the next brief runs TWO consecutive worker passes on the ten-item list,
+with one lead review after both. Each pass commits its own record (rounds 42 and 43).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
