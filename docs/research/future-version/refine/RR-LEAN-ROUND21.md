@@ -10130,3 +10130,13 @@ ProverFirstPaid interface; it is the prefix-level form.
 Next: FreshKS for submission i of genNK with this result and kScore (kScore_le, genNK_once_blocks), then the campaign
 bound with the route predicate as a parameter.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 245 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles exit 0 in X20, receipts recognised; checker exit 0; "raised limits: none"; no
+co-author trailers.
+Delivered (AspisRR245Count.lean:9): an address present in a segment and absent from the preceding seen list is charged
+exactly once.
+Not delivered: the link from an earlier verifier pass to that count and to the campaign score, FreshKS for a selected
+submission, and the campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
