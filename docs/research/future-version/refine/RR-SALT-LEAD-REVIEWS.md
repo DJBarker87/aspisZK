@@ -1017,3 +1017,16 @@ Next: the two stage decompositions (by commit and by marker) have the same absol
 should give this directly: same stage occurrence implies same position. Then leaf coverage, and assembly of the
 whole-visit consumer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 88 and 89 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (31 of 31); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 88: stage occurrence offsets agree, and forward leaf coverage;
+- round 89: reverse leaf coverage. Every leaf in a marker-selected stage's indexed build has a visit receipt. The
+  hypotheses are observed visit, event and occurrence selections only.
+With rounds 71-89, every ingredient of the whole-visit consumer is in place: event identification, validity,
+absolute indices, markers, roots, occurrence uniqueness, and leaf coverage in both directions.
+Next, ONE deliverable: the whole-visit consumer, assembled as one theorem. Then the nodeC terminal-event transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
