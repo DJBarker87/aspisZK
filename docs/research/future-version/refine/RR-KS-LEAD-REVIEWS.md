@@ -744,3 +744,19 @@ root: each child is read before its parent, so every chain input precedes the fr
 itself is the accepted path's node inputs (round 28 accepted_nodeC_paths). Then recover the committed values and
 compose with terminal_auth.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 67 and 68 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (3 of 3); checker exit 0, "raised limits: none" (round 68's files add
+none); no co-author trailers.
+Delivered: AspisRRKS68Chain (line 41). The accepted path's reversed trace is a linked chain, and the propagation result
+applies. One hypothesis remains: the chain's first input (the top node input, whose output is the root) lies in the
+commitment cut.
+LEAD ROUTE for that hypothesis. It is the prediction event, not ordering. The frame satisfies pred j frame = some root,
+so the frame already contains root. Suppose the top node input were first read AFTER the frame. Then a fresh oracle
+answer equals a value the earlier frame had already recorded. That is exactly a hit of the targeted-collision event,
+AllAddressCollision.bad with the predicate set, which the old recovery excludes through hout. Its mass is
+target-count / 2^256 per fresh read, a collision-type term.
+So: top input in the cut, OR the targeted-hit event. Derive it from the oracle log's first-read structure (firstReads)
+with the root as the target, then finish recovery and compose with terminal_auth.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
