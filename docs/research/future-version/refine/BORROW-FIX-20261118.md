@@ -3361,3 +3361,19 @@ Open, in order:
 - history60;
 - derive AtSuccessfulSites26 and AtSitesCk59 from item 32.
 Status: target not yet established.
+
+## Lead review of round 61 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two modules, each with a clean capped X21 compile; checker exit 0, "raised limits: none";
+no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered:
+- checkpoint_master_valid61: a checkpointed master passes validation under the stated bounds and nonzero bindings;
+- checkpoint_encode_bindings61: nonzero master and deployment bindings, derived from a successful checkpoint encoding.
+Not delivered:
+- the codec round-trip for a checkpointed master; it stopped at the writer and reader invariants for arbitrary
+  sequences, so masterCodec remains;
+- the source-shaped checkpoint run;
+- the composed witness;
+- the derivations from item 32.
+Item 31 stays suspended; nothing goes to the owner. The commit message lacks the status line that the brief asked for.
+Status: target not yet established.
