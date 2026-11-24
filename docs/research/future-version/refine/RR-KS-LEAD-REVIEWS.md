@@ -501,3 +501,17 @@ Every node-hash input shape the deployed verifier can produce is now proved non-
 Remaining for NodeTagSeparated on the deployed verifier: the operational trace of the five branches, i.e. that the
 loop's oracle reads are exactly these inputs.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 35 and 36 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (13 of 13), against the item-29 X20 package; checker exit 0, "raised
+limits: none"; no co-author trailers.
+Delivered:
+- round 35: the missing-sibling branch;
+- round 36: five local results for the successful paired and sibling digest branches. Each connects the emitted body's
+  value to a one-read reification under RuntimeSha256Value.digest, given branch-specific success conditions.
+LEAD ROUTE for the trace: NodeTagSeparated needs only an INVARIANT, not the full operational semantics. State it as:
+every oracle read the emitted merged_level performs is one of the three non-decodable operand arrangements of
+round 33. Prove it by induction on the loop index. Each body step, success or failure, adds either no read or exactly
+one read of those shapes: a failure before a digest adds none, and a failure after a digest adds that digest's read.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
