@@ -10215,3 +10215,16 @@ the statement does not yet equate the first-entry witness with each classified r
 uniqueness does that and should be applied.
 Not delivered: the address-deduplicated event inclusion, the adaptive mass integration and the campaign bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 252 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: classified_reader_eq_first (AspisRR252Link.lean:15). The classified least reader and the first-entry score
+witness have the same index and entry, which closes the identification left open by round 251. The combinatorial part
+of the campaign argument is now complete: every forged start of every accepted submission is charged once, to its
+first reader, in kScore.
+Also an abstract example confirming that per-submission sums exceed per-address charges; not a counterexample.
+Remaining, the probabilistic part:
+- the event inclusion (campaign win, outside the excluded events, implies a hit at some address in kScore's support);
+- the mass bound, porting round 224's mean_freshKS_N_G argument to genNK with kScore as the score.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
