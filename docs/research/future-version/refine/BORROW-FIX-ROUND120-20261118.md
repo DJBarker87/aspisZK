@@ -1,0 +1,17 @@
+# BORROW-FIX round 120
+
+The selected checkpoint lane and withdrawal lane are identified under the stated observations. The composed withdrawal witness remains open. The [full statements](BORROW-FIX-ROUND120-20261118-evidence/STATEMENTS.md) and [compile receipts](BORROW-FIX-ROUND120-20261118-evidence/COMPILES.json) specify the results.
+
+[`checkpoint_selected_reads120`](../lean/refine/AspisCheckpointSelectedReads120.lean#L13) proves equality of the two borrow reads. The selected table key is distinct from both write keys by uniqueness; the checkpoint frame then connects its entry and after data. Checkpoint entry and carried-borrow observations identify its read with entry data. The withdrawal preprocessing, sole-root threading, transaction sequence, Pool ownership, entry and carried-borrow observations identify its read with the checkpoint after data. The key equality `keys` connects the two account arguments. The frame is supplied by `checkpoint_run_endpoint109`; this theorem does not instantiate that endpoint.
+
+[`checkpoint_selected_lane120`](../lean/refine/AspisCheckpointSelectedLane120.lean#L13) uses that equality and `checkpoint_selected_decode119` to identify the full selected state with the withdrawal lane. `decoded` is the explicit eight-element result shape from `checkpoint_decoders_on_table86`. The codec hypotheses are the adopted slice-array inequality row, nonzero master bindings, lane and tree-index bounds, canonical roots and frontiers, and successful validation of both trees. The two read observations use the corresponding encoded images. These hypotheses do not supply a jointly constructed execution.
+
+All remaining hypotheses of these two statements are parameters or the explicit conditions just described: table-key uniqueness; account-key identity; checkpoint frame; root enumeration, sole-root and threading for each transaction; entry-cell and carried-borrow observations; account index, borrow and read observations; withdrawal preprocessing, distinct System and Pool identities, transaction sequencing and Pool ownership. They are runtime, account, SDK, codec, and domain conditions, not a proof that a real joint tuple satisfies them. Items 32 and 33 are adopted; neither helper directly invokes them. Both results are local source helpers, not a complete refinement or a composed solvency theorem.
+
+The permitted emitted external constants in the receipts map as follows: `solana_pubkey.Pubkey` to SdkTypeModels; `alloc.rc.Rc`, `core.cell.Ref`, `core.cell.RefCell`, `solana_account_info.AccountInfo.try_borrow_data`, and `core.cell.Ref.Insts.CoreOpsDerefDeref.deref` to S2TrustedSdkBorrow; `solana_sdk_ids.system_program.id` to SdkConstant; `Slice.Insts.CoreCmpPartialEqArray.ne` to CoreArraySliceOps, with the explicit contract. The revision in the receipts is the merged parent; the runner's revision marker predates it. The two new modules were compiled once each; prior helpers and their receipts were reused.
+
+Next instantiate the selected observations at the eight round-86 branches and connect the account keys to the round-60 witness; instantiate that witness at sequence 0, successor 1 and the common lane sequence. Assemble checkpoint and withdrawal transaction classes, apply `sequence_solvency58`, and construct and audit one real-shaped joint satisfier. The joint assumptions remain unaudited. Item 31 stays suspended.
+
+landing check exits 0.
+
+Status: target not yet established.
