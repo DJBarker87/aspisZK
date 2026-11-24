@@ -10205,3 +10205,13 @@ It supports the address-wise aggregation of the round 249 review and is not a co
 Not delivered: the unified forged_start_charged_once (the three cases joined to the forged-row witness), the
 address-deduplicated campaign event, and the mass bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 251 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: forged_start_charged_once (AspisRR251Charge.lean:17). It combines the paid-prefix case and the fresh
+selected-pass case with a chained forged-row witness and an exact-once first-entry score witness. As the worker notes,
+the statement does not yet equate the first-entry witness with each classified reader; round 249's least-index
+uniqueness does that and should be applied.
+Not delivered: the address-deduplicated event inclusion, the adaptive mass integration and the campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
