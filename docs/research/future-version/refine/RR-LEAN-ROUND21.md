@@ -10388,3 +10388,20 @@ LEAD ROUTE for the tail. Reads after the last submission cannot affect any submi
 Two rounds in a row without a theorem. The next brief has ONE deliverable: cut, score_prefix, and the prodNK
 definition with its submission correspondence.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 272 and 273 (Codex Terra workers, two-pass): content accepted, landing HELD for receipts (soundness lead, session zk-a9, 24 November 2026)
+
+Content:
+- round 272: cut (the run truncated after the last submission) with cut_nil, cut_filter, cut_no_sub, cut_tail and
+  cut_ends;
+- round 273: reusedK_cut_iff, i.e. reuse on the cut iff reuse on the full run, and prefixScore_cut, i.e. a generic
+  sum of per-submission prefix contributions is unchanged by the cut.
+These are the tail route of the rounds 270-271 review. Accepted as content.
+Not yet done: connecting the actual FreshKS sum to prefixScore_cut, and prodNK.
+LANDING HELD. The landing check exits 0, but recognises 0 of 5 committed Lean files: RR-LEAN-ROUND272-RECEIPTS.json
+and RR-LEAN-ROUND273-RECEIPTS.json were not committed; the compile data is only in the records' prose. The lead checked
+that the five committed sources match the sha256 values the records give. The lead did not find the attempt
+directories on the build host, so it did not write receipts itself. The next round must first commit the two JSON
+receipt files, in the round 270 format, with evidence from the host; the checker must recognise 5 of 5 before
+landing.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
