@@ -3451,3 +3451,15 @@ Delivered:
 Not delivered: the individual lane decodes and the vector pushes; the source-shaped checkpoint run; the composed
 witness. Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 67 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X21 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: checkpoint_lane_boundary67. The emitted checkpoint lane-account decoder succeeds for a valid symbolic lane
+image with a positive, bounded tree index, under the stated account metadata and SDK observations.
+Not delivered: the eight vector pushes (six elaboration attempts failed), the source-shaped checkpoint run and the
+composed witness. Item 31 stays suspended.
+Next-round guidance: prove ONE generic push lemma (Vec.push under its adopted std row, length + 1 and the last element
+appended), then the eight pushes by induction over a list of eight decoded lanes, not by eight concrete unfoldings.
+Status: target not yet established.
