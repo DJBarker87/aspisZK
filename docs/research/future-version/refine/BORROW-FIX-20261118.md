@@ -3546,3 +3546,18 @@ as a candidate std row; do not use it as settled.
 Not delivered: the account observations, planning, account creation or reuse, the writes, and the composed witness.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 75 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X21 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none"; no
+co-author trailers.
+Adoption point resolved: poolSharedSliceArrayNe74 is listed in JOIN-STATEMENT-CENSUS-20261118.md:111 as an "INSTANCE OF
+ADOPTED CLASS (D:600; R:3)" under CoreArraySliceOps. It is settled at that status.
+Delivered: the payer and System-account precheck under explicit account and SDK observations, and the eight ordered
+lane-slice indices.
+Not delivered:
+- joining the lane and master observations, planning, account creation or reuse, and the writes into one successful
+  checkpoint run;
+- the composed witness.
+Item 31 stays suspended.
+Status: target not yet established.
