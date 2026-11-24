@@ -3655,3 +3655,25 @@ compiled alone, with a short reading list:
   writes (round 78).
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 86 and 87 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Process note: the first launch of round 86 (15:42) hung waiting on standard input. It produced no output and no
+commit. The lead stopped it and relaunched with standard input closed. Rounds 86-87 below are from the relaunch.
+Accepted as partial rounds. Compiles recognised (2 of 2); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: lemmas (A) and (B) of the round 84-85 split.
+- (A) checkpoint_planning_join86: planning join.
+- (B) checkpoint_decoders_on_table86 (AspisCheckpointDecodersOnTable86.lean:14): the master and eight lane decoders,
+  with their ordered root mapping, on ONE twelve-account table.
+- Hypotheses: codec, account, allocation and SDK observations only.
+Not delivered: (C) checkpoint_run_success86. Round 87's join notes (BORROW-FIX-ROUND87-20261118-evidence/JOIN.md) give
+an exact assembly order:
+- masterValue3 in (B);
+- slot 0 and the lane slice in (A); slot 9 as the checkpoint account;
+- planned.checkpoint = ck.key lets checkpoint_fresh_reuse79 discharge the handler's second plan_fresh_program_pda;
+- then the instruction, count, uniqueness, table-view and payer checks, checkpoint_reuse77, checkpoint_zeroed78 and
+  checkpoint_writes78, in handler order.
+Next: (C) as ONE compiled theorem, following JOIN.md, with its assumptions listed and classified. Item 31 stays
+suspended.
+Status: target not yet established.

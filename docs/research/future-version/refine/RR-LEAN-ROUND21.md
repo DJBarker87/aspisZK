@@ -10388,3 +10388,136 @@ LEAD ROUTE for the tail. Reads after the last submission cannot affect any submi
 Two rounds in a row without a theorem. The next brief has ONE deliverable: cut, score_prefix, and the prodNK
 definition with its submission correspondence.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 272 and 273 (Codex Terra workers, two-pass): content accepted, landing HELD for receipts (soundness lead, session zk-a9, 24 November 2026)
+
+Content:
+- round 272: cut (the run truncated after the last submission) with cut_nil, cut_filter, cut_no_sub, cut_tail and
+  cut_ends;
+- round 273: reusedK_cut_iff, i.e. reuse on the cut iff reuse on the full run, and prefixScore_cut, i.e. a generic
+  sum of per-submission prefix contributions is unchanged by the cut.
+These are the tail route of the rounds 270-271 review. Accepted as content.
+Not yet done: connecting the actual FreshKS sum to prefixScore_cut, and prodNK.
+LANDING HELD. The landing check exits 0, but recognises 0 of 5 committed Lean files: RR-LEAN-ROUND272-RECEIPTS.json
+and RR-LEAN-ROUND273-RECEIPTS.json were not committed; the compile data is only in the records' prose. The lead checked
+that the five committed sources match the sha256 values the records give. The lead did not find the attempt
+directories on the build host, so it did not write receipts itself. The next round must first commit the two JSON
+receipt files, in the round 270 format, with evidence from the host; the checker must recognise 5 of 5 before
+landing.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 274 and 275 (Codex Terra workers, two-pass): receipts restored, landing hold LIFTED; a route for freshKS_cut (soundness lead, session zk-a9, 24 November 2026)
+
+Checker exit 0; 6 of 6 recognised; "raised limits: none"; no co-author trailers. The round 272-273 receipts were
+restored (aedd8a55a33) from the recovered attempt artifacts, and the source hashes agree. Hold lifted.
+Delivered: a rational prefix-cut helper (round 274). Round 275 produced no theorem; its four diagnostic attempts
+exited 1 on unresolved names.
+LEAD ROUTE for (2'). FreshKS produced r c = KSFailure r c AND NOT Reused produced r, and Reused tests the committed
+roots against produced r. In genNK, produced collects the roots drawn by honest calls, and the tail after the last
+submission can only ADD produced roots. So EQUALITY is the wrong target: the needed fact is the INEQUALITY.
+- freshKS_cut_le: the per-submission FreshKS score of the full run is at most that of its cut.
+  - The proof is pointwise: Reused on the cut implies Reused on the full run (produced(cut) is a subset of
+    produced(full)), and KSFailure of a submission depends only on that submission.
+  - This is the direction the bound needs: bound the cut, and the full run is no worse.
+Also from round 275: RoundKS2.Adv := List (Bytes × State) → List (Input × Bool) → Prover. prodNK must be built at that
+type.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 276 and 277 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (8 of 8); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: FreshKS monotonicity (AspisRR277Fresh.lean:14). For one run, enlarging the produced-root list keeps
+reuse and cannot raise the FreshKS coin score. This is step (c) of the lead route in its abstract form. The inclusion
+hypothesis is structural and does not restrict the adversary.
+Next, in order:
+- (a) produced(cut) is a subset of produced(full), for the concrete genNK cut; cut is a prefix, so this is prefix
+  monotonicity of the produced-root fold;
+- (b) KSFailure per submission is equal on cut and full;
+- the summed freshKS_cut_le;
+- then prodNK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 278 and 279 (partial, Codex Terra workers, two-pass), with a simpler route (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (10 of 10); checker exit 0; "raised limits: none"; no co-author
+trailers. The receipts were appended to RR-LEAN-ROUND276-RECEIPTS.json rather than per-round files; the checker
+recognises them. Accepted, but use per-round files from now on.
+Memory: attempt rr279-fresh-1 (the summed form) exited 1 at a peak of 7.17 GB, above MemoryHigh 6 GiB and under the
+8 GiB MemoryMax. The worker changed the source (isolated theorem, rr279-fresh-2, 4.79 GB, exit 0) rather than
+rerunning it: compliant with AGENTS.md resource rule 5. The summed form must not be retried by unfolding a concrete
+run.
+Delivered:
+- round 278: campaign cut root inclusion;
+- round 279: block_fresh_score_le, on one submission run, the score with all block visit roots is at most the score
+  with the cut visit roots.
+OBSTACLE (worker): genNK has outcome type OutcomeK, while Round47.own expects an Outcome x Bool trace.
+LEAD ROUTE: do not bridge to Round47.own. Use genNK's OWN per-submission freshness:
+- FreshK bs i := KSFailure_i AND NOT ReusedK bs i, with ReusedK from round 243. ReusedK at index i looks only at the
+  visits BEFORE submission i (pre.flatMap KBlk.vis), so it is a prefix notion.
+- Round 273's reusedK_cut_iff then gives FreshK on the cut = FreshK on the full run, as an EQUALITY, with no
+  monotonicity step.
+- Prefix-only reuse is a SMALLER reuse set than whole-run reuse, so FreshK is the larger, conservative score.
+  Bounding it bounds the other.
+- The campaign mass must then be a bound on FreshK. That is the natural KS-campaign notion: reuse means a root an
+  honest call produced earlier.
+Next: define FreshK, prove freshK_cut (the summed equality, by induction over submissions, not by unfolding a concrete
+run), then prodNK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 280 and 281 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (12 of 12); checker exit 0; "raised limits: none"; no co-author
+trailers. The receipts again went into an earlier round's file, not RR-LEAN-ROUND280/281-RECEIPTS.json. The checker
+recognises them, so this is not blocking, but the brief's rule stands.
+Delivered, with no hypotheses:
+- round 280: KSFailure combined with prefix-only ReusedK is the same event on the cut and the full block list;
+- round 281: selectedFreshScore_cut (AspisRR281Fresh.lean:24), cut invariance of the prefix-based count of fresh
+  failing submission blocks.
+The cut step of the lead route is DONE in substance.
+DECISION (lead): selectedFreshScore IS the per-campaign fresh score. Do not spend a round converting it to an indexed
+FreshK sum. The bound will be stated on selectedFreshScore.
+Next, and only this: prodNK at RoundKS2.Adv, its submission, answer and cut-read correspondences, and the pointwise
+step "selectedFreshScore(cut genNK) <= the KS campaign's fresh-failure count on prodNK".
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 282 and 283 (Codex Terra workers, two-pass): no theorem; a route for prodNK (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round, only diagnostics. Checker exit 0; 12 of 12; "raised limits: none"; no co-author trailers.
+OBSTACLE (worker). RoundKS2.Adv sees only the prior log and verdicts, so prodNK must rebuild genNK's honest-call
+state from that history.
+LEAD ROUTE, generalising prodN (AspisRRKS1Prover.lean:26). prodN is a Prover that RUNS the erased game, honest calls
+included, from the fixed tape, then outputs the forgery. prodNK at invocation j, given the prior KS log L:
+- replays genNK's erased game from the start with the same tape and C, answering every oracle query found in L from
+  L (a cached run, using the memoized-program law of the X20 base), and querying the oracle only for new inputs;
+- stops at submission j and outputs it.
+L is consistent with the oracle, so the cached replay equals the real prefix. The only NEW oracle reads of invocation
+j are genNK's reads between submissions j-1 and j. So the KS log is genNK's log up to the cut, with no duplicated
+reads.
+WARNING. A replay that RE-QUERIES the oracle for the whole prefix at each invocation duplicates reads. That gives
+about k^2 adversary reads, which is wrong for the capMax term. Do not build that version.
+Prove, in order:
+- (i) cached-replay equality: with L consistent with H, the cached run's answers equal H's;
+- (ii) the KS campaign log under prodNK equals genNK's log up to the cut;
+- (iii) the submissions and verdicts are the same.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 284 and 285 (partial, Codex Terra workers, two-pass): the replay corrected to be occurrence-aware (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0; "raised limits: none"; no co-author
+trailers. The receipts are still appended to RR-LEAN-ROUND276-RECEIPTS.json; recognised, but not as briefed.
+Delivered:
+- round 284, AspisRR284Cache.lean:10: cached-replay facts, and an observation that corrects the lead's route.
+  Answering "every query found in L from L" BY ADDRESS mismatches the log when genNK reads the same address twice,
+  because the oracle log records each occurrence.
+- round 285, replay_prefix (AspisRR285Replay.lean:18): given an exact ordered log prefix, the replay consumes each
+  recorded occurrence IN ORDER, and preserves the remaining reads and the output.
+Correction accepted. prodNK's invocation j replays the ordered KS log prefix occurrence by occurrence, not by address
+lookup. This is simpler, and it gives log equality directly.
+Next:
+- the concrete genNK prefix invariant: the KS log before invocation j is exactly genNK's ordered log up to submission
+  j-1;
+- prodNK, defined with replay_prefix;
+- the log, submission and verdict correspondences by induction on j;
+- then the pointwise comparison and the split premise.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

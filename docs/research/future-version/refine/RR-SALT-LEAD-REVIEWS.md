@@ -781,3 +781,133 @@ Delivered on nodeC:
 - round 57: leaf coverage (stage_commit_in_build: an observed commit event lies in the completed stage build).
 Open in item 3: reverse internal-node coverage and assembly of the complete consumer. Items 4 and 6 to 10 are open.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 58 and 59 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (17 of 17); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: internal-node coverage (round 58) and the complete nodeC whole-tree consumer for one completed stage
+(round 59). Hypotheses: the starting cache agrees, and the advertised root is the computed one. Neither restricts what
+the adversary submits or queries.
+Item 3 is complete at stage level. Next is item 4: genR3I at nodeC, then discharging the two stage hypotheses at
+campaign visits (cache agreement from round 43; root equality from the campaign's own install). Then the terminal
+predicates.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 60 and 61 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7 in the branch comparison after the merge); checker exit 0,
+"raised limits: none"; no co-author trailers.
+Delivered:
+- round 60: at nodeC, the tree program's result equals the stage grammar's computed root, and a stage built at a
+  campaign visit satisfies the stage consumer with that root. This discharges the root-equality hypothesis of round 59
+  for constructed stages.
+- round 61: the campaign parameterised by node address, equal to the existing campaign at the old address, with cache
+  agreement at its visits.
+Both of round 59's hypotheses are now discharged at visits of the uninstrumented campaign.
+Next, item 4: genR3I at nodeC must INSTALL the indexed stage events and the marker as it runs, and replay the
+uninstrumented campaign's execution (same submissions, same answers). Then the terminal predicates and item 7.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 62 and 63 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (10 of 10); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 62: an online indexed nodeC stage;
+- round 63: online_observation, with no propositional hypotheses. The indexed ONLINE tree makes the same oracle-read
+  sequence and returns the same root as the uninstrumented tree, and its leaf templates need not predict oracle
+  answers. This is the right shape for an instrumented campaign: events are written as the run goes, not predicted.
+Next: attach the computed root to the online events after execution, and build genR3I from online stages, with
+campaign replay (same submissions and answers) following from online_observation stage by stage.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 64 and 65 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (13 of 13); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered, with no propositional hypotheses:
+- the computed tree root attached after execution (round 64);
+- instrumented_replay: a call chain accumulates indexed stage events while keeping its ordered oracle reads and
+  original call result;
+- installedCall_replay: installing those events keeps the reads and the public call record, and the plain height-18
+  chain is the address-parameterised campaign chain (round 65).
+Everything genR3I needs is now in place. Next, ONE deliverable: define genR3I as the address-parameterised campaign with
+each call replaced by its installed call, and prove the campaign-wide replay by induction over submissions, from
+installedCall_replay. Then the nodeC consumer and terminal predicates at genR3I's visits.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 66 and 67 (partial, Codex Terra workers, two-pass): genR3I and its replay (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered, with no propositional hypotheses:
+- round 66: the installed campaign (genR3I), defined, with cache agreement at its visits;
+- round 67: campaign_replay (AspisRRSalt67End.lean:29). For every complete oracle and node-address function, nodeC
+  included, the installed and uninstrumented campaigns have the same ordered oracle reads and the same public
+  outcome. The proof is an adaptive induction over submissions.
+Items 4 and 5 are done at the level of public replay.
+REVIEW POINT. The campaign's TERMINAL verifier is still dV_aspisR33, the old-node verifier, while the tree builds are
+parameterised. A replay at nodeC with an old-format terminal check is not the deployed configuration: the deployed
+verifier hashes nodes as nodeC (RR-KS rounds 10 and 33).
+Next:
+- parameterise the terminal verifier by the node address, using RR-KS round 14's parameterised decision (read it
+  from the rr-ks branch with git show);
+- re-run campaign_replay over it;
+- identify the installed events at nodeC visits with round 53's valid stage construction;
+- then the terminal predicates and item 7, the joint satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 68 and 69 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (25 of 25); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 68: the installed campaign with a node-address-parameterised TERMINAL. The old-address instance equals the
+  earlier campaign, and the nodeC decision equals RR-KS's separated decision. Public campaign replay is re-established
+  for every node-address function. This resolves the rounds 66-67 review point.
+- round 69: at every height, a nodeC online stage produces exactly the constructed valid stage's indexed events,
+  marker, reads and computed root. No propositional hypotheses.
+Open:
+- lifting that stage equality through instrumented and installedCall to campaign visits;
+- the nodeC terminal-event transport: the missing-label event still replays the old verifier;
+- items 6 to 10.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 70 and 71 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (29 of 29); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 70: call event identification;
+- round 71: every nodeC campaign visit records the evaluated installed call and exactly its flattened completed stage
+  lists, markers included.
+Visit-level event identification is complete. With rounds 53 and 69, the events at each visit are those of a valid
+stage.
+Next:
+- attach stage validity and received answers to the concatenated run, i.e. whole-run coverage;
+- transport the missing-label terminal event to the nodeC verifier and bound its mass;
+- then item 7, the joint satisfier, which lifts the vacuity warning.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 72 and 73 (partial, Codex Terra workers, two-pass): a counterexample in the installed construction (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (32 of 32); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 72: stage event witnesses;
+- round 73: concatenated reads agree with the complete oracle, and received answers with oracle fallback agree
+  throughout each campaign visit.
+FINDING (round 73, compiled). A two-stage, height-0 counterexample to whole-run validity of the installed events:
+the second stage's marker keeps a ZERO-BASED pointer into its own stage, while the consumer expects an ABSOLUTE event
+index. This is a defect in the instrumented construction (rounds 62-66), not in the protocol. The worker correctly
+does not claim it for a height-18 campaign visit. It must still be fixed, not argued away: the construction has to be
+right for every shape.
+Accepted correction: an OFFSET-AWARE installed-event construction. Each stage's indices and its marker pointer are
+shifted by the number of events before it.
+Required:
+- re-prove instrumented and installedCall replay (public reads and outcome unchanged; offsets touch only private
+  events);
+- re-prove the round 71 visit identification up to the shift;
+- prove absolute-index validity over the concatenated run.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
