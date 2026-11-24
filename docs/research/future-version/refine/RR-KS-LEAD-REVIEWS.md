@@ -588,3 +588,15 @@ rounds 266-267 review: prodNK, then the RR-KS campaign mass). So from round 47 t
 - (2) the deployed-verifier refinement (rounds 30-46), continued afterwards.
 The deployed-verifier work is not abandoned; it is the link from the model to the pinned code and resumes after (1).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 47 and 48 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: terminal model facts aligned (round 47), and nodeC accepted-row alignment: an accepted canonical nodeC model
+run exposes parsed values, queries, successful merged and arithmetic checks, and aligned rows (round 48).
+Next: the comparison path derived from the cut (for recovery), then the failure-or-collision transport and
+campaign_D4 at nodeC. INTERFACE REQUIREMENT from RR-LEAN (rounds 268-269 review): state the campaign theorem with the
+read split of round 224's ksEpsG. capMax goes only on the adversary's OWN reads, and the total reads (honest and
+simulator reads included) enter only collision-type terms.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
