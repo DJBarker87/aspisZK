@@ -391,3 +391,15 @@ Open:
 - the size table.
 The node tag stays a parameter. The item-29 emission (extraction 6e52deafce8) is being attached by RR-KS round 10.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 21 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: call_code_attempt_census (AspisRRSalt21Census.lean:15). One genR3 call's honest code reads are at most
+three tree traversals plus one challenge read per actual attempt. It has no propositional hypotheses.
+Not delivered: the numerical terminal bound and RR_end_R3. The missing pieces are the adaptive stopped-cache transport
+and the hidden-label inventory for genR3, i.e. the genR3 analogues of round 133's stopped_compression_kernel and
+window_budget, and of round 160's FreshSaltInventory and salt_log_law.
+Next: those two, named explicitly.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
