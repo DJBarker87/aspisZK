@@ -320,3 +320,21 @@ families; the product-measure step is not compiled). Then comes the attachment o
 endpoint in place of the genN fixture's terms (obligation 15), and the re-attachment to the item-29 node format after
 the new pin.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 17 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Three X20 compiles exit 0; checker exit 0, "raised limits: none"; no co-author trailers;
+axioms within propext, Classical.choice, Quot.sound.
+Delivered:
+- finite_oracle_product: the product decomposition over a finite address set;
+- combined_finite_background: round 16's bound averaged over any finite family of background oracles;
+- genR3_event_presampling: exact pre-sampling of the derivation addresses on genR3's lazy END experiment, for
+  distinct seeds;
+- genR3_terminal_inclusion: the pointwise terminal-preimage inclusion on the genR3 trace, with the corresponding genN
+  endpoint terms identified.
+Open:
+- the equality between the installed-table score and round 16's TotR3, so no whole-oracle TotR3 bound yet;
+- the quantitative terminal arm and RR_end_R3;
+- the endpoint size table (only round 16's seed, touch and NodeHit figures exist).
+Next: the score-level transport from the installed lazy table to ovAll, then the genR3 endpoint ingredients.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
