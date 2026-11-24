@@ -3790,3 +3790,28 @@ ROUTE for the join:
 No single cell is shared, so there is no conflict. Then the premise audit and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 98 and 99 (partial, Codex Terra workers, two-pass), with the template for the endpoint (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: checkpoint_two_writes98, the planned master and checkpoint images on a constructed two-write state.
+OBSTACLE (round 99): identifying that state with the COMMITTED transaction's post-state. Transactions13 threads given
+endpoints; it does not derive them.
+LEAD POINTER: the deposit already solved this. deposit_layer2_plug17m (AspisWithdrawLayer2Plug18.lean:82) ties one
+invocation's effects to the ObservedTransaction13 endpoints through:
+- committed (t.1.committed = true);
+- rootEnumeration and soleRoot (the root instruction is this invocation);
+- threading: Thread21 t.1.instructions t.1.entry t.1.tentative, which connects the instruction executions to the
+  tentative states;
+- receiptAssembly and onlyPool.
+So t.1.after is the committed tentative state, and that is built from the root execution's writes.
+Do the same for the checkpoint:
+- a checkpoint_layer2 plug with the same transaction facts as the deposit plug;
+- t.1.after on the master and checkpoint accounts = round 98's written images.
+Then:
+- the withdrawal transaction's t'.1.before = t.1.after (Transactions13);
+- the withdrawal's separate invocation observations at that state;
+- sequence_solvency58 on [checkpoint tx, withdrawal tx].
+Item 31 stays suspended.
+Status: target not yet established.
