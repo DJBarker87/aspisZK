@@ -433,3 +433,16 @@ the merged verifier log.
 Not delivered: the inclusion into the full terminal log, round 23's authentication applied to nodeC recovery, word
 alignment, the failure-or-collision transport and the campaign figure.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 29 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (5 of 5); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered (AspisRRKS29Terminal.lean): the recorded paths of an accepted nodeC run have their leaf and node inputs in the
+FULL terminal log.
+Not delivered: the nodeC cut-recovery construction with round 23's authentication, word alignment, the
+failure-or-collision transport and the campaign figure.
+Pin update, 24 November (landing lead): item 29 is CARRIED OUT and devnet run 7b passed with the new immutable
+verifier. The source of record is codex/node-tag-20261123 3f7ef8d44b9. The on-chain emission caeba5ecb92, X20-packaged
+at 14bd4af052e (evidence/node-tag-20261123/X20PACK.md), is the PIN OF RECORD for RR-KS statements. The X20 closure check
+passed with exactly the four permitted changes. Round 30 takes the on-chain call sites first.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
