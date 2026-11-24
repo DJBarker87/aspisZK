@@ -658,3 +658,23 @@ correctly declined to edit existing files, because the brief also said new files
 error. The next brief explicitly PERMITS editing exactly those two files, for the heartbeat scoping only.
 Snapshot note: the consolidation snapshot uses rr-ks ff09d362f52, which is before rounds 53-56.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 57 and 58 (partial, Codex Terra workers, two-pass): hold LIFTED; a route for the actual cut (soundness lead, session zk-a9, 24 November 2026)
+
+Compiles recognised (8 of 8); checker exit 0; no co-author trailers. The raised-limits line is now "[('set_option
+maxHeartbeats 800000 in', 2)]": two DECLARATION-SCOPED raises, at AspisRRKS54Cut.lean:21 and
+AspisRRKS54Terminal.lean:20. The reason is in the comment above each: elaboration of a composed authentication
+theorem. No concrete hash, tree or recurrence reduction is involved. Accepted; the landing hold of rounds 53-56 is
+LIFTED.
+Delivered: AspisRRKS58Terminal (line 19). An accepted nodeC model run has terminal-recorded authentication paths, and
+each authenticates a recorded comparison path or yields a collision. Hypotheses: acceptance and a first-read budget.
+LEAD ROUTE for the actual cut. The link to the actual cut has been open for six rounds. The old-grammar recovery,
+BinRawByteCutRecovery.recover_at_first_commitment, is built over BinMerkleRecordedLog.nodes and BinMerkle32Path. Do
+what round 14-15 did for the verifier weight:
+- parameterise BinMerkleRecordedLog.nodes and BinMerkle32Path by the node-address function;
+- prove the old-address instance equals the existing definitions;
+- re-prove recover_at_first_commitment for an arbitrary node function, or for any node function whose decision is the
+  parameterised one;
+- instantiate at nodeC.
+Read the old proof first and list where it uses the concrete node grammar; if a use is essential, report it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
