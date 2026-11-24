@@ -3677,3 +3677,26 @@ an exact assembly order:
 Next: (C) as ONE compiled theorem, following JOIN.md, with its assumptions listed and classified. Item 31 stays
 suspended.
 Status: target not yet established.
+
+## Lead review of rounds 88 and 89 (Codex Terra workers, two-pass): checkpoint_run_success86 PROVED (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (7 of 7) in X21; checker exit 0, "raised limits: none"; no co-author trailers.
+checkpoint_run_success86 (AspisCheckpointRunSuccess89.lean:16) is proved. It gives a successful first-checkpoint
+handler run on the reuse path, over one twelve-account table. It joins:
+- the decoded master and lanes (round 86 B);
+- planning (A);
+- checkpoint reuse (77, 79), zeroed validation (78) and the writes (78), on the planned images.
+This is the first source-shaped checkpoint run, the object item 31 needs.
+REVIEW POINT on the premises (joint-real-satisfier rule).
+- Round 88's version took two write-success observations quantified over EVERY image of the relevant size.
+- Round 89 narrowed them to images produced by successful encoders. That is better, but still universal over a class.
+- The adopted observation form, as in rounds 23, 34 and 53, is an observation at the run's OWN arguments. The two
+  write observations should be stated for the planned images only, i.e. the images this run writes.
+- Item 32 (row R) has not been used to derive them; the round 89 record says so.
+- The remaining premises are codec, account, PDA, allocation and rent observations, and domain conditions, all to be
+  listed by class in the composition round.
+Next: (1) restate the two write observations at the planned images. (2) Compose the withdrawal stages (round 53's
+relative_whole_and_consistent53 path) over the images THIS checkpoint run writes: anchor = G from the written
+checkpoint, lane roots from the written lanes. Then write the "Item 31 scope" paragraph for the owner. Item 31 stays
+suspended until that witness compiles.
+Status: target not yet established.
