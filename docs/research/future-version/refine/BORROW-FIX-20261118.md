@@ -3167,3 +3167,226 @@ the current class (TxClass51) with row F and tag12Packs47 at their constructed e
 witness is not built: relative_whole_and_consistent23 still closes its lane, page and root images existentially.
 (3) Not reached; no image conflict found or tested.
 Status: target not yet established.
+
+## Lead review of round 54 (Sonnet worker): deposit witness with images, account agreement, a three-transaction history (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 16 modules compiled once each in X21 (MemoryHigh 6 GiB, MemoryMax 8 GiB, swap 0), exit 0; checker exit 0;
+raised limits verbatim "[('set_option maxHeartbeats 800000 in', 2)]", both declaration-scoped with reasons
+(relative_coherent54w, history54; projection steps over the 8- and 17-account tables, no concrete hash or tree
+reduced); no co-author trailers; axioms propext, Classical.choice, Quot.sound and pinned emitted declarations.
+Statement read in full: history54 (AspisHistoryTop54.lean:29). Its conclusion starts with exists z, so the lane digest
+is obtained, not assumed; it threads the deposit, a failed transaction and the withdrawal through Transactions13 into
+sequence_solvency51, with rootD.post = rootW.pre and vault amounts 0, 1, 1, 0.
+New premises: k0..k7, cross, l0..l7 (JOIN), bg15 and the fee-payer facts (DOMAIN). Each is an identification between
+two executions of one world, or a fact about the account set. None constrains what an attacker submits. One lamport
+table serves both executions, with the l-equalities for the shared accounts. A real run satisfies this only if the
+deposit leaves the shared accounts' lamports unchanged.
+Required next round (joint real satisfier rule): exhibit one source-shaped pair of executions that satisfies the
+whole premise package of history54 jointly, including the l-equalities, cross and the fee-payer facts. Check every
+branch an attacker can force: a pre-funded page, and a third party moving lamports into a shared account between the
+deposit and the withdrawal. If a branch has no satisfier, state the premise on what the deposit actually changes.
+Resource note: the stopped history54 attempt reached about 11 GB resident, above the 8 GiB slot. The next round states
+whether that attempt ran inside a capped scope. Every attempt, stopped ones included, runs in one.
+Accepted limits, as the record states them: the withdrawn note is not tied to the deposited note (the withdrawal's
+public values are all z). Amounts are literal. The failed transaction is empty. Only V1 and one lane at index 1 to 2
+are covered.
+Next: the note link (membership of the deposited leaf digest in the appended tree, nullifier and change), then
+general amounts.
+Status: target not yet established.
+
+## Lead review of round 55 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Six modules compiled once each in X21 (8 GiB cap, swap 0), exit 0; checker exit 0; raised
+limits verbatim "[('set_option maxHeartbeats 800000 in', 1)]" (history55, declaration-scoped with its reason); no
+co-author trailers. Round 54's stopped attempt ran inside a capped scope: cgroup peak 6.96 GB, and the 11.3 GB figure
+included mapped objects. The resource question is closed.
+Item 1, partly done.
+- Lamport premises: credit_obstruction55 shows that a third party crediting a shared account between the deposit and
+  the withdrawal falsifies l0..l7. history54 has no model on that branch, which an attacker can force. The fix is the
+  right one: history55 drops the l-premises, gives each execution its own lamport table, and threads the credit as a
+  lamports-only foreign transaction (lamp_class55). The deposit, failed transaction, credit and withdrawal go into
+  sequence_solvency51 with vault amounts 0, 1, 1, 1, 0. world_agreement55 identifies owner and data, not lamports.
+  The fee-payer premises are dropped.
+- Key premises: join_satisfier55 shows them jointly satisfiable at pair level, pre-funded page included. It is not yet
+  a satisfier of the whole package: the adopted rows and per-execution observation facts are still separate.
+- FINDING, cross: source_destination_obstruction55 shows that when the withdrawal pays out to the deposit's source
+  token account, the two witnesses' images at that key differ. history55 therefore covers only histories whose
+  withdrawal destination is not the deposit's source account. The withdrawer chooses the destination, so this is an
+  attacker-reachable branch with no model. Until it is fixed, every citation of history55 must state that scope. Next:
+  a withdrawal witness whose destination image's owner field is a parameter, so that cross can drop that case.
+Item 2, the note link: a FINDING with no Lean yet. In the round 53 withdrawal tower, the anchor root, nullifier digest,
+change commitment and checkpoint root are all the single parameter z. z is the page's first retained root, which is
+fixed before the deposit's leaf is appended. So the withdrawal witness cannot yet speak of the deposited note at all.
+This is a modelling restriction of the witness, not a premise to discharge. It needs:
+- a withdrawal tower with a separate anchor root, nullifier and change;
+- the Merkle membership of the deposited leaf in next.
+Item 3 (general amounts): not reached.
+Status: target not yet established.
+
+## Lead review of round 56 (Sonnet worker): separate withdrawal digests, Merkle membership, the note link (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 17 new modules, each with one final clean compile in X21 (8 GiB cap, swap 0); checker exit 0; raised limits
+verbatim "[('set_option maxHeartbeats 800000 in', 2)]" (relative_coherent56 and history56, declaration-scoped with
+reasons); no co-author trailers; axioms propext, Classical.choice, Quot.sound and pinned emitted declarations.
+Item 1. tx_class56_withdrawalV1 takes the anchor root, nullifier digest, change commitment, checkpoint root, result
+root, first retained root and destination owner field as separate parameters. The only equality needed is
+ckr = anr, which matches the emitted comparisons. The other round 53 equalities came from the single parameter z: a
+modelling artefact, now removed. Correction accepted: the lane is routed by the nullifier, not the change commitment.
+Item 2. leaf_membership56 proves the deposited leaf's authentication path in next from the emitted append. That
+discharges these premises of the withdrawal witness: the tree premises (emptyOk, indexTwo, treeRoot, treeNodes,
+treeShape, prevCanonical), hg, the canonicality of anr, and the nullifier routing. The membership path is a conjunct
+of history56's conclusion.
+Item 3. history56. The round 55 cross finding is resolved: cross now allows the source/destination coincidence
+(i = 4, j = 13), with ownerLink (one account, one owner field). A real run satisfies ownerLink: the source account's
+owner is the depositor's wallet in both executions.
+Remaining limits, as the record states them:
+- the nullifier is not shown to derive from the deposited note (that relation is the verifier's, in the soundness
+  lane);
+- the checkpoint update that stores next.root is not in the history;
+- amounts are literal;
+- only V1 and one lane at index 1 to 2 are covered.
+Next: the checkpoint-update transaction in the history, then general amounts.
+Status: target not yet established.
+
+## Lead review of round 57 (partial, Sonnet worker): the checkpoint instruction; a correction to history56 (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Three final compiles in X21 (8 GiB cap, swap 0, peak 0.42 GB), exit 0; checker exit 0;
+"raised limits: none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, part. The emitted Pool has a separate checkpoint instruction,
+process_pair_forest_checkpoint_with_runtime_v1, with 12 accounts and no vault among them. Proved:
+- plan_checkpoint57: a successful plan stores exactly the given global_root, bump and sequence, and sets has_checkpoint;
+- global_root57 and global_root_shape57: the emitted combiner over the eight lane roots succeeds for canonical roots,
+  and every result has the three-level shape Global57;
+- lane_path57: three node hashes lead from each lane root to the global root.
+That the instruction moves no vault tokens has only been read from the code; it is not yet a class witness.
+FINDING (correction of my round 56 review): the brief's item 2 was false as worded, and so was what I accepted in
+round 56. The checkpoint stores the GLOBAL root over all eight lanes, three node hashes above next.root, not
+next.root. history56 sets the anchor to the lane's tree root, so its hg : ckr = anr holds by rfl. That is a
+checkpoint state the emitted checkpoint instruction never produces. history56 thus describes a withdrawal against a
+checkpoint no real run creates, a joint-real-satisfier failure that my review missed. history56 is SUPERSEDED on
+this point; citations of the note link must use the corrected form:
+- anchor = G, with Global57 r G and r lane = next.root;
+- the leaf's path to G is leaf_membership56 followed by lane_path57.
+Not delivered: the checkpoint class witness in TxClass51, history57 over the corrected anchor, and general amounts.
+Status: target not yet established.
+
+## Lead review of round 58 (partial, Sonnet worker): the checkpoint class (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Five modules compiled in X21 (8 GiB cap, swap 0), exit 0; checker exit 0, "raised limits:
+none"; no co-author trailers.
+Item 1, done as a class with a conditional witness.
+- TxClass58 has constructors old (TxClass51) and checkpoint. checkpoint_step58 proves the vault frame from the adopted
+  owner-only data and owner-change rules (for any program other than Token), and sequence_solvency58 carries the class
+  into the sequence theorem. "The vault is not among the twelve accounts" is not used.
+- checkpoint_log_system58: every CPI the emitted instruction logs is a System builder call. This is stronger than
+  GoodLog.
+- tx_class58_checkpoint is the witness.
+REVIEW POINT: the witness takes a NEW premise, occurrence (every direct CPI of the root's body is a logged instruction
+of the run). The worker classes it as one direction of the proposed RuntimeCpi.children28 row, which is NOT adopted. As
+stated it is a runtime trust row that the owner has not adopted, so it may not stand as a modelling premise of a
+claim. The deposit (round 23) and withdrawal (round 53) witnesses link the source run to the physical tree through
+their observation hypotheses (Obs14, Obs53), not through such a row.
+Next round: derive occurrence for the checkpoint instruction by the same route as rounds 23 and 53. If that is
+impossible, compile why and state the minimal runtime row in plain words, so the lead can put it to the owner.
+checkpoint_class_satisfier58 is a consistency check of the structural premises, not a run of the emitted
+instruction. A source-shaped run is still owed: find_program_address and Array.each_ref lie on its path, and
+each_ref has no contract row.
+Item 2, part: leaf_to_global58 composes leaf_membership56 and lane_path57, giving the leaf's path to G under the
+hypotheses Global57 r G and r lane = next.root. These are not yet derived from a checkpoint run.
+Not delivered: the plan stage tying the stored global_root to G, history58, and general amounts.
+Status: target not yet established.
+
+## Lead review of round 59 (partial, Sonnet worker): occurrence, the plan stage, read/write mismatches (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Ten modules, each with one final clean compile in X21 (peak 0.45 GB, swap 0); checker
+exit 0, "raised limits: none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound and pinned emitted
+externals.
+Item 1. occurrence_not_forced59 compiles the obstruction. A root body made of one Token call satisfies row S and the
+success of every call, so no adopted row or observation constrains the physical tree's children from the source run.
+occurrence cannot be derived. The worker replaced it with AtSitesCk59 (if the emitted run succeeds, the physical root's
+direct children are at most three System calls), in the class of the deposit's AtSuccessfulSites26.
+LEAD CORRECTION (of my round 32 acceptance): AtSuccessfulSites26 and AtSitesCk59 both state the link from the source
+run to the physical call tree. The obstruction shows that this link IS the content of a runtime row, not a mere
+identification. Calling it "not a row" in round 32 was too lenient. Both are premises with the status of an
+unadopted runtime row until the owner decides. Candidate row (plain wording, to the owner via the landing lead's
+list): "A program makes no calls except the ones its own code asks the runtime to make." With it,
+checkpoint_log_system58 and the deposit's logged calls would discharge both premises; the next round must prove that
+derivation.
+find_program_address needs no new row (poolFind10 plus success as an observation). Two std rows are drafted as
+hypotheses only, not adopted:
+- arrayEachRef59: core array each_ref gives a reference to each element, in order;
+- arrayMapPool59: core array map applies the function to each element, in order, and returns the results in order.
+Item 2, done.
+- plan_stage59, plan_value59, checkpoint_run_plan59 and checkpoint_run_stored59: the checkpoint run gives Global57 r G
+  and stores global_root = G. The stored value is field by field Stored59 G pool deployment bump seq laneSeq, written
+  at accounts[9].
+- same_account59 and read_image59: the withdrawal derives the same account and reads the same image from an equal
+  value.
+FINDING (AspisCheckpointReadWrite59, compiled): the withdrawal tower of rounds 53 to 56 cannot read what the
+checkpoint writes, in three places:
+- its master has has_checkpoint = false;
+- its checkpoint sequence is 1 where the stored sequence is 0;
+- its lane sequences are 1 where a lane at index 2 stores 2.
+That tower therefore describes checkpoint and master images that no real checkpoint run produces, the same
+joint-real-satisfier failure as round 57's anchor. Every history built on it (history54 to history56) inherits this.
+Their vault-amount conclusions stand as theorems, but not as statements about a real deposit-then-withdrawal history.
+Next: the withdrawal tower parameterised over the master and checkpoint values (new files), then history60.
+Status: target not yet established.
+
+## Lead review of round 60 (partial, Sonnet worker): the tower over real checkpoint values; the load-stage joint check (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. 17 modules, each with a clean X21 compile; checker exit 0. Raised limits verbatim:
+"[('set_option maxHeartbeats 800000 in', 1)]". That is relative_coherent60, the round 56 limit carried over; the worker
+tested removing it and restored it with its reason. No co-author trailers. Axioms propext, Classical.choice,
+Quot.sound and pinned externals. The first compile of the class theorem hit Lean's -M7000 limit inside the 8 GiB
+slot. It was restructured (ClassTail60, TxTail60), not raised.
+Item 1, done. tx_class60_withdrawalV1 takes as parameters the anchor and checkpoint sequences, the lane sequences,
+has_checkpoint, the next sequence and the last lane sequences. The map from emitted check to field is in PREMISES.md.
+marker_rejects_large_seq60: a checkpoint sequence above 1048576 cannot be withdrawn against, since the checkpoint
+instruction does not bound it. That is a liveness note, not a vault-safety issue.
+Item 2, load stage only. joint_load60 (AspisCheckpointWithdrawJoint60.lean:48): from a successful checkpoint run h, the
+withdrawal's load stage reads exactly the images the checkpoint wrote, with anchor = G, under ObsLoad19. It takes
+masterCodec (MasterCodecGoal60) as a premise. The master codec is proved only for has_checkpoint = false with zero
+sequences, so a checkpointed master is open: a codec obligation, not a trust row. It also takes validity facts of
+the written values that are not yet derived.
+ITEM 31 STATUS: NOT yet restorable. The restoration criterion is a compiled joint witness over images that a real
+checkpoint run writes. joint_load60 is a theorem under the hypothesis h of a successful run. No source-shaped run
+satisfies h yet, and it is not composed with the later withdrawal stages over one account table. Nothing goes to the
+owner on item 31 from this round.
+Open, in order:
+- prove the checkpointed master codec, removing masterCodec;
+- derive the validity facts from the encoder's success;
+- build a source-shaped checkpoint run satisfying h;
+- compose load and class over one account table, with the lane decode returning the deposit's lane;
+- history60;
+- derive AtSuccessfulSites26 and AtSitesCk59 from item 32.
+Status: target not yet established.
+
+## Lead review of round 61 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two modules, each with a clean capped X21 compile; checker exit 0, "raised limits: none";
+no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered:
+- checkpoint_master_valid61: a checkpointed master passes validation under the stated bounds and nonzero bindings;
+- checkpoint_encode_bindings61: nonzero master and deployment bindings, derived from a successful checkpoint encoding.
+Not delivered:
+- the codec round-trip for a checkpointed master; it stopped at the writer and reader invariants for arbitrary
+  sequences, so masterCodec remains;
+- the source-shaped checkpoint run;
+- the composed witness;
+- the derivations from item 32.
+Item 31 stays suspended; nothing goes to the owner. The commit message lacks the status line that the brief asked for.
+Status: target not yet established.
+
+## Lead review of round 62 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X21 compile exit 0, receipt recognised (1 of 1); checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered (AspisCheckpointEncodeChecks62.lean):
+- a successful master encoding implies validation and four nonzero identity bindings;
+- a successful checkpoint encoding implies the emitted root-canonicality check returned true.
+Converting that check to CanonicalWords11 is open.
+Shared obstruction: rounds 61 and 62 both stopped at the same point, the writer and reader invariants for ARBITRARY
+u64 sequence fields in the master codec. Under AGENTS.md section 7, the next round does that one obligation only,
+with a narrowed brief. masterCodec stays a premise, and item 31 stays suspended.
+Status: target not yet established.

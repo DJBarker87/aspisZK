@@ -9688,3 +9688,282 @@ Owner decision of 23 November (soundness lead's session): Merkle node hashing is
 and verifier (new tag, new pin, devnet). The Ev node-frame question will then disappear; the chain-frame question
 (ProverFirstPaid) does not depend on it and continues.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 220 (partial, Sonnet worker): cross-phase binding and a new excluded event (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Three compiles exit 0; checker exit 0; "raised limits: none"; no co-author trailers.
+binaryCollision_coll / coll_binaryCollision (the same proposition as Coll); producing_cross (equal producing inputs at
+phases 1 to 88: equal phases, two advance frames with equal state, or a reseed frame against an absorb frame);
+start_cross, reseed_domain; chain_binding_cross / frame_binding (two chains of one log at phases up to 64: equal phases
+and public data, or Coll, or DomainPrefixAnswer).
+Finding accepted: cross-phase byte overlap is Coll only when the reseed or initial frame is read before the state it
+contains; otherwise it needs a new excluded event DomainPrefixAnswer (an oracle answer whose leading 27 bytes equal
+the shared domain prefix). It concerns oracle answers only, so its mass is at most (number of answers)/256^27 on the
+lazy oracle, about 2^-216 per answer: negligible, but it must be proved and added to the charging table once.
+Not delivered: the forged row frames as chains, the classification, ProverFirstPaid, RR_end_N_comp_G.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 221 (partial, Sonnet worker): the mass of DomainPrefixAnswer (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. One compile (rr-r221-Domain-a11) exits 0 in X20, swap 0; checker exit 0; "raised limits: none"
+(the one set_option is the linter constructorNameAsVariable on domain_card, a linter switch, not a limit); no co-author
+trailers; axioms propext, Classical.choice, Quot.sound only.
+Statement read in full: domainPrefixAnswer_mass bounds, on the lazy oracle from the empty table and for every program
+with first-read budget Q, the mass of logs that are consistent with one function AND satisfy DomainPrefixAnswer by
+Q/256^27. The consistency conjunct is not a restriction on the adversary: every oracle log is consistent, and
+chain_binding_cross already carries it. Route: domain_card (at most 256^5 domain states, by injection on bytes 27..31),
+domain_density, dpa_hits (a consistent log with a domain answer has a first read with one), FS.lemmaA.
+Size against the contract: Q * 2^-216, i.e. Q * 2^-116 in units of 2^-100; negligible against t/2^100 for every Q.
+The excluded event of round 220 is therefore charged; it enters the charging table as a term Q_first/256^27.
+Not delivered: item 2 (forged row frames as ChainAt chains, classification of honest-origin first reads) and item 3
+(ProverFirstPaid, RR_end_N_comp_G). Both carry to round 222 unchanged.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 222 (partial, Sonnet worker): the verifier rows' read structure (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Eight cited compiles exit 0 in X20 (cap 8 GiB, swap 0); checker exit 0; "raised limits:
+none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, statements read in full. accepted_verifier_chained (AspisRR222Accept.lean:130): when the verifier accepts,
+every row read for rows 0-39 is either a ChainAt step from the initial frame or a squeeze at a challenge phase. The
+public data is pub, the payloads are PL (the framed message bytes), the chain reaches phase 88, and the classification
+also holds at the shifted indices after any earlier log. The only premise is acceptance. That is no restriction here,
+since the forgery event already requires acceptance. Correction accepted: unconditional_false compiles a counterexample
+to the unconditional wording (all-empty payloads give a row 0 that cannot be classified). The supportable form is
+"under RowShape or acceptance".
+Item 2, first half: genN_forged_rows_chained (AspisRR222Forged.lean:49) places the forged rows as RowRead facts over the
+whole genN log. Note for the next round: here the payload function is existential (exists pl), whereas
+accepted_verifier_chained gives it explicitly as PL. If ProverFirstPaid needs the forged payloads to be the forged
+proof's message bytes, restate it with pl = PL.
+Gap found by the worker and accepted: chain_binding_cross and chain_last_binding cover phases up to 64, but the forged
+rows 32-39 sit at phases 73-88. Extending the binding to phase 88 (the resume32 case) is the next concrete deliverable.
+Not delivered: the honest-origin first-read classification, ProverFirstPaid and RR_end_N_comp_G.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 223 (partial, Sonnet worker): the binding to phase 88 and the honest-origin classification (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Eight compiles exit 0 in X20 (cap 8 GiB, swap 0); checker exit 0; "raised limits: none";
+no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1. chain_binding_cross88 (AspisRR223Bind.lean:80) covers every pair of ChainAt chains of a consistent log with a
+first-read budget, resume32 included. Its conclusion: equal phase, public bytes and first root (the tag agrees from
+phase 55 on), or Coll, or DomainPrefixAnswer. No new excluded event. genN_forged_rows_chained_PL fixes the payload
+function to PL of the forged proof.
+FINDING (worker; my round 222 review missed it): round 222's genN_forged_rows_chained is about Round191.genN, whereas
+the endpoint (RR_end_N_comp_F, prodNM, ProverFirstPaid) uses Round196.genN. Round 223's restatement and everything
+after it are on Round196. Round 222's theorem is correct but does not plug into the endpoint, so cite the round 223
+form.
+Item 2. genN_entry_class gives each genN log entry its origin (sampler, simulator, adversary, verifier) and address
+shape. honest_read_forged_binding: an honest-origin read and a forged-row read of one decodable address give "forged
+first root equals an honest call's root, or Coll, or DomainPrefixAnswer".
+Item 3, part. first_read_paid_or_bound (AspisRR223Paid.lean:51) is the core of ProverFirstPaid for prodNM at the level
+of statements. It takes NodeInert v.1 as a hypothesis on the log, which is an excluded event to charge, not a
+restriction on the adversary.
+CAVEAT, accepted and important: NodeSepModel (NodeTagSeparated for the model's node address) is FALSE for the present
+Fixed.nodeAddress (0x12 || l || r). It holds only for the redesigned format of owner item 29. Against the current
+model, the route is NodeInert.of_notEv, which adds Ev (round 216) to the excluded events. Until the new pin is
+re-extracted, any result citing NodeTagSeparated is about the future format only.
+Not delivered: ProverFirstPaid itself (the record lists five links: two Reused counts, the canon-to-raw transport, the
+premise derivation with the DomainPrefixAnswer and Ev masses, RR_end_N_comp_G), and the sizes.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 224 (Sonnet worker): ProverFirstPaid and RR_end_N_comp_G (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. 14 modules compiled in X20 (cap 8 GiB, swap 0), exit 0; checker exit 0; "raised limits: none" (two linter
+switches, constructorNameAsVariable, as in round 221; not limits); no co-author trailers; axioms propext,
+Classical.choice, Quot.sound.
+Statements read in full.
+- proverFirstPaid_prodNM (AspisRR224Prover.lean:40) proves round 219's ProverFirstPaid, with its definition unchanged,
+  for the freshness predicate FreshN. FreshN means three things: no Reused (over every oracle with the same
+  single-pass view, a corrected form recorded with reused_transport), no DomainPrefixAnswer, and a route predicate N
+  whose logs are NodeInert.
+- RR_end_N_comp_G (AspisRR224End.lean:101) takes the budget premises of RR_end_N_comp_F (viewBudget, AdvBudgetN C Q_H,
+  hcomp) plus the route data (N, hN, mu with the mass of not-N at most mu).
+- RR_end_N_comp_G_ev discharges the route data with N = not Ev, NodeInert.of_notEv and mu = shiftEps(traceLenN n +
+  Q_H + 1111) (mu_ev). Its premises are ONLY the three budgets. ProverFirstPaid and HonestStartsInert are no longer
+  premises.
+- RR_end_N_comp_G_sep uses mu = 0 under NodeSepModel, which is false for the present node address. It speaks of the
+  item-29 format only.
+Size check against the contract (D4, t = the attacker's hash invocations plus one per submitted proof; this experiment
+has one submitted forgery, so t = Q_H + 1):
+- The first bracket is ksEpsG_le_units: kappa(Q + 1111) + (0.02832 Q_H + 0.15068 + 2^-26 + 2^-354 + (Q+1111) 2^-116 +
+  mu 2^100) units, with Q = traceLenN n + Q_H.
+- Honest and verifier reads enter only through collision-type terms. kappa is quadratic over 2^256; shiftEps(Q) is
+  257 Q^2/2^256, about 2^-168 at n = 1000, Q_H = 2^40; and (Q + 1111) 2^-116 is negligible. None is linear at capMax.
+  The verifier enters only as the fixed verifierCharge40, 0.15068 units.
+- The remaining terms are exact-arithmetic evaluations, under c = 2049 Q_H and Qv j = Q + 1111 (both stated): about
+  0.15068 units at n = 1 and n = 1000 with Q_H = 0, and 3.114e10 at Q_H = 2^40.
+- So, for one submitted forgery, eps <= about (0.151 + 0.0284 Q_H) units <= (Q_H + 1) units = t/2^100 for every
+  Q_H >= 0. Round 217's term proportional to n is gone.
+This is the first N-call terminal-arm bound whose premises are budgets only and whose size fits the contract for one
+submission. It is a MODEL theorem.
+What it does not establish:
+(a) Campaigns of many submitted proofs. The D4 campaign figure is RR-KS's campaign_D4_sep, valid under NodeSep, i.e.
+    for the item-29 format only. Under the present format the campaign is about 1.4 bits short for pure-submission
+    attackers (RR-KS rounds 5-8).
+(b) Obligation 9's realisation: hcomp is a compression budget quantified over every oracle and reply, which is
+    allowed, but it is not yet related to the real run's compression count.
+(c) Obligations 1-8, 10-12, 14 and 15 as listed. In particular 15 is the real-run END over CampaignShape3/genR3,
+    which RR-SALT is building.
+(d) Any link to the real program, the new pin, or any bit figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 225 (partial, Sonnet worker): the black-box campaign union (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Compiles exit 0 in X20 (swap 0); checker exit 0; "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1 (black box). campRRMass_le_sum is a union bound over k programs on one shared oracle. RR_campaign_blackbox_ev
+bounds the mean over tapes of the campaign union by the sum of round 224's endBound at each prefix's budgets. Its
+premises are only the round 224 budgets, per prefix.
+FINDING, sized against the contract (my rule: size every term at small attacker work). The black-box route CANNOT
+meet D4 for k >= 2. Each earlier verifier pass enters the later submissions' bound as adversary reads charged at
+capMax, about 31.5 units per earlier pass. At (1000, 2^20, 0) the sum is 1.73e13 units against Q_H + k = 1.05e6.
+bb_exceeds_k2, bb_exceeds_q0 and bb_exceeds_q40 compile the size of the PROVED bound, not an attack. Both node routes
+have the same dominant term, because the charge is FreshKS's capMax on verifier reads, not the node decoding.
+This is the same pattern as round 214's honest reads and RR-KS round 4's verifier tail. The fix is the same white-box
+argument: a decoder lemma that the verifier's reads of earlier submissions are never charged as fresh first reads at
+capMax. RR-KS proved this for the knowledge-soundness campaign under NodeSep (campaign_D4_sep, 0.152 units per
+submission), without observed payments.
+Model gap, accepted: CampN n puts all honest calls before the single submission. Payments after an earlier submission
+are not expressible, and the bridge from a campaign adversary to the prefix family is not proved.
+Item 2 (realisation of hcomp): not delivered, and no counterexample. RefBudget quantifies over every root vector and
+oracle, so the real-run link needs round 213's realisation lemma. The budget stays hcomp.
+Item 3: the table of obligations 1 to 15 is in the record.
+Next: a campaign model with submissions interleaved with payments, and the white-box composition reusing RR-KS's
+decoder lemmas.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 226 (partial, Sonnet worker): the interleaved campaign model (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Compiles exit 0 in X20 (swap 0); checker exit 0; "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, done.
+- CampNK n k and genNK interleave adversary reads, n payments and k submissions in any order. Each submission is
+  verified on the shared oracle, and its bit is returned.
+- genNK_ofCampN and run_genNK_ofCampN reduce genNK to round 196's genN at one submission with all payments first, for
+  the log, the origins and the visits.
+Item 2, part.
+- run_seq_log, run_lift_track and verifier_pass_log: each verifier pass is a verifier-origin segment of the log.
+- Correction accepted: repeat_second_pass_first_read_verifier compiles the brief's decoder lemma as FALSE. If the same
+  input is submitted twice, every read of the second pass, its forged start included, was first read by the first
+  pass, with no Coll, DomainPrefixAnswer or Ev involved. The supportable form is that a forged start first read by an
+  earlier pass j is one bad-start event, charged once to pass j's verifierCharge40, not again to each later pass. The
+  record states it; it is not yet proved.
+Item 3: sizes only, no genNK bound.
+- (A) The proved black-box sum exceeds Q_H + k by about 15.7 k(k-1).
+- (B) The KS-campaign form under NodeSep is about 0.152 per submission.
+- (C) The KS ev constants are about 25.9 per submission.
+REVIEW POINT: (C) is about 25.9 units per submission, while the RR-KS rounds 5-8 summary in the owner decision of
+23 November said "a submitted proof is worth about 2.6 attacker queries (about 1.4 bits short)". The next round must
+reconcile the two: either (C) uses an earlier, looser charge, or the owner was given too small a figure. Until then,
+no shortfall figure for the present format is quoted anywhere.
+Not delivered: the origin-weighted FreshKS score for genNK, the port of rounds 223 and 224 (entry classification,
+first-read argument) to genNK, and the campaign bound on both routes.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 227 (partial, Sonnet worker): the per-submission figures reconciled (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Three compiles exit 0 in X20 (swap 0); checker exit 0; "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, done (AspisRR227Figures.lean). For the present node address, the proved per-submission charge in the RR-KS
+campaign accounting is verifierCharge40 + 909 capMax, between 25.8 and 25.9 units of 2^-100 (proved_pass_window; from
+RR-KS rounds 5 and 7). The figure of about 2.6 to 2.7 is passTarget, which RR-KS round 7 marked ARITHMETIC ONLY. It was
+a target for a better proof that was never proved (PassExpected passTarget is open), and round 8's hand arithmetic
+found no bound below about 2.56. pass_ratio: the proved charge is more than nine times the target.
+LEAD CORRECTION (reporting): my summary to the owner for item 29 said "a submitted proof is worth about 2.6 attacker
+queries ... about 1.4 bits short". That presented an unproved target as the proved figure. The proved figure for the
+present format is about 25.9 per submission: about 4.7 bits short for an attacker who only submits (Q_H = 0), and
+within the contract only when Q_H >= about 25.6 k. A better proof might reach about 2.6, about 1.4 bits short, but
+that is not proved. The owner's choice of separate node hashing (item 29) is unaffected and is reinforced: under the
+item-29 format the RR-KS campaign figure is about 0.152 per submission. The correction goes to the owner through the
+landing lead.
+Item 2, part (AspisRR227Charge.lean). The corrected decoder lemma in combinatorial form:
+- fcount_le_one: each address is charged at most once;
+- fscore_append_seen: a later pass that reads only addresses already read is charged nothing;
+- fscore_join_le: the charge of a log built from passes is at most the sum of the passes' own charges;
+- twice_charge: the repeated-submission campaign costs exactly one pass.
+These are not yet connected to FreshKS of a genNK run.
+Item 3: constants only, labelled as RR-KS-campaign figures. No genNK bound on either route.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 228 (partial, Sonnet worker): the single-pass view of genNK (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Six compiles exit 0 in X20 (swap 0); checker exit 0; "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1, done:
+- gameNK_blocks and genNK_blocks: genNK's log, origins, visits, verdicts and call counts split into adversary,
+  honest-call and submission blocks, where a submission block is the submitted reads plus its verifier pass;
+- genNK_entry_class: round 223's classification ported to genNK.
+Item 2, part:
+- kScore charges each address once, to the first adversary read or verifier pass that reads it, with weights wA and
+  wV;
+- kScore_le bounds it by the adversary's share plus the passes' own charges;
+- genNK_once_blocks: an address is charged at most once over the whole run.
+Not yet linked to FreshKS of any submission.
+Correction accepted: round 224's first_read_paid_or_reused is false as worded for genNK (round 226's twice inp). The
+corrected form needs a fifth case, "first read by an earlier verifier pass, charged there".
+Obstruction accepted: CampN n fixes the number of calls before the single submit, while in CampNK it depends on the
+replies. The ports must therefore be done directly on genNK's prefix, not by reuse of genN.
+Housekeeping: since round 220, "Round N" sections have been appended to docs/research/future-version/RR-LEAN-20261116.md
+instead of refine/RR-LEAN-20261116.md. The next round consolidates the obligation list into the refine/ file, as new
+text and not an edit of earlier sections.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 229 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile exit 0; checker exit 0; "raised limits: none"; no co-author trailers;
+axioms propext, Classical.choice, Quot.sound.
+Delivered: genNK_forged_rows_chained_PL (AspisRR229Prefix.lean:17), statement read in full. For every block
+decomposition of genNK and every ACCEPTED submission block, the forged rows are RowRead facts over the prefix ending
+with that submission's verifier pass, with payloads PL. The consolidated obligation list is appended to
+refine/RR-LEAN-20261116.md.
+Not delivered:
+- the port of honest_read_forged_binding_vis, which needs the honest visit identified in the selected prefix;
+- the five-case first-read argument;
+- ProverFirstPaid and FreshKS for genNK;
+- the sep campaign bound.
+Note for Codex rounds: the commit message should carry the record's status line ("Refinement record, target not yet
+established") as earlier rounds do.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 230 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles exit 0; checker exit 0; "raised limits: none"; no co-author trailers;
+axioms propext, Classical.choice, Quot.sound.
+Delivered:
+- genNK_entry_class_vis: the entry classification of genNK that keeps the honest visit;
+- prefix_call_visit: a call's visit, identified in the prefix before a selected submission.
+Not delivered:
+- table agreement for genNK visits (round 224's genN_visit_agree, ported);
+- the honest/forged binding port;
+- the five-case first-read argument;
+- ProverFirstPaid and FreshKS for genNK;
+- the sep campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 231 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile exit 0, with a receipt that the checker recognises (1 of 1); checker
+exit 0; "raised limits: none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered (AspisRR231Visits.lean):
+- table agreement for genNK visits;
+- the root-drawn result;
+- the same for an honest call before a selected submission.
+These are round 224's genN_visit_agree and visit_root_drawn, ported.
+Not delivered:
+- the binding port for the selected prefix (honest_read_forged_binding_vis, first_read_paid_or_reused with the fifth
+  case);
+- ProverFirstPaid and FreshKS for genNK;
+- the sep campaign bound.
+The commit message again lacks the status line.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 232 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile exit 0, receipt recognised; checker exit 0; "raised limits: none"; no
+co-author trailers.
+Delivered: honest_read_forged_binding_vis for genNK (AspisRR232Binding.lean:19). For a selected accepted submission, it
+holds against the WHOLE campaign log. It does not show that the honest visit precedes that submission, which is the
+prefix-local form the first-read argument needs.
+Not delivered: the prefix-local binding, the five-case first-read argument, ProverFirstPaid, FreshKS for genNK, and
+the sep campaign bound.
+The commit message again lacks the status line, despite the brief.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

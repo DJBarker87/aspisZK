@@ -143,3 +143,229 @@ FreshKS with the real census.
 Note: on 23 November the owner decided to domain-separate Merkle node hashing in the prover and verifier (new tag,
 new pin). The node grammar 0x12 || l || r will change; keep the tag a parameter of the tree model from now on.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 9 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0, "raised limits: none", no co-author trailers.
+Delivered: the tree grammar with the node tag as a parameter (nodeAddrT, famLogT, CampaignShape3T; at 0x12 equal to
+round 8's functions; the honest program still builds with 0x12); the staged oracle Kst3 and touch_to_ref over any
+shape with ShapeOK (no Hilbert choice); the probability half of TouchLab: genN_touch_mass3 at most
+Q/2^256 + 262,144 Q/2^256, genR2_touch_mass3 at most 8Q/(2^256 - 1) + 6,291,456 Q/2^256 (Q the view-length budget
+before call m).
+Size against the contract: about Q * 2^-233 per call, so n Q 2^-233 in all. Q here counts the whole view, honest reads
+included, at about 2^-233 each, far below 2^-100 per unit of attacker work for every realistic n. Not a
+capMax-style charge.
+Statement read in full: the event bounded is Injective sigma AND Injective vf AND TouchLab3. The non-injective
+complements are therefore NOT in this term and must appear in the charging table. Seed collisions are already there as
+C(n,2)/2^256. The vf (staged value field) collision term must be added explicitly.
+Scope: genR2_touch_mass3 assumes WOK, a payload table that does not depend on the oracle. The real prover's
+challenge-dependent words fail WOK, so this theorem does not yet apply to the real run (the record says so). The lazy
+chain that removes WOK is the next obligation.
+Not delivered: the probability half of NodeHit (only the counting term genR2_node_guess, 6,291,432 |qs|/2^256), genR3
+and the lazy chain.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 10 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Checker exit 0, "raised limits: none", no co-author trailers.
+Item 1 delivered. touch_mass3_free (AspisRRSalt10Collide.lean:49) bounds TouchLab3 with no injectivity conjunct in the
+event, for every ShapeOK shape, by:
+- round 9's touch term,
+- C(nSeed,2)/|Car| (seed collisions),
+- C(NF,2)/2^256 (vf collisions, vf_not_inj).
+The complement of round 9's event is now charged. genN_touch_free and genR2_touch_free give the instances;
+genR2_touch_free still carries WOK. Size: at n = 1000 and Q = 2^40, every entry is far below 1 unit of 2^-100
+(record table). No term charges honest reads at capMax.
+Item 2: a compiled counterexample, nodeHit_const_mass. Under a constant background oracle, NodeHit3T has mass 1, so no
+bound for a fixed background oracle exists. This confirms round 9's note: the probability half must average over the
+oracle's answers at node addresses, through the lazy chain. Accepted as the corrected form.
+Not delivered:
+- genR3 (every attempt and all three families at value level);
+- its stage decomposition (the analogue of genN_chain);
+- chain_law instantiated for it;
+- PartialTree with a parametric tag;
+- the removal of WOK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 11 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Three X20 compiles exit 0 (about 4.8 GiB peak, swap 0); checker exit 0, "raised limits:
+none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered:
+- The tree laws and the lazy-chain equality with the node tag as a parameter (AspisRRSalt11TreeT; at 0x12 they are
+  the earlier ones).
+- genR3: up to 8 attempts, each with the three family trees and the challenge read. The payload words, challenge
+  address and reply are arbitrary functions of the call's own chain. This removes WOK for genR3, as round 9's review
+  required.
+- lazy_callCodeR3 and R3_call_split: the per-call stage chain.
+- R3_call_node_after (AspisRRSalt11Node.lean:415). For every history, tape, cache log and tag, the mass that some tree
+  stage of one call is non-fresh is at most nodeTotal(|vl0| + Qp) plus the residual OthK.
+Statement read in full. OthK is defined concretely: the first non-fresh stage whose cause is not a node address
+already in the cache. It is the remainder that is NOT bounded yet, so R3_call_node_after is a reduction, not a bound
+on NodeHit.
+Size: nodeTotal(q) = ((24(q+1) + 524,288 * 276) * 262,143)/2^256. Honest prefix reads cost about 2^-233 each, so at
+n = 1000 and Q = 2^40 the total is about 7.6e-26 units of 2^-100.
+Not delivered:
+- the campaign-level chain for genR3 (the number of stages depends on the stopping attempt, so round 201's
+  fixed-length chain does not transfer);
+- the bound on OthK: its leaf-cache part (TouchLab restated over genR3) and its in-tree alias part;
+- genR2_touch_free over genR3 without WOK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 12 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Four X20 compiles exit 0 (about 4.8 GiB, swap 0); checker exit 0, "raised limits: none"; no
+co-author trailers; axioms within propext, Classical.choice, Quot.sound.
+Delivered:
+- The in-tree alias is closed at the cell level. alias_stage_mass bounds it by PalT/2^256, about 2^-219, under
+  StructOK (leaf addresses injective and disjoint from node addresses).
+- StructOK is not a premise of the call bound. Its failure is carried as an event and charged, as
+  R3_call_nodehit_salt does.
+- OthK_le splits OthK into a leaf-in-cache chain and a structure chain. R3_call_nodehit / _after bound one call's
+  NodeHit by nodeTotal + LeafC + StructC + 24 PalT/2^256, with no OthK residual.
+- R3_call_nodehit_salt (node tag not 0x10) restates LeafC and StructC as events of the call's salts:
+  - a stage salt equals the 32-byte suffix of a key already in the cache;
+  - a stage's salts are not pairwise distinct.
+- Corrected form accepted: leafC_one shows the residual is at least 1 for a fixed history and a cache holding a leaf
+  address of the call's first tree. The mass must therefore be averaged over the seeds and the derivation answers. The
+  record says that "non-fresh with certainty" is not compiled.
+Not bounded yet: the mass of the two salt events over the experiment. That needs the staged-oracle bridge for genR3:
+the sampler's salt law against the lazy cache. Until it is done, one call's NodeHit has no closed bound. The
+tabulated terms are node and alias only.
+Not delivered: the campaign chain for genR3 and the sum over n calls; genR2_touch_free over genR3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 13 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Six X20 compiles exit 0 (about 4.8 GiB, swap 0); checker exit 0, "raised limits: none"; no
+co-author trailers; axioms within propext, Classical.choice, Quot.sound.
+Statement read in full: R3_call_nodehit_mean (AspisRRSalt13Call.lean:154). For a fixed background history h0 and cache
+log vl with |vl| <= q, the mean over one call's derivation answers omega of the call's NodeHit is at most
+nodeTotal q + Bk q 24 + 24 C(2^18,2)/2^256 + 24 PalT/2^256. Its structural hypotheses are DerivInj (charged to the
+existing seed-collision event via derivInj_of_seeds) and a node tag other than 0x10 (true for 0x12 and for the item-29
+format). The stopping attempt is handled by padding to 24 stages. The brief's "(cache size)(stage salts)/|carrier|"
+became Bk because the cache grows inside a call. Corrected form accepted.
+Size: Bk q 24 is about 24 q 2^-238 plus about 2^-215. Every term is far below 1 unit of 2^-100 per call, and nothing
+is charged at capMax.
+Not delivered, the bridge to the real experiment:
+(a) invariance of the chain under the values of the cache log, which holds the call's own sampler reads (argued in
+    the record, not compiled);
+(b) independence of the view before the call from the call's derivation answers, for genR3 (analogue of
+    touch_to_ref / seed_independent_view);
+(c) the campaign chain and the sum over n calls, as a theorem.
+Until (a) and (b) are compiled, R3_call_nodehit_mean is a statement about a fixed background, not about genR3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 14 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Four X20 compiles exit 0 (about 4.8 GiB, swap 0); checker exit 0, "raised limits: none";
+no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Item 1 delivered:
+- ChainL_suf and ChainL_vals: the leaf-cache chain depends on the cache log only through the set of 32-byte key
+  suffixes;
+- ChainL_sub: the monotone form, needed because the call's own sampler keys depend on the stopping attempt.
+Item 2, part. R3_call_nodehit_mean_sub (AspisRRSalt14Call.lean:44), statement read in full: round 13's bound holds for
+any omega-dependent cache log vlf omega whose key suffixes lie in ONE omega-independent list kfull, with |vlf omega|
+<= q and |kfull| <= q.
+Supplying kfull is the obligation the next round must meet. It must be the key list of the view before call m, plus
+the call's possible sampler addresses, and it must not depend on omega. That is exactly the view-independence step for
+genR3, which is not done. Until then the bound is not about the genR3 experiment.
+Not delivered: the view independence for genR3, the campaign sum, and the combined TouchLab + NodeHit theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 15 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted as a partial round. Ten X20 compiles exit 0 (swap 0); checker exit 0, "raised limits: none"; no co-author
+trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered:
+- genR3_log_split, cacheLog_sufSub and viewR3_ov: the cache before call m's tree stages is the view plus the sampler
+  log, with key suffixes in kfullR3, which is independent of omega. Overriding the oracle at call m's derivation
+  addresses leaves the view unchanged on the event NoTouch, which is charged separately and is not a restriction on
+  the adversary.
+- R3_experiment_call_nodehit: one call's NodeHit on genR3 for a fixed H elsewhere.
+- campaign_nodehit_mean (AspisRRSalt15Camp.lean:190), statement read: for one fixed tape and oracle H, the mean over
+  all calls' derivation answers of the NodeHit sum restricted to NoTouch is at most sum_m nhCall(Qv m + 6,291,457).
+  The premises hg (global injectivity of the derivation addresses, from distinct seeds: derivAll_inj_of_seeds) and
+  budget are satisfiable (Sat.lean).
+- Corrections accepted: the cache size is Qv + 6,291,457 (the sampler segment), not Qv + 8. Round 14's touch column
+  used the view budget.
+Size: totals between 1.96e-33 and 2.29e-25 units of 2^-100 at the four points; honest reads are charged only at their
+own cache entry.
+Still open:
+(a) the mean over the lazy oracle outside the derivation addresses (the statements hold for every fixed H);
+(b) TouchLab for genR3 itself: the table's touch terms are round 10's WOK-carrying genR2 terms, only the
+    adversary-origin seed-touch arm is instantiated, and the earlier-calls arm and the canonG = canonS bridge are not
+    proved;
+(c) the per-call view growth of 18,874,353 is an arithmetic count, not a length theorem;
+(d) totalBound adds terms from two experiments and is not one theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 16 (Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
+
+Accepted. Eight X20 compiles exit 0 (swap 0, about 4.8 GiB); checker exit 0, "raised limits: none"; no co-author
+trailers; axioms within propext, Classical.choice, Quot.sound.
+Delivered:
+- viewR3_length_budget and cacheLogR3_length_budget: the view before call m has at most Q + 18,874,353 m entries,
+  derived from callCodeR3 rather than counted by hand.
+- touch_bg_mean: the mass that the view before call m contains a derivation address of call m is at most
+  8 Qv/(2^256 - 1). Every view entry, adversary or honest, is charged at its own seed-guess probability, never at
+  capMax. No WOK.
+- combined_touch_nodehit (AspisRRSalt16Comb.lean:151), statement read in full: for every fixed oracle H outside the
+  derivation addresses, the mean over seeds and pre-sampled derivation answers of TouchLab + NodeHit + seed collision
+  over all n calls of genR3 is at most C(8n,2)/(2^256 - 1) + sum 8 Qv/(2^256 - 1) + sum nhCall(Qv m + 6,291,457). Its
+  premises are the node tag not 0x10 and view-length budgets only. sat_combined shows they are satisfiable.
+Size: at most 1.53e-25 units of 2^-100 at n = 1000, Q = 2^40.
+Open: identifying the uniform mean over the whole oracle with the fixed-H mixture (combined_mixture covers finite
+families; the product-measure step is not compiled). Then comes the attachment of this genR3 term to RR-LEAN's
+endpoint in place of the genN fixture's terms (obligation 15), and the re-attachment to the item-29 node format after
+the new pin.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 17 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Three X20 compiles exit 0; checker exit 0, "raised limits: none"; no co-author trailers;
+axioms within propext, Classical.choice, Quot.sound.
+Delivered:
+- finite_oracle_product: the product decomposition over a finite address set;
+- combined_finite_background: round 16's bound averaged over any finite family of background oracles;
+- genR3_event_presampling: exact pre-sampling of the derivation addresses on genR3's lazy END experiment, for
+  distinct seeds;
+- genR3_terminal_inclusion: the pointwise terminal-preimage inclusion on the genR3 trace, with the corresponding genN
+  endpoint terms identified.
+Open:
+- the equality between the installed-table score and round 16's TotR3, so no whole-oracle TotR3 bound yet;
+- the quantitative terminal arm and RR_end_R3;
+- the endpoint size table (only round 16's seed, touch and NodeHit figures exist).
+Next: the score-level transport from the installed lazy table to ovAll, then the genR3 endpoint ingredients.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 18 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+NOT YET CREDITED. The round commits three modules (AspisRRSalt18Average, Charge and Score) but no
+RR-SALT-ROUND18-RECEIPTS.json. The landing check lists all three under "committed lean with a clean exit-0 compile
+entry: 0 of 3" and "no X20-environment compile". Its exit is 0 because the lane's receipt lines are informational, but
+under AGENTS.md (formal workflow, rule 6) a result with no compile receipt is not evidence.
+The record reports:
+- the completed installed table equals ovAll for distinct seeds;
+- its pointwise charge equals TotR3, the seed-collision branch included;
+- the bound for any finite family of background oracles.
+These are accepted as stated candidates only.
+Next round, first: commit the receipts of the round 18 compiles from the host receipt files in the standard short
+form. Recompile only a module whose receipt is missing on the host. Not landed until then.
+Open after that: the lazy-score transport to the whole-oracle average, the terminal arm, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 19 (Codex Terra worker), and round 18 now credited (soundness lead, session zk-a9, 24 November 2026)
+
+Round 18 is now CREDITED. Its three host receipts are committed (49b320ee260) with no recompilation, and the checker
+recognises 3 of 3 clean X20 compile entries. Round 18's statements are accepted as its record states them:
+- the completed installed table equals ovAll for distinct seeds;
+- its pointwise charge equals TotR3, the seed-collision branch included;
+- the bound for any finite family of background oracles.
+Round 19 compiled no new theorem. It identified the gap precisely: the pre-sampling law
+(genR3_event_presampling) applies to scores that are functions of the END observation, but round 18's charge includes
+a separate lazy stage computation, and nothing yet shows it is such a function. Checker exit 0, "raised limits: none",
+no co-author trailers.
+Next: prove that the round 18 charge is a function of the END observation (or restate it as one), then the whole-oracle
+average, the terminal arm, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
