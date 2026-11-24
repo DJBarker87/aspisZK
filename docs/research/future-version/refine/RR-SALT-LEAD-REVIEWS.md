@@ -418,3 +418,21 @@ Not delivered:
 - RR_end_R3.
 Next: the same three, the inventory first.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 23 (partial, Codex Terra worker): a provenance finding (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none"; no
+co-author trailers.
+FINDING (compiled): genR3's value-level call chain returns an EMPTY private event list, and an invocation with an empty
+event list cannot satisfy LeafRead.
+Consequence, recorded by the lead as a VACUITY WARNING. genR3 carries no leaf or hidden-label provenance, unlike genN,
+whose saved leaves are HonestSave events (round 193's saved_exactN, Round173.callLeaf). Any terminal-arm statement on
+genR3 that goes through LeafRead or saved leaves would therefore be trivially small, because the model never records
+the events the terminal argument charges, not because an attacker is unlikely to succeed. No such statement may be
+cited as a bound on the real run. Round 20's terminal_mass_window needs re-reading in this light: if its window event
+is defined through those events, it holds vacuously for genR3.
+Required next: give genR3's tree stages the same save events as genN, i.e. honest saves of leaves with their salts,
+as Round67.HonestSave, with a joint real-shaped satisfier on every branch (all 8 attempts, the stopping attempt,
+pre-touched addresses). Then redo terminal_mass_window and the inventory on that model.
+Not delivered: the stopped-cache transport, the terminal bound and RR_end_R3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
