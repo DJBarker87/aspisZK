@@ -771,3 +771,13 @@ Delivered:
   computed stage root.
 Next: reverse event-to-build coverage and the complete nodeC consumer (item 3), then item 4, genR3I at nodeC.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 56 and 57 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (13 of 13); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on nodeC:
+- round 56: universal stage-marker coverage;
+- round 57: leaf coverage (stage_commit_in_build: an observed commit event lies in the completed stage build).
+Open in item 3: reverse internal-node coverage and assembly of the complete consumer. Items 4 and 6 to 10 are open.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
