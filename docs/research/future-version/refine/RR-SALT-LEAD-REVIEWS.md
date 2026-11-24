@@ -565,3 +565,15 @@ build (Round77.buildProgram and its Instrumented events), which already emits sa
 marker in query order. Instantiate it at the stage's family tag and salt, and prove observation equivalence with
 genR3's value-level stage (same erased program and log).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 33 (partial, Codex Terra worker): correction of the lead's route (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author trailers.
+Correction of my round 32 route, accepted:
+- Round77.buildProgram is the later chain program, not the tree builder. I misnamed it.
+- genN's indexed tree is fixed at node tag 0x12 and completion marker C1. A compiled counterexample shows that for any
+  other node tag its one-level program has a different oracle log, so direct substitution is wrong.
+The corrected route: generalise genN's indexed tree and its events (saves, nodes, marker) to a stage family, a node tag
+and a marker parameter, prove that at (0x12, C1) it is genN's tree, and build genR3I on the generalised tree.
+Not delivered: genR3I, the satisfier and the terminal bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
