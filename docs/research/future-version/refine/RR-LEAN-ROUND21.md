@@ -10321,3 +10321,15 @@ mean_freshKS_N_G does for genN. Each first read charges by its origin: adversary
 verifierCharge40, and honest reads not at all. Combine it with kScore (each address charged once) and the pointwise
 inclusion of rounds 251-263. Do not transport laws from other experiments.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 264 and 265 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (9 of 9); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: the row-answer identity (round 264), then row alignment, the oracle-answer witness, charged-prefix inclusion
+and decoder-table support for the selected verifier pass (round 265).
+Not delivered: instantiation on canonical genNK blocks, composition with the paid-address union and bank allowance, and
+the origin-weighted first-hit law on genNK.
+The workers report the reading list is too long; it spans reviews 152 to 263. The next brief limits reading to the
+reviews from round 244 on, plus the AspisRR224*.lean and AspisRR24*/25*/26*.lean files.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
