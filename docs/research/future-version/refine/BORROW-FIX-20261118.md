@@ -3837,3 +3837,25 @@ ROUTE: give the checkpoint the deposit's two-layer shape.
 - (3) Then the two-transaction composition.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 102 and 103 (partial, Codex Terra workers, two-pass), with exact deposit templates (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial. Compiles recognised (20 of 20) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: checkpoint_write_frame102, the data frame that follows from ordered write occurrences when those
+occurrences are supplied. Round 103 produced nothing.
+Missing: the occurrences themselves, i.e. that the run's two planned write sites are physical-state occurrences in the
+root execution.
+EXACT TEMPLATES. The deposit solved this exact step, in these files (docs/research/future-version/lean/refine/):
+- AspisDepositExecution14.lean, Obs14 (line 22). The observation bundle at the run's own arguments includes ObsWrite13
+  (defined in AspisDepositLoadWrite13.lean), and the data and lamports projections through cells (PoolCellBytes) and
+  lamports (PoolCellLamports). These "cells" ARE the physical data cells.
+- AspisDepositFrames16.lean, with AspisDepositFrameCounter16.lean and AspisDepositFrameGap26.lean: the derivation of
+  Frames4 from those observations, via the adopted round-10 write and copy rows.
+Copy both for the checkpoint:
+- ObsWriteCk, the checkpoint's write observation at its two planned images, over the same cells;
+- the Frames derivation, giving the occurrences that checkpoint_write_frame102 needs;
+- Statement_checkpoint (Layer 1);
+- then the plug and the composition.
+Item 31 stays suspended.
+Status: target not yet established.
