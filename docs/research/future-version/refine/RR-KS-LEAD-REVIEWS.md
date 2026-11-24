@@ -600,3 +600,15 @@ campaign_D4 at nodeC. INTERFACE REQUIREMENT from RR-LEAN (rounds 268-269 review)
 read split of round 224's ksEpsG. capMax goes only on the adversary's OWN reads, and the total reads (honest and
 simulator reads included) enter only collision-type terms.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 49 and 50 (Codex Terra workers, two-pass): no theorem; the dependency gap is not real (soundness lead, session zk-a9, 24 November 2026)
+
+Neither round produced a theorem. Checker exit 0, "raised limits: none", no co-author trailers.
+CORRECTION to round 49. Its record says the round 28, 29 and 40 objects were missing. The lead checked the build host:
+AspisRRKS28Accepted, AspisRRKS28Paths, AspisRRKS29Terminal, AspisRRKS40Terminal and AspisRRKS48Rows all have objects
+in the lane overlay W/p0/rr-ks/objs-x20. Round 40 also needs the item-29 package output first on LEAN_PATH, exactly as
+in its receipt. The next brief gives the exact LEAN_PATH for importing round 40.
+Round 50's boundary is accepted: round 40 authenticates a SUPPLIED comparison path, and the existing cut recovery uses
+the old node grammar. Next, ONE deliverable: build the comparison path from the cut at nodeC (port the old cut-recovery
+construction to the nodeC grammar), then apply round 40.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
