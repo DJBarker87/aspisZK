@@ -3622,3 +3622,18 @@ FIRST-CHECKPOINT path only: master has_checkpoint = false, next sequence 0, mast
 then the join over one table. Say in the record that this is the first-checkpoint path.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 82 and 83 (partial, Codex Terra workers, two-pass; first-checkpoint path) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (12 of 12); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on the first-checkpoint path:
+- round 82: the pure plan, the global-root computation and both encoders succeed under the stated canonicality,
+  nonzero-binding and lane conditions; and the zero-sequence PDA observation is connected to the reuse selection;
+- round 83: checkpoint_planning_join83, joining the pure plan, the address and reuse selection, the encoders and the
+  account-planner result. Decoder and table observations stay as premises.
+Remaining for checkpoint_run_success77:
+- instantiating the planner join with the master and lane decoder outputs, and their root mapping, on one table;
+- joining that with the entry checks, the runtime step, zeroed validation (round 78) and the writes (round 78).
+Item 31 stays suspended.
+Status: target not yet established.
