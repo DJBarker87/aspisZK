@@ -3390,3 +3390,17 @@ Shared obstruction: rounds 61 and 62 both stopped at the same point, the writer 
 u64 sequence fields in the master codec. Under AGENTS.md section 7, the next round does that one obligation only,
 with a narrowed brief. masterCodec stays a premise, and item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 63 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X21 compile exit 0, receipt recognised; checker exit 0, "raised limits: none"; no
+co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered (AspisMasterWord63.lean): the generic u64 little-endian list writer and reader round-trip at an arbitrary
+offset, symbolic and with no concrete unfolding. This is the first of the three field lemmas.
+Not delivered:
+- its connection to the emitted master writer and reader;
+- the bool byte and 8-entry array lemmas;
+- MasterCodecGoal60.
+masterCodec stays a premise, and item 31 stays suspended.
+Next: the same narrowed brief, continuing from AspisMasterWord63.
+Status: target not yet established.
