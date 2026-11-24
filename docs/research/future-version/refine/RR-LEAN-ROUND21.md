@@ -10731,3 +10731,24 @@ over the log.
 Next, in order: finish (4a) (the selected block boundary equals the counted boundary); (4b) the sum; (4c) askReads <=
 Q_H. (4d) waits for RR-KS's generalised hit-mass form: state it as a premise def now; do not prove it here.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 310 and 311 (partial, Codex Terra workers, two-pass); RR-LEAN PAUSED pending RR-KS (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (29 of 29); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: blockBoundary_selected (AspisRR311Boundary.lean:28) and its converse blockBoundary_sound
+(AspisRR311BoundarySound.lean:16), the list-side characterisation of the boundary through a selected submission.
+LANE DECISION (lead): RR-LEAN is PAUSED after this round.
+- What remains of item (4): (4a) the constructor-by-constructor boundary correspondence with countedSegment; (4b) the
+  sum; (4c) the structural ASK count. These are bookkeeping and have moved slowly.
+- (4d), and with it RR_end_NK, needs RR-KS's campaign hit-mass theorem in the generalised form: ask reads at capMax,
+  honest reads by route. RR-KS is working toward that now.
+- Pausing saves usage without losing anything: RR-LEAN resumes at (4a) when RR-KS delivers campaign_D4 at nodeC in
+  that form, with the interface fixed by then.
+State at the pause:
+- prodNK defined;
+- per-submission campaign correspondence (campaign_entry_prefix);
+- cut invariance (selectedFreshScore_cut);
+- total-read bound (campaign_log_length_le);
+- boundary list lemmas.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
