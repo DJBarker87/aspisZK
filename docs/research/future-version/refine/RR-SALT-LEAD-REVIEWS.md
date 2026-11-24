@@ -873,3 +873,19 @@ Open:
 - the nodeC terminal-event transport: the missing-label event still replays the old verifier;
 - items 6 to 10.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 70 and 71 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (29 of 29); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 70: call event identification;
+- round 71: every nodeC campaign visit records the evaluated installed call and exactly its flattened completed stage
+  lists, markers included.
+Visit-level event identification is complete. With rounds 53 and 69, the events at each visit are those of a valid
+stage.
+Next:
+- attach stage validity and received answers to the concatenated run, i.e. whole-run coverage;
+- transport the missing-label terminal event to the nodeC verifier and bound its mass;
+- then item 7, the joint satisfier, which lifts the vacuity warning.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
