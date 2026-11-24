@@ -10057,3 +10057,16 @@ its origin aligned.
 Not delivered: its instantiation on before ++ V, the verifier-pass charge, the conversion to Reused, and the five-case
 composition. All pieces now exist.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 240 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: prefix_first_read_classified (AspisRR240First.lean:17). The least read of an address already present before
+a selected verifier pass is extracted and classified.
+Remaining for the five-case theorem:
+- (a) identify and charge the earlier verifier pass;
+- (b) turn the honest-root witness into Reused for the selected submission;
+- (c) compose.
+The next brief asks for (a), (b) and (c) only, each as a separate lemma.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
