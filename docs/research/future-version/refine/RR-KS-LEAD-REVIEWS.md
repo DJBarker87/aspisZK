@@ -678,3 +678,18 @@ what round 14-15 did for the verifier weight:
 - instantiate at nodeC.
 Read the old proof first and list where it uses the concrete node grammar; if a use is essential, report it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 59 and 60 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0; raised limits are the two
+declaration-scoped entries accepted in rounds 57-58, none new; no co-author trailers.
+Delivered, following the lead route:
+- round 59: node-address recovery groundwork. It located the one grammar-specific step of the old recovery: its
+  chronological argument uses a child parser for the old node layout;
+- round 60: the old child parser rejects nodeC inputs. Replacement nodeC child targets come with a collision mass of
+  6 Q^2 / 2^256, plus child-before-node ordering outside that event.
+Size: 6 Q^2 / 2^256 is a collision-type term, quadratic over 2^256, so total reads may enter it: about 2^-170 units of
+2^-100 at Q = 2^40 + 10^9. It must not be charged at capMax.
+Next: put the replacement event into the parameterised recovery, recover the actual cut at nodeC, compose it with
+terminal_auth (round 40/58), then item 2.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
