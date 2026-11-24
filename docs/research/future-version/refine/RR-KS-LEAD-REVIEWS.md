@@ -854,3 +854,21 @@ Next: the joint extraction-failure transport, i.e. the single-pass failure-or-co
 form, with SEPARATE failure and collision masses (round 20 correction). Then item 3, campaign_D4 at nodeC with the Q/Z
 split, and the figure.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 81 and 82 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (31 of 31); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRKS82Joint (line 15). Compiler replay preserves the JOINT law of public input, recovered words and
+acceptance, for every node function, decoder, decision, prover and observable.
+Next:
+- the extraction-failure event at nodeC as an observable of (public input, recovered words, acceptance);
+- with round 82, the single-pass failure probability transported;
+- the collision masses separately.
+UPDATED INTERFACE for item 3, from RR-LEAN rounds 306-307, exact form:
+  hit mass <= Z * capMax + k * verifierCharge40 + routeMass(honest reads) + collision(Q),
+where Z counts only reads at the adversary's ASK positions. RR-LEAN's prover prodNK replays honest-call reads, and
+those must NOT be charged at capMax. nodeC_hit_mass (RoundKS16) charges all advReads at capMax, so it must be
+generalised, e.g. by a predicate classifying reads, with the non-ask reads charged to a route mass (round 224's
+NodeInert / mu_ev pattern).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
