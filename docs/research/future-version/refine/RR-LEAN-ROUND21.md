@@ -10537,3 +10537,20 @@ Next, ONE deliverable: prodNK, defined by recursion on the CampNK term. ask is a
 honest call run from tape; submit ends invocation j, and the remainder of the term is the continuation for invocation
 j+1. Prove the prefix invariant and the log, submission and verdict correspondences by the same recursion.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 288 and 289 (Codex Terra workers, two-pass): no theorem; the lead's reading list was the blocker (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round. Checker exit 0; "raised limits: none"; no co-author trailers.
+CAUSE: the lead's error. The brief's "Read ONLY" list (AspisRR224*, 24*, 25*, 26*) left out the files the deliverable
+needs:
+- AspisRR226Model.lean (CampNK; "26*" matches rounds 260-269, not 226);
+- the round 27x and 28x files (the cut, selectedFreshScore_cut, replay_prefix, genNK_replay_before_submission);
+- RoundKS2 on the rr-ks side.
+Round 288 correctly stopped instead of reading outside the list.
+Fix, in the next brief. The reading list adds AspisRR226*.lean, AspisRR27*.lean, AspisRR28*.lean and (via git show from
+the rr-ks branch) AspisRRKS2*.lean. A standing permission is added: any Lean file the deliverable directly uses may be
+read.
+Round 289's observation is accepted: RoundKS2's campaign runs the verifier after each submitted program and appends
+both segments before invoking the adversary again. genNK_replay_before_submission returns the full outcome, not the
+segment boundary. So prodNK needs a per-submission SEGMENT lemma, by the CampNK recursion of the rounds 286-287 review.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
