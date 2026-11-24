@@ -1186,3 +1186,15 @@ stage, call, tree family and leaf position (item 6, with the distinct-seed birth
 Next: stored-byte routing (the stored arm), checked on the one-call game; then the terminal mass bounds; then
 RR_end_R3 and the size table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 110 and 111 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (16 of 16); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: one_call_terminal_candidate (AspisRRSalt111Window.lean:18). On the one-call nodeC game, a terminal witness
+gives the label-window producer's byte candidates, keeping the actual verifier read, the matching historical answer
+and same-instance non-visibility.
+Next: stored-window routing. The earlier counterexample about whole stored proofs does not decide individual windows,
+so state it per window on the one-call game. Then the adaptive terminal mass bound, which includes the distinct-seed
+birthday charge; then RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
