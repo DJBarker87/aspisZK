@@ -872,3 +872,21 @@ those must NOT be charged at capMax. nodeC_hit_mass (RoundKS16) charges all advR
 generalised, e.g. by a predicate classifying reads, with the non-ask reads charged to a route mass (round 224's
 NodeInert / mu_ev pattern).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 83 and 84 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (34 of 34); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 83: node-parameterised extraction-failure transport;
+- round 84, union_le_separate (AspisRRKS84Union.lean:24): the extraction-failure and event masses are SEPARATED, the
+  failure mass is transported through replay, and the event stays on the original run. This is the round 20
+  correction's form.
+A collision-bound specialisation timed out during elaboration and was left out. Correct handling, per AGENTS.md: do NOT
+retry it with a raised limit. Restate it through the generic camp_collision_mass (RoundKS17) with the nodeC node
+function as an argument, with no unfolding of a concrete campaign.
+Next:
+- the nodeC extraction-failure bound itself, the clean extraction argument at nodeC;
+- the separate collision bounds via RoundKS17;
+- then item 3 with the ASK/honest read split.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
