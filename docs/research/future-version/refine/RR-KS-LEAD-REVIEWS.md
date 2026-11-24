@@ -248,3 +248,18 @@ this for the tree grammar: nodeAddrT), instantiate it at nodeC = 0x12 || l || 0x
 9's nodeC separation, and re-derive campaign_D4 on that model. Only then is there a campaign figure for the item-29
 format.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 14 (partial, Codex Terra worker): the model transport, begun (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none"; no
+co-author trailers.
+Delivered:
+- the node address is a parameter through the merged multiproof, the verifier decision and the shared-oracle
+  campaign;
+- the old-address instance equals the existing model;
+- round 9's nodeC 0xFF separation is reused for the new address.
+Not delivered: the verifier-weight and soundness proofs over the parameterised model, and so campaign_D4 at nodeC,
+the campaign figures and the client call site. The vacuity warning of round 13 stands until campaign_D4 is re-derived
+at nodeC.
+Next: the parameterised verifier-weight and soundness proofs, then campaign_D4 at nodeC with figures.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
