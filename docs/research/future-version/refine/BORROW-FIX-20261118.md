@@ -3546,3 +3546,39 @@ as a candidate std row; do not use it as settled.
 Not delivered: the account observations, planning, account creation or reuse, the writes, and the composed witness.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 75 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X21 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none"; no
+co-author trailers.
+Adoption point resolved: poolSharedSliceArrayNe74 is listed in JOIN-STATEMENT-CENSUS-20261118.md:111 as an "INSTANCE OF
+ADOPTED CLASS (D:600; R:3)" under CoreArraySliceOps. It is settled at that status.
+Delivered: the payer and System-account precheck under explicit account and SDK observations, and the eight ordered
+lane-slice indices.
+Not delivered:
+- joining the lane and master observations, planning, account creation or reuse, and the writes into one successful
+  checkpoint run;
+- the composed witness.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of round 76 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: checkpoint_master_from_image76. The checkpoint master decoder succeeds for a writable master under the stated
+codec, account-observation, key and PDA hypotheses.
+Not delivered: the JOIN into one successful handler run. Rounds 73 to 76 have each added one boundary lemma. The next
+round is narrowed to the join alone, with the pieces listed.
+Status: target not yet established.
+
+## Lead review of round 77 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: checkpoint_reuse77, the reuse step for a program-owned checkpoint account.
+The worker identified the three handler steps that still have no piece:
+- positive planning on this table;
+- zeroed-account validation;
+- the writes.
+checkpoint_run_stored60 presupposes the successful run, so it cannot supply the writes.
+Next: those three steps, each alone, then the join (checkpoint_run_success77). Item 31 stays suspended.
+Status: target not yet established.
