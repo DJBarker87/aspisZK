@@ -822,3 +822,21 @@ Delivered:
 Next: build the indexed comparison path from those lookups (rounds 51-52's construction over the actual table), apply
 round 72's accepted_cut_auth, and recover the committed values. After that, item 2.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 77 and 78 (Codex Terra workers, two-pass): item 1 DONE, cut recovery at nodeC (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (24 of 24); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- round 77: selected openings recovered from the ACTUAL nodeC commitment cuts;
+- round 78 (AspisRRKS78CutChecks.lean:26): for an accepted model run with a first-read budget, the cut-derived words
+  satisfy the R33 checks, or one of two collision events occurs.
+Item 1, the nodeC cut recovery that started at round 47, is complete as a model theorem, with a budget and collision
+events only.
+Next, item 2:
+- parameterise the run-word builder (BinCompiledRunWordStability.wordsFromRun and its stability and probability
+  transport) by the node address, and align it with round 78's words at nodeC;
+- then the single-pass failure-or-collision theorem at nodeC, in its own form, with separate masses (round 20
+  correction);
+- then item 3, campaign_D4 at nodeC, with the read split (adversary reads at capMax, total reads in collision terms
+  only).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
