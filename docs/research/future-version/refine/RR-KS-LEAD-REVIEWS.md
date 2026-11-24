@@ -1021,3 +1021,14 @@ is in the targeted-hit or combined-collision event set already charged (round 70
 already-recorded target), or it is a real case that needs its own charge. Prove which. Also extend the frame-read
 lemma from rows below 33 to rows below 40 (chain_reads40 covers rows below 40).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 105 and 106 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (22 of 22); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRKS106Actual.lean:19, the recovery-or-prior-read alternatives extended to the actual first frame of
+every R33 row below 40.
+Still open: classifying the prior-read case (charged event or real case), and identifying actual frames with the
+decoder-view frames. The prior-read classification is the deciding question for this lane. The next brief names it
+as the ONE deliverable.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
