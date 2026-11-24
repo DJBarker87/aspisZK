@@ -3582,3 +3582,15 @@ The worker identified the three handler steps that still have no piece:
 checkpoint_run_stored60 presupposes the successful run, so it cannot supply the writes.
 Next: those three steps, each alone, then the join (checkpoint_run_success77). Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 78 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- (a), part: the table's alias-free gate. Positive planning, fresh-PDA selection and encoding are open.
+- (b): zeroed-account validation for the program-owned reuse branch, under the stated account, borrow, balance and rent
+  observations.
+- (c): the emitted two-write path, under the stated primitive read and write observations.
+Not delivered: the rest of (a), and the join. Item 31 stays suspended.
+Next: finish (a) (positive planning on this table, PDA selection, encoding), then the join.
+Status: target not yet established.
