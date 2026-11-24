@@ -821,3 +821,18 @@ Delivered:
 Next: attach the computed root to the online events after execution, and build genR3I from online stages, with
 campaign replay (same submissions and answers) following from online_observation stage by stage.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 64 and 65 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (13 of 13); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered, with no propositional hypotheses:
+- the computed tree root attached after execution (round 64);
+- instrumented_replay: a call chain accumulates indexed stage events while keeping its ordered oracle reads and
+  original call result;
+- installedCall_replay: installing those events keeps the reads and the public call record, and the plain height-18
+  chain is the address-parameterised campaign chain (round 65).
+Everything genR3I needs is now in place. Next, ONE deliverable: define genR3I as the address-parameterised campaign with
+each call replaced by its installed call, and prove the campaign-wide replay by induction over submissions, from
+installedCall_replay. Then the nodeC consumer and terminal predicates at genR3I's visits.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
