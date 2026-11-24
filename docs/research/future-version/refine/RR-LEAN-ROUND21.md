@@ -10228,3 +10228,15 @@ Remaining, the probabilistic part:
 - the event inclusion (campaign win, outside the excluded events, implies a hit at some address in kScore's support);
 - the mass bound, porting round 224's mean_freshKS_N_G argument to genNK with kScore as the score.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 253 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised; checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: address_union_indicator (AspisRR253AddressUnion.lean:11). A finite union is bounded by a sum over DISTINCT
+addresses, which is the deduplication tool for the aggregation.
+Not delivered:
+- the link from a genNK campaign win to a first-reader hit at a forged start;
+- the adaptive first-hit law;
+- the mass bound;
+- the figures.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
