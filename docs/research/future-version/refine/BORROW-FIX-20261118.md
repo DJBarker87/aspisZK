@@ -3508,3 +3508,13 @@ arbitrary continuation, without unfolding the decoder.
 Not delivered: the eight rewrites with checkpoint_branch70 and this helper, the boxed and roots join, the
 source-shaped checkpoint run and the composed witness. Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 72 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X21 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: checkpoint_expanded72 (AspisCheckpointExpanded72.lean:49), with no hypotheses. The emitted decoder is
+factored into its eight ordered branch computations, keeping the error paths and the boxed-conversion tail.
+Not delivered: applying checkpoint_branch70 to each branch (success of all eight), the boxed and roots join, and the
+source-shaped run. Item 31 stays suspended.
+Status: target not yet established.
