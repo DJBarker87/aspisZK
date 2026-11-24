@@ -711,3 +711,16 @@ round 46:
 (iii) continue the ten-item list on that instance.
 Obligation 15 (the real-run END) must target the pinned format.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 46 and 47 (partial, Codex Terra workers, two-pass; redirected) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on the redirected route:
+- round 46: address-parameterised stage reads;
+- round 47: the indexed tree candidate takes a node-address function, specialises to the existing candidate at the old
+  address, and has its event-index and root equations proved. The root equation assumes recorded leaf labels equal
+  their oracle answers, which round 43 supplies for visits.
+Open: the consumer's cached execution and validity predicates still use the old node-event erasure, so they must be
+parameterised the same way. Then nodeC, and the ten-item list on it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
