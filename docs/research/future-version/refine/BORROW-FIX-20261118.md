@@ -3906,3 +3906,22 @@ Next, ONE deliverable:
   audit.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 108 and 109 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (28 of 28) in X21 (8 GiB cap, swap 0); checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered:
+- round 108: the checkpoint run connected to the physical frame;
+- round 109, checkpoint_run_endpoint109 (AspisCheckpointRunEndpoint109.lean:20): the source-shaped first-checkpoint run
+  connected to the COMMITTED transaction endpoint, at the planned images.
+The checkpoint side of the two-transaction composition is now in place. It keeps the write-success and
+physical-occurrence observations; their joint satisfiability is part of the final audit.
+Next: the withdrawal side.
+- Its entry observations come from its transaction's before-state, which is the checkpoint's after-state, through
+  runtime preprocessing. The deposit plug does exactly this with
+  preprocess : AspisContracts.RUNTIME_CUSTODY21.preprocess13 system t.1 (AspisWithdrawLayer2Plug18.lean:82): copy that.
+- Then assemble [checkpoint tx, withdrawal tx] in TxClass58 and apply sequence_solvency58.
+- Then the joint-satisfiability audit and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
