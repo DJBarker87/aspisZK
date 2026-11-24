@@ -459,3 +459,16 @@ merged_level passes them to its loop.
 Not delivered: the five digest call sites of the loop body, with their four input slices and sibling width, and their
 oracle trace; then NodeTagSeparated for the deployed verifier; nodeC recovery and the campaign figure.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 31 (partial, Codex Terra worker): on-chain loop-body values (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (8 of 8), in the item-29 X20-packaged environment (pin of record);
+checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: under the existing RuntimeSha256Value.digest contract, a value-level equality replacing all FIVE emitted
+digest calls of the on-chain merged_level loop body with their oracle values, plus the four-slice flattening lemma.
+Every node hash value on the deployed verifier path is now the oracle value at a four-slice input.
+Not delivered:
+- the 32-byte width of the sibling range at a successful call;
+- the operational query trace (one read per call);
+- the NodeTagSeparated attachment for the deployed verifier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
