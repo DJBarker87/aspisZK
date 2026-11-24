@@ -4023,3 +4023,15 @@ and the transaction endpoints; then (B) and (C), the two TxClass58 members; (D) 
 real-shaped joint satisfier and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 122 and 123 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (13 of 13) in X21 (peak 4.93 GB, swap 0); checker exit 0, "raised
+limits: none"; no co-author trailers.
+Delivered: checkpoint_run_endpoint_lanes123 (AspisCheckpointRunEndpointLanes123.lean:20), the ordered decoded lane
+values from the same checkpoint construction as the endpoint.
+Next: connect those lanes to the specialised withdrawal witness (checkpoint_withdraw_class121), including its lane
+bump; then (B) and (C), the TxClass58 members; (D) sequence_solvency58; (E) the concrete joint satisfier, on the
+pattern of RR-SALT round 108: concrete small values, expanding one constructor; then the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
