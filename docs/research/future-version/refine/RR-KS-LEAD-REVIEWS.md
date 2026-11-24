@@ -314,3 +314,13 @@ Not delivered: the connection from nodeC's single-pass extraction failure to tha
 budget, campaign_D4 at nodeC and its figures.
 The next round is narrowed to that one connection and then campaign_D4.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 19 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRKS19Canon.lean): for any decision, canonicalising a submission preserves the single-pass log and the
+decision, and preserves the extractor's same-view relation.
+Not delivered: the nodeC extraction-failure link. The clean-check and word-alignment arguments still need transport to
+the parameterised decision. campaign_D4 at nodeC is still open, and the qualifier stands.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

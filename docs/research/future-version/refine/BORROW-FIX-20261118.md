@@ -3475,3 +3475,26 @@ Not delivered:
 - the source-shaped checkpoint run and the composed witness.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 69 (Codex Terra worker): no deliverable (soundness lead, session zk-a9, 24 November 2026)
+
+No proof, record or compile. The worker fast-forwarded the branch to the landed round 68 and stopped.
+Finding accepted, and a correction of my brief: the emitted checkpoint decoder is NOT a loop. It is eight expanded
+read/decode/push branches, so "induction over the loop index" did not apply.
+Route for round 70: one branch lemma, generic in the lane index i and the incoming vector. Branch i reads account i,
+decodes it (checkpoint_lane_boundary67), and pushes the decoded lane (round 68's generic push), giving the vector with
+one more element. Apply it eight times in sequence by rewriting, never unfolding the decode. Then join with round 66's
+boxed conversion and checkpoint_roots65.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of round 70 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X21 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers. The checker's note of an "older review file modified" refers to the lead's own appended reviews in this
+file, which is the standard practice.
+Delivered: checkpoint_branch70, the branch lemma for one symbolic read/decode/push fragment. It keeps the indexed-read
+equation, lane validity, a positive tree index, account metadata and SDK observations.
+Not delivered: its application to the eight expanded branches, the join with the boxed conversion, the source-shaped
+checkpoint run and the composed witness. Item 31 stays suspended.
+Status: target not yet established.
