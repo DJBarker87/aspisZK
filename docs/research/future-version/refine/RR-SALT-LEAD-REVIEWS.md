@@ -1268,3 +1268,22 @@ Next:
 - (3) with the invariance lemma, the label is uniform given the view, and round 117's bound applies.
 Then the hidden-label-query mass, the birthday charge, RR_end_R3 and the size table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 122 and 123 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (27 of 27); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRSalt123Terminal.lean:20. An actual one-call terminal candidate either was QUERIED by the submission,
+which received it, or re-sampling that one address preserves the submission's view and output, and so the label is
+uniform given the view.
+LEAD ROUTE for the queried branch. This is the salt's purpose: the terminal label's oracle address is a derivation
+address that includes an honest, pre-sampled SALT the adversary has not seen (the same-instance non-visibility of
+rounds 103 and 111). A submission that queries that address has guessed the salt. Its mass is at most
+(adversary reads) * (number of honest salts) / 2^(salt bits). That is the salt-guessing term this lane exists to
+charge, on the Z (ask-read) count, not on total reads.
+Next:
+- (a) the queried branch implies a query at an address containing an unseen honest salt;
+- (b) its mass, with the salt bit-length taken from the pinned format;
+- (c) the unqueried branch's mass by round 117, conditionally;
+- then the birthday charge and RR_end_R3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
