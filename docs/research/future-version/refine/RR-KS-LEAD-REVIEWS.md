@@ -339,3 +339,12 @@ single-pass theorem's conclusion is failure OR collision, where failure is its o
 keep that form, not strengthen it. The next round ports the old single-pass theorem exactly as stated, with its own
 event and mass, to the parameterised decision at nodeC.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 21 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: rows_eq (AspisRRKS21Rows.lean:21). On accepted runs, the recorded canonical rows are reconstructed under the
+parameterised decision.
+Not delivered: the clean checks, word alignment, the failure-or-collision transport, and so campaign_D4 at nodeC.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
