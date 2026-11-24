@@ -3859,3 +3859,30 @@ Copy both for the checkpoint:
 - then the plug and the composition.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 104 and 105 (partial, Codex Terra workers, two-pass): the missing link is the checkpoint's AtSuccessfulSites (soundness lead, session zk-a9, 24 November 2026)
+
+Round 104 accepted: the checkpoint entry cells connected. Compiles recognised (22 of 22); checker exit 0, "raised
+limits: none"; no co-author trailers. Round 105 made no commit; its finding is accepted.
+FINDING (round 105). With the current premises, a physical root that matches the entry cells, has an empty direct-CPI
+list and has one atom with an ARBITRARY post-state satisfies AtSitesCk59 and item 32 (row R). So the written images
+are not forced. This is a gap in the premises, not a counterexample to the real execution.
+DIAGNOSIS. The deposit's link is AtSuccessfulSites10 (AspisDepositLayer1Statement10.lean:145). Its classification
+table is in BORROW-FIX-ROUND10-20261118.md:122-125. It is a conjunction of ADOPTED rows:
+- the root/event order and endpoints (RT, join 4(c,d)): "the calls and writes it makes are e's, in e's order";
+- copy at the CPI (RuntimeCpi with S2TrustedSdkBorrow);
+- the amount effect (SPL-LEGACY-EXEC21);
+- the THREE WriteAt10 occurrences (AccountWriteBoundary, adopted 12 November: "after the call, the account's data
+  equals the old data with the stated bytes at the stated offset").
+AtSitesCk59 carries only the call-site part, so it lacks the write occurrences and the root/event order.
+ROUTE: AtSitesCk, the checkpoint analogue of AtSuccessfulSites10, built from the SAME adopted rows at the checkpoint's
+own sites:
+- the root/event order and endpoints;
+- the System builder calls (item 32 for occurrence);
+- the TWO WriteAt occurrences for the master and checkpoint writes, from AccountWriteBoundary.
+No new row is needed, because the rows are per SDK-function class, not per instruction. If the checkpoint's write
+calls are NOT in the AccountWriteBoundary class, say exactly which call and why, and stop.
+With AtSitesCk, round 102's checkpoint_write_frame102 gets its occurrences; then Statement_checkpoint, the plug and the
+composition.
+Item 31 stays suspended.
+Status: target not yet established.
