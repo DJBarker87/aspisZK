@@ -354,3 +354,18 @@ Next round, first: commit the receipts of the round 18 compiles from the host re
 form. Recompile only a module whose receipt is missing on the host. Not landed until then.
 Open after that: the lazy-score transport to the whole-oracle average, the terminal arm, RR_end_R3 and the size table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 19 (Codex Terra worker), and round 18 now credited (soundness lead, session zk-a9, 24 November 2026)
+
+Round 18 is now CREDITED. Its three host receipts are committed (49b320ee260) with no recompilation, and the checker
+recognises 3 of 3 clean X20 compile entries. Round 18's statements are accepted as its record states them:
+- the completed installed table equals ovAll for distinct seeds;
+- its pointwise charge equals TotR3, the seed-collision branch included;
+- the bound for any finite family of background oracles.
+Round 19 compiled no new theorem. It identified the gap precisely: the pre-sampling law
+(genR3_event_presampling) applies to scores that are functions of the END observation, but round 18's charge includes
+a separate lazy stage computation, and nothing yet shows it is such a function. Checker exit 0, "raised limits: none",
+no co-author trailers.
+Next: prove that the round 18 charge is a function of the END observation (or restate it as one), then the whole-oracle
+average, the terminal arm, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
