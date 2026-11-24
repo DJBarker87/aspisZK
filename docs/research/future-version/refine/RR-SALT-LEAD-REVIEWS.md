@@ -1198,3 +1198,14 @@ Next: stored-window routing. The earlier counterexample about whole stored proof
 so state it per window on the one-call game. Then the adaptive terminal mass bound, which includes the distinct-seed
 birthday charge; then RR_end_R3 and the size table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 112 and 113 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (18 of 18); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRSalt113Window.lean:16, an exact per-label criterion for occurring in an issued input. The one-call
+stored witness splits into ROUTED and UNROUTED cases.
+Next: decide the unrouted case, by proof or by a compiled counterexample, without restricting submissions or queries.
+If it is real, it is an event with its own mass in the terminal bound, not a premise. Then the terminal mass bounds,
+the birthday charge, and the attachment to the END producer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
