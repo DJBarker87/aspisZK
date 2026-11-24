@@ -436,3 +436,16 @@ as Round67.HonestSave, with a joint real-shaped satisfier on every branch (all 8
 pre-touched addresses). Then redo terminal_mass_window and the inventory on that model.
 Not delivered: the stopped-cache transport, the terminal bound and RR_end_R3.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 24 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: a theorem that both missing-label arms, the terminal arm included, are ABSENT whenever every invocation in
+the observation has an empty private event list. Together with round 23's call-level result, this confirms the
+vacuity warning in substance: genR3's terminal-arm event never occurs, because the model records no saves, so any
+genR3 terminal bound is vacuous. The campaign-wide link, all invocations of a genR3 run, did not compile (elaboration
+heartbeats). The lead does not need it to act. Every genR3 terminal statement (round 20's terminal_mass_window,
+round 22's pre-sampling as applied to the terminal arm) is treated as vacuous until genR3S exists.
+Next: genR3S, the save events, directly. Do not spend another round on the vacuity proof.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
