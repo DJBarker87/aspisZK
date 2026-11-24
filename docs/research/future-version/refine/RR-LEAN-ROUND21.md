@@ -10654,3 +10654,16 @@ Remaining for item (3), all small:
   log pairs.
 Then item (4).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 302 and 303 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (20 of 20); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 302: campaign prefixes;
+- round 303, cut_at_last_submission (AspisRR303Cut.lean:12): when a block decomposition identifies a submission with no
+  later submission blocks, the cut ends at that block.
+Remaining for item (3): align the final KS campaign boundary, i.e. round 301's entry for j = k, with that last
+submission block. The cut-log equality then follows, and the answer equality comes from the log pairs. With both of
+rounds 301 and 303 in hand, this is one short theorem. Then item (4).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
