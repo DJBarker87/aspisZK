@@ -10480,3 +10480,24 @@ FreshK sum. The bound will be stated on selectedFreshScore.
 Next, and only this: prodNK at RoundKS2.Adv, its submission, answer and cut-read correspondences, and the pointwise
 step "selectedFreshScore(cut genNK) <= the KS campaign's fresh-failure count on prodNK".
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 282 and 283 (Codex Terra workers, two-pass): no theorem; a route for prodNK (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round, only diagnostics. Checker exit 0; 12 of 12; "raised limits: none"; no co-author trailers.
+OBSTACLE (worker). RoundKS2.Adv sees only the prior log and verdicts, so prodNK must rebuild genNK's honest-call
+state from that history.
+LEAD ROUTE, generalising prodN (AspisRRKS1Prover.lean:26). prodN is a Prover that RUNS the erased game, honest calls
+included, from the fixed tape, then outputs the forgery. prodNK at invocation j, given the prior KS log L:
+- replays genNK's erased game from the start with the same tape and C, answering every oracle query found in L from
+  L (a cached run, using the memoized-program law of the X20 base), and querying the oracle only for new inputs;
+- stops at submission j and outputs it.
+L is consistent with the oracle, so the cached replay equals the real prefix. The only NEW oracle reads of invocation
+j are genNK's reads between submissions j-1 and j. So the KS log is genNK's log up to the cut, with no duplicated
+reads.
+WARNING. A replay that RE-QUERIES the oracle for the whole prefix at each invocation duplicates reads. That gives
+about k^2 adversary reads, which is wrong for the capMax term. Do not build that version.
+Prove, in order:
+- (i) cached-replay equality: with L consistent with H, the cached run's answers equal H's;
+- (ii) the KS campaign log under prodNK equals genNK's log up to the cut;
+- (iii) the submissions and verdicts are the same.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
