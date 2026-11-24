@@ -10690,3 +10690,29 @@ LEAD SHORTCUT. Four rounds have gone into the final cut-log equality. Item (4) d
 Next: item (4) directly. Prove the per-submission comparison and its sum, the read-count inequality, and the split
 premise as a Lean def. Stop working on the final cut-log equality.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 306 and 307 (partial, Codex Terra workers, two-pass), and the read-split interface made precise (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (24 of 24); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 306: the selected freshness view;
+- round 307 (AspisRR307Entry.lean:16): the selected block's submission index, with the KS entry carrying the same
+  input and verdict and a log that is a prefix of the full run.
+That is most of (4a).
+THE WORKER'S NOTE IS THE KEY POINT: prodNK replays honest-call reads, and inside the KS campaign every read of the
+prover is an "adversary" read. That is the rounds 268-269 trap stated concretely: a KS campaign theorem that charges
+all prover reads at capMax charges n * 786,507 honest reads at capMax.
+How round 224 avoided it for one submission: ksEpsG(Q, Z, mu) took Z = Q_H via AdvReads tape C H Q_H, which counts
+only reads at the campaign's ASK positions. The honest-call reads were charged through the ROUTE term: their logs are
+NodeInert, with mass mu = shiftEps(Q) (mu_ev).
+INTERFACE, now exact, for both lanes. The campaign hit-mass bound must have the form
+  hit mass <= Z * capMax + k * verifierCharge + routeMass(honest reads) + collision(Q),
+where
+- Z counts reads at ASK positions of the CampNK term (a structural count, at most Q_H by AdvBudget);
+- honest-call reads (CALL positions) are charged by the NodeInert route, as in round 224.
+RR-KS's nodeC_hit_mass (RoundKS16) charges ALL advReads at capMax, so it is not yet in this form. RR-LEAN must state
+the premise in this form; RR-KS must prove it.
+Next for RR-LEAN: finish (4a); (4b) the sum; (4c) the split premise as a Lean def in the form above, with Z defined
+structurally; (4d) RR_end_NK against it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
