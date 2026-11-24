@@ -378,3 +378,16 @@ Not delivered:
 Ordering for round 24: the on-chain call sites FIRST. They are independent of the campaign chain and are the first
 statement about the deployed verifier's node inputs.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 24 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRKS24Digest.lean): the existing X20 SolanaDigest returns the oracle value for the four-part nodeC input
+under the named RuntimeSha256Value reading.
+Blocker: the compiled objects of the item-29 on-chain extraction caeba5ecb92 carry the same module name as the earlier
+X20 verifier object and are not in the lane's search roots. The lead has asked the landing lead for their host path and
+the LEAN_PATH order. Until then the changed merged_level call sites cannot be proved.
+Next round: item 2 (the clean-check and recovery transport at nodeC) first; the on-chain call sites once the path
+arrives.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
