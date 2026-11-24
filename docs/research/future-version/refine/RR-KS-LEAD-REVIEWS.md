@@ -363,3 +363,18 @@ the three merged_level declarations and BINARY_NODE_SEP, and its digest is Solan
 solana_sha256_hasher.hashv (row RuntimeSha256Value). The deployed verifier's call sites can now be stated against
 that emission, named as the item-29 extraction, not a pin of record.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 23 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRKS23Auth.lean): nodeC authentication. Two recorded paths with the same slots and root bind their leaf
+inputs and node-input traces, outside the existing collision event.
+Not delivered:
+- the clean-check transport (accepted parameterised merged multiproofs produce the recorded nodeC paths, connected to
+  recovery);
+- the on-chain call sites;
+- the campaign figure.
+Ordering for round 24: the on-chain call sites FIRST. They are independent of the campaign chain and are the first
+statement about the deployed verifier's node inputs.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
