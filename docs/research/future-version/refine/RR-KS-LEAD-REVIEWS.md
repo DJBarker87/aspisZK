@@ -995,3 +995,16 @@ in the transcript; targets40 (AspisOneTxRun.lean:227) gives each commitment fram
 it at nodeC. So the decoder frame inherits the prediction through the frame containing it. Then selected-word
 alignment, the charged-hit implication and the single-pass theorem.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 101 and 102 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (17 of 17); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRKS102Frame.lean:19. Recovery at a recorded frame, or a targeted hit, a combined collision, or an
+EARLY UNPREDICTED frame. The hypotheses are acceptance and the first-read budget.
+Remaining: exclude the early-unpredicted case for the ACTUAL decoder frame. The transcript fixes the row order:
+commitment frames at OraclePortReachedRootsC6.frameRow k, all rows below 40, with the decoder frames at later rows. So
+the actual decoder frame comes after its predicting commitment frame by row index. Prove that order fact from
+frame_eq40 / chain_reads40 (AspisOneTxRun.lean). Then selected-word alignment, the charged-hit implication and the
+single-pass theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
