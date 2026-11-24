@@ -1102,3 +1102,21 @@ proved.
 Next: sampler presence (the entry IS populated, so the fallback is never used on a saved salt) and log visibility;
 then the call-index bound and the full inventory (closing item 6); then the stored arm and item 7.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 100 and 101 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (58 of 58); checker exit 0; no co-author trailers. Raised limits: 12
+declaration-scoped maxRecDepth raises; the two new ones carry reasons (nested sampler, stage and campaign-log
+expressions). Accepted. If more are needed, name the sampler expression as round 82 named the campaign expression.
+Delivered:
+- each saved salt has ONE bounded derivation coordinate, with a populated table entry (sampler presence, so the
+  default-zero fallback is never used) and with its address and value in the full campaign log;
+- lifted to the campaign-wide pre-sampling inventory.
+REVIEW POINT. The pre-sampled theorem takes distinct : Function.Injective seeds. The record calls it "the existing
+pre-sampling condition". For a probability statement, the seeds are SAMPLED, so injectivity is an event: a seed
+collision. In the END bound it must be either charged (a birthday term over the attempt seeds) or shown to be implied
+by the experiment's construction. It is not adversary-constraining, but it cannot be an unaccounted premise of the
+final bound. Record which.
+Next: the logical-coordinate match, i.e. tie the saved-salt index to the same stage's tree, instance identifier and
+leaf position, to instantiate FreshSaltInventory and close item 6. Then the stored arm and item 7.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
