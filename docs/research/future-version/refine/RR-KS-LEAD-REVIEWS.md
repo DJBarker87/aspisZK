@@ -797,3 +797,16 @@ parameterised tables). Then the path of rounds 51-52 is recorded and folds to th
 committed values are recovered.
 This lane is the critical path for both redirect-resistance lanes; item 2 and the campaign figure follow.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 73 and 74 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (12 of 12); checker exit 0, "raised limits: none"; no co-author
+trailers.
+- Round 73 stopped at the reading boundary. The lead's "Read ONLY" list (AspisRRKS1*, 2*, 40*) left out the round 51-72
+  files the deliverable builds on. That is the lead's error, the same one RR-LEAN hit in rounds 288-289. The next
+  brief widens the list and adds a standing permission to read any Lean file the deliverable directly uses.
+- Round 74: accepted nodeC paths have level-indexed reads in the terminal log, and their trace length equals the
+  number of path slots. This is the indexing the rounds 71-72 review asked for, on the path side.
+Next: index the actual commitment cut by the same levels (round 62's tables), identify rounds 51-52's indexed path
+with it, apply round 72, and recover the committed values.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
