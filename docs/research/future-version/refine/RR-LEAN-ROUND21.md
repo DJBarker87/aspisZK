@@ -10176,3 +10176,18 @@ Hint for the next round: both are the LEAST index of the address in the same log
 log), so they are equal by uniqueness of the minimum. A one-line lemma "least index is unique" closes the
 identification.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 249 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered (AspisRR249First.lean):
+- uniqueness of the least index;
+- the link from prover_first_paidK's reader to its origin weight in kScore, when the address was read before the
+  selected pass, keeping the adversary and earlier-verifier cases and the selected block's zero count.
+Not delivered: the case of a first read inside the selected pass, and the aggregation.
+Worker's point, accepted: repeated submissions may refer to the same address, so summing per submission would
+double-count. LEAD ROUTE for the aggregation: union over ADDRESSES, not submissions. The campaign win event lies
+inside "some address a in kScore's support is a forged start with a hit", and each address is charged once by
+kScore. So the mass is at most the sum over addresses of their first reader's weight times the hit probability, i.e.
+kScore itself, which kScore_le bounds by wA * (adversary first reads) + the passes' own charges.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
