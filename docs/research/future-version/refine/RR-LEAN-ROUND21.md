@@ -10140,3 +10140,14 @@ exactly once.
 Not delivered: the link from an earlier verifier pass to that count and to the campaign score, FreshKS for a selected
 submission, and the campaign bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 246 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: charging lemmas. An address first seen in an earlier segment is counted once there and zero times in any
+later segment, and there is a lower bound on its non-negative first-read score.
+Not delivered: the link from prover_first_paidK to kScore, the selected-submission FreshKS bound, and the campaign
+bound.
+The next brief states the single linking lemma exactly.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
