@@ -10667,3 +10667,26 @@ Remaining for item (3): align the final KS campaign boundary, i.e. round 301's e
 submission block. The cut-log equality then follows, and the answer equality comes from the log pairs. With both of
 rounds 301 and 303 in hand, this is one short theorem. Then item (4).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 304 and 305 (partial, Codex Terra workers, two-pass), with a shortcut to item (4) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (22 of 22); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 304: the final block witness;
+- round 305, campaign_final_record (AspisRR305Final.lean:16): the final campaign entry carries the complete campaign
+  log and the matching indexed genNK submission and verdict.
+LEAD SHORTCUT. Four rounds have gone into the final cut-log equality. Item (4) does not need it.
+- selectedFreshScore (round 281) is a sum over submissions of a contribution that depends only on that submission's
+  PREFIX of the log.
+- campaign_entry_prefix (round 301) gives, for each submission j, a KS campaign entry whose log is that same ordered
+  prefix, with the same submission and verdict.
+- So the comparison is PER SUBMISSION: each fresh-failing submission in genNK is a fresh-failing KS submission at the
+  same prefix. Summing over j gives selectedFreshScore(cut genNK) <= the KS campaign's fresh-failure count, with no
+  final-log statement.
+- The final-log equality is only needed for the READ COUNT of the split premise: the KS adversary reads are at most
+  genNK's reads up to the cut, so at most Q_H. That is an inequality, and it follows from round 305's final entry being
+  a prefix of genNK's log.
+Next: item (4) directly. Prove the per-submission comparison and its sum, the read-count inequality, and the split
+premise as a Lean def. Stop working on the final cut-log equality.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
