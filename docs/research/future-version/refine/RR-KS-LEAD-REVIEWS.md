@@ -744,3 +744,217 @@ root: each child is read before its parent, so every chain input precedes the fr
 itself is the accepted path's node inputs (round 28 accepted_nodeC_paths). Then recover the committed values and
 compose with terminal_auth.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 67 and 68 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (3 of 3); checker exit 0, "raised limits: none" (round 68's files add
+none); no co-author trailers.
+Delivered: AspisRRKS68Chain (line 41). The accepted path's reversed trace is a linked chain, and the propagation result
+applies. One hypothesis remains: the chain's first input (the top node input, whose output is the root) lies in the
+commitment cut.
+LEAD ROUTE for that hypothesis. It is the prediction event, not ordering. The frame satisfies pred j frame = some root,
+so the frame already contains root. Suppose the top node input were first read AFTER the frame. Then a fresh oracle
+answer equals a value the earlier frame had already recorded. That is exactly a hit of the targeted-collision event,
+AllAddressCollision.bad with the predicate set, which the old recovery excludes through hout. Its mass is
+target-count / 2^256 per fresh read, a collision-type term.
+So: top input in the cut, OR the targeted-hit event. Derive it from the oracle log's first-read structure (firstReads)
+with the root as the target, then finish recovery and compose with terminal_auth.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 69 and 70 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (lead route of rounds 67-68): if a recorded frame predicts the path's root, then either every path input is
+in the cut or the targeted-collision event occurs. Path reads and consistency are derived from the accepted run.
+Remaining: the actual commitment frame's read and prediction properties.
+LEAD POINTER, exact. The old chain discharges exactly these two facts in
+docs/research/future-version/lean/AspisOneTxRun.lean:
+- frame_read40 (line 194): the frame read is in the run's log, via frame_eq40 and chain_reads40;
+- targets40 (used at line ~346 as rootTargets): the prediction pred (selectors k) (frames k) = some (committed root).
+Both are statements about TRANSCRIPT frames, sampler rows below 40. Neither mentions the node grammar, so they should
+carry to the nodeC-parameterised run with at most a change of decision argument.
+Next: instantiate frame_read40 and targets40 for the nodeC run, or re-prove them over the parameterised decision if
+they are stated for dV_aspis only; feed them to round 70's lemma; then recover the committed values and compose with
+terminal_auth.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 71 and 72 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 71: the commitment frame's cut membership derived, using the frame facts of the rounds 69-70 pointer;
+- round 72, AspisRRKS72CutAuth.lean:20: the accepted nodeC cut path composed with authentication of a supplied
+  comparison path that is terminal-recorded and folds to the committed root. Hypotheses: acceptance and a first-read
+  budget.
+Naming: the round 54 file also has an accepted_cut_auth. They sit in different namespaces; cite them with their
+round.
+The remaining gap for item 1 is now one object: the comparison path built FROM THE ACTUAL CUT. Rounds 51-52 built a
+nodeC path from an INDEXED cut and identified its trace (AspisRRKS52Trace). So the missing step is to show the actual
+commitment cut is such an indexed cut, i.e. to index the actual cut's node reads by level and position (round 62's
+parameterised tables). Then the path of rounds 51-52 is recorded and folds to the root, round 72 applies, and the
+committed values are recovered.
+This lane is the critical path for both redirect-resistance lanes; item 2 and the campaign figure follow.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 73 and 74 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (12 of 12); checker exit 0, "raised limits: none"; no co-author
+trailers.
+- Round 73 stopped at the reading boundary. The lead's "Read ONLY" list (AspisRRKS1*, 2*, 40*) left out the round 51-72
+  files the deliverable builds on. That is the lead's error, the same one RR-LEAN hit in rounds 288-289. The next
+  brief widens the list and adds a standing permission to read any Lean file the deliverable directly uses.
+- Round 74: accepted nodeC paths have level-indexed reads in the terminal log, and their trace length equals the
+  number of path slots. This is the indexing the rounds 71-72 review asked for, on the path side.
+Next: index the actual commitment cut by the same levels (round 62's tables), identify rounds 51-52's indexed path
+with it, apply round 72, and recover the committed values.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 75 and 76 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (15 of 15); checker exit 0, "raised limits: none"; no co-author
+trailers. With the widened reading list, both passes produced theorems.
+Delivered:
+- round 75: the actual cut table's entries indexed;
+- round 76: a nodeC cut-table lookup returns the recorded node's children, or the combined collision event occurs;
+  applied at every level of an accepted path.
+Next: build the indexed comparison path from those lookups (rounds 51-52's construction over the actual table), apply
+round 72's accepted_cut_auth, and recover the committed values. After that, item 2.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 77 and 78 (Codex Terra workers, two-pass): item 1 DONE, cut recovery at nodeC (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (24 of 24); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- round 77: selected openings recovered from the ACTUAL nodeC commitment cuts;
+- round 78 (AspisRRKS78CutChecks.lean:26): for an accepted model run with a first-read budget, the cut-derived words
+  satisfy the R33 checks, or one of two collision events occurs.
+Item 1, the nodeC cut recovery that started at round 47, is complete as a model theorem, with a budget and collision
+events only.
+Next, item 2:
+- parameterise the run-word builder (BinCompiledRunWordStability.wordsFromRun and its stability and probability
+  transport) by the node address, and align it with round 78's words at nodeC;
+- then the single-pass failure-or-collision theorem at nodeC, in its own form, with separate masses (round 20
+  correction);
+- then item 3, campaign_D4 at nodeC, with the read split (adversary reads at capMax, total reads in collision terms
+  only).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 79 and 80 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (29 of 29); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 79: nodeC word recovery and the terminal checks, parameterised;
+- round 80, words_law (AspisRRKS80Law.lean:16): compiler replay preserves the marginal law of the parameterised
+  recovered words for every rational-valued observable.
+That completes the word alignment and the probability transport of item 2.
+Next: the joint extraction-failure transport, i.e. the single-pass failure-or-collision theorem at nodeC in its own
+form, with SEPARATE failure and collision masses (round 20 correction). Then item 3, campaign_D4 at nodeC with the Q/Z
+split, and the figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 81 and 82 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (31 of 31); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRKS82Joint (line 15). Compiler replay preserves the JOINT law of public input, recovered words and
+acceptance, for every node function, decoder, decision, prover and observable.
+Next:
+- the extraction-failure event at nodeC as an observable of (public input, recovered words, acceptance);
+- with round 82, the single-pass failure probability transported;
+- the collision masses separately.
+UPDATED INTERFACE for item 3, from RR-LEAN rounds 306-307, exact form:
+  hit mass <= Z * capMax + k * verifierCharge40 + routeMass(honest reads) + collision(Q),
+where Z counts only reads at the adversary's ASK positions. RR-LEAN's prover prodNK replays honest-call reads, and
+those must NOT be charged at capMax. nodeC_hit_mass (RoundKS16) charges all advReads at capMax, so it must be
+generalised, e.g. by a predicate classifying reads, with the non-ask reads charged to a route mass (round 224's
+NodeInert / mu_ev pattern).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 83 and 84 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (34 of 34); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 83: node-parameterised extraction-failure transport;
+- round 84, union_le_separate (AspisRRKS84Union.lean:24): the extraction-failure and event masses are SEPARATED, the
+  failure mass is transported through replay, and the event stays on the original run. This is the round 20
+  correction's form.
+A collision-bound specialisation timed out during elaboration and was left out. Correct handling, per AGENTS.md: do NOT
+retry it with a raised limit. Restate it through the generic camp_collision_mass (RoundKS17) with the nodeC node
+function as an argument, with no unfolding of a concrete campaign.
+Next:
+- the nodeC extraction-failure bound itself, the clean extraction argument at nodeC;
+- the separate collision bounds via RoundKS17;
+- then item 3 with the ASK/honest read split.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 85 and 86 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (37 of 37); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 85: the separate campaign collision masses bounded, via the generic route as the rounds 83-84 review asked,
+  with no raised limit;
+- round 86: arbitrary recovered words rebuild canonical enriched transcript rows, applied to the nodeC terminal arm:
+  an accepted canonical run gives the checks, or one of the two collision events.
+Next:
+- the clean no-hit extraction step on the enriched rows, which gives the extraction-failure bound;
+- combined with the separate collision masses, that is the single-pass theorem at nodeC;
+- then item 3: campaign_D4 in the ask/honest split form. RR-LEAN is paused waiting for exactly this.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 87 and 88 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (41 of 41); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- the clean nodeC extraction branch (round 87);
+- its extraction-failure mass is at most 2^-126 (round 88), with a pointwise bound carrying SEPARATE indicators for the
+  two collision events and the transcript hit.
+2^-126 is 2^-26 units of 2^-100 per pass, a negligible constant per submission.
+Next:
+- cover the enriched transcript hit by the charged prefix, i.e. the hit is a decoder-first read already charged at
+  verifierCharge40 or at the adversary's reads;
+- average and transport, giving the single-pass theorem at nodeC;
+- then item 3, campaign_D4 in the ask/honest split form. RR-LEAN is paused waiting for it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 89 and 90 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised; checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: enriched_hit_has_read (AspisRRKS90HitRead.lean:16). An enriched transcript hit has a bad row whose first
+address occurs in the charged prefix.
+Next:
+- connect that address's decoder and its following-chain result to the same bad event, so the hit is a charged
+  decoder-first read;
+- average and transport the separate failure and collision masses, giving the single-pass theorem at nodeC;
+- then item 3.
+Also committed: BUILD-SOUNDNESS-LANES.md, the ordered LEAN_PATH per environment actually used by this lane's
+receipts, for the owner's fresh-clone rule (zk-1a's request).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 91 and 92 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (49 of 49); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: node-parameterised recovered words are stable across a consistent trace suffix, and agree between an
+arbitrary terminal decision and the charged base.
+Next: the decoder connection, i.e. show that the fixed decoder's reconstructed prefix and message use the
+nodeC-recovered words. Then the bad-event implication, the separate-mass failure transport and the single-pass
+theorem; then item 3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 93 and 94 (Codex Terra workers, two-pass): a counterexample settles the decoder question (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (51 of 51); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: AspisRRKS94NodeTables.lean:10, a COUNTEREXAMPLE with no hypotheses. A singleton nodeC log gives an EMPTY
+legacy node table, while nodeC recovery finds the recorded node. So the fixed decoder's word reconstruction, built on
+the legacy table (BinMerkleRecordedLog.nodes with the old grammar), cannot be equal to the nodeC-recovered words.
+LEAD ROUTE: this is the decoder-side counterpart of rounds 59-62. Parameterise the DECODER's node table by the node
+function exactly as round 62 parameterised the recovery tables, with the old-address instance equal to the legacy
+decoder. Then decoder words at nodeC = nodeC-recovered words, by construction plus round 92's stability. After that:
+the bad-event implication, the separate-mass transport, the single-pass theorem, and item 3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
