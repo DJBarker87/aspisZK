@@ -10306,3 +10306,18 @@ Remaining, one named step: ATTACH the single-pass results to a selected genNK pr
 acceptance, the collision exclusion, the budget, and the input and row log from the single-pass experiment to submission
 i's prefix (before ++ V), then compose with forged_row_answer_union (round 257). Then the mass bound and figures.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 262 and 263 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (4 of 4); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: pointwise transport of a selected genNK prefix's input, replay length, verdict and verifier log, and
+collision exclusion for the repeated verifier pass.
+Point accepted (worker): the replay depends on the observed oracle, so pointwise transport does NOT carry a PROBABILITY
+LAW. The adaptive mass argument cannot be imported from the single-pass experiment; it has to be proved on genNK's own
+lazy law.
+LEAD ROUTE: prove the mass bound directly on genNK, with an ORIGIN-WEIGHTED first-hit lemma, as round 224's
+mean_freshKS_N_G does for genN. Each first read charges by its origin: adversary at capMax, a verifier pass through
+verifierCharge40, and honest reads not at all. Combine it with kScore (each address charged once) and the pointwise
+inclusion of rounds 251-263. Do not transport laws from other experiments.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
