@@ -911,3 +911,226 @@ Required:
 - re-prove the round 71 visit identification up to the shift;
 - prove absolute-index validity over the concatenated run.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 74 and 75 (partial, Codex Terra workers, two-pass): content accepted, landing HELD for raised limits (soundness lead, session zk-a9, 24 November 2026)
+
+Compiles recognised (7 of 7); checker exit 0; no co-author trailers.
+Content accepted:
+- round 74: the offset-aware installed campaign and its replay. This is the fix for the round 73 counterexample.
+- round 75: at every visit of the offset-aware nodeC campaign, received answers, cached ones included, agree with the
+  complete oracle. The only hypothesis selects an actual campaign visit.
+LANDING HELD. "raised limits: [('set_option maxRecDepth 4096', 2)]": FILE-WIDE raises with no stated reason, at
+AspisRRSalt75Received.lean:4 and AspisRRSalt75Visit.lean:4. The rule is declaration-scoped raises only, each with a
+reason, the same rule that held RR-KS rounds 53-56.
+Step 0 of the next round, with an explicit exception allowing edits to exactly those two files: replace each with
+"set_option maxRecDepth N in" on the one declaration that needs it, with a reason comment (or remove it). Recompile
+both and record receipts.
+Next after step 0: absolute-index validity and marker coverage on the actual concatenated visits; then the nodeC
+terminal transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 76 and 77 (partial, Codex Terra workers, two-pass): hold LIFTED (soundness lead, session zk-a9, 24 November 2026)
+
+Compiles recognised (11 of 11); checker exit 0; no co-author trailers.
+"raised limits: [('set_option maxRecDepth 4096 in', 5)]": five DECLARATION-SCOPED recursion-depth raises, each with
+a reason comment, all for elaborating nested campaign, stage and indexed-tree expressions:
+- AspisRRSalt75Received.lean:16 and AspisRRSalt75Visit.lean:16 (rescoped in round 76);
+- AspisRRSalt76Validity.lean:18 and AspisRRSalt76Placement.lean:38;
+- AspisRRSalt77Marker.lean:17.
+None reduces a concrete hash, tree or recurrence; maxRecDepth bounds elaboration depth, not kernel work. Accepted; the
+rounds 74-75 landing hold is LIFTED.
+Delivered:
+- round 76: actual-visit stage placement and validity;
+- round 77: a selected completed stage in an actual nodeC visit has a valid absolute-index tree and its completion
+  marker at its absolute position, and every stage-list entry has the completed-stage form.
+Next: reverse coverage of arbitrary markers in concatenated visits, the whole-visit consumer, and the nodeC terminal
+transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 78 and 79 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0; no co-author trailers. Raised limits:
+[('set_option maxRecDepth 4096 in', 7)], the five accepted in rounds 76-77 plus two new ones. All are
+declaration-scoped, with reasons (elaboration depth of nested visit, stage and indexed-tree expressions). Accepted on
+the same grounds.
+Delivered:
+- round 78: reverse visit coverage;
+- round 79, stage_list_rooted (AspisRRSalt79Root.lean:17): every constructed nodeC stage-list entry records its
+  computed root in its leaf metadata. The only hypothesis selects a stage.
+Next: assemble the whole-visit consumer from rounds 71-79; then the nodeC missing-label terminal transport and its
+mass; then item 7, the joint satisfier, which lifts the vacuity warning.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 80 and 81 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (16 of 16); checker exit 0; no co-author trailers. Raised limits:
+[('set_option maxRecDepth 4096 in', 10)]. The three new ones are declaration-scoped with reasons, the same as before.
+Accepted.
+Trend note: ten raises so far, all for elaborating the same nested campaign and indexed-tree expression. Before
+adding more, wrap that expression in a named definition: a def for the campaign visit and stage list, with
+characteristic lemmas. Later statements then mention the name and not the unfolded term. That removes the cause rather
+than raising the limit each round.
+Delivered:
+- round 80: rooted visit witnesses;
+- round 81 (AspisRRSalt81Marker.lean): every constructed stage at an actual nodeC visit has a valid tree, and its
+  completion marker comes after its root event.
+Next: identify the stage containing an arbitrary marker at its actual event index, then same-instance cross-stage leaf
+coverage; this finishes the whole-visit consumer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 82 and 83 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0; no co-author trailers. Raised limits stay
+at the ten accepted declaration-scoped entries: the naming of round 82 worked, and rounds 82-83 added no new raise.
+Delivered:
+- round 82: the nested campaign-visit and stage-list expression named, with characteristic lemmas;
+- round 83 (AspisRRSalt83Index.lean, AspisRRSalt83Marker.lean): the stage occurrence holding an event at a given index
+  is identified; for an ARBITRARY marker at its actual visit index, the stage containing it is found, and the marker
+  comes after its root event. The hypotheses only select observed data.
+Minor: round 83's commit subject is only the status line. Commit subjects must state the content.
+Next: same-instance cross-stage leaf coverage; then ASSEMBLE the whole-visit consumer; then the nodeC terminal
+transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 84 and 85 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (22 of 22); checker exit 0; raised limits unchanged at the ten
+accepted declaration-scoped entries; no co-author trailers.
+Delivered:
+- round 84: stage identifier and interval facts;
+- round 85 (AspisRRSalt85Occurrence.lean): the deterministic nodeC traversal indexes the stage list, and stage
+  occurrences with the same identifier or completion-marker identifier have the same position, i.e. they are unique.
+  The hypotheses only select occurrences.
+Next: connect an arbitrary commit event to its stage identifier; uniqueness then gives cross-stage leaf coverage.
+Then assemble the whole-visit consumer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 86 and 87 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (26 of 26); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 86: the stage and identifier of a commit at an actual visit index;
+- round 87, visit_commit_marker_same_stage (AspisRRSalt87SameStage.lean:26): a commit and the marker with the same
+  identifier lie in the same generated stage. The hypotheses only select observed events.
+Next: the two stage decompositions (by commit and by marker) have the same absolute offset. Round 85's uniqueness
+should give this directly: same stage occurrence implies same position. Then leaf coverage, and assembly of the
+whole-visit consumer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 88 and 89 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (31 of 31); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 88: stage occurrence offsets agree, and forward leaf coverage;
+- round 89: reverse leaf coverage. Every leaf in a marker-selected stage's indexed build has a visit receipt. The
+  hypotheses are observed visit, event and occurrence selections only.
+With rounds 71-89, every ingredient of the whole-visit consumer is in place: event identification, validity,
+absolute indices, markers, roots, occurrence uniqueness, and leaf coverage in both directions.
+Next, ONE deliverable: the whole-visit consumer, assembled as one theorem. Then the nodeC terminal-event transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 90 and 91 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (33 of 33); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 90: the visit's marker consumer clause, assembled;
+- round 91, shifted_node_in_build (AspisRRSalt91Node.lean:16): a node event in a shifted completed stage has an
+  absolute-index receipt in that stage's indexed build.
+Remaining for the whole-visit consumer:
+- the node-event clause: identify the stage of an ARBITRARY visit-level node event, as rounds 83 and 86 did for
+  markers and commits, with the same occurrence-uniqueness argument;
+- the saved-leaf clause;
+- then assembly.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 92 and 93 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (39 of 39); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 92: visit-level node consumer coverage, i.e. the node-event clause;
+- round 93: saved_marker, every saved leaf at an actual nodeC visit has a matching completion marker; and
+  saved_selected_coverage, that leaf lies in a marker-selected stage with visit receipts for every leaf of that stage.
+Remaining for the saved-leaf clause: every same-identifier commit belongs to that exact build. Round 87
+(visit_commit_marker_same_stage) plus round 85 (occurrence uniqueness) should give it directly. Then ASSEMBLE the
+whole-visit consumer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 94 and 95 (Codex Terra workers, two-pass): the whole-visit consumer and the nodeC terminal arm (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (45 of 45); checker exit 0; raised limits unchanged at the ten accepted entries; no
+co-author trailers.
+Delivered:
+- round 94: the nodeC whole-visit consumer, the assembly of rounds 71-93, plus the terminal event parameterised by the
+  node address;
+- round 95: the nodeC terminal hidden-label query inclusion. Terminal executions expose their authenticated paths and
+  reads, and the terminal-preimage arm implies a same-instance hidden-label query on the verifier's actual replay.
+Item 3 is complete at the visit level; the terminal semantic arm is included at nodeC.
+Remaining, in order:
+- attach the inventory and visibility to the pre-sampled END experiment (factored saved_exactR3, item 6);
+- route the stored arm;
+- the terminal mass bounds;
+- item 7, the JOINT SATISFIER, which lifts the vacuity warning that has stood since round 39;
+- then RR_end_R3 and the size table.
+Item 7 is the priority. It shows the premises of the whole RR-SALT chain hold together on one real-shaped run.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 96 and 97 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (47 of 47); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 96: the installed nodeC END trace, pre-sampled;
+- round 97 (AspisRRSalt97Saved.lean): each saved leaf in an installed nodeC visit comes from an actual completed stage,
+  and every saved label in the full campaign equals the executing oracle's answer at its address.
+Next, completing item 6: the bounded stage index, the derivation-address inventory and the visibility attachment. Then
+the stored arm, and the PRIORITY, item 7, the joint satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 98 and 99 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (51 of 51); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- a saved leaf's index and its stage counter are bounded on the same actual visit stage;
+- an address in the per-call derivation inventory is identified for each saved salt.
+The second keeps the history table's default-zero fallback. The worker correctly says sampler presence is not yet
+proved.
+Next: sampler presence (the entry IS populated, so the fallback is never used on a saved salt) and log visibility;
+then the call-index bound and the full inventory (closing item 6); then the stored arm and item 7.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 100 and 101 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (58 of 58); checker exit 0; no co-author trailers. Raised limits: 12
+declaration-scoped maxRecDepth raises; the two new ones carry reasons (nested sampler, stage and campaign-log
+expressions). Accepted. If more are needed, name the sampler expression as round 82 named the campaign expression.
+Delivered:
+- each saved salt has ONE bounded derivation coordinate, with a populated table entry (sampler presence, so the
+  default-zero fallback is never used) and with its address and value in the full campaign log;
+- lifted to the campaign-wide pre-sampling inventory.
+REVIEW POINT. The pre-sampled theorem takes distinct : Function.Injective seeds. The record calls it "the existing
+pre-sampling condition". For a probability statement, the seeds are SAMPLED, so injectivity is an event: a seed
+collision. In the END bound it must be either charged (a birthday term over the attempt seeds) or shown to be implied
+by the experiment's construction. It is not adversary-constraining, but it cannot be an unaccounted premise of the
+final bound. Record which.
+Next: the logical-coordinate match, i.e. tie the saved-salt index to the same stage's tree, instance identifier and
+leaf position, to instantiate FreshSaltInventory and close item 6. Then the stored arm and item 7.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 102 and 103 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (65 of 65); checker exit 0; no co-author trailers. Raised limits: 14
+declaration-scoped maxRecDepth raises. That is two more, against the rounds 100-101 instruction to name the sampler
+expression first. Accepted for these rounds, but the NEXT round must name the nested sampler, stage and campaign-log
+expression as a def with characteristic lemmas, the way round 82 did. New raises will not be accepted after that.
+Delivered:
+- a label in the semantic inventory appears as an answer in the full observation log;
+- for a nodeC terminal hidden-label query: an actual verifier input containing the label, its matching log answer, and
+  its exclusion from the same-instance shown set (item 8).
+Recorded: the distinct-seed condition needs its birthday charge in the END bound.
+Next: name the sampler expression; then stored-byte routing (the stored arm); then item 7, the joint satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
