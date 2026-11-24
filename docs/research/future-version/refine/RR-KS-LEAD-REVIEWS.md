@@ -402,3 +402,14 @@ the failure-or-collision transport and the campaign figure.
 The on-chain objects path has arrived from the landing lead. Round 26 takes the on-chain call sites first, then the
 nodeC path construction.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 26 (Codex Terra worker): no theorem, a packaging finding (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a finding round; no new theorem. Checker exit 0, "raised limits: none"; no co-author trailers.
+FINDING: the item-29 on-chain extraction caeba5ecb92 uses external-module packaging that differs from X20's. A mixed
+import compiles, but it does not give one coherent dependency closure with the X20 theorems. The worker correctly
+refused to state the call-site theorem over a mixed closure. The lead has asked the landing lead for an
+X20-packaged emission of the on-chain verifier and a closure check.
+Next round: the nodeC path construction and recovery transport (item 2); the on-chain call sites once the
+X20-packaged objects exist.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
