@@ -748,3 +748,36 @@ Delivered on nodeC:
 Lead instruction: do not proceed height by height. Prove indexed validity by INDUCTION ON HEIGHT, at all heights, with
 the height-one case as the step pattern. Then the downstream consumer predicates on nodeC.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 52 and 53 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (5 of 5); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered on nodeC:
+- round 52: the subtree root lookup;
+- round 53: stage_valid, the indexed stage candidate is valid at EVERY height by induction; and stage_marker_valid, the
+  valid root comes before the completion marker.
+Both are conditional on the starting cache agreeing with the complete oracle, which round 43 gives for campaign visits.
+Ten-item list: items 2 and 3 are substantially advanced (the stage level is done). Next: consumer coverage and the
+downstream terminal predicates on nodeC, then item 4, the concrete indexed campaign genR3I at nodeC.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 54 and 55 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (8 of 8); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- round 54: indexed receipts;
+- round 55: the whole-tree consumer parameterised by the node-address function, specialising to the existing predicate
+  at the old address, and a nodeC stage marker witness, given cache agreement and that the advertised root is the
+  computed stage root.
+Next: reverse event-to-build coverage and the complete nodeC consumer (item 3), then item 4, genR3I at nodeC.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 56 and 57 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (13 of 13); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on nodeC:
+- round 56: universal stage-marker coverage;
+- round 57: leaf coverage (stage_commit_in_build: an observed commit event lies in the completed stage build).
+Open in item 3: reverse internal-node coverage and assembly of the complete consumer. Items 4 and 6 to 10 are open.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
