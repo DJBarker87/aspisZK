@@ -10293,3 +10293,16 @@ Remaining, per genNK submission: the terminal checks, and the conversion of a cl
 forged-row hit, the selected-prefix attachment. Then compose with forged_row_answer_union (round 257), the mass bound
 and the figures.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 260 and 261 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (8 of 8); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 260: the accepted-run failure bound;
+- round 261: classifier_hit_row_witness (AspisRR261RowWitness.lean:21). In the accepted, collision-free single-pass
+  experiment, a classifier hit's decoded forged start is read by the verifier rows.
+Remaining, one named step: ATTACH the single-pass results to a selected genNK prefix. Transport the recorded run's
+acceptance, the collision exclusion, the budget, and the input and row log from the single-pass experiment to submission
+i's prefix (before ++ V), then compose with forged_row_answer_union (round 257). Then the mass bound and figures.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
