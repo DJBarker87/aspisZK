@@ -229,7 +229,7 @@ fn main() {
             (
                 "verifier.so",
                 verifier,
-                "ef97ff9e3cd5ec96f515a9c4ab7507d0868af4f6c620b44ee68dc8772a7b9cd9",
+                "97faf0cda9c7b798db862ba6226a677ab253c607e988f7f77d83fdc37ecc5678",
             ),
             (
                 "pool.so",
@@ -363,7 +363,7 @@ fn main() {
                 .try_into()
                 .unwrap();
         let vh: [u8; 32] =
-            unhex("ef97ff9e3cd5ec96f515a9c4ab7507d0868af4f6c620b44ee68dc8772a7b9cd9")
+            unhex("97faf0cda9c7b798db862ba6226a677ab253c607e988f7f77d83fdc37ecc5678")
                 .try_into()
                 .unwrap();
         let activation = match b.account(entry, registry) {
