@@ -1134,3 +1134,20 @@ Delivered:
 Recorded: the distinct-seed condition needs its birthday charge in the END bound.
 Next: name the sampler expression; then stored-byte routing (the stored arm); then item 7, the joint satisfier.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 104 and 105 (partial, Codex Terra workers, two-pass), with a change of priority (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (3 of 3 since the last landing); checker exit 0, "raised limits:
+none", so the no-new-raises rule was respected; no co-author trailers.
+Delivered: a saved leaf's salt equals the pre-sampled value at the same bounded call, attempt family and leaf
+coordinate in the installed nodeC run. Distinct seeds is still a hypothesis; the birthday charge is recorded.
+PRIORITY CHANGE (lead). Item 6 has taken ten rounds. Item 7, the joint satisfier, has been "next" since round 94, and
+the vacuity warning has stood since round 39. From round 106, item 7 COMES FIRST: one concrete, real-shaped run of
+the instrumented nodeC campaign (small n, one honest call, one adversary submission), on which every premise of the
+current chain is proved to hold at once:
+- the visit and stage hypotheses;
+- cache agreement;
+- the distinct seeds, for a concrete seed choice.
+Use concrete small parameters, without unfolding a large concrete hash computation. Prefer an abstract oracle with
+the stated properties to evaluating a real hash. Item 6's remaining tree-coordinate match comes after.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
