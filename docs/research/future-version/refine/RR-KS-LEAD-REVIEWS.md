@@ -348,3 +348,18 @@ Delivered: rows_eq (AspisRRKS21Rows.lean:21). On accepted runs, the recorded can
 parameterised decision.
 Not delivered: the clean checks, word alignment, the failure-or-collision transport, and so campaign_D4 at nodeC.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 22 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Three X20 compiles, receipts recognised (3 of 3); checker exit 0, "raised limits: none";
+no co-author trailers.
+Delivered: acceptance under the parameterised decision exposes the parsed input, the query vector, a successful merged
+verification and the arithmetic checks, for any node.
+Blocker identified: the existing Merkle authentication lemma is tied to the OLD node input. Its nodeC counterpart
+(authentication paths with 0x12 || l || 0xFF || r nodes bind leaves to roots, outside Coll) is the next deliverable.
+New input from the landing lead (24 November): the ON-CHAIN verifier is now re-extracted for item 29
+(codex/node-tag-20261123 at caeba5ecb92, evidence/node-tag-20261123/ONCHAIN-EXTRACTION.md). Its only real changes are
+the three merged_level declarations and BINARY_NODE_SEP, and its digest is SolanaDigest via
+solana_sha256_hasher.hashv (row RuntimeSha256Value). The deployed verifier's call sites can now be stated against
+that emission, named as the item-29 extraction, not a pin of record.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
