@@ -1165,3 +1165,24 @@ ONE step of the campaign recursion, never the height-18 construction. Record the
 Next: that characteristic equality; then combine the visit with the distinct-seed (concrete seeds), stage, cache and
 consumer facts on the one-call game, which is the joint satisfier.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 108 and 109 (Codex Terra workers, two-pass): item 7 delivered for the visit-level premises (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (13 of 13); checker exit 0, "raised limits: none"; no co-author trailers.
+Round 108 (AspisRRSalt108Joint.lean, AspisRRSalt108Bridge.lean): the ONE-CALL JOINT SATISFIER. The installed nodeC
+experiment with one honest call and one ARBITRARY submission has an actual visit with:
+- a nonempty stage list;
+- cache agreement;
+- the whole-visit tree consumer;
+- the concrete eight distinct attempt seeds.
+It is proved by expanding only the outer campaign constructor (campaign_adv), so the kernel-memory problem of round
+107 is avoided as the rounds 106-107 review prescribed.
+VACUITY WARNING, updated. For the premises the chain carries TODAY (visit, stage, cache, consumer and distinct seeds),
+the warning of round 39 is LIFTED: they hold together on a real-shaped run, for every submission program. It stays in
+force for the premises still to be added: the stored-arm routing, the FreshSaltInventory attachment, and the terminal
+mass bounds. Each of those must be checked on this same one-call game as it is added.
+Round 109, saved_stage_presampled (AspisRRSalt109Stage.lean:20): a saved leaf's pre-sampled salt joined to its actual
+stage, call, tree family and leaf position (item 6, with the distinct-seed birthday charge still owed in the bound).
+Next: stored-byte routing (the stored arm), checked on the one-call game; then the terminal mass bounds; then
+RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
