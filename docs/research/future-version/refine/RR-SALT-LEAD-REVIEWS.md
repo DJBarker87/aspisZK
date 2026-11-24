@@ -625,3 +625,15 @@ their root events.
 Not delivered: lifting these lookups to the full consumer validity predicate, the default consumer transport, genR3I,
 campaign replay and the satisfier. The vacuity warning stands.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 38 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: consumer leaf validity requires matching instance, root and position metadata. A compiled example shows a
+generalised height-zero tree whose leaf at position 1 cannot be valid at position 0. As the worker says, this does not
+show that genR3's real leaves fail. The generic route needs the structural metadata and received-answer conditions
+proved for those leaves.
+Lead note: this lane has now spent rounds 31 to 38 on instrumentation plumbing. The next round must state, in its
+record, the remaining list of obligations up to the terminal satisfier, each in one line, so that progress can be
+measured against it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
