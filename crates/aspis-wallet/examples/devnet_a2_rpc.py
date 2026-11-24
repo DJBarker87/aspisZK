@@ -244,7 +244,7 @@ def dispatch(v):
     if v['op']=='preflight':
         assert not (records/'run-started.json').exists(),'partial run requires manual reconciliation'
         hashes=[program_hash(POOL,'9bfa408ab9f819cd75ce765921fda4adc25015d7850588665235207c8728c873'),
-          program_hash(str(key('verifier').pubkey()),'ef97ff9e3cd5ec96f515a9c4ab7507d0868af4f6c620b44ee68dc8772a7b9cd9',True),
+          program_hash(str(key('verifier').pubkey()),'97faf0cda9c7b798db862ba6226a677ab253c607e988f7f77d83fdc37ecc5678',True),
           program_hash(REGISTRY,'7ad46f0d4b102a7c9699149d23bf6e065b6151feeaca95977d0a3146167d01ab',True),
           program_hash(UPLOAD,'9b2ab3d41695d81bfb79b93931d9323515fcc28a35fd725253be5e41bdc45874')]
         durable(records/'program-hashes.json',json.dumps(dict(status='Status: target not yet established',programs=hashes),indent=2).encode())
