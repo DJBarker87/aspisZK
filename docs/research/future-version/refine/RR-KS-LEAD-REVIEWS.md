@@ -760,3 +760,21 @@ target-count / 2^256 per fresh read, a collision-type term.
 So: top input in the cut, OR the targeted-hit event. Derive it from the oracle log's first-read structure (firstReads)
 with the root as the target, then finish recovery and compose with terminal_auth.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 69 and 70 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (lead route of rounds 67-68): if a recorded frame predicts the path's root, then either every path input is
+in the cut or the targeted-collision event occurs. Path reads and consistency are derived from the accepted run.
+Remaining: the actual commitment frame's read and prediction properties.
+LEAD POINTER, exact. The old chain discharges exactly these two facts in
+docs/research/future-version/lean/AspisOneTxRun.lean:
+- frame_read40 (line 194): the frame read is in the run's log, via frame_eq40 and chain_reads40;
+- targets40 (used at line ~346 as rootTargets): the prediction pred (selectors k) (frames k) = some (committed root).
+Both are statements about TRANSCRIPT frames, sampler rows below 40. Neither mentions the node grammar, so they should
+carry to the nodeC-parameterised run with at most a change of decision argument.
+Next: instantiate frame_read40 and targets40 for the nodeC run, or re-prove them over the parameterised decision if
+they are stated for dV_aspis only; feed them to round 70's lemma; then recover the committed values and compose with
+terminal_auth.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
