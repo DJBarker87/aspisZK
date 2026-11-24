@@ -10371,3 +10371,20 @@ INTERFACE REQUIREMENT, for both lanes: the RR-KS campaign theorem at nodeC must 
 on the adversary's own reads only and the total reads only in collision terms. prodNK then instantiates it with
 Z = Q_H and Q = total reads. Until RR-KS states it that way, RR-LEAN cannot compose.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 270 and 271 (Codex Terra workers, two-pass), with a route for the tail (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (11 of 11); checker exit 0; "raised limits: none"; no co-author trailers.
+- Round 270: a compiled counterexample. Whole-log equality between genNK and a KS campaign fails, because genNK can keep
+  reading the oracle after its last submission (including with zero submissions), while the KS campaign stops. This
+  corrects the round 266-267 route's step (1) as written; the lead's statement was too strong.
+- Round 271: a handoff only.
+LEAD ROUTE for the tail. Reads after the last submission cannot affect any submission's score:
+- define cut, the genNK run truncated after the last submission (the empty run if there are none);
+- prove score_prefix: the per-submission FreshKS sum of a run equals that of its cut;
+- prodNK is then genNK's adversary stopped at the last submission, a well-defined KS campaign prover whose run is the
+  cut;
+- the tail's reads count toward Q_H (t is the attacker's hash work) but need no event of their own.
+Two rounds in a row without a theorem. The next brief has ONE deliverable: cut, score_prefix, and the prodNK
+definition with its submission correspondence.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
