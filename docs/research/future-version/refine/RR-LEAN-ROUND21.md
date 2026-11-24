@@ -10604,3 +10604,20 @@ replay_prefix says the replayed run has the real run's remaining reads and outpu
 the real state at that point. There is no state to carry, because it is recomputed. The prefix invariant then follows
 by induction on j from replay_prefix and round 294.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 296 and 297 (partial, Codex Terra workers, two-pass): prodNK defined (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 296: the counted prefix up to the j-th submission. It reaches every in-range submission, identifies the
+  submission's input and verdict in the outcome, and gives the ordered read prefix through its verifier pass.
+- round 297: a candidate prodNK : RoundKS2.Adv, by occurrence-aware replay of the counted prefix. Its result is
+  proved when the supplied prior log is the exact prefix, and so are the first invocation's output and the following
+  verifier-read boundary.
+prodNK now exists at the right type, built as the lead simplification of rounds 294-295 prescribed.
+Next: the induction on j. RoundKS2's campaign appends the submission's reads and then the verifier pass, which by
+round 296 is the next counted prefix. So the accumulated KS log before invocation j+1 is the counted prefix through
+submission j. Then the cut-log, answer, submission and verdict correspondences. Then item 4: the pointwise comparison
+and the split premise.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
