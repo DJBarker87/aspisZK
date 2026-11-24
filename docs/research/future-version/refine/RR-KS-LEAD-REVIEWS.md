@@ -487,3 +487,17 @@ Not delivered: the composition of the five-branch trace (the operational query t
 attachment of NodeTagSeparated to every deployed-verifier node input; then nodeC recovery and the campaign figure.
 Process change: the next brief runs two consecutive passes (rounds 33 and 34) with one lead review.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 33 and 34 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7), against the item-29 X20 package (pin of record); checker exit
+0, "raised limits: none"; no co-author trailers.
+Delivered:
+- round 33: the three operand arrangements used by the five on-chain digest sites. Fixed arrays and successfully
+  extracted siblings have width 32, and the decoder rejects each arrangement. The only execution hypothesis is
+  successful sibling extraction, a branch condition;
+- round 34: body_done, the finished branch of the emitted loop body.
+Every node-hash input shape the deployed verifier can produce is now proved non-decodable.
+Remaining for NodeTagSeparated on the deployed verifier: the operational trace of the five branches, i.e. that the
+loop's oracle reads are exactly these inputs.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
