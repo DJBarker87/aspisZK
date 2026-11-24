@@ -3498,3 +3498,13 @@ equation, lane validity, a positive tree index, account metadata and SDK observa
 Not delivered: its application to the eight expanded branches, the join with the boxed conversion, the source-shaped
 checkpoint run and the composed witness. Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 71 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X21 compile, receipt recognised (four earlier elaboration failures recorded as
+non-receipts); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: checkpoint_continue71, a helper with no hypotheses that factors one read/decode/push branch followed by an
+arbitrary continuation, without unfolding the decoder.
+Not delivered: the eight rewrites with checkpoint_branch70 and this helper, the boxed and roots join, the
+source-shaped checkpoint run and the composed witness. Item 31 stays suspended.
+Status: target not yet established.
