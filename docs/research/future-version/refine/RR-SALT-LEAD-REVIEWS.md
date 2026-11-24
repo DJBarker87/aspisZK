@@ -1058,3 +1058,22 @@ Remaining for the saved-leaf clause: every same-identifier commit belongs to tha
 (visit_commit_marker_same_stage) plus round 85 (occurrence uniqueness) should give it directly. Then ASSEMBLE the
 whole-visit consumer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 94 and 95 (Codex Terra workers, two-pass): the whole-visit consumer and the nodeC terminal arm (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (45 of 45); checker exit 0; raised limits unchanged at the ten accepted entries; no
+co-author trailers.
+Delivered:
+- round 94: the nodeC whole-visit consumer, the assembly of rounds 71-93, plus the terminal event parameterised by the
+  node address;
+- round 95: the nodeC terminal hidden-label query inclusion. Terminal executions expose their authenticated paths and
+  reads, and the terminal-preimage arm implies a same-instance hidden-label query on the verifier's actual replay.
+Item 3 is complete at the visit level; the terminal semantic arm is included at nodeC.
+Remaining, in order:
+- attach the inventory and visibility to the pre-sampled END experiment (factored saved_exactR3, item 6);
+- route the stored arm;
+- the terminal mass bounds;
+- item 7, the JOINT SATISFIER, which lifts the vacuity warning that has stood since round 39;
+- then RR_end_R3 and the size table.
+Item 7 is the priority. It shows the premises of the whole RR-SALT chain hold together on one real-shaped run.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
