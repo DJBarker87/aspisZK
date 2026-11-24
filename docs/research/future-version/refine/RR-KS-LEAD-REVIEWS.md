@@ -277,3 +277,16 @@ Not delivered: the transport of the single-pass soundness and campaign proofs, w
 campaign_D4 at nodeC and its figures are still open. The round 13 qualifier stands until they exist.
 Scope: model theorems at the node format of client extraction 6e52deafce8; not a refinement of the real program.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 16 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none"; no
+co-author trailers.
+Delivered:
+- the campaign trace and the decoder-weight accounting, generalised to an arbitrary decision;
+- with round 15's proved nodeC separation, the shared campaign's classifier-hit mass bounded in the attacker's own
+  query count.
+At nodeC, the verifier passes add no charge beyond verifierCharge40 each.
+Not delivered: the parameterised single-pass extraction and collision proof, and so the verifier-read budget,
+campaign_D4 at nodeC and its figures. The qualifier stands.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
