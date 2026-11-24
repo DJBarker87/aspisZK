@@ -515,3 +515,20 @@ every oracle read the emitted merged_level performs is one of the three non-deco
 round 33. Prove it by induction on the loop index. Each body step, success or failure, adds either no read or exactly
 one read of those shapes: a failure before a digest adds none, and a failure after a digest adds that digest's read.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 37 and 38 (partial, Codex Terra workers, two-pass): the trace question (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (15 of 15); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 37: the out-of-bounds result after a paired digest's failed index lookup;
+- round 38: two digest programs can return the same value with different oracle traces, so value equalities alone
+  cannot give a trace invariant. Correct and useful.
+LEAD ROUTE (refinement, not instrumentation). The emitted code calls a pure external, hashv, and has no oracle trace
+of its own. Traces exist only in the MODEL's verifier, and NodeTagSeparated at nodeC is already proved there (rounds
+14-15 and 27-29). So the missing link is a value-level REFINEMENT: the emitted on-chain merged_level equals the
+parameterised model's merged-level function at nodeC, for every input, under the RuntimeSha256Value reading. Rounds
+31-36 already give value equalities for every branch, so this is their composition by induction on the loop index,
+with failure results matched (out-of-bounds equals the model's failure). The model's trace invariant then applies
+through that refinement. Record it as a source-to-model refinement of merged_level, against the pin of record.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
