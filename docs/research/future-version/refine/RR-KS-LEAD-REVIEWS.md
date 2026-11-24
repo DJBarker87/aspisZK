@@ -303,3 +303,14 @@ collision term, which is quadratic over 2^256. It must not migrate into t: the D
 Not delivered: the single-pass extraction and the collision-event implication at nodeC, and so the verifier-read
 budget, campaign_D4 at nodeC and its figures.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 18 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRKS18Collision.lean): for any decision, a collision in a selected single-pass prefix, or in that
+prefix with its verifier segment repeated, implies the shared campaign collision event.
+Not delivered: the connection from nodeC's single-pass extraction failure to that event, and so the verifier-read
+budget, campaign_D4 at nodeC and its figures.
+The next round is narrowed to that one connection and then campaign_D4.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
