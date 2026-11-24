@@ -10422,3 +10422,18 @@ submission can only ADD produced roots. So EQUALITY is the wrong target: the nee
 Also from round 275: RoundKS2.Adv := List (Bytes × State) → List (Input × Bool) → Prover. prodNK must be built at that
 type.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 276 and 277 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (8 of 8); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: FreshKS monotonicity (AspisRR277Fresh.lean:14). For one run, enlarging the produced-root list keeps
+reuse and cannot raise the FreshKS coin score. This is step (c) of the lead route in its abstract form. The inclusion
+hypothesis is structural and does not restrict the adversary.
+Next, in order:
+- (a) produced(cut) is a subset of produced(full), for the concrete genNK cut; cut is a prefix, so this is prefix
+  monotonicity of the produced-root fold;
+- (b) KSFailure per submission is equal on cut and full;
+- the summed freshKS_cut_le;
+- then prodNK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
