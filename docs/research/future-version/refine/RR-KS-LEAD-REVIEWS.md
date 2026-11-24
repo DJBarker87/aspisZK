@@ -549,3 +549,54 @@ Next:
 - then NodeTagSeparated for the deployed verifier;
 - in parallel, constructing the recorded comparison path from the cut, for recovery.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 41 and 42 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (2 of 2), in the item-29 X20 package; checker exit 0, "raised limits:
+none"; no co-author trailers. The checker's "not X20-classified" note is the expected effect of the package being
+first on LEAN_PATH, as in round 30.
+Delivered:
+- round 41: the verifier's count gate;
+- round 42 (AspisRRKS42Gate.lean:8): every emitted verifier Done result, Done false included, passed
+  well_formed_merged on the selected index slice.
+Next: ordering derived from well_formed_merged, the caller invariants kept across levels, the refinement on the caller
+domain, then NodeTagSeparated for the deployed verifier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 43 and 44 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (6 of 6); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: gate-step helpers. A true continuing step of well_formed_merged starts from a true accumulator, advances its
+cursor, and reads an index below the leaf bound.
+Next, narrowed: ONE loop-wide invariant of the well_formed_merged gate, proved by induction on the cursor: the indices
+read so far are strictly increasing and below the leaf bound. Then the caller invariants, the refinement and
+NodeTagSeparated. The workers report not finishing the reading, so the next brief limits it to the RR-KS reviews from
+round 30 on and the AspisRRKS3*.lean and AspisRRKS4*.lean files.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 45 and 46 (partial, Codex Terra workers, two-pass), with a reprioritisation (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (8 of 8); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: a successful emitted gate has a finite sequence of actual loop-body executions. Its first index is below the
+leaf bound, and every recorded continuing step reads an ordered adjacent pair below the bound. Open: cursor coverage
+and non-wrapping arithmetic, then the full gate invariant.
+REPRIORITISATION (lead). RR-LEAN's many-submission bound now reduces to THIS lane's campaign theorem at nodeC (RR-LEAN
+rounds 266-267 review: prodNK, then the RR-KS campaign mass). So from round 47 the order is:
+- (1) campaign_D4 at nodeC on the MODEL, i.e. the nodeC cut recovery with round 40's terminal_auth, word alignment, the
+  failure-or-collision transport (round 20 correction: keep the theorem's own form) and the campaign figure, this
+  lane's original item;
+- (2) the deployed-verifier refinement (rounds 30-46), continued afterwards.
+The deployed-verifier work is not abandoned; it is the link from the model to the pinned code and resumes after (1).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 47 and 48 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: terminal model facts aligned (round 47), and nodeC accepted-row alignment: an accepted canonical nodeC model
+run exposes parsed values, queries, successful merged and arithmetic checks, and aligned rows (round 48).
+Next: the comparison path derived from the cut (for recovery), then the failure-or-collision transport and
+campaign_D4 at nodeC. INTERFACE REQUIREMENT from RR-LEAN (rounds 268-269 review): state the campaign theorem with the
+read split of round 224's ksEpsG. capMax goes only on the adversary's OWN reads, and the total reads (honest and
+simulator reads included) enter only collision-type terms.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
