@@ -391,3 +391,14 @@ the LEAN_PATH order. Until then the changed merged_level call sites cannot be pr
 Next round: item 2 (the clean-check and recovery transport at nodeC) first; the on-chain call sites once the path
 arrives.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 25 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised; checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: accepted_merged (AspisRRKS25Terminal.lean:18). An accepted parameterised terminal run successfully verifies
+each of its three merged trees and keeps each tree's reads in the merged verifier log.
+Not delivered: the construction of nodeC recorded paths, the link to the terminal log and recovery, word alignment,
+the failure-or-collision transport and the campaign figure.
+The on-chain objects path has arrived from the landing lead. Round 26 takes the on-chain call sites first, then the
+nodeC path construction.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
