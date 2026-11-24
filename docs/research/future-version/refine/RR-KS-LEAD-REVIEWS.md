@@ -958,3 +958,16 @@ function exactly as round 62 parameterised the recovery tables, with the old-add
 decoder. Then decoder words at nodeC = nodeC-recovered words, by construction plus round 92's stability. After that:
 the bad-event implication, the separate-mass transport, the single-pass theorem, and item 3.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 95 and 96 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (5 of 5 since the last landing); checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered: the decoder's table representative and the commitment cut have the same node and leaf entries, and their
+lookups agree or expose two distinct cut entries with the same digest. The decoder side is now parameterised, as the
+rounds 93-94 route asked.
+Next:
+- map the lookup collision witnesses into the existing collision events (round 60's child event, round 85's masses);
+- lift the agreement through path and leaf recovery and to later decoder frames;
+- then the charged-hit implication and the separate-mass single-pass theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
