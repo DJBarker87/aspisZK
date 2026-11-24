@@ -4008,3 +4008,18 @@ the withdrawal's read of it = its bytes after the checkpoint (round 111 and Tran
 Then (A3) and (B)-(E).
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 120 and 121 (partial, Codex Terra workers, two-pass): (A3) delivered (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (10 of 10) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- checkpoint_images121 (AspisCheckpointImages121.lean:13): both planned encodings equal the round-60 values, over one
+  planned lane-sequence array;
+- checkpoint_withdraw_class121 (AspisCheckpointWithdrawClass121.lean:24): the withdrawal class theorem specialised to
+  sequence 0, successor 1 and that array, with the master-codec premise discharged by master_codec64. This is (A3).
+Next: the join of the specialised class with the selected checkpoint lane (the round 118-121 encoded-read equality)
+and the transaction endpoints; then (B) and (C), the two TxClass58 members; (D) sequence_solvency58; (E) the
+real-shaped joint satisfier and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
