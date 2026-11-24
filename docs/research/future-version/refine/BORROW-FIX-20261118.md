@@ -3740,3 +3740,26 @@ Next, FOUR lemmas, each compiled on its own before the join:
   scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 94 and 95 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (17 of 17) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: the four bridge lemmas (a)-(d) of the rounds 92-93 review:
+- master and checkpoint image equality, conditional, with the conditions listed in the record;
+- the decoded lane-root mapping;
+- planned root, withdrawal anchor and leaf path.
+Round 95 partly duplicated round 94's helpers. It did not read round 94's record first, and the lead's second-pass
+brief did not tell it to. From now on every second-pass brief says: "FIRST read the previous round's record and
+continue from where it stopped."
+Process: the reused compile runner printed a stale stored revision; the records give the true parent and the compiled
+source hashes. Accepted. The runner's printout must not be cited as the revision.
+Next, ONE deliverable: the join. Combine:
+- round 91 (checkpoint_run_observations91);
+- round 86 B;
+- the round 94-95 bridges;
+- the generalised round-60 withdrawal witness with the round-64 codec,
+into one compiled theorem. Then the pre-write and post-write observation consistency audit, the premises classified,
+and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
