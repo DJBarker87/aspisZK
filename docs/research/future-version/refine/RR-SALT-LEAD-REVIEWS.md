@@ -736,3 +736,15 @@ Delivered:
 Ten-item list status: items 1, 2, 3 and 5 are partial; items 4 and 6 to 10 are open. Next: recursive indexed validity at
 nodeC, then the downstream consumer and terminal predicates at nodeC, then the concrete campaign.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 50 and 51 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (24 of 24); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on nodeC:
+- round 50: stage lookups and consistency;
+- round 51: the root-event receipt, and indexed validity through height ONE, given that the starting cache agrees with
+  the oracle.
+Lead instruction: do not proceed height by height. Prove indexed validity by INDUCTION ON HEIGHT, at all heights, with
+the height-one case as the step pattern. Then the downstream consumer predicates on nodeC.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
