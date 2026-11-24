@@ -678,3 +678,15 @@ Open: campaign cache agreement and received answers; recursive lookups and child
 Process change: to save lead review usage, the next brief runs TWO consecutive worker passes on the ten-item list,
 with one lead review after both. Each pass commits its own record (rounds 42 and 43).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 42 and 43 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered, item 1 parts:
+- round 42: replaying an actual stage's reads preserves an agreeing cache and appends exactly those reads, repeats and
+  cache hits included;
+- round 43: campaign visit caches agree with the complete oracle, for arbitrary sampler and call code, genR3S'
+  included; and received-label equality at a visit, given that the run's structured reads agree with the oracle.
+Open: the connection between the generalised stage reads and the indexed consumer run, which is where item 1 still
+stops; items 2 (recursive) to 10.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
