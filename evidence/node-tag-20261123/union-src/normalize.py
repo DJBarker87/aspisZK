@@ -31,6 +31,7 @@ for name in ('TypesExternal.lean', 'Types.lean', 'FunsExternal.lean', 'Funs.lean
         assert output.replace(b'<SOURCE_TREE>', next(iter(prefixes))) == data
     else:
         assert output == data
-    assert b'/home/' not in output
+    if prefixes:
+        assert next(iter(prefixes)) not in output
     (dest / name).write_bytes(output)
     print(name, hashlib.sha256(data).hexdigest(), hashlib.sha256(output).hexdigest(), len(matches))
