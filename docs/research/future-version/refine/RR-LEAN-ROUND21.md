@@ -10554,3 +10554,18 @@ Round 289's observation is accepted: RoundKS2's campaign runs the verifier after
 both segments before invoking the adversary again. genNK_replay_before_submission returns the full outcome, not the
 segment boundary. So prodNK needs a per-submission SEGMENT lemma, by the CampNK recursion of the rounds 286-287 review.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 290 and 291 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (4 of 4); checker exit 0; "raised limits: none"; no co-author
+trailers. With the reading list fixed, progress resumed.
+Delivered:
+- round 290 (AspisRR290Segment.lean:15): selected segment facts. They identify the selected block's verifier log and
+  verdict, and show that the verifier pass follows the submitted program's reads.
+- round 291 (AspisRR291Segment.lean:18): the submit case of the CampNK recursion, with no hypotheses. The KS
+  single-pass reads are a prefix of the gameNK log, and the output carries the submitted input and its verdict.
+Next: the two remaining constructors, in the same file shape:
+- ask: one adversary read, replayed or fresh;
+- call: one honest call from the tape;
+then assemble the executable segment and prodNK by recursion, and the prefix invariant.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
