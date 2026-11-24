@@ -177,3 +177,21 @@ width_not_public_family (AspisRRKS9Layout.lean:99) has P in {1427, 1455} as a hy
 campaign theorems do not depend on P (they rest on byte 33). The width conclusion holds for every P with P % 4 = 0
 (66 is not divisible by 4; 112 + P and 75 + P exceed 66 for every P); the next RR-KS round restates it in that form,
 and the init-frame row of decFinal_grammar must be re-read against the post-binding lengths.
+
+## Lead review of round 10 (partial, Codex Terra worker): the item-29 emission (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none";
+no co-author trailers. Results are stated against extraction 6e52deafce8 of codex/node-tag-20261123, which is not yet
+a pin of record.
+Item 1, part (AspisRRKS10Emission.lean), statements read:
+- emitted_node_tag and emitted_node_separator: the emitted constants are 18 and 255;
+- binary_parent_parts: the emitted binary_parent equals d.digest hash (parts left right);
+- parts_bytes: the four slices flatten to 0x12 || left || 0xFF || right.
+REVIEW POINT: binary_parent hands the Digest32 interface d a slice of FOUR slices. That the concrete Digest32 instance
+on the prover and verifier paths hashes their flattened concatenation in ONE oracle call is not shown. This is
+zk-1a's "Digest32 is a generic interface" caveat. Until it is shown, together with the merged_level_loop body and the
+verifier's node call sites, NodeTagSeparated for the emitted paths is not established.
+Item 2, done (AspisRRKS10Width.lean): width_not_public_family for every P with P % 4 = 0, including 1520 and 1524. The
+init-frame lengths are 1595 and 1599, against the 66-byte node input.
+Item 3, not reached: no campaign figure for the emission.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
