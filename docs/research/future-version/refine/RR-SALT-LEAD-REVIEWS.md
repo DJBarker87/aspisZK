@@ -946,3 +946,17 @@ Delivered:
 Next: reverse coverage of arbitrary markers in concatenated visits, the whole-visit consumer, and the nodeC terminal
 transport.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 78 and 79 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0; no co-author trailers. Raised limits:
+[('set_option maxRecDepth 4096 in', 7)], the five accepted in rounds 76-77 plus two new ones. All are
+declaration-scoped, with reasons (elaboration depth of nested visit, stage and indexed-tree expressions). Accepted on
+the same grounds.
+Delivered:
+- round 78: reverse visit coverage;
+- round 79, stage_list_rooted (AspisRRSalt79Root.lean:17): every constructed nodeC stage-list entry records its
+  computed root in its leaf metadata. The only hypothesis selects a stage.
+Next: assemble the whole-visit consumer from rounds 71-79; then the nodeC missing-label terminal transport and its
+mass; then item 7, the joint satisfier, which lifts the vacuity warning.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
