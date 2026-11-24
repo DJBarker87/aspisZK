@@ -10140,3 +10140,54 @@ exactly once.
 Not delivered: the link from an earlier verifier pass to that count and to the campaign score, FreshKS for a selected
 submission, and the campaign bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 246 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: charging lemmas. An address first seen in an earlier segment is counted once there and zero times in any
+later segment, and there is a lower bound on its non-negative first-read score.
+Not delivered: the link from prover_first_paidK to kScore, the selected-submission FreshKS bound, and the campaign
+bound.
+The next brief states the single linking lemma exactly.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 247 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRR247FirstWeight.lean:10), a generic first-occurrence weight lemma. The first occurrence contributes its
+entry's weight to the score and is counted once, and later occurrences count zero.
+Worker's gap note, accepted: prover_first_paidK covers addresses already read BEFORE the selected pass. The case of a
+start first read inside submission i's own pass is the fresh case, charged at that pass's own verifierCharge40, and
+needs its own link.
+Not delivered: forged_start_charged_once for genNK (the generic lemma linked to the aligned first reader, the selected
+pass and an earlier pass), and the campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 248 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered (AspisRR248Score.lean:46): an address in the aligned genNK log has a first entry whose weight enters kScore,
+with one count there and zero for later entries.
+Not delivered: identifying that first entry with prover_first_paidK's reader, the fresh selected-pass case, and the
+aggregation.
+Hint for the next round: both are the LEAST index of the address in the same log (before ++ V, aligned with the run's
+log), so they are equal by uniqueness of the minimum. A one-line lemma "least index is unique" closes the
+identification.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 249 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered (AspisRR249First.lean):
+- uniqueness of the least index;
+- the link from prover_first_paidK's reader to its origin weight in kScore, when the address was read before the
+  selected pass, keeping the adversary and earlier-verifier cases and the selected block's zero count.
+Not delivered: the case of a first read inside the selected pass, and the aggregation.
+Worker's point, accepted: repeated submissions may refer to the same address, so summing per submission would
+double-count. LEAD ROUTE for the aggregation: union over ADDRESSES, not submissions. The campaign win event lies
+inside "some address a in kScore's support is a forged start with a hit", and each address is charged once by
+kScore. So the mass is at most the sum over addresses of their first reader's weight times the hit probability, i.e.
+kScore itself, which kScore_le bounds by wA * (adversary first reads) + the passes' own charges.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
