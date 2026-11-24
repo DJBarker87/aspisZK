@@ -857,3 +857,19 @@ Next:
 - identify the installed events at nodeC visits with round 53's valid stage construction;
 - then the terminal predicates and item 7, the joint satisfier.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 68 and 69 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (25 of 25); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 68: the installed campaign with a node-address-parameterised TERMINAL. The old-address instance equals the
+  earlier campaign, and the nodeC decision equals RR-KS's separated decision. Public campaign replay is re-established
+  for every node-address function. This resolves the rounds 66-67 review point.
+- round 69: at every height, a nodeC online stage produces exactly the constructed valid stage's indexed events,
+  marker, reads and computed root. No propositional hypotheses.
+Open:
+- lifting that stage equality through instrumented and installedCall to campaign visits;
+- the nodeC terminal-event transport: the missing-label event still replays the old verifier;
+- items 6 to 10.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
