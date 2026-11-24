@@ -1209,3 +1209,15 @@ Next: decide the unrouted case, by proof or by a compiled counterexample, withou
 If it is real, it is an event with its own mass in the terminal bound, not a premise. Then the terminal mass bounds,
 the birthday charge, and the attachment to the END producer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 114 and 115 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRSalt115Terminal.lean:25. Each nodeC missing-label arm implies an actual terminal hidden-label query,
+OR an explicit unrouted stored-window event. This is the right shape: the unrouted case is now an EVENT in the
+disjunction, not a premise.
+Next: the unrouted event's mass. Either show it is impossible on the one-call game, or bound its probability (it
+requires a stored window that the verifier never issued to be consistent with a hidden label). Then the
+hidden-label-query mass, the birthday charge, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
