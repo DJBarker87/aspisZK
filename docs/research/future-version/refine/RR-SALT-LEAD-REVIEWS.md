@@ -781,3 +781,15 @@ Delivered on nodeC:
 - round 57: leaf coverage (stage_commit_in_build: an observed commit event lies in the completed stage build).
 Open in item 3: reverse internal-node coverage and assembly of the complete consumer. Items 4 and 6 to 10 are open.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 58 and 59 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (17 of 17); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: internal-node coverage (round 58) and the complete nodeC whole-tree consumer for one completed stage
+(round 59). Hypotheses: the starting cache agrees, and the advertised root is the computed one. Neither restricts what
+the adversary submits or queries.
+Item 3 is complete at stage level. Next is item 4: genR3I at nodeC, then discharging the two stage hypotheses at
+campaign visits (cache agreement from round 43; root equality from the campaign's own install). Then the terminal
+predicates.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
