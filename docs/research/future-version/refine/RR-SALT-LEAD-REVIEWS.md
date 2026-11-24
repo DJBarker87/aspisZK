@@ -991,3 +991,16 @@ Minor: round 83's commit subject is only the status line. Commit subjects must s
 Next: same-instance cross-stage leaf coverage; then ASSEMBLE the whole-visit consumer; then the nodeC terminal
 transport.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 84 and 85 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (22 of 22); checker exit 0; raised limits unchanged at the ten
+accepted declaration-scoped entries; no co-author trailers.
+Delivered:
+- round 84: stage identifier and interval facts;
+- round 85 (AspisRRSalt85Occurrence.lean): the deterministic nodeC traversal indexes the stage list, and stage
+  occurrences with the same identifier or completion-marker identifier have the same position, i.e. they are unique.
+  The hypotheses only select occurrences.
+Next: connect an arbitrary commit event to its stage identifier; uniqueness then gives cross-stage leaf coverage.
+Then assemble the whole-visit consumer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
