@@ -1045,3 +1045,16 @@ Remaining for the whole-visit consumer:
 - the saved-leaf clause;
 - then assembly.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 92 and 93 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (39 of 39); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 92: visit-level node consumer coverage, i.e. the node-event clause;
+- round 93: saved_marker, every saved leaf at an actual nodeC visit has a matching completion marker; and
+  saved_selected_coverage, that leaf lies in a marker-selected stage with visit receipts for every leaf of that stage.
+Remaining for the saved-leaf clause: every same-identifier commit belongs to that exact build. Round 87
+(visit_commit_marker_same_stage) plus round 85 (occurrence uniqueness) should give it directly. Then ASSEMBLE the
+whole-visit consumer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
