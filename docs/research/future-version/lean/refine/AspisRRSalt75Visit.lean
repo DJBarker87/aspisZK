@@ -1,7 +1,6 @@
 import AspisRRSalt75Received
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 noncomputable section
 namespace AspisRR.RoundSalt75
 open FS FS2 AspisV8PairedCommitment AspisR1
@@ -13,6 +12,8 @@ open AspisRR.Round196 AspisRR.RoundSalt3 AspisRR.RoundSalt8 AspisRR.RoundSalt11
 open AspisRR.RoundSalt39 AspisRR.RoundSalt46 AspisRR.RoundSalt48 AspisRR.RoundSalt49
 open AspisRR.RoundSalt61 AspisRR.RoundSalt70 AspisRR.RoundSalt74
 
+-- The declaration elaborates the nested campaign and stage expressions.
+set_option maxRecDepth 4096 in
 theorem visit_received {n : Nat} (D : R3Data) (tape : RTape) (C : CampN n)
     (dec : LiteralByteProtocol.Decoder) (K : Bytes → State) (v : Invocation SRun)
     (hv : v ∈ (run K (genI nodeC D tape C dec)).2.2.2) (j : Nat) (a : Bytes) :
