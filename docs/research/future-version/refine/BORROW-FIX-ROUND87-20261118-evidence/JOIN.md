@@ -1,0 +1,7 @@
+# Handler join: remaining work
+
+The first-checkpoint handler consumes one table. Instantiate the master in `checkpoint_decoders_on_table86` with `masterValue3`, use the table's slot zero and lane slice in `checkpoint_planning_join86`, and use slot nine as the checkpoint account. The equality of the lane master bytes with the identity pool follows from the two `Pubkey.to_bytes` observations and the master-table equality; this still needs a Lean proof. The decoder's concrete ordered lane list and root mapping must supply the planning theorem's lane master, lane order, bounds, and root canonicality conditions. Those derivations have not been compiled.
+
+The handler performs `plan_fresh_program_pda` again after the account planner. The equality `planned.checkpoint = ck.key` from `checkpoint_planning_join86` permits the reuse result of `checkpoint_fresh_reuse79` to apply to that second check. The run then needs the instruction, count, uniqueness, table-view and payer checks, `checkpoint_reuse77`, `checkpoint_zeroed78`, and `checkpoint_writes78` instantiated with the same accounts and the actual planned images. The primitive image and account observations remain explicit premises. These connections are a proof plan, not a compiled theorem.
+
+No compile was launched in this round; round 86's receipts remain the evidence for items A and B. The next deliverable is the single compiled `checkpoint_run_success86` theorem with its assumptions and axiom audit, followed by the separately scoped withdrawal composition.
