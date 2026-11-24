@@ -9923,3 +9923,18 @@ Not delivered:
 Note for Codex rounds: the commit message should carry the record's status line ("Refinement record, target not yet
 established") as earlier rounds do.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 230 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles exit 0; checker exit 0; "raised limits: none"; no co-author trailers;
+axioms propext, Classical.choice, Quot.sound.
+Delivered:
+- genNK_entry_class_vis: the entry classification of genNK that keeps the honest visit;
+- prefix_call_visit: a call's visit, identified in the prefix before a selected submission.
+Not delivered:
+- table agreement for genNK visits (round 224's genN_visit_agree, ported);
+- the honest/forged binding port;
+- the five-case first-read argument;
+- ProverFirstPaid and FreshKS for genNK;
+- the sep campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
