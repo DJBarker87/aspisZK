@@ -10151,3 +10151,16 @@ Not delivered: the link from prover_first_paidK to kScore, the selected-submissi
 bound.
 The next brief states the single linking lemma exactly.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 247 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRR247FirstWeight.lean:10), a generic first-occurrence weight lemma. The first occurrence contributes its
+entry's weight to the score and is counted once, and later occurrences count zero.
+Worker's gap note, accepted: prover_first_paidK covers addresses already read BEFORE the selected pass. The case of a
+start first read inside submission i's own pass is the fresh case, charged at that pass's own verifierCharge40, and
+needs its own link.
+Not delivered: forged_start_charged_once for genNK (the generic lemma linked to the aligned first reader, the selected
+pass and an earlier pass), and the campaign bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
