@@ -693,3 +693,18 @@ Size: 6 Q^2 / 2^256 is a collision-type term, quadratic over 2^256, so total rea
 Next: put the replacement event into the parameterised recovery, recover the actual cut at nodeC, compose it with
 terminal_auth (round 40/58), then item 2.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 61 and 62 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0; raised limits are the two accepted
+declaration-scoped entries, none new; no co-author trailers.
+Delivered:
+- round 61: nodeC children propagated into the commitment cut;
+- round 62: recorded node tables parameterised by the address function. The generic table needs the address to be
+  injective, which is discharged for nodeC.
+The round 62 cut lemma takes four hypotheses: trace consistency, a first-read budget, and local read and value
+relations. The budget is allowed. The other three are execution facts that must be DISCHARGED from the accepted run
+when the recovery induction uses the lemma; they may not survive into the composed theorem.
+Next: the generic recovery induction with the nodeC child event, giving the actual cut path; composition with
+terminal_auth; then item 2.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
