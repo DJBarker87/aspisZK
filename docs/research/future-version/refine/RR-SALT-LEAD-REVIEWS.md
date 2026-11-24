@@ -1134,3 +1134,178 @@ Delivered:
 Recorded: the distinct-seed condition needs its birthday charge in the END bound.
 Next: name the sampler expression; then stored-byte routing (the stored arm); then item 7, the joint satisfier.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 104 and 105 (partial, Codex Terra workers, two-pass), with a change of priority (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (3 of 3 since the last landing); checker exit 0, "raised limits:
+none", so the no-new-raises rule was respected; no co-author trailers.
+Delivered: a saved leaf's salt equals the pre-sampled value at the same bounded call, attempt family and leaf
+coordinate in the installed nodeC run. Distinct seeds is still a hypothesis; the birthday charge is recorded.
+PRIORITY CHANGE (lead). Item 6 has taken ten rounds. Item 7, the joint satisfier, has been "next" since round 94, and
+the vacuity warning has stood since round 39. From round 106, item 7 COMES FIRST: one concrete, real-shaped run of
+the instrumented nodeC campaign (small n, one honest call, one adversary submission), on which every premise of the
+current chain is proved to hold at once:
+- the visit and stage hypotheses;
+- cache agreement;
+- the distinct seeds, for a concrete seed choice.
+Use concrete small parameters, without unfolding a large concrete hash computation. Prefer an abstract oracle with
+the stated properties to evaluating a real hash. Item 6's remaining tree-coordinate match comes after.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 106 and 107 (partial, Codex Terra workers, two-pass): item 7 started (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7 since the last landing); checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered: AspisRRSalt107Joint.lean names a one-call nodeC game and proves it has a visit that persists through the
+terminal experiment, for an arbitrary oracle and submission program. This is the first piece of the joint satisfier.
+RESOURCE EVENT. The conversion equating the named terminal game with the installed campaign's visit list hit the
+kernel memory limit and was not committed. Correct handling under AGENTS.md resource rules 2 and 5: do NOT rerun it
+unchanged and do NOT raise a limit. The worker's plan is right: a small characteristic equality, proved by unfolding
+ONE step of the campaign recursion, never the height-18 construction. Record the failed attempt and its replacement.
+Next: that characteristic equality; then combine the visit with the distinct-seed (concrete seeds), stage, cache and
+consumer facts on the one-call game, which is the joint satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 108 and 109 (Codex Terra workers, two-pass): item 7 delivered for the visit-level premises (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (13 of 13); checker exit 0, "raised limits: none"; no co-author trailers.
+Round 108 (AspisRRSalt108Joint.lean, AspisRRSalt108Bridge.lean): the ONE-CALL JOINT SATISFIER. The installed nodeC
+experiment with one honest call and one ARBITRARY submission has an actual visit with:
+- a nonempty stage list;
+- cache agreement;
+- the whole-visit tree consumer;
+- the concrete eight distinct attempt seeds.
+It is proved by expanding only the outer campaign constructor (campaign_adv), so the kernel-memory problem of round
+107 is avoided as the rounds 106-107 review prescribed.
+VACUITY WARNING, updated. For the premises the chain carries TODAY (visit, stage, cache, consumer and distinct seeds),
+the warning of round 39 is LIFTED: they hold together on a real-shaped run, for every submission program. It stays in
+force for the premises still to be added: the stored-arm routing, the FreshSaltInventory attachment, and the terminal
+mass bounds. Each of those must be checked on this same one-call game as it is added.
+Round 109, saved_stage_presampled (AspisRRSalt109Stage.lean:20): a saved leaf's pre-sampled salt joined to its actual
+stage, call, tree family and leaf position (item 6, with the distinct-seed birthday charge still owed in the bound).
+Next: stored-byte routing (the stored arm), checked on the one-call game; then the terminal mass bounds; then
+RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 110 and 111 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (16 of 16); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: one_call_terminal_candidate (AspisRRSalt111Window.lean:18). On the one-call nodeC game, a terminal witness
+gives the label-window producer's byte candidates, keeping the actual verifier read, the matching historical answer
+and same-instance non-visibility.
+Next: stored-window routing. The earlier counterexample about whole stored proofs does not decide individual windows,
+so state it per window on the one-call game. Then the adaptive terminal mass bound, which includes the distinct-seed
+birthday charge; then RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 112 and 113 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (18 of 18); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRSalt113Window.lean:16, an exact per-label criterion for occurring in an issued input. The one-call
+stored witness splits into ROUTED and UNROUTED cases.
+Next: decide the unrouted case, by proof or by a compiled counterexample, without restricting submissions or queries.
+If it is real, it is an event with its own mass in the terminal bound, not a premise. Then the terminal mass bounds,
+the birthday charge, and the attachment to the END producer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 114 and 115 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRSalt115Terminal.lean:25. Each nodeC missing-label arm implies an actual terminal hidden-label query,
+OR an explicit unrouted stored-window event. This is the right shape: the unrouted case is now an EVENT in the
+disjunction, not a premise.
+Next: the unrouted event's mass. Either show it is impossible on the one-call game, or bound its probability (it
+requires a stored window that the verifier never issued to be consistent with a hidden label). Then the
+hidden-label-query mass, the birthday charge, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 116 and 117 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (21 of 21); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRSalt117Window.lean:17. For a FIXED byte string and B independent uniform labels, the chance that a
+label occurs in a 32-byte window is at most (length - 31) * B / 2^256.
+Size: for a stored proof of about 10^5 bytes and B up to 2^30, that is about 2^-209, i.e. 2^-109 units of 2^-100.
+Negligible, and it is collision-type, so total counts may enter it.
+Remaining: the ADAPTIVE transport. The stored string may depend on earlier answers, so condition on the history up to
+the label's sampling, with labels fresh relative to it (the lazy-sampling / first-read pattern used in RR-LEAN rounds
+216-224). Then the hidden-label-query bound, the birthday charge, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 118 and 119 (Codex Terra workers, two-pass): a counterexample, and the route it points to (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (23 of 23); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: AspisRRSalt119Causality.lean:14, a COUNTEREXAMPLE. A window chosen AFTER seeing a uniform label matches it
+with probability 1. So freshness relative to the HISTORY plus a length bound does not give the adaptive bound: a label
+the adversary has SEEN can be copied.
+LEAD ROUTE. The right conditioning is on the ADVERSARY'S VIEW, not on the history.
+- A hidden label that the adversary has not seen when it fixes the stored window is uniform given that view (lazy
+  sampling).
+- The fixed-window bound of round 117 then applies to the window as a function of the view.
+- Exposure: if a label was shown, the window may copy it. Rounds 103 and 111 proved SAME-INSTANCE non-visibility of
+  the terminal label. What is needed is non-visibility to the adversary BEFORE the window is fixed, i.e. the label
+  appears in no output delivered to the adversary.
+So:
+- (1) define the adversary view at the time the window is chosen;
+- (2) prove the missing hidden label is absent from that view, from the non-visibility results; if it is not, compile
+  that, because it would be an exposure finding;
+- (3) apply round 117 conditionally on the view.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 120 and 121 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (25 of 25); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: submission-view invariance. If two oracles agree on every key queried during the first evaluation, the
+submission program has the same transcript and output under both. This is the tool for the view conditioning of the
+rounds 118-119 route: re-sampling an UNQUERIED hidden label changes nothing the adversary sees.
+Next:
+- (2) the hidden label's key is not among the submission program's queried keys on the one-call game, or an exposure
+  finding;
+- (3) with the invariance lemma, the label is uniform given the view, and round 117's bound applies.
+Then the hidden-label-query mass, the birthday charge, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 122 and 123 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (27 of 27); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRSalt123Terminal.lean:20. An actual one-call terminal candidate either was QUERIED by the submission,
+which received it, or re-sampling that one address preserves the submission's view and output, and so the label is
+uniform given the view.
+LEAD ROUTE for the queried branch. This is the salt's purpose: the terminal label's oracle address is a derivation
+address that includes an honest, pre-sampled SALT the adversary has not seen (the same-instance non-visibility of
+rounds 103 and 111). A submission that queries that address has guessed the salt. Its mass is at most
+(adversary reads) * (number of honest salts) / 2^(salt bits). That is the salt-guessing term this lane exists to
+charge, on the Z (ask-read) count, not on total reads.
+Next:
+- (a) the queried branch implies a query at an address containing an unseen honest salt;
+- (b) its mass, with the salt bit-length taken from the pinned format;
+- (c) the unqueried branch's mass by round 117, conditionally;
+- then the birthday charge and RR_end_R3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 124 and 125 (partial, Codex Terra workers, two-pass); RR-SALT PAUSED at a lead question (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (30 of 30); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- AspisRRSalt125Coordinate.lean:18: the terminal witness's saved leaf attached to its bounded pre-sampled coordinate
+  and its completed stage; the installed visit-list equality also compiles;
+- AspisRRSalt125Witness.lean:17: the actual visit and saved leaf extracted, keeping same-instance label
+  non-visibility.
+Open: whether the salt is ABSENT from the submission's view. Same-instance non-visibility (rounds 103, 111) concerns
+the shown set of the same proof instance. The submission's view also contains every earlier honest output and every
+earlier answer.
+LANE DECISION (lead): RR-SALT is PAUSED here. Which honest outputs can carry a salt (or a value determined by it) to
+the adversary is a protocol question: what the spend path publishes. The lead must answer it from the pinned format
+before more worker rounds. If some output can expose the salt, that is a finding, not a proof gap.
+State at the pause:
+- one-call joint satisfier (round 108);
+- whole-visit consumer; nodeC terminal inclusion;
+- saved-salt inventory; fixed-window bound; submission-view invariance;
+- queried / invariant split.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
