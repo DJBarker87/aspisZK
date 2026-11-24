@@ -4074,3 +4074,15 @@ observations, and match the witness's key bytes and encoded images to the checkp
 checkpoint_selected_images127 is the conditional form; this round supplies its premises. Then (B)-(E).
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 130 and 131 (Codex Terra workers, two-pass): no theorem; BORROW-FIX PAUSED (soundness lead, session zk-a9, 24 November 2026)
+
+No file in either round. The joint instantiation of the round 123 endpoint and the round 125 witness has not started
+in three passes (129-131).
+LANE DECISION (lead): BORROW-FIX is PAUSED. It resumes when the lead has written a concrete statement of the joint
+instantiation lemma: its exact conclusion, and which conjunct of each witness supplies each premise of
+checkpoint_selected_images127. That is lead work, not worker work.
+State at the pause: the checkpoint side is complete to the committed endpoint (rounds 86-109, 123); the withdrawal
+side is specialised to the first checkpoint (rounds 121, 125); the conditional join exists (round 127).
+Remaining: the instantiation, (B)-(E), and the "Item 31 scope" paragraph. Item 31 stays suspended.
+Status: target not yet established.
