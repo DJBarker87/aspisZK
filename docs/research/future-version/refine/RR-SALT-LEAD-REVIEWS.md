@@ -690,3 +690,24 @@ Delivered, item 1 parts:
 Open: the connection between the generalised stage reads and the indexed consumer run, which is where item 1 still
 stops; items 2 (recursive) to 10.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 44 and 45 (partial, Codex Terra workers, two-pass), with a redirection (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 44: projected stage reads;
+- round 45: every generated tree event projects to the existing consumer AT NODE TAG 0x12, keeping its reads, plus a
+  compiled counterexample: a non-default tag fails projectability at height one.
+REDIRECTION (lead). Since item 29 was carried out on 24 November (pin of record 3f7ef8d44b9), the real node input is
+0x12 || l || 0xFF || r. The tag byte is still 0x12, but the ADDRESS FORMAT changed. The RR-SALT tree grammar
+(nodeAddrT, round 9) and the existing consumer both use the OLD address tag || l || r, so a model "at tag 0x12" is
+not the pinned format. Generalising the consumer to arbitrary tags is the wrong axis. The right parameter is the node
+ADDRESS FUNCTION, as RR-KS round 14 did for the KS campaign (node address parameterised, instantiated at nodeC). From
+round 46:
+(i) parameterise the tree grammar and the consumer's node events by the node-address function, proving the old
+    address gives the existing objects;
+(ii) instantiate at nodeC = 0x12 || l || 0xFF || r;
+(iii) continue the ten-item list on that instance.
+Obligation 15 (the real-run END) must target the pinned format.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
