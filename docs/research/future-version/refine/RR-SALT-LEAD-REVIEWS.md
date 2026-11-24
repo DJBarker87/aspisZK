@@ -928,3 +928,21 @@ both and record receipts.
 Next after step 0: absolute-index validity and marker coverage on the actual concatenated visits; then the nodeC
 terminal transport.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 76 and 77 (partial, Codex Terra workers, two-pass): hold LIFTED (soundness lead, session zk-a9, 24 November 2026)
+
+Compiles recognised (11 of 11); checker exit 0; no co-author trailers.
+"raised limits: [('set_option maxRecDepth 4096 in', 5)]": five DECLARATION-SCOPED recursion-depth raises, each with
+a reason comment, all for elaborating nested campaign, stage and indexed-tree expressions:
+- AspisRRSalt75Received.lean:16 and AspisRRSalt75Visit.lean:16 (rescoped in round 76);
+- AspisRRSalt76Validity.lean:18 and AspisRRSalt76Placement.lean:38;
+- AspisRRSalt77Marker.lean:17.
+None reduces a concrete hash, tree or recurrence; maxRecDepth bounds elaboration depth, not kernel work. Accepted; the
+rounds 74-75 landing hold is LIFTED.
+Delivered:
+- round 76: actual-visit stage placement and validity;
+- round 77: a selected completed stage in an actual nodeC visit has a valid absolute-index tree and its completion
+  marker at its absolute position, and every stage-list entry has the completed-stage form.
+Next: reverse coverage of arbitrary markers in concatenated visits, the whole-visit consumer, and the nodeC terminal
+transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
