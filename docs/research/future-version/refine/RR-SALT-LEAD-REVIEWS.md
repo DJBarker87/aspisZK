@@ -724,3 +724,15 @@ Delivered on the redirected route:
 Open: the consumer's cached execution and validity predicates still use the old node-event erasure, so they must be
 parameterised the same way. Then nodeC, and the ten-item list on it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 48 and 49 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 48: structured consumer replay parameterised by the node address;
+- round 49: on nodeC, cached stage replay, the stage marker's position, marker-bearing stage replay, and height-zero
+  validity of the indexed candidate.
+Ten-item list status: items 1, 2, 3 and 5 are partial; items 4 and 6 to 10 are open. Next: recursive indexed validity at
+nodeC, then the downstream consumer and terminal predicates at nodeC, then the concrete campaign.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
