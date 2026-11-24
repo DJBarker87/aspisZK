@@ -577,3 +577,17 @@ The corrected route: generalise genN's indexed tree and its events (saves, nodes
 and a marker parameter, prove that at (0x12, C1) it is genN's tree, and build genR3I on the generalised tree.
 Not delivered: genR3I, the satisfier and the terminal bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 34 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (5 of 5); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- the parameterised indexed tree specialises to the existing tree at tag 0x12 with family and marker C1;
+- traversal at arbitrary leaf addresses equals the tagged perfect-tree program.
+FINDING: the existing structured event types are genN-specific. The node event erases to the fixed node address, so it
+cannot represent a node query with another tag, and the indexed leaf fixes its payload and family tag. The terminal
+consumer reads these types, so generalising the tree alone is not enough. The event representation and its transport
+to the terminal consumer must be generalised too.
+Next: generalised leaf and node events (tag and family parameters, with an erasure to the tagged address), their
+transport to the existing terminal consumer at the defaults, then genR3I with stage-by-stage replay equivalence.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
