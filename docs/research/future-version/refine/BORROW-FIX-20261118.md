@@ -3438,3 +3438,16 @@ stated contracts:
 No owner row is needed. The next round writes these two as Lean contracts citing that class and continues.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 66 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Three X21 compiles, receipts recognised (3 of 3); checker exit 0, "raised limits: none";
+no co-author trailers.
+Delivered:
+- Lean contracts for Vec.into_boxed_slice and Box TryFrom, citing the adopted class AllocatorABICompilerSourceToELF +
+  TrustedStd;
+- a conditional eight-element boxed-conversion helper that keeps the allocator-success observation, an observation
+  of the class (SDK-OBS), not a new row.
+Not delivered: the individual lane decodes and the vector pushes; the source-shaped checkpoint run; the composed
+witness. Item 31 stays suspended.
+Status: target not yet established.
