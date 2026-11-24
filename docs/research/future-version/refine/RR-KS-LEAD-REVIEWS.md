@@ -971,3 +971,14 @@ Next:
 - lift the agreement through path and leaf recovery and to later decoder frames;
 - then the charged-hit implication and the separate-mass single-pass theorem.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 97 and 98 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (12 of 12); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: successful node and leaf lookup and recovery persist into any containing recorded log, or the combined
+collision event occurs. Lifted to the parameterised decoder table at a later containing cut.
+Remaining at the call site: the actual decoder-frame cut CONTAINS the relevant commitment cuts. A cut is a log prefix,
+and the decoder frame comes later, so this is prefix monotonicity: frame_read40 / targets40 order (rounds 69-71). Then
+selected-word alignment, the charged-hit implication and the single-pass theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
