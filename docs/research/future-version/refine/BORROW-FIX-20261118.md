@@ -3463,3 +3463,15 @@ composed witness. Item 31 stays suspended.
 Next-round guidance: prove ONE generic push lemma (Vec.push under its adopted std row, length + 1 and the last element
 appended), then the eight pushes by induction over a list of eight decoded lanes, not by eight concrete unfoldings.
 Status: target not yet established.
+
+## Lead review of round 68 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Three X21 compiles, receipts recognised (3 of 3); checker exit 0, "raised limits: none";
+no co-author trailers.
+Delivered: a generic Vec.push lemma, a list-induction lemma, and the eight-push instance. The obstruction of round 67
+is gone.
+Not delivered:
+- connecting the emitted decoder loop's interleaved lane reads and pushes to the boxed conversion;
+- the source-shaped checkpoint run and the composed witness.
+Item 31 stays suspended.
+Status: target not yet established.
