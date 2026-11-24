@@ -1221,3 +1221,16 @@ Next: the unrouted event's mass. Either show it is impossible on the one-call ga
 requires a stored window that the verifier never issued to be consistent with a hidden label). Then the
 hidden-label-query mass, the birthday charge, RR_end_R3 and the size table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 116 and 117 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (21 of 21); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRSalt117Window.lean:17. For a FIXED byte string and B independent uniform labels, the chance that a
+label occurs in a 32-byte window is at most (length - 31) * B / 2^256.
+Size: for a stored proof of about 10^5 bytes and B up to 2^30, that is about 2^-209, i.e. 2^-109 units of 2^-100.
+Negligible, and it is collision-type, so total counts may enter it.
+Remaining: the ADAPTIVE transport. The stored string may depend on earlier answers, so condition on the history up to
+the label's sampling, with labels fresh relative to it (the lazy-sampling / first-read pattern used in RR-LEAN rounds
+216-224). Then the hidden-label-query bound, the birthday charge, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
