@@ -982,3 +982,16 @@ Remaining at the call site: the actual decoder-frame cut CONTAINS the relevant c
 and the decoder frame comes later, so this is prefix monotonicity: frame_read40 / targets40 order (rounds 69-71). Then
 selected-word alignment, the charged-hit implication and the single-pass theorem.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 99 and 100 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (15 of 15); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: accepted_prediction_recovery (AspisRRKS100Prediction.lean:20). For an accepted nodeC model run, a
+recorded frame that predicts a commitment root recovers the selected opening in its decoder table, unless an existing
+collision event occurs.
+Remaining: the actual decoder frame's root-prediction property. The decoder frame comes after the commitment frames
+in the transcript; targets40 (AspisOneTxRun.lean:227) gives each commitment frame's prediction, and round 71 derived
+it at nodeC. So the decoder frame inherits the prediction through the frame containing it. Then selected-word
+alignment, the charged-hit implication and the single-pass theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
