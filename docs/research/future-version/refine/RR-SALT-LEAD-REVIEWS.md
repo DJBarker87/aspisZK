@@ -1089,3 +1089,16 @@ Delivered:
 Next, completing item 6: the bounded stage index, the derivation-address inventory and the visibility attachment. Then
 the stored arm, and the PRIORITY, item 7, the joint satisfier.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 98 and 99 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (51 of 51); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- a saved leaf's index and its stage counter are bounded on the same actual visit stage;
+- an address in the per-call derivation inventory is identified for each saved salt.
+The second keeps the history table's default-zero fallback. The worker correctly says sampler presence is not yet
+proved.
+Next: sampler presence (the entry IS populated, so the fallback is never used on a saved salt) and log visibility;
+then the call-index bound and the full inventory (closing item 6); then the stored arm and item 7.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
