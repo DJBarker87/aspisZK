@@ -525,3 +525,19 @@ Open:
   for terminal statements;
 - the terminal bound, RR_end_R3 and the size table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 30 (Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Four X20 compiles, receipts recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on genR3S':
+- symbolic tree-leaf coverage, and coverage for every evaluated stage;
+- every campaign-saved label equals the oracle answer at its address;
+- the complete instrumented observation, private events included, replays from its log.
+The inventory items of the vacuity fix are done.
+Open: the joint real-shaped terminal-arm satisfier, so the vacuity warning stands; the terminal bound, RR_end_R3 and
+the size table.
+Next: ONLY the satisfier. Exhibit one tape, oracle and adversary of genR3S' for which the terminal-arm event's premises
+hold (a submitted forgery whose start is a saved honest leaf), on each branch: all 8 attempts, the stopping attempt,
+pre-touched addresses. If it is impossible, compile why.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
