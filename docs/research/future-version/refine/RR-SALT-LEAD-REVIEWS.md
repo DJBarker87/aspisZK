@@ -541,3 +541,14 @@ Next: ONLY the satisfier. Exhibit one tape, oracle and adversary of genR3S' for 
 hold (a submitted forgery whose start is a saved honest leaf), on each branch: all 8 attempts, the stopping attempt,
 pre-touched addresses. If it is impossible, compile why.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 31 (Codex Terra worker): the satisfier is impossible on genR3S' (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author trailers.
+FINDING (compiled, AspisRRSalt31NoMarker.lean:33): every campaign invocation of genR3S' lacks the treeBuilt marker that
+the terminal event requires. So both missing-label arms are EMPTY for every tape, oracle, campaign and decoder, on all
+branches. genR3S' records leaf saves but not the tree-built marker, so the vacuity persists. No terminal bound on
+genR3S' may be stated or cited.
+Next: genR3M, genR3S' with the treeBuilt marker emitted wherever genN emits it, at the end of each honest tree build.
+Prove observation equivalence and replay as before, then the joint satisfier on every branch.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
