@@ -338,3 +338,19 @@ Open:
 - the endpoint size table (only round 16's seed, touch and NodeHit figures exist).
 Next: the score-level transport from the installed lazy table to ovAll, then the genR3 endpoint ingredients.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 18 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+NOT YET CREDITED. The round commits three modules (AspisRRSalt18Average, Charge and Score) but no
+RR-SALT-ROUND18-RECEIPTS.json. The landing check lists all three under "committed lean with a clean exit-0 compile
+entry: 0 of 3" and "no X20-environment compile". Its exit is 0 because the lane's receipt lines are informational, but
+under AGENTS.md (formal workflow, rule 6) a result with no compile receipt is not evidence.
+The record reports:
+- the completed installed table equals ovAll for distinct seeds;
+- its pointwise charge equals TotR3, the seed-collision branch included;
+- the bound for any finite family of background oracles.
+These are accepted as stated candidates only.
+Next round, first: commit the receipts of the round 18 compiles from the host receipt files in the standard short
+form. Recompile only a module whose receipt is missing on the host. Not landed until then.
+Open after that: the lazy-score transport to the whole-oracle average, the terminal arm, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
