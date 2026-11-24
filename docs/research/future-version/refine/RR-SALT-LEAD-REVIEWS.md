@@ -1287,3 +1287,25 @@ Next:
 - (c) the unqueried branch's mass by round 117, conditionally;
 - then the birthday charge and RR_end_R3.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 124 and 125 (partial, Codex Terra workers, two-pass); RR-SALT PAUSED at a lead question (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (30 of 30); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- AspisRRSalt125Coordinate.lean:18: the terminal witness's saved leaf attached to its bounded pre-sampled coordinate
+  and its completed stage; the installed visit-list equality also compiles;
+- AspisRRSalt125Witness.lean:17: the actual visit and saved leaf extracted, keeping same-instance label
+  non-visibility.
+Open: whether the salt is ABSENT from the submission's view. Same-instance non-visibility (rounds 103, 111) concerns
+the shown set of the same proof instance. The submission's view also contains every earlier honest output and every
+earlier answer.
+LANE DECISION (lead): RR-SALT is PAUSED here. Which honest outputs can carry a salt (or a value determined by it) to
+the adversary is a protocol question: what the spend path publishes. The lead must answer it from the pinned format
+before more worker rounds. If some output can expose the salt, that is a finding, not a proof gap.
+State at the pause:
+- one-call joint satisfier (round 108);
+- whole-visit consumer; nodeC terminal inclusion;
+- saved-salt inventory; fixed-window bound; submission-view invariance;
+- queried / invariant split.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
