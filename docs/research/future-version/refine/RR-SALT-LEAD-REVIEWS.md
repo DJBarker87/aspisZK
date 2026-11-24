@@ -1151,3 +1151,17 @@ current chain is proved to hold at once:
 Use concrete small parameters, without unfolding a large concrete hash computation. Prefer an abstract oracle with
 the stated properties to evaluating a real hash. Item 6's remaining tree-coordinate match comes after.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 106 and 107 (partial, Codex Terra workers, two-pass): item 7 started (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7 since the last landing); checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered: AspisRRSalt107Joint.lean names a one-call nodeC game and proves it has a visit that persists through the
+terminal experiment, for an arbitrary oracle and submission program. This is the first piece of the joint satisfier.
+RESOURCE EVENT. The conversion equating the named terminal game with the installed campaign's visit list hit the
+kernel memory limit and was not committed. Correct handling under AGENTS.md resource rules 2 and 5: do NOT rerun it
+unchanged and do NOT raise a limit. The worker's plan is right: a small characteristic equality, proved by unfolding
+ONE step of the campaign recursion, never the height-18 construction. Record the failed attempt and its replacement.
+Next: that characteristic equality; then combine the visit with the distinct-seed (concrete seeds), stage, cache and
+consumer facts on the one-call game, which is the joint satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
