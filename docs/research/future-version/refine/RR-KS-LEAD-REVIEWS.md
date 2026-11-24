@@ -195,3 +195,19 @@ Item 2, done (AspisRRKS10Width.lean): width_not_public_family for every P with P
 init-frame lengths are 1595 and 1599, against the 66-byte node input.
 Item 3, not reached: no campaign figure for the emission.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 11 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRKS11Digest.lean:7): the emitted default digest_into delegates to digest with the same slices. The
+concrete prover instance (prover.HostSha256) forwards to the external aspis_prover.host_hashv.
+Lead pointer for the next round: host_hashv is the client SHA-256 row the owner approved on 15 November
+(ASPIS-PIN-READINESS.md, client externals). RR-LEAN round 11 already states its reading as the named hypothesis
+HostHashvReadsOracle: for all slices p, host_hashv p = ok (oracle (p.val.flatMap val)), i.e. ONE oracle call on the
+flattened concatenation (RR-LEAN-ROUND11-HISTORY-STATEMENTS.md, host_leaf_ok). The prover side of item 1 is therefore
+host_leaf_ok's pattern applied to binary_parent: no new row is needed. The verifier side must be identified
+separately, since the on-chain verifier's Digest32 instance is not the client's. Name its external, and its adopted
+row if there is one.
+Not delivered: the node call sites, NodeTagSeparated for the emitted paths, and the campaign figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
