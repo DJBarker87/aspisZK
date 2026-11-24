@@ -4063,3 +4063,14 @@ Next: discharge those premises by instantiating with the SAME round 123 endpoint
 (D), (E) and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 128 and 129 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Round 128 accepted: withdrawal account bytes identified. Compiles recognised (22 of 22) in X21; checker exit 0; the
+raised limit is the accepted declaration-scoped entry; no co-author trailers. Round 129 produced no file.
+Next, ONE instantiation: the round 123 endpoint and the round 125 withdrawal witness TOGETHER. Identify the
+nullifier-routed lane and the index-2 tree with the selected decoded checkpoint lane, connect their physical-read
+observations, and match the witness's key bytes and encoded images to the checkpoint's. Round 127's
+checkpoint_selected_images127 is the conditional form; this round supplies its premises. Then (B)-(E).
+Item 31 stays suspended.
+Status: target not yet established.
