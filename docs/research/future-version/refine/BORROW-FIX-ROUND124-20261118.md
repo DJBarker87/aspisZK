@@ -1,0 +1,21 @@
+# BORROW-FIX round 124
+
+The selected checkpoint lane can now be identified with the withdrawal input lane under the existing cross-transaction read and frame observations and the withdrawal witness's field equalities, including its bump. This is a local source-helper result; the full composed withdrawal witness and item 31 remain open.
+
+[`checkpoint_selected_withdraw124`](../lean/refine/AspisCheckpointSelectedWithdraw124.lean#L15) strengthens the selected-state bridge to conclude that the checkpoint array element equals `inputs.lane`. It uses the round-122 frame, transaction threading, entry and borrow observations and the two decoder validations. Its four field hypotheses identify the withdrawal lane's master, ID, bump and tree with the values in the withdrawal image. The first, third and fourth are exposed by `tx_class124_withdrawalV1`; the ID is the ID used in that theorem's lane image. These equalities must still be instantiated with the same witness and selected account. The decoded lane list is supplied by `checkpoint_run_endpoint_lanes123`. This theorem does not itself construct the two transactions or establish joint satisfiability.
+
+The withdrawal witness tower now retains the previously hidden bump equality. The [full statements](BORROW-FIX-ROUND124-20261118-evidence/STATEMENTS.md) and their individual hypotheses are authoritative:
+
+- `request_accounts124` and `load_relative124` in [AspisWithdrawLoad124.lean](../lean/refine/AspisWithdrawLoad124.lean) establish the same account check and load witness as round 60, with `inputs.lane.bump = laneBump` exposed by the load witness.
+- `relative_prefix124` in [AspisWithdrawRelativePrefix124.lean](../lean/refine/AspisWithdrawRelativePrefix124.lean), `relative_coherent124` in [AspisWithdrawCoherentWitness124.lean](../lean/refine/AspisWithdrawCoherentWitness124.lean), and `relative_whole_and_consistent124` in [AspisWithdrawJointWitness124.lean](../lean/refine/AspisWithdrawJointWitness124.lean) retain that equality through preparation, consistency, and completion.
+- `tx_class124_withdrawalV1` in [AspisWithdrawV1Class124.lean](../lean/refine/AspisWithdrawV1Class124.lean) retains it in the general round-60 transaction-class witness. It still assumes the codec, domain bounds, account and SDK observations, and physical transaction hypotheses in its full statement and tail; it is not the two-transaction solvency theorem.
+
+The hypotheses are the round-60 codec, canonicality, range, account identity, nonzero binding, SDK and allocation conditions and the observation and runtime conditions in the statements. Their classifications and trust rows are in the [round-60 premise audit](BORROW-FIX-ROUND60-20261118-evidence/PREMISES.md). The selected bridge additionally has the round-122 cross-transaction preprocessing, threading, entry, frame, borrow and decoder conditions, and the four explicit lane-field equalities above. The row R call-site rule is owner item 32; the `Array::each_ref` and `Array::map` rows are owner item 33. Neither item alone establishes the observations or their joint satisfiability.
+
+The [compile receipts](BORROW-FIX-ROUND124-20261118-evidence/COMPILES.json) record six successful focused X21 compiles and one failed specialization attempt, using cached dependencies. The failed specialization hit Lean's memory limit; it was not repeated unchanged or rerun with a larger cap. The specialized source remains on the build host for restructuring. The successful axiom audits contain logical axioms and pinned emitted externals; the external trust-row mapping is in the [round-60 axiom audit](BORROW-FIX-ROUND60-20261118-evidence/AXIOMS.md) and [round 119](BORROW-FIX-ROUND119-20261118.md). No unchanged compile was repeated.
+
+Next, restructure the first-checkpoint specialization of the strengthened class theorem, instantiate the selected-lane bridge with the endpoint's actual lane array and withdrawal image, construct both `TxClass58` members, apply `sequence_solvency58`, and establish a concrete joint satisfier. The master and checkpoint written images, selected account and routed ID must all be connected in the same construction. A concrete real-shaped tuple has not been produced. Item 31 remains suspended; no composed source-to-model or security claim is made.
+
+landing check exits 0.
+
+Status: target not yet established.
