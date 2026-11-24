@@ -810,3 +810,15 @@ trailers.
 Next: index the actual commitment cut by the same levels (round 62's tables), identify rounds 51-52's indexed path
 with it, apply round 72, and recover the committed values.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 75 and 76 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (15 of 15); checker exit 0, "raised limits: none"; no co-author
+trailers. With the widened reading list, both passes produced theorems.
+Delivered:
+- round 75: the actual cut table's entries indexed;
+- round 76: a nodeC cut-table lookup returns the recorded node's children, or the combined collision event occurs;
+  applied at every level of an accepted path.
+Next: build the indexed comparison path from those lookups (rounds 51-52's construction over the actual table), apply
+round 72's accepted_cut_auth, and recover the committed values. After that, item 2.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
