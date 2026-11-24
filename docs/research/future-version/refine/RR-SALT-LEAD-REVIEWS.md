@@ -637,3 +637,22 @@ Lead note: this lane has now spent rounds 31 to 38 on instrumentation plumbing. 
 record, the remaining list of obligations up to the terminal satisfier, each in one line, so that progress can be
 measured against it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 39 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered (AspisRRSalt39StageLeaf.lean): leaves built with the actual genR3 stage address, metadata and complete-oracle
+label, with single-stage read and output replay at any tree height.
+The record lists the ten remaining obligations up to RR_end_R3:
+1. received answers for the actual stage leaves;
+2. the indexed consumer build, with child validity;
+3. the marker, consumer validity and coverage;
+4. genR3I;
+5. replay equivalence;
+6. inventory and attachments;
+7. the joint satisfier;
+8. terminal_mass_window;
+9. RR_end_R3;
+10. the size table.
+Progress is now measured against this list, one or two items per round. The vacuity warning stands until item 7.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
