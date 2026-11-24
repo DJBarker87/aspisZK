@@ -10240,3 +10240,15 @@ Not delivered:
 - the mass bound;
 - the figures.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 254 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One compile recognised; checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: logged_hit_address_union (AspisRR254LogUnion.lean:16). A hit at a logged answer lifts to the distinct
+addresses underlying kScore.
+Not delivered: the step from a campaign win to a first-reader hit at a forged start, and the mass bound.
+LEAD ROUTE for the next round: for genN this step was freshKS_pointwise_G (round 224), the pointwise lemma saying a weak
+win outside the excluded events is a fresh-start hit, used by mean_freshKS_N_G and RR_end_N_composed_G. Port
+freshKS_pointwise_G to the prefix of submission i of genNK, using prover_first_paidK in place of ProverFirstPaid, then
+take the union over submissions through logged_hit_address_union.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
