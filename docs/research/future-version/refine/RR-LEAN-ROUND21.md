@@ -10621,3 +10621,20 @@ round 296 is the next counted prefix. So the accumulated KS log before invocatio
 submission j. Then the cut-log, answer, submission and verdict correspondences. Then item 4: the pointwise comparison
 and the split premise.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 298 and 299 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 298: consecutive campaign boundaries;
+- round 299 (AspisRR299Campaign.lean:15): the inductive STEP. Given a counted boundary, the actual KS campaign advances
+  to the next boundary with its reads, submission, verdict and recursive continuation identified. The hypotheses only
+  identify the execution boundary.
+What remains for item (3) is the base case and the induction itself:
+- base: the initial KS campaign state (empty log, no verdicts) is the counted boundary for j = 0, i.e. the empty
+  prefix;
+- then induction on j <= k with round 299's step, giving the cut-log, answer, submission and verdict correspondences
+  at j = k.
+That is ONE theorem. After it comes item (4).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
