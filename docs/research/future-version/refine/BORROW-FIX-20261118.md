@@ -3404,3 +3404,21 @@ Not delivered:
 masterCodec stays a premise, and item 31 stays suspended.
 Next: the same narrowed brief, continuing from AspisMasterWord63.
 Status: target not yet established.
+
+## Lead review of round 64 (Codex Terra worker; narrowed brief): the checkpointed master codec (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. 11 modules, each with a clean capped X21 compile, receipts recognised (11 of 11); checker exit 0, "raised
+limits: none"; no co-author trailers.
+Item 1, done: MasterCodecGoal60 is proved for checkpointed masters, through symbolic sequence writer and reader lemmas
+built on round 63's word round-trip. This clears the shared obstruction of rounds 61-63.
+Correction accepted (compiled counterexample): the brief's "arbitrary has_checkpoint" was too wide. The validator
+rejects has_checkpoint = false with a nonzero next sequence. The two valid cases are covered by two codecs:
+master_codec3 for false with zero sequences, and the new codec for true.
+Item 2, done: CanonicalWords11 is derived from a successful checkpoint encoding, and joint_load64 restates joint_load60
+WITHOUT the masterCodec premise.
+Still open for item 31:
+- a source-shaped checkpoint run satisfying joint_load64's run hypothesis;
+- the remaining round 60 observation premises;
+- the composition with the later withdrawal stages over one account table.
+Item 31 stays suspended.
+Status: target not yet established.
