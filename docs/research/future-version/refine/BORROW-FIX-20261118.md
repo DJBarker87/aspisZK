@@ -4035,3 +4035,18 @@ bump; then (B) and (C), the TxClass58 members; (D) sequence_solvency58; (E) the 
 pattern of RR-SALT round 108: concrete small values, expanding one constructor; then the "Item 31 scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 124 and 125 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (20 of 20) in X21 (8 GiB cap); checker exit 0; no co-author trailers.
+Raised limits: one declaration-scoped "set_option maxHeartbeats 800000 in". Its comment gives the reason: it composes
+twelve proved targets, the registry domain theorem and seventeen-account tables; the default 200000 ends in a whnf
+timeout; the digests are separate parameters, and no concrete hash, tree or recurrence is reduced. It is the same
+declaration form accepted in round 53. Accepted.
+Delivered: checkpoint_withdraw_class125 (AspisCheckpointWithdrawClass125.lean:24), the bump-preserving withdrawal
+witness specialised to first-checkpoint values, with the master codec supplied.
+Next: join it to the checkpoint's decoded selected lane (round 123) and the written images (round 121). Then (B) and
+(C), the TxClass58 members; (D) sequence_solvency58; (E) the concrete joint satisfier on the RR-SALT round 108
+pattern; then the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
