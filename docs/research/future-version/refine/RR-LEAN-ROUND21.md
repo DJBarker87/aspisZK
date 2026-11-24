@@ -10333,3 +10333,28 @@ the origin-weighted first-hit law on genNK.
 The workers report the reading list is too long; it spans reviews 152 to 263. The next brief limits reading to the
 reviews from round 244 on, plus the AspisRR224*.lean and AspisRR24*/25*/26*.lean files.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 266 and 267 (partial, Codex Terra workers, two-pass), with a route for the mass (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (10 of 10); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 266: the selected campaign block attached to the bank bound, pointwise;
+- round 267: no theorem, a handoff listing the aggregation obligations.
+LEAD ROUTE for the mass, after reading round 224's proof. For genN, the mass was NOT a new first-hit law on genN. It
+came from freshKS_N_mean_G (AspisRR224Sum.lean:118):
+- a pointwise step: genN's FreshKS score is at most the indicator of badG on the KS experiment
+  AspisR33.exp D (prodN tape C), plus 2^-126 (freshKS_pointwise_G);
+- the mass step: mass_badG on that KS experiment.
+That is, the RR game was reduced to the KS prover prodN.
+For genNK, do the same with k submissions:
+- (1) define prodNK, genNK's campaign as a KS campaign prover with k submissions on the shared oracle, the object
+  RR-KS's campaign theorems speak about (RR-KS rounds 9 and 14-17: campaign_D4 and the hit accounting for an arbitrary
+  decision);
+- (2) prove the pointwise step, genNK's per-submission FreshKS scores at most badG-type indicators on that campaign
+  plus k * 2^-126, using rounds 251-266;
+- (3) take the campaign mass from RR-KS's campaign theorem, with the route as a parameter. Under the item-29 format,
+  RR-KS is re-deriving that bound at nodeC.
+This links the two lanes: RR-LEAN's many-submission bound becomes RR-KS's campaign figure plus the reuse,
+DomainPrefixAnswer and abort terms.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
