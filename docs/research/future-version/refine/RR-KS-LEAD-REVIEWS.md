@@ -778,3 +778,22 @@ Next: instantiate frame_read40 and targets40 for the nodeC run, or re-prove them
 they are stated for dV_aspis only; feed them to round 70's lemma; then recover the committed values and compose with
 terminal_auth.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 71 and 72 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 71: the commitment frame's cut membership derived, using the frame facts of the rounds 69-70 pointer;
+- round 72, AspisRRKS72CutAuth.lean:20: the accepted nodeC cut path composed with authentication of a supplied
+  comparison path that is terminal-recorded and folds to the committed root. Hypotheses: acceptance and a first-read
+  budget.
+Naming: the round 54 file also has an accepted_cut_auth. They sit in different namespaces; cite them with their
+round.
+The remaining gap for item 1 is now one object: the comparison path built FROM THE ACTUAL CUT. Rounds 51-52 built a
+nodeC path from an INDEXED cut and identified its trace (AspisRRKS52Trace). So the missing step is to show the actual
+commitment cut is such an indexed cut, i.e. to index the actual cut's node reads by level and position (round 62's
+parameterised tables). Then the path of rounds 51-52 is recorded and folds to the root, round 72 applies, and the
+committed values are recovered.
+This lane is the critical path for both redirect-resistance lanes; item 2 and the campaign figure follow.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
