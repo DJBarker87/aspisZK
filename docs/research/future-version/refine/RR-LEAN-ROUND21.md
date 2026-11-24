@@ -10358,3 +10358,16 @@ For genNK, do the same with k submissions:
 This links the two lanes: RR-LEAN's many-submission bound becomes RR-KS's campaign figure plus the reuse,
 DomainPrefixAnswer and abort terms.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 268 and 269 (Codex Terra workers, two-pass): handoffs only, an interface finding (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round. Checker exit 0; "raised limits: none"; no co-author trailers.
+FINDING (worker), accepted and sharpened by the lead. In prodNK, the honest calls' reads would count in the KS
+adversary's read budget. If the RR-KS campaign theorem charges ALL prover reads at capMax, the honest reads
+(n * 786,507) are charged at capMax: the same failure as rounds 190, 214 and 225 (check-bound-size-against-contract).
+Round 224 avoided it because ksEpsG(Q, Z, mu) SEPARATES the total reads Q, which enter only collision-type terms, from
+the adversary's own reads Z, the only ones at capMax.
+INTERFACE REQUIREMENT, for both lanes: the RR-KS campaign theorem at nodeC must be stated with that split, i.e. capMax
+on the adversary's own reads only and the total reads only in collision terms. prodNK then instantiates it with
+Z = Q_H and Q = total reads. Until RR-KS states it that way, RR-LEAN cannot compose.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
