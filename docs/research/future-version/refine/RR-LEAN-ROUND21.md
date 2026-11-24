@@ -10263,3 +10263,18 @@ for first, the mass bound and the figures.
 Process change: two consecutive passes (rounds 256 and 257) with one lead review, each continuing from the latest
 record, with the port first.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 256 and 257 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (4 of 4); checker exit 0; "raised limits: none"; no co-author
+trailers. Process note: round 257 repeated one failed compile unchanged after an edit that had no effect. Both attempts
+are recorded and neither is evidence, but unchanged reruns are against the rules (AGENTS.md formal workflow, rule 5).
+Delivered:
+- round 256: the paid-address union bridge for classified readers;
+- round 257: forged_row_answer_union (AspisRR257RowUnion.lean:19). An eligible forged row's answer of an accepted
+  genNK submission is in the distinct paid-address union.
+Remaining for the port of freshKS_pointwise_G:
+- an accepted redirect (weak win) implies an eligible forged-row hit;
+- the extractor bank-abort allowance, as in round 224's ksEpsG.
+Then the mass bound and the figures.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
