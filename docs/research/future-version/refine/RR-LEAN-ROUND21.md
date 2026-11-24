@@ -10521,3 +10521,19 @@ Next:
 - the log, submission and verdict correspondences by induction on j;
 - then the pointwise comparison and the split premise.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 286 and 287 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (2 of 2); checker exit 0; "raised limits: none"; no co-author
+trailers. Receipts are still appended to RR-LEAN-ROUND276-RECEIPTS.json.
+Delivered: genNK_replay_before_submission (AspisRR287Prefix.lean:17). Occurrence-aware replay through a selected
+submission's prover reads leaves that verifier pass and every later read, and preserves the full outcome.
+ANSWER to the worker's interface question ("the fixed-length KS campaign needs an interface for runs with fewer
+submissions"). No such run exists. CampNK n k (AspisRR226Model.lean:28) is indexed by its submission count: stop is
+CampNK 0 0, and submit is the only constructor that raises k. So EVERY path of a CampNK n k makes exactly k submissions
+and n honest calls. The KS campaign with the same k matches with no padding. Use the indices: induct on the CampNK
+term, not on a run.
+Next, ONE deliverable: prodNK, defined by recursion on the CampNK term. ask is a replayed or fresh read; call is the
+honest call run from tape; submit ends invocation j, and the remainder of the term is the continuation for invocation
+j+1. Prove the prefix invariant and the log, submission and verdict correspondences by the same recursion.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
