@@ -1234,3 +1234,23 @@ Remaining: the ADAPTIVE transport. The stored string may depend on earlier answe
 the label's sampling, with labels fresh relative to it (the lazy-sampling / first-read pattern used in RR-LEAN rounds
 216-224). Then the hidden-label-query bound, the birthday charge, RR_end_R3 and the size table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 118 and 119 (Codex Terra workers, two-pass): a counterexample, and the route it points to (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (23 of 23); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: AspisRRSalt119Causality.lean:14, a COUNTEREXAMPLE. A window chosen AFTER seeing a uniform label matches it
+with probability 1. So freshness relative to the HISTORY plus a length bound does not give the adaptive bound: a label
+the adversary has SEEN can be copied.
+LEAD ROUTE. The right conditioning is on the ADVERSARY'S VIEW, not on the history.
+- A hidden label that the adversary has not seen when it fixes the stored window is uniform given that view (lazy
+  sampling).
+- The fixed-window bound of round 117 then applies to the window as a function of the view.
+- Exposure: if a label was shown, the window may copy it. Rounds 103 and 111 proved SAME-INSTANCE non-visibility of
+  the terminal label. What is needed is non-visibility to the adversary BEFORE the window is fixed, i.e. the label
+  appears in no output delivered to the adversary.
+So:
+- (1) define the adversary view at the time the window is chosen;
+- (2) prove the missing hidden label is absent from that view, from the non-visibility results; if it is not, compile
+  that, because it would be an exposure finding;
+- (3) apply round 117 conditionally on the view.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
