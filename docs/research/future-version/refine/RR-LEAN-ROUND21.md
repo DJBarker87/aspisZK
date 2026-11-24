@@ -10164,3 +10164,15 @@ needs its own link.
 Not delivered: forged_start_charged_once for genNK (the generic lemma linked to the aligned first reader, the selected
 pass and an earlier pass), and the campaign bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 248 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered (AspisRR248Score.lean:46): an address in the aligned genNK log has a first entry whose weight enters kScore,
+with one count there and zero for later entries.
+Not delivered: identifying that first entry with prover_first_paidK's reader, the fresh selected-pass case, and the
+aggregation.
+Hint for the next round: both are the LEAST index of the address in the same log (before ++ V, aligned with the run's
+log), so they are equal by uniqueness of the minimum. A one-line lemma "least index is unique" closes the
+identification.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
