@@ -549,3 +549,16 @@ Next:
 - then NodeTagSeparated for the deployed verifier;
 - in parallel, constructing the recorded comparison path from the cut, for recovery.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 41 and 42 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (2 of 2), in the item-29 X20 package; checker exit 0, "raised limits:
+none"; no co-author trailers. The checker's "not X20-classified" note is the expected effect of the package being
+first on LEAN_PATH, as in round 30.
+Delivered:
+- round 41: the verifier's count gate;
+- round 42 (AspisRRKS42Gate.lean:8): every emitted verifier Done result, Done false included, passed
+  well_formed_merged on the selected index slice.
+Next: ordering derived from well_formed_merged, the caller invariants kept across levels, the refinement on the caller
+domain, then NodeTagSeparated for the deployed verifier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
