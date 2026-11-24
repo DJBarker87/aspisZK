@@ -423,3 +423,13 @@ Not delivered: the construction of recorded nodeC authentication paths, their li
 word alignment, the failure-or-collision transport and the campaign figure. The on-chain call sites wait for the
 X20-packaged emission, which the landing lead is running.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 28 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: accepted_nodeC_paths (AspisRRKS28Accepted.lean:30). For each queried position in each of the three trees of
+an accepted terminal run, it constructs a round-23 nodeC path that reaches the committed root and whose inputs occur in
+the merged verifier log.
+Not delivered: the inclusion into the full terminal log, round 23's authentication applied to nodeC recovery, word
+alignment, the failure-or-collision transport and the campaign figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
