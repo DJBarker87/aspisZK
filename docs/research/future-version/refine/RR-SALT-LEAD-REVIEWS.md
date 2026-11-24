@@ -403,3 +403,18 @@ and the hidden-label inventory for genR3, i.e. the genR3 analogues of round 133'
 window_budget, and of round 160's FreshSaltInventory and salt_log_law.
 Next: those two, named explicitly.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 22 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRSalt22Presampling.lean:20): exact END-event pre-sampling with lookup of the installed coordinates,
+combined with the attempt-sensitive census. It assumes injective attempt seeds, the event charged as C(8n,2)/(2^256 - 1)
+in whole_oracle_average, so the charge exists. The record must say which term it is.
+Not delivered:
+- the attachment of saved leaves and hidden labels to the installed coordinates (the inventory proper);
+- the stopped-cache transport;
+- the numerical terminal bound;
+- RR_end_R3.
+Next: the same three, the inventory first.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
