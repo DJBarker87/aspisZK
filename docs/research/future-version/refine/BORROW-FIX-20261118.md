@@ -3561,3 +3561,12 @@ Not delivered:
 - the composed witness.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 76 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: checkpoint_master_from_image76. The checkpoint master decoder succeeds for a writable master under the stated
+codec, account-observation, key and PDA hypotheses.
+Not delivered: the JOIN into one successful handler run. Rounds 73 to 76 have each added one boundary lemma. The next
+round is narrowed to the join alone, with the pieces listed.
+Status: target not yet established.
