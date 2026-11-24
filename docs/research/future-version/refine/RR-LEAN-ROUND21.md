@@ -10405,3 +10405,20 @@ directories on the build host, so it did not write receipts itself. The next rou
 receipt files, in the round 270 format, with evidence from the host; the checker must recognise 5 of 5 before
 landing.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 274 and 275 (Codex Terra workers, two-pass): receipts restored, landing hold LIFTED; a route for freshKS_cut (soundness lead, session zk-a9, 24 November 2026)
+
+Checker exit 0; 6 of 6 recognised; "raised limits: none"; no co-author trailers. The round 272-273 receipts were
+restored (aedd8a55a33) from the recovered attempt artifacts, and the source hashes agree. Hold lifted.
+Delivered: a rational prefix-cut helper (round 274). Round 275 produced no theorem; its four diagnostic attempts
+exited 1 on unresolved names.
+LEAD ROUTE for (2'). FreshKS produced r c = KSFailure r c AND NOT Reused produced r, and Reused tests the committed
+roots against produced r. In genNK, produced collects the roots drawn by honest calls, and the tail after the last
+submission can only ADD produced roots. So EQUALITY is the wrong target: the needed fact is the INEQUALITY.
+- freshKS_cut_le: the per-submission FreshKS score of the full run is at most that of its cut.
+  - The proof is pointwise: Reused on the cut implies Reused on the full run (produced(cut) is a subset of
+    produced(full)), and KSFailure of a submission depends only on that submission.
+  - This is the direction the bound needs: bound the cut, and the full run is no worse.
+Also from round 275: RoundKS2.Adv := List (Bytes × State) → List (Input × Bool) → Prover. prodNK must be built at that
+type.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
