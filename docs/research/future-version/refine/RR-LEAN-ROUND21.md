@@ -10464,3 +10464,19 @@ LEAD ROUTE: do not bridge to Round47.own. Use genNK's OWN per-submission freshne
 Next: define FreshK, prove freshK_cut (the summed equality, by induction over submissions, not by unfolding a concrete
 run), then prodNK.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 280 and 281 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (12 of 12); checker exit 0; "raised limits: none"; no co-author
+trailers. The receipts again went into an earlier round's file, not RR-LEAN-ROUND280/281-RECEIPTS.json. The checker
+recognises them, so this is not blocking, but the brief's rule stands.
+Delivered, with no hypotheses:
+- round 280: KSFailure combined with prefix-only ReusedK is the same event on the cut and the full block list;
+- round 281: selectedFreshScore_cut (AspisRR281Fresh.lean:24), cut invariance of the prefix-based count of fresh
+  failing submission blocks.
+The cut step of the lead route is DONE in substance.
+DECISION (lead): selectedFreshScore IS the per-campaign fresh score. Do not spend a round converting it to an indexed
+FreshK sum. The bound will be stated on selectedFreshScore.
+Next, and only this: prodNK at RoundKS2.Adv, its submission, answer and cut-read correspondences, and the pointwise
+step "selectedFreshScore(cut genNK) <= the KS campaign's fresh-failure count on prodNK".
+Status: target not yet established. Redirect resistance of observed proofs: not established.
