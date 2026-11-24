@@ -3,7 +3,6 @@ import AspisRRKS40Terminal
 
 /-! Accepted nodeC rows and terminal authentication share the same parsed run. -/
 set_option autoImplicit false
-set_option maxHeartbeats 800000
 noncomputable section
 namespace AspisRR.RoundKS54
 open FS FS2 FS2.Duplex
@@ -17,6 +16,8 @@ open AspisR1.OraclePortStoredAdmissionC4 AspisR1.OraclePortStoredDecisionDraftC4
 open AspisOneTx AspisR33 AspisR33.Run AspisRR.RoundKS14 AspisRR.Round50
 attribute [local instance] Classical.propDecidable
 
+-- The elaboration of this composed authentication theorem needs a larger heartbeat budget.
+set_option maxHeartbeats 800000 in
 theorem accepted_aligned_terminal (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State) (iv : State) (Q : Nat)
     (ha : (eval H (HitMass.original D (decision separatedNode) (canon P))).2.2 = true)
