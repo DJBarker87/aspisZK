@@ -10716,3 +10716,18 @@ the premise in this form; RR-KS must prove it.
 Next for RR-LEAN: finish (4a); (4b) the sum; (4c) the split premise as a Lean def in the form above, with Z defined
 structurally; (4d) RR_end_NK against it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 308 and 309 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (26 of 26); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 308: boundary alignment;
+- round 309, campaign_log_length_le (AspisRR309Reads.lean:17): the complete KS campaign log is no longer than the
+  complete genNK log. The worker correctly says this is the TOTAL-reads bound (Q), not the ask-position budget (Z).
+For Z: define askReads as the number of KS-log entries coming from ASK constructors of the CampNK term, structurally
+by the same recursion as prodNK, and bound it by AdvBudgetN / AdvReads (round 224). It is a count over the term, not
+over the log.
+Next, in order: finish (4a) (the selected block boundary equals the counted boundary); (4b) the sum; (4c) askReads <=
+Q_H. (4d) waits for RR-KS's generalised hit-mass form: state it as a premise def now; do not prove it here.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
