@@ -10191,3 +10191,17 @@ inside "some address a in kScore's support is a forged start with a hit", and ea
 kScore. So the mass is at most the sum over addresses of their first reader's weight times the hit probability, i.e.
 kScore itself, which kScore_le bounds by wA * (adversary first reads) + the passes' own charges.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 250 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: selected_pass_fresh_charged (AspisRR250Fresh.lean:16). An address absent before a selected pass and present
+in it has a verifier-origin first reader whose weight is in kScore. This is the fresh case. All three cases of
+forged_start_charged_once now exist separately: prefix readers (round 249), the fresh case (this round), and the
+excluded events.
+Also a compiled repeated-address counting example showing that per-submission counts are not first-occurrence counts.
+It supports the address-wise aggregation of the round 249 review and is not a counterexample.
+Not delivered: the unified forged_start_charged_once (the three cases joined to the forged-row witness), the
+address-deduplicated campaign event, and the mass bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
