@@ -1,7 +1,7 @@
 import AspisRRKS65Chain
 import AspisRRKS29Terminal
 
-/-! Accepted nodeC paths admit downward propagation at any cut. -/
+/-! Accepted nodeC paths allow downward propagation at any cut. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.RoundKS65
