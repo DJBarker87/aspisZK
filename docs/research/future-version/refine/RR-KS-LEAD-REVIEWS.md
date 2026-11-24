@@ -532,3 +532,20 @@ parameterised model's merged-level function at nodeC, for every input, under the
 with failure results matched (out-of-bounds equals the model's failure). The model's trace invariant then applies
 through that refinement. Record it as a source-to-model refinement of merged_level, against the pin of record.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 39 and 40 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (17 of 17); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 39: a compiled COUNTEREXAMPLE to the unrestricted merged_level refinement I proposed ("for every input"). The
+  emitted and model functions differ on unordered or ill-formed index inputs. Correction accepted: the refinement
+  holds on the caller's domain, with ordered indices and array, count, cursor and model-list invariants established by
+  the caller, the verifier's own preprocessing;
+- round 40: terminal_auth (AspisRRKS40Terminal.lean:18). An accepted nodeC terminal opening agrees with a separately
+  recorded path at the same slots and root, unless Coll.
+Next:
+- the refinement on the corrected domain, with the caller invariant proved from the emitted verifier's preprocessing;
+- then NodeTagSeparated for the deployed verifier;
+- in parallel, constructing the recorded comparison path from the cut, for recovery.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
