@@ -3992,3 +3992,19 @@ the withdrawal's borrow reads ARE the checkpoint's committed bytes). So the lane
 equal bytes, with round 86 B's decoders. Then (A3) and (B)-(E).
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 118 and 119 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (6 of 6 since the last landing) in X21; checker exit 0, "raised
+limits: none"; no co-author trailers.
+Delivered:
+- the full selected checkpoint lane state identified;
+- its account key differs from the two checkpoint write accounts, under table-key uniqueness;
+- the endpoint frame specialised to that lane, which the checkpoint therefore leaves unchanged;
+- identification with the withdrawal lane, GIVEN equal encoded reads.
+Remaining for (A2): the encoded-read equality itself. The lane account is not written by the checkpoint (frame), so
+the withdrawal's read of it = its bytes after the checkpoint (round 111 and Transactions13) = its bytes before (frame)
+= the checkpoint's own read (round 86's borrow observations). That is three equalities, all from existing results.
+Then (A3) and (B)-(E).
+Item 31 stays suspended.
+Status: target not yet established.
