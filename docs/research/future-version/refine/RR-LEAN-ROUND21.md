@@ -10084,3 +10084,16 @@ Delivered:
   accepted submission. The bridge to RootSplit.Reused for the selected submission is open.
 Not delivered: (c), the five-case composition, and ProverFirstPaid, FreshKS and the campaign bound for genNK.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 242 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: honest_first_read_reused_conditional (AspisRR242Honest.lean:15). The Reused bridge holds once the selected
+stored bytes and the visit are attached to an outcome-shaped trace, which is the form RootSplit.Reused reads (it is
+stated on a single-submission outcome, Round47.own).
+Shared obstruction: RootSplit.Reused has no genNK form. LEAD ROUTE: define ReusedK i, the Reused event of submission i
+of genNK. It mirrors RootSplit.Reused, reading submission i's stored bytes and the visits in pre directly from
+genNK_blocks, with no outcome-shaped trace. Prove the bridge to ReusedK from selected_drawn_root_committed, and use
+ReusedK in the freshness predicate for genNK. It is an excluded event of the same kind, charged in the same way.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
