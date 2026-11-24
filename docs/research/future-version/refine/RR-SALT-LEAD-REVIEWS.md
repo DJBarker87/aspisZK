@@ -591,3 +591,16 @@ to the terminal consumer must be generalised too.
 Next: generalised leaf and node events (tag and family parameters, with an erasure to the tagged address), their
 transport to the existing terminal consumer at the defaults, then genR3I with stage-by-stage replay equivalence.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 35 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (7 of 7); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- generalised tree events keeping arbitrary leaf data, family, node tag and marker, whose default projection keeps the
+  existing event's read list;
+- a recursive lemma: read-list and output equality with the stage program at any height.
+The one explicit premise, the structural projection in default_reads, is structural; it is not about the adversary.
+Not delivered: child-index validity, the marker-bearing indexed run, the transport of the full consumer predicate,
+genR3I and campaign replay. The vacuity warning stands.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
