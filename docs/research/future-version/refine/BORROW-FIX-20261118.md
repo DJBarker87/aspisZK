@@ -3700,3 +3700,23 @@ relative_whole_and_consistent53 path) over the images THIS checkpoint run writes
 checkpoint, lane roots from the written lanes. Then write the "Item 31 scope" paragraph for the owner. Item 31 stays
 suspended until that witness compiles.
 Status: target not yet established.
+
+## Lead review of rounds 90 and 91 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (9 of 9) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered, part (1) of the rounds 88-89 review:
+- checkpoint_run_observations91 (AspisCheckpointRunObservations91.lean:17) exposes the planned master and checkpoint
+  images, and requires write success ONLY at those images. These are observations at the run's own arguments, the
+  adopted form. Accepted.
+- Round 90's intermediate version also took an actualPlan premise identifying the planner result. Round 91's form
+  exposes the images directly and supersedes it.
+- The write observations are still not derived from item 32 (row R). That stays recorded as a remaining refinement;
+  it is not a blocker for the witness.
+Not delivered: part (2), the withdrawal composed over these images.
+Next, ONE deliverable: the composed witness.
+- Identify the generalised round-60 withdrawal witness's master and checkpoint images with this run's written
+  encodings.
+- Take the selected lane from the decoded checkpoint lanes, and the anchor = the written global root G (round 57).
+- Compile, list the premises by class, and write the "Item 31 scope" paragraph.
+Status: target not yet established.
