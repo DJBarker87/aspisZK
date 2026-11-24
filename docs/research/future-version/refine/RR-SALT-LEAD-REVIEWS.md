@@ -1030,3 +1030,18 @@ With rounds 71-89, every ingredient of the whole-visit consumer is in place: eve
 absolute indices, markers, roots, occurrence uniqueness, and leaf coverage in both directions.
 Next, ONE deliverable: the whole-visit consumer, assembled as one theorem. Then the nodeC terminal-event transport.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 90 and 91 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (33 of 33); checker exit 0; raised limits unchanged at the ten
+accepted entries; no co-author trailers.
+Delivered:
+- round 90: the visit's marker consumer clause, assembled;
+- round 91, shifted_node_in_build (AspisRRSalt91Node.lean:16): a node event in a shifted completed stage has an
+  absolute-index receipt in that stage's indexed build.
+Remaining for the whole-visit consumer:
+- the node-event clause: identify the stage of an ARBITRARY visit-level node event, as rounds 83 and 86 did for
+  markers and commits, with the same occurrence-uniqueness argument;
+- the saved-leaf clause;
+- then assembly.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
