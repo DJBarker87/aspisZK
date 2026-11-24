@@ -730,3 +730,17 @@ merged_member_recovery with:
 Next, ONE deliverable: nodeC_member_recovery, a copy of merged_member_recovery's proof shape at nodeC. Then compose it
 with terminal_auth.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 65 and 66 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (18 of 18); checker exit 0; raised limits are the two accepted
+declaration-scoped entries, none new; no co-author trailers.
+Delivered: AspisRRKS66Propagation (line 20). nodeC child-chain propagation into the accepted run's terminal log, with
+log consistency and path-read inclusion DERIVED from evaluation; they are no longer hypotheses, as the template
+required. Two hypotheses remain: a linked chain drawn from the accepted path, and its top input already in the cut.
+LEAD ROUTE for the remaining one. The cut is the log prefix before the commitment frame, and the root is what that
+frame commits. With round 60's child-before-node ordering outside the collision event, induct DOWN the chain from the
+root: each child is read before its parent, so every chain input precedes the frame and lies in the cut. The chain
+itself is the accepted path's node inputs (round 28 accepted_nodeC_paths). Then recover the committed values and
+compose with terminal_auth.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
