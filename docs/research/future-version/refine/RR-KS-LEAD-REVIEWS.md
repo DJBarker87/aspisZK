@@ -958,3 +958,108 @@ function exactly as round 62 parameterised the recovery tables, with the old-add
 decoder. Then decoder words at nodeC = nodeC-recovered words, by construction plus round 92's stability. After that:
 the bad-event implication, the separate-mass transport, the single-pass theorem, and item 3.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 95 and 96 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (5 of 5 since the last landing); checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered: the decoder's table representative and the commitment cut have the same node and leaf entries, and their
+lookups agree or expose two distinct cut entries with the same digest. The decoder side is now parameterised, as the
+rounds 93-94 route asked.
+Next:
+- map the lookup collision witnesses into the existing collision events (round 60's child event, round 85's masses);
+- lift the agreement through path and leaf recovery and to later decoder frames;
+- then the charged-hit implication and the separate-mass single-pass theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 97 and 98 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (12 of 12); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: successful node and leaf lookup and recovery persist into any containing recorded log, or the combined
+collision event occurs. Lifted to the parameterised decoder table at a later containing cut.
+Remaining at the call site: the actual decoder-frame cut CONTAINS the relevant commitment cuts. A cut is a log prefix,
+and the decoder frame comes later, so this is prefix monotonicity: frame_read40 / targets40 order (rounds 69-71). Then
+selected-word alignment, the charged-hit implication and the single-pass theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 99 and 100 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (15 of 15); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: accepted_prediction_recovery (AspisRRKS100Prediction.lean:20). For an accepted nodeC model run, a
+recorded frame that predicts a commitment root recovers the selected opening in its decoder table, unless an existing
+collision event occurs.
+Remaining: the actual decoder frame's root-prediction property. The decoder frame comes after the commitment frames
+in the transcript; targets40 (AspisOneTxRun.lean:227) gives each commitment frame's prediction, and round 71 derived
+it at nodeC. So the decoder frame inherits the prediction through the frame containing it. Then selected-word
+alignment, the charged-hit implication and the single-pass theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 101 and 102 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (17 of 17); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRKS102Frame.lean:19. Recovery at a recorded frame, or a targeted hit, a combined collision, or an
+EARLY UNPREDICTED frame. The hypotheses are acceptance and the first-read budget.
+Remaining: exclude the early-unpredicted case for the ACTUAL decoder frame. The transcript fixes the row order:
+commitment frames at OraclePortReachedRootsC6.frameRow k, all rows below 40, with the decoder frames at later rows. So
+the actual decoder frame comes after its predicting commitment frame by row index. Prove that order fact from
+frame_eq40 / chain_reads40 (AspisOneTxRun.lean). Then selected-word alignment, the charged-hit implication and the
+single-pass theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 103 and 104 (partial, Codex Terra workers, two-pass); a correction to the lead's hint (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRKS104Rows.lean:19, round 103's recovery applied to actual transcript frames at rows below 33. It
+keeps a prior-read alternative.
+CORRECTION. The worker is right that row order alone does not give first-occurrence order: a frame's bytes may be read
+earlier, by the adversary. The rounds 101-102 hint was too strong. The prior-read case has to be CLASSIFIED: either it
+is in the targeted-hit or combined-collision event set already charged (round 70: a fresh answer equal to an
+already-recorded target), or it is a real case that needs its own charge. Prove which. Also extend the frame-read
+lemma from rows below 33 to rows below 40 (chain_reads40 covers rows below 40).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 105 and 106 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (22 of 22); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRKS106Actual.lean:19, the recovery-or-prior-read alternatives extended to the actual first frame of
+every R33 row below 40.
+Still open: classifying the prior-read case (charged event or real case), and identifying actual frames with the
+decoder-view frames. The prior-read classification is the deciding question for this lane. The next brief names it
+as the ONE deliverable.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 107 and 108 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (24 of 24); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: an actual R33 row's first frame equals its 40-row decoder-view frame, for rows below 40.
+The prior-read case is still unclassified after two rounds. Next round: the classification ONLY. Either a compiled
+accepted-run example where the frame's bytes are read first by the adversary, which is then a real case needing a
+charge, or a proof that such a read makes the frame's committed root a targeted hit. If neither compiles, record
+exactly which step fails.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 109 and 110 (Codex Terra workers, two-pass): classification still open; RR-KS PAUSED for lead analysis (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (26 of 26); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: an honest-run oracle fact with no hypotheses. The legacy and nodeC zero-child node addresses get different
+answers, so no all-children oracle-equality transport can establish the nodeC fixture.
+The prior-read classification (rounds 103-110) is still open after four rounds of direct requests.
+LANE DECISION (lead): RR-KS is PAUSED. The lead will analyse the prior-read case before more worker rounds. The
+question: in an accepted nodeC run, can a commitment frame's bytes be first read by the adversary before the verifier
+reads that frame, and if so, is the committed root then a targeted hit? The lead writes the answer as a precise
+lemma statement, or as an example, and resumes the lane with it.
+State at the pause:
+- nodeC cut recovery complete;
+- word and law transport;
+- separated masses;
+- clean failure at most 2^-126;
+- decoder tables parameterised;
+- recovery at actual rows below 40 with the prior-read alternative.
+RR-LEAN stays paused behind this lane.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
