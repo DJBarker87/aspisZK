@@ -612,3 +612,18 @@ Round 50's boundary is accepted: round 40 authenticates a SUPPLIED comparison pa
 the old node grammar. Next, ONE deliverable: build the comparison path from the cut at nodeC (port the old cut-recovery
 construction to the nodeC grammar), then apply round 40.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 51 and 52 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (2 of 2); checker exit 0, "raised limits: none"; no co-author trailers.
+Round 51's compile put the item-29 package first, as round 40 requires; the checker does not classify that order as
+X20, which is expected.
+Delivered:
+- round 51: the nodeC comparison path built from indexed layers;
+- round 52: AspisRRKS52Trace, with no hypotheses: that path's trace equals the recursively enumerated node inputs from
+  an indexed cut.
+The dependency gap of rounds 49-50 is closed; round 40 imports correctly.
+Next: link the accepted run's actual commitment cut to the indexed layer (round 48's accepted_aligned gives the parsed
+values and rows), show its node inputs are in the terminal log (round 29), then apply round 40's terminal_auth to
+recover the committed values. After that, item 2.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
