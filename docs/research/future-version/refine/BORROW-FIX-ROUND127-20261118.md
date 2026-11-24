@@ -1,0 +1,17 @@
+# BORROW-FIX round 127
+
+[`checkpoint_selected_images127`](../lean/refine/AspisCheckpointSelectedImages127.lean#L19) proves a conditional local source-helper join: the selected decoded lane equals the withdrawal input lane, and the two withdrawal encodings equal the checkpoint plan's master and checkpoint images. The [full statement](BORROW-FIX-ROUND127-20261118-evidence/STATEMENT.md) records every argument and hypothesis. The proof combines `checkpoint_selected_withdraw124` and `checkpoint_images121`, using encoder determinism for the image equalities. It does not instantiate the existential endpoint or the class witness, construct transactions, or prove a composed refinement.
+
+The hypotheses `unique`, `ckKey`, `wKey`, `frame`, `committed`, `ce`, `cs`, `ct`, `ccarried`, `centry`, `cindex`, `cborrow`, `cread`, `preprocess`, `different`, `we`, `ws`, `wt`, `transactions`, `owner`, `wentry`, `wcarried`, `windex`, `wborrow` and `wread` are the account identity, transaction, runtime and physical borrow observations used by round 124; their classification is given in [round 124](BORROW-FIX-ROUND124-20261118.md). `decoded` is the decoded-lane list produced by round 123. `row` is the adopted slice comparison contract. `cn`, `wn`, `wrange`, `cirange`, `wirange`, `crange`, `wroot`, `cf`, `wf`, `cv` and `wv` are the nonzero, range, canonicality and validation conditions for the two lane decoders. `laneMaster`, `laneId`, `laneBump` and `laneTree` identify the withdrawal witness's lane fields. `asset` fixes the withdrawal's asset id. `hp`, `hm` and `hc` are the checkpoint plan and its successful encodings; `withdrawMaster` and `withdrawCheckpoint` are the withdrawal-side encoder successes in the displayed common form. They are intermediate witness facts to be instantiated, not discharged execution observations. All other arguments are values. The observations and witness facts have not been shown jointly satisfiable.
+
+The adopted call-site rule is owner item 32 and the array rows are owner item 33. The successful axiom audit contains `propext`, `Classical.choice`, `Quot.sound` and these pinned emitted externals: `solana_pubkey.Pubkey` (SdkTypeModels); `alloc.rc.Rc`, `core.cell.Ref`, `core.cell.RefCell`, `solana_account_info.AccountInfo.try_borrow_data` and `core.cell.Ref.Insts.CoreOpsDerefDeref.deref` (S2TrustedSdkBorrow); `solana_sdk_ids.system_program.id` (SdkConstant); and `Slice.Insts.CoreCmpPartialEqArray.ne` (CoreArraySliceOps). The latter has the explicit `row` contract. The first compile failed in result-equality elimination; the corrected proof uses the existing injectivity lemmas. [Receipts](BORROW-FIX-ROUND127-20261118-evidence/COMPILES.json) record the failed and successful focused attempts. The X21 dependencies were reused; the runner's recorded revision was stale, and the receipt names the merged source parent.
+
+## Item 31 scope
+
+The helper has not yet applied `checkpoint_withdraw_class125` to the same values yielded by `checkpoint_run_endpoint_lanes123`; the equalities, account identity, selected route and successful encodings remain to be instantiated in one construction. Both `TxClass58` memberships, the `sequence_solvency58` application, and a concrete real-shaped joint satisfier remain open. Item 31 remains suspended.
+
+Next, instantiate this helper with the endpoint and withdrawal existential witnesses, including their common keys, bump, lane and root, then construct the two transaction classes and the concrete joint witness.
+
+landing check exits 0.
+
+Status: target not yet established.
