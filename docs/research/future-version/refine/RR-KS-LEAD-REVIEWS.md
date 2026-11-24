@@ -1032,3 +1032,14 @@ Still open: classifying the prior-read case (charged event or real case), and id
 decoder-view frames. The prior-read classification is the deciding question for this lane. The next brief names it
 as the ONE deliverable.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 107 and 108 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (24 of 24); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: an actual R33 row's first frame equals its 40-row decoder-view frame, for rows below 40.
+The prior-read case is still unclassified after two rounds. Next round: the classification ONLY. Either a compiled
+accepted-run example where the frame's bytes are read first by the adversary, which is then a real case needing a
+charge, or a proof that such a read makes the frame's committed root a targeted hit. If neither compiles, record
+exactly which step fails.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
