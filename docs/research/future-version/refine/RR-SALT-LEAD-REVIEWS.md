@@ -541,3 +541,66 @@ Next: ONLY the satisfier. Exhibit one tape, oracle and adversary of genR3S' for 
 hold (a submitted forgery whose start is a saved honest leaf), on each branch: all 8 attempts, the stopping attempt,
 pre-touched addresses. If it is impossible, compile why.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 31 (Codex Terra worker): the satisfier is impossible on genR3S' (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author trailers.
+FINDING (compiled, AspisRRSalt31NoMarker.lean:33): every campaign invocation of genR3S' lacks the treeBuilt marker that
+the terminal event requires. So both missing-label arms are EMPTY for every tape, oracle, campaign and decoder, on all
+branches. genR3S' records leaf saves but not the tree-built marker, so the vacuity persists. No terminal bound on
+genR3S' may be stated or cited.
+Next: genR3M, genR3S' with the treeBuilt marker emitted wherever genN emits it, at the end of each honest tree build.
+Prove observation equivalence and replay as before, then the joint satisfier on every branch.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 32 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none";
+no co-author trailers.
+FINDING (AspisRRSalt32NodeGap.lean): the stage saves of genR3S' contain no internal-node events, and appending a
+treeBuilt marker does not create any. A faithful root reference needs the node events and their indices. Rounds 23,
+31 and 32 have each found one more missing event class in the hand-built instrumentation (saves, the marker, nodes).
+LEAD ROUTE: stop adding events one class at a time. Build each tree stage of genR3 on genN's own instrumented tree
+build (Round77.buildProgram and its Instrumented events), which already emits saves, node events and the treeBuilt
+marker in query order. Instantiate it at the stage's family tag and salt, and prove observation equivalence with
+genR3's value-level stage (same erased program and log).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 33 (partial, Codex Terra worker): correction of the lead's route (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author trailers.
+Correction of my round 32 route, accepted:
+- Round77.buildProgram is the later chain program, not the tree builder. I misnamed it.
+- genN's indexed tree is fixed at node tag 0x12 and completion marker C1. A compiled counterexample shows that for any
+  other node tag its one-level program has a different oracle log, so direct substitution is wrong.
+The corrected route: generalise genN's indexed tree and its events (saves, nodes, marker) to a stage family, a node tag
+and a marker parameter, prove that at (0x12, C1) it is genN's tree, and build genR3I on the generalised tree.
+Not delivered: genR3I, the satisfier and the terminal bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 34 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (5 of 5); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- the parameterised indexed tree specialises to the existing tree at tag 0x12 with family and marker C1;
+- traversal at arbitrary leaf addresses equals the tagged perfect-tree program.
+FINDING: the existing structured event types are genN-specific. The node event erases to the fixed node address, so it
+cannot represent a node query with another tag, and the indexed leaf fixes its payload and family tag. The terminal
+consumer reads these types, so generalising the tree alone is not enough. The event representation and its transport
+to the terminal consumer must be generalised too.
+Next: generalised leaf and node events (tag and family parameters, with an erasure to the tagged address), their
+transport to the existing terminal consumer at the defaults, then genR3I with stage-by-stage replay equivalence.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 35 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (7 of 7); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- generalised tree events keeping arbitrary leaf data, family, node tag and marker, whose default projection keeps the
+  existing event's read list;
+- a recursive lemma: read-list and output equality with the stage program at any height.
+The one explicit premise, the structural projection in default_reads, is structural; it is not about the adversary.
+Not delivered: child-index validity, the marker-bearing indexed run, the transport of the full consumer predicate,
+genR3I and campaign replay. The vacuity warning stands.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
