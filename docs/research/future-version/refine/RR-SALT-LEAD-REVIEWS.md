@@ -889,3 +889,25 @@ Next:
 - transport the missing-label terminal event to the nodeC verifier and bound its mass;
 - then item 7, the joint satisfier, which lifts the vacuity warning.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 72 and 73 (partial, Codex Terra workers, two-pass): a counterexample in the installed construction (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (32 of 32); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 72: stage event witnesses;
+- round 73: concatenated reads agree with the complete oracle, and received answers with oracle fallback agree
+  throughout each campaign visit.
+FINDING (round 73, compiled). A two-stage, height-0 counterexample to whole-run validity of the installed events:
+the second stage's marker keeps a ZERO-BASED pointer into its own stage, while the consumer expects an ABSOLUTE event
+index. This is a defect in the instrumented construction (rounds 62-66), not in the protocol. The worker correctly
+does not claim it for a height-18 campaign visit. It must still be fixed, not argued away: the construction has to be
+right for every shape.
+Accepted correction: an OFFSET-AWARE installed-event construction. Each stage's indices and its marker pointer are
+shifted by the number of events before it.
+Required:
+- re-prove instrumented and installedCall replay (public reads and outcome unchanged; offsets touch only private
+  events);
+- re-prove the round 71 visit identification up to the shift;
+- prove absolute-index validity over the concatenated run.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
