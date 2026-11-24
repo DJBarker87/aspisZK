@@ -656,3 +656,14 @@ The record lists the ten remaining obligations up to RR_end_R3:
 10. the size table.
 Progress is now measured against this list, one or two items per round. The vacuity warning stands until item 7.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 40 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0, "raised limits: none"; no co-author trailers.
+Progress on the ten-item list:
+- item 1, part: stage_received_of_agreement. A stage leaf receives its recorded label, including at repeated
+  addresses, when the starting cache and the structured reads agree with the complete oracle. The agreement for the
+  indexed campaign is open.
+- item 2, part: stageBuild, a candidate indexed consumer build, with its root event index and value proved. Lookups and
+  recursive child validity are open.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
