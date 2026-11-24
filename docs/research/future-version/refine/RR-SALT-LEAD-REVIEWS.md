@@ -793,3 +793,18 @@ Item 3 is complete at stage level. Next is item 4: genR3I at nodeC, then dischar
 campaign visits (cache agreement from round 43; root equality from the campaign's own install). Then the terminal
 predicates.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 60 and 61 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7 in the branch comparison after the merge); checker exit 0,
+"raised limits: none"; no co-author trailers.
+Delivered:
+- round 60: at nodeC, the tree program's result equals the stage grammar's computed root, and a stage built at a
+  campaign visit satisfies the stage consumer with that root. This discharges the root-equality hypothesis of round 59
+  for constructed stages.
+- round 61: the campaign parameterised by node address, equal to the existing campaign at the old address, with cache
+  agreement at its visits.
+Both of round 59's hypotheses are now discharged at visits of the uninstrumented campaign.
+Next, item 4: genR3I at nodeC must INSTALL the indexed stage events and the marker as it runs, and replay the
+uninstrumented campaign's execution (same submissions, same answers). Then the terminal predicates and item 7.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
