@@ -836,3 +836,24 @@ Everything genR3I needs is now in place. Next, ONE deliverable: define genR3I as
 each call replaced by its installed call, and prove the campaign-wide replay by induction over submissions, from
 installedCall_replay. Then the nodeC consumer and terminal predicates at genR3I's visits.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 66 and 67 (partial, Codex Terra workers, two-pass): genR3I and its replay (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered, with no propositional hypotheses:
+- round 66: the installed campaign (genR3I), defined, with cache agreement at its visits;
+- round 67: campaign_replay (AspisRRSalt67End.lean:29). For every complete oracle and node-address function, nodeC
+  included, the installed and uninstrumented campaigns have the same ordered oracle reads and the same public
+  outcome. The proof is an adaptive induction over submissions.
+Items 4 and 5 are done at the level of public replay.
+REVIEW POINT. The campaign's TERMINAL verifier is still dV_aspisR33, the old-node verifier, while the tree builds are
+parameterised. A replay at nodeC with an old-format terminal check is not the deployed configuration: the deployed
+verifier hashes nodes as nodeC (RR-KS rounds 10 and 33).
+Next:
+- parameterise the terminal verifier by the node address, using RR-KS round 14's parameterised decision (read it
+  from the rr-ks branch with git show);
+- re-run campaign_replay over it;
+- identify the installed events at nodeC visits with round 53's valid stage construction;
+- then the terminal predicates and item 7, the joint satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
