@@ -3763,3 +3763,30 @@ into one compiled theorem. Then the pre-write and post-write observation consist
 and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 96 and 97 (Codex Terra workers, two-pass): a modelling finding, and where the join belongs (soundness lead, session zk-a9, 24 November 2026)
+
+Compiles recognised (18 of 18); checker exit 0, "raised limits: none"; no co-author trailers.
+FINDING (round 96 compiled checkpoint_borrow_conflict96; round 97 audit). Composing the checkpoint run and the
+withdrawal over ONE shared data cell derives False. The withdrawal's borrow contract quantifies over every successful
+read of the cell, so the pre-write decode (read by the checkpoint) and the post-write decode (read by the withdrawal)
+would have to be equal. The worker correctly says this does not show that the real execution fails.
+LEAD DIAGNOSIS. This is the wrong composition layer, not a protocol issue.
+- The Layer 1 contracts (borrow, data cell, AccountInfo) describe ONE invocation. A data cell is per invocation.
+- The checkpoint and the withdrawal are two separate TRANSACTIONS. Each has its own invocation, account infos and
+  cells.
+- The link between them is Layer 2: the physical account state threaded by Transactions13, i.e. the checkpoint
+  transaction's post-state image is the withdrawal transaction's pre-state image.
+- That is exactly thread_obligation43, the GAP 2 of the round 43 review: a joint witness where one transaction's
+  post-state and the next one's pre-state agree, except on fee payers and nonce accounts.
+ROUTE for the join:
+- (1) keep the two Layer 1 witnesses separate, each with its own invocation and cells: round 91's checkpoint run and
+  the generalised round-60 withdrawal;
+- (2) prove that the checkpoint transaction's physical post-state on the master and checkpoint accounts equals the
+  planned images (round 91's writes, through the adopted write and copy rows);
+- (3) take those images as the withdrawal transaction's physical pre-state (Transactions13 threading), and the
+  withdrawal's observations at those images;
+- (4) apply sequence_solvency58 / layer2 to the two-transaction history.
+No single cell is shared, so there is no conflict. Then the premise audit and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
