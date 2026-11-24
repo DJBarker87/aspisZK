@@ -10278,3 +10278,18 @@ Remaining for the port of freshKS_pointwise_G:
 - the extractor bank-abort allowance, as in round 224's ksEpsG.
 Then the mass bound and the figures.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 258 and 259 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (6 of 6); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 258: the extractor's 2^-126 bank-abort allowance isolated for an arbitrary model run, given the terminal checks
+  and no classifier hit;
+- round 259: failure_le_hit_add_bank. Extractor failure is at most a classifier-hit indicator plus the bank-abort
+  allowance, given the terminal checks.
+Size: 2^-126 per submission, i.e. 2^-26 units per submission, which is negligible against (Q_H + k).
+Remaining, per genNK submission: the terminal checks, and the conversion of a classifier hit into an eligible
+forged-row hit, the selected-prefix attachment. Then compose with forged_row_answer_union (round 257), the mass bound
+and the figures.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
