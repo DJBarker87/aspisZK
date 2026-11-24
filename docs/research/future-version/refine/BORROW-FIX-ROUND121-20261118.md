@@ -1,0 +1,15 @@
+# BORROW-FIX round 121
+
+Two focused source-helper theorems compiled; the composed withdrawal witness remains open. The [full statements](BORROW-FIX-ROUND121-20261118-evidence/STATEMENTS.md) and [compile receipts](BORROW-FIX-ROUND121-20261118-evidence/COMPILES.json) give the exact claims and evidence.
+
+[`checkpoint_images121`](../lean/refine/AspisCheckpointImages121.lean#L13) identifies both successful planned encodings with the round-60 master and checkpoint values at sequence 0, successor 1 and the same `laneSequences82 lanes`. Its hypotheses are the asset-id condition and successful first-checkpoint pure plan and two encodings. These are source-run and domain conditions. It does not establish the successful run or identify withdrawal accounts. It combines the two round-94 encoding results with the round-116 array equality.
+
+[`checkpoint_withdraw_class121`](../lean/refine/AspisCheckpointWithdrawClass121.lean#L24) instantiates `tx_class60_withdrawalV1` with those sequences and uses `master_codec64`, removing the separate master-codec premise. It retains the round-60 account, SDK, runtime and observation conditions, including those nested in `ClassTail60` and `TxTail60`; their detailed classification is in [round 60 premises](BORROW-FIX-ROUND60-20261118-evidence/PREMISES.md). Its additional explicit bound is that every planned lane sequence is at most 1048576. Its other explicit conditions are the canonicality of the six digests and previous digest, anchor equality, empty-root and tree validity/shape, tree index 2, nonzero delay, public-key construction, fixed and total key observations, option contracts, account and guard uniqueness, program-key distinctions, System identity and System/token distinction. The existential continuation still requires nonzero bindings and `hints.next_page = 0`; the class tail retains the withdrawal execution observations. These are domain, codec, SDK, account and runtime conditions, not a constructed joint execution. Items 32 and 33 are adopted; this specialization uses the round-60 theorem and its contracts.
+
+The class theorem does not yet identify the selected checkpoint lane, its account key, the withdrawal tree, or the two actual transaction endpoints. Neither theorem establishes a source-to-model refinement or the joint satisfier. The printed external dependencies match the round-60 class theorem's [axiom audit](BORROW-FIX-ROUND60-20261118-evidence/AXIOMS.md); their trust rows are those in the Pool externals trust map. The image theorem uses only the three logical axioms. The receipt revision is the merged parent; the runner's revision marker predates it.
+
+Next join the class witness to `checkpoint_selected_lane120` and the round-86 branches, match the round-60 account keys and encoded images to the round-109 endpoint using `checkpoint_images121`, then construct the two `TxClass58` members and apply `sequence_solvency58`. Construct and audit a real-shaped joint tuple and write the Item 31 scope paragraph. Item 31 remains suspended.
+
+landing check exits 0.
+
+Status: target not yet established.

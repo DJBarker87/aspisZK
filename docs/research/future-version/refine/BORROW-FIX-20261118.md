@@ -3992,3 +3992,97 @@ the withdrawal's borrow reads ARE the checkpoint's committed bytes). So the lane
 equal bytes, with round 86 B's decoders. Then (A3) and (B)-(E).
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 118 and 119 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (6 of 6 since the last landing) in X21; checker exit 0, "raised
+limits: none"; no co-author trailers.
+Delivered:
+- the full selected checkpoint lane state identified;
+- its account key differs from the two checkpoint write accounts, under table-key uniqueness;
+- the endpoint frame specialised to that lane, which the checkpoint therefore leaves unchanged;
+- identification with the withdrawal lane, GIVEN equal encoded reads.
+Remaining for (A2): the encoded-read equality itself. The lane account is not written by the checkpoint (frame), so
+the withdrawal's read of it = its bytes after the checkpoint (round 111 and Transactions13) = its bytes before (frame)
+= the checkpoint's own read (round 86's borrow observations). That is three equalities, all from existing results.
+Then (A3) and (B)-(E).
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 120 and 121 (partial, Codex Terra workers, two-pass): (A3) delivered (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (10 of 10) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- checkpoint_images121 (AspisCheckpointImages121.lean:13): both planned encodings equal the round-60 values, over one
+  planned lane-sequence array;
+- checkpoint_withdraw_class121 (AspisCheckpointWithdrawClass121.lean:24): the withdrawal class theorem specialised to
+  sequence 0, successor 1 and that array, with the master-codec premise discharged by master_codec64. This is (A3).
+Next: the join of the specialised class with the selected checkpoint lane (the round 118-121 encoded-read equality)
+and the transaction endpoints; then (B) and (C), the two TxClass58 members; (D) sequence_solvency58; (E) the
+real-shaped joint satisfier and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 122 and 123 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (13 of 13) in X21 (peak 4.93 GB, swap 0); checker exit 0, "raised
+limits: none"; no co-author trailers.
+Delivered: checkpoint_run_endpoint_lanes123 (AspisCheckpointRunEndpointLanes123.lean:20), the ordered decoded lane
+values from the same checkpoint construction as the endpoint.
+Next: connect those lanes to the specialised withdrawal witness (checkpoint_withdraw_class121), including its lane
+bump; then (B) and (C), the TxClass58 members; (D) sequence_solvency58; (E) the concrete joint satisfier, on the
+pattern of RR-SALT round 108: concrete small values, expanding one constructor; then the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 124 and 125 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (20 of 20) in X21 (8 GiB cap); checker exit 0; no co-author trailers.
+Raised limits: one declaration-scoped "set_option maxHeartbeats 800000 in". Its comment gives the reason: it composes
+twelve proved targets, the registry domain theorem and seventeen-account tables; the default 200000 ends in a whnf
+timeout; the digests are separate parameters, and no concrete hash, tree or recurrence is reduced. It is the same
+declaration form accepted in round 53. Accepted.
+Delivered: checkpoint_withdraw_class125 (AspisCheckpointWithdrawClass125.lean:24), the bump-preserving withdrawal
+witness specialised to first-checkpoint values, with the master codec supplied.
+Next: join it to the checkpoint's decoded selected lane (round 123) and the written images (round 121). Then (B) and
+(C), the TxClass58 members; (D) sequence_solvency58; (E) the concrete joint satisfier on the RR-SALT round 108
+pattern; then the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 126 and 127 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (21 of 21) in X21 (8 GiB cap, swap 0); checker exit 0; the one raised
+limit is the declaration-scoped entry accepted in rounds 124-125; no co-author trailers.
+Delivered: checkpoint_selected_images127 (AspisCheckpointSelectedImages127.lean:19), a conditional join. Under the
+physical-read, lane-field and encoding premises, the selected decoded lane = the withdrawal input lane, and the
+withdrawal's master and checkpoint images = the planned images. The premise classification is in the round 127
+record.
+Next: discharge those premises by instantiating with the SAME round 123 endpoint and round 125 witness; then (B), (C),
+(D), (E) and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 128 and 129 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Round 128 accepted: withdrawal account bytes identified. Compiles recognised (22 of 22) in X21; checker exit 0; the
+raised limit is the accepted declaration-scoped entry; no co-author trailers. Round 129 produced no file.
+Next, ONE instantiation: the round 123 endpoint and the round 125 withdrawal witness TOGETHER. Identify the
+nullifier-routed lane and the index-2 tree with the selected decoded checkpoint lane, connect their physical-read
+observations, and match the witness's key bytes and encoded images to the checkpoint's. Round 127's
+checkpoint_selected_images127 is the conditional form; this round supplies its premises. Then (B)-(E).
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 130 and 131 (Codex Terra workers, two-pass): no theorem; BORROW-FIX PAUSED (soundness lead, session zk-a9, 24 November 2026)
+
+No file in either round. The joint instantiation of the round 123 endpoint and the round 125 witness has not started
+in three passes (129-131).
+LANE DECISION (lead): BORROW-FIX is PAUSED. It resumes when the lead has written a concrete statement of the joint
+instantiation lemma: its exact conclusion, and which conjunct of each witness supplies each premise of
+checkpoint_selected_images127. That is lead work, not worker work.
+State at the pause: the checkpoint side is complete to the committed endpoint (rounds 86-109, 123); the withdrawal
+side is specialised to the first checkpoint (rounds 121, 125); the conditional join exists (round 127).
+Remaining: the instantiation, (B)-(E), and the "Item 31 scope" paragraph. Item 31 stays suspended.
+Status: target not yet established.

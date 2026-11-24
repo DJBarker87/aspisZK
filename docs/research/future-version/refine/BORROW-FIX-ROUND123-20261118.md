@@ -1,0 +1,13 @@
+# BORROW-FIX round 123
+
+[`checkpoint_run_endpoint_lanes123`](../lean/refine/AspisCheckpointRunEndpointLanes123.lean#L20) is a local source-to-committed-endpoint helper on the first-checkpoint, program-owned reuse path. Its [full statement](BORROW-FIX-ROUND123-20261118-evidence/STATEMENTS.md) retains the round-109 conclusion and additionally exposes the ordered eight decoded lane values from the same construction. In particular, the array used for planning is the array of the eight lane states decoded from this table. The proof retains the equality `hl` supplied by `checkpoint_decoders_on_table86`; it does not prove an independently instantiated withdrawal, a source-to-model refinement, or a joint satisfier.
+
+The hypotheses are individually stated in the full statement. Through `nativeId` they are the round-91 invocation, account identity, codec, borrow, read, metadata, PDA, allocation, binding, rent and domain conditions classified in [round 91](BORROW-FIX-ROUND91-20261118.md). `eachRef` and `mapRow` use the adopted item-33 rows. The two write-success observations concern the constructed images and remain assumptions; item 32 adopts row R. `rootExec`, `cells`, `carried`, `entry` and `sites` are physical execution and observation conditions, including the AccountWriteBoundary occurrences; the transaction conditions are `t`, `committed`, `rootEnumeration`, `soleRoot` and `threading`. Their joint satisfiability is not established.
+
+The [compile receipts](BORROW-FIX-ROUND123-20261118-evidence/COMPILES.json) record both attempts. The first exited 1 because the closing namespace name was not updated; the second corrected the source and exited 0. Prior compiled dependencies were reused. The logical axioms are `propext`, `Classical.choice` and `Quot.sound`; the emitted external constants and their trust-row mappings are listed in [round 89](BORROW-FIX-ROUND89-20261118.md). No unchanged compile was repeated.
+
+The new equality supplies the decoded-array premise of `checkpoint_selected_state122` for the checkpoint endpoint's own lanes. The selected borrow, account index and key observations still need to be instantiated at that run and the withdrawal witness. The round-121 class statement exposes the withdrawal lane's master, tree, routed ID and encoded image, but does not explicitly expose the lane bump; round 60 constructs the lane with that bump internally. Connecting the full selected state to the class witness requires carrying or deriving that equality, followed by the transaction endpoints, both `TxClass58` members, `sequence_solvency58`, and a concrete joint-satisfiability audit. Item 31 remains suspended; no composed withdrawal witness is established.
+
+landing check exits 0.
+
+Status: target not yet established.
