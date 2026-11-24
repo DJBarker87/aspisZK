@@ -3886,3 +3886,23 @@ With AtSitesCk, round 102's checkpoint_write_frame102 gets its occurrences; then
 composition.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 106 and 107 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (25 of 25) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 106, AtSitesCk106 and checkpoint_sites_frame106 (AspisCheckpointSites106.lean:13, :33). The occurrence premise
+  is built from the round 104-105 route's adopted rows: the join 4(c,d) root/event order and endpoints, and two
+  AccountWriteBoundary write occurrences, guarded by the actual plan, preparation and run. Classification accepted.
+- round 107: checkpoint_observed_frame107 (AspisCheckpointObservations107.lean:28) derives the two planned images and
+  the data frame from entry-cell reads and the planned write observations; checkpoint_endpoint107
+  (AspisCheckpointEndpoint107.lean:18) connects a sole committed root's post-state to the transaction's after-state.
+The pieces of Statement_checkpoint and the plug now exist separately.
+Next, ONE deliverable:
+- instantiate them at the round-91 run, i.e. its plan, preparation, write observations and the round-104 cells;
+- state and prove Statement_checkpoint and the checkpoint Layer 2 plug;
+- then the two-transaction composition with the withdrawal and sequence_solvency58, with the joint-satisfiability
+  audit.
+Item 31 stays suspended.
+Status: target not yet established.
