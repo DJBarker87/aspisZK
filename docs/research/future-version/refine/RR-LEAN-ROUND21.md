@@ -10501,3 +10501,23 @@ Prove, in order:
 - (ii) the KS campaign log under prodNK equals genNK's log up to the cut;
 - (iii) the submissions and verdicts are the same.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 284 and 285 (partial, Codex Terra workers, two-pass): the replay corrected to be occurrence-aware (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0; "raised limits: none"; no co-author
+trailers. The receipts are still appended to RR-LEAN-ROUND276-RECEIPTS.json; recognised, but not as briefed.
+Delivered:
+- round 284, AspisRR284Cache.lean:10: cached-replay facts, and an observation that corrects the lead's route.
+  Answering "every query found in L from L" BY ADDRESS mismatches the log when genNK reads the same address twice,
+  because the oracle log records each occurrence.
+- round 285, replay_prefix (AspisRR285Replay.lean:18): given an exact ordered log prefix, the replay consumes each
+  recorded occurrence IN ORDER, and preserves the remaining reads and the output.
+Correction accepted. prodNK's invocation j replays the ordered KS log prefix occurrence by occurrence, not by address
+lookup. This is simpler, and it gives log equality directly.
+Next:
+- the concrete genNK prefix invariant: the KS log before invocation j is exactly genNK's ordered log up to submission
+  j-1;
+- prodNK, defined with replay_prefix;
+- the log, submission and verdict correspondences by induction on j;
+- then the pointwise comparison and the split premise.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
