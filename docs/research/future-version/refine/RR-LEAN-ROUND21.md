@@ -10252,3 +10252,14 @@ win outside the excluded events is a fresh-start hit, used by mean_freshKS_N_G a
 freshKS_pointwise_G to the prefix of submission i of genNK, using prover_first_paidK in place of ProverFirstPaid, then
 take the union over submissions through logged_hit_address_union.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 255 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: paid_first_hit_union (AspisRR255PaidUnion.lean:22), a pointwise union bound over distinct addresses whose
+first reader is the adversary or a verifier pass.
+Not delivered: the port of freshKS_pointwise_G (win to forged-start hit for a submission prefix) that the brief asked
+for first, the mass bound and the figures.
+Process change: two consecutive passes (rounds 256 and 257) with one lead review, each continuing from the latest
+record, with the port first.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
