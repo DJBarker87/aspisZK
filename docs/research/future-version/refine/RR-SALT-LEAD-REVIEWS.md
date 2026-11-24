@@ -960,3 +960,20 @@ Delivered:
 Next: assemble the whole-visit consumer from rounds 71-79; then the nodeC missing-label terminal transport and its
 mass; then item 7, the joint satisfier, which lifts the vacuity warning.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 80 and 81 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (16 of 16); checker exit 0; no co-author trailers. Raised limits:
+[('set_option maxRecDepth 4096 in', 10)]. The three new ones are declaration-scoped with reasons, the same as before.
+Accepted.
+Trend note: ten raises so far, all for elaborating the same nested campaign and indexed-tree expression. Before
+adding more, wrap that expression in a named definition: a def for the campaign visit and stage list, with
+characteristic lemmas. Later statements then mention the name and not the unfolded term. That removes the cause rather
+than raising the limit each round.
+Delivered:
+- round 80: rooted visit witnesses;
+- round 81 (AspisRRSalt81Marker.lean): every constructed stage at an actual nodeC visit has a valid tree, and its
+  completion marker comes after its root event.
+Next: identify the stage containing an arbitrary marker at its actual event index, then same-instance cross-stage leaf
+coverage; this finishes the whole-visit consumer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
