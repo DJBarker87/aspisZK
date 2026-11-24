@@ -3720,3 +3720,23 @@ Next, ONE deliverable: the composed witness.
 - Take the selected lane from the decoded checkpoint lanes, and the anchor = the written global root G (round 57).
 - Compile, list the premises by class, and write the "Item 31 scope" paragraph.
 Status: target not yet established.
+
+## Lead review of rounds 92 and 93 (Codex Terra workers, two-pass): no theorem; the join split into four lemmas (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round. Checker exit 0, "raised limits: none"; no co-author trailers. (The first launch of
+rounds 92-93 was stopped within a minute because of a lead brief error, a placeholder collision, and relaunched with
+corrected briefs.)
+Useful finding (round 93):
+- the direct round-53 witness fixes checkpoint sequence 1 and an uncheckpointed master, while the first-checkpoint run
+  writes sequence 0 and an updated master. So round 53 is the WRONG witness to compose.
+- The generalised round-60 witness supports those values, and round 64 discharges its master-codec premise.
+The composition target is therefore the round-60 witness.
+Next, FOUR lemmas, each compiled on its own before the join:
+- (a) the round-60 witness's master image = round 91's planned master image;
+- (b) its checkpoint image = round 91's planned checkpoint image, sequence 0;
+- (c) the selected withdrawal lane's root = the corresponding decoded checkpoint lane root (round 86 B);
+- (d) the withdrawal anchor = the written global root G (rounds 57-58: Global57, lane_path57, leaf_to_global58);
+- then the join, the premise audit (pre-write and post-write account observations consistent), and the "Item 31
+  scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
