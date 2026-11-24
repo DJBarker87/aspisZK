@@ -905,3 +905,19 @@ Next:
 - combined with the separate collision masses, that is the single-pass theorem at nodeC;
 - then item 3: campaign_D4 in the ask/honest split form. RR-LEAN is paused waiting for exactly this.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 87 and 88 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (41 of 41); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- the clean nodeC extraction branch (round 87);
+- its extraction-failure mass is at most 2^-126 (round 88), with a pointwise bound carrying SEPARATE indicators for the
+  two collision events and the transcript hit.
+2^-126 is 2^-26 units of 2^-100 per pass, a negligible constant per submission.
+Next:
+- cover the enriched transcript hit by the charged prefix, i.e. the hit is a decoder-first read already charged at
+  verifierCharge40 or at the adversary's reads;
+- average and transport, giving the single-pass theorem at nodeC;
+- then item 3, campaign_D4 in the ask/honest split form. RR-LEAN is paused waiting for it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
