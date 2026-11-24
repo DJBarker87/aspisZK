@@ -10033,3 +10033,27 @@ sampler-origin read, which disposes of the sampler case of the five.
 Not delivered: the five-case theorem itself, which combines the first occurrence with prefix_honest_forged_binding and
 the earlier pass's charge; ProverFirstPaid and FreshKS for genNK; the campaign bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 238 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: prefix_read_classified (AspisRR238Prefix.lean:33). For an identified earlier read, it combines
+sampler_not_decodable with prefix_honest_forged_binding, under the existing decodability, inertness, budget and
+selected-row conditions.
+Not delivered:
+- the first-occurrence extraction;
+- charging the earlier verifier pass;
+- turning the honest-root witness into Reused;
+- ProverFirstPaid, FreshKS and the campaign bound for genNK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 239 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: first_read_with_origin (AspisRR239First.lean:13). An address in a finite log has a least read index, with
+its origin aligned.
+Not delivered: its instantiation on before ++ V, the verifier-pass charge, the conversion to Reused, and the five-case
+composition. All pieces now exist.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
