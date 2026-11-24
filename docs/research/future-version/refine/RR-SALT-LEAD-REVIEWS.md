@@ -1254,3 +1254,17 @@ So:
   that, because it would be an exposure finding;
 - (3) apply round 117 conditionally on the view.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 120 and 121 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (25 of 25); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: submission-view invariance. If two oracles agree on every key queried during the first evaluation, the
+submission program has the same transcript and output under both. This is the tool for the view conditioning of the
+rounds 118-119 route: re-sampling an UNQUERIED hidden label changes nothing the adversary sees.
+Next:
+- (2) the hidden label's key is not among the submission program's queried keys on the one-call game, or an exposure
+  finding;
+- (3) with the invariance lemma, the label is uniform given the view, and round 117's bound applies.
+Then the hidden-label-query mass, the birthday charge, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
