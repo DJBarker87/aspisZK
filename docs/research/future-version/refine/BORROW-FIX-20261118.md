@@ -3925,3 +3925,23 @@ Next: the withdrawal side.
 - Then the joint-satisfiability audit and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 110 and 111 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (30 of 30) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 110: the withdrawal entry connected to the checkpoint endpoint;
+- round 111, withdraw_checkpoint_reads111 (AspisWithdrawCheckpointReads111.lean:12): the withdrawal's two borrow-read
+  byte sequences are the preceding checkpoint's committed image bytes.
+Its assumptions (preprocessing, threading, Pool ownership, indices, entry deserialisation, borrow reads) are of the
+adopted or observation kinds, and their joint satisfiability is the audit still owed.
+Both sides of the two-transaction composition are now connected.
+Next, ONE deliverable:
+- instantiate at round 109's planned accounts and round 60's withdrawal images; connect the lane and the anchor (round
+  94-95 bridges);
+- assemble [checkpoint tx, withdrawal tx] in TxClass58; apply sequence_solvency58;
+- the joint-satisfiability audit: one concrete tuple satisfying every premise, real-shaped;
+- the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
