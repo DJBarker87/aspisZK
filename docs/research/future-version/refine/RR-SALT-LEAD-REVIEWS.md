@@ -977,3 +977,17 @@ Delivered:
 Next: identify the stage containing an arbitrary marker at its actual event index, then same-instance cross-stage leaf
 coverage; this finishes the whole-visit consumer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 82 and 83 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0; no co-author trailers. Raised limits stay
+at the ten accepted declaration-scoped entries: the naming of round 82 worked, and rounds 82-83 added no new raise.
+Delivered:
+- round 82: the nested campaign-visit and stage-list expression named, with characteristic lemmas;
+- round 83 (AspisRRSalt83Index.lean, AspisRRSalt83Marker.lean): the stage occurrence holding an event at a given index
+  is identified; for an ARBITRARY marker at its actual visit index, the stage containing it is found, and the marker
+  comes after its root event. The hypotheses only select observed data.
+Minor: round 83's commit subject is only the status line. Commit subjects must state the content.
+Next: same-instance cross-stage leaf coverage; then ASSEMBLE the whole-visit consumer; then the nodeC terminal
+transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
