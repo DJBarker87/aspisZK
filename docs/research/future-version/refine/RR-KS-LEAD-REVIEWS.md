@@ -363,3 +363,63 @@ the three merged_level declarations and BINARY_NODE_SEP, and its digest is Solan
 solana_sha256_hasher.hashv (row RuntimeSha256Value). The deployed verifier's call sites can now be stated against
 that emission, named as the item-29 extraction, not a pin of record.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 23 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRKS23Auth.lean): nodeC authentication. Two recorded paths with the same slots and root bind their leaf
+inputs and node-input traces, outside the existing collision event.
+Not delivered:
+- the clean-check transport (accepted parameterised merged multiproofs produce the recorded nodeC paths, connected to
+  recovery);
+- the on-chain call sites;
+- the campaign figure.
+Ordering for round 24: the on-chain call sites FIRST. They are independent of the campaign chain and are the first
+statement about the deployed verifier's node inputs.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 24 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRKS24Digest.lean): the existing X20 SolanaDigest returns the oracle value for the four-part nodeC input
+under the named RuntimeSha256Value reading.
+Blocker: the compiled objects of the item-29 on-chain extraction caeba5ecb92 carry the same module name as the earlier
+X20 verifier object and are not in the lane's search roots. The lead has asked the landing lead for their host path and
+the LEAN_PATH order. Until then the changed merged_level call sites cannot be proved.
+Next round: item 2 (the clean-check and recovery transport at nodeC) first; the on-chain call sites once the path
+arrives.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 25 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised; checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: accepted_merged (AspisRRKS25Terminal.lean:18). An accepted parameterised terminal run successfully verifies
+each of its three merged trees and keeps each tree's reads in the merged verifier log.
+Not delivered: the construction of nodeC recorded paths, the link to the terminal log and recovery, word alignment,
+the failure-or-collision transport and the campaign figure.
+The on-chain objects path has arrived from the landing lead. Round 26 takes the on-chain call sites first, then the
+nodeC path construction.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 26 (Codex Terra worker): no theorem, a packaging finding (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a finding round; no new theorem. Checker exit 0, "raised limits: none"; no co-author trailers.
+FINDING: the item-29 on-chain extraction caeba5ecb92 uses external-module packaging that differs from X20's. A mixed
+import compiles, but it does not give one coherent dependency closure with the X20 theorems. The worker correctly
+refused to state the call-site theorem over a mixed closure. The lead has asked the landing lead for an
+X20-packaged emission of the on-chain verifier and a closure check.
+Next round: the nodeC path construction and recovery transport (item 2); the on-chain call sites once the
+X20-packaged objects exist.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 27 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (6 of 6); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: an accepted nodeC run reaches the committed root in the parameterised level program, for each of its three
+trees.
+Not delivered: the construction of recorded nodeC authentication paths, their link to the terminal log and recovery,
+word alignment, the failure-or-collision transport and the campaign figure. The on-chain call sites wait for the
+X20-packaged emission, which the landing lead is running.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

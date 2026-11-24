@@ -539,3 +539,13 @@ CONDITIONAL: it comes from campaign_D4_sep, whose node-separation premise is sta
 the model still uses the old input 0x12 || l || r, for which that premise is false. It becomes a theorem once the proof
 is moved onto a model with the new node format (RR-KS round 14). The figure of about 25.9 for the current format is
 unaffected. Item 29's decision is unaffected.
+
+## 29, carried out (landing lead, 24 November)
+
+The item-29 change is in place: source codex/node-tag-20261123 (c88da9f6fbd, examples 3f7ef8d44b9); client extraction
+6e52deafce8 and on-chain re-extraction caeba5ecb92 (only the node-hash declarations changed; Pool unchanged); the
+four-child node hash is absent from the extraction (c00a8de6d66); test fixtures regenerated (5284c553a12); verifier
+packaged for the soundness lane's X20 environment (14bd4af052e); new immutable devnet verifier
+Fo6NnPKyNY1Kp6Sv1ix8p9icRD4frwqVXkxFiXUk9Qpv; devnet run 7 passed. This is now the wallet, client and verifier source
+of record (replacing 881b95545d0 for the client and wallet). The soundness proofs about the deployed verifier's node
+calls are still owed; nothing is claimed for them yet.
