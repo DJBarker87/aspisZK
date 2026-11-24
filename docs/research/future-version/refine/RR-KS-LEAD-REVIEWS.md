@@ -562,3 +562,14 @@ Delivered:
 Next: ordering derived from well_formed_merged, the caller invariants kept across levels, the refinement on the caller
 domain, then NodeTagSeparated for the deployed verifier.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 43 and 44 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (6 of 6); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: gate-step helpers. A true continuing step of well_formed_merged starts from a true accumulator, advances its
+cursor, and reads an index below the leaf bound.
+Next, narrowed: ONE loop-wide invariant of the well_formed_merged gate, proved by induction on the cursor: the indices
+read so far are strictly increasing and below the leaf bound. Then the caller invariants, the refinement and
+NodeTagSeparated. The workers report not finishing the reading, so the next brief limits it to the RR-KS reviews from
+round 30 on and the AspisRRKS3*.lean and AspisRRKS4*.lean files.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
