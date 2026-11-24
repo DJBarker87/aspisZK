@@ -604,3 +604,55 @@ The one explicit premise, the structural projection in default_reads, is structu
 Not delivered: child-index validity, the marker-bearing indexed run, the transport of the full consumer predicate,
 genR3I and campaign replay. The vacuity warning stands.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 36 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRSalt36Tree.lean): the generalised event-list length, child-index bounds, subtree-root positions and
+marker placement. The marker-bearing list keeps the stage's reads and output.
+Not delivered: full child-reference validity, the default consumer transport, genR3I, campaign replay and the
+satisfier. The vacuity warning stands.
+Pin note: item 29 was carried out on 24 November (devnet run 7b passed). The source of record is 3f7ef8d44b9, and the
+RR-SALT quoted files are unchanged from 881b95545d0.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 37 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: child_roots (AspisRRSalt37Children.lean:14). Both child positions in every generated subtree resolve to
+their root events.
+Not delivered: lifting these lookups to the full consumer validity predicate, the default consumer transport, genR3I,
+campaign replay and the satisfier. The vacuity warning stands.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 38 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: consumer leaf validity requires matching instance, root and position metadata. A compiled example shows a
+generalised height-zero tree whose leaf at position 1 cannot be valid at position 0. As the worker says, this does not
+show that genR3's real leaves fail. The generic route needs the structural metadata and received-answer conditions
+proved for those leaves.
+Lead note: this lane has now spent rounds 31 to 38 on instrumentation plumbing. The next round must state, in its
+record, the remaining list of obligations up to the terminal satisfier, each in one line, so that progress can be
+measured against it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 39 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered (AspisRRSalt39StageLeaf.lean): leaves built with the actual genR3 stage address, metadata and complete-oracle
+label, with single-stage read and output replay at any tree height.
+The record lists the ten remaining obligations up to RR_end_R3:
+1. received answers for the actual stage leaves;
+2. the indexed consumer build, with child validity;
+3. the marker, consumer validity and coverage;
+4. genR3I;
+5. replay equivalence;
+6. inventory and attachments;
+7. the joint satisfier;
+8. terminal_mass_window;
+9. RR_end_R3;
+10. the size table.
+Progress is now measured against this list, one or two items per round. The vacuity warning stands until item 7.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
