@@ -1,0 +1,15 @@
+# BORROW-FIX round 106
+
+[checkpoint_sites_frame106](../lean/refine/AspisCheckpointSites106.lean#L33) is a local physical-frame helper for the program-owned zeroed reuse path. Its complete quantified statement is in the linked source. For one successful checkpoint execution, it derives the planned checkpoint and master images at the root post-state and preservation of all other accounts' data. It does not establish a source-to-model refinement, a checkpoint Layer 1 statement from the round-91 witness, or the item-31 composed witness.
+
+The hypothesis `sites` is [AtSitesCk106](../lean/refine/AspisCheckpointSites106.lean#L13), an occurrence formulation of the join 4(c,d) root/event order and endpoints and two AccountWriteBoundary occurrences, guarded by the actual plan, successful program-owned-zeroed preparation and handler run. In this reuse branch there are no System calls; item 32 adopts row R for runtime call occurrence, and item 33 adopts the Array::each_ref and Array::map rows used by the source run. Both source writes call `account_write.write_account_data_v1`, the same AccountWriteBoundary function as in the deposit's `WriteAt10`. The result applies `checkpoint_write_frame102` to those occurrences. It assumes this occurrence formulation; no proof that an independently specified physical execution satisfies it is claimed.
+
+The other hypotheses are: `plan`, `fresh`, and `run`, source success observations for the same plan and invocation; `distinct`, a caller domain condition; `clen` and `mlen`, physical entry lengths, obtainable on the round-104 reuse-path observations; and `cw` and `mw`, the two successful write observations at the planned images. The remaining parameters identify that invocation, table, plan and physical root. The source-side write observations have not yet been packaged over cells and lamports as `ObsWriteCk`, and the round-91 run has not been connected to this helper. The system-created branch is not covered.
+
+The focused X21 compile exited 0; [receipt](BORROW-FIX-ROUND106-20261118-evidence/COMPILES.json). The source revision is the parent and the hash identifies the new source. The exact printed axioms are in the receipt. The logical axioms are `propext`, `Classical.choice`, and `Quot.sound`; the pinned emitted externals map to AccountWriteBoundary, SdkTypeModels, SdkAddressDerivation, RuntimeRent, S2TrustedSdkBorrow, SdkConstant, SdkInstructionBuilders, AllocatorABICompilerSourceToELF + TrustedStd, CoreArraySliceOps and CoreOptionResultCombinators, as detailed in the [round 89 mapping](BORROW-FIX-ROUND89-20261118.md). No unchanged compile was repeated.
+
+Item 31 remains suspended. The next step is to connect the round-91 plan, reuse preparation and write observations to these occurrences and the round-104 cells, then prove the checkpoint Layer 1 statement, its Layer 2 plug and the separate-invocation withdrawal composition with `sequence_solvency58`. Joint satisfiability of the observations and the transaction threading remains unproved.
+
+landing check exits 0.
+
+Status: target not yet established.
