@@ -531,3 +531,11 @@ hashing, about 1.4 bits short) was a target for a better proof, never proved: a 
 proof error. The proved figure is about 25.9 per submitted proof, about 4.7 bits short for an attacker who only submits
 proofs (RR-LEAN round 227: proved_pass_window, pass_ratio). With the separate node hashing chosen in item 29 the proved
 figure is about 0.15 per submitted proof, inside the target. Item 29's decision is unaffected.
+
+## 29, qualifier to the figure correction (landing lead, 24 November; no decision required)
+
+The figure of about 0.15 per submitted proof under separate node hashing, given in the correction above, is
+CONDITIONAL: it comes from campaign_D4_sep, whose node-separation premise is stated about the model's node input, and
+the model still uses the old input 0x12 || l || r, for which that premise is false. It becomes a theorem once the proof
+is moved onto a model with the new node format (RR-KS round 14). The figure of about 25.9 for the current format is
+unaffected. Item 29's decision is unaffected.

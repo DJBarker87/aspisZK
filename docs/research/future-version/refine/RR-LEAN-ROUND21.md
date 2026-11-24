@@ -10008,3 +10008,18 @@ prefix of a run is such a log. Both chains are prefix-local:
 - the honest chain, by call_simulator_class and prefix_simulator_owner, inside a call block in pre.
 Coll and DomainPrefixAnswer then come out on before ++ V directly.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 236 (Codex Terra worker; narrowed brief with route) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author trailers.
+Delivered: prefix_honest_forged_binding (AspisRR236Prefix.lean:157), statement read in full. For genNK's blocks and a
+selected accepted submission, with before := pre.flatMap log ++ L: suppose an earlier simulator-origin read at a
+decodable address a is also read by the forged rows. Then either a visit in pre has the forged first root among its
+drawn roots, or Coll, or DomainPrefixAnswer, all on before ++ V. Its premises are decodability, NodeInert (before ++ V)
+and a first-read budget on before ++ V. NodeInert is the route predicate, an excluded event charged as before, not a
+restriction on the adversary. The lead's route (chain_binding_cross88 applied on the prefix log) worked, closing the
+obstruction of rounds 232-235.
+Partial: verifier_before_selected identifies the earlier verifier pass of a verifier-origin read, the fifth case.
+Not delivered: the five-case first_read_paid_or_reused for genNK, FreshKS for genNK, and the sep campaign bound (which
+also needs RR-KS round 14's model transport to nodeC).
+Status: target not yet established. Redirect resistance of observed proofs: not established.

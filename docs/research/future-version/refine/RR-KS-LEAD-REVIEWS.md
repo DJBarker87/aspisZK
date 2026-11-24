@@ -211,3 +211,40 @@ separately, since the on-chain verifier's Digest32 instance is not the client's.
 row if there is one.
 Not delivered: the node call sites, NodeTagSeparated for the emitted paths, and the campaign figure.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 12 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0, "raised limits: none"; no
+co-author trailers.
+Delivered:
+- the concrete prover binary_parent reads the oracle once at 0x12 || l || 0xFF || r, under the named hypothesis
+  HostHashvReadsOracle;
+- a digest_into helper for the tagged node input.
+The axiom output lists the external aspis_prover.host_hashv. That is accepted: it is the owner-approved client SHA-256
+row of 15 November, and its reading is the named hypothesis, as in RR-LEAN round 11. It is a pinned external, not a
+new axiom.
+Verifier: identified the on-chain program's SolanaDigest, resting on rows RuntimeSha256Value and SdkTypeModels. The
+landing lead confirms (24 November) that extraction 6e52deafce8 is the CLIENT union emission. Its verify_unobserved
+and verify_hooked are the client library's native verifier, generic over Digest32. The deployed verifier (AspisX1,
+using solana_sha256_hasher.hashv) changed with item 29 and needs re-extraction at c88da9f6fbd, which is queued by the
+landing lead. Until that exists, NodeTagSeparated is claimed for no deployed-verifier call site.
+Not delivered: the merged_level_loop call site and the campaign figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 13 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: client_host_digest_into_parts (AspisRRKS13ClientDigest.lean:10). Under HostHashvReadsOracle, the concrete
+client host digest returns the oracle value at the concatenation of four slices. It is a local helper; the
+merged-loop branch, the caller's tag and sibling lengths, and the client call sites are open.
+FINDING, recorded by the lead as a VACUITY WARNING: campaign_D4_sep (round 9) takes NodeSep as a premise ABOUT THE
+MODEL'S node input, which is the OLD 0x12 || l || r. For that input, round 9 itself showed separation fails. So as
+stated, campaign_D4_sep rests on a premise that is false for its own model; it is vacuous until the model's node
+address is the item-29 one. RR-LEAN round 223 found the same for NodeSepModel. The about 0.152 per submission figure
+is therefore a figure for a model not yet built, not a theorem about any existing model.
+Required: a model transport. Restate the KS campaign model with the node address as a parameter (RR-SALT round 9 did
+this for the tree grammar: nodeAddrT), instantiate it at nodeC = 0x12 || l || 0xFF || r, prove NodeSep there from round
+9's nodeC separation, and re-derive campaign_D4 on that model. Only then is there a campaign figure for the item-29
+format.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
