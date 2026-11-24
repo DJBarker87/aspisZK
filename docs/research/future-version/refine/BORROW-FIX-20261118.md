@@ -3487,3 +3487,14 @@ one more element. Apply it eight times in sequence by rewriting, never unfolding
 boxed conversion and checkpoint_roots65.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 70 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X21 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers. The checker's note of an "older review file modified" refers to the lead's own appended reviews in this
+file, which is the standard practice.
+Delivered: checkpoint_branch70, the branch lemma for one symbolic read/decode/push fragment. It keeps the indexed-read
+equation, lane validity, a positive tree index, account metadata and SDK observations.
+Not delivered: its application to the eight expanded branches, the join with the boxed conversion, the source-shaped
+checkpoint run and the composed witness. Item 31 stays suspended.
+Status: target not yet established.
