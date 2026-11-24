@@ -1008,3 +1008,16 @@ the actual decoder frame comes after its predicting commitment frame by row inde
 frame_eq40 / chain_reads40 (AspisOneTxRun.lean). Then selected-word alignment, the charged-hit implication and the
 single-pass theorem.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 103 and 104 (partial, Codex Terra workers, two-pass); a correction to the lead's hint (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: AspisRRKS104Rows.lean:19, round 103's recovery applied to actual transcript frames at rows below 33. It
+keeps a prior-read alternative.
+CORRECTION. The worker is right that row order alone does not give first-occurrence order: a frame's bytes may be read
+earlier, by the adversary. The rounds 101-102 hint was too strong. The prior-read case has to be CLASSIFIED: either it
+is in the targeted-hit or combined-collision event set already charged (round 70: a fresh answer equal to an
+already-recorded target), or it is a real case that needs its own charge. Prove which. Also extend the frame-read
+lemma from rows below 33 to rows below 40 (chain_reads40 covers rows below 40).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
