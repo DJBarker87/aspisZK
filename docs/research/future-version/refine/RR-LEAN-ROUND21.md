@@ -10638,3 +10638,19 @@ What remains for item (3) is the base case and the induction itself:
   at j = k.
 That is ONE theorem. After it comes item (4).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 300 and 301 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (16 of 16); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 300: campaign boundaries;
+- round 301, campaign_entry_prefix (AspisRR301Prefix.lean:16): each in-range KS campaign entry is an ordered prefix of
+  the full genNK log and has the matching submission and verdict. The only hypothesis selects an existing submission.
+The per-submission correspondence of item (3) is in place.
+Remaining for item (3), all small:
+- the final campaign log equals the block cut (round 272); with k = 0 both are empty;
+- the answer correspondence, which follows from log-prefix equality because answers are the second components of the
+  log pairs.
+Then item (4).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
