@@ -9992,3 +9992,19 @@ Shared obstruction (AGENTS.md section 7): rounds 232, 233 and 234 each stopped j
 the prefix-owned honest visit to its chain and to the accepted forged rows. The next brief states that one lemma
 exactly and asks for nothing else.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 235 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0; "raised limits: none"; no co-author
+trailers. The commit message lacks the status line.
+Delivered: call_simulator_class (AspisRR235CallClass.lean:17). A simulator read inside a given call block is classified
+through GoodK and the index bounds.
+prefix_honest_forged_binding is still not proved: this is the fourth round to stop at this step. The worker reports the
+difficulty as restricting Coll and DomainPrefixAnswer from the whole log to the prefix.
+LEAD ROUTE for the next round: do not restrict the whole-log result. Apply chain_binding_cross88 (round 223) DIRECTLY
+to the prefix log before ++ V. It holds for any log consistent with one oracle that has a first-read budget, and the
+prefix of a run is such a log. Both chains are prefix-local:
+- the forged chain, by genNK_forged_rows_chained_PL, over before ++ V;
+- the honest chain, by call_simulator_class and prefix_simulator_owner, inside a call block in pre.
+Coll and DomainPrefixAnswer then come out on before ++ V directly.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
