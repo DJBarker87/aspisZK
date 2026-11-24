@@ -3607,3 +3607,18 @@ Not delivered:
 Item 31 stays suspended.
 Process change: the next brief runs two consecutive passes (rounds 80 and 81) with one lead review.
 Status: target not yet established.
+
+## Lead review of rounds 80 and 81 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (5 of 5); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 80: checkpoint_lane_sequence80 for one lane, under its master, position and sequence-capacity conditions;
+- round 81: no theorem; a handoff finding that the planner's first-checkpoint and existing-checkpoint paths need
+  different checks, and both need validation of the updated master.
+LEAD SIMPLIFICATION: the item-31 witness needs only ONE real checkpoint run, not every path. The next rounds take the
+FIRST-CHECKPOINT path only: master has_checkpoint = false, next sequence 0, master_codec3. Prove planning on that path
+(the eight lane instances via checkpoint_lane_sequence80, the master and root checks, address derivation, encoders),
+then the join over one table. Say in the record that this is the first-checkpoint path.
+Item 31 stays suspended.
+Status: target not yet established.
