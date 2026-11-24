@@ -890,3 +890,18 @@ Next:
 - the separate collision bounds via RoundKS17;
 - then item 3 with the ASK/honest read split.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 85 and 86 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (37 of 37); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 85: the separate campaign collision masses bounded, via the generic route as the rounds 83-84 review asked,
+  with no raised limit;
+- round 86: arbitrary recovered words rebuild canonical enriched transcript rows, applied to the nodeC terminal arm:
+  an accepted canonical run gives the checks, or one of the two collision events.
+Next:
+- the clean no-hit extraction step on the enriched rows, which gives the extraction-failure bound;
+- combined with the separate collision masses, that is the single-pass theorem at nodeC;
+- then item 3: campaign_D4 in the ask/honest split form. RR-LEAN is paused waiting for exactly this.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
