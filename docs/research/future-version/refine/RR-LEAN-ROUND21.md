@@ -10521,3 +10521,234 @@ Next:
 - the log, submission and verdict correspondences by induction on j;
 - then the pointwise comparison and the split premise.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 286 and 287 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (2 of 2); checker exit 0; "raised limits: none"; no co-author
+trailers. Receipts are still appended to RR-LEAN-ROUND276-RECEIPTS.json.
+Delivered: genNK_replay_before_submission (AspisRR287Prefix.lean:17). Occurrence-aware replay through a selected
+submission's prover reads leaves that verifier pass and every later read, and preserves the full outcome.
+ANSWER to the worker's interface question ("the fixed-length KS campaign needs an interface for runs with fewer
+submissions"). No such run exists. CampNK n k (AspisRR226Model.lean:28) is indexed by its submission count: stop is
+CampNK 0 0, and submit is the only constructor that raises k. So EVERY path of a CampNK n k makes exactly k submissions
+and n honest calls. The KS campaign with the same k matches with no padding. Use the indices: induct on the CampNK
+term, not on a run.
+Next, ONE deliverable: prodNK, defined by recursion on the CampNK term. ask is a replayed or fresh read; call is the
+honest call run from tape; submit ends invocation j, and the remainder of the term is the continuation for invocation
+j+1. Prove the prefix invariant and the log, submission and verdict correspondences by the same recursion.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 288 and 289 (Codex Terra workers, two-pass): no theorem; the lead's reading list was the blocker (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round. Checker exit 0; "raised limits: none"; no co-author trailers.
+CAUSE: the lead's error. The brief's "Read ONLY" list (AspisRR224*, 24*, 25*, 26*) left out the files the deliverable
+needs:
+- AspisRR226Model.lean (CampNK; "26*" matches rounds 260-269, not 226);
+- the round 27x and 28x files (the cut, selectedFreshScore_cut, replay_prefix, genNK_replay_before_submission);
+- RoundKS2 on the rr-ks side.
+Round 288 correctly stopped instead of reading outside the list.
+Fix, in the next brief. The reading list adds AspisRR226*.lean, AspisRR27*.lean, AspisRR28*.lean and (via git show from
+the rr-ks branch) AspisRRKS2*.lean. A standing permission is added: any Lean file the deliverable directly uses may be
+read.
+Round 289's observation is accepted: RoundKS2's campaign runs the verifier after each submitted program and appends
+both segments before invoking the adversary again. genNK_replay_before_submission returns the full outcome, not the
+segment boundary. So prodNK needs a per-submission SEGMENT lemma, by the CampNK recursion of the rounds 286-287 review.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 290 and 291 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (4 of 4); checker exit 0; "raised limits: none"; no co-author
+trailers. With the reading list fixed, progress resumed.
+Delivered:
+- round 290 (AspisRR290Segment.lean:15): selected segment facts. They identify the selected block's verifier log and
+  verdict, and show that the verifier pass follows the submitted program's reads.
+- round 291 (AspisRR291Segment.lean:18): the submit case of the CampNK recursion, with no hypotheses. The KS
+  single-pass reads are a prefix of the gameNK log, and the output carries the submitted input and its verdict.
+Next: the two remaining constructors, in the same file shape:
+- ask: one adversary read, replayed or fresh;
+- call: one honest call from the tape;
+then assemble the executable segment and prodNK by recursion, and the prefix invariant.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 292 and 293 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (6 of 6); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 292 (AspisRR292Segment.lean:17): ordered constructor replay for the ask and call cases, i.e. the honest
+  call's sampler and call reads;
+- round 293 (AspisRR293Segment.lean:17): an executable prefix that follows asks and honest calls up to the first
+  submission. A positive submission count yields an input; the prefix's reads are a prefix of the full game log; the
+  submit case returns the submitted program's reads and input.
+All three CampNK constructors are now covered.
+Next: the segment's exact submission-and-verifier boundary identified with the full run, using round 290's segment
+facts; iterate it into prodNK (segment j applied to the continuation after submission j-1); then the prefix invariant
+and the correspondences.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 294 and 295 (partial, Codex Terra workers, two-pass), with a simplification (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (9 of 9); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 294 (AspisRR294Submission.lean:40): the segment's submission input and verdict are the next outcome entry;
+- round 295, gameNK_subs_length (AspisRR295Count.lean:15), with no hypotheses: a CampNK n k run adds exactly k
+  submission outcomes.
+OBSTACLE: identifying the continuation state across a submission boundary, to iterate segments.
+LEAD SIMPLIFICATION: avoid continuation state entirely. Do not iterate segments. Define invocation j of prodNK as:
+- run gameNK FROM THE START (same tape, same CampNK term), answering the first |L| oracle reads by occurrence-aware
+  replay of the prior KS log L (round 285, replay_prefix);
+- continue live, and stop at the j-th submission (round 293's prefix-up-to-a-submission, generalised from "first" to
+  "j-th" by counting submit constructors; round 295 gives the count).
+replay_prefix says the replayed run has the real run's remaining reads and output, so the state after the replay IS
+the real state at that point. There is no state to carry, because it is recomputed. The prefix invariant then follows
+by induction on j from replay_prefix and round 294.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 296 and 297 (partial, Codex Terra workers, two-pass): prodNK defined (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 296: the counted prefix up to the j-th submission. It reaches every in-range submission, identifies the
+  submission's input and verdict in the outcome, and gives the ordered read prefix through its verifier pass.
+- round 297: a candidate prodNK : RoundKS2.Adv, by occurrence-aware replay of the counted prefix. Its result is
+  proved when the supplied prior log is the exact prefix, and so are the first invocation's output and the following
+  verifier-read boundary.
+prodNK now exists at the right type, built as the lead simplification of rounds 294-295 prescribed.
+Next: the induction on j. RoundKS2's campaign appends the submission's reads and then the verifier pass, which by
+round 296 is the next counted prefix. So the accumulated KS log before invocation j+1 is the counted prefix through
+submission j. Then the cut-log, answer, submission and verdict correspondences. Then item 4: the pointwise comparison
+and the split premise.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 298 and 299 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 298: consecutive campaign boundaries;
+- round 299 (AspisRR299Campaign.lean:15): the inductive STEP. Given a counted boundary, the actual KS campaign advances
+  to the next boundary with its reads, submission, verdict and recursive continuation identified. The hypotheses only
+  identify the execution boundary.
+What remains for item (3) is the base case and the induction itself:
+- base: the initial KS campaign state (empty log, no verdicts) is the counted boundary for j = 0, i.e. the empty
+  prefix;
+- then induction on j <= k with round 299's step, giving the cut-log, answer, submission and verdict correspondences
+  at j = k.
+That is ONE theorem. After it comes item (4).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 300 and 301 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (16 of 16); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 300: campaign boundaries;
+- round 301, campaign_entry_prefix (AspisRR301Prefix.lean:16): each in-range KS campaign entry is an ordered prefix of
+  the full genNK log and has the matching submission and verdict. The only hypothesis selects an existing submission.
+The per-submission correspondence of item (3) is in place.
+Remaining for item (3), all small:
+- the final campaign log equals the block cut (round 272); with k = 0 both are empty;
+- the answer correspondence, which follows from log-prefix equality because answers are the second components of the
+  log pairs.
+Then item (4).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 302 and 303 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (20 of 20); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 302: campaign prefixes;
+- round 303, cut_at_last_submission (AspisRR303Cut.lean:12): when a block decomposition identifies a submission with no
+  later submission blocks, the cut ends at that block.
+Remaining for item (3): align the final KS campaign boundary, i.e. round 301's entry for j = k, with that last
+submission block. The cut-log equality then follows, and the answer equality comes from the log pairs. With both of
+rounds 301 and 303 in hand, this is one short theorem. Then item (4).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 304 and 305 (partial, Codex Terra workers, two-pass), with a shortcut to item (4) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (22 of 22); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 304: the final block witness;
+- round 305, campaign_final_record (AspisRR305Final.lean:16): the final campaign entry carries the complete campaign
+  log and the matching indexed genNK submission and verdict.
+LEAD SHORTCUT. Four rounds have gone into the final cut-log equality. Item (4) does not need it.
+- selectedFreshScore (round 281) is a sum over submissions of a contribution that depends only on that submission's
+  PREFIX of the log.
+- campaign_entry_prefix (round 301) gives, for each submission j, a KS campaign entry whose log is that same ordered
+  prefix, with the same submission and verdict.
+- So the comparison is PER SUBMISSION: each fresh-failing submission in genNK is a fresh-failing KS submission at the
+  same prefix. Summing over j gives selectedFreshScore(cut genNK) <= the KS campaign's fresh-failure count, with no
+  final-log statement.
+- The final-log equality is only needed for the READ COUNT of the split premise: the KS adversary reads are at most
+  genNK's reads up to the cut, so at most Q_H. That is an inequality, and it follows from round 305's final entry being
+  a prefix of genNK's log.
+Next: item (4) directly. Prove the per-submission comparison and its sum, the read-count inequality, and the split
+premise as a Lean def. Stop working on the final cut-log equality.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 306 and 307 (partial, Codex Terra workers, two-pass), and the read-split interface made precise (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (24 of 24); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 306: the selected freshness view;
+- round 307 (AspisRR307Entry.lean:16): the selected block's submission index, with the KS entry carrying the same
+  input and verdict and a log that is a prefix of the full run.
+That is most of (4a).
+THE WORKER'S NOTE IS THE KEY POINT: prodNK replays honest-call reads, and inside the KS campaign every read of the
+prover is an "adversary" read. That is the rounds 268-269 trap stated concretely: a KS campaign theorem that charges
+all prover reads at capMax charges n * 786,507 honest reads at capMax.
+How round 224 avoided it for one submission: ksEpsG(Q, Z, mu) took Z = Q_H via AdvReads tape C H Q_H, which counts
+only reads at the campaign's ASK positions. The honest-call reads were charged through the ROUTE term: their logs are
+NodeInert, with mass mu = shiftEps(Q) (mu_ev).
+INTERFACE, now exact, for both lanes. The campaign hit-mass bound must have the form
+  hit mass <= Z * capMax + k * verifierCharge + routeMass(honest reads) + collision(Q),
+where
+- Z counts reads at ASK positions of the CampNK term (a structural count, at most Q_H by AdvBudget);
+- honest-call reads (CALL positions) are charged by the NodeInert route, as in round 224.
+RR-KS's nodeC_hit_mass (RoundKS16) charges ALL advReads at capMax, so it is not yet in this form. RR-LEAN must state
+the premise in this form; RR-KS must prove it.
+Next for RR-LEAN: finish (4a); (4b) the sum; (4c) the split premise as a Lean def in the form above, with Z defined
+structurally; (4d) RR_end_NK against it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 308 and 309 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (26 of 26); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 308: boundary alignment;
+- round 309, campaign_log_length_le (AspisRR309Reads.lean:17): the complete KS campaign log is no longer than the
+  complete genNK log. The worker correctly says this is the TOTAL-reads bound (Q), not the ask-position budget (Z).
+For Z: define askReads as the number of KS-log entries coming from ASK constructors of the CampNK term, structurally
+by the same recursion as prodNK, and bound it by AdvBudgetN / AdvReads (round 224). It is a count over the term, not
+over the log.
+Next, in order: finish (4a) (the selected block boundary equals the counted boundary); (4b) the sum; (4c) askReads <=
+Q_H. (4d) waits for RR-KS's generalised hit-mass form: state it as a premise def now; do not prove it here.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 310 and 311 (partial, Codex Terra workers, two-pass); RR-LEAN PAUSED pending RR-KS (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (29 of 29); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: blockBoundary_selected (AspisRR311Boundary.lean:28) and its converse blockBoundary_sound
+(AspisRR311BoundarySound.lean:16), the list-side characterisation of the boundary through a selected submission.
+LANE DECISION (lead): RR-LEAN is PAUSED after this round.
+- What remains of item (4): (4a) the constructor-by-constructor boundary correspondence with countedSegment; (4b) the
+  sum; (4c) the structural ASK count. These are bookkeeping and have moved slowly.
+- (4d), and with it RR_end_NK, needs RR-KS's campaign hit-mass theorem in the generalised form: ask reads at capMax,
+  honest reads by route. RR-KS is working toward that now.
+- Pausing saves usage without losing anything: RR-LEAN resumes at (4a) when RR-KS delivers campaign_D4 at nodeC in
+  that form, with the interface fixed by then.
+State at the pause:
+- prodNK defined;
+- per-submission campaign correspondence (campaign_entry_prefix);
+- cut invariance (selectedFreshScore_cut);
+- total-read bound (campaign_log_length_le);
+- boundary list lemmas.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
