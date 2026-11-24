@@ -449,3 +449,20 @@ heartbeats). The lead does not need it to act. Every genR3 terminal statement (r
 round 22's pre-sampling as applied to the terminal arm) is treated as vacuous until genR3S exists.
 Next: genR3S, the save events, directly. Do not spend another round on the vacuity proof.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 25 (partial, Codex Terra worker): genR3S (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Three X20 compiles, receipts recognised (3 of 3); checker exit 0, "raised limits: none";
+no co-author trailers.
+Delivered:
+- genR3S, genR3 with stage leaf commits;
+- its erased query program, oracle log and public output are proved equal to genR3's, so the events are
+  observation-only;
+- the stage-level identification of each committed leaf's address.
+Not delivered:
+- saved_exactR3, which hit a kernel deep-recursion error; the next round factors the inventory proof away from the
+  concrete tree, as the worker proposes;
+- replay consistency, and the equality of recovered labels to oracle answers;
+- the terminal-arm satisfier and bound.
+The vacuity warning stands for genR3, and for genR3S until the satisfier exists.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
