@@ -604,3 +604,15 @@ The one explicit premise, the structural projection in default_reads, is structu
 Not delivered: child-index validity, the marker-bearing indexed run, the transport of the full consumer predicate,
 genR3I and campaign replay. The vacuity warning stands.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 36 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile, receipt recognised; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered (AspisRRSalt36Tree.lean): the generalised event-list length, child-index bounds, subtree-root positions and
+marker placement. The marker-bearing list keeps the stage's reads and output.
+Not delivered: full child-reference validity, the default consumer transport, genR3I, campaign replay and the
+satisfier. The vacuity warning stands.
+Pin note: item 29 was carried out on 24 November (devnet run 7b passed). The source of record is 3f7ef8d44b9, and the
+RR-SALT quoted files are unchanged from 881b95545d0.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
