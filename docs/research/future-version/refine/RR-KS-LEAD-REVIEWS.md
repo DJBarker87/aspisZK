@@ -708,3 +708,25 @@ when the recovery induction uses the lemma; they may not survive into the compos
 Next: the generic recovery induction with the nodeC child event, giving the actual cut path; composition with
 terminal_auth; then item 2.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 63 and 64 (Codex Terra workers, two-pass): one helper, then nothing; an exact template (soundness lead, session zk-a9, 24 November 2026)
+
+Compiles recognised (15 of 15); checker exit 0; raised limits are the two accepted declaration-scoped entries, none
+new; no co-author trailers.
+Delivered: round 63, chain_in_cut_or_collision (AspisRRKS63Cut.lean:19). Round 64 produced no commit and no compile.
+The recovery step has now stalled across several rounds, so the lead read the old route.
+EXACT TEMPLATE: merged_member_recovery (AspisPairResidualMerkle.lean:41) and the per-query form in
+AspisOneTxMergedSlot.lean:180-205. They discharge the old recovery's hypotheses as follows:
+- consistency (forall q in tr, q.2 = H q.1): true of every oracle log by its eval shape, (b, H b);
+- the budget firstReads tr <= Q: kept as a budget;
+- no collision: the event;
+- the path: from BinMultiproof.accepted_path on the accepted run;
+- every trace read is in tr: unfold the leaf program's fullTrace and use the accepted path's sub-trace inclusion.
+Round 62's "trace consistency and local read/value relations" are these same facts. The nodeC version is
+merged_member_recovery with:
+- round 28's accepted_nodeC_paths for the path;
+- round 29's terminal-log inclusion for the reads;
+- rounds 60-63's nodeC child event and chain lemma in place of BinRawByteCollisionTargets.pred.
+Next, ONE deliverable: nodeC_member_recovery, a copy of merged_member_recovery's proof shape at nodeC. Then compose it
+with terminal_auth.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
