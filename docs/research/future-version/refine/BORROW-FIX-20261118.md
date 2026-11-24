@@ -3677,3 +3677,318 @@ an exact assembly order:
 Next: (C) as ONE compiled theorem, following JOIN.md, with its assumptions listed and classified. Item 31 stays
 suspended.
 Status: target not yet established.
+
+## Lead review of rounds 88 and 89 (Codex Terra workers, two-pass): checkpoint_run_success86 PROVED (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (7 of 7) in X21; checker exit 0, "raised limits: none"; no co-author trailers.
+checkpoint_run_success86 (AspisCheckpointRunSuccess89.lean:16) is proved. It gives a successful first-checkpoint
+handler run on the reuse path, over one twelve-account table. It joins:
+- the decoded master and lanes (round 86 B);
+- planning (A);
+- checkpoint reuse (77, 79), zeroed validation (78) and the writes (78), on the planned images.
+This is the first source-shaped checkpoint run, the object item 31 needs.
+REVIEW POINT on the premises (joint-real-satisfier rule).
+- Round 88's version took two write-success observations quantified over EVERY image of the relevant size.
+- Round 89 narrowed them to images produced by successful encoders. That is better, but still universal over a class.
+- The adopted observation form, as in rounds 23, 34 and 53, is an observation at the run's OWN arguments. The two
+  write observations should be stated for the planned images only, i.e. the images this run writes.
+- Item 32 (row R) has not been used to derive them; the round 89 record says so.
+- The remaining premises are codec, account, PDA, allocation and rent observations, and domain conditions, all to be
+  listed by class in the composition round.
+Next: (1) restate the two write observations at the planned images. (2) Compose the withdrawal stages (round 53's
+relative_whole_and_consistent53 path) over the images THIS checkpoint run writes: anchor = G from the written
+checkpoint, lane roots from the written lanes. Then write the "Item 31 scope" paragraph for the owner. Item 31 stays
+suspended until that witness compiles.
+Status: target not yet established.
+
+## Lead review of rounds 90 and 91 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (9 of 9) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered, part (1) of the rounds 88-89 review:
+- checkpoint_run_observations91 (AspisCheckpointRunObservations91.lean:17) exposes the planned master and checkpoint
+  images, and requires write success ONLY at those images. These are observations at the run's own arguments, the
+  adopted form. Accepted.
+- Round 90's intermediate version also took an actualPlan premise identifying the planner result. Round 91's form
+  exposes the images directly and supersedes it.
+- The write observations are still not derived from item 32 (row R). That stays recorded as a remaining refinement;
+  it is not a blocker for the witness.
+Not delivered: part (2), the withdrawal composed over these images.
+Next, ONE deliverable: the composed witness.
+- Identify the generalised round-60 withdrawal witness's master and checkpoint images with this run's written
+  encodings.
+- Take the selected lane from the decoded checkpoint lanes, and the anchor = the written global root G (round 57).
+- Compile, list the premises by class, and write the "Item 31 scope" paragraph.
+Status: target not yet established.
+
+## Lead review of rounds 92 and 93 (Codex Terra workers, two-pass): no theorem; the join split into four lemmas (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round. Checker exit 0, "raised limits: none"; no co-author trailers. (The first launch of
+rounds 92-93 was stopped within a minute because of a lead brief error, a placeholder collision, and relaunched with
+corrected briefs.)
+Useful finding (round 93):
+- the direct round-53 witness fixes checkpoint sequence 1 and an uncheckpointed master, while the first-checkpoint run
+  writes sequence 0 and an updated master. So round 53 is the WRONG witness to compose.
+- The generalised round-60 witness supports those values, and round 64 discharges its master-codec premise.
+The composition target is therefore the round-60 witness.
+Next, FOUR lemmas, each compiled on its own before the join:
+- (a) the round-60 witness's master image = round 91's planned master image;
+- (b) its checkpoint image = round 91's planned checkpoint image, sequence 0;
+- (c) the selected withdrawal lane's root = the corresponding decoded checkpoint lane root (round 86 B);
+- (d) the withdrawal anchor = the written global root G (rounds 57-58: Global57, lane_path57, leaf_to_global58);
+- then the join, the premise audit (pre-write and post-write account observations consistent), and the "Item 31
+  scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 94 and 95 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (17 of 17) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: the four bridge lemmas (a)-(d) of the rounds 92-93 review:
+- master and checkpoint image equality, conditional, with the conditions listed in the record;
+- the decoded lane-root mapping;
+- planned root, withdrawal anchor and leaf path.
+Round 95 partly duplicated round 94's helpers. It did not read round 94's record first, and the lead's second-pass
+brief did not tell it to. From now on every second-pass brief says: "FIRST read the previous round's record and
+continue from where it stopped."
+Process: the reused compile runner printed a stale stored revision; the records give the true parent and the compiled
+source hashes. Accepted. The runner's printout must not be cited as the revision.
+Next, ONE deliverable: the join. Combine:
+- round 91 (checkpoint_run_observations91);
+- round 86 B;
+- the round 94-95 bridges;
+- the generalised round-60 withdrawal witness with the round-64 codec,
+into one compiled theorem. Then the pre-write and post-write observation consistency audit, the premises classified,
+and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 96 and 97 (Codex Terra workers, two-pass): a modelling finding, and where the join belongs (soundness lead, session zk-a9, 24 November 2026)
+
+Compiles recognised (18 of 18); checker exit 0, "raised limits: none"; no co-author trailers.
+FINDING (round 96 compiled checkpoint_borrow_conflict96; round 97 audit). Composing the checkpoint run and the
+withdrawal over ONE shared data cell derives False. The withdrawal's borrow contract quantifies over every successful
+read of the cell, so the pre-write decode (read by the checkpoint) and the post-write decode (read by the withdrawal)
+would have to be equal. The worker correctly says this does not show that the real execution fails.
+LEAD DIAGNOSIS. This is the wrong composition layer, not a protocol issue.
+- The Layer 1 contracts (borrow, data cell, AccountInfo) describe ONE invocation. A data cell is per invocation.
+- The checkpoint and the withdrawal are two separate TRANSACTIONS. Each has its own invocation, account infos and
+  cells.
+- The link between them is Layer 2: the physical account state threaded by Transactions13, i.e. the checkpoint
+  transaction's post-state image is the withdrawal transaction's pre-state image.
+- That is exactly thread_obligation43, the GAP 2 of the round 43 review: a joint witness where one transaction's
+  post-state and the next one's pre-state agree, except on fee payers and nonce accounts.
+ROUTE for the join:
+- (1) keep the two Layer 1 witnesses separate, each with its own invocation and cells: round 91's checkpoint run and
+  the generalised round-60 withdrawal;
+- (2) prove that the checkpoint transaction's physical post-state on the master and checkpoint accounts equals the
+  planned images (round 91's writes, through the adopted write and copy rows);
+- (3) take those images as the withdrawal transaction's physical pre-state (Transactions13 threading), and the
+  withdrawal's observations at those images;
+- (4) apply sequence_solvency58 / layer2 to the two-transaction history.
+No single cell is shared, so there is no conflict. Then the premise audit and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 98 and 99 (partial, Codex Terra workers, two-pass), with the template for the endpoint (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: checkpoint_two_writes98, the planned master and checkpoint images on a constructed two-write state.
+OBSTACLE (round 99): identifying that state with the COMMITTED transaction's post-state. Transactions13 threads given
+endpoints; it does not derive them.
+LEAD POINTER: the deposit already solved this. deposit_layer2_plug17m (AspisWithdrawLayer2Plug18.lean:82) ties one
+invocation's effects to the ObservedTransaction13 endpoints through:
+- committed (t.1.committed = true);
+- rootEnumeration and soleRoot (the root instruction is this invocation);
+- threading: Thread21 t.1.instructions t.1.entry t.1.tentative, which connects the instruction executions to the
+  tentative states;
+- receiptAssembly and onlyPool.
+So t.1.after is the committed tentative state, and that is built from the root execution's writes.
+Do the same for the checkpoint:
+- a checkpoint_layer2 plug with the same transaction facts as the deposit plug;
+- t.1.after on the master and checkpoint accounts = round 98's written images.
+Then:
+- the withdrawal transaction's t'.1.before = t.1.after (Transactions13);
+- the withdrawal's separate invocation observations at that state;
+- sequence_solvency58 on [checkpoint tx, withdrawal tx].
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 100 and 101 (Codex Terra workers, two-pass): the plug alone is not enough; the checkpoint needs its own Layer 1 statement (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round. Checker exit 0, "raised limits: none"; no co-author trailers.
+FINDING (round 101), accepted. The transaction facts of the deposit plug do NOT by themselves place the written images
+in the committed state:
+- Execution21 allows a successful Pool root with an ARBITRARY tentative state;
+- Thread21 threads that state without connecting it to the write occurrences.
+This is a counterexample to the inference my rounds 98-99 review proposed, not to the real execution. My pointer was
+incomplete. The deposit plug works because its Layer 1 statement, Statement17m, supplies the physical properties of
+the root execution: the Frames4, TokenEffects4 and Scope4 clauses. Those are derived from the source-shaped run through
+the OBSERVATION hypotheses (Obs14 in rounds 14-23; Obs53 for the withdrawal), the source-run-to-physical-tree link the
+round 58 review named.
+ROUTE: give the checkpoint the deposit's two-layer shape.
+- (1) Statement_checkpoint: a Layer 1 statement whose conclusion includes a frame clause, i.e. the root execution's
+  tentative state on the master and checkpoint accounts equals the run's written images, with every other account
+  unchanged in data. It is derived from round 91's source-shaped run plus observation hypotheses at the run's own
+  arguments, in the Obs14 and Obs53 form; item 32 (row R) is available for the call-site occurrence.
+- (2) A checkpoint Layer 2 plug consuming it, as deposit_layer2_plug17m consumes Statement17m.
+- (3) Then the two-transaction composition.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 102 and 103 (partial, Codex Terra workers, two-pass), with exact deposit templates (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial. Compiles recognised (20 of 20) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered: checkpoint_write_frame102, the data frame that follows from ordered write occurrences when those
+occurrences are supplied. Round 103 produced nothing.
+Missing: the occurrences themselves, i.e. that the run's two planned write sites are physical-state occurrences in the
+root execution.
+EXACT TEMPLATES. The deposit solved this exact step, in these files (docs/research/future-version/lean/refine/):
+- AspisDepositExecution14.lean, Obs14 (line 22). The observation bundle at the run's own arguments includes ObsWrite13
+  (defined in AspisDepositLoadWrite13.lean), and the data and lamports projections through cells (PoolCellBytes) and
+  lamports (PoolCellLamports). These "cells" ARE the physical data cells.
+- AspisDepositFrames16.lean, with AspisDepositFrameCounter16.lean and AspisDepositFrameGap26.lean: the derivation of
+  Frames4 from those observations, via the adopted round-10 write and copy rows.
+Copy both for the checkpoint:
+- ObsWriteCk, the checkpoint's write observation at its two planned images, over the same cells;
+- the Frames derivation, giving the occurrences that checkpoint_write_frame102 needs;
+- Statement_checkpoint (Layer 1);
+- then the plug and the composition.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 104 and 105 (partial, Codex Terra workers, two-pass): the missing link is the checkpoint's AtSuccessfulSites (soundness lead, session zk-a9, 24 November 2026)
+
+Round 104 accepted: the checkpoint entry cells connected. Compiles recognised (22 of 22); checker exit 0, "raised
+limits: none"; no co-author trailers. Round 105 made no commit; its finding is accepted.
+FINDING (round 105). With the current premises, a physical root that matches the entry cells, has an empty direct-CPI
+list and has one atom with an ARBITRARY post-state satisfies AtSitesCk59 and item 32 (row R). So the written images
+are not forced. This is a gap in the premises, not a counterexample to the real execution.
+DIAGNOSIS. The deposit's link is AtSuccessfulSites10 (AspisDepositLayer1Statement10.lean:145). Its classification
+table is in BORROW-FIX-ROUND10-20261118.md:122-125. It is a conjunction of ADOPTED rows:
+- the root/event order and endpoints (RT, join 4(c,d)): "the calls and writes it makes are e's, in e's order";
+- copy at the CPI (RuntimeCpi with S2TrustedSdkBorrow);
+- the amount effect (SPL-LEGACY-EXEC21);
+- the THREE WriteAt10 occurrences (AccountWriteBoundary, adopted 12 November: "after the call, the account's data
+  equals the old data with the stated bytes at the stated offset").
+AtSitesCk59 carries only the call-site part, so it lacks the write occurrences and the root/event order.
+ROUTE: AtSitesCk, the checkpoint analogue of AtSuccessfulSites10, built from the SAME adopted rows at the checkpoint's
+own sites:
+- the root/event order and endpoints;
+- the System builder calls (item 32 for occurrence);
+- the TWO WriteAt occurrences for the master and checkpoint writes, from AccountWriteBoundary.
+No new row is needed, because the rows are per SDK-function class, not per instruction. If the checkpoint's write
+calls are NOT in the AccountWriteBoundary class, say exactly which call and why, and stop.
+With AtSitesCk, round 102's checkpoint_write_frame102 gets its occurrences; then Statement_checkpoint, the plug and the
+composition.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 106 and 107 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (25 of 25) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 106, AtSitesCk106 and checkpoint_sites_frame106 (AspisCheckpointSites106.lean:13, :33). The occurrence premise
+  is built from the round 104-105 route's adopted rows: the join 4(c,d) root/event order and endpoints, and two
+  AccountWriteBoundary write occurrences, guarded by the actual plan, preparation and run. Classification accepted.
+- round 107: checkpoint_observed_frame107 (AspisCheckpointObservations107.lean:28) derives the two planned images and
+  the data frame from entry-cell reads and the planned write observations; checkpoint_endpoint107
+  (AspisCheckpointEndpoint107.lean:18) connects a sole committed root's post-state to the transaction's after-state.
+The pieces of Statement_checkpoint and the plug now exist separately.
+Next, ONE deliverable:
+- instantiate them at the round-91 run, i.e. its plan, preparation, write observations and the round-104 cells;
+- state and prove Statement_checkpoint and the checkpoint Layer 2 plug;
+- then the two-transaction composition with the withdrawal and sequence_solvency58, with the joint-satisfiability
+  audit.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 108 and 109 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (28 of 28) in X21 (8 GiB cap, swap 0); checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered:
+- round 108: the checkpoint run connected to the physical frame;
+- round 109, checkpoint_run_endpoint109 (AspisCheckpointRunEndpoint109.lean:20): the source-shaped first-checkpoint run
+  connected to the COMMITTED transaction endpoint, at the planned images.
+The checkpoint side of the two-transaction composition is now in place. It keeps the write-success and
+physical-occurrence observations; their joint satisfiability is part of the final audit.
+Next: the withdrawal side.
+- Its entry observations come from its transaction's before-state, which is the checkpoint's after-state, through
+  runtime preprocessing. The deposit plug does exactly this with
+  preprocess : AspisContracts.RUNTIME_CUSTODY21.preprocess13 system t.1 (AspisWithdrawLayer2Plug18.lean:82): copy that.
+- Then assemble [checkpoint tx, withdrawal tx] in TxClass58 and apply sequence_solvency58.
+- Then the joint-satisfiability audit and the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 110 and 111 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (30 of 30) in X21; checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 110: the withdrawal entry connected to the checkpoint endpoint;
+- round 111, withdraw_checkpoint_reads111 (AspisWithdrawCheckpointReads111.lean:12): the withdrawal's two borrow-read
+  byte sequences are the preceding checkpoint's committed image bytes.
+Its assumptions (preprocessing, threading, Pool ownership, indices, entry deserialisation, borrow reads) are of the
+adopted or observation kinds, and their joint satisfiability is the audit still owed.
+Both sides of the two-transaction composition are now connected.
+Next, ONE deliverable:
+- instantiate at round 109's planned accounts and round 60's withdrawal images; connect the lane and the anchor (round
+  94-95 bridges);
+- assemble [checkpoint tx, withdrawal tx] in TxClass58; apply sequence_solvency58;
+- the joint-satisfiability audit: one concrete tuple satisfying every premise, real-shaped;
+- the "Item 31 scope" paragraph.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 112 and 113 (Codex Terra workers, two-pass): no theorem; the composition split into five lemmas (soundness lead, session zk-a9, 24 November 2026)
+
+No commit in either round. Round 112 traced the interfaces and stopped. Round 113 stopped because the lead's brief told
+it to read a round 112 record that did not exist. That is the lead's error: second-pass briefs now say "if it exists".
+The one-step composition has stalled for two rounds. Split it, each lemma compiled ALONE:
+- (A) the generalised round-60 withdrawal witness instantiated at round 109's planned lane sequences and images, with
+  the lane and anchor from the rounds 94-95 bridges;
+- (B) the checkpoint transaction as a TxClass58 member (its checkpoint constructor, using checkpoint_run_endpoint109);
+- (C) the withdrawal transaction as a TxClass58 member, from (A) and withdraw_checkpoint_reads111;
+- (D) sequence_solvency58 applied to [checkpoint tx, withdrawal tx], threaded;
+- (E) one concrete real-shaped tuple satisfying every premise of (B)-(D) jointly, then the "Item 31 scope" paragraph.
+Deliver in order; a round that compiles (A) alone is progress.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 114 and 115 (Codex Terra workers, two-pass): no theorem; lemma (A) split into three small lemmas from the round 115 join notes (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem. Checker exit 0, "raised limits: none"; no co-author trailers. Round 115's join notes
+(BORROW-FIX-ROUND115-20261118-evidence/JOIN.md) identify exactly what lemma (A) lacks. Each part is small, so (A) is
+split again, each compiled alone:
+- (A1) common lane sequence: the lane-sequence witnesses of the round 94 and 95 image helpers are pointwise equal to
+  the eight planned lane indices, so by array extensionality they are ONE array. A pure list or array lemma.
+- (A2) lane identity: the conversion between the selected Fin 8 and the emitted lane id, and the withdrawal's routed
+  lane (round 60's nullifier routing for inputs.lane.lane_id) = the decoded checkpoint lane at that index.
+- (A3) the round-60 class theorem instantiated at sequence 0, successor 1, lseq = mlast = the common array from (A1),
+  with the nonzero bindings and hints.next_page = 0, using (A2) for the lane.
+Then (B)-(E) as before. Four rounds without a theorem: a pass that compiles (A1) alone is accepted progress, and
+stopping to write notes again without a compiled lemma is not.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 116 and 117 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds; theorems again. Compiles recognised (32 of 32) in X21; checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered:
+- round 116: (A1), the common lane sequence;
+- round 117: checkpoint_routed_lane117 (AspisCheckpointRoutedLane117.lean:11), (A2) at the index level. The
+  nullifier's routed lane id selects the checkpoint array index with the same lane id, given the route, its range and
+  the checkpoint lane ordering.
+Remaining for (A2): the full lane STATE at that index, i.e. the withdrawal's lane image = the checkpoint's written
+lane image. Both are decoded from account images that round 111 already ties together (withdraw_checkpoint_reads111:
+the withdrawal's borrow reads ARE the checkpoint's committed bytes). So the lane state equality should be decode of
+equal bytes, with round 86 B's decoders. Then (A3) and (B)-(E).
+Item 31 stays suspended.
+Status: target not yet established.

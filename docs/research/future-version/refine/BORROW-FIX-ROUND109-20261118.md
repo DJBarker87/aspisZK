@@ -1,0 +1,13 @@
+# BORROW-FIX round 109
+
+[checkpoint_run_endpoint109](../lean/refine/AspisCheckpointRunEndpoint109.lean#L20) is a local source-to-committed-endpoint helper. Its full quantified statement is in the source. On the first-checkpoint, program-owned reuse path it constructs the plan, encodings and account plan on one twelve-account table. For write successes at those particular images it concludes the successful handler run, both committed after-state image equalities, and preservation of other accounts' data relative to transaction entry. It instantiates the round-107 observations and endpoint at the same construction. It is not a withdrawal witness or a source-to-model refinement.
+
+The hypotheses through `nativeId` are the round-91 construction's hypotheses, individually stated in the source and classified in [round 91](BORROW-FIX-ROUND91-20261118.md): invocation and account identity; master and lane codec, borrow, read, metadata and PDA observations; lane range, canonicality and frontier conditions; allocation and SDK contracts; uniqueness, binding, rent, balance and System-account conditions. `eachRef` and `mapRow` are the item-33 adopted rows. The two write-success observations are at the constructed images; they are not derived from item 32. `rootExec`, `cells`, `carried`, `entry` and `sites` are the round-108 physical execution and adopted observation hypotheses, including root/event order and AccountWriteBoundary occurrences. Item 32 adopts row R. `t`, `committed`, `rootEnumeration`, `soleRoot` and `threading` identify the committed sole-root transaction assembly. These hypotheses do not establish an independently specified physical execution or their joint satisfiability.
+
+The [receipt](BORROW-FIX-ROUND109-20261118-evidence/COMPILES.json) records the focused X21 compile, source hash, revision, resources, ordered search path and axioms. The logical axioms are `propext`, `Classical.choice` and `Quot.sound`; emitted external constants and their trust rows are mapped in [round 89](BORROW-FIX-ROUND89-20261118.md). No unchanged compile was repeated.
+
+The two-transaction composition remains open. `Transactions13` connects the next transaction's **before** state to the checkpoint after-state, while its withdrawal observations concern its invocation entry state; the preprocessing condition must also preserve these Pool-owned account data. The generalized withdrawal witness, its class, the checkpoint class, the lane and anchor bridges, and `sequence_solvency58` have not been assembled with this endpoint. No joint-satisfiability audit has been proved. Item 31 remains suspended.
+
+landing check exits 0.
+
+Status: target not yet established.
