@@ -3529,3 +3529,20 @@ conversion and the ordered roots. The decoder half of the checkpoint run is comp
 Not delivered: the checkpoint handler run over one twelve-account table (account observations, planning, account
 creation or reuse, and the writes), and the composed witness. Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 74 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (9 of 9); checker exit 0, "raised limits: none"; no co-author
+trailers. The record states that no unchanged failed compile was repeated.
+Delivered:
+- the concrete checkpoint instruction wire decodes;
+- for one twelve-account table, the exact-count and unique-key checks succeed, and the account and lane-slice indices
+  resolve.
+New contract: poolSharedSliceArrayNe74, the length-sensitive slice/array inequality for the shared-reference external
+reached by the checkpoint decoder. It is placed under CoreArraySliceOps and used as a hypothesis, not an axiom.
+REVIEW POINT: the next round must cite the adoption record that covers this external, the owner std-rows batch of 19
+November or the CoreArraySliceOps class entry, and quote the line. If none covers it, state it in one plain sentence
+as a candidate std row; do not use it as settled.
+Not delivered: the account observations, planning, account creation or reuse, the writes, and the composed witness.
+Item 31 stays suspended.
+Status: target not yet established.
