@@ -3976,3 +3976,19 @@ Then (B)-(E) as before. Four rounds without a theorem: a pass that compiles (A1)
 stopping to write notes again without a compiled lemma is not.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 116 and 117 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds; theorems again. Compiles recognised (32 of 32) in X21; checker exit 0, "raised limits:
+none"; no co-author trailers.
+Delivered:
+- round 116: (A1), the common lane sequence;
+- round 117: checkpoint_routed_lane117 (AspisCheckpointRoutedLane117.lean:11), (A2) at the index level. The
+  nullifier's routed lane id selects the checkpoint array index with the same lane id, given the route, its range and
+  the checkpoint lane ordering.
+Remaining for (A2): the full lane STATE at that index, i.e. the withdrawal's lane image = the checkpoint's written
+lane image. Both are decoded from account images that round 111 already ties together (withdraw_checkpoint_reads111:
+the withdrawal's borrow reads ARE the checkpoint's committed bytes). So the lane state equality should be decode of
+equal bytes, with round 86 B's decoders. Then (A3) and (B)-(E).
+Item 31 stays suspended.
+Status: target not yet established.
