@@ -10585,3 +10585,22 @@ Next: the segment's exact submission-and-verifier boundary identified with the f
 facts; iterate it into prodNK (segment j applied to the continuation after submission j-1); then the prefix invariant
 and the correspondences.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 294 and 295 (partial, Codex Terra workers, two-pass), with a simplification (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (9 of 9); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 294 (AspisRR294Submission.lean:40): the segment's submission input and verdict are the next outcome entry;
+- round 295, gameNK_subs_length (AspisRR295Count.lean:15), with no hypotheses: a CampNK n k run adds exactly k
+  submission outcomes.
+OBSTACLE: identifying the continuation state across a submission boundary, to iterate segments.
+LEAD SIMPLIFICATION: avoid continuation state entirely. Do not iterate segments. Define invocation j of prodNK as:
+- run gameNK FROM THE START (same tape, same CampNK term), answering the first |L| oracle reads by occurrence-aware
+  replay of the prior KS log L (round 285, replay_prefix);
+- continue live, and stop at the j-th submission (round 293's prefix-up-to-a-submission, generalised from "first" to
+  "j-th" by counting submit constructors; round 295 gives the count).
+replay_prefix says the replayed run has the real run's remaining reads and output, so the state after the replay IS
+the real state at that point. There is no state to carry, because it is recomputed. The prefix invariant then follows
+by induction on j from replay_prefix and round 294.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
