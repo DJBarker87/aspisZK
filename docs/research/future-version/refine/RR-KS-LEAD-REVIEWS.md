@@ -459,3 +459,93 @@ merged_level passes them to its loop.
 Not delivered: the five digest call sites of the loop body, with their four input slices and sibling width, and their
 oracle trace; then NodeTagSeparated for the deployed verifier; nodeC recovery and the campaign figure.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 31 (partial, Codex Terra worker): on-chain loop-body values (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (8 of 8), in the item-29 X20-packaged environment (pin of record);
+checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: under the existing RuntimeSha256Value.digest contract, a value-level equality replacing all FIVE emitted
+digest calls of the on-chain merged_level loop body with their oracle values, plus the four-slice flattening lemma.
+Every node hash value on the deployed verifier path is now the oracle value at a four-slice input.
+Not delivered:
+- the 32-byte width of the sibling range at a successful call;
+- the operational query trace (one read per call);
+- the NodeTagSeparated attachment for the deployed verifier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 32 (partial, Codex Terra worker): deployed-verifier node calls (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (5 of 5), against the item-29 X20-packaged on-chain emission (pin of
+record); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- a successful sibling range has exactly 32 bytes, with no platform-width assumption;
+- each four-slice digest call has a one-read reification whose value agrees with the emitted call under
+  RuntimeSha256Value;
+- the decoder REJECTS that four-slice input when its left slice is 32 bytes.
+Every individual node hash call in the deployed verifier is now a single oracle read at a non-decodable input.
+Not delivered: the composition of the five-branch trace (the operational query trace of the loop), and so the
+attachment of NodeTagSeparated to every deployed-verifier node input; then nodeC recovery and the campaign figure.
+Process change: the next brief runs two consecutive passes (rounds 33 and 34) with one lead review.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 33 and 34 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7), against the item-29 X20 package (pin of record); checker exit
+0, "raised limits: none"; no co-author trailers.
+Delivered:
+- round 33: the three operand arrangements used by the five on-chain digest sites. Fixed arrays and successfully
+  extracted siblings have width 32, and the decoder rejects each arrangement. The only execution hypothesis is
+  successful sibling extraction, a branch condition;
+- round 34: body_done, the finished branch of the emitted loop body.
+Every node-hash input shape the deployed verifier can produce is now proved non-decodable.
+Remaining for NodeTagSeparated on the deployed verifier: the operational trace of the five branches, i.e. that the
+loop's oracle reads are exactly these inputs.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 35 and 36 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (13 of 13), against the item-29 X20 package; checker exit 0, "raised
+limits: none"; no co-author trailers.
+Delivered:
+- round 35: the missing-sibling branch;
+- round 36: five local results for the successful paired and sibling digest branches. Each connects the emitted body's
+  value to a one-read reification under RuntimeSha256Value.digest, given branch-specific success conditions.
+LEAD ROUTE for the trace: NodeTagSeparated needs only an INVARIANT, not the full operational semantics. State it as:
+every oracle read the emitted merged_level performs is one of the three non-decodable operand arrangements of
+round 33. Prove it by induction on the loop index. Each body step, success or failure, adds either no read or exactly
+one read of those shapes: a failure before a digest adds none, and a failure after a digest adds that digest's read.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 37 and 38 (partial, Codex Terra workers, two-pass): the trace question (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (15 of 15); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 37: the out-of-bounds result after a paired digest's failed index lookup;
+- round 38: two digest programs can return the same value with different oracle traces, so value equalities alone
+  cannot give a trace invariant. Correct and useful.
+LEAD ROUTE (refinement, not instrumentation). The emitted code calls a pure external, hashv, and has no oracle trace
+of its own. Traces exist only in the MODEL's verifier, and NodeTagSeparated at nodeC is already proved there (rounds
+14-15 and 27-29). So the missing link is a value-level REFINEMENT: the emitted on-chain merged_level equals the
+parameterised model's merged-level function at nodeC, for every input, under the RuntimeSha256Value reading. Rounds
+31-36 already give value equalities for every branch, so this is their composition by induction on the loop index,
+with failure results matched (out-of-bounds equals the model's failure). The model's trace invariant then applies
+through that refinement. Record it as a source-to-model refinement of merged_level, against the pin of record.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 39 and 40 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (17 of 17); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 39: a compiled COUNTEREXAMPLE to the unrestricted merged_level refinement I proposed ("for every input"). The
+  emitted and model functions differ on unordered or ill-formed index inputs. Correction accepted: the refinement
+  holds on the caller's domain, with ordered indices and array, count, cursor and model-list invariants established by
+  the caller, the verifier's own preprocessing;
+- round 40: terminal_auth (AspisRRKS40Terminal.lean:18). An accepted nodeC terminal opening agrees with a separately
+  recorded path at the same slots and root, unless Coll.
+Next:
+- the refinement on the corrected domain, with the caller invariant proved from the emitted verifier's preprocessing;
+- then NodeTagSeparated for the deployed verifier;
+- in parallel, constructing the recorded comparison path from the cut, for recovery.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

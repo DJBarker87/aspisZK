@@ -3582,3 +3582,76 @@ The worker identified the three handler steps that still have no piece:
 checkpoint_run_stored60 presupposes the successful run, so it cannot supply the writes.
 Next: those three steps, each alone, then the join (checkpoint_run_success77). Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of round 78 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- (a), part: the table's alias-free gate. Positive planning, fresh-PDA selection and encoding are open.
+- (b): zeroed-account validation for the program-owned reuse branch, under the stated account, borrow, balance and rent
+  observations.
+- (c): the emitted two-write path, under the stated primitive read and write observations.
+Not delivered: the rest of (a), and the join. Item 31 stays suspended.
+Next: finish (a) (positive planning on this table, PDA selection, encoding), then the join.
+Status: target not yet established.
+
+## Lead review of round 79 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: checkpoint_fresh_reuse79. Fresh-PDA planning selects the program-owned reuse branch, under explicit account
+metadata and zero-image observations.
+Not delivered:
+- positive pure planning (the planner, the checkpoint address and the encoders succeeding together on the table
+  premises);
+- the join.
+Item 31 stays suspended.
+Process change: the next brief runs two consecutive passes (rounds 80 and 81) with one lead review.
+Status: target not yet established.
+
+## Lead review of rounds 80 and 81 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (5 of 5); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 80: checkpoint_lane_sequence80 for one lane, under its master, position and sequence-capacity conditions;
+- round 81: no theorem; a handoff finding that the planner's first-checkpoint and existing-checkpoint paths need
+  different checks, and both need validation of the updated master.
+LEAD SIMPLIFICATION: the item-31 witness needs only ONE real checkpoint run, not every path. The next rounds take the
+FIRST-CHECKPOINT path only: master has_checkpoint = false, next sequence 0, master_codec3. Prove planning on that path
+(the eight lane instances via checkpoint_lane_sequence80, the master and root checks, address derivation, encoders),
+then the join over one table. Say in the record that this is the first-checkpoint path.
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 82 and 83 (partial, Codex Terra workers, two-pass; first-checkpoint path) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (12 of 12); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on the first-checkpoint path:
+- round 82: the pure plan, the global-root computation and both encoders succeed under the stated canonicality,
+  nonzero-binding and lane conditions; and the zero-sequence PDA observation is connected to the reuse selection;
+- round 83: checkpoint_planning_join83, joining the pure plan, the address and reuse selection, the encoders and the
+  account-planner result. Decoder and table observations stay as premises.
+Remaining for checkpoint_run_success77:
+- instantiating the planner join with the master and lane decoder outputs, and their root mapping, on one table;
+- joining that with the entry checks, the runtime step, zeroed validation (round 78) and the writes (round 78).
+Item 31 stays suspended.
+Status: target not yet established.
+
+## Lead review of rounds 84 and 85 (Codex Terra workers, two-pass): no theorem (soundness lead, session zk-a9, 24 November 2026)
+
+No new theorem or compile in either round, only handoff records. Checker exit 0, "raised limits: none"; no co-author
+trailers.
+The useful finding (round 85): the remaining join must keep planned.checkpoint = ck.key for the handler's second
+fresh-PDA planning call. Round 82's account-plan theorem exposes that equality; round 83's planning-join conclusion does
+not. The workers also report not finishing the required reading, so the brief is too broad.
+Shared obstruction (AGENTS.md section 7): the join has stalled two rounds. Next brief: THREE named lemmas only, each
+compiled alone, with a short reading list:
+- (A) checkpoint_planning_join86: round 83's join, restated so that it also concludes planned.checkpoint = ck.key,
+  from round 82;
+- (B) checkpoint_decoders_on_table86: the master decoder (round 76) and the eight lane decoders (round 73), with their
+  root mapping, instantiated on one twelve-account table;
+- (C) checkpoint_run_success86: the join of (A), (B), the entry checks (round 74-75) and the zeroed validation and
+  writes (round 78).
+Item 31 stays suspended.
+Status: target not yet established.
