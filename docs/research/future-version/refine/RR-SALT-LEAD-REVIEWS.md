@@ -509,3 +509,19 @@ Not delivered:
 - the joint satisfier, the terminal bound and RR_end_R3.
 The vacuity warning stands until the satisfier exists.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 29 (Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Three X20 compiles, receipts recognised (3 of 3); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- saved_exactR3 on genR3S': every campaign save belongs to an evaluated stage of a call in the campaign, with its
+  leaf, family and address identified. It is factored through a generic campaign ownership lemma. This is the genR3
+  analogue of round 193's saved_exactN, which the vacuity fix needed.
+- Each evaluated stage's captured tree log agrees with the oracle.
+Open:
+- address coverage, recovered-label equality and full replay consistency;
+- the joint real-shaped satisfier of the terminal-arm event on genR3S'. Until it exists, the vacuity warning stands
+  for terminal statements;
+- the terminal bound, RR_end_R3 and the size table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
