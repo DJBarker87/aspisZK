@@ -3945,3 +3945,18 @@ Next, ONE deliverable:
 - the "Item 31 scope" paragraph.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 112 and 113 (Codex Terra workers, two-pass): no theorem; the composition split into five lemmas (soundness lead, session zk-a9, 24 November 2026)
+
+No commit in either round. Round 112 traced the interfaces and stopped. Round 113 stopped because the lead's brief told
+it to read a round 112 record that did not exist. That is the lead's error: second-pass briefs now say "if it exists".
+The one-step composition has stalled for two rounds. Split it, each lemma compiled ALONE:
+- (A) the generalised round-60 withdrawal witness instantiated at round 109's planned lane sequences and images, with
+  the lane and anchor from the rounds 94-95 bridges;
+- (B) the checkpoint transaction as a TxClass58 member (its checkpoint constructor, using checkpoint_run_endpoint109);
+- (C) the withdrawal transaction as a TxClass58 member, from (A) and withdraw_checkpoint_reads111;
+- (D) sequence_solvency58 applied to [checkpoint tx, withdrawal tx], threaded;
+- (E) one concrete real-shaped tuple satisfying every premise of (B)-(D) jointly, then the "Item 31 scope" paragraph.
+Deliver in order; a round that compiles (A) alone is progress.
+Item 31 stays suspended.
+Status: target not yet established.
