@@ -413,3 +413,13 @@ X20-packaged emission of the on-chain verifier and a closure check.
 Next round: the nodeC path construction and recovery transport (item 2); the on-chain call sites once the
 X20-packaged objects exist.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 27 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (6 of 6); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered: an accepted nodeC run reaches the committed root in the parameterised level program, for each of its three
+trees.
+Not delivered: the construction of recorded nodeC authentication paths, their link to the terminal log and recovery,
+word alignment, the failure-or-collision transport and the campaign figure. The on-chain call sites wait for the
+X20-packaged emission, which the landing lead is running.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
