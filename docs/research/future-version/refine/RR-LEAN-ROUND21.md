@@ -9938,3 +9938,20 @@ Not delivered:
 - ProverFirstPaid and FreshKS for genNK;
 - the sep campaign bound.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 231 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile exit 0, with a receipt that the checker recognises (1 of 1); checker
+exit 0; "raised limits: none"; no co-author trailers; axioms propext, Classical.choice, Quot.sound.
+Delivered (AspisRR231Visits.lean):
+- table agreement for genNK visits;
+- the root-drawn result;
+- the same for an honest call before a selected submission.
+These are round 224's genN_visit_agree and visit_root_drawn, ported.
+Not delivered:
+- the binding port for the selected prefix (honest_read_forged_binding_vis, first_read_paid_or_reused with the fifth
+  case);
+- ProverFirstPaid and FreshKS for genNK;
+- the sep campaign bound.
+The commit message again lacks the status line.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
