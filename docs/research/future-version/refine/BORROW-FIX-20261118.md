@@ -3960,3 +3960,19 @@ The one-step composition has stalled for two rounds. Split it, each lemma compil
 Deliver in order; a round that compiles (A) alone is progress.
 Item 31 stays suspended.
 Status: target not yet established.
+
+## Lead review of rounds 114 and 115 (Codex Terra workers, two-pass): no theorem; lemma (A) split into three small lemmas from the round 115 join notes (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem. Checker exit 0, "raised limits: none"; no co-author trailers. Round 115's join notes
+(BORROW-FIX-ROUND115-20261118-evidence/JOIN.md) identify exactly what lemma (A) lacks. Each part is small, so (A) is
+split again, each compiled alone:
+- (A1) common lane sequence: the lane-sequence witnesses of the round 94 and 95 image helpers are pointwise equal to
+  the eight planned lane indices, so by array extensionality they are ONE array. A pure list or array lemma.
+- (A2) lane identity: the conversion between the selected Fin 8 and the emitted lane id, and the withdrawal's routed
+  lane (round 60's nullifier routing for inputs.lane.lane_id) = the decoded checkpoint lane at that index.
+- (A3) the round-60 class theorem instantiated at sequence 0, successor 1, lseq = mlast = the common array from (A1),
+  with the nonzero bindings and hints.next_page = 0, using (A2) for the lane.
+Then (B)-(E) as before. Four rounds without a theorem: a pass that compiles (A1) alone is accepted progress, and
+stopping to write notes again without a compiled lemma is not.
+Item 31 stays suspended.
+Status: target not yet established.
