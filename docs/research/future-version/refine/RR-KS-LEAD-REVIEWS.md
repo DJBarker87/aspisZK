@@ -446,3 +446,16 @@ verifier. The source of record is codex/node-tag-20261123 3f7ef8d44b9. The on-ch
 at 14bd4af052e (evidence/node-tag-20261123/X20PACK.md), is the PIN OF RECORD for RR-KS statements. The X20 closure check
 passed with exactly the four permitted changes. Round 30 takes the on-chain call sites first.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 30 (partial, Codex Terra worker): on-chain call sites, first step (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (6 of 6); checker exit 0, "raised limits: none"; no co-author
+trailers. Environment note: the new compile ran with the item-29 X20 package FIRST on LEAN_PATH (pin of record,
+14bd4af052e), as instructed. The checker does not classify it as an X20-environment compile because the first entry
+is the package. The record names the environment as "X20 with the item-29 on-chain verifier package". This is
+expected, not a defect.
+Delivered (AspisRRKS30Dispatch.lean:8), against the pin of record: the emitted on-chain node constants, and that
+merged_level passes them to its loop.
+Not delivered: the five digest call sites of the loop body, with their four input slices and sibling width, and their
+oracle trace; then NodeTagSeparated for the deployed verifier; nodeC recovery and the campaign figure.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
