@@ -10306,3 +10306,85 @@ Remaining, one named step: ATTACH the single-pass results to a selected genNK pr
 acceptance, the collision exclusion, the budget, and the input and row log from the single-pass experiment to submission
 i's prefix (before ++ V), then compose with forged_row_answer_union (round 257). Then the mass bound and figures.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 262 and 263 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (4 of 4); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: pointwise transport of a selected genNK prefix's input, replay length, verdict and verifier log, and
+collision exclusion for the repeated verifier pass.
+Point accepted (worker): the replay depends on the observed oracle, so pointwise transport does NOT carry a PROBABILITY
+LAW. The adaptive mass argument cannot be imported from the single-pass experiment; it has to be proved on genNK's own
+lazy law.
+LEAD ROUTE: prove the mass bound directly on genNK, with an ORIGIN-WEIGHTED first-hit lemma, as round 224's
+mean_freshKS_N_G does for genN. Each first read charges by its origin: adversary at capMax, a verifier pass through
+verifierCharge40, and honest reads not at all. Combine it with kScore (each address charged once) and the pointwise
+inclusion of rounds 251-263. Do not transport laws from other experiments.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 264 and 265 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (9 of 9); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered: the row-answer identity (round 264), then row alignment, the oracle-answer witness, charged-prefix inclusion
+and decoder-table support for the selected verifier pass (round 265).
+Not delivered: instantiation on canonical genNK blocks, composition with the paid-address union and bank allowance, and
+the origin-weighted first-hit law on genNK.
+The workers report the reading list is too long; it spans reviews 152 to 263. The next brief limits reading to the
+reviews from round 244 on, plus the AspisRR224*.lean and AspisRR24*/25*/26*.lean files.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 266 and 267 (partial, Codex Terra workers, two-pass), with a route for the mass (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (10 of 10); checker exit 0; "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 266: the selected campaign block attached to the bank bound, pointwise;
+- round 267: no theorem, a handoff listing the aggregation obligations.
+LEAD ROUTE for the mass, after reading round 224's proof. For genN, the mass was NOT a new first-hit law on genN. It
+came from freshKS_N_mean_G (AspisRR224Sum.lean:118):
+- a pointwise step: genN's FreshKS score is at most the indicator of badG on the KS experiment
+  AspisR33.exp D (prodN tape C), plus 2^-126 (freshKS_pointwise_G);
+- the mass step: mass_badG on that KS experiment.
+That is, the RR game was reduced to the KS prover prodN.
+For genNK, do the same with k submissions:
+- (1) define prodNK, genNK's campaign as a KS campaign prover with k submissions on the shared oracle, the object
+  RR-KS's campaign theorems speak about (RR-KS rounds 9 and 14-17: campaign_D4 and the hit accounting for an arbitrary
+  decision);
+- (2) prove the pointwise step, genNK's per-submission FreshKS scores at most badG-type indicators on that campaign
+  plus k * 2^-126, using rounds 251-266;
+- (3) take the campaign mass from RR-KS's campaign theorem, with the route as a parameter. Under the item-29 format,
+  RR-KS is re-deriving that bound at nodeC.
+This links the two lanes: RR-LEAN's many-submission bound becomes RR-KS's campaign figure plus the reuse,
+DomainPrefixAnswer and abort terms.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 268 and 269 (Codex Terra workers, two-pass): handoffs only, an interface finding (soundness lead, session zk-a9, 24 November 2026)
+
+No theorem in either round. Checker exit 0; "raised limits: none"; no co-author trailers.
+FINDING (worker), accepted and sharpened by the lead. In prodNK, the honest calls' reads would count in the KS
+adversary's read budget. If the RR-KS campaign theorem charges ALL prover reads at capMax, the honest reads
+(n * 786,507) are charged at capMax: the same failure as rounds 190, 214 and 225 (check-bound-size-against-contract).
+Round 224 avoided it because ksEpsG(Q, Z, mu) SEPARATES the total reads Q, which enter only collision-type terms, from
+the adversary's own reads Z, the only ones at capMax.
+INTERFACE REQUIREMENT, for both lanes: the RR-KS campaign theorem at nodeC must be stated with that split, i.e. capMax
+on the adversary's own reads only and the total reads only in collision terms. prodNK then instantiates it with
+Z = Q_H and Q = total reads. Until RR-KS states it that way, RR-LEAN cannot compose.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 270 and 271 (Codex Terra workers, two-pass), with a route for the tail (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted. Compiles recognised (11 of 11); checker exit 0; "raised limits: none"; no co-author trailers.
+- Round 270: a compiled counterexample. Whole-log equality between genNK and a KS campaign fails, because genNK can keep
+  reading the oracle after its last submission (including with zero submissions), while the KS campaign stops. This
+  corrects the round 266-267 route's step (1) as written; the lead's statement was too strong.
+- Round 271: a handoff only.
+LEAD ROUTE for the tail. Reads after the last submission cannot affect any submission's score:
+- define cut, the genNK run truncated after the last submission (the empty run if there are none);
+- prove score_prefix: the per-submission FreshKS sum of a run equals that of its cut;
+- prodNK is then genNK's adversary stopped at the last submission, a well-defined KS campaign prover whose run is the
+  cut;
+- the tail's reads count toward Q_H (t is the attacker's hash work) but need no event of their own.
+Two rounds in a row without a theorem. The next brief has ONE deliverable: cut, score_prefix, and the prodNK
+definition with its submission correspondence.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
