@@ -656,3 +656,95 @@ The record lists the ten remaining obligations up to RR_end_R3:
 10. the size table.
 Progress is now measured against this list, one or two items per round. The vacuity warning stands until item 7.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 40 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (2 of 2); checker exit 0, "raised limits: none"; no co-author trailers.
+Progress on the ten-item list:
+- item 1, part: stage_received_of_agreement. A stage leaf receives its recorded label, including at repeated
+  addresses, when the starting cache and the structured reads agree with the complete oracle. The agreement for the
+  indexed campaign is open.
+- item 2, part: stageBuild, a candidate indexed consumer build, with its root event index and value proved. Lookups and
+  recursive child validity are open.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 41 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Compiles recognised (4 of 4); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered:
+- every generated stage-tree read records the complete-oracle answer, repeated addresses included (item 1, part);
+- validity of the height-zero candidate in a single-leaf fixture with empty history (item 2, part).
+Open: campaign cache agreement and received answers; recursive lookups and child validity.
+Process change: to save lead review usage, the next brief runs TWO consecutive worker passes on the ten-item list,
+with one lead review after both. Each pass commits its own record (rounds 42 and 43).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 42 and 43 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (7 of 7); checker exit 0, "raised limits: none"; no co-author trailers.
+Delivered, item 1 parts:
+- round 42: replaying an actual stage's reads preserves an agreeing cache and appends exactly those reads, repeats and
+  cache hits included;
+- round 43: campaign visit caches agree with the complete oracle, for arbitrary sampler and call code, genR3S'
+  included; and received-label equality at a visit, given that the run's structured reads agree with the oracle.
+Open: the connection between the generalised stage reads and the indexed consumer run, which is where item 1 still
+stops; items 2 (recursive) to 10.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 44 and 45 (partial, Codex Terra workers, two-pass), with a redirection (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (11 of 11); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 44: projected stage reads;
+- round 45: every generated tree event projects to the existing consumer AT NODE TAG 0x12, keeping its reads, plus a
+  compiled counterexample: a non-default tag fails projectability at height one.
+REDIRECTION (lead). Since item 29 was carried out on 24 November (pin of record 3f7ef8d44b9), the real node input is
+0x12 || l || 0xFF || r. The tag byte is still 0x12, but the ADDRESS FORMAT changed. The RR-SALT tree grammar
+(nodeAddrT, round 9) and the existing consumer both use the OLD address tag || l || r, so a model "at tag 0x12" is
+not the pinned format. Generalising the consumer to arbitrary tags is the wrong axis. The right parameter is the node
+ADDRESS FUNCTION, as RR-KS round 14 did for the KS campaign (node address parameterised, instantiated at nodeC). From
+round 46:
+(i) parameterise the tree grammar and the consumer's node events by the node-address function, proving the old
+    address gives the existing objects;
+(ii) instantiate at nodeC = 0x12 || l || 0xFF || r;
+(iii) continue the ten-item list on that instance.
+Obligation 15 (the real-run END) must target the pinned format.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 46 and 47 (partial, Codex Terra workers, two-pass; redirected) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (14 of 14); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on the redirected route:
+- round 46: address-parameterised stage reads;
+- round 47: the indexed tree candidate takes a node-address function, specialises to the existing candidate at the old
+  address, and has its event-index and root equations proved. The root equation assumes recorded leaf labels equal
+  their oracle answers, which round 43 supplies for visits.
+Open: the consumer's cached execution and validity predicates still use the old node-event erasure, so they must be
+parameterised the same way. Then nodeC, and the ten-item list on it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 48 and 49 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (19 of 19); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered:
+- round 48: structured consumer replay parameterised by the node address;
+- round 49: on nodeC, cached stage replay, the stage marker's position, marker-bearing stage replay, and height-zero
+  validity of the indexed candidate.
+Ten-item list status: items 1, 2, 3 and 5 are partial; items 4 and 6 to 10 are open. Next: recursive indexed validity at
+nodeC, then the downstream consumer and terminal predicates at nodeC, then the concrete campaign.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 50 and 51 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (24 of 24); checker exit 0, "raised limits: none"; no co-author
+trailers.
+Delivered on nodeC:
+- round 50: stage lookups and consistency;
+- round 51: the root-event receipt, and indexed validity through height ONE, given that the starting cache agrees with
+  the oracle.
+Lead instruction: do not proceed height by height. Prove indexed validity by INDUCTION ON HEIGHT, at all heights, with
+the height-one case as the step pattern. Then the downstream consumer predicates on nodeC.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
