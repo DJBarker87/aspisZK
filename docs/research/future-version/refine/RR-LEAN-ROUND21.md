@@ -9906,3 +9906,20 @@ Housekeeping: since round 220, "Round N" sections have been appended to docs/res
 instead of refine/RR-LEAN-20261116.md. The next round consolidates the obligation list into the refine/ file, as new
 text and not an edit of earlier sections.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 229 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. One X20 compile exit 0; checker exit 0; "raised limits: none"; no co-author trailers;
+axioms propext, Classical.choice, Quot.sound.
+Delivered: genNK_forged_rows_chained_PL (AspisRR229Prefix.lean:17), statement read in full. For every block
+decomposition of genNK and every ACCEPTED submission block, the forged rows are RowRead facts over the prefix ending
+with that submission's verifier pass, with payloads PL. The consolidated obligation list is appended to
+refine/RR-LEAN-20261116.md.
+Not delivered:
+- the port of honest_read_forged_binding_vis, which needs the honest visit identified in the selected prefix;
+- the five-case first-read argument;
+- ProverFirstPaid and FreshKS for genNK;
+- the sep campaign bound.
+Note for Codex rounds: the commit message should carry the record's status line ("Refinement record, target not yet
+established") as earlier rounds do.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
