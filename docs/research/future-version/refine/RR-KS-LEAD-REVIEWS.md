@@ -263,3 +263,17 @@ the campaign figures and the client call site. The vacuity warning of round 13 s
 at nodeC.
 Next: the parameterised verifier-weight and soundness proofs, then campaign_D4 at nodeC with figures.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 15 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Four X20 compiles, receipts recognised (4 of 4); checker exit 0, "raised limits: none"; no
+co-author trailers.
+Delivered, on the model parameterised by the node address and instantiated at nodeC = 0x12 || l || 0xFF || r:
+- parameterised node reads have the required address shape;
+- the verifier pass has decoder weight at most verifierCharge40 (about 0.15 units of 2^-100), with separation
+  PROVED at nodeC, not assumed.
+This is the core of the campaign figure for the item-29 format, now without the vacuous premise.
+Not delivered: the transport of the single-pass soundness and campaign proofs, which still use the old decision, so
+campaign_D4 at nodeC and its figures are still open. The round 13 qualifier stands until they exist.
+Scope: model theorems at the node format of client extraction 6e52deafce8; not a refinement of the real program.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
