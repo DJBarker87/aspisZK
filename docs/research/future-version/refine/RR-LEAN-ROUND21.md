@@ -10070,3 +10070,17 @@ Remaining for the five-case theorem:
 - (c) compose.
 The next brief asks for (a), (b) and (c) only, each as a separate lemma.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 241 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as a partial round. Two X20 compiles, receipts recognised (2 of 2); checker exit 0; "raised limits: none"; no
+co-author trailers.
+Delivered:
+- (a), partial: verifier_first_read_charged (AspisRR241Verifier.lean:17). It identifies the earlier verifier pass and
+  proves that the selected submission's count for the address is ZERO. Despite its name, it does not prove that pass j
+  is charged one. For the bound this is enough, since kScore_le already counts each pass's own charge once; the
+  record must say so plainly, and the name is not to be read as more.
+- (b), partial: selected_drawn_root_committed (AspisRR241Honest.lean:16). The drawn root is a committed root of the
+  accepted submission. The bridge to RootSplit.Reused for the selected submission is open.
+Not delivered: (c), the five-case composition, and ProverFirstPaid, FreshKS and the campaign bound for genNK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
