@@ -10437,3 +10437,30 @@ Next, in order:
 - the summed freshKS_cut_le;
 - then prodNK.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of rounds 278 and 279 (partial, Codex Terra workers, two-pass), with a simpler route (soundness lead, session zk-a9, 24 November 2026)
+
+Accepted as partial rounds. Compiles recognised (10 of 10); checker exit 0; "raised limits: none"; no co-author
+trailers. The receipts were appended to RR-LEAN-ROUND276-RECEIPTS.json rather than per-round files; the checker
+recognises them. Accepted, but use per-round files from now on.
+Memory: attempt rr279-fresh-1 (the summed form) exited 1 at a peak of 7.17 GB, above MemoryHigh 6 GiB and under the
+8 GiB MemoryMax. The worker changed the source (isolated theorem, rr279-fresh-2, 4.79 GB, exit 0) rather than
+rerunning it: compliant with AGENTS.md resource rule 5. The summed form must not be retried by unfolding a concrete
+run.
+Delivered:
+- round 278: campaign cut root inclusion;
+- round 279: block_fresh_score_le, on one submission run, the score with all block visit roots is at most the score
+  with the cut visit roots.
+OBSTACLE (worker): genNK has outcome type OutcomeK, while Round47.own expects an Outcome x Bool trace.
+LEAD ROUTE: do not bridge to Round47.own. Use genNK's OWN per-submission freshness:
+- FreshK bs i := KSFailure_i AND NOT ReusedK bs i, with ReusedK from round 243. ReusedK at index i looks only at the
+  visits BEFORE submission i (pre.flatMap KBlk.vis), so it is a prefix notion.
+- Round 273's reusedK_cut_iff then gives FreshK on the cut = FreshK on the full run, as an EQUALITY, with no
+  monotonicity step.
+- Prefix-only reuse is a SMALLER reuse set than whole-run reuse, so FreshK is the larger, conservative score.
+  Bounding it bounds the other.
+- The campaign mass must then be a bound on FreshK. That is the natural KS-campaign notion: reuse means a root an
+  honest call produced earlier.
+Next: define FreshK, prove freshK_cut (the summed equality, by induction over submissions, not by unfolding a concrete
+run), then prodNK.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
