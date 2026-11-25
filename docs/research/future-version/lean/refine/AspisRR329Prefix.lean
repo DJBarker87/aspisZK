@@ -56,8 +56,9 @@ theorem earliest_in_prefix {O Block : Type} [Nonempty Block]
   have before : priorLog.take j = f.beforeLog := by
     obtain ⟨after,split⟩ := cutLog
     have eq := congrArg (List.take j) (whole.symm.trans split)
-    simpa only [List.take_append,Nat.sub_eq_zero_of_le (Nat.le_of_lt jBound),
-      List.take_zero,List.append_nil,← len,List.take_length,Nat.sub_self] using eq
+    simp only [List.take_append,Nat.sub_eq_zero_of_le (Nat.le_of_lt jBound),
+      List.take_zero,List.append_nil] at eq
+    simpa only [← len,List.take_length,Nat.sub_self,List.take_zero,List.append_nil] using eq
   refine ⟨d,j,f,atCut,addr,len,origin,?_,program,⟨priorLog.drop (j+1),?_⟩⟩
   · intro b i hi value hit
     exact earliest b i hi value (localToGlobal i _ hit)
@@ -94,8 +95,9 @@ theorem indexed_query_reads (node : NodeAddress) {n k : Nat} (tape : Nat → Sta
   have payloadEq : queryPayload (input P (Semantics.oracle (submissionObservation pre L V inp true))).proof = b 31 := by
     simp only [queryPayload,payload 31 (by omega) (by omega)]
   refine List.mem_map.mpr ⟨_,mem,?_⟩
-  rw [← inputEq]
-  simp only [actualQueryInput,payloadEq]
+  have samePayload : queryPayload inp.proof = b 31 := by
+    simpa only [inputEq] using payloadEq
+  simp only [actualQueryInput,inputEq,samePayload]
 
 /-- The earliest selected read is a real full-genNK cut. Its origin is not
 filtered and all eight challenge addresses are absent from the strict priorLog.
