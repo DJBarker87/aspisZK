@@ -36,8 +36,8 @@ theorem executed_reply_seed_congr {Private : Type} {n : Nat} (D : OrderedData Pr
     (s t : Fin (8*n) → NZ) (hs : Function.Injective s) (ht : Function.Injective t)
     (v : Values n) (m : Fin n) (H : Bytes → State) :
     executedReply D s v m H = executedReply D t v m H := by
-  have same : (eval (installed D s v H) (enrichedCall D m.val (tapeOf s m.val))).2 =
-      (eval (installed D t v H) (enrichedCall D m.val (tapeOf t m.val))).2 := by
+  have same : (eval (RoundSalt147.installed D s v H) (enrichedCall D m.val (tapeOf s m.val))).2 =
+      (eval (RoundSalt147.installed D t v H) (enrichedCall D m.val (tapeOf t m.val))).2 := by
     apply loop_result_congr _ _ _ _ _ 7 0 (by decide)
     intro k hk
     rw [global_attempt D s hs v m ⟨k,hk⟩ H, global_attempt D t ht v m ⟨k,hk⟩ H]
