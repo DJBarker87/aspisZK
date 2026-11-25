@@ -178,7 +178,7 @@ theorem campaign_submission_shared_prefix (node : NodeAddress) {n k : Nat} (tape
     have fullSplit : blocksAt sample (callCodeN node tape) nc pc D d H C 0 Round168.Fixed.initial = before ++ KBlk.call S CL v ::
         (between ++ KBlk.sub L inp ok V :: post) := by
       simpa only [preEq,List.append_assoc,List.cons_append] using split
-    have suffix := blocksAt_call_after (Round196.sampleN tape) (callCodeN node tape)
+    have suffix := Round328.blocksAt_call_after (Round196.sampleN tape) (callCodeN node tape)
       Round155.tape Round155.tape D d H C 0 Round168.Fixed.initial
       before (between ++ KBlk.sub L inp ok V :: post) S CL v fullSplit
     have vm := campaign_submission_call_member node tape sample nc pc C D d H pre post L V inp ok split v member
@@ -210,7 +210,7 @@ theorem campaign_submission_leaf_read (node : NodeAddress) {n k : Nat} (tape : N
     (received : Round321.receivedAt node v.publicInput v.history v.call.privateRun
       event l.address fallback = l.label) :
     Semantics.LeafRead node (submissionObservation pre L V inp ok) v event t l := by
-  have coordinate := commit_coordinate node v.publicInput v.history v.call.privateRun
+  have coordinate := Round328.commit_coordinate node v.publicInput v.history v.call.privateRun
     event t l fallback pole commit origin atEvent received
   obtain ⟨tail,logPrefix⟩ := campaign_submission_shared_prefix node tape sample nc pc C D d H pre post L V inp ok split v member
   refine ⟨fallback,pole,commit,origin,atEvent,received,?_⟩
@@ -218,6 +218,57 @@ theorem campaign_submission_leaf_read (node : NodeAddress) {n k : Nat} (tape : N
   change (Round321.sharedLog node v.publicInput v.history v.call.privateRun)[Semantics.readOffset node v event]? = _ at coordinate
   rw [logPrefix,List.getElem?_append_left (List.getElem?_eq_some_iff.mp coordinate).1]
   exact coordinate
+
+/-- Consistency at an indexed boundary is inherited from the actual oracle execution. -/
+theorem campaign_submission_consistent (node : NodeAddress) {n k : Nat} (tape : Nat → State)
+    (sample : Nat → Fin 1 → Program Bytes State Public) (nc pc : Nat → Fin 1)
+    (C : CampNK n k) (D : LiteralByteProtocol.Decoder) (d : Decision) (H : Bytes → State)
+    (pre post : List KBlk) (L V : List (Bytes × State)) (inp : Input) (ok : Bool)
+    (split : blocksAt sample (callCodeN node tape) nc pc D d H C 0 Round168.Fixed.initial = pre ++ KBlk.sub L inp ok V :: post) :
+    ∀ av ∈ (submissionObservation pre L V inp ok).1, av.2 = H av.1 := by
+  intro av member
+  apply FS.eval_consistent H (erase (campaign sample (callCodeN node tape) nc pc D d C)) av
+  rw [← congrArg Prod.fst (run_projection H (campaign sample (callCodeN node tape) nc pc D d C)),
+    (blocksAt_run sample (callCodeN node tape) nc pc D d H C 0 Round168.Fixed.initial [] [] 0 []).1,split]
+  change av ∈ pre.flatMap KBlk.log ++ L ++ V at member
+  simpa only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc] using
+    (List.mem_append_left (post.flatMap KBlk.log) member)
+
+/-- The prefix read budget is inherited from the complete interleaved log. -/
+theorem campaign_submission_read_budget (node : NodeAddress) {n k : Nat} (tape : Nat → State)
+    (sample : Nat → Fin 1 → Program Bytes State Public) (nc pc : Nat → Fin 1)
+    (C : CampNK n k) (D : LiteralByteProtocol.Decoder) (d : Decision) (H : Bytes → State)
+    (pre post : List KBlk) (L V : List (Bytes × State)) (inp : Input) (ok : Bool)
+    (split : blocksAt sample (callCodeN node tape) nc pc D d H C 0 Round168.Fixed.initial = pre ++ KBlk.sub L inp ok V :: post) (Q : Nat)
+    (budget : firstReads emptyTable (eval H (erase (campaign sample (callCodeN node tape) nc pc D d C))).1 ≤ Q) :
+    firstReads emptyTable (submissionObservation pre L V inp ok).1 ≤ Q := by
+  have bound := TraceAppend.firstReads_le_append emptyTable
+    (submissionObservation pre L V inp ok).1 (post.flatMap KBlk.log)
+  apply bound.trans
+  have full := congrArg Prod.fst (run_projection H (campaign sample (callCodeN node tape) nc pc D d C))
+  rw [(blocksAt_run sample (callCodeN node tape) nc pc D d H C 0 Round168.Fixed.initial [] [] 0 []).1,split] at full
+  rw [← full] at budget
+  simpa only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc,
+    submissionObservation] using budget
+
+/-- Prefix collisions are covered by the same full-log event used by authentication. -/
+theorem campaign_submission_collision_full (node : NodeAddress) {n k : Nat} (tape : Nat → State)
+    (sample : Nat → Fin 1 → Program Bytes State Public) (nc pc : Nat → Fin 1)
+    (C : CampNK n k) (D : LiteralByteProtocol.Decoder) (d : Decision) (H : Bytes → State)
+    (pre post : List KBlk) (L V : List (Bytes × State)) (inp : Input) (ok : Bool)
+    (split : blocksAt sample (callCodeN node tape) nc pc D d H C 0 Round168.Fixed.initial = pre ++ KBlk.sub L inp ok V :: post)
+    (iv : State) (Q : Nat)
+    (hit : Semantics.Collision iv Q (submissionObservation pre L V inp ok)) :
+    BinCombinedMerkleCollision.Coll iv Q (eval H (erase (campaign sample (callCodeN node tape) nc pc D d C))) := by
+  change hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred Q) emptyTable
+    (pre.flatMap KBlk.log ++ L ++ V) at hit
+  change hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred Q) emptyTable
+    (eval H (erase (campaign sample (callCodeN node tape) nc pc D d C))).1
+  rw [← congrArg Prod.fst (run_projection H (campaign sample (callCodeN node tape) nc pc D d C)),
+    (blocksAt_run sample (callCodeN node tape) nc pc D d H C 0 Round168.Fixed.initial [] [] 0 []).1,split]
+  simpa only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc] using
+    (TraceAppend.hitsBad_of_prefix _ emptyTable
+      (pre.flatMap KBlk.log ++ L ++ V) (post.flatMap KBlk.log) hit)
 
 /-- Acceptance supplies every owning-read witness on the actual candidate's
 completed instance. No LeafRead, owner, root, address or position premise is retained. -/
@@ -267,14 +318,14 @@ theorem campaign_candidate_reads (node : NodeAddress)
     exact List.mem_append_left _ member
   have consistent : ∀ av ∈ z.1, av.2 = J av.1 := by
     intro av member
-    have actual := submission_consistent node tape C D _ H pre post L V inp true split
+    have actual := campaign_submission_consistent node tape sample nc pc C D _ H pre post L V inp true split
     have same := OracleProgramReplay.oracleOf_eq H z.1 actual av.1
       (List.mem_map.mpr ⟨av,member,rfl⟩)
     exact (actual av member).trans same.symm
-  have localBudget := submission_read_budget node tape C D _ H pre post L V inp true split Q budget
+  have localBudget := campaign_submission_read_budget node tape sample nc pc C D _ H pre post L V inp true split Q budget
   have localClean : ¬ BinCombinedMerkleCollision.Coll iv Q (z.1,()) := by
     intro hit
-    exact clean (submission_collision_full node tape C D _ H pre post L V inp true split iv Q hit)
+    exact clean (campaign_submission_collision_full node tape sample nc pc C D _ H pre post L V inp true split iv Q hit)
   intro pos
   obtain ⟨path,fold,recorded⟩ := paths kind candidate.2.2.1 pos.val pos.isLt
   have fields := AspisOneTx.leaf_fields_summed inp.stored p
@@ -308,6 +359,9 @@ theorem campaign_candidate_reads (node : NodeAddress)
 #print axioms campaign_received_completed
 #print axioms campaign_submission_shared_prefix
 #print axioms campaign_submission_leaf_read
+#print axioms campaign_submission_consistent
+#print axioms campaign_submission_read_budget
+#print axioms campaign_submission_collision_full
 #print axioms campaign_candidate_reads
 end AspisRR.Round335
 end
