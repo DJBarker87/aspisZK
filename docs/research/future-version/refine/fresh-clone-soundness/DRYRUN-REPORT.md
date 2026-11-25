@@ -190,3 +190,10 @@ Rough estimate: 469 historical scope intervals in `refine/rebuild-x20/validation
 - `Mathlib.Tactic.Push`
 - `Mathlib.Tactic.Ring`
 - `Std`
+
+## Landing review
+
+The local landing review of commit `6a98ca49635` against `origin/future-version`
+exited 0. It reported no added Lean files, no personal identifiers, and no
+changes outside the permitted refine directories. This review does not validate
+the blocked build procedure.
