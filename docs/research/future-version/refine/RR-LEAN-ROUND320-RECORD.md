@@ -53,4 +53,6 @@ Validation: 32 focused capped X20 attempts; 12 current-source modules have exit-
 
 Stopped after the execution port, U2, the U3 numerical campaign sub-result and U5's frontier audit. Next: parameterise the structured observers and receipt/classification lemmas, prove their honest-execution instances, then establish the per-submission and summed freshness comparison and port `RR_end_NK` and the terminal consumer at the separated decision. The real program and any bit figure are out of scope.
 
+landing check exits 0.
+
 Status: target not yet established.
