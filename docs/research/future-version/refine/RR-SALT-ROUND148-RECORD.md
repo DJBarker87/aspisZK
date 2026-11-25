@@ -62,6 +62,8 @@ Stopped attempts 1-3 corrected a reserved binder and the leaf namespace. Prefix 
 
 All launches checked HOLD and used one capped slot. Maximum peak RSS across all attempts is 5,393,028 KiB; swap 0. Caps: MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. The lane footprint is 52 MiB. Every started job completed; no task background job remains. Mac free space was checked before each commit and merge operation.
 
+landing check exits 0.
+
 ## Exact public statements
 
 All statements are in `AspisRR.RoundSalt148`, with the namespace opens in their source files. `Values n` and `Coord n` are round 147's product vector and finite coordinate carrier; `coordinate m k f i` is unchanged. Definitions and every public theorem statement follow; proof bodies are in the committed sources.
