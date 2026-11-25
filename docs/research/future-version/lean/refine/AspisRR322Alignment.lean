@@ -20,7 +20,8 @@ theorem aligned_subRun {Tape O : Type} (H : Bytes → State) (P : Program Bytes 
     Aligned H h.log (seq (subRun P h q) k) := by
   induction P generalizing h q with
   | done i => exact tail i h q agree
-  | ask a next ih => exact ih (H a) _ _ (agrees_put H h.table agree a) tail
+  | ask a next ih => exact ih (H a) ⟨put h.table a (H a),h.log ++ [(a,H a)],h.replies⟩
+      (q+1) (agrees_put H h.table agree a)
 
 /-- The generic provider is transported through all three interleaved constructors. -/
 theorem gameNK_aligned {Tape : Type} (H : Bytes → State) (s c : Nat)
@@ -33,14 +34,15 @@ theorem gameNK_aligned {Tape : Type} (H : Bytes → State) (s c : Nat)
     Aligned H h.log (gameNKAt sample code nc pc D d C j xs hs q h acc) := by
   induction C generalizing j xs hs q h acc with
   | stop => trivial
-  | ask a f ih => exact ih (H a) _ _ _ _ _ _ (agrees_put H h.table agree a)
+  | ask a f ih => exact ih (H a) j xs hs (q+1)
+      ⟨put h.table a (H a),h.log ++ [(a,H a)],h.replies⟩ acc (agrees_put H h.table agree a)
   | call f ih =>
     apply aligned_lift
     have good := track_agrees H (sample j (nc j)) h agree
     rw [track_eval] at good ⊢
     apply aligned_invoke H s c code provider (pc j) _ _ good
     intro reply hh good'
-    exact ih reply _ _ _ _ _ _ good'
+    exact ih reply (j+1) _ _ q ⟨hh.table,hh.log,hh.replies ++ [reply]⟩ acc good'
   | submit P f ih =>
     apply aligned_subRun H P h q _ agree
     intro inp hh qq good
