@@ -75,17 +75,21 @@ theorem leaf_path_authentication (node : NodeAddress)
   · exact Or.inr coll
 
 
-/-- The source height follows from the authored model code, independently of answers. -/
+/-- Source heights depend on events alone; publication changes only the result. -/
+theorem heights_result (r : SRun) (result : Reply) :
+    Round89.SourceHeights {r with result := result} ↔ Round89.SourceHeights r := Iff.rfl
+
+/-- Source heights follow from authored model code, independently of answers. -/
 theorem callN_heights (node : NodeAddress) (tape : Nat → State) (seed : Fin 1)
     (x : Public) (h : History) (H : Bytes → State) :
     Round89.SourceHeights (eval H (callCodeN node tape seed x h)).2.privateRun := by
+  simp only [callCodeN,publishedCode,published_eval,Round163Core.publish]
+  apply (heights_result _ _).mpr
   by_cases pub : Round84.SourcePublic x
-  · simpa only [callCodeN,publishedCode,published_eval,codeAt,jointCode,if_pos pub,joint_eval,
-      Round163Core.publish,Round320.replay,Round89.SourceHeights,SRun.eventAt] using
-      joint_heights node (Round196.saltsN tape h) (Round196.baseN h.replies.length) H x 18 rfl
+  · simp only [codeAt,jointCode,if_pos pub,joint_eval,Round320.replay]
+    exact joint_heights node (Round196.saltsN tape h) (Round196.baseN h.replies.length) H x 18 rfl
   · intro done id t n e root hit
-    simp [callCodeN,publishedCode,published_eval,codeAt,jointCode,pub,eval,
-      Round163Core.publish,Round320.replay,SRun.eventAt] at hit
+    simp [codeAt,jointCode,pub,eval,Round320.replay,SRun.eventAt] at hit
 
 /-- A saved leaf of an actual visit has its height-18 path in the full genNK log. -/
 theorem genNK_historical_path (node : NodeAddress)
@@ -171,6 +175,7 @@ theorem item29_genNK_saved_authentication {n k : Nat} (tape : Nat → State) (C 
 
 #print axioms path_authentication
 #print axioms leaf_path_authentication
+#print axioms heights_result
 #print axioms callN_heights
 #print axioms genNK_historical_path
 #print axioms item29_children_injective
