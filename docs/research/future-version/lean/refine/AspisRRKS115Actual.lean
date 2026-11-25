@@ -16,7 +16,7 @@ open AspisR1 AspisR1.OraclePortStoredExperimentC4 AspisR1.OraclePortCompactDraft
 open AspisR1.OraclePortSelectedDraft AspisR1.OraclePortBatchDraft
 open AspisOneTx AspisR33 AspisR33.Run AspisRR.RoundKS14
 
-abbrev prefix (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+abbrev rowPrefix (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (row : Nat) :=
   (LiteralByteProtocol.protocol D).transcript H (input P H).statement (input P H).proof row
 
@@ -31,7 +31,7 @@ theorem accepted_messages (D : LiteralByteProtocol.Decoder) (P : Prover)
     (ha : (eval H (HitMass.original D (decision separatedNode) P)).2.2 = true)
     (row : Nat) (bound : row < 33) :
     UnifiedSampler.messageValid row (LiteralTranscript.erase ((input P H).proof row)) := by
-  obtain ⟨_, _, p, _, parsed, _, _, _⟩ :=
+  obtain ⟨p, _, _, _, parsed, _, _, _⟩ :=
     AspisRR.RoundKS22.accepted_parts separatedNode D P H ha
   have aligned := (parsedS _ _ p parsed).2.2.1
   rw [reached_take33] at aligned
@@ -51,7 +51,7 @@ theorem accepted_messages (D : LiteralByteProtocol.Decoder) (P : Prover)
     | succ i => trivial
 
 /-- Every state-carrying address is read in the actual chain, including the
-row-zero absorb and row-26 reseed, and its exit is the next prefix state. -/
+row-zero absorb and row-26 reseed, and its exit is the next rowPrefix state. -/
 theorem actual_row_exit (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State)
     (ha : (eval H (HitMass.original D (decision separatedNode) P)).2.2 = true)
@@ -61,24 +61,24 @@ theorem actual_row_exit (D : LiteralByteProtocol.Decoder) (P : Prover)
         x ∈ (eval H (chainR33 (pr D) (input P H).stored H
           (input P H).statement (input P H).proof row).toProgram).1.map Prod.fst) ∧
       UnifiedSampler.stateOf SelectedTranscriptParams.params
-        (LiteralTranscript.erasePrefix (prefix D P H (row+1))) = H b := by
+        (LiteralTranscript.erasePrefix (rowPrefix D P H (row+1))) = H b := by
   have valid := accepted_messages D P H ha row (by omega)
   have exits := sampler_exit SelectedTranscriptParams.params
     (by norm_num [SelectedTranscriptParams.params, SelectedTranscriptParams.D])
-    H row (LiteralTranscript.erasePrefix (prefix D P H row))
+    H row (LiteralTranscript.erasePrefix (rowPrefix D P H row))
     (LiteralTranscript.erase ((input P H).proof row)) valid (by omega)
   change ∃ a mid b,
-    firstCell (LiteralByteSampler.samp row (prefix D P H row) ((input P H).proof row)) = some a ∧
+    firstCell (LiteralByteSampler.samp row (rowPrefix D P H row) ((input P H).proof row)) = some a ∧
     AspisRR.RoundKS111.targetChain H a (mid ++ [b]) ∧
     (∀ x ∈ a :: (mid ++ [b]), x ∈
-      (eval H (LiteralByteSampler.samp row (prefix D P H row)
+      (eval H (LiteralByteSampler.samp row (rowPrefix D P H row)
         ((input P H).proof row)).toProgram).1.map Prod.fst) ∧
-    (eval H (LiteralByteSampler.samp row (prefix D P H row)
+    (eval H (LiteralByteSampler.samp row (rowPrefix D P H row)
       ((input P H).proof row)).toProgram).2.2 = H b at exits
   obtain ⟨a, mid, b, first, links, reads, output⟩ := exits
   have entry : frame D P H row = a := by
     rw [AspisRR.RoundKS71R33.frame_eq40 separatedNode D P H row (by omega)]
-    change (firstCell (LiteralByteSampler.samp row (prefix D P H row)
+    change (firstCell (LiteralByteSampler.samp row (rowPrefix D P H row)
       ((input P H).proof row))).getD [] = a
     rw [first]
     rfl
@@ -88,8 +88,8 @@ theorem actual_row_exit (D : LiteralByteProtocol.Decoder) (P : Prover)
     rw [entry]
     exact reads
   · change UnifiedSampler.stateOf SelectedTranscriptParams.params
-      (LiteralTranscript.erasePrefix ((prefix D P H row).ext ((input P H).proof row)
-        (eval H (LiteralByteSampler.samp row (prefix D P H row)
+      (LiteralTranscript.erasePrefix ((rowPrefix D P H row).ext ((input P H).proof row)
+        (eval H (LiteralByteSampler.samp row (rowPrefix D P H row)
           ((input P H).proof row)).toProgram).2)) = H b
     rw [LiteralTranscript.erasePrefix_ext, UnifiedSampler.stateOf_ext]
     exact output
