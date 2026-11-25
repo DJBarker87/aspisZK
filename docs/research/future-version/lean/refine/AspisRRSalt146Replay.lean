@@ -34,7 +34,7 @@ private theorem renamed_answers (v w : View Bytes State State) (e : Bytes → By
     w.2 = v.2 ∧ w.1.map Prod.snd = v.1.map Prod.snd := by
   rw [h]
   simp only [List.map_map, Function.comp_def]
-  exact ⟨True.intro,rfl⟩
+  exact ⟨True.intro,True.intro⟩
 
 /-- A1 implies equality of the actual root and every selected opening.
 The unshown condition is on honest publication, not on adversary queries. -/
