@@ -29,17 +29,13 @@ private theorem nodeC_targets_ne (z : Fin 256) (neq : (18 : Fin 256) ≠ z)
     (neqRight : (2 : Fin 256) ≠ z) (j : Fin 5) :
     BinRawByteCollisionTargets.pred j (nodeC 0xFF (fun _ => 1) (fun _ => 2)) ≠
       some (fun _ => z) := by
-  have children (s : Fin 2) := RoundKS60.old_child_target_rejects_nodeC s
-    (fun _ => 1) (fun _ => 2)
   have trailing : BinRawByteCollisionTargets.pred 2
       (nodeC 0xFF (fun _ => 1) (fun _ => 2)) = some (fun _ => 2) := by
     rw [BinRawByteCollisionTargets.pred_tail]
     exact BinRawByteCollisionTargets.trailing_frame _ _
   fin_cases j
-  · simpa only [BinRawByteCollisionTargets.pred_child,children 0] using
-      (show (none : Option State) ≠ some (fun _ => z) by simp)
-  · simpa only [BinRawByteCollisionTargets.pred_child,children 1] using
-      (show (none : Option State) ≠ some (fun _ => z) by simp)
+  · simp [BinRawByteCollisionTargets.pred,RoundKS60.old_child_target_rejects_nodeC]
+  · simp [BinRawByteCollisionTargets.pred,RoundKS60.old_child_target_rejects_nodeC]
   · change BinRawByteCollisionTargets.pred 2 _ ≠ _
     rw [trailing]
     intro eq
@@ -135,7 +131,7 @@ theorem retained_collision_left_order_obstruction :
   refine ⟨H,iv,left,right,value,log,rfl,?_,?_,?_,?_,?_,?_,?_⟩
   · intro av mem
     simp only [log,List.mem_cons,List.not_mem_nil,or_false] at mem
-    rcases mem with rfl | rfl | rfl <;> simp [H,parent_ne_short,parent_ne_nil,Ne.symm parent_ne_nil]
+    rcases mem with rfl | rfl | rfl <;> simp [H,parent_ne_short,Ne.symm parent_ne_nil]
   · exact (AspisRec40.CallBudget.firstReads_le_length _ _).trans (by simp [log])
   · simpa only [BinCombinedMerkleCollision.Coll,BinRawByteCollisionTargets.event,log,
       hitsBad,not_or] using And.intro (not_and_of_not_right _ bad0)
