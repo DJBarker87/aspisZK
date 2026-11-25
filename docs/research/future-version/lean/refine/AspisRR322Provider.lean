@@ -31,7 +31,7 @@ theorem events_final (node : NodeAddress) (K : Bytes → State) (x : Public)
         LazyContext.finalTable s.table (Round320.eventReads node x e) := by
       rw [step_table_reads]; exact reads_final K s _ agree hc
     rw [List.foldl_cons,ih _ ag (fun q hq => consistent q (List.mem_append_right _ hq)),tab]
-    simp only [allReads,List.flatMap_cons,LazyContext.finalTable,List.foldl_append]
+    simp only [Round321.allReads,List.flatMap_cons,LazyContext.finalTable,List.foldl_append]
 
 /-- All histories, including cached answers and the public-input rejection branch. -/
 theorem providerAt (node : NodeAddress) (σ : Leaf → Nat → State) (base : Leaf) (n : Nat) :
@@ -96,7 +96,7 @@ theorem callN_law (node : NodeAddress) (tape : Nat → State) :
     ConditionalTableLawFixed (simulator node (runsN node tape)) 1 (callCodeN node tape) := by
   have same (x : Public) (h : History) :
       simulator node (runsN node tape) x h = outputs (callCodeN node tape 0 x h) h.table := by
-    simp only [simulator,runsN,runLaw,List.map_map,Function.comp_def]
+    simp only [Round321.simulator,runsN,runLaw,List.map_map,Function.comp_def]
     conv_rhs => rw [← List.map_id (outputs (callCodeN node tape 0 x h) h.table)]
     apply List.map_congr_left
     intro ow mem
