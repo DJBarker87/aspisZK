@@ -26,8 +26,12 @@ No lane overlay is on the search path.
 At launch the host had approximately 71 GiB free. The detached driver starts
 with the first 25 modules and the dependency cone of `AspisX1.Types`; it starts
 the full order only if smoke succeeds. It stops on the first failure or below
-64 GiB at a disk check. Receipts, logs, totals and the five axiom and statement
-queries remain pending until the run finishes. No axioms result is claimed yet.
+64 GiB at a disk check. Smoke passed, including `AspisX1.Types`, and the full run started. At the
+latest observed checkpoint, 138 modules had succeeded and none had failed;
+the sum of their recorded compile times was 337.764 seconds and maximum
+process RSS was 4,194,896 KiB. `RECEIPTS-SNAPSHOT.json` contains the short
+receipts available at that checkpoint; the host retains the live ledger. The five axiom and statement queries remain
+pending until the run finishes. No axioms result is claimed yet.
 
 This run cannot establish the base recipe's provenance or correctness, a
 newer verifier emission, runtime behavior, or soundness beyond the statements
