@@ -162,3 +162,21 @@ Ordered headline roots (ROOTS.tsv is the machine-readable binding):
 | spec | GuardChartSubblock | PTOP.GuardChartPivot.G4aAt_full_carrier_surjective |
 | spec | EarlyTraceGuard | PTOP.GuardChartPivot.early_guard_of_full_guard |
 | spec | LaneAcceptEquality | PTOP.GuardChartPivot.lane_accept_iff_rank_eq |
+
+
+After DONE-u1-resume and every receipt ACK, the all-project-sources-compiled
+path can be finalized with the committed guarded helper:
+
+```
+python3 evidence/unify-20261125/tools/finish.py BUILD_USER@BUILD_HOST INFRA/closure-check.py REPORT_PATH --label u1-resume
+```
+
+It refuses an unfinished walk or uncommitted source, stages only committed
+metadata tools, refreshes --deps records only for changed/missing source hashes,
+records continuation resources, fetches real audits, records every unavailable
+audit as a fork, compares source statements, commits evidence, runs the final
+source checker once after source changes, then commits and mirrors the final
+report. It never compiles a project module or deletes a host file. If a project
+source fails, inspect/repair or record it first, then use the individual tools
+for all independently available later steps. The helper is not a replacement
+for resolving an authorized repair.

@@ -50,7 +50,7 @@ def collect(paths):
   assert not missing and not omitted and not late,(missing,omitted,late)
   checks=table(E/'STAGING-CHECK.tsv');fields=list(checks[0])+['missing_dependency_edges','out_of_order_edges']
   checks=[r for r in checks if 'deps_query.py' not in r['command']]
-  receipt=next(r for r in table(E/'LEDGER.tsv') if r['target']=='CODEC_SELECTED_DEPS' and r['exit']=='0')
+  receipt=next(r for r in reversed(table(E/'LEDGER.tsv')) if r['target']=='CODEC_SELECTED_DEPS' and r['exit']=='0')
   checks.append(dict(revision=receipt['source_revision'],modules=len(graph),hash_mismatches=0,missing_sources=0,selection_fallbacks=0,missing_dependency_edges=0,out_of_order_edges=0,command='python3 evidence/unify-20261125/tools/deps_query.py collect BEFORE_PORTABLE_RESULT SELECTED_PORTABLE_RESULT'))
   write(E/'STAGING-CHECK.tsv',checks,list(dict.fromkeys(fields)))
   extras=['HonestRowStarts','flatten_bound','verifier_starts_le_33','recorded_starts_le'];uses={n:[] for n in extras}
@@ -59,7 +59,7 @@ def collect(paths):
    for name in extras:
     if re.search(r'\b'+name+r'\b',source.decode()):uses[name].append(m)
   restrictions=[r for r in table(E/'RESTRICTIONS.tsv') if not r['check'].startswith('decoder_extra_')]
-  restrictions.extend(dict(check='decoder_extra_'+n,result=len(uses[n]),scope='all 3286 selected source hashes checked; exact token occurrences: '+','.join(uses[n])) for n in extras)
+  restrictions.extend(dict(check='decoder_extra_'+n,result=len(uses[n]),scope='all '+str(len(manifest))+' selected source hashes checked; exact token occurrences: '+','.join(uses[n])) for n in extras)
   write(E/'RESTRICTIONS.tsv',restrictions,['check','result','scope'])
  roots=table(E/'ROOTS.tsv');targets=['PublicCodecAgreement','R1PublicCodecAgreement'];rows=[]
  for mode,graph in graphs.items():

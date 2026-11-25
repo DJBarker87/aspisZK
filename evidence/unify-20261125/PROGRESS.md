@@ -39,3 +39,13 @@ Ruled receipt fixture-extension-1: TraceReadDecomposeP, exit 0, wall 2.64 s, RSS
 Ruled receipt emission-runner-match-1: ProverAspis.Funs, exit 0, wall 73.04 s, RSS 5788484 KiB, swap 0. The old failure remains in LEDGER.tsv. No accepted source was recompiled.
 
 U1 geometry replacement passed: exit 0, wall 14.89 s, RSS 4985768 KiB, swap 0. All three ruled blockers are resolved. Existing retained-object resume label u1-resume is active; its collector uses DONE-u1-resume. Never relaunch the controller. Pending sources continue one at a time, each committed before ACK. U3 outcome and U6 selection-action tables now include the 54 static candidates, the U2 replacement, all 80 dropped closure modules and three codec-name forks. Earlier pending-ruling/final-handoff paragraphs above are historical and superseded.
+
+Continuation checkpoint: all U1/U2 replacement receipts are accepted and committed.
+Existing controller u1-resume remains active, with its launchd collector using
+DONE-u1-resume; do not relaunch it. No new project failure is recorded. The
+current report is an in-progress snapshot, mirrored to the lead location.
+Tools finish.py / deps_delta.py / deps_delta.sh are prepared for the final U6
+steps, with source-delta-only dependency refresh and source-change-only closure
+recheck. The earlier closure audit is stale because U2 changed a Lean source;
+no replacement closure check has run yet. Six of the 54 static candidates drop
+from the unified closure; the other 48 await downstream compile outcomes.
