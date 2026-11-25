@@ -72,7 +72,7 @@ theorem campaign_splitNodeDec (node : BinMerkle32Path.Children → Bytes)
     (readBudget : ∀ H : Bytes → State, advReads D (decision separatedNode) (eraseAdv A) H k [] [] ≤ Q)
     (askBudget : ∀ H : Bytes → State, segmentAsks (eval H (campOrigins D A k [] [])).2.2 ≤ Z) :
     nodeCampaignWin D (eraseAdv A) k ≤
-      (Z:ℚ)*capMax + (k:ℚ)*verifierCharge40 + routeMass D A k +
+      (Z:ℚ)*capMax + (k:ℚ)*verifierCharge40 + routeMassDec (NodeDecOf node) D A k +
       (6 * ((Q+(k+1)*1111:Nat):ℚ)^2/(2:ℚ)^256 +
         BinCombinedMerkleCollision.kappa (Q+(k+1)*1111)) + (k:ℚ)/(2:ℚ)^126 :=
   campaign_splitDec (AspisRR.RoundKS95.choose node) single D A k Q Z readBudget askBudget

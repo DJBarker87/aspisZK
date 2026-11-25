@@ -1,5 +1,6 @@
 import AspisRRKSC2Split
 import AspisRRKSC3Count
+import AspisRRKSC3Route
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.RoundKSC3
@@ -20,7 +21,8 @@ theorem nodeC_hit_mass_splitDec (choose : RawLiteralDecoderDensity.WordChoice) (
       segmentAsks (eval H (campOrigins D A k [] [])).2.2 ≤ Z) :
     lazyMean (camp D (decision separatedNode) (eraseAdv A) k [] []) emptyTable
       (fun v => indicator (classifierEventDec (decoderOf choose) v.1)) ≤
-      (Z:ℚ)*capMax + (k:ℚ)*verifierCharge40 + routeMass D A k := by
+      (Z:ℚ)*capMax + (k:ℚ)*verifierCharge40 + routeMassDec (decoderOf choose) D A k := by
+  rw [routeMass_eqDec _ (decoder_domain choose)]
   let q := bind (campOrigins D A k [] [])
     (fun _ => (Program.done ((),true) : Program Bytes State (Unit × Bool)))
   have key := weighted_first_read_bound_expect (decoderOf choose)
@@ -70,7 +72,7 @@ theorem campaign_splitDec (choose : RawLiteralDecoderDensity.WordChoice)
     (askBudget : ∀ H : Bytes → State,
       segmentAsks (eval H (campOrigins D A k [] [])).2.2 ≤ Z) :
     nodeCampaignWin D (eraseAdv A) k ≤
-      (Z:ℚ)*capMax + (k:ℚ)*verifierCharge40 + routeMass D A k +
+      (Z:ℚ)*capMax + (k:ℚ)*verifierCharge40 + routeMassDec (decoderOf choose) D A k +
       (6 * ((Q+(k+1)*1111:Nat):ℚ)^2/(2:ℚ)^256 +
         BinCombinedMerkleCollision.kappa (Q+(k+1)*1111)) + (k:ℚ)/(2:ℚ)^126 := by
   have budget := budget_of_adv_nodeC D (eraseAdv A) k Q readBudget

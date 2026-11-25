@@ -52,7 +52,7 @@ theorem camp_hit_mass_expectDec (choose : RawLiteralDecoderDensity.WordChoice) (
           (classifier40 AspisOneTx.decodePairS) emptyTable v.1)) := by
     apply OracleProgramLawExt.lazyMean_eq_of_eval
     intro H
-    simp only [eval_bind, eval, List.append_nil, campP_eval]
+    simp only [eval_bind, eval, List.append_nil, AspisRR.RoundKS16.campP_eval]
   have h2 : lazyMean (AspisV8R19.OracleProgramOps.bind (campP D d A k [] [])
         (fun _ => (Program.done ((), true) : Program Bytes State (Unit × Bool)))) emptyTable
         (fun v => decoderFirstWeight (decoderOf choose) AspisCharge40.charge40
@@ -69,7 +69,7 @@ theorem camp_hit_mass_expectDec (choose : RawLiteralDecoderDensity.WordChoice) (
     have hp := hP D input T
     unfold expW at hp ⊢
     simpa only [weight_domain _ (decoder_domain choose)] using hp
-  have h3 := campP_expected d D A P legacy k [] [] emptyTable
+  have h3 := AspisRR.RoundKS16.campP_expected d D A P legacy k [] [] emptyTable
   unfold expWc at h3
   have h4 : lazyMean (campP D d A k [] []) emptyTable
       (fun v => dfw emptyTable v.1) =
@@ -88,7 +88,7 @@ theorem camp_hit_mass_expectDec (choose : RawLiteralDecoderDensity.WordChoice) (
       (Program.done () : Program Bytes State Unit)
       (fun v => capMax * (v.2.2 : ℚ)) (fun _ => (Q : ℚ) * capMax) (by
         intro H
-        rw [campP_eval]
+        rw [AspisRR.RoundKS16.campP_eval]
         have hq : ((advReads D d A H k [] [] : Nat) : ℚ) ≤ Q := by
           exact_mod_cast hadv H
         have hc := capMax_nonneg
