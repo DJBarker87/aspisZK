@@ -94,9 +94,7 @@ theorem installed_family_history (P : PubData) (m : Nat) (s : CallSeeds) (k : Na
     (fun i => { instanceId := ⟨0,0⟩, root := 0, position := i,
                 tag := Round84.treeTag (famT f.val), payload := pay i,
                 salt := familySalt salts i, label := 0 }) 18 0
-  have ha : (fun i => ({ instanceId := ⟨0,0⟩, root := 0, position := i,
-      tag := Round84.treeTag (famT f.val), payload := pay i,
-      salt := familySalt salts i, label := 0 } : Leaf).address) =
+  have ha : (fun i => ({ instanceId := ⟨0,0⟩, root := 0, position := i, tag := Round84.treeTag (famT f.val), payload := pay i, salt := familySalt salts i, label := 0 } : Leaf).address) =
       famAddr f.val pay (familySalt salts) := rfl
   rw [ha] at ht
   change eval K (program nodeC (famAddr f.val pay (familySalt salts)) 18 0) = _ at ht
