@@ -26,8 +26,9 @@ theorem common_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
     (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
     ((eval H (observationProgram D s m k post)).2,eval H (localEnd D s m post dec)) =
       (eval H (endObservation D s m k post dec)).2 := by
-  show_term exact Prod.ext (end_observation_at D s m k H post dec).symm
-    (end_prefix_at D s m k H post dec).1.symm
+  show_term
+    exact Prod.ext (end_observation_at D s m k H post dec).symm
+      (end_prefix_at D s m k H post dec).1.symm
 #print common_selected_at
 #print axioms common_selected_at
 end AspisRR.RoundSalt154.KernelProbe
