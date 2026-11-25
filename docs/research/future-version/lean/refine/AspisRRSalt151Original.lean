@@ -106,6 +106,11 @@ theorem original_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData P
       (fun r => mean_mono (localBound s v r))))
     simpa only [p, mean_const, goodCandidateMass, reserved] using b
   have bound := good_candidate_bound D shown factors m k f i post candidates base Z budget
+  have scoreEq (s : Fin (8*n) → NZ) (c : EntropyCoins n) (z : View Bytes State Observation) :
+      ind (E s c z) = ind (candidateEvent shown m k f i candidates z.2) := by
+    unfold ind
+    split <;> (try split) <;> simp_all only [E]
+  simp_rw [scoreEq] at accounted
   have accounted' : originalCandidateMass D shown m k f i post candidates ≤
       installedMean (inventoryData D) p
         (fun s v r c z => ind (E s c z ∧ ¬ excluded s v (coordinate m k f i) r c)) +
