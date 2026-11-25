@@ -3,7 +3,8 @@
 
 Inputs are read from git objects only (run inside a clone that has the commits):
   soundness: manifest-soundness/*-resolution.json at SOUND_REV
-  privacy:   compose MANIFEST.tsv at COMPOSE_REV, code MANIFEST.tsv at CODE_REV
+  privacy:   compose MANIFEST.tsv, code MANIFEST.tsv, and the specification
+             environment, which is exactly lean/ at SPEC_REV
 Rules (agreed by the soundness and privacy leads, 25 November 2026):
   shared       module in both trees: the soundness canonical source
   sound-only   module only in the soundness tree: its canonical source
@@ -22,6 +23,12 @@ SOUND_DIR = "docs/research/future-version/refine/manifest-soundness"
 SOUND = ["x20-item-29", "x20-rr-ks", "x20-rr-lean", "x21-fund"]
 PRIV = [("compose", "47a33a7680e44e9b84afd39bfb719e5b3e267976", "evidence/repro-20261124/compose/MANIFEST.tsv"),
         ("code", "84d7fb237ab0036c77be7162977b739f887f16fd", "evidence/repro-20261124/code/MANIFEST.tsv")]
+SPEC = ("spec", "9c0df5bf43ebbc07f90574161d3aaedc554438d9", "lean/")
+# Privacy lead's picks for modules with two privacy sources (25 November 2026):
+# the composition environment's source.
+PRIVACY_PICKS = {m: "compose" for m in (
+    "CausalInterface14mP", "CausalOneTxEncoderFacts12c", "ComposeInstance43P",
+    "MaskValidity2Pivot", "TypedCall", "TypedCallPivot")}
 LIB = {"Aeneas", "AeneasMeta", "Lake", "Mathlib", "Batteries", "Aesop", "Qq", "Lean", "Std", "Init",
        "ProofWidgets", "Plausible", "ImportGraph", "LeanSearchClient", "Cli"}
 EMISSION = {"ProverAspis", "AspisX1", "AspisX2"}
@@ -43,6 +50,17 @@ for env, rev, path in PRIV:
             continue
         c = line.split("\t")
         pv[c[0]].setdefault(c[2], (c[1], rev[:11], env))
+
+import hashlib
+env_, rev_, root_ = SPEC
+for path in subprocess.run(["git", "ls-tree", "-r", "--full-tree", "--name-only", rev_, "--", root_], check=True,
+                           capture_output=True, text=True).stdout.split():
+    if path.endswith(".lean"):
+        data = subprocess.run(["git", "show", f"{rev_}:{path}"], check=True, capture_output=True).stdout
+        mod = path[len(root_):-5].replace("/", ".")
+        pv[mod].setdefault(hashlib.sha256(data).hexdigest(), (path, rev_[:11], env_))
+for m, env in PRIVACY_PICKS.items():
+    pv[m] = {k: v for k, v in pv[m].items() if v[2] == env}
 
 rows, count = [], collections.Counter()
 for m in sorted(set(snd) | set(pv)):
