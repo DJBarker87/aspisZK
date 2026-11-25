@@ -46,12 +46,16 @@ theorem initial_erased_decodes {M Cv : Type} {L : Nat}
       (hr : Read tr a.toBytes) : Read bt a :=
     (RawBoundedCollision.read_trace L tr a).mpr ⟨hc, hr⟩
   have hi := liftRead init can reads.1
-  have ha := liftRead (PublicInitFrame.row0 p hD (Hb init))
-    (CanonicalByteAddress.canonical_ofBytes _ _) reads.2.1
-  have hs := liftRead (squeezeA p (Hb (PublicInitFrame.row0 p hD (Hb init))))
-    (CanonicalByteAddress.canonical_ofBytes _ _) reads.2.2.1
-  have hd := liftRead (advanceA p (Hb (PublicInitFrame.row0 p hD (Hb init))))
-    (CanonicalByteAddress.canonical_ofBytes _ _) reads.2.2.2
+  let a := PublicInitFrame.row0 p hD (Hb init)
+  have ca : CanonicalByteAddress.Canonical a := by
+    exact CanonicalByteAddress.canonical_ofBytes _ _
+  have cs : CanonicalByteAddress.Canonical (squeezeA p (Hb a)) := by
+    exact CanonicalByteAddress.canonical_ofBytes _ _
+  have cd : CanonicalByteAddress.Canonical (advanceA p (Hb a)) := by
+    exact CanonicalByteAddress.canonical_ofBytes _ _
+  have ha := liftRead a ca reads.2.1
+  have hs := liftRead (squeezeA p (Hb a)) cs reads.2.2.1
+  have hd := liftRead (advanceA p (Hb a)) cd reads.2.2.2
   have hf := InitialTrace.follows p' hD Hb bt Q
     (RawBoundedTrace.trace_consistent L H tr consistent)
     ((RawBoundedTrace.firstReads_trace_le L tr).trans budget) clean init hi ha hs hd 0
@@ -69,8 +73,7 @@ theorem initial_erased_decodes {M Cv : Type} {L : Nat}
   have hfi : bfollow g (traceFrom bt init) own [] T =
       some (FS.emptyPrefix pub, TranscriptView.Message.initial root,
         TranscriptView.liftChallenge
-          (p.σ 0 (Hb (squeezeA p (Hb (PublicInitFrame.row0 p hD (Hb init)))))),
-            Hb (advanceA p (Hb (PublicInitFrame.row0 p hD (Hb init))))))) := by
+          (p.σ 0 (Hb (squeezeA p (Hb a))), Hb (advanceA p (Hb a)))) := by
     have hm := BackgroundOutputMap.bfollow_map
       (fun ch => (FS.emptyPrefix pub, TranscriptView.Message.initial root,
         TranscriptView.liftChallenge ch))
