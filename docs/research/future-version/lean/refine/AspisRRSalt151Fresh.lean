@@ -47,7 +47,12 @@ theorem masked_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData Pri
       mean (fun a : State => candidateScore candidates a z) ≤ (W:ℚ)/(2:ℚ)^256 := by
     have hu := Round123.finite_union (fun (a : State) (j : Fin W) =>
       bytes a = Round123.seedSuffix (candidates z j))
-    apply le_trans (by simpa only [candidateScore, candidateHit] using hu)
+    have align (a : State) : candidateScore candidates a z =
+        (if ∃ j, bytes a = Round123.seedSuffix (candidates z j) then (1:ℚ) else 0) := by
+      unfold candidateScore
+      split <;> split <;> simp_all [candidateHit]
+    simp_rw [align]
+    apply hu.trans
     apply (Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) =>
       Round123.uniform_seed_guess (Round123.seedSuffix (candidates z j)))).trans
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
