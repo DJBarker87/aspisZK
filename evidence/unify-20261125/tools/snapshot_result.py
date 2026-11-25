@@ -17,12 +17,13 @@ pending=set(manifest)-compiled-failed-blocked
 forks=table('FORKS.tsv');groups=collections.defaultdict(set)
 for r in forks:groups[r['module']].add(r['declaration'])
 peak=max(int(r['peak_rss_kib']) for r in ledger);swap=sum(int(r['swap']) for r in ledger);wall=sum(float(r['wall_seconds']) for r in ledger)
+exploratory=1+sum(r['target']=='UnifyObjectImports' for r in ledger)
 project_peak=max([int(r['peak_rss_kib']) for r in ledger if r['target'] in manifest]+[0])
 s=f'''unified build: {len(manifest)} modules, {len(compiled)} compiled, {len(failed)} failed, {len(blocked)} blocked; forks: {len(groups)}; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
 
 Tool record, nothing proved. INCOMPLETE SNAPSHOT; {len(pending)} project modules remain pending. The headline AFTER audit has not run. This snapshot does not state that headline statements or axiom lists are unchanged.
 
-Source/evidence snapshot: `{a.revision}`. Branch: `codex/pv-unify-20261125`. Every accepted host receipt is committed separately in LEDGER.tsv before its ACK. The active controller and collector may advance the ledger beyond this snapshot; the committed ledger is authoritative. No unchanged compile is repeated. No source repair has yet been accepted. Exploratory budget: 1/400, counting the two-line probe conservatively; unchanged closure-source compiles are excluded.
+Source/evidence snapshot: `{a.revision}`. Branch: `codex/pv-unify-20261125`. Every accepted host receipt is committed separately in LEDGER.tsv before its ACK. The active controller and collector may advance the ledger beyond this snapshot; the committed ledger is authoritative. No unchanged compile is repeated. No source repair has yet been accepted. Exploratory budget: {exploratory}/400, counting the two-line probe and object-reader runs conservatively; unchanged closure-source compiles are excluded.
 
 The 54 static fork-candidate modules below have 310 differing declaration/command rows. Both source texts and environment bindings are in the single consolidated FORKS.tsv; UNIFY-DIFF.tsv contains each complete source diff and classification. These candidates are distinct from observed compile failures. The two privacy manifests yield 141 differing shared modules, one more than the brief's 140 (163 source comparisons: 74 declaration differences, 47 import-only, 40 proof-only, 2 comment/option-only).
 
@@ -36,6 +37,8 @@ The required first compile, UnifyProbe (`import Aeneas`, `import Mathlib`), exit
 Repairs: UNIFY-REPAIRS.tsv is the consolidated repairs table; it currently has no data rows. No premise or row has been adopted by this pass. SELECTION-UPDATES.tsv currently has no landing-change rows. Any later accepted privacy-only source repair must update both tables with its committed source hash; shared sources are never edited.
 
 Dropped: DecoderQueryAccounting and AeneasFromResidualCompat are both absent from the selected import closure. None of the four DecoderQueryAccounting-only extra declarations is required by this closure. DROPPED.tsv records all 80 unreached selection modules (74 privacy-only, 6 shared). No shim or replacement query-accounting module was added.
+
+Codec overlap follow-up: CODEC-IMPORTS.tsv is a partial actual-object import graph from Lean.readModuleData; an incomplete row is not evidence that a codec module drops out. CODEC-DECLARATIONS.tsv will record each codec object's own declaration metadata. The first reader preflight exited 0 in 1.56 s, peak RSS 1,645,308 KiB, swap 0. Final per-root chains and joint-reachability fork findings await the corresponding root objects. Both codec module names remain selected; neither is declared dropped. The pinned Lean importer's subsumesInfo permits matching theorem duplicates; the final object metadata will test that explanation for successful joint imports. The historical code rebuild's removed fresh objects are not rebuilt.
 
 BEFORE: HEADLINES-BEFORE.tsv records all 21 full source declaration headers, source files/commits/hashes and historical axiom lists. ROOTS.tsv gives each environment/headline binding. AFTER remains pending; tools/after.py will extract actual #check and #print axioms output and report source-hash, header and axiom-list differences, including rendering-only changes. The committed UnifyHeadlineAudit also traverses every headline's type/proof constant closure to reject I2.StdVecReserveRows72Success. The source-token scan has zero active sorry/native_decide hits; historical rejected-row definitions/hypotheses and rejection checks are recorded in RESTRICTIONS.tsv and are not accepted as a headline dependency audit.
 
