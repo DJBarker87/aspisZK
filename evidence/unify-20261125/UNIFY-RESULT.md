@@ -1,3 +1,5 @@
+Project modules are rebuilt from committed sources; library objects (toolchain, Mathlib, Aeneas) are taken from the build host by reference and are not rebuilt by this recipe. A separate base recipe (artefact/build/base/) rebuilds the library objects from public pins; with it, 9,371 of 9,371 library objects are byte-identical to the ones used here.
+
 certificate layer: 236 compiled / 0 failed / 0 blocked of 236; forks found: 0 new (3 inherited); headline statements changed: 0; headline axiom lists changed: 0; axiom rendering changes: 11 (whitespace only)
 
 unified build: 3286 modules, 3286 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: 0; headline axiom lists changed: 0

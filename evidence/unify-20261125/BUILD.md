@@ -1,3 +1,5 @@
+Project modules are rebuilt from committed sources; library objects (toolchain, Mathlib, Aeneas) are taken from the build host by reference and are not rebuilt by this recipe. A separate base recipe (artefact/build/base/) rebuilds the library objects from public pins; with it, 9,371 of 9,371 library objects are byte-identical to the ones used here.
+
 Tool record, nothing proved. Unified privacy rebuild from committed sources.
 
 The complete reconstruction recipe is in CERTIFICATE LAYER below (stage_all.py
