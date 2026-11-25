@@ -46,17 +46,30 @@ theorem gameNKAt_length {Seed : Type} (sample : Nat → Seed → Program Bytes S
   | @call n k f ih =>
     rw [Round323.gameNKAt_call_data]
     simp only [askReadsAt,track_eval,List.length_append]
-    have bound := ih _ (j+1) _ _ q _ acc
+    let P := eval H (sample j (nc j))
+    let hx : History := ⟨P.1.foldl (fun tab av => put tab av.1 av.2) h.table,h.log ++ P.1,h.replies⟩
+    let c := eval H (code (pc j) P.2 hx)
+    let h' : History := ⟨c.1.foldl (fun tab av => put tab av.1 av.2) hx.table,hx.log ++ c.1,
+      hx.replies ++ [c.2.reply]⟩
+    have bound := ih c.2.reply (j+1) (P.2::xs) (P.2::honest) q h' acc
     have sampleBound := hs j
-    have callBound := hc j (eval H (sample j (nc j))).2
-      ⟨((eval H (sample j (nc j))).1).foldl (fun tab av => put tab av.1 av.2) h.table,
-        h.log ++ (eval H (sample j (nc j))).1,h.replies⟩
+    have callBound := hc j P.2 hx
+    dsimp only [P,hx,c,h'] at bound callBound
+    simp only [Nat.succ_mul]
     omega
   | @submit n k P f ih =>
     rw [Round323.gameNKAt_sub_data]
     simp only [askReadsAt,track_eval,List.length_append]
-    have bound := ih _ j xs honest (q+(eval H P).1.length) _ _
+    let L := (eval H P).1
+    let inp := (eval H P).2
+    let h1 : History := ⟨L.foldl (fun tab av => put tab av.1 av.2) h.table,h.log ++ L,h.replies⟩
+    let verdict := eval H (HitMass.verifier D d inp)
+    let h2 : History := ⟨verdict.1.foldl (fun tab av => put tab av.1 av.2) h1.table,
+      h1.log ++ verdict.1,h1.replies⟩
+    have bound := ih verdict.2 j xs honest (q+L.length) h2 (acc ++ [(inp,verdict.2)])
     have verifierBound := hv (eval H P).2
+    dsimp only [L,inp,h1,verdict,h2] at bound
+    simp only [Nat.succ_mul]
     omega
 
 /-- The full item-29 read family is bounded under the original structural budget.
