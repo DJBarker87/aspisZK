@@ -63,7 +63,7 @@ theorem submission_collision_full (node : NodeAddress) {n k : Nat} (tape : Nat �
   rw [← congrArg Prod.fst (run_projection H (genNK node tape C D d)),
     (blocks_run node tape C D d H).1,split]
   simpa only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc] using
-    (AspisV8R19.TraceAppend.hitsBad_of_prefix _ emptyTable
+    (R0C.V3.TraceAppend.hitsBad_of_prefix _ emptyTable
       (pre.flatMap KBlk.log ++ L ++ V) (post.flatMap KBlk.log) hit)
 
 /-- The raw-reuse alternative is discharged at each actual accepted submission,
@@ -104,7 +104,7 @@ theorem item29_indexed_reuse_charged {n k : Nat} (tape : Nat → State) (C : Cam
     Round67.DuplicateHonestLeaf (submissionObservation pre L V inp true) ∨
       BinCombinedMerkleCollision.Coll iv Q
         (eval H (erase (genNK item29Node tape C D (RoundKS14.decision RoundKS14.separatedNode)))) :=
-  indexed_reuse_charged item29Node item29_node_length item29_head item29_children_injective
+  indexed_reuse_charged item29Node item29_node_length Round321.item29_head item29_children_injective
     tape C D H iv Q budget pre post L V inp split reuse
 
 #print axioms selected_block_data
