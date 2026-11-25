@@ -24,6 +24,7 @@ abbrev frameAt (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → Sta
 
 theorem frameAt_early (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (n : Nat) (hn : n < 33) : frameAt D P H n = frame D P H n := by
+  unfold frameAt
   rw [WordRun.frameFromView_eq40 D P H n (by omega), AspisRec40.Frames.frame_eq]
   change (firstCell ((AspisRows40.Protocol.protocol D).chain H (input P H).statement
     (effectiveProof D (input P H).stored H (input P H).statement (input P H).proof) n)).getD [] = _
@@ -46,6 +47,8 @@ theorem accepted_late_payload (D : LiteralByteProtocol.Decoder) (P : Prover) (H 
   unfold LiteralTranscript.erasePrefix at hc
   rw [List.getElem?_map, transcript_index D _ H _ _ 40 n hhi] at hc
   have hm := congrArg Prod.fst (Option.some.inj hc)
+  change LiteralTranscript.erase (effectiveMessage D (input P H).stored H
+    (input P H).statement (input P H).proof n) = .payload b at hm
   rw [effectiveMessage_eq, effectiveProof_off33 D _ H _ _ n (by omega)] at hm
   exact ⟨b, hm⟩
 
@@ -59,7 +62,10 @@ theorem accepted_payloads (D : LiteralByteProtocol.Decoder) (P : Prover) (H : By
   · rw [effectiveProof_off33 D _ H _ _ n (by omega)]
     have valid := accepted_messages D P H ha n early
     cases eq : LiteralTranscript.erase ((input P H).proof n) with
-    | initial r => rw [eq] at valid; have hn : n = 32 := by omega; subst n; cases valid
+    | initial r =>
+      have hn : n = 32 := by omega
+      subst n
+      cases valid
     | payload b => exact ⟨b, rfl⟩
   · exact FinalShape.effective_latePayload D _ H _ _ (accepted_late_payload D P H ha)
       n (by omega) hhi
@@ -96,6 +102,7 @@ theorem later_rows_before (D : LiteralByteProtocol.Decoder) (P : Prover)
   have step (n : Nat) (hn : 32 ≤ n) (hn40 : n+1 < 40) :
       Before (eval H (HitMass.original D (decision separatedNode) P)).1
         (frameAt D P H n) (frameAt D P H (n+1)) := by
+    unfold frameAt
     rw [WordRun.frameFromView_eq40 D P H n (by omega),
       WordRun.frameFromView_eq40 D P H (n+1) (by omega)]
     exact AspisRR.RoundKSH3.final_adjacent D P H iv Q budget clean n hn hn40
