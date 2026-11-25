@@ -53,6 +53,20 @@ def SinglePassDecAt (dec : AspisRows40.Starts.BDec) (iv : State) : Prop :=
       indicator (hitsChain3 dec (classifier40 AspisOneTx.decodePairS) emptyTable run.1) +
       1/(2:ℚ)^126
 
+theorem NodeDecOf_old : NodeDecOf BinMerkle32Path.nodeInput =
+    AspisRows40.FinalStarts.decFinal := by
+  have hc : AspisRR.RoundKS95.choose BinMerkle32Path.nodeInput =
+      LiteralTableWordChoiceBin.choose := by
+    funext a T P m
+    exact AspisRR.RoundKS95.choose_old a T P m
+  have hf : AspisRR.RoundKS95.fin BinMerkle32Path.nodeInput =
+      AspisRows40.FinalByte.fin := funext AspisRR.RoundKS95.fin_old
+  funext a T
+  simp only [NodeDecOf, decR1, hc, hf, AspisRows40.FinalStarts.decFinal,
+    AspisRows40.Starts.decAspis, RecordedBinaryExperimentBin.dec]
+  rfl
+
+#print axioms NodeDecOf_old
 #print axioms DecodesRowsDecAt
 #print axioms SinglePassDecAt
 end AspisRR.RoundKSW4
