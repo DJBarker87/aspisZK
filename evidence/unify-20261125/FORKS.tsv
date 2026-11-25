@@ -1040,7 +1040,7 @@ end AspisR1.PublicRawAmountGuardAgreement
 #print axioms nonzero_iff
 #print axioms decoded_of_guarded_core_success
 end AspisR1.PublicRawAmountGuardAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 PublicRawCore	code	Bytes32	"import Std
 
 /-! Pure raw public serialization shared as identical source text by separate
@@ -1280,7 +1280,7 @@ PublicRawCoreAgreement	code	fromCoreCommon	"def fromCoreCommon (c : PublicRawCor
     nextFrontier := c.nextFrontier, pool := c.pool,
     deploymentDomain := c.deploymentDomain, destination := c.destination }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 PublicRawCoreAgreement	code	toCoreCommon	"def toCoreCommon (c : Common) : PublicRawCore.Common :=
   { anchor := c.anchor, nullifier := c.nullifier, assetId := c.assetId,
     change := c.change, nextPairIndex := c.nextPairIndex,
@@ -1294,7 +1294,7 @@ PublicRawCoreAgreement	code	toCoreCommon	"def toCoreCommon (c : Common) : Public
     nextFrontier := c.nextFrontier, pool := c.pool,
     deploymentDomain := c.deploymentDomain, destination := c.destination }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R0P.Core	code	Public	"structure Public (K : Type) where
   variant : Variant
   anchor : Digest K
@@ -5610,7 +5610,7 @@ R1PublicSourceBoundary	code	decode_of_source_success	"theorem decode_of_source_s
   exact PublicSourceRawMap.decode_of_serialize (project source) pub bytes
     (hrefine source bytes hsource) hrel hnonzero hdestination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceBoundary	code	decoded_of_source_success	"theorem decoded_of_source_success (sourceReturns : Source → Bytes → Prop)
     (project : Source → Public)
     (hrefine : SourceSerializerRefines sourceReturns project)
@@ -5632,7 +5632,7 @@ R1PublicSourceBoundary	code	decoded_of_source_success	"theorem decoded_of_source
   exact PublicSourceRawSuccess.decode_of_serialize (project source) bytes
     (hrefine source bytes hsource) hnonzero hdestination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceBoundary	code	decoded_of_validated_source_success	"theorem decoded_of_validated_source_success (sourceReturns : Source → Bytes → Prop)
     (validated : Source → Prop) (project : Source → Public)
     (hrefine : SourceSerializerRefines sourceReturns project)
@@ -5674,7 +5674,7 @@ end AspisR1.PublicSourceBoundary
 #print axioms decoded_of_validated_source_success
 
 end AspisR1.PublicSourceBoundary
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	code	Common	"structure Common where
   anchor : Digest
   nullifier : Digest
@@ -5701,7 +5701,7 @@ R1PublicSourceRaw	code	Common	"structure Common where
   destination : Option SemanticPublicWire.Bytes32
 
 /-- Source constructors fix option shape, but not withdrawal nonzero. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	code	DestinationShape	"import R1SemanticPublicWire
 
 /-! A raw-u32 shadow of the serialized projection
@@ -5872,7 +5872,7 @@ end AspisR1.PublicSourceRaw
   | .withdrawal c _ => c.destination.isSome = true
 
 /-- The amount clause of the source payment validator, not its other guards. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	code	afterBytes	"def afterBytes (c : Common) : Option Bytes := do
   let snapshot ← frontierBytes c.snapshotFrontier
   let root ← digestBytes c.nextRoot
@@ -5893,7 +5893,7 @@ Aeneas execution result and says nothing about panic/allocation traces. -/
 /-- Allocation-free successful-result model of the literal source serializer.
 Every Option.none here represents its `Error::Public` guard; it is not an
 Aeneas execution result and says nothing about panic/allocation traces. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	code	mapCommon	"def mapCommon (c : Common) (h : commonCanonical c) : SemanticPublicWire.Common :=
   { anchor := fun i => mapField (c.anchor i) (h.1 i)
     nullifier := fun i => mapField (c.nullifier i) (h.2.1 i)
@@ -5917,7 +5917,7 @@ R1PublicSourceRaw	code	mapCommon	"def mapCommon (c : Common) (h : commonCanonica
     deploymentDomain := c.deploymentDomain
     destination := c.destination }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	code	rawCommon	"def rawCommon (c : SemanticPublicWire.Common) : Common :=
   { anchor := rawDigest c.anchor
     nullifier := rawDigest c.nullifier
@@ -5941,7 +5941,7 @@ R1PublicSourceRaw	code	rawCommon	"def rawCommon (c : SemanticPublicWire.Common) 
     deploymentDomain := c.deploymentDomain
     destination := c.destination }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawMap	code	decode_of_serialize	"theorem decode_of_serialize (source : Public) (pub : R0P.Public M31) (bytes : Bytes)
     (hser : serialize source = some bytes) (hrel : RustPublicRel source pub)
     (hn : NonzeroWithdrawal source) : PublicByteCodec.decode bytes = some pub := by
@@ -5978,7 +5978,7 @@ end AspisR1.PublicSourceRawMap
 #print axioms encode_of_serialize
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawMap
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawMap	code	mapPublic_canonical	"theorem mapPublic_canonical (p : Public) (hc : Canonical p)
     (hn : NonzeroWithdrawal p) : PublicOptionShape.canonical (SemanticPublicWire.toPublic (mapPublic p hc)) := by
   cases p with
@@ -6011,7 +6011,7 @@ R1PublicSourceRawMap	code	mapPublic_canonical	"theorem mapPublic_canonical (p : 
       intro d h
       exact hlen c.destination d h
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawMap	code	mapped_canonical	"theorem mapped_canonical (p : Public) (wire : SemanticPublicWire.Wire)
     (h : toWire p = some wire) (hn : NonzeroWithdrawal p) :
     PublicOptionShape.canonical (SemanticPublicWire.toPublic wire) := by
@@ -6034,7 +6034,7 @@ R1PublicSourceRawMap	code	mapped_canonical	"theorem mapped_canonical (p : Public
     exact mapPublic_canonical p hc hn hd
   next hc => simp at h
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	afterBytes_success	"theorem afterBytes_success (c : Common) (bytes : Bytes)
     (h : afterBytes c = some bytes) :
     (∀ l i, fieldCanonical (c.snapshotFrontier l i)) ∧
@@ -6071,7 +6071,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	decode_of_serialize	"theorem decode_of_serialize (p : Public) (bytes : Bytes)
     (h : serialize p = some bytes) (hn : NonzeroWithdrawal p) :
     ∃ wire, toWire p = some wire ∧
@@ -6097,7 +6097,7 @@ end AspisR1.PublicSourceRawSuccess
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	digestBytes_success	"theorem digestBytes_success (d : Digest) (bytes : Bytes)
     (h : digestBytes d = some bytes) : ∀ i, fieldCanonical (d i) := by
   intro i
@@ -6122,7 +6122,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	digests_success	"theorem digests_success (ds : List Digest) (bytes : Bytes)
     (h : digests ds = some bytes) :
     ∀ d ∈ ds, ∀ i, fieldCanonical (d i) := by
@@ -6159,7 +6159,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	fields_success	"theorem fields_success (xs : List Word) (bytes : Bytes)
     (h : fields xs = some bytes) : ∀ x ∈ xs, fieldCanonical x := by
   induction xs generalizing bytes with
@@ -6195,7 +6195,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	frontierBytes_success	"theorem frontierBytes_success (f : Frontier) (bytes : Bytes)
     (h : frontierBytes f = some bytes) :
     ∀ l i, fieldCanonical (f l i) := by
@@ -6221,7 +6221,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	header_success	"theorem header_success (c : Common) (bytes : Bytes)
     (h : header c = some bytes) :
     (∀ i, fieldCanonical (c.anchor i)) ∧
@@ -6257,7 +6257,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	serialize_success_canonical	"theorem serialize_success_canonical (p : Public) (bytes : Bytes)
     (h : serialize p = some bytes) : Canonical p := by
   cases p with
@@ -6318,7 +6318,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	code	toWire_of_serialize	"theorem toWire_of_serialize (p : Public) (bytes : Bytes)
     (h : serialize p = some bytes) :
     ∃ wire, toWire p = some wire ∧
@@ -6346,7 +6346,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1SemanticPublicByteBinding	code	parsed_length	"theorem parsed_length (bytes : List Byte) (pub : R0P.Public M31)
     (h : parsePublic bytes = some pub) :
     bytes.length = if pub.variant = .privateTransfer then 1455 else 1427 := by
@@ -18577,7 +18577,7 @@ end AspisR1.PublicRawAmountGuardAgreement
 #print axioms nonzero_iff
 #print axioms decoded_of_guarded_core_success
 end AspisR1.PublicRawAmountGuardAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 PublicRawCore	compose	Bytes32	"import Std
 
 /-! Pure raw public serialization shared as identical source text by separate
@@ -18817,7 +18817,7 @@ PublicRawCoreAgreement	compose	fromCoreCommon	"def fromCoreCommon (c : PublicRaw
     nextFrontier := c.nextFrontier, pool := c.pool,
     deploymentDomain := c.deploymentDomain, destination := c.destination }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 PublicRawCoreAgreement	compose	toCoreCommon	"def toCoreCommon (c : Common) : PublicRawCore.Common :=
   { anchor := c.anchor, nullifier := c.nullifier, assetId := c.assetId,
     change := c.change, nextPairIndex := c.nextPairIndex,
@@ -18831,7 +18831,7 @@ PublicRawCoreAgreement	compose	toCoreCommon	"def toCoreCommon (c : Common) : Pub
     nextFrontier := c.nextFrontier, pool := c.pool,
     deploymentDomain := c.deploymentDomain, destination := c.destination }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R0P.CircleSampler	compose	embedCirclePoint	"def embedCirclePoint (z : Point CircleParam) : Point WideExact :=
   ⟨(algebraMap CircleParam WideExact z.1.1,
       algebraMap CircleParam WideExact z.1.2), by
@@ -24860,7 +24860,7 @@ R1PublicSourceBoundary	compose	decode_of_source_success	"theorem decode_of_sourc
   exact PublicSourceRawMap.decode_of_serialize (project source) pub bytes
     (hrefine source bytes hsource) hrel hnonzero hdestination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceBoundary	compose	decoded_of_source_success	"theorem decoded_of_source_success (sourceReturns : Source → Bytes → Prop)
     (project : Source → Public)
     (hrefine : SourceSerializerRefines sourceReturns project)
@@ -24882,7 +24882,7 @@ R1PublicSourceBoundary	compose	decoded_of_source_success	"theorem decoded_of_sou
   exact PublicSourceRawSuccess.decode_of_serialize (project source) bytes
     (hrefine source bytes hsource) hnonzero hdestination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceBoundary	compose	decoded_of_validated_source_success	"theorem decoded_of_validated_source_success (sourceReturns : Source → Bytes → Prop)
     (validated : Source → Prop) (project : Source → Public)
     (hrefine : SourceSerializerRefines sourceReturns project)
@@ -24924,7 +24924,7 @@ end AspisR1.PublicSourceBoundary
 #print axioms decoded_of_validated_source_success
 
 end AspisR1.PublicSourceBoundary
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	compose	Common	"structure Common where
   anchor : Digest
   nullifier : Digest
@@ -24951,7 +24951,7 @@ R1PublicSourceRaw	compose	Common	"structure Common where
   destination : Option SemanticPublicWire.Bytes32
 
 /-- Source constructors fix option shape, but not withdrawal nonzero. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	compose	DestinationShape	"import R1SemanticPublicWire
 
 /-! A raw-u32 shadow of the serialized projection
@@ -25122,7 +25122,7 @@ end AspisR1.PublicSourceRaw
   | .withdrawal c _ => c.destination.isSome = true
 
 /-- The amount clause of the source payment validator, not its other guards. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	compose	afterBytes	"def afterBytes (c : Common) : Option Bytes := do
   let snapshot ← frontierBytes c.snapshotFrontier
   let root ← digestBytes c.nextRoot
@@ -25143,7 +25143,7 @@ Aeneas execution result and says nothing about panic/allocation traces. -/
 /-- Allocation-free successful-result model of the literal source serializer.
 Every Option.none here represents its `Error::Public` guard; it is not an
 Aeneas execution result and says nothing about panic/allocation traces. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	compose	mapCommon	"def mapCommon (c : Common) (h : commonCanonical c) : SemanticPublicWire.Common :=
   { anchor := fun i => mapField (c.anchor i) (h.1 i)
     nullifier := fun i => mapField (c.nullifier i) (h.2.1 i)
@@ -25167,7 +25167,7 @@ R1PublicSourceRaw	compose	mapCommon	"def mapCommon (c : Common) (h : commonCanon
     deploymentDomain := c.deploymentDomain
     destination := c.destination }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRaw	compose	rawCommon	"def rawCommon (c : SemanticPublicWire.Common) : Common :=
   { anchor := rawDigest c.anchor
     nullifier := rawDigest c.nullifier
@@ -25191,7 +25191,7 @@ R1PublicSourceRaw	compose	rawCommon	"def rawCommon (c : SemanticPublicWire.Commo
     deploymentDomain := c.deploymentDomain
     destination := c.destination }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawMap	compose	decode_of_serialize	"theorem decode_of_serialize (source : Public) (pub : R0P.Public M31) (bytes : Bytes)
     (hser : serialize source = some bytes) (hrel : RustPublicRel source pub)
     (hn : NonzeroWithdrawal source) : PublicByteCodec.decode bytes = some pub := by
@@ -25228,7 +25228,7 @@ end AspisR1.PublicSourceRawMap
 #print axioms encode_of_serialize
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawMap
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawMap	compose	mapPublic_canonical	"theorem mapPublic_canonical (p : Public) (hc : Canonical p)
     (hn : NonzeroWithdrawal p) : PublicOptionShape.canonical (SemanticPublicWire.toPublic (mapPublic p hc)) := by
   cases p with
@@ -25261,7 +25261,7 @@ R1PublicSourceRawMap	compose	mapPublic_canonical	"theorem mapPublic_canonical (p
       intro d h
       exact hlen c.destination d h
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawMap	compose	mapped_canonical	"theorem mapped_canonical (p : Public) (wire : SemanticPublicWire.Wire)
     (h : toWire p = some wire) (hn : NonzeroWithdrawal p) :
     PublicOptionShape.canonical (SemanticPublicWire.toPublic wire) := by
@@ -25284,7 +25284,7 @@ R1PublicSourceRawMap	compose	mapped_canonical	"theorem mapped_canonical (p : Pub
     exact mapPublic_canonical p hc hn hd
   next hc => simp at h
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	afterBytes_success	"theorem afterBytes_success (c : Common) (bytes : Bytes)
     (h : afterBytes c = some bytes) :
     (∀ l i, fieldCanonical (c.snapshotFrontier l i)) ∧
@@ -25321,7 +25321,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	decode_of_serialize	"theorem decode_of_serialize (p : Public) (bytes : Bytes)
     (h : serialize p = some bytes) (hn : NonzeroWithdrawal p) :
     ∃ wire, toWire p = some wire ∧
@@ -25347,7 +25347,7 @@ end AspisR1.PublicSourceRawSuccess
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	digestBytes_success	"theorem digestBytes_success (d : Digest) (bytes : Bytes)
     (h : digestBytes d = some bytes) : ∀ i, fieldCanonical (d i) := by
   intro i
@@ -25372,7 +25372,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	digests_success	"theorem digests_success (ds : List Digest) (bytes : Bytes)
     (h : digests ds = some bytes) :
     ∀ d ∈ ds, ∀ i, fieldCanonical (d i) := by
@@ -25409,7 +25409,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	fields_success	"theorem fields_success (xs : List Word) (bytes : Bytes)
     (h : fields xs = some bytes) : ∀ x ∈ xs, fieldCanonical x := by
   induction xs generalizing bytes with
@@ -25445,7 +25445,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	frontierBytes_success	"theorem frontierBytes_success (f : Frontier) (bytes : Bytes)
     (h : frontierBytes f = some bytes) :
     ∀ l i, fieldCanonical (f l i) := by
@@ -25471,7 +25471,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	header_success	"theorem header_success (c : Common) (bytes : Bytes)
     (h : header c = some bytes) :
     (∀ i, fieldCanonical (c.anchor i)) ∧
@@ -25507,7 +25507,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	serialize_success_canonical	"theorem serialize_success_canonical (p : Public) (bytes : Bytes)
     (h : serialize p = some bytes) : Canonical p := by
   cases p with
@@ -25568,7 +25568,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1PublicSourceRawSuccess	compose	toWire_of_serialize	"theorem toWire_of_serialize (p : Public) (bytes : Bytes)
     (h : serialize p = some bytes) :
     ∃ wire, toWire p = some wire ∧
@@ -25596,7 +25596,7 @@ theorem decode_of_serialize (p : Public) (bytes : Bytes)
 
 #print axioms decode_of_serialize
 end AspisR1.PublicSourceRawSuccess
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; dropped from unified closure; no compile required; repairs=; failed=
 R1SelectedTranscriptParams	compose	<commands>	"import R1SelectedChallengeMap
 import R1UnifiedSampler
 import R1SemanticPublicCodecComplete

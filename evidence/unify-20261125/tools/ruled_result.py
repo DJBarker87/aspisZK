@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write a portable, current result from consolidated evidence tables."""
-import argparse,collections,csv,pathlib,subprocess
+import argparse,collections,csv,pathlib,re,subprocess
 p=argparse.ArgumentParser();p.add_argument('--revision',default='HEAD');p.add_argument('--mirror');p.add_argument('--final',action='store_true');a=p.parse_args()
 e=pathlib.Path('evidence/unify-20261125');rev=subprocess.check_output(['git','rev-parse',a.revision],text=True).strip()
 def table(name):return list(csv.DictReader((e/name).open(),delimiter='\t'))
@@ -19,7 +19,17 @@ first=f"unified build: {len(manifest)} modules, {counts['compiled']} compiled, {
 parts=[first,'Tool record, nothing proved. '+('Final available-work record.' if a.final else f'Continuation in progress: {pending} project modules pending; {measured}/21 headline measurements available.')]
 parts.append(f'Source/evidence snapshot: `{rev}`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.')
 parts.append('Forks retained for the selection owner (three codec theorem pairs remain forks under U4 even though the pinned importer accepts matching type/levels/group metadata). Full static differences and both source texts remain in UNIFY-DIFF.tsv and FORKS.tsv. Compiler dependency chains for every historical and unified root are in CODEC-IMPORTS.tsv; actual codec object metadata is in CODEC-DECLARATIONS.tsv.')
+def declaration_text(text,name):
+ leaf=name.split('.')[-1]
+ hits=list(re.finditer(r'(?m)^\s*(?:theorem|lemma|def|abbrev|instance|structure|class|end)\b[^\n]*',text))
+ found=[(i,h) for i,h in enumerate(hits) if re.match(r'^\s*(?:theorem|lemma)\s+'+re.escape(leaf)+r'(?=\s|\{|\()',h.group())]
+ if len(found)!=1:return text
+ i,h=found[0];end=hits[i+1].start() if i+1<len(hits) else len(text)
+ return text.splitlines()[0]+'\n'+text[h.start():end].strip()
 for i,r in enumerate(forks,1):
+ r=r.copy()
+ if 'duplicate public theorem' in r['status']:
+  for key in ['privacy_text','selected_text']:r[key]=declaration_text(r[key],r['declaration'])
  parts.append(f"Fork {i}: `{r['module']}`, `{r['declaration']}`. {r['status']}\n\nFirst binding:\n```lean\n{r['privacy_text'].rstrip()}\n```\n\nSelected/other binding or diagnostic:\n```lean\n{r['selected_text'].rstrip()}\n```")
 parts.append('Repairs (complete before/after text and source pins: UNIFY-REPAIRS.tsv; exact theorem statement comparison: REPAIR-INVARIANTS.tsv):\n\n| Module | Kind | Status | Source commit | New SHA-256 | Added premises |\n|---|---|---|---|---|---|\n'+'\n'.join('| '+' | '.join(r[k] for k in ['module','kind','status','commit','new_sha256'])+' | none |' for r in repairs))
 parts.append('U2 extends TraceReadDecomposeP.semanticPublic with exactly `pool := List.replicate 32 0`, `deploymentDomain := List.replicate 32 0`, and `destination := none`. These are neutral fixture fields for the selected shared structure. Dependants are compiled from their selected unchanged source unless individually listed as repaired. No fixture-dependent theorem statement is changed.')

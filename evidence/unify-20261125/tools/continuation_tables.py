@@ -28,8 +28,8 @@ candidates=sorted({r['module'] for r in read('UNIFY-DIFF.tsv') if r['fork_candid
 out=[]
 for m in candidates:
  deps=dependants(m);rr=sorted({r['module'] for r in repairs if r['module'] in deps});bad=sorted(x for x in deps if state.get(x)=='failed');pending=sorted(x for x in deps if state.get(x) not in ('compiled','failed'))
- status='fork' if bad else ('pending dependant outcome' if pending else ('needed a repair' if rr else 'compiled and every dependant compiled unchanged'))
- out.append(dict(module=m,status=status,repairs=','.join(rr),failed_dependants=','.join(bad),uncompiled_dependants=len(pending),dependants_including_self=len(deps)))
+ status='dropped from unified closure; no compile required' if m not in manifest else ('fork' if bad else ('pending dependant outcome' if pending else ('needed a repair' if rr else 'compiled and every dependant compiled unchanged')))
+ out.append(dict(module=m,status=status,repairs=','.join(rr),failed_dependants=','.join(bad),uncompiled_dependants=len(pending) if m in manifest else 0,dependants_including_self=len(deps) if m in manifest else 0))
 write('STATIC-STATUS.tsv',out,['module','status','repairs','failed_dependants','uncompiled_dependants','dependants_including_self'])
 forks=read('FORKS.tsv');by_static={r['module']:r for r in out}
 for r in forks:
