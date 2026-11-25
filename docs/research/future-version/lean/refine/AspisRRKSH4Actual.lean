@@ -1,7 +1,7 @@
 import AspisRRKSH4Words
 import AspisRRKSH4Statement
 import AspisRRKSH3Order
-import AspisRRKS115Order
+import AspisRRKS117Order
 import AspisRRKS116Recovery
 
 /-! Complete final-frame word choice, conditional only on the named query exit link. -/
@@ -18,16 +18,6 @@ open AspisR1 AspisR1.OraclePortStoredExperimentC4 AspisR1.OraclePortStoredAdmiss
 open AspisOneTx AspisR33 AspisR33.Run AspisRR.RoundKS14
 open RawCutWordsFromView (frameFromView)
 
-/-- Exact target of RoundKS117.query_before_rho. -/
-def QueryBeforeRho : Prop :=
-  ∀ (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat),
-    (eval H (HitMass.original D (decision separatedNode) P)).2.2 = true →
-    firstReads emptyTable (eval H (HitMass.original D (decision separatedNode) P)).1 ≤ Q →
-    ¬ hitsBad (AllAddressCollision.bad iv AspisRR.RoundKS60.nodeCTarget Q) emptyTable
-      (eval H (HitMass.original D (decision separatedNode) P)).1 →
-    Before (eval H (HitMass.original D (decision separatedNode) P)).1
-      (AspisRR.RoundKS115.frame D P H 31) (AspisRR.RoundKS115.frame D P H 32)
-
 private theorem effective_frame_early (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State) (n : Nat) (hn : n < 33) :
     frameFromView D (WordRun.Run40 D P H) n = AspisRR.RoundKS115.frame D P H n := by
@@ -39,8 +29,7 @@ private theorem effective_frame_early (D : LiteralByteProtocol.Decoder) (P : Pro
   rw [AspisRR.RoundKS71R33.frame_eq40 separatedNode D P H n (by omega)]
   rfl
 
-theorem commitment_before_final (link : QueryBeforeRho)
-    (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat)
+theorem commitment_before_final (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat)
     (accepted : (eval H (HitMass.original D (decision separatedNode) (canon P))).2.2 = true)
     (budget : firstReads emptyTable (eval H (HitMass.original D (decision separatedNode) (canon P))).1 ≤ Q)
     (clean : ¬ hitsBad (AllAddressCollision.bad iv AspisRR.RoundKS60.nodeCTarget Q) emptyTable
@@ -53,7 +42,7 @@ theorem commitment_before_final (link : QueryBeforeRho)
       (frameFromView D (WordRun.Run40 D (canon P) H) n) := by
   have early := AspisRR.RoundKS115.rows_before D (canon P) H iv Q accepted budget clean
     row 31 hrow (by omega)
-  have middle := link D (canon P) H iv Q accepted budget clean
+  have middle := AspisRR.RoundKS117.query_before_rho D (canon P) H iv Q accepted budget clean
   have late := AspisRR.RoundKSH3.accepted_final_order D P H iv Q accepted budget clean collision
     32 n (by omega) (by omega) hhi
   rw [← WordRun.frameFromView_eq40 D (canon P) H 32 (by omega),
@@ -62,8 +51,7 @@ theorem commitment_before_final (link : QueryBeforeRho)
   exact before_trans _ (before_trans _ early middle) late
 
 /-- All three entire word functions agree, not only their selected evaluations. -/
-theorem accepted_final_choose (link : QueryBeforeRho)
-    (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat)
+theorem accepted_final_choose (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat)
     (accepted : (eval H (HitMass.original D (decision separatedNode) (canon P))).2.2 = true)
     (budget : firstReads emptyTable (eval H (HitMass.original D (decision separatedNode) (canon P))).1 ≤ Q)
     (clean : ¬ hitsBad (AllAddressCollision.bad iv AspisRR.RoundKS60.nodeCTarget Q) emptyTable
@@ -80,6 +68,7 @@ theorem accepted_final_choose (link : QueryBeforeRho)
       (LiteralTranscript.erase (effectiveMessage D i.stored H i.statement i.proof n)) = w := by
   dsimp only
   intro n a hlo hhi hfirst
+  change firstCell (chainR33 (pr D) _ H _ (RawCutTranscriptRun.proof _ _) n) = some a at hfirst
   rw [AspisR33.FinalDecoding.chain_enriched] at hfirst
   have aframe := AspisRR.RoundKS108.actual_frame_eq_decoder_view D (canon P) H n hhi a hfirst
   have shape := AspisRR.RoundKSH3.accepted_final_shape D P H iv Q accepted budget clean collision
@@ -105,7 +94,7 @@ theorem accepted_final_choose (link : QueryBeforeRho)
   have pred30 : AspisRR.RoundKS60.nodeCTarget 3 (f 30) = some v30.1 := by
     rw [frameEq 30 (by omega)]
     exact RWireConstructedWords.second_root D H i.statement pf b30 w30 v30 e30 hp30
-  have rec (j : Fin 5) (row : Nat) (hr : row < 31) (root : State)
+  have hrec (j : Fin 5) (row : Nat) (hr : row < 31) (root : State)
       (pred : AspisRR.RoundKS60.nodeCTarget j (f row) = some root)
       (tag : BinMerkle32Path.Byte) (width : Nat) (idx : Nat) :
       AspisRR.RoundKS95.recoverFromTable AspisRR.RoundKS23.node (tableBefore emptyTable tr a)
@@ -114,7 +103,7 @@ theorem accepted_final_choose (link : QueryBeforeRho)
         (BinRawByteCutRecovery.cut tr (f row)))
         (BinMerkleRecordedLog.leaves tag width (BinRawByteCutRecovery.cut tr (f row)))
         (BinMultiproof.slots 18 idx) root := by
-    have ord := commitment_before_final link D P H iv Q accepted budget clean collision row n hr hlo hhi
+    have ord := commitment_before_final D P H iv Q accepted budget clean collision row n hr hlo hhi
     rw [aframe] at ord
     exact decoder_recovery_eq_commitment_cut iv Q H _ (FS.eval_consistent H _) budget clean collision
       (f row) a j root ord.1 pred (Nat.le_of_lt ord.2) tag width _
@@ -156,9 +145,9 @@ theorem accepted_final_choose (link : QueryBeforeRho)
         (RawCutWordsFromView.rootFrom 9 (f 30))).map Prod.fst)
   rw [root0,root2,root30]
   congr 1
-  · funext x; exact congrArg (fun z => z.map Prod.fst) (rec 2 0 (by omega) r0 pred0 0x71 480 x.val)
-  · funext x; exact congrArg (fun z => z.map Prod.fst) (rec 2 2 (by omega) r2 pred2 0xf1 128 x.val)
-  · funext x; exact congrArg (fun z => z.map Prod.fst) (rec 3 30 (by omega) v30.1 pred30 0x72 128 x.val)
+  · funext x; exact congrArg (fun z => z.map Prod.fst) (hrec 2 0 (by omega) r0 pred0 0x71 480 x.val)
+  · funext x; exact congrArg (fun z => z.map Prod.fst) (hrec 2 2 (by omega) r2 pred2 0xf1 128 x.val)
+  · funext x; exact congrArg (fun z => z.map Prod.fst) (hrec 3 30 (by omega) v30.1 pred30 0x72 128 x.val)
 
 #print axioms commitment_before_final
 #print axioms accepted_final_choose
