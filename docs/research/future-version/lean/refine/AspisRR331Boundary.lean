@@ -47,7 +47,7 @@ def submissionRoots (node : NodeAddress) : List KBlk → Nat → List State
   | .adv _ :: bs, i => submissionRoots node bs i
   | .call _ _ v :: bs, i =>
       (Round321.drawn node v.publicInput v.history v.call).roots ++ submissionRoots node bs i
-  | .sub _ _ _ _ :: bs, 0 => []
+  | .sub _ _ _ _ :: _, 0 => []
   | .sub _ _ _ _ :: bs, i+1 => submissionRoots node bs i
 
 /-- The counted source stop retains exactly the calls before that submission,
@@ -66,8 +66,7 @@ theorem submissionTraceAt_roots {Seed : Type} (node : NodeAddress)
   | ask a f ih => exact ih (H a) _ _ _ _ _ _
   | call f ih =>
     simp only [submissionTraceAt,Round97.run_seq,Round155.run_lift,track_eval,invoke,run,
-      List.map_nil,List.nil_append,List.map_cons,List.flatMap_cons,List.flatMap_map,
-      Function.comp_def,Round97.extendCall,List.append_nil,blocksAt,submissionRoots]
+      List.map_nil,List.nil_append,List.flatMap_cons,blocksAt,submissionRoots]
     rw [ih]
   | submit P f ih =>
     cases i with
@@ -113,7 +112,7 @@ theorem submissionTraceAt_counted {Seed : Type}
       subst inp
       simp only [submissionTraceAt,Round97.run_seq,run_subRun,Round155.run_lift,track_eval,run,
         List.map_nil,List.nil_append,List.append_nil,countedSegmentAt,eval_bind,eval]
-      exact ⟨rfl,rfl,rfl⟩
+      exact ⟨rfl,True.intro,True.intro⟩
     | succ i =>
       simp only [countedSegmentAt,eval_bind,track_eval] at present ⊢
       obtain ⟨log,input,verdict⟩ := ih _ j xs hs _ _ i present
@@ -132,8 +131,7 @@ theorem submissionRoots_selected (node : NodeAddress) (pre post : List KBlk)
   | nil => rfl
   | cons b pre ih => cases b <;>
       simp only [List.cons_append,fs_adv,fs_call,fs_sub,List.length_cons,submissionRoots,
-        List.flatMap_cons,vis_adv,vis_call,vis_sub,List.nil_append,List.flatMap_append,
-        List.flatMap_singleton,ih]
+        List.flatMap_cons,vis_adv,vis_call,vis_sub,List.nil_append,ih]
 
 /-- Same-source selected boundary and own-log stable observer. This is generic
 in sampler, code, node and decision, without a free observer or equality premise. -/
