@@ -17,11 +17,11 @@ attribute [local irreducible] Round196.sampleN Round196.inputsN
 queries, no seed prediction and no premise about the tape. -/
 theorem sampler_derivation_origin (tape : Nat → State) (H : Bytes → State)
     (a : Nat) (h : History) (p : Fin 262144) :
-    let T := lift (Tape := SRun) .sampler (track (Round196.sampleN tape a 0) h)
-    ∃ j, (run H T).1[j]? = some (Round196.deriveN tape a p.val,H (Round196.deriveN tape a p.val)) ∧
-      (run H T).2.2.1[j]? = some .sampler := by
+    let T := lift (Tape := SRun) Origin.sampler (track (Round196.sampleN tape a 0) h)
+    ∃ j : Nat, (run H T).1[j]? = some (Round196.deriveN tape a p.val,H (Round196.deriveN tape a p.val)) ∧
+      (run H T).2.2.1[j]? = some Origin.sampler := by
   intro T
-  have properties := Round226.run_lift_track (Tape := SRun) H .sampler
+  have properties := Round226.run_lift_track (Tape := SRun) H Origin.sampler
     (Round196.sampleN tape a 0) h
   obtain ⟨j,found⟩ := List.getElem?_of_mem (RoundSalt7.addr_mem_N tape H a p.val p.isLt)
   have bound := (List.getElem?_eq_some_iff.mp found).1
