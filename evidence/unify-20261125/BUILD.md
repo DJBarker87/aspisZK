@@ -87,3 +87,18 @@ independently available root. A collector for that controller uses
 DONE marker cannot prematurely terminate collection. No continuation controller
 has been launched yet. All its sources must be staged from their recording
 commit before use, and the existing controller must finish first.
+
+The additional lead question can also use the pinned compiler's dependency
+mode: `lean --deps --deps-json --stdin` emits its actual parsed imports for a
+batch of source filenames without elaboration or object creation. The selected
+query checks every manifest source SHA-256. `stage_codec_inputs.py EMPTY_DIR`
+reads the code manifest and sources from git object 84d7fb237ab, skips the 271
+upstream Aeneas manifest rows, and stages only 37 differing/missing historical
+sources under codec-inputs/src-delta. The other 3,077 historical sources refer
+to byte-identical current staged sources, checked at query time. These
+historical input files are never on LEAN_PATH and no historical object is
+rebuilt or reused for compilation. The driver is `deps_query.sh before` or
+`selected`, with fresh QUERY_RUN labels and the same 5G/6G, swap-0 scope through
+turn.sh. `deps_query.py collect` turns their portable results into consolidated
+CODEC-DEPENDENCIES.tsv and per-root CODEC-IMPORTS.tsv. These are dependency
+queries, not module compiles, and do not consume the host-compile budget.
