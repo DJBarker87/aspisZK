@@ -5,6 +5,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRR.RoundKS118
 open FS FS2 FS2.Duplex
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisRR.RoundKSW4
 
 theorem decodes_rows_split_join (dec : AspisRows40.Starts.BDec) (iv : State)
