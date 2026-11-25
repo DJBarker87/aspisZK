@@ -64,12 +64,12 @@ theorem installed_leaf_swap {Private : Type} {n : Nat} (D : OrderedData Private)
     · exact Ne.symm (RoundSalt128.leaf_ne_derivAddress _ _ j _)
     · exact Ne.symm (RoundSalt128.leaf_ne_derivAddress _ _ j _)
   have table := installed_table_fixed e (derivAddress (inventoryData D) s) w fixed
-  have inv : e.symm = e := Equiv.swap_symm _ _
+  have inv : e.symm = e := rfl
   rw [inv] at table
   funext x
-  have at := congrFun table x
+  have tableAt :=  congrFun table x
   simp only [RoundSalt147.installed, complete, Function.comp_apply]
-  rw [← at]
+  rw [← tableAt]
 
 #print axioms install_none_transfer
 #print axioms resolved_law
