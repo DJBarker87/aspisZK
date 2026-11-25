@@ -90,6 +90,28 @@ theorem history_retained_run {Private : Type} {n : Nat} (D : OrderedData Private
       (projection := call_projection D m.val (tapeOf s m.val) H))
       (congrArg (eval H) (Eq.symm (local_program D s m post dec))))
 
+/-- All issued reads, including repeats and terminal work, are unchanged. -/
+theorem history_reads_at {Private : Type} {n : Nat} (D : OrderedData Private)
+    (s : Fin (8*n) → NZ) (m : Fin n) (H : Bytes → State)
+    (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
+    (eval H (historyEnd D s m post dec)).1 = (eval H (localEnd D s m post dec)).1 :=
+  Eq.trans (congrArg (fun p => (eval H p).1) (history_equation D s m post dec))
+    (Eq.trans (history_log (enriched := enrichedCall D m.val (tapeOf s m.val))
+      (post := fun p => post (reply D m.val (tapeOf s m.val) p))
+      (terminal := fun f => AspisRR.experiment dec (RoundSalt68.terminal RoundSalt46.nodeC)
+        (.done (localOutcome D m.val f))) (H := H))
+      (Eq.trans (congrArg (fun p => (eval H p).2.2.1)
+        (Eq.symm (history_equation D s m post dec)))
+        (congrArg Prod.fst (history_retained_run D s m H post dec))))
+
+theorem history_one_call {Private : Type} (D : OrderedData Private)
+    (s : Fin (8*1) → NZ) (H : Bytes → State)
+    (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
+    (eval H (historyEnd D s (0 : Fin 1) post dec)).2.2 =
+      eval H (orderedEnd D s (.call (fun r => .submit (post r))) dec) :=
+  Eq.trans (history_retained_run D s (0 : Fin 1) H post dec)
+    (local_end_one D s post dec H)
+
 /-- Retained attempt membership is now data returned by an actual END program. -/
 theorem history_attempts_at {Private : Type} {n : Nat} (D : OrderedData Private)
     (s : Fin (8*n) → NZ) (m : Fin n) (H : Bytes → State)
@@ -130,6 +152,8 @@ theorem history_publication_factorisation {Private : Type} (D : OrderedData Priv
 #print axioms history_equation
 #print axioms history_call_at
 #print axioms history_retained_run
+#print axioms history_reads_at
+#print axioms history_one_call
 #print axioms history_attempts_at
 #print axioms executed_history_end_build
 #print axioms history_publication_factorisation
