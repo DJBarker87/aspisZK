@@ -19,16 +19,16 @@ open AspisR1.BinMerkleTable AspisR1.BinMerkleRecordedLog
   induction slots with
   | nil =>
     intro root leaf h
-    simp only [walk, Option.some.injEq] at h
+    simp only [BinMerkleTable.walk, Option.some.injEq] at h
     subst leaf
     exact ⟨.nil, rfl, by simp only [AspisRR.RoundKS23.trace, List.not_mem_nil, false_implies, implies_true]⟩
   | cons slot slots ih =>
     intro root leaf h
     cases hw : walk (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) slots root with
-    | none => simp only [walk, hw, Option.bind_none, reduceCtorEq] at h
+    | none => simp only [BinMerkleTable.walk, hw, Option.bind_none, reduceCtorEq] at h
     | some parent =>
       have hm : (lookup (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) parent).map
-          (fun cs => cs slot) = some leaf := by simpa only [walk, hw, Option.bind_some] using h
+          (fun cs => cs slot) = some leaf := by simpa only [BinMerkleTable.walk, hw, Option.bind_some] using h
       cases hl : lookup (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) parent with
       | none => simp only [hl, Option.map_none, reduceCtorEq] at hm
       | some cs =>
@@ -36,16 +36,16 @@ open AspisR1.BinMerkleTable AspisR1.BinMerkleRecordedLog
         obtain ⟨a, entry, parse⟩ := AspisRR.RoundKS62.mem_nodes.mp (lookup_mem hl)
         have addr := AspisRR.RoundKS62.parseNode_sound _ _ _ parse
         have hash : H (AspisRR.RoundKS23.node cs) = parent := by
-          rw [← addr]
+          rw [addr]
           exact (consistent _ entry).symm
         have nodeRead : Read log (AspisRR.RoundKS23.node cs) :=
-          List.mem_map.mpr ⟨(a, parent), entry, addr⟩
+          List.mem_map.mpr ⟨(a, parent), entry, addr.symm⟩
         obtain ⟨tail, fold, reads⟩ := ih root parent hw
         have fill : fillChild slot cs leaf = cs := by
           funext j
           by_cases eq : j = slot
-          · subst j; simp only [fillChild, ↓reduceIte, value]
-          · simp only [fillChild, eq, ↓reduceIte]
+          · subst j; simp [fillChild, value]
+          · simp [fillChild, eq]
         refine ⟨.cons cs tail, ?_, ?_⟩
         · change AspisRR.RoundKS23.fold tail
             (H (AspisRR.RoundKS23.node (fillChild slot cs leaf))) H = root
@@ -81,14 +81,14 @@ open AspisR1.BinMerkleTable AspisR1.BinMerkleRecordedLog
     obtain ⟨a, mem, parse⟩ := mem_leaves.mp (BinMerkleLeafRecovery.lookupLeaf_mem hl)
     obtain ⟨hp, hs, addr⟩ := BinMerkleLeafCodec.parse_sound tag width a (packed, salt) parse
     have hash : H (leafInput tag packed salt) = digest := by
-      rw [← addr]
+      rw [addr]
       exact (consistent _ mem).symm
     obtain ⟨path, fold, reads⟩ := nodeC_walk_witness H log consistent root digest hw
     refine ⟨hp, hs, path, ?_, ?_⟩
     · rw [hash]; exact fold
     · intro input hi
       rcases List.mem_cons.mp hi with rfl | hi
-      · exact List.mem_map.mpr ⟨(a, digest), mem, addr⟩
+      · exact List.mem_map.mpr ⟨(a, digest), mem, addr.symm⟩
       · rw [hash] at hi
         exact reads input hi
 
