@@ -1,0 +1,307 @@
+environment	module	headline	file	commit	sha256	header	axioms	check_output	audit_root	audit_run	status
+certificate	AspisPrivacyCertificate62w22	PTOP.AspisPrivacyCertificate62.privacy_final62	lean/AspisPrivacyCertificate62w22.lean	2a70a3e119a177f925ad5640217005b50acef18f	efc28922ab5edf7bd22f71f807e840bf7e7168686170334d51cd7881cfbdaa51	"theorem privacy_final62 {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+    (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+    (words : CanonicalWords18 base) (ext : E5 ≃ₑ E)
+    (tower : TowerBasis base) (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F)
+    (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool)
+    (data : Nat → AttemptData) (publicInput : AspisRR.Public) (history : AspisRR.History)
+    (domain queryPoint : Nat → F × F) (foldPoint : Nat → E × E) (earlyGuard : List Q4 → Bool)
+    (traceGuard guard4 : PublicChallenges7 → Bool)
+    -- (X) public-record shape of g (linking lane): the actual L52e is built from these
+    (terminalShape : TraceReadsP.TerminalShape pivot g)
+    (Code : Finset (Fin 10 → Bool)) (hfacts : FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+    (store : Store) (s : CallInputs21 (ArithmeticColumns23 F) (Columns F 10))
+    (instance_added : s = T52e)
+    {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+    -- (I) input validity of the public input
+    (guard : sourcePublicCheck publicInput = true)
+    -- (X) public-record transcriptions of g
+    (w26 : ∀ x, g.w 26 x = 0)
+    -- (X) the base-valued trace (witness) columns
+    (hpre : pre ∈ typedColumns base)
+    -- (X) fixed-domain statements (linking lane), stage-free
+    (geometry : GeoPoint52 g base queryPoint) (chart : ChartPoint52 domain queryPoint)
+    -- (X) prover-correctness statements
+    (degree : ∀ pc : (↥(AD57 s store) → State) × PC50, ∀ c, specPassT pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store c)
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) →
+      terminalDegree terminal (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store c))
+    (valid : ∀ pc : (↥(AD57 s store) → State) × PC50, PTOP.ComposeFinalW.validCov pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store)
+      (CovPrefix37 (withCoins50 s pc.2) store) (fun tc => ¬ poleTC45 (withCoins50 s pc.2) store R52e pre index variant tc)
+      (W42 pivot g R52e ext pre index variant queryPoint foldPoint (withCoins50 s pc.2) store))
+    (epsChk : ℚ)
+    (hChk : ∀ pc : (↥(AD57 s store) → State) × PC50, ∀ j : Fin 8, mass (uniform : JointTape22 (TCs42 (withCoins50 s pc.2) store) (JIndex33 (guarded33 (withCoins50 s pc.2) store) → State)
+        (TRIndex33 (guarded33 (withCoins50 s pc.2) store) → State) → ℚ) (fun x => CheckedCut45 (withCoins50 s pc.2) store (fun _ => pc.1 (anchor57 s store)) j.val x) ≤ epsChk)
+    {R : Type} {Q1 Q2 : Nat}
+    (d : TwoPhase ↥(AD57 s store) State (Obs62 s store publish0) R Q1 Q2)
+
+    -- ADDED wallet key-generation premise, retained explicitly.
+    (isKey : CoinCoord50 → Prop) (mu : PC50 → ℚ) (h k : Nat) (nu : CoinCoord50 → State → ℚ)
+    (walletKeys_added : KeysProduct55 (_root_.Equiv.refl PC50) isKey mu h nu)
+    -- Input-coordinate classification, retained explicitly.
+    (NK NR : Finset CoinCoord50) (hNK : ∀ cn ∈ NK, ¬isKey cn) (hNR : ∀ cn ∈ NR, isKey cn)
+    (hall : ∀ cn : CoinCoord50, cn ∈ NK ∨ cn ∈ NR)
+    (hvar : s.variant = 2)
+    (c2width : ∀ (pc : PC50) (r : Ready) (hs : List Semantic.Q) (i : Nat),
+      ((backbone21 (withCoins50 s pc)).encodeC2 r hs i).length = 128)
+    -- ADDED OPEN premise: real-game Hit at the numerical guarded-class charge.
+    -- No claim here that the selected-coordinate transport has been discharged.
+    (hitBound_open_added : NumericalHit62 s store publish0 d mu h k) :
+    PrivacyConclusion62 s store publish0 d mu h k NK NR epsChk
+      (fun pc : (↥(AD57 s store) → State) × PC50 => baselineInput62 pivot g base words ext tower pre index variant terminal
+        allocateWeights allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+        terminalShape Code hfacts hcode store s pc publish0
+        (fun o => PrivacyGame.Chain.G4 (detFinite62 s store publish0) d (pc.1, encodeObs62 s store publish0 o) = true))"			AspisPrivacyCertificate62w22		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate62w24	PTOP.AspisPrivacyCertificate62.privacy_final62_distinct	lean/AspisPrivacyCertificate62w24.lean	2a70a3e119a177f925ad5640217005b50acef18f	dd124dd6d44245aff46bdbf4887ad90e26e5e920cc843e9cda1077e8d8bc4b32	"theorem privacy_final62_distinct {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+    (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+    (words : CanonicalWords18 base) (ext : E5 ≃ₑ E)
+    (tower : TowerBasis base) (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F)
+    (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool)
+    (data : Nat → AttemptData) (publicInput : AspisRR.Public) (history : AspisRR.History)
+    (domain queryPoint : Nat → F × F) (foldPoint : Nat → E × E) (earlyGuard : List Q4 → Bool)
+    (traceGuard guard4 : PublicChallenges7 → Bool)
+    -- (X) public-record shape of g (linking lane): the actual L52e is built from these
+    (terminalShape : TraceReadsP.TerminalShape pivot g)
+    (Code : Finset (Fin 10 → Bool)) (hfacts : FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+    (store : Store) (s : CallInputs21 (ArithmeticColumns23 F) (Columns F 10))
+    (instance_added : s = T52e)
+    {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+    -- (I) input validity of the public input
+    (guard : sourcePublicCheck publicInput = true)
+    -- (X) public-record transcriptions of g
+    (w26 : ∀ x, g.w 26 x = 0)
+    -- (X) the base-valued trace (witness) columns
+    (hpre : pre ∈ typedColumns base)
+    -- (X) fixed-domain statements (linking lane), stage-free
+    (geometry : GeoPoint52 g base queryPoint) (chart : ChartPoint52 domain queryPoint)
+    -- (X) prover-correctness statements
+    (degree : ∀ pc : (↥(AD57 s store) → State) × PC50, ∀ c, specPassT pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store c)
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) →
+      terminalDegree terminal (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store c))
+    (valid : ∀ pc : (↥(AD57 s store) → State) × PC50, PTOP.ComposeFinalW.validCov pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store)
+      (CovPrefix37 (withCoins50 s pc.2) store) (fun tc => ¬ poleTC45 (withCoins50 s pc.2) store R52e pre index variant tc)
+      (W42 pivot g R52e ext pre index variant queryPoint foldPoint (withCoins50 s pc.2) store))
+    (epsChk : ℚ)
+    (hChk : ∀ pc : (↥(AD57 s store) → State) × PC50, ∀ j : Fin 8, mass (uniform : JointTape22 (TCs42 (withCoins50 s pc.2) store) (JIndex33 (guarded33 (withCoins50 s pc.2) store) → State)
+        (TRIndex33 (guarded33 (withCoins50 s pc.2) store) → State) → ℚ) (fun x => CheckedCut45 (withCoins50 s pc.2) store (fun _ => pc.1 (anchor57 s store)) j.val x) ≤ epsChk)
+    {R : Type} {Q1 Q2 : Nat}
+    (d : TwoPhase ↥(AD57 s store) State (Obs62 s store publish0) R Q1 Q2)
+
+    -- ADDED wallet key-generation premise, retained explicitly.
+    (isKey : CoinCoord50 → Prop) (mu : PC50 → ℚ) (h k : Nat) (nu : CoinCoord50 → State → ℚ)
+    (walletKeys_added : KeysProduct55 (_root_.Equiv.refl PC50) isKey mu h nu)
+    (Dc : PC50 → Prop) (delta : ℚ) (hdelta : 0 < delta)
+    (hD : delta ≤ ∑ c, (if Dc c then mu c else 0))
+    -- Input-coordinate classification, retained explicitly.
+    (NK NR : Finset CoinCoord50) (hNK : ∀ cn ∈ NK, ¬isKey cn) (hNR : ∀ cn ∈ NR, isKey cn)
+    (hall : ∀ cn : CoinCoord50, cn ∈ NK ∨ cn ∈ NR)
+    (hvar : s.variant = 2)
+    (c2width : ∀ (pc : PC50) (r : Ready) (hs : List Semantic.Q) (i : Nat),
+      ((backbone21 (withCoins50 s pc)).encodeC2 r hs i).length = 128)
+    -- ADDED OPEN premise: real-game Hit at the numerical guarded-class charge.
+    -- No claim here that the selected-coordinate transport has been discharged.
+    (hitBound_open_added : NumericalHit62 s store publish0 d mu h k) :
+    PrivacyConclusionDistinct62 s store publish0 d mu Dc delta h k NK NR epsChk
+      (fun pc : (↥(AD57 s store) → State) × PC50 => baselineInput62 pivot g base words ext tower pre index variant terminal
+        allocateWeights allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+        terminalShape Code hfacts hcode store s pc publish0
+        (fun o => PrivacyGame.Chain.G4 (detFinite62 s store publish0) d (pc.1, encodeObs62 s store publish0 o) = true))"			AspisPrivacyCertificate62w24		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate62t1	PTOP.AspisPrivacyCertificate62.b1_finite62	lean/AspisPrivacyCertificate62t1.lean	2a70a3e119a177f925ad5640217005b50acef18f	b0d01d6b444d3ee77f7fa80624132263e26d4716a1358187daa79d097cf5af34	"theorem b1_finite62 {C D Pi : Type} (s0 : CallInputs21 C D) (store : Store) (publish0 : Publication → Pi)
+    (c : PC50) (cf : (↥(S57 s0 store) → State) → (Fin 28427056 → State) → Prop) :
+    B1cf56 (S57 s0 store) (gameFinite62 s0 store publish0 c)
+      (markFinite62 s0 store publish0) (detFinite62 s0 store publish0) cf"			AspisPrivacyCertificate62t1		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate62t2	PTOP.AspisPrivacyCertificate62.lawFinite62	lean/AspisPrivacyCertificate62t2.lean	2a70a3e119a177f925ad5640217005b50acef18f	f4a5c99a1e10cf51b35896bd15afcf85099f17841bfdd219be381638990aa869	"theorem lawFinite62 {C D Pi : Type} (s0 : CallInputs21 C D) (store : Store) (publish0 : Publication → Pi)
+    (guard : sourcePublicCheck s0.publicInput = true) (hvar : s0.variant = 2)
+    (c2width : ∀ (pc : PC50) (r : Ready) (hs : List Semantic.Q) (i : Nat),
+      ((backbone21 (withCoins50 s0 pc)).encodeC2 r hs i).length = 128)
+    (pc : (↥(AD57 s0 store) → State) × PC50) :
+    SameLaw (uniform : (Fin 28427056 → State) → ℚ)
+      (kill30 (fun u => PrivacyGame.Chain.Alias (S57 s0 store) (gameFinite62 s0 store publish0)
+          (pc.1, pc.2, u) ∨ collision62 s0 store publish0 pc.2 (sharedContext (S57 s0 store) pc.1) u)
+        (fun u => (fresh (S57 s0 store) (gameFinite62 s0 store publish0 pc.2) (fun _ => none) u
+          (sharedContext (S57 s0 store) pc.1)).output))
+      (v58 s0 store pc)
+      (fun y => if badI58 s0 store pc y then none else some (gmFinite62 s0 store publish0 pc y))"			AspisPrivacyCertificate62t2		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate62j	PTOP.AspisPrivacyCertificate62.extended_approxW62	lean/AspisPrivacyCertificate62j.lean	2a70a3e119a177f925ad5640217005b50acef18f	6ac46f778b6c7d518c1f0a36f048655c03a775875d83d6a16f7ef8a8d9c1783a	"theorem extended_approxW62 {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+    (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+    (words : CanonicalWords18 base) (ext : E5 ≃ₑ E)
+    (tower : TowerBasis base) (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F)
+    (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool)
+    (data : Nat → AttemptData) (publicInput : AspisRR.Public) (history : AspisRR.History)
+    (domain queryPoint : Nat → F × F) (foldPoint : Nat → E × E) (earlyGuard : List Q4 → Bool)
+    (traceGuard guard4 : PublicChallenges7 → Bool)
+    -- (X) public-record shape of g (linking lane): the actual L52e is built from these
+    (terminalShape : TraceReadsP.TerminalShape pivot g)
+    (Code : Finset (Fin 10 → Bool)) (hfacts : FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+    (store : Store)
+    (pc : (↥(AD57 T52e store) → State) × PC50)
+    {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+    -- (I) input validity of the public input
+    (guard : sourcePublicCheck publicInput = true)
+    -- (X) public-record transcriptions of g
+    (w26 : ∀ x, g.w 26 x = 0)
+    -- (X) the base-valued trace (witness) columns
+    (hpre : pre ∈ typedColumns base)
+    -- (X) fixed-domain statements (linking lane), stage-free
+    (geometry : GeoPoint52 g base queryPoint) (chart : ChartPoint52 domain queryPoint)
+    -- (X) prover-correctness statements
+    (degree : ∀ c, specPassT pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint (withCoins50 T52e pc.2) store c)
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) →
+      terminalDegree terminal (issued42 g R52e ext queryPoint foldPoint (withCoins50 T52e pc.2) store c))
+    (valid : PTOP.ComposeFinalW.validCov pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint (withCoins50 T52e pc.2) store)
+      (CovPrefix37 (withCoins50 T52e pc.2) store) (fun tc => ¬ poleTC45 (withCoins50 T52e pc.2) store R52e pre index variant tc)
+      (W42 pivot g R52e ext pre index variant queryPoint foldPoint (withCoins50 T52e pc.2) store))
+    (epsChk : ℚ)
+    (hChk : ∀ j : Fin 8, mass (uniform : JointTape22 (TCs42 (withCoins50 T52e pc.2) store) (JIndex33 (guarded33 (withCoins50 T52e pc.2) store) → State)
+        (TRIndex33 (guarded33 (withCoins50 T52e pc.2) store) → State) → ℚ) (fun x => CheckedCut45 (withCoins50 T52e pc.2) store (fun _ => pc.1 (anchor57 T52e store)) j.val x) ≤ epsChk)
+    (observe : Observation31 (Pi × List (Bytes × State)) → Prop) :
+    let v := fun j => attemptLaw32 pivot base (ConcreteSources.aSource base 10)
+        (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal
+        (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+        (issued42 g R52e ext queryPoint foldPoint ((withCoins50 T52e pc.2)) store) id (joint42 pivot g base words L52e tower ((withCoins50 T52e pc.2)) store)
+        (finitePublishX g R52e ext ((withCoins50 T52e pc.2)) store publish0 (dig38 (withCoins50 T52e pc.2) store (fun _ => pc.1 (anchor57 T52e store))) j) (env42 ((withCoins50 T52e pc.2)) store (fun _ => pc.1 (anchor57 T52e store)) j) (gates42 ((withCoins50 T52e pc.2)) store) ()
+    let baseline := mass (callLaw31 v retry31 8 0) (fun z => observe (mapObservationX Subtype.val (modelOutput31 z)))
+    mass (v58 T52e store pc) (fun y => observe (gm62 T52e store publish0 pc y) ∧
+      ¬badI58 T52e store pc y) ≤ baseline + CallLawPivot.K*(((4096 * fibre45 : ℕ) : ℚ) / (256^32 : ℕ) + epsChk) ∧
+    baseline ≤ mass (v58 T52e store pc) (fun y => observe (gm62 T52e store publish0 pc y) ∧
+      ¬badI58 T52e store pc y) + mass (v58 T52e store pc) (badI58 T52e store pc) +
+        CallLawPivot.K*(((4096 * fibre45 : ℕ) : ℚ) / (256^32 : ℕ) + epsChk)"			AspisPrivacyCertificate62j		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate62q1	PTOP.AspisPrivacyCertificate62.wholeCallCover62	lean/AspisPrivacyCertificate62q1.lean	2a70a3e119a177f925ad5640217005b50acef18f	f9187f24b77fbc17969551d959f7a7012405f15c9a14963ca15c84b43b653545	"theorem wholeCallCover62 {C D Pi : Type} (s0 : CallInputs21 C D) (store : Store) (publish0 : Publication → Pi)
+    (guard : sourcePublicCheck s0.publicInput = true)
+    (c2width : ∀ (r : Ready) (hs : List Semantic.Q) (i : Nat), ((backbone21 s0).encodeC2 r hs i).length = 128)
+    (reads : Observation31 (Pi × List (Bytes × State)) → List (Bytes × State)) :
+    WholeCallCover39 (fun b => b = s0.publicInput.pubBytes) reads (sim62 s0 store publish0)
+      (fun _ _ => (Finset.univ : Finset J57)) (fun j i => windows57 s0.publicInput.pubBytes.length j i)"			AspisPrivacyCertificate62q1		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate62u0	PTOP.AspisPrivacyCertificate62.classMap_count62	lean/AspisPrivacyCertificate62u0.lean	2a70a3e119a177f925ad5640217005b50acef18f	f0d73d0be020245a685974676eeb18c46b9d60d2662e22a7e4daf74078c657b7	"theorem classMap_count62 {C D : Type} (s0 : CallInputs21 C D) (store : Store)
+    (x : ↥(AD57 s0 store) → State) :
+    (AspisRR.Round150.classes (classMap62 s0 store x)).card ≤ 156044361"			AspisPrivacyCertificate62u0		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate58eP	PTOP.AspisPrivacyCertificate58eP.privacy_final58	lean/AspisPrivacyCertificate58eP.lean	2a70a3e119a177f925ad5640217005b50acef18f	0a963336e316c803358a8114d62aa6126eb7442d065a10081895c3d6af8881dd	"theorem privacy_final58 {R : Type} [Fintype (Observation31 Pi0)] {Q1 Q2 : Nat}
+    (guard : sourcePublicCheck s0.publicInput = true) (hvar : s0.variant = 2)
+    (c2width : ∀ (pc : PC50) (r : Ready) (hs : List Semantic.Q) (i : Nat),
+      ((backbone21 (withCoins50 s0 pc)).encodeC2 r hs i).length = 128)
+    (mark : Observation31 Pi0 → ↥(AD57 s0 store) → Prop)
+    (det : Observation31 Pi0 → ↥(AD57 s0 store) → Option State)
+    (lane : LaneFwd58 s0 store publish0 mark det)
+    (d : TwoPhase ↥(AD57 s0 store) State (Observation31 Pi0) R Q1 Q2)
+    (isKey : CoinCoord50 → Prop) (mu : PC50 → ℚ) (h : Nat)
+    (ke : KeysEntropy51 (_root_.Equiv.refl PC50) isKey mu h)
+    (NK NR : Finset CoinCoord50) (hNK : ∀ cn ∈ NK, ¬ isKey cn) (hNR : ∀ cn ∈ NR, isKey cn)
+    (hall : ∀ cn : CoinCoord50, cn ∈ NK ∨ cn ∈ NR)
+    (eps : ℚ) (baseline : ((↥(AD57 s0 store) → State) × PC50) → ℚ) (hitE : ℚ)
+    (hitBound : mass (weightK51 (A := ↥(AD57 s0 store)) (B := State) (N := 28427056) mu)
+      (PrivacyGame.Chain.Hit (S57 s0 store) (gameTree57 s0 store (sourceOutput31 publish0)) det d) ≤ hitE)
+    (approxUp : ∀ pc : (↥(AD57 s0 store) → State) × PC50,
+      mass (v58 s0 store pc) (fun y => PrivacyGame.Chain.G4 det d (pc.1, gm58 s0 store publish0 pc y) = true ∧
+        ¬badI58 s0 store pc y) ≤ baseline pc + K*eps)
+    (approxLo : ∀ pc : (↥(AD57 s0 store) → State) × PC50,
+      baseline pc ≤ mass (v58 s0 store pc) (fun y => PrivacyGame.Chain.G4 det d (pc.1, gm58 s0 store publish0 pc y) = true ∧
+        ¬badI58 s0 store pc y) + mass (v58 s0 store pc) (badI58 s0 store pc) + K*eps) :
+    |mass (weightK51 (A := ↥(AD57 s0 store)) (B := State) (N := 28427056) mu)
+        (fun x => PrivacyGame.Chain.G0 (gameTree57 s0 store (sourceOutput31 publish0)) d x = true) -
+      ∑ pc : (↥(AD57 s0 store) → State) × PC50,
+        ((uniform : (↥(AD57 s0 store) → State) → ℚ) pc.1 * mu pc.2) * baseline pc| ≤
+      ((0 : Nat) : ℚ) / ((1 : Nat) : ℚ) +
+      ((Q1 : ℚ) * ((28427056 : Nat) + NK.card) / Fintype.card State + (Q1 : ℚ) * NR.card / (2 ^ h : ℚ)) +
+      hitE + K*eps + Coll30"			AspisPrivacyCertificate58eP		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate63_65r	PTOP.AspisPrivacyCertificate62.privacy_native_final65_distinct_conditional	lean/AspisPrivacyCertificate63_65r.lean	2a70a3e119a177f925ad5640217005b50acef18f	4802a14307dca2544d188f62d552875f139ce411c1dbd52a6bcba0cdec621d75	"theorem privacy_native_final65_distinct_conditional {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+    (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+    (words : CanonicalWords18 base) (ext : E5 ≃ₑ E)
+    (tower : TowerBasis base) (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F)
+    (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool)
+    (data : Nat → AttemptData) (publicInput : AspisRR.Public) (history : AspisRR.History)
+    (domain queryPoint : Nat → F × F) (foldPoint : Nat → E × E) (earlyGuard : List Q4 → Bool)
+    (traceGuard guard4 : PublicChallenges7 → Bool)
+    -- (X) public-record shape of g (linking lane): the actual L52e is built from these
+    (terminalShape : TraceReadsP.TerminalShape pivot g)
+    (Code : Finset (Fin 10 → Bool)) (hfacts : FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+    (store : Store) (s : CallInputs21 (ArithmeticColumns23 F) (Columns F 10))
+    (instance_added : s = T52e)
+    {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+    -- (I) input validity of the public input
+    (guard : sourcePublicCheck publicInput = true)
+    -- (X) public-record transcriptions of g
+    (w26 : ∀ x, g.w 26 x = 0)
+    -- (X) the base-valued trace (witness) columns
+    (hpre : pre ∈ typedColumns base)
+    -- (X) fixed-domain statements (linking lane), stage-free
+    (geometry : GeoPoint52 g base queryPoint) (chart : ChartPoint52 domain queryPoint)
+    -- (X) prover-correctness statements
+    (degree : ∀ pc : (↥(AD57 s store) → State) × PC50, ∀ c, specPassT pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store c)
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) →
+      terminalDegree terminal (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store c))
+    (valid : ∀ pc : (↥(AD57 s store) → State) × PC50, PTOP.ComposeFinalW.validCov pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store)
+      (CovPrefix37 (withCoins50 s pc.2) store) (fun tc => ¬ poleTC45 (withCoins50 s pc.2) store R52e pre index variant tc)
+      (W42 pivot g R52e ext pre index variant queryPoint foldPoint (withCoins50 s pc.2) store))
+    (epsChk : ℚ)
+    (hChk : ∀ pc : (↥(AD57 s store) → State) × PC50, ∀ j : Fin 8, mass (uniform : JointTape22 (TCs42 (withCoins50 s pc.2) store) (JIndex33 (guarded33 (withCoins50 s pc.2) store) → State)
+        (TRIndex33 (guarded33 (withCoins50 s pc.2) store) → State) → ℚ) (fun x => CheckedCut45 (withCoins50 s pc.2) store (fun _ => pc.1 (anchor57 s store)) j.val x) ≤ epsChk)
+    {R : Type} {Q1 Q2 : Nat}
+    (d : TwoPhase ↥(AD57 s store) State (Obs62 s store publish0) R Q1 Q2)
+
+    -- ADDED wallet key-generation premise, retained explicitly.
+    (isKey : CoinCoord50 → Prop) (mu : PC50 → ℚ) (h k : Nat) (nu : CoinCoord50 → State → ℚ)
+    (walletKeys_added : KeysProduct55 (_root_.Equiv.refl PC50) isKey mu h nu)
+    (Dc : PC50 → Prop) (delta : ℚ) (hdelta : 0 < delta)
+    (hD : delta ≤ ∑ c, (if Dc c then mu c else 0))
+    -- Input-coordinate classification, retained explicitly.
+    (NK NR : Finset CoinCoord50) (hNK : ∀ cn ∈ NK, ¬isKey cn) (hNR : ∀ cn ∈ NR, isKey cn)
+    (hall : ∀ cn : CoinCoord50, cn ∈ NK ∨ cn ∈ NR)
+    (hvar : s.variant = 2)
+    (c2width : ∀ (pc : PC50) (r : Ready) (hs : List Semantic.Q) (i : Nat),
+      ((backbone21 (withCoins50 s pc)).encodeC2 r hs i).length = 128)
+    -- ADDED named input-coordinate counts and OPEN code-construction obligations.
+    (actual : (↥(AD57 s store) → State) → (J57 → State) → Finset J57)
+    (extSel : (↥(AD57 s store) → State) → GuardedClass21 s → (J57 → State) → Finset J57)
+    (nonkey_count_added : ((Finset.univ : Finset CoinCoord50).filter (fun cn => ¬isKey cn)).card ≤ 256)
+    (key_count_added : ((Finset.univ : Finset CoinCoord50).filter isKey).card ≤ k)
+    (stable_added : StableGood65 s store publish0 Dc actual extSel)
+    (selected_cover_added : SelectedCoverGood65 s store publish0 Dc actual)
+    (address_only_added : AddressOnlyGood65 s store publish0 Dc
+      (selectedCoins63 actual) (selectedSlots63 actual)) :
+    NativePrivacyConclusionDistinct63 s store publish0 d mu Dc delta h k NK NR epsChk
+      (fun pc : (↥(AD57 s store) → State) × PC50 => baselineInput62 pivot g base words ext tower pre index variant terminal
+        allocateWeights allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+        terminalShape Code hfacts hcode store s pc publish0
+        (fun o => PrivacyGame.Chain.G4 (detFinite62 s store publish0) d (pc.1, encodeObs62 s store publish0 o) = true))"			AspisPrivacyCertificate63_67z		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate63_66l	PTOP.AspisPrivacyCertificate62.common_inventory_impossible66	lean/AspisPrivacyCertificate63_66l.lean	2a70a3e119a177f925ad5640217005b50acef18f	7650cc37eee610f3fe8f6b973d94d883b9e26c1ceb9dd30a2b8b8c893ea04364	"theorem common_inventory_impossible66 {C D Pi : Type} (s0 : CallInputs21 C D)
+    (publish0 : Publication → Pi)
+    (precheck_added : publicPrecheck21 s0 = true)
+    (available0_added : (s0.data 0).available 0 = true)
+    (available1_added : (s0.data 1).available 0 = true) :
+    ¬∃ actual ext,
+      StableGood65 s0 retryStore66 publish0 (fun _ => True) actual ext ∧
+      SelectedCoverGood65 s0 retryStore66 publish0 (fun _ => True) actual ∧
+      AddressOnlyGood65 s0 retryStore66 publish0 (fun _ => True)
+        (selectedCoins63 actual) (selectedSlots63 actual)"			AspisPrivacyCertificate63_67z		unmeasured: disk guard or dependency unavailable
+certificate	AspisPrivacyCertificate63_67v	PTOP.AspisPrivacyCertificate62.wallet_numeric_charged67	lean/AspisPrivacyCertificate63_67v.lean	2a70a3e119a177f925ad5640217005b50acef18f	be943b13a90b1eb10f452cee04a104928a55b39f1ade32569c0b333a07ce143b	"theorem wallet_numeric_charged67 (Q1 Q2 : Nat) (epsChk : ℚ) (epsChk_added : 0 ≤ epsChk)
+    (mu : PC50 → ℚ) (nu : CoinCoord50 → State → ℚ)
+    (walletKeys_added : KeysProduct55 (_root_.Equiv.refl PC50) nonceKey63 mu 190 nu)
+    (f : PC50 → ℚ) (bounded_added : ∀ c, |f c| ≤ 1)
+    (conditioned_added : |∑ c, condLaw55 mu Dc67 c * f c| ≤
+      (Q1 : ℚ)/2^186 + ((Q2 : ℚ)+1256)/2^159 + 1/2^108 + 1/2^200 + 8*epsChk) :
+    |∑ c, mu c * f c| ≤
+      ((Q1 : ℚ)/2^186 + ((Q2 : ℚ)+1256)/2^159 + 1/2^108 + 1/2^200 + 8*epsChk) +
+      56/(2 : ℚ)^190"			AspisPrivacyCertificate63_67z		unmeasured: disk guard or dependency unavailable

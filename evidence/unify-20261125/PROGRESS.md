@@ -159,3 +159,25 @@ swap 0 through turn.sh, sequential, with a disk check before every target.
 Certificate targets use the packaged recipe -M5000; selected prerequisites use
 the unification -M5500 recipe. Each immutable receipt is committed before ACK.
 No source patch, new premise or new axiom has been added.
+
+Certificate resource checkpoint: cert controller exited 1 after its disk guard
+returned 94 before invoking Lean for AspisPrivacyCertificate62ab (cert-0008).
+Six of 236 certificate modules and one of 51 selected prerequisites have
+accepted committed receipts. Zero compiler failures and zero new forks.
+Controller wall 140.66 s, peak RSS 4369920 KiB, swap 0; receipt is in
+LEDGER-cert.tsv. First paused disk reading 64943000 KiB; latest 64942764 KiB;
+required floor 65011712 KiB. Do not launch another Lean target below the floor,
+do not delete anything, and do not lower the floor. Real lead resource action
+is needed if space does not recover. Raw outputs and all objects are retained.
+The collector is stopped; no controller is live. The next target has no Lean
+receipt and has never been compiled. cert_launch.sh now takes a fresh
+CERT_ROUND for an inspected resource-only continuation without overwriting
+prior controller times/admission. Resume only after disk recovers; all seven
+accepted source hashes must be reused, not recompiled.
+
+Available later work continues: ROOTS.tsv is extended with the eleven
+certificate headlines. The full reconstruction export covers 3573 selected
+sources (3286 first-walk + 236 certificate + 51 prerequisites) and both audit
+roots. It is a supplied reconstruction recipe, never a replay of the first
+walk in this pass. AFTER metadata records source headers but marks every
+unavailable runtime axiom/check measurement UNMEASURED, not unchanged.

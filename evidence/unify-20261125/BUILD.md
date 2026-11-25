@@ -289,3 +289,34 @@ per-root audit sources allow later independent steps after a fork.
 For a complete fresh build, use stage_all.py and full_controller.py described
 below; they include the certificate roots and their 51 prerequisites. The
 retained continuation above is the actual command sequence of this pass.
+
+Complete from-origin export, including all 3573 selected closure modules:
+
+```
+python3 evidence/unify-20261125/tools/stage_all.py --revision COMMIT --stage EMPTY_DIRECTORY
+```
+
+Transfer that source-only export to a new host lane through a capped metadata
+scope. Set W to that lane, LIB_ROOT and AENEAS_OBJECTS as above, then detach
+`bash "$W/tools/full_launch.sh"` with nohup and a unique launcher log. Run
+`UNIFY_LANE=project-offloads/NEW_LANE python3 evidence/unify-20261125/tools/full_collect.py BUILD_USER@BUILD_HOST`.
+The full controller uses the combined topological order, first-walk -M5500,
+certificate -M5000, the original per-module options and U1's single Bin one-off
+if its first call is a memory failure. Each call has the same commit-before-ACK
+barrier. It runs both UnifyHeadlineAudit and UnifyCertificateAudit, and reports
+DONE-full. The superseded initial two-line memory-failing probe is omitted.
+This recipe is supplied for reconstruction; it has not been run in this pass,
+because the 3286 accepted first-walk compiles must be reused.
+
+After a resource-only pause, inspect the previous controller exit and ensure
+no controller is live. Keep sources, objects and receipts; continue by launching
+cert_launch.sh with a fresh CERT_ROUND and unique launcher log. The controller
+accepts its existing successful receipts and only schedules unattempted sources.
+Never overwrite an earlier controller timing/admission file. A disk-preflight
+exit with no Lean receipt is not a failed compile or a permitted memory retry.
+
+Certificate source closure is checked once with cert_closure.py on the nine
+committed roots. CLOSURE.tsv retains the first-walk row and adds this row;
+CLOSURE-cert.tsv contains the extension row alone. Repository-wide ambiguity is
+reported by the mandated checker; actual runner resolution remains one selected
+source per module through the manifest mapping.
