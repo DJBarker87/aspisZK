@@ -48,7 +48,9 @@ theorem earliest_cut {O Block : Type} [Nonempty Block]
   · intro b i before value hit
     exact Round95.firstIdx_fresh (run H T).1 (address b) i
       (lt_of_lt_of_le before (minimal b)) (address b,value) hit rfl
-  · rw [Round105.prefixProgram_eval,atCut]
+  · rw [show (eval H (Round105.prefixProgram (firstIdx (address d) (run H T).1) T [] [])).2 =
+      ((Round72.cuts H T [] [])[firstIdx (address d) (run H T).1]?).map Round105.prefixOfCut from
+        Round105.prefixProgram_eval H T _ [] [],atCut]
     rfl
   · simpa only [addr,answer] using log
 
@@ -71,7 +73,8 @@ theorem earliest_prefix_fresh {O Block : Type}
     simp only [List.nil_append] at whole
     rw [whole,List.getElem?_append_left bounds,← selected]
     exact atRead
-  exact earliest d i (by simpa only [List.length_nil,Nat.zero_add] using bounds.trans_le (by omega)) value actual
+  simp only [List.length_nil,Nat.zero_add] at len
+  exact earliest d i (by omega) value actual
 
 #print axioms earliest_cut
 #print axioms earliest_prefix_fresh
