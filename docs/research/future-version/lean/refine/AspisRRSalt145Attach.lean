@@ -61,7 +61,8 @@ theorem original_le_installed_union {O : Type} {n : Nat} (D : R3Data)
             (fun z => ind (E s c z ∨ excluded s v i r c)) := by
         apply FS.lazyMean_mono
         intro z
-        by_cases he : E s c z <;> simp [ind, he]
+        by_cases he : E s c z <;> by_cases hb : excluded s v i r c <;>
+          simp [ind, he, hb]
       exact (le_of_eq (mean_const _).symm).trans (mean_mono one)
     · have all (v : Fin (Fintype.card (DerivIndex n)) → State) (r : State)
           (z : View Bytes State O) : ind (E s c z ∨ excluded s v i r c) = 1 := by
