@@ -146,12 +146,14 @@ theorem cached_producer_tree_route {n k : Nat} (tape : Nat → State)
   have localFirst := lookup.symm.trans firstRead
   have earlier : firstIdx l.address z.1 ≤ firstIdx l.address (run H T).1 :=
     Round95.firstIdx_le_at z.1 l.address firstAnswer _ localFirst
+  have earlyZ : firstIdx l.address z.1 < plenK pre := by omega
+  have prestartZ : firstIdx l.address z.1 < v.history.log.length := by omega
   have sourceWidth := Round95.accepted_leaf_width inp.stored p candidate.1 kind pos candidate.2.2.1 bound l address
   rcases first_leaf_route _ sample (callCodeN item29Node tape) (callN_provider item29Node tape)
       (callN_classified item29Node item29_node_length Round321.item29_head tape).2 nc pc D decision C H
       pre post L V inp split (selected_instance_per_call item29Node tape sample nc pc D decision C H
         pre post L V inp true split) v atCall event t (Round58.slotTree kind) l
-      ⟨fallback,pole,commit,origin,atEvent,received,logged⟩ sourceWidth (by omega) (by omega) with
+      ⟨fallback,pole,commit,origin,atEvent,received,logged⟩ sourceWidth earlyZ prestartZ with
       outside | duplicate | verifier
   · exact Or.inl ⟨p,q,kind,j,v,id,t,candidate,built,pos,bound,by simpa only [owner,address] using outside⟩
   · exact Or.inr (Or.inl duplicate)
