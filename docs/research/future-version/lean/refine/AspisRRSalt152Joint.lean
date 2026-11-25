@@ -1,0 +1,58 @@
+import AspisRRSalt152Mass
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.RoundSalt152
+open FS FS2 AspisV8PairedCommitment AspisR1
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
+open OraclePortStoredExperimentC4 AspisRR.Round196
+open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt46
+open AspisRR.RoundSalt143 AspisRR.RoundSalt145 AspisRR.RoundSalt146
+open AspisRR.RoundSalt147 AspisRR.RoundSalt149 AspisRR.RoundSalt151
+
+private def collect {A : Type} : {r : Nat} →
+    (Fin r → Program Bytes State A) → Program Bytes State (Fin r → A)
+  | 0, _ => .done Fin.elim0
+  | r+1, p => bind (p 0) fun a =>
+      bind (collect (fun j : Fin r => p j.succ)) fun rest => .done (Fin.cons a rest)
+
+private theorem collect_at {A : Type} (r : Nat) (p : Fin r → Program Bytes State A)
+    (H : Bytes → State) :
+    (eval H (collect p)).2 = fun j => (eval H (p j)).2 := by
+  induction r with
+  | zero => funext j; exact Fin.elim0 j
+  | succ r ih =>
+    simp only [collect,eval_bind,eval,ih]
+    funext j
+    exact Fin.cases rfl (fun _ => rfl) j
+
+abbrev JointObservation := (Fin 8 → Built) × ((Exit × View Bytes State Input) × Run)
+
+def selected (e : JointObservation) (k : Fin 8) : Observation × Run :=
+  ((e.1 k,e.2.1),e.2.2)
+
+/-- A common oracle experiment for all selected coordinates of ONE call.
+The actual END prefix executes once; the eight diagnostics follow it. -/
+def jointEnd {Private : Type} {n : Nat} (D : OrderedData Private)
+    (s : Fin (8*n) → NZ) (m : Fin n)
+    (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
+    Program Bytes State JointObservation :=
+  bind (endObservation D s m 0 post dec) fun e =>
+  bind (collect (fun k : Fin 8 => forcedBuild D m.val (tapeOf s m.val) k.val)) fun bs =>
+  .done (bs,e.1.2,e.2)
+
+/-- Every diagnostic marginal on this single shared oracle is the local END
+diagnostic, for every completion. No independence of the marginals is claimed. -/
+theorem joint_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
+    (s : Fin (8*n) → NZ) (m : Fin n) (k : Fin 8) (H : Bytes → State)
+    (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
+    selected (eval H (jointEnd D s m post dec)).2 k =
+      (eval H (endObservation D s m k post dec)).2 := by
+  simp only [jointEnd,selected,eval_bind,collect_at,eval]
+  simp only [endObservation,eval_bind,Round87.capture_eval,eval]
+
+#print axioms joint_selected_at
+end AspisRR.RoundSalt152
+end
