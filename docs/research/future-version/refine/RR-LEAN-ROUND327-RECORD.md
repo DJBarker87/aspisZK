@@ -30,4 +30,6 @@ Validation. 17 focused attempts are recorded, including 7 failures and their rep
 
 Z3 was performed last, compile-free, in `RR-LEAN-ROUND327-SCOPE.md`. It records the missing terminal theorem and audits the delivered item-29 scanner/position frontier. No certification of the absent theorem or of a previous-format-free import cone is claimed.
 
+landing check exits 0.
+
 Status: target not yet established.
