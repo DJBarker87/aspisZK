@@ -68,13 +68,13 @@ theorem commit_coordinate (node : NodeAddress) (x : Public) (h : History) (r : S
     simp only [List.foldl_cons,List.foldl_nil] at extension
     simp only [List.foldl_nil]
     rw [extension]
-    simp only [Round320.eventStep,Round320.frameAddress,← Leaf.address,readOne,answer,
-      List.append_assoc,List.singleton_append]
-  rw [logs,← len]
-  simp only [split,List.take_append, List.take_length, Nat.sub_self, List.take_zero, List.append_nil]
-  rw [← width']
-  simp only [List.getElem?_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
-    List.getElem?_append_right (Nat.le_refl _), Nat.sub_self,List.getElem?_cons_zero]
+    change h.log ++ ((s.log ++ [(l.address,(s.table l.address).getD fallback)]) ++ tail) = _
+    rw [answer]
+    simp only [List.append_assoc,List.singleton_append]
+  have taken : r.events.take event = before := by rw [← len,split]; simp
+  have hit : ((h.log ++ s.log) ++ (l.address,l.label) :: tail)[(h.log ++ s.log).length]? =
+      some (l.address,l.label) := by simp
+  simpa only [logs,taken,List.length_append,width',List.append_assoc] using hit
 
 #print axioms reads_length
 #print axioms events_length
