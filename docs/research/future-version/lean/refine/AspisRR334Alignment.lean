@@ -50,7 +50,7 @@ theorem item29_parserAligned : ParserAligned (RoundKS14.decision RoundKS14.separ
   decision_parserAligned _
 
 theorem childrenNode_parserAligned (node : Round320.NodeAddress) :
-    ParserAligned (RoundKS14.decision (Round320.childrenNode node)) :=
+    ParserAligned (RoundKS14.decision (Round322.childrenNode node)) :=
   decision_parserAligned _
 
 /-- Root targets follow from parsing and transcript matching, without any
@@ -120,7 +120,7 @@ theorem parsed_matching_targets (D : LiteralByteProtocol.Decoder) (P : Prover)
         LengthFrameCodec.frame (bytes payload.1 ++ SelectedFieldSequenceCodec.encodeWide payload.2) := by
       cases payload
       rfl
-    simpa only [encode,LengthFrameCodec.frame,pre,tail,state,input,List.append_assoc] using
+    simpa only [encode,LengthFrameCodec.frame,pre,tail,state,AspisR33.Run.input,List.append_assoc] using
       BinRawByteCollisionTargets.fixed_frame 38 pre payload.1 tail prelen
   intro k
   fin_cases k
