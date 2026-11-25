@@ -13,6 +13,7 @@ open AspisRR.RoundSalt145 AspisRR.RoundSalt146 AspisRR.RoundSalt147
 open AspisRR.RoundSalt148 AspisRR.RoundSalt149
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
+attribute [local irreducible] observationProgram leafStep
 
 theorem lazy_finite_union {O J : Type} [Fintype J]
     (p : Program Bytes State O) (t : Table Bytes State) (E : J → View Bytes State O → Prop) :
