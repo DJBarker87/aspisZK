@@ -49,7 +49,7 @@ theorem commit_coordinate (node : NodeAddress) (x : Public) (h : History) (r : S
     (Round321.sharedLog node x h r)[h.log.length +
       ((r.events.take event).flatMap SEvent.erase |>.flatMap
         (Round320.eventReads node x)).length]? = some (l.address,l.label) := by
-  obtain ⟨before,after,split,len⟩ := eventAt_split r event _ atEvent
+  obtain ⟨before,after,split,len⟩ := Round50.eventAt_split r event _ atEvent
   let s : Acc := ((before.flatMap SEvent.erase).foldl (Round320.eventStep node x)
     ⟨h.table,[],[],[],false⟩)
   have width := events_length node x ⟨h.table,[],[],[],false⟩ (before.flatMap SEvent.erase)
