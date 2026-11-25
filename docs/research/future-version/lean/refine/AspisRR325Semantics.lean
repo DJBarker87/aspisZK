@@ -188,6 +188,7 @@ theorem events_old (D : LiteralByteProtocol.Decoder) (z : Observation) :
     Round64.PreimageAt, Round64.UnseenPreimage, Round59.KnownLabel, Round64.terminal,
     Round321.drawn_old, Round321.opened_old, Round321.trace_old,
     Round321.receivedAt_old, offsets, SuppliedLabel, Round56.SuppliedLabel]
+  exact ⟨trivial,trivial,trivial,trivial,trivial⟩
 
 #print axioms events_old
 end AspisRR.Round325.Semantics
