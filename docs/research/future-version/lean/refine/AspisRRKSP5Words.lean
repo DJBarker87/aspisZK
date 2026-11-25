@@ -77,6 +77,7 @@ theorem r1_choose_agrees (D : LiteralByteProtocol.Decoder) (P : Prover)
   have order (c : Nat) (hc : c ≤ n) (bound : c ≤ 31) :
       firstIdx (f c) run.1 ≤ firstIdx a run.1 := by
     have ea := frame_eq_first D (canon P) H n hi a first
+    change f n = a at ea
     by_cases eq : c = n
     · subst c
       rw [ea]
@@ -142,6 +143,7 @@ theorem r1_choose_agrees (D : LiteralByteProtocol.Decoder) (P : Prover)
     rw [r0f]
     change _ = _
     rw [← map0]
+    rfl
   · intro hn
     unfold AspisRR.RoundKS95.choose
     rw [preEq, LiteralTableChoiceRun.c2_root D H i.statement i.proof n hn b2 w2 r2 h2 hp2]
@@ -151,6 +153,7 @@ theorem r1_choose_agrees (D : LiteralByteProtocol.Decoder) (P : Prover)
         (f 2) (rootFrom 8 (f 2)) q.val) _).c2
     rw [r2f]
     rw [← map2 hn]
+    rfl
   · intro hn
     unfold AspisRR.RoundKS95.choose
     rw [preEq, LiteralTableChoiceRun.final_root D H i.statement i.proof n hn b30 w30 v30 h30 hp30]
@@ -160,6 +163,7 @@ theorem r1_choose_agrees (D : LiteralByteProtocol.Decoder) (P : Prover)
         (f 30) (rootFrom 9 (f 30)) q.val)).final
     rw [r30f]
     rw [← map30 hn]
+    rfl
 
 #print axioms r1_choose_agrees
 end AspisRR.RoundKSP5
