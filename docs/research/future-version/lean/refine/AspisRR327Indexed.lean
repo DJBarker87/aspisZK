@@ -35,7 +35,10 @@ theorem submission_prefix_prover (node : NodeAddress) {n k : Nat} (tape : Nat �
   have boundary := campaign_entry_blocks node tape C D d inp H i bound
   rw [split,Round311.blockBoundary_selected] at boundary
   have same := Option.some.inj (entry.symm.trans boundary)
-  exact ⟨P,by simpa only [List.nil_append] using same⟩
+  refine ⟨P,?_⟩
+  change ((eval H (HitMass.original D d P)).1,(eval H (HitMass.original D d P)).2) =
+    (pre.flatMap KBlk.log ++ L ++ V,(inp,ok))
+  simpa only [List.nil_append] using same
 
 /-- The same prefix experiment replays from its own observed log. This keeps
 earlier verifier reads in their original order. -/
@@ -78,11 +81,15 @@ theorem indexed_candidate_prefix (node : NodeAddress) {n k : Nat} (tape : Nat �
   obtain ⟨p',q',_,_,parsed,query,_,_⟩ := RoundKS22.accepted_parts (childrenNode node) D P J
     (by rw [replayed])
   have parsedInput := (parsedS _ _ p' parsed).1
-  have samep : p' = p := Option.some.inj
-    (parsedInput.symm.trans (by simpa only [inputEq] using candidate.1))
+  rw [inputEq] at parsedInput
+  have candidateParse : parseSummed inp.stored = some p := candidate.1
+  have samep : p' = p := Option.some.inj (parsedInput.symm.trans candidateParse)
   subst p'
-  have sameq : q' = q := Option.some.inj (query.symm.trans (by
-    simpa only [Semantics.queries,Round56.queries,← inputEq,J] using candidate.2.1))
+  have candidateQuery : queries (take33 (reached40 D P J)) = some q := by
+    unfold reached40
+    rw [inputEq]
+    exact candidate.2.1
+  have sameq : q' = q := Option.some.inj (query.symm.trans candidateQuery)
   subst q'
   exact ⟨P,replayed,inputEq,parsed,query⟩
 
