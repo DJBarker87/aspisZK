@@ -63,6 +63,7 @@ theorem selected_submission_reused_iff {Seed : Type} (node : NodeAddress)
     selected_submission_own node sample code nc pc D decision fallback C H pre post L V inp ok split
   unfold Round325.reused Round329.entryReused RootSplit.ReusedAccept RootSplit.Reused
   rw [identity]
+  rfl
 
 /-- A new statement cannot take the inside-owning-call branch with the
 canonical producer receipts. The conclusion is the existing full-log event;
