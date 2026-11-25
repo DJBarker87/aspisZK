@@ -87,18 +87,19 @@ theorem good_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData Priva
           by_cases hg : dataGood D shown s v m k f i r z.2
           · exact Or.inl hg
           · right
-            exact ⟨ho,by simpa only [dataGood, openingData, hasThree] using
-              (not_and.mp hg).resolve_left ho⟩
+            refine ⟨ho,?_⟩
+            by_contra no
+            exact hg ⟨ho,no⟩
         by_cases ho : openingData shown m k f i z.2
         · rcases cover ho with hg | hq
           · simp only [dataScore, hg,ite_true,candidateScore,ho,true_and]
             split <;> split <;> norm_num
           · simp only [hq,ite_true]
             unfold dataScore candidateScore
-            split <;> split <;> split <;> norm_num
+            split <;> (try split) <;> (try split) <;> norm_num
         · simp only [ho,false_and,ite_false]
           unfold dataScore candidateScore
-          split <;> split <;> split <;> norm_num
+          split <;> (try split) <;> (try split) <;> norm_num
       · simp only [hp,ite_false]; norm_num
     · simp only [hs,ite_false]; norm_num
   have noReadBound : noRead ≤ (W:ℚ)/(2:ℚ)^256 := by
