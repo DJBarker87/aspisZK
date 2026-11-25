@@ -32,6 +32,18 @@ PRIVACY_PICKS = {m: "compose" for m in (
 LIB = {"Aeneas", "AeneasMeta", "Lake", "Mathlib", "Batteries", "Aesop", "Qq", "Lean", "Std", "Init",
        "ProofWidgets", "Plausible", "ImportGraph", "LeanSearchClient", "Cli"}
 EMISSION = {"ProverAspis", "AspisX1", "AspisX2"}
+# Path of each selected source in this branch's own tree (column tip_path). It is the selection
+# path, except for the modules below: their selection path already holds an older copy in this
+# tree, which stays unchanged, so the selected bytes are kept under RELOCATED_PREFIX + selection path.
+RELOCATED_PREFIX = "artefact/sources/privacy-47a33a7680e/"
+RELOCATED = {
+    "AspisR1AdapterReconstruct.Funs", "AspisR1PublicSerializer.Funs",
+    "AspisR1WithdrawalValidation.Funs", "ExtractedAdapterReconstructSuccess",
+    "ExtractedAdapterStageBindingObligations", "ExtractedAdapterTransferBindings",
+    "OraclePortStoredProbabilityC7", "PublicExtractedRawBridge431",
+    "PublicSerializerFieldsRefinement431", "PublicSerializerFrontier431",
+    "PublicSerializerSuccess431", "PublicSerializerWhole431", "R1FinalSoundnessBinPerQuery",
+    "WithdrawalValidationAmount431"}
 
 def show(rev, path):
     return subprocess.run(["git", "show", f"{rev}:{path}"], check=True, capture_output=True, text=True).stdout
@@ -85,7 +97,8 @@ for m in sorted(set(snd) | set(pv)):
 
 out = sys.argv[1] if len(sys.argv) > 1 else "SELECTION.tsv"
 with open(out, "w") as f:
-    f.write("module\trule\tsource_path\tcommit\tsha256\tfrom\n")
+    f.write("module\trule\tsource_path\tcommit\tsha256\tfrom\ttip_path\n")
     for r in rows:
-        f.write("\t".join(r) + "\n")
+        tip = (RELOCATED_PREFIX + r[2] if r[0] in RELOCATED else r[2]) if r[1] != "library" else ""
+        f.write("\t".join(r + (tip,)) + "\n")
 print(dict(count))
