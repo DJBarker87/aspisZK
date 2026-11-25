@@ -35,20 +35,20 @@ theorem cache_writes_fixed (e : Bytes ≃ Bytes) (t : Table Bytes State)
 /-- The permutation may be chosen from the complete stopped prefix.
 The cache-fixing guard is retained on both sides, with no normalization.
 All suffix branches and all scores are arbitrary. -/
-theorem stopped_rekey_law {X O : Type} (prefix : Program Bytes State X)
+theorem stopped_rekey_law {X O : Type} (preProg : Program Bytes State X)
     (suffix : View Bytes State X → Program Bytes State O)
     (choose : View Bytes State X → Bytes ≃ Bytes) (t : Table Bytes State)
     (score : View Bytes State X → View Bytes State O → ℚ) :
-    lazyMean prefix t (fun pre =>
+    lazyMean preProg t (fun pre =>
       let u := Round167.cacheWrites pre.1 t
       if fixesCache (choose pre) u then
         lazyMean (rekey (choose pre) (suffix pre)) u
           (fun z => score pre (rekeyView (choose pre).symm z))
       else 0) =
-    lazyMean prefix t (fun pre =>
+    lazyMean preProg t (fun pre =>
       let u := Round167.cacheWrites pre.1 t
       if fixesCache (choose pre) u then lazyMean (suffix pre) u (score pre) else 0) := by
-  apply congrArg (lazyMean prefix t)
+  apply congrArg (lazyMean preProg t)
   funext pre
   dsimp only
   by_cases h : fixesCache (choose pre) (Round167.cacheWrites pre.1 t)
@@ -62,22 +62,22 @@ theorem stopped_rekey_law {X O : Type} (prefix : Program Bytes State X)
 
 /-- A concrete address swap needs no guard on the adversary's allowed reads.
 Only the cache already accumulated before choosing the swap is tested. -/
-theorem stopped_leaf_swap_law {X O : Type} (prefix : Program Bytes State X)
+theorem stopped_leaf_swap_law {X O : Type} (preProg : Program Bytes State X)
     (suffix : View Bytes State X → Program Bytes State O)
     (a b : View Bytes State X → PVSim.Round23.Provenance.Leaf)
     (t : Table Bytes State)
     (score : View Bytes State X → View Bytes State O → ℚ) :
-    lazyMean prefix t (fun pre =>
+    lazyMean preProg t (fun pre =>
       let e := Equiv.swap (a pre).address (b pre).address
       let u := Round167.cacheWrites pre.1 t
       if fixesCache e u then
         lazyMean (rekey e (suffix pre)) u (fun z => score pre (rekeyView e.symm z))
       else 0) =
-    lazyMean prefix t (fun pre =>
+    lazyMean preProg t (fun pre =>
       let e := Equiv.swap (a pre).address (b pre).address
       let u := Round167.cacheWrites pre.1 t
       if fixesCache e u then lazyMean (suffix pre) u (score pre) else 0) :=
-  stopped_rekey_law prefix suffix (fun pre => Equiv.swap (a pre).address (b pre).address) t score
+  stopped_rekey_law preProg suffix (fun pre => Equiv.swap (a pre).address (b pre).address) t score
 
 #print axioms cache_writes_fixed
 #print axioms stopped_rekey_law
