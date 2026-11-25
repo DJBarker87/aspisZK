@@ -36,7 +36,10 @@ theorem leaf_slot_bound {Private : Type} {n : Nat} (D : OrderedData Private)
       leafStepMass D shown s v m k f i r
         (fun reply => beforeRead base q (post reply)) := by
     unfold slotMass leafStepMass
-    apply OracleProgramLawExt.lazyMean_eq_of_eval
+    apply Round179.cached_eval_transport
+      (observationProgram D s m k post)
+      (observationProgram D s m k (fun reply => beforeRead base q (post reply)))
+      (reserved D s v)
     intro H
     rw [observation_before_read]
   simp_rw [same]
