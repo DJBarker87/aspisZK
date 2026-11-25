@@ -30,4 +30,6 @@ Validation. 14 focused capped X20 host compiles, below the budget of 30. Seven f
 
 Stopped after G1 and G2. Event integration, the scalar estimate, the five terminal consumers and a format check were not started. The terminal-arm target and RR_end_NK remain unproved.
 
+landing check exits 0.
+
 Status: target not yet established.
