@@ -1,8 +1,8 @@
-unified build: 3286 modules, 2225 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
+unified build: 3286 modules, 2356 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
 
-Tool record, nothing proved. Continuation in progress: 1061 project modules pending; 8/21 headline measurements available.
+Tool record, nothing proved. Continuation in progress: 930 project modules pending; 8/21 headline measurements available.
 
-Source snapshot (consolidated evidence is in the recording commit): `c406a0b843cce1411d6e5b834f70f6f8c4d8cdb9`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
+Source snapshot (consolidated evidence is in the recording commit): `d648919a615831fd59fc11d0fd35110fd2d64d2d`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
 
 Forks retained for the selection owner (three codec theorem pairs remain forks under U4 even though the pinned importer accepts matching type/levels/group metadata). Full static differences and both source texts remain in UNIFY-DIFF.tsv and FORKS.tsv. Compiler dependency chains for every historical and unified root are in CODEC-IMPORTS.tsv; actual codec object metadata is in CODEC-DECLARATIONS.tsv.
 
@@ -207,6 +207,8 @@ theorem toPublic_wireOK (w : AspisR1.SemanticPublicWire.Wire) :
     exact AspisR1.PublicByteCodec.all_map_val c.destination
 ```
 
+Header metadata correction: four earlier BEFORE/AFTER source headers had been truncated by the extractor at a nested named-argument or bare-let assignment. HEADER-CORRECTIONS.tsv records every old reported header and its reconstructed full text, with unchanged original file/commit/SHA-256 pins. Both sides now use complete headers. Existing #check output was already full; no Lean compile or axiom audit was repeated for this correction.
+
 Repairs (complete before/after text and source pins: UNIFY-REPAIRS.tsv; exact theorem statement comparison: REPAIR-INVARIANTS.tsv):
 
 | Module | Kind | Status | Source commit | New SHA-256 | Added premises |
@@ -326,7 +328,7 @@ AMBIGUOUS (more than one copy): 1441
 ```
 Exit 3; wall 43.885 s; RSS 168816 KiB; swap 0. Repository-wide alternative source copies produce the reported ambiguity; the runner uses only the hash-checked single-source overlay. Exact diagnostics and checker hash: CLOSURE.tsv.
 
-Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 7017.331 s. Exploratory budget 13/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
+Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 7425.381 s. Exploratory budget 13/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
 
 Controller controller-final: exit 0, wall 7950.0 s, RSS 6559040 KiB, swap 0.
 

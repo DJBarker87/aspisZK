@@ -65,3 +65,14 @@ missing dependants. Do not restart while u1-resume is active. Record resources
 for both controllers. Exploratory count is now 13/400. All prior sources and
 receipts remain retained. The collector is paused at an unacknowledged I3
 receipt while this checkpoint is committed; resume it with DONE-u1-resume.
+
+Metadata correction, no Lean replay: prepare.header previously stopped at the
+first := anywhere, truncating four full declaration headers. Corrected the
+extractor to skip nested named arguments and top-level let/have assignments.
+HEADLINES-BEFORE/AFTER now contain the full compose_finalW, compose_finalX,
+replayLogX_member and top_code_pivot headers from their pinned git sources.
+HEADER-CORRECTIONS.tsv preserves old reported and complete corrected text.
+The original source commits/hashes and axiom lists are unchanged. Reprocessed
+the six existing audit outputs, without recompiling any Lean file. The eight
+measured headlines still have zero full-header or axiom-list differences.
+The exact-statement invariant for all twelve fixture-file theorems still passes.

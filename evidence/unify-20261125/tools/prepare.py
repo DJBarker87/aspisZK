@@ -35,9 +35,31 @@ DECL=re.compile(r'(?m)^[ \t]*(?:(?:private|protected|noncomputable|unsafe|partia
 def header(s,leaf):
  c=clean(s); hits=[m for m in DECL.finditer(c) if m[2].split('.')[-1]==leaf]
  if len(hits)!=1:raise ValueError((leaf,len(hits)))
- m=hits[0];end=c.find(':=',m.end())
- if end<0:raise ValueError(leaf)
- return s[m.start():end].strip()
+ m=hits[0];i=m.end();stack=[];pending_let=0
+ pairs={'(':')','[':']','{':'}','⦃':'⦄','⟨':'⟩'}
+ # A named argument's := is nested. A bare let/have in a theorem's type
+ # consumes one assignment before the declaration's actual body assignment.
+ while i<len(c):
+  ch=c[i]
+  if ch=='"':
+   i+=1
+   while i<len(c):
+    if c[i]=='\\':i+=2;continue
+    if c[i]=='"':i+=1;break
+    i+=1
+   continue
+  if ch in pairs:stack.append(pairs[ch]);i+=1;continue
+  if stack and ch==stack[-1]:stack.pop();i+=1;continue
+  if not stack:
+   word=re.match(r"[A-Za-z_][A-Za-z0-9_'.]*",c[i:])
+   if word:
+    if word[0] in ('let','letI','have'):pending_let+=1
+    i+=len(word[0]);continue
+   if c[i:i+2]==':=':
+    if pending_let:pending_let-=1;i+=2;continue
+    return s[m.start():i].strip()
+  i+=1
+ raise ValueError(('no declaration body delimiter',leaf))
 def imports(s):
  c=clean(s);return re.findall(r'(?m)^\s*(?:public\s+)?import\s+([\w.]+)',c)
 if sys.argv[1]=='before':

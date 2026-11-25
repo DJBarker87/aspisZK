@@ -205,3 +205,11 @@ Bin object and compiles only still-missing dependants; collect with
 DONE-bin-resume. Use finish.py --label bin-resume only after that walk is done.
 Do not launch while another controller is active. pulse.py reads the current
 local ledger/manifest counts without modifying evidence or compiling anything.
+
+
+Header extraction accounts for nested named arguments and bare let/have
+assignments in theorem types, rather than stopping at the first := token.
+HEADER-CORRECTIONS.tsv retains the four historical metadata corrections; both
+BEFORE and AFTER now contain complete source headers. correct_headers.py reads
+only pinned git objects. Reprocessing existing successful #check/#print output
+requires no Lean rerun. No Lean source changed for this parser correction.
