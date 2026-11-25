@@ -64,7 +64,7 @@ theorem stopped_rekey_law {X O : Type} (preProg : Program Bytes State X)
 Only the cache already accumulated before choosing the swap is tested. -/
 theorem stopped_leaf_swap_law {X O : Type} (preProg : Program Bytes State X)
     (suffix : View Bytes State X → Program Bytes State O)
-    (a b : View Bytes State X → AspisRR.Repaired.Leaf)
+    (a b : View Bytes State X → PVSim.Round23.Leaf)
     (t : Table Bytes State)
     (score : View Bytes State X → View Bytes State O → ℚ) :
     lazyMean preProg t (fun pre =>
