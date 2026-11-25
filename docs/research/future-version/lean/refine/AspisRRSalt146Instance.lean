@@ -47,8 +47,18 @@ def exampleData (base : Input) : OrderedData Unit :=
     publish := fun m s v =>
       exampleG base m (replayFromView (exampleCore base) exampleShown m s v) }
 
+private theorem execution_ignores_publisher {Private : Type} (D : OrderedData Private)
+    (pub : Nat → CallSeeds → View Bytes State Exit → Input) (m : Nat) (s : CallSeeds) :
+    enrichedCall {D with publish := pub} m s = enrichedCall D m s := by
+  have ha : attempt {D with publish := pub} = attempt D := by
+    funext m s k
+    rfl
+  unfold enrichedCall
+  rw [ha]
+
 private theorem example_execution (base : Input) (m : Nat) (s : CallSeeds) :
-    enrichedCall (exampleData base) m s = enrichedCall (exampleCore base) m s := rfl
+    enrichedCall (exampleData base) m s = enrichedCall (exampleCore base) m s :=
+  execution_ignores_publisher (exampleCore base) _ m s
 
 /-- The newly named structural publication obligation has a concrete g.
 This is only its local data instance, not M3's joint D0 satisfier. -/
