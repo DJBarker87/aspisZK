@@ -65,6 +65,8 @@ Guards attempts 1-2 exposed a namespace ambiguity, finite-family simplification 
 
 All launches checked HOLD and used one capped slot at a time. MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. Maximum peak RSS was 7,168,680 KiB on a failed guards attempt; swap 0 throughout. Existing dependency objects were reused by reference; the lane overlay preceded the read-only main RR overlay and the X20 roots. All started jobs completed. Mac free space was checked before every commit and the merge operation.
 
+landing check exits 0.
+
 ## Exact public statements
 
 All statements are in AspisRR.RoundSalt149 with the namespace opens in their source files. Their definitions and full proof bodies are in the new sources. Values, coordinate, afterCall, readsThree and PublishFactors are unchanged earlier-round definitions.
