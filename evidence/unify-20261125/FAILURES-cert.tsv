@@ -349,3 +349,26 @@ UnifyCertAudit_AspisPrivacyCertificate62t1	cert-audit-AspisPrivacyCertificate62t
     (PTOP.AspisPrivacyCertificate62.gameFinite62 s0 store publish0 c)
     (PTOP.AspisPrivacyCertificate62.markFinite62 s0 store publish0)
     (PTOP.AspisPrivacyCertificate62.detFinite62 s0 store publish0) cf"
+UnifyCertAudit_AspisPrivacyCertificate62t2	cert-audit-AspisPrivacyCertificate62t2	1	"$W/src/UnifyCertAudit_AspisPrivacyCertificate62t2.lean:4:0: error: Unknown option `pp.width`
+  (store : PVSim.Prelude.Store) (publish0 : PVSim.Causal.Publication → Pi)
+  (guard : PVSim.Causal.sourcePublicCheck s0.publicInput = true) (hvar : s0.variant = 2)
+  (c2width :
+    ∀ (pc : PTOP.AspisPrivacyCertificate50P.PC50) (r : PVSim.Prelude.Ready) (hs : List PVSim.Semantic.Q) (i : ℕ),
+      List.length ((PVSim.Causal.backbone21 (PTOP.AspisPrivacyCertificate50P.withCoins50 s0 pc)).encodeC2 r hs i) = 128)
+  (pc :
+    (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s0 store) → AspisV8R19.SourceDuplexStep.State) ×
+      PTOP.AspisPrivacyCertificate50P.PC50) :
+  PTOP.PrivacyGame.SameLaw PTOP.PrivacyGame.uniform
+    (PTOP.ComposeCollision30P.kill30
+      (fun u =>
+        PTOP.PrivacyGame.Chain.Alias (PTOP.AspisPrivacyCertificate57cP.S57 s0 store)
+            (PTOP.AspisPrivacyCertificate62.gameFinite62 s0 store publish0) (pc.1, pc.2, u) ∨
+          PTOP.AspisPrivacyCertificate62.collision62 s0 store publish0 pc.2
+            (PTOP.PrivacyGame.Chain.sharedContext (PTOP.AspisPrivacyCertificate57cP.S57 s0 store) pc.1) u)
+      fun u =>
+      (PTOP.PrivacyGame.Chain.fresh (PTOP.AspisPrivacyCertificate57cP.S57 s0 store)
+          (PTOP.AspisPrivacyCertificate62.gameFinite62 s0 store publish0 pc.2) (fun x => none) u
+          (PTOP.PrivacyGame.Chain.sharedContext (PTOP.AspisPrivacyCertificate57cP.S57 s0 store) pc.1)).output)
+    (PTOP.AspisPrivacyCertificate58cP.v58 s0 store pc) fun y =>
+    if PTOP.AspisPrivacyCertificate58cP.badI58 s0 store pc y then none
+    else some (PTOP.AspisPrivacyCertificate62.gmFinite62 s0 store publish0 pc y)"
