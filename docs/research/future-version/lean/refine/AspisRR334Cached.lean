@@ -89,7 +89,7 @@ theorem cached_producer_tree_route {n k : Nat} (tape : Nat → State)
     ⟨fallback,pole,commit,origin,List.mem_of_getElem? atEvent⟩
   obtain ⟨height,b,done,broot,valid,_,_,coverage⟩ := wf.1 t l saved
   have leafMember : (event,l) ∈ b.leaves :=
-    (coverage event l).mpr ⟨fallback,pole,commit,origin,atEvent,rfl⟩
+    (coverage event l).mp ⟨fallback,pole,commit,origin,atEvent,rfl⟩
   have replay : v.call = Round320.replay item29Node v.publicInput v.history v.call.privateRun := by
     rw [codeEq]
     exact published_replay_output item29Node (Round196.saltsN tape v.history)
@@ -131,9 +131,12 @@ theorem cached_producer_tree_route {n k : Nat} (tape : Nat → State)
         rw [projection]; exact noCollision)
     (by rw [projection]; exact noTarget) v.publicInput v.history v.call.privateRun included
     l.instanceId t l.root b valid producer (by simpa only [broot,root] using cached) event l leafMember
+  have leafLogged := Round321.commit_logged item29Node v.publicInput v.history v.call.privateRun
+    event t l fallback pole commit origin atEvent
+  rw [received] at leafLogged
+  have leafGlobal := included _ leafLogged
   obtain ⟨firstAnswer,firstRead⟩ := Round95.firstIdx_read (run H T).1 l.address
-    (List.mem_map.mpr ⟨_,included _ (by simpa only [received] using
-      Round321.commit_logged item29Node v.publicInput v.history v.call.privateRun event t l fallback pole commit origin atEvent),rfl⟩)
+    (List.mem_map.mpr ⟨_,leafGlobal,rfl⟩)
   have firstBound : firstIdx l.address (run H T).1 < plenK pre := by omega
   have zLength : plenK pre ≤ z.1.length := by
     change (pre.flatMap KBlk.log).length ≤ (pre.flatMap KBlk.log ++ L ++ V).length
