@@ -39,7 +39,7 @@ theorem terminal_mass_bound {Private : Type} {n : Nat} (D : OrderedData Private)
     (fun _ _ z => terminalPreimage shown m k f i z.2)
   have accounted : terminalMass D shown m k f i post dec ≤
       terminalGoodMass D shown m k f i post dec + seedTwo n + saltTwo n + entropyTerm n := by
-    simpa only [terminalMass,terminalGoodMass,mean_const,seedTwo,saltTwo,
+    simpa only [terminalMass,terminalGoodMass,mean_const,seedTwo,saltTwo,entropyTerm,
       RoundSalt131.derivation_count] using h
   have good := terminal_good_bound D shown factors m k f i post dec base Z budget
   linarith
