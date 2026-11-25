@@ -231,4 +231,6 @@ theorem query_choose_eq (D : LiteralByteProtocol.Decoder) (P : Prover)
         (view (eval H (HitMass.original D (decision separatedNode) (canon P))))
 ```
 
+Landing check exits 0.
+
 Status: target not yet established.
