@@ -584,3 +584,67 @@ UnifyCertAudit_AspisPrivacyCertificate62u0	cert-audit-AspisPrivacyCertificate62u
   (store : PVSim.Prelude.Store)
   (x : ↥(PTOP.AspisPrivacyCertificate57cP.AD57 s0 store) → AspisV8R19.SourceDuplexStep.State) :
   (AspisRR.Round150.classes (PTOP.AspisPrivacyCertificate62.classMap62 s0 store x)).card ≤ 156044361"
+UnifyCertAudit_AspisPrivacyCertificate58eP	cert-audit-AspisPrivacyCertificate58eP	1	"$W/src/UnifyCertAudit_AspisPrivacyCertificate58eP.lean:4:0: error: Unknown option `pp.width`
+  (store : PVSim.Prelude.Store) (publish0 : PVSim.Causal.Publication → Pi0) {R : Type}
+  [Fintype (PTOP.ComposeTerminal31P.Observation31 Pi0)] {Q1 Q2 : ℕ}
+  (guard : PVSim.Causal.sourcePublicCheck s0.publicInput = true) (hvar : s0.variant = 2)
+  (c2width :
+    ∀ (pc : PTOP.AspisPrivacyCertificate50P.PC50) (r : PVSim.Prelude.Ready) (hs : List PVSim.Semantic.Q) (i : ℕ),
+      List.length ((PVSim.Causal.backbone21 (PTOP.AspisPrivacyCertificate50P.withCoins50 s0 pc)).encodeC2 r hs i) = 128)
+  (mark : PTOP.ComposeTerminal31P.Observation31 Pi0 → ↥(PTOP.AspisPrivacyCertificate57cP.AD57 s0 store) → Prop)
+  (det :
+    PTOP.ComposeTerminal31P.Observation31 Pi0 →
+      ↥(PTOP.AspisPrivacyCertificate57cP.AD57 s0 store) → Option AspisV8R19.SourceDuplexStep.State)
+  (lane : PTOP.AspisPrivacyCertificate58eP.LaneFwd58 s0 store publish0 mark det)
+  (d :
+    PTOP.PrivacyGame.Chain.TwoPhase (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s0 store))
+      AspisV8R19.SourceDuplexStep.State (PTOP.ComposeTerminal31P.Observation31 Pi0) R Q1 Q2)
+  (isKey : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → Prop) (mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ) (h : ℕ)
+  (ke : PTOP.AspisPrivacyCertificate51P.KeysEntropy51 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50) isKey mu h)
+  (NK NR : Finset PTOP.AspisPrivacyCertificate50P.CoinCoord50) (hNK : ∀ cn ∈ NK, ¬isKey cn) (hNR : ∀ cn ∈ NR, isKey cn)
+  (hall : ∀ (cn : PTOP.AspisPrivacyCertificate50P.CoinCoord50), cn ∈ NK ∨ cn ∈ NR) (eps : ℚ)
+  (baseline :
+    (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s0 store) → AspisV8R19.SourceDuplexStep.State) ×
+        PTOP.AspisPrivacyCertificate50P.PC50 →
+      ℚ)
+  (hitE : ℚ)
+  (hitBound :
+    PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate51P.weightK51 mu)
+        (PTOP.PrivacyGame.Chain.Hit (PTOP.AspisPrivacyCertificate57cP.S57 s0 store)
+          (PTOP.AspisPrivacyCertificate57cP.gameTree57 s0 store (PTOP.ComposeTerminal31P.sourceOutput31 publish0)) det
+          d) ≤
+      hitE)
+  (approxUp :
+    ∀
+      (pc :
+        (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s0 store) → AspisV8R19.SourceDuplexStep.State) ×
+          PTOP.AspisPrivacyCertificate50P.PC50),
+      (PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate58cP.v58 s0 store pc) fun y =>
+          PTOP.PrivacyGame.Chain.G4 det d (pc.1, PTOP.AspisPrivacyCertificate58cP.gm58 s0 store publish0 pc y) = true ∧
+            ¬PTOP.AspisPrivacyCertificate58cP.badI58 s0 store pc y) ≤
+        baseline pc + ↑PTOP.CallLawPivot.K * eps)
+  (approxLo :
+    ∀
+      (pc :
+        (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s0 store) → AspisV8R19.SourceDuplexStep.State) ×
+          PTOP.AspisPrivacyCertificate50P.PC50),
+      baseline pc ≤
+        (PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate58cP.v58 s0 store pc) fun y =>
+              PTOP.PrivacyGame.Chain.G4 det d (pc.1, PTOP.AspisPrivacyCertificate58cP.gm58 s0 store publish0 pc y) =
+                  true ∧
+                ¬PTOP.AspisPrivacyCertificate58cP.badI58 s0 store pc y) +
+            PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate58cP.v58 s0 store pc)
+              (PTOP.AspisPrivacyCertificate58cP.badI58 s0 store pc) +
+          ↑PTOP.CallLawPivot.K * eps) :
+  |(PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate51P.weightK51 mu) fun x =>
+          PTOP.PrivacyGame.Chain.G0
+              (PTOP.AspisPrivacyCertificate57cP.gameTree57 s0 store (PTOP.ComposeTerminal31P.sourceOutput31 publish0)) d
+              x =
+            true) -
+        ∑ pc, PTOP.PrivacyGame.uniform pc.1 * mu pc.2 * baseline pc| ≤
+    ↑0 / ↑1 +
+            (↑Q1 * (↑28427056 + ↑NK.card) / ↑(Fintype.card AspisV8R19.SourceDuplexStep.State) +
+              ↑Q1 * ↑NR.card / 2 ^ h) +
+          hitE +
+        ↑PTOP.CallLawPivot.K * eps +
+      PTOP.ComposeCollision30P.Coll30"
