@@ -215,3 +215,12 @@ privacy source substitution. Keep the 14 proposed relabels for the selection
 owner in SELECTION-UPDATES-cert.tsv. Resume with CERT_ROUND=cert-resume1,
 retaining seven accepted objects/receipts and the unattempted cert-0008 target.
 The completed first-walk and source-closure checks must not repeat unchanged.
+
+Certificate resume checkpoint: all 51 additional selected soundness prerequisites
+compiled unchanged, including the three initially missing imports. cert-0081
+has an accepted committed receipt; 30/236 certificate modules are accepted,
+zero compiler failures and no new forks. The original retained controller stays
+active; collection pauses only for this metadata checkpoint. One transport
+status delay left a successful target at its ACK barrier; collection caught up
+without a duplicate call. BUILD.md now records the confirmed bindings and exact
+resource-only resume/finalization commands. No Lean source or resource cap changed.

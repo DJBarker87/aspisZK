@@ -236,9 +236,10 @@ distinct module names and 12184 rows (two existing emission alternatives).
 MANIFEST-cert.tsv is an extension; MANIFEST.tsv and ORDER.tsv retain the first
 walk byte for byte. ORDER-cert.tsv includes the 236 and 51 extra selected
 prerequisites, with a role on every row. MANIFEST-cert-prereqs.tsv lists those
-51 exact bindings (37 shared and 14 sound-only). LEAD TO CONFIRM: the promised
-236-or-first-walk import condition does not hold. The code-determined selection
-binding is used for every additional prerequisite; no import is unresolved.
+51 exact bindings (37 shared and 14 sound-only). The lead confirmed on
+25 November that these additional prerequisites use their selected soundness
+sources exactly as pinned. No import is unresolved. The 14 proposed relabels
+remain in SELECTION-UPDATES-cert.tsv for the selection owner.
 
 The packaged BEFORE record is HEADLINES-BEFORE-cert.tsv: full source headers
 and the packaged AXIOMS.tsv at 931f76314fe. The headline declaration
@@ -323,3 +324,28 @@ committed roots. CLOSURE.tsv retains the first-walk row and adds this row;
 CLOSURE-cert.tsv contains the extension row alone. Repository-wide ambiguity is
 reported by the mandated checker; actual runner resolution remains one selected
 source per module through the manifest mapping.
+
+Actual resource-only continuation: the lead restored disk capacity, and the
+preflight reported 73467796 KiB free, above the unchanged 65011712 KiB floor.
+With the previous controller stopped, deploy the committed cert_launch.sh and
+detach it with CERT_ROUND=cert-resume1 and a unique cert-resume1-launcher output.
+The controller reuses seven accepted receipts and resumes at cert-0008, which
+had never invoked Lean. Collect with cert_collect.py and marker DONE-cert.
+Never relaunch either controller after DONE-cert. No accepted target is retried.
+
+After DONE-cert and all receipt ACKs, export the committed cert_metadata.py
+tool to the lane and run it in a turn.sh-admitted 1G/2G swap-0 scope with
+CERT_ROUND=cert-resume1 and METADATA_REVISION set to the exporting commit.
+It reads controller timing, summary, retained object count and disk metadata;
+it never compiles a module. Record its controller and metadata receipts in
+LEDGER-cert.tsv. Fetch accepted audit output to an uncommitted temporary folder:
+
+```
+python3 evidence/unify-20261125/tools/cert_fetch_audits.py BUILD_USER@BUILD_HOST TEMP_DIRECTORY
+python3 evidence/unify-20261125/tools/cert_after.py --outputs TEMP_DIRECTORY
+python3 evidence/unify-20261125/tools/cert_result.py --mirror REPORT_PATH
+```
+
+The certificate source checker already ran at a8818a56a02 with MISSING 0.
+No Lean source changed during the resource-only continuation; use that receipt
+and do not repeat the unchanged closure check or reconstruction-export check.
