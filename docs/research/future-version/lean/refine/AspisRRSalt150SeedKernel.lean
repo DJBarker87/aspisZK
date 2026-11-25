@@ -65,8 +65,14 @@ theorem reference_seed_bound (N : Nat) (qs : List Bytes) :
     by_cases hit : ∃ q ∈ qs, bytes (s j).1 = Round123.seedSuffix q
     · simp only [ite_eq_left hit]
     · simp only [ite_eq_right hit])
-  simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-    mul_div_assoc] using result
+  convert result using 1
+  · apply mean_congr
+    intro s
+    by_cases hit : ∃ j q, q ∈ qs ∧ bytes (s j).1 = Round123.seedSuffix q
+    · simp only [ite_eq_left hit]
+    · simp only [ite_eq_right hit]
+  · simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    ring
 
 #print axioms first_touch_congr
 #print axioms reference_seed_bound
