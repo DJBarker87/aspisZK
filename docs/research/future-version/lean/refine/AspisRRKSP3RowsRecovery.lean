@@ -38,10 +38,10 @@ theorem row31_enriched_recovery (recovery : AspisRR.RoundKSW1.RecoveryAt31)
             (input (canon P) H)).proof 31) = some a →
         AspisRR.RoundKS95.recoverFromTable AspisRR.RoundKS23.node
           (tableBefore emptyTable (eval H (HitMass.original D (decision separatedNode) (canon P))).1 a)
-          (OraclePortFrozenOrder.tag k.val) (OraclePortFrozenOrder.width k.val)
+          (OraclePortAllSelectedRecoveryC6.tag k.val) (OraclePortAllSelectedRecoveryC6.width k.val)
           (BinMultiproof.slots 18 (OraclePortBatchDraft.index q k.val pos))
-          (OraclePortSelectedDraft.committedRoot p k.val) =
-            some (OraclePortPackedChoiceC4.payload p k.val pos, OraclePortSelectedDraft.salt p k.val pos) := by
+          (OraclePortBatchDraft.committedRoot p k.val) =
+            some (OraclePortPackedChoiceC4.payload p k.val pos, OraclePortAllSelectedRecoveryC6.salt p k.val pos) := by
   obtain ⟨p, q, hp, hq, hr⟩ := recovery D (canon P) H iv Q ha budget
   refine ⟨p, q, hp, hq, ?_⟩
   intro k pos hpos a hf
