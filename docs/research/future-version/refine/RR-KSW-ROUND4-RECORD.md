@@ -305,4 +305,4 @@ theorem initial_root (pub : LiteralTranscript.Public) (root : State) :
 theorem decodes_row_zero : ∀ iv, DecodesRowsDecAt NodeDec iv 0 1
 ```
 
-Stopped before decodes_rows_low. No theorem of DecodesRowsDecAt for a positive row has been claimed. Next deliverable: transport raw public selection, erased parsing and successful follow for rows 1..31 into the actual nodeC trace, compose nodeC_restore_through31, then prove the row-31 query-exit link and row-32 restoration. No task key was created. No background job remains running. Status: target not yet established.
+Stopped before decodes_rows_low. No theorem of DecodesRowsDecAt for a positive row has been claimed. Next deliverable: transport raw public selection, erased parsing and successful follow for rows 1..31 into the actual nodeC trace, compose nodeC_restore_through31, then prove the row-31 query-exit link and row-32 restoration. No background job remains running. Status: target not yet established.
