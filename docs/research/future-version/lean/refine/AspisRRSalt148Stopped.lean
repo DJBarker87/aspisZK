@@ -52,19 +52,19 @@ theorem stopped_rekey_law {X O : Type} (preProg : Program Bytes State X)
   funext pre
   dsimp only
   by_cases h : fixesCache (choose pre) (Round167.cacheWrites pre.1 t)
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     have law := lazy_rekey_back (choose pre) (suffix pre)
       (Round167.cacheWrites pre.1 t) (score pre)
     rw [show (Round167.cacheWrites pre.1 t) ∘ (choose pre).symm =
       Round167.cacheWrites pre.1 t from h] at law
     exact law
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 /-- A concrete address swap needs no guard on the adversary's allowed reads.
 Only the cache already accumulated before choosing the swap is tested. -/
 theorem stopped_leaf_swap_law {X O : Type} (preProg : Program Bytes State X)
     (suffix : View Bytes State X → Program Bytes State O)
-    (a b : View Bytes State X → PVSim.Round23.Provenance.Leaf)
+    (a b : View Bytes State X → AspisRR.Repaired.Leaf)
     (t : Table Bytes State)
     (score : View Bytes State X → View Bytes State O → ℚ) :
     lazyMean preProg t (fun pre =>
