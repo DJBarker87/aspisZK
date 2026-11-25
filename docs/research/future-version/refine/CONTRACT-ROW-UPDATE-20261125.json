@@ -1,0 +1,41 @@
+{
+  "purpose": "Tooling record; nothing proved.",
+  "source": "docs/research/future-version/lean/refine/contracts/SdkAddressDerivation_poolFindCreate.lean",
+  "source_revision": "22db05da0389fc07ef38e5c423e19097aa791d61",
+  "compile_source_revision": "ad1006fa1e9ea5a9063db89a472acbf558972e7d",
+  "source_sha256_before": "5baa1a370f7e1fcae75f6c7b063098ff03108d186c45e09dc362eb3b34360a79",
+  "source_sha256_after": "4cdfd297663274429c6ed6b658dfa8631800ee7f970f2004ed3d59e6960ea893",
+  "source_diff": "One line changed within the opening comment; no declaration changed.",
+  "manifests_updated": [
+    "x21-fund-resolution.json"
+  ],
+  "other_manifests_checked_no_matching_module": [
+    "x20-rr-lean-resolution.json",
+    "x20-rr-ks-resolution.json",
+    "x20-item-29-resolution.json",
+    "x20-rr-ksc-final-resolution.json"
+  ],
+  "compile": {
+    "attempt": "contract-row-20261125-01",
+    "target": "contracts.SdkAddressDerivation_poolFindCreate",
+    "toolchain": "Lean 4.36.0-rc2",
+    "search_path": "W/p0/contract-row-20261125/objs-x21 first, followed by the x21-fund manifest path, excluding implicit toolchain directory from LEAN_PATH",
+    "options": [
+      "-j1",
+      "-M7000",
+      "-DElab.async=false"
+    ],
+    "exit": 0,
+    "wall_time": "0:01.28",
+    "peak_rss_kib": 2702072,
+    "memory_high_bytes": 6442450944,
+    "memory_max_bytes": 8589934592,
+    "memory_swap_max_bytes": 0,
+    "swap_bytes": 0,
+    "axioms_output": [
+      "'AspisContracts.SdkAddressDerivation.unit_satisfier' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisContracts.SdkAddressDerivation.unit_violator' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisContracts.SdkAddressDerivation.poolFindCreate' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address]"
+    ]
+  }
+}
