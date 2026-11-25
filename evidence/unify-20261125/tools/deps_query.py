@@ -34,6 +34,25 @@ def collect(paths):
   data=json.loads(pathlib.Path(path).read_text());mode=data['mode'];graph={r['module']:r for r in data['modules']};graphs[mode]=graph
   for m,r in graph.items():details.append(dict(environment=mode,module=m,sha256=r['sha256'],is_module=str(r['isModule']).lower(),imports=json.dumps(r['imports'],sort_keys=True)))
  write(E/'CODEC-DEPENDENCIES.tsv',details,['environment','module','sha256','is_module','imports'])
+ if 'selected' in graphs:
+  manifest={r['module']:r for r in table(E/'MANIFEST.tsv')};order={r['module']:int(r['sequence']) for r in table(E/'ORDER.tsv')};graph=graphs['selected']
+  libraries={'Aeneas','AeneasMeta','Lake','Mathlib','Batteries','Aesop','Qq','Lean','Std','Init','ProofWidgets','Plausible','ImportGraph','LeanSearchClient','Cli'}
+  missing=[];omitted=[];late=[]
+  for m,r in graph.items():
+   assert r['sha256']==manifest[m]['sha256'],('source hash changed since query',m)
+   for i in r['imports']:
+    n=i['module']
+    if n.split('.')[0] in libraries:continue
+    if n not in manifest:missing.append((m,n))
+    else:
+     if n not in manifest[m]['imports'].split(','):omitted.append((m,n))
+     if order[n]>=order[m]:late.append((m,n))
+  assert not missing and not omitted and not late,(missing,omitted,late)
+  checks=table(E/'STAGING-CHECK.tsv');fields=list(checks[0])+['missing_dependency_edges','out_of_order_edges']
+  checks=[r for r in checks if 'deps_query.py' not in r['command']]
+  receipt=next(r for r in table(E/'LEDGER.tsv') if r['target']=='CODEC_SELECTED_DEPS' and r['exit']=='0')
+  checks.append(dict(revision=receipt['source_revision'],modules=len(graph),hash_mismatches=0,missing_sources=0,selection_fallbacks=0,missing_dependency_edges=0,out_of_order_edges=0,command='python3 evidence/unify-20261125/tools/deps_query.py collect BEFORE_PORTABLE_RESULT SELECTED_PORTABLE_RESULT'))
+  write(E/'STAGING-CHECK.tsv',checks,list(dict.fromkeys(fields)))
  roots=table(E/'ROOTS.tsv');targets=['PublicCodecAgreement','R1PublicCodecAgreement'];rows=[]
  for mode,graph in graphs.items():
   for r in roots:
