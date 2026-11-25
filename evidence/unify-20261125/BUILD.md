@@ -35,3 +35,23 @@ The committed-snapshot staging preflight resolved the same 3,286 modules with ze
 After a successful UnifyHeadlineAudit receipt, copy its raw output to a temporary local file (never commit it), then run `tools/after.py AUDIT_OUTPUT`. The collector requires actual successful module/audit receipts, checks each headline file against its compile receipt SHA-256, extracts the full #check output and printed axiom list, and requires a NO_REJECTED_ROW result for each headline. HEADLINES-AFTER.tsv and HEADLINE-DIFF.tsv are consolidated tables. Axiom-list token/order differences and rendering-only differences are recorded separately; neither is silently discarded. `tools/snapshot_result.py --revision COMMIT --mirror REPORT_PATH` writes an explicitly incomplete snapshot, not a final release result.
 
 For a context handoff, stop the foreground collector gracefully with the local stop sentinel, wait for it to exit, commit tool/report changes, clear the sentinel, then run `bash tools/collect_detached.sh BUILD_USER@BUILD_HOST` (using this directory's tools path from the repository root). The launcher refuses a duplicate collector/service and submits the collector to the local launchd domain as local.codex.pv-unify-20261125.collector; its local output/error files stay under temporary paths. The initial local nohup attempt did not survive its command session and acknowledged no target. No Lean compile was repeated for that launcher failure. The host controller remains the original detached source walk; do not launch it again. A fresh continuation must inspect the existing collector/controller before resuming. All accepted objects are retained.
+
+The codec-overlap follow-up reads each selected `.olean` with
+`Lean.readModuleData`, using committed `lean/UnifyObjectImports.lean` and
+`tools/object_imports.sh`. It emits actual direct-import names and the two
+codec theorems' declaration metadata without importing the combined project
+environment. `tools/object_imports.py collect RAW_OUTPUT` builds per-headline
+actual import chains in CODEC-IMPORTS.tsv and object declaration summaries in
+CODEC-DECLARATIONS.tsv. Missing root objects remain explicitly incomplete.
+The pinned Lean importer permits duplicate theorems under its `subsumesInfo`
+check (equal name, type, level parameters and theorem-group `all` metadata);
+this is a candidate explanation to test from the objects, not an assumption
+that the codec overlap is absent. Per the lead instruction, joint reachability
+is recorded as a fork even when Lean accepts it. No declaration is renamed.
+The historical code rebuild reports its fresh objects were removed after its
+completion record; those removed objects are not rebuilt for inspection.
+
+Receipt collection now reuses an SSH control socket (temporary path only) and
+polls every 0.2 seconds. Each SSH command retains the mandated timeout and
+keepalive options; every metadata operation still passes turn.sh and its own
+1G/2G, swap-0 scope. The per-target commit-before-ACK rule is unchanged.

@@ -4,7 +4,7 @@ import argparse,csv,io,json,pathlib,subprocess,time,shlex
 P=argparse.ArgumentParser();P.add_argument('endpoint');P.add_argument('--once',action='store_true');a=P.parse_args()
 E=pathlib.Path('evidence/unify-20261125');lane='project-offloads/codex-pv-unify-20261125'
 def ssh(cmd):
- return subprocess.check_output(['timeout','300','ssh','-o','ConnectTimeout=15','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=4',a.endpoint,cmd],stderr=subprocess.DEVNULL,text=True)
+ return subprocess.check_output(['timeout','300','ssh','-o','ConnectTimeout=15','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=4','-o','ControlMaster=auto','-o','ControlPersist=300','-o','ControlPath=/tmp/pv-unify-ssh-%C',a.endpoint,cmd],stderr=subprocess.DEVNULL,text=True)
 def scope(command):
  return 'export W="$HOME/'+lane+'"; export STREAMB_CAP_G=2; "$HOME/streamb-slots/turn.sh" >/dev/null 2>&1; systemd-run --user --scope --quiet --expand-environment=no -p MemoryHigh=1G -p MemoryMax=2G -p MemorySwapMax=0 '+command
 def git(*args):
@@ -45,4 +45,4 @@ while True:
  if data['done']:
   print(json.dumps(data['summary']),flush=True);break
  if a.once:break
- time.sleep(2)
+ time.sleep(0.2)
