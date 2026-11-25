@@ -60,10 +60,9 @@ theorem initial_root (pub : LiteralTranscript.Public) (root : State) :
       (PublicInitFrame.addr pub.pubBytes pub.initFits root).toBytes = root := by
   unfold RawCutWordsFromView.rootFrom
   rw [RawByteCollisionTargets.pred_tail]
-  have e := RawByteCollisionTargets.trailing_frame (PublicInitFrame.pre pub.pubBytes) root
-  change RawByteCollisionTargets.trailing
-    (PublicInitFrame.addr pub.pubBytes pub.initFits root).toBytes = some root at e
-  rw [e]
+  simp only [PublicInitFrame.addr, Addr.toBytes_ofBytes,
+    PublicInitFrame.frame, TrailingStateFrame.frame]
+  rw [RawByteCollisionTargets.trailing_frame]
   rfl
 
 attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
@@ -110,12 +109,16 @@ attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
       AspisRR.RoundKS105.actual_chain_reads40 separatedNode D C H 0 (by omega) a mem
     dsimp only
     constructor
-    · apply all; rw [ev]; simp
+    · apply all; rw [ev]; simp only [init, List.map_cons, List.map_nil,
+        List.mem_cons, List.not_mem_nil, or_false, true_or, or_true, eq_self]
     constructor
-    · apply all; rw [ev]; simp
+    · apply all; rw [ev]; simp only [init, List.map_cons, List.map_nil,
+        List.mem_cons, List.not_mem_nil, or_false, true_or, or_true, eq_self]
     constructor
-    · apply all; rw [ev]; simp
-    · apply all; rw [ev]; simp
+    · apply all; rw [ev]; simp only [init, List.map_cons, List.map_nil,
+        List.mem_cons, List.not_mem_nil, or_false, true_or, or_true, eq_self]
+    · apply all; rw [ev]; simp only [init, List.map_cons, List.map_nil,
+        List.mem_cons, List.not_mem_nil, or_false, true_or, or_true, eq_self]
   obtain ⟨own, pend, g, hd, hf⟩ := initial_node_decodes AspisRR.RoundKS23.node i.statement
     (AspisRR.RoundKSW3.accepted_tag D P H ha) root iv H run.1 Q
     (FS.eval_consistent H _) budget hcoll reads w hwords
