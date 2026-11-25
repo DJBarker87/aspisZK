@@ -67,7 +67,8 @@ if a.stage:
  for m,s in texts.items():
   p=dest/'src'/pathlib.Path(*m.split('.')).with_suffix('.lean');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
  for name in ['MANIFEST.tsv','ROOTS.tsv','ORDER.tsv']:(dest/name).write_bytes((E/name).read_bytes())
- for name in ['UnifyProbe','UnifyHeadlineAudit','UnifyObjectImports']:(dest/'src'/(name+'.lean')).write_text(show(revision,str(E/'lean'/(name+'.lean'))))
+ for name in git('ls-tree','-r','--name-only',revision,str(E/'lean')).decode().splitlines():
+  if name.endswith('.lean'):(dest/'src'/pathlib.Path(name).name).write_text(show(revision,name))
  (dest/'tools').mkdir()
  for p in git('ls-tree','-r','--name-only',revision,str(E/'tools')).decode().splitlines():
   if p.endswith(('.py','.sh')):(dest/'tools'/pathlib.Path(p).name).write_text(show(revision,p))

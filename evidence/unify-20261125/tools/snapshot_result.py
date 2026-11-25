@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write an explicitly incomplete, resumable build snapshot from portable tables."""
-import argparse,collections,csv,pathlib
-P=argparse.ArgumentParser();P.add_argument('--revision',required=True);P.add_argument('--mirror');a=P.parse_args()
+import argparse,collections,csv,pathlib,subprocess
+P=argparse.ArgumentParser();P.add_argument('--revision',required=True);P.add_argument('--mirror');a=P.parse_args();a.revision=subprocess.check_output(['git','rev-parse',a.revision],text=True).strip()
 E=pathlib.Path('evidence/unify-20261125')
 def table(name):
  p=E/name;return list(csv.DictReader(p.open(),delimiter='\t')) if p.exists() else []
@@ -25,14 +25,16 @@ Tool record, nothing proved. INCOMPLETE SNAPSHOT; {len(pending)} project modules
 
 Source/evidence snapshot: `{a.revision}`. Branch: `codex/pv-unify-20261125`. Every accepted host receipt is committed separately in LEDGER.tsv before its ACK. The active controller and collector may advance the ledger beyond this snapshot; the committed ledger is authoritative. No unchanged compile is repeated. No source repair has yet been accepted. Exploratory budget: {exploratory}/400, counting the two-line probe and object-reader runs conservatively; unchanged closure-source compiles are excluded.
 
-The 54 static fork-candidate modules below have 310 differing declaration/command rows. Both source texts and environment bindings are in the single consolidated FORKS.tsv; UNIFY-DIFF.tsv contains each complete source diff and classification. These candidates are distinct from observed compile failures. The two privacy manifests yield 141 differing shared modules, one more than the brief's 140 (163 source comparisons: 74 declaration differences, 47 import-only, 40 proof-only, 2 comment/option-only).
+The 54 static fork-candidate modules have 310 differing declaration/command rows. Observed compile-failure findings are included in the same consolidated table and the list below. Both source texts and environment bindings are in the single consolidated FORKS.tsv; UNIFY-DIFF.tsv contains each complete source diff and classification. These candidates are distinct from observed compile failures. The two privacy manifests yield 141 differing shared modules, one more than the brief's 140 (163 source comparisons: 74 declaration differences, 47 import-only, 40 proof-only, 2 comment/option-only).
 
-| Candidate module | Differing declarations or commands |
+| Fork or candidate module | Declaration or command |
 |---|---|
 '''
 for m,names in sorted(groups.items()):s+='| '+m+' | '+', '.join(sorted(names))+' |\n'
 s+='''
 The required first compile, UnifyProbe (`import Aeneas`, `import Mathlib`), exited 134 with a Lean interpreter memory_exception: 9.17 s, peak RSS 6,559,040 KiB, zero swaps, MemoryHigh 5G / MemoryMax 6G / MemorySwapMax 0 and Lean -M5000. FAILURES.tsv records the diagnostic. It is retained and isolated; no unchanged retry and no cap increase. The independent selected closure continues. The probe is not a selected project module, so it is not included in the first-line project failure count.
+
+The selected emission ProverAspis.Funs failed at closure-00175: exit 134, 129.95 s, RSS 5,122,680 KiB, swap 0; interpreter memory_exception at Lean -M5000. Its historical code receipt repair000004 accepted identical source bytes with -M5500 under the same 5G/6G scope. This runner difference prevents attributing the failure to source selection or x20. No unchanged retry has run; an explicit matched-runner ruling is pending. The authorized independent closure continues. The table records the old receipt and new diagnostic. All six code headlines depend on the failed emission. The seven composition and eight specification headlines are independent of it.
 
 Repairs: UNIFY-REPAIRS.tsv is the consolidated repairs table; it currently has no data rows. No premise or row has been adopted by this pass. SELECTION-UPDATES.tsv currently has no landing-change rows. Any later accepted privacy-only source repair must update both tables with its committed source hash; shared sources are never edited.
 

@@ -12,6 +12,6 @@ cd "$(git rev-parse --show-toplevel)"
 [ ! -e /tmp/pv-unify-collector-stop ] || { echo 'Graceful-stop sentinel remains; resolve it before resuming.' >&2; exit 94; }
 python=$(command -v python3)
 launchctl submit -l "$label" -o /tmp/pv-unify-collector-output -e /tmp/pv-unify-collector-error -- \
- /bin/bash -c 'cd "$1"; exec "$2" evidence/unify-20261125/tools/collect.py "$3"' \
- collector "$PWD" "$python" "$1"
+ /bin/bash -c 'cd "$1"; exec "$2" evidence/unify-20261125/tools/collect.py "$3" --done-marker "$4"' \
+ collector "$PWD" "$python" "$1" "${2:-DONE}"
 echo 'Persistent receipt collector submitted.'

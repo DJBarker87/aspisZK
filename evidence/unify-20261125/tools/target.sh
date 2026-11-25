@@ -15,6 +15,13 @@ for pkg in Cli batteries Qq aesop proofwidgets importGraph LeanSearchClient plau
 done
 export LEAN_PATH="$LEAN_PATH:$AENEAS_OBJECTS"
 cap=6; high=5; mem=5000
+# This label is reserved for a lead-authorized correction to the old code runner.
+# It is NEVER scheduled by either source-walk controller.
+if [ "$attempt" = emission-runner-match-1 ]; then
+ [ "$module" = ProverAspis.Funs ] && [ "${LEAN_MATCH_CODE_RUNNER:-}" = approved ] || exit 95
+ [ "$(sha256sum "$W/src/$rel.lean" | cut -d ' ' -f1)" = 8787368c7877d03142d600f16c17811a06a3c399948a3da0b3396c41e23e03ad ] || exit 95
+ mem=5500
+fi
 # The previous code rebuild records the named one-off exception for this module.
 if [ "$module" = BinHonestStartFrames ]; then cap=8; high=7; mem=7000; fi
 export STREAMB_CAP_G="$cap"

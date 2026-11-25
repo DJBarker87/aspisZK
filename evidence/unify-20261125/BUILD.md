@@ -55,3 +55,35 @@ Receipt collection now reuses an SSH control socket (temporary path only) and
 polls every 0.2 seconds. Each SSH command retains the mandated timeout and
 keepalive options; every metadata operation still passes turn.sh and its own
 1G/2G, swap-0 scope. The per-target commit-before-ACK rule is unchanged.
+
+The selected emission failed at `closure-00175` with an interpreter memory
+exception (Lean -M5000; systemd 5G/6G, swap 0). Historical code receipt
+`repair000004` accepted the same source SHA-256 at -M5500 with the same systemd
+caps. A ruling was requested for one matched-runner attempt; none is authorized
+or run yet. The reserved `emission-runner-match-1` target label additionally
+requires `LEAN_MATCH_CODE_RUNNER=approved`, and both controllers never schedule
+that label. It fixes only the interpreter threshold; systemd limits stay 5G/6G.
+Do not invoke it without the ruling. No generated source is edited.
+
+For independent headline evidence, `tools/make_audit.py --per-root` emits one
+committed audit source per declaring root module. These use the same #check,
+#print axioms and rejected-row traversal as the union audit. A successful
+individual audit is not repeated. With the controller at an unacknowledged
+receipt and the automatic collector stopped, compile an audit with target.sh;
+collect it using `collect.py BUILD_USER@BUILD_HOST --once --target AUDIT_MODULE`.
+That filter does not ACK the pending project receipt, preventing a parallel
+Lean invocation. `fetch_audits.py BUILD_USER@BUILD_HOST TEMPORARY_DIRECTORY`
+fetches raw outputs outside the repository. `after.py TEMPORARY_DIRECTORY
+--partial` records explicit unmeasured rows for unavailable audits; omit
+--partial to require every headline's output.
+
+After the original controller's DONE marker, `launch_resume.sh` (detached,
+RESUME_LABEL set to a fresh identifier) reconstructs accepted states from this
+lane's immutable receipts and resumes only missing targets. It never retries a
+failed unchanged source or recompiles a successful unchanged source. It tries
+the union audit if all project modules compiled; otherwise it audits every
+independently available root. A collector for that controller uses
+`collect_detached.sh BUILD_USER@BUILD_HOST DONE-RESUME_LABEL`, so the original
+DONE marker cannot prematurely terminate collection. No continuation controller
+has been launched yet. All its sources must be staged from their recording
+commit before use, and the existing controller must finish first.

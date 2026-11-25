@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Emit one committed headline check/axiom/type-and-proof-closure audit."""
-import csv,pathlib
+import argparse,csv,pathlib
+parser=argparse.ArgumentParser();parser.add_argument("--per-root",action="store_true");args=parser.parse_args()
 p=pathlib.Path('evidence/unify-20261125');rows=list(csv.DictReader((p/'ROOTS.tsv').open(),delimiter='\t'))
-s=''.join('import '+m+'\n' for m in dict.fromkeys(r['module'] for r in rows))+'import Lean\n\n'
-for r in rows:s+='#check '+r['headline']+'\n#print axioms '+r['headline']+'\n'
-s+='''
+def emit(rows):
+ s=''.join('import '+m+'\n' for m in dict.fromkeys(r['module'] for r in rows))+'import Lean\n\n'
+ for r in rows:s+='#check '+r['headline']+'\n#print axioms '+r['headline']+'\n'
+ s+='''
 -- Constant traversal follows the prior code rebuild's native-sharing audit.
 open Lean Elab Command
 
@@ -27,4 +29,10 @@ elab "#unify_no_rejected_row" : command => do
 
 #unify_no_rejected_row
 '''
-(p/'lean/UnifyHeadlineAudit.lean').write_text(s)
+ return s
+
+if args.per_root:
+ for module in dict.fromkeys(r['module'] for r in rows):
+  (p/'lean'/('UnifyAudit_'+module.replace('.','_')+'.lean')).write_text(emit([r for r in rows if r['module']==module]))
+else:
+ (p/'lean/UnifyHeadlineAudit.lean').write_text(emit(rows))

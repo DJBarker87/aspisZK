@@ -19,5 +19,5 @@ rc=$?
 set -e
 export AUDIT_EXIT="$rc"
 python3 "$W/tools/object_imports.py" receipt
-[ "$rc" -eq 0 ] && touch "$receipt/DONE"
+touch "$receipt/DONE"
 exit "$rc"

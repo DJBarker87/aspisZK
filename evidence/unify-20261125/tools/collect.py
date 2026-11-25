@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Commit each immutable portable receipt, then acknowledge that target remotely."""
-import argparse,csv,io,json,pathlib,subprocess,time,shlex
-P=argparse.ArgumentParser();P.add_argument('endpoint');P.add_argument('--once',action='store_true');a=P.parse_args()
+import argparse,csv,io,json,pathlib,subprocess,time,shlex,re
+P=argparse.ArgumentParser();P.add_argument('endpoint');P.add_argument('--once',action='store_true');P.add_argument('--target',action='append');P.add_argument('--done-marker',default='DONE');a=P.parse_args()
+assert re.fullmatch(r'DONE(?:-[A-Za-z0-9_-]+)?',a.done_marker)
 E=pathlib.Path('evidence/unify-20261125');lane='project-offloads/codex-pv-unify-20261125'
 def ssh(cmd):
  return subprocess.check_output(['timeout','300','ssh','-o','ConnectTimeout=15','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=4','-o','ControlMaster=auto','-o','ControlPersist=300','-o','ControlPath=/tmp/pv-unify-ssh-%C',a.endpoint,cmd],stderr=subprocess.DEVNULL,text=True)
@@ -17,11 +18,12 @@ def git(*args):
 fields=['run','target','exit','wall_seconds','peak_rss_kib','swap','source_revision','source_sha256','command']
 while True:
  if pathlib.Path('/tmp/pv-unify-collector-stop').exists():break
- try:data=json.loads(ssh(scope('python3 "$W/tools/status.py"')))
+ try:data=json.loads(ssh(scope('python3 "$W/tools/status.py" '+a.done_marker)))
  except (subprocess.CalledProcessError,json.JSONDecodeError):
   if a.once:raise
   time.sleep(60);continue
  for r in data['pending']:
+  if a.target and r['target'] not in a.target:continue
   path=E/'LEDGER.tsv';old=list(csv.DictReader(path.open(),delimiter='\t')) if path.exists() else []
   if not any(x['run']==r['run'] for x in old):
    with path.open('w') as f:
