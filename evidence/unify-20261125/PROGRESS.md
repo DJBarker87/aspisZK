@@ -49,3 +49,5 @@ steps, with source-delta-only dependency refresh and source-change-only closure
 recheck. The earlier closure audit is stale because U2 changed a Lean source;
 no replacement closure check has run yet. Six of the 54 static candidates drop
 from the unified closure; the other 48 await downstream compile outcomes.
+
+The ruled continuation has passed 500 additional source compiles without a new failure. The retained controller/collector remain active. The report checkpoint is not final: project sources remain pending and 13 headline audits await the walk. No new Lean repair was needed beyond U2; exploratory count remains 12/400. All U1 failed and replacement receipts are retained.

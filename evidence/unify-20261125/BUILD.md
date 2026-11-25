@@ -180,3 +180,9 @@ report. It never compiles a project module or deletes a host file. If a project
 source fails, inspect/repair or record it first, then use the individual tools
 for all independently available later steps. The helper is not a replacement
 for resolving an authorized repair.
+
+Historical metadata limitation: the initial read-only host path/disk preflight
+used a 1G/2G swap-0 scope and reported 74,141,664 KiB free, but did not capture
+wall time or peak RSS. Library inspection and every Lean target have captured
+resource receipts. Target commands in LEDGER.tsv are normalized; target.sh
+records the complete systemd, timing and timeout wrapper.
