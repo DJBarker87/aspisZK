@@ -178,3 +178,20 @@ requires zero pending targets and MISSING 0, checks that Lean source has not
 changed since the closure audit, and leaves unavailable headline results
 explicitly unmeasured. The final report is a failed/blocked rebuild record,
 not a completed comparison of the code and composition headlines.
+
+The final source checker ran once on ec3b50780c5f90fc22c318329b11aa514b6a8c3f,
+covering all nineteen root files: MISSING 0, AMBIGUOUS 1441, exit 3. The
+repository-wide alternatives are retained and reported; they are not put on
+this runner's search path. The source/manifest/hash/compiler-edge checks for
+the actual single-source overlay have no missing or ambiguous selection.
+CLOSURE.tsv contains the exact three summaries and local resource record.
+No Lean source changed afterward; no unchanged closure check is repeated.
+
+Final controller wall is 7950 s, peak child/process RSS 6559040 KiB, swap 0.
+Final host metadata reports 1090 retained object files and 68912594944 free
+bytes. The eight specification headline audits are unchanged; thirteen
+code/composition headline audits remain blocked. A lead ruling is needed for
+the reserved same-systemd-cap matched-runner attempts and for extending the
+ordinary TraceReadDecomposeP semanticPublic constructor. No source repair or
+landing selection update is authored. The build and all objects are retained;
+there is no automatic continuation controller or cleanup to launch.

@@ -24,7 +24,7 @@ s=f'''unified build: {len(manifest)} modules, {len(compiled)} compiled, {len(fai
 
 Tool record, nothing proved. INCOMPLETE SNAPSHOT; {len(pending)} project modules remain pending. The headline AFTER audit has not run. This snapshot does not state that headline statements or axiom lists are unchanged.
 
-Source/evidence snapshot: `{a.revision}`. Branch: `codex/pv-unify-20261125`. Every accepted host receipt is committed separately in LEDGER.tsv before its ACK. The active controller and collector may advance the ledger beyond this snapshot; the committed ledger is authoritative. No unchanged compile is repeated. No source repair has yet been accepted. Exploratory budget: {exploratory}/400, counting the two-line probe and object-reader runs conservatively; unchanged closure-source compiles are excluded.
+Source/evidence snapshot: `{a.revision}`. Branch: `codex/pv-unify-20261125`. Every accepted Lean target receipt is committed in LEDGER.tsv before its ACK. The active controller and collector may advance the ledger beyond this snapshot; the committed ledger is authoritative. No unchanged compile is repeated. No source repair has yet been accepted. Exploratory budget: {exploratory}/400, counting the two-line probe and object-reader runs conservatively; unchanged closure-source compiles are excluded.
 
 The 54 static fork-candidate modules have 310 differing declaration/command rows. Observed compile-failure findings are included in the same consolidated table and the list below. Both source texts and environment bindings are in the single consolidated FORKS.tsv; UNIFY-DIFF.tsv contains each complete source diff and classification. These candidates are distinct from observed compile failures. The two privacy manifests yield 141 differing shared modules, one more than the brief's 140 (163 source comparisons: 74 declaration differences, 47 import-only, 40 proof-only, 2 comment/option-only).
 
@@ -60,7 +60,7 @@ Continuation: the retained lane is OFFLOADS/codex-pv-unify-20261125. Check for a
 Remaining steps: finish the closure walk; process permitted privacy-only repairs and actual shared/changed-declaration forks without repeating unchanged failures; audit each independently available headline even if another is blocked; write AFTER and comparison tables; run the mandated closure-check.py on the final commit for every root; finish the final result and mirror it. A matched-runner ruling is required for the two recorded unchanged memory failures; neither retry is authorized or run. A failed module does not end independent work. No push, stash, history rewrite, wallet cleanup, upstream rebuild or unrelated worktree edit has occurred.
 '''
 s=s.replace('The headline AFTER audit has not run.',f'Headline AFTER currently measures {measured}/21 declarations; all other rows remain explicitly unmeasured.')
-s=s.replace('AFTER remains pending;',f'AFTER currently measures {measured}/21 declarations; remaining audits are pending;')
+s=s.replace('AFTER remains pending;',f'AFTER currently measures {measured}/21 declarations; remaining audits are blocked;')
 if a.final:
  assert not pending,('independent targets remain pending',len(pending))
  assert a.metadata,'final controller metadata is required'
