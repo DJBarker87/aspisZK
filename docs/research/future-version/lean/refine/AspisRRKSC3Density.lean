@@ -99,7 +99,9 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
       | ordinary x =>
         dsimp only
         rw [finalEvent_iff33 decodePair _ _ _ hround']
-        exact Iff.rfl
+        generalize read33 decodePair (restorePrefix (choose a T P m) P)
+          (message (choose a T P m) P.round m) = r
+        cases r <;> exact Iff.rfl
       | queries _ => exact Iff.rfl
     simp only [hpt]
     have h := combining_unified_density ((fun Pm : ErasedPrefix × ErasedMessage => read33 decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) S33 S33_card AspisRows40.FinalByte.p
@@ -124,7 +126,9 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
       | ordinary x =>
         dsimp only
         rw [finalEvent_iffR decodePair _ _ _ n hround' h34 hhi]
-        exact Iff.rfl
+        generalize readR decodePair (restorePrefix (choose a T P m) P)
+          (message (choose a T P m) P.round m) = r
+        cases r <;> exact Iff.rfl
       | queries _ => exact Iff.rfl
     simp only [hpt]
     have h := round_unified_density ((fun Pm : ErasedPrefix × ErasedMessage => readR decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) (SR n) (SR_card n) AspisRows40.FinalByte.p
