@@ -69,10 +69,17 @@ theorem selected_inventory_available {n k : Nat} (tape : Nat → State)
   rcases cases with completed | ⟨prestart,verifiers⟩
   · exact completed
   · obtain ⟨event,l,read,lowner,lroot,position,laddress,before,between,L',V',inp',ok',bs,lo,hi,verifier,zero⟩ := verifiers 0
-    exfalso
-    apply residual.2.2.2.2.1
-    refine ⟨p,q,kind,owner,v,id,t,candidate,built,0,(by omega),?_⟩
-    change Semantics.OutsideAt2 item29Node (submissionObservation pre L V inp true) v id t (leaf p kind 0)
+    have earlierSplit : blocksAt sample (callCodeN item29Node tape) nc pc D
+        (RoundKS14.decision RoundKS14.separatedNode) H C 0 Round168.Fixed.initial =
+        before ++ .sub L' inp' ok' V' :: (between ++ .sub L inp true V :: post) := by
+      simpa only [bs,List.append_assoc,List.cons_append] using split
+    have earlierAccepted : ok' = true := by
+      done
+    have earlierResidual : acceptedResidual item29Node D (RoundKS14.decision RoundKS14.separatedNode) iv Q
+        (submissionTraceAt sample (callCodeN item29Node tape) nc pc D
+          (RoundKS14.decision RoundKS14.separatedNode) fallback C 0 [] [] 0 Round168.Fixed.initial
+          (before.filter KBlk.isSub).length) coins (submissionObservation before L' V' inp' true) := by
+      done
     done
 
 #print axioms selected_inventory_available
