@@ -119,6 +119,7 @@ theorem recordedWords_eq (node : NodeAddress) (D : LiteralByteProtocol.Decoder)
   rw [h0,h2,h30]
   rfl
 
+#print axioms childrenNode_old
 #print axioms recordedWords_old
 #print axioms extract_old
 #print axioms KSFailure_old
