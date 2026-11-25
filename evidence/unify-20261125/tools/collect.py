@@ -10,7 +10,10 @@ def scope(command):
  return 'export W="$HOME/'+lane+'"; export STREAMB_CAP_G=2; "$HOME/streamb-slots/turn.sh" >/dev/null 2>&1; systemd-run --user --scope --quiet --expand-environment=no -p MemoryHigh=1G -p MemoryMax=2G -p MemorySwapMax=0 '+command
 def git(*args):
  while True:
-  r=subprocess.run(['git',*args],capture_output=True,text=True)
+  # Receipt paths are explicit. Avoid rescanning unrelated untracked files
+  # for the status printed by every commit; preserve the commit/ACK barrier.
+  config=['-c','status.showUntrackedFiles=no'] if args[0]=='commit' else []
+  r=subprocess.run(['git',*config,*args],capture_output=True,text=True)
   if r.returncode==0:return r.stdout
   if 'index.lock' in r.stderr:
    time.sleep(2);continue

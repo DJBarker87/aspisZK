@@ -113,3 +113,12 @@ checkpoint 2538 project modules are compiled, none currently failed or blocked,
 and 748 remain pending. The committed ledger remains authoritative as the walk
 advances. Finish with finish.py --label bin-resume after DONE-bin-resume and
 all receipt ACKs. No new proof repair or exploratory compile in this recovery.
+
+Recovery checkpoint: 2752/3286 project modules accepted, 0 current failures,
+534 pending; 17/400 exploratory calls. Refreshed the report and static statuses
+at a receipt barrier. Free-space check before the next 200-target batch:
+77241139200 bytes. Collection now passes status.showUntrackedFiles=no only to
+git commit: an inspected read-only status call took 3.680 s with the default
+scan and 1.208 s with that display option. Explicit staged paths, commit hooks,
+durability, source pins and commit-before-ACK ordering are unchanged. No Lean
+source or runner setting changed; the existing bin-resume walk continues.
