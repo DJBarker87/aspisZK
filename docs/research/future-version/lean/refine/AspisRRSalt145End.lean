@@ -87,7 +87,16 @@ theorem installed_exclusion {O : Type} {n : Nat} (D : R3Data)
       (8*n : Nat) * (2/(2:ℚ)^256)^16 := by
   unfold installedMean
   simp only [Round123.lazyMean_const]
-  simpa only [excluded, ind, combinedCollisionTerm, RoundSalt131.derivation_count,
+  have indicator (s : Fin (8*n) → NZ)
+      (v : Fin (Fintype.card (DerivIndex n)) → State) (r : State) (c : EntropyCoins n) :
+      ind (excluded s v i r c) = ind
+        ((coinCollision s v ∨ coinCollision s (Function.update v i r)) ∨ entropyFailure n c) := by
+    by_cases h : ((coinCollision s v ∨ coinCollision s (Function.update v i r)) ∨
+      entropyFailure n c)
+    · simp only [excluded, ind, if_pos h]
+    · simp only [excluded, ind, if_neg h]
+  simp_rw [indicator]
+  simpa only [combinedCollisionTerm, RoundSalt131.derivation_count,
     entropyTerm, mul_add] using two_world_exclusion_with_entropy n i
 
 #print axioms installed_exclusion
