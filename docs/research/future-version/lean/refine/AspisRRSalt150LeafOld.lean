@@ -33,11 +33,17 @@ theorem masked_old_salt_test {Private : Type} {n : Nat} (D : OrderedData Private
   have transport := no_read_observable_domination D shown factors s distinct m k f i post
     saltTest (fun _ _ => by unfold saltTest; split <;> norm_num)
   apply transport.trans
-  apply (mean_mono (fun v => ?_)).trans
-  · apply FS.lazyMean_mono
-    intro z
-    exact Round123.uniform_seed_guess _
-  · simp only [FS.lazyMean_const, mean_const]
+  have localBound (v : Values n) :
+      lazyMean (observationProgram D s m k post) (reserved D s v)
+        (fun z => mean (fun a : State => saltTest a z.2.2.2)) ≤ 1/(2:ℚ)^256 := by
+    calc
+      _ ≤ lazyMean (observationProgram D s m k post) (reserved D s v)
+          (fun _ => 1/(2:ℚ)^256) := by
+        apply FS.lazyMean_mono
+        intro z
+        exact Round123.uniform_seed_guess _
+      _ = _ := FS.lazyMean_const _ _ _
+  exact (mean_mono localBound).trans (le_of_eq (mean_const _))
 
 #print axioms masked_old_salt_test
 end AspisRR.RoundSalt150
