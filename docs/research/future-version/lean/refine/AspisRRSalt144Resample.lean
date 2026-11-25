@@ -10,6 +10,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisRR.RoundSalt2 AspisRR.RoundSalt11 AspisRR.RoundSalt17
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] mean
 
 /-- Exchange one vector coordinate with an independently drawn replacement. -/
 def exchange {A : Type} {N : Nat} (i : Fin N) (x : (Fin N → A) × A) :
@@ -34,7 +35,10 @@ theorem exchange_law {A : Type} [Fintype A] [Nonempty A] {N : Nat}
     { toFun := exchange i, invFun := exchange i,
       left_inv := exchange_involutive i, right_inv := exchange_involutive i }
   have h := mean_equiv e (fun x => score x.1 x.2)
-  simpa only [e, exchange, mean_prod] using h
+  change mean (fun x : (Fin N → A) × A =>
+    score (Function.update x.1 i x.2) (x.1 i)) = mean (fun x => score x.1 x.2) at h
+  rw [mean_prod, mean_prod] at h
+  exact h
 
 /-- Both seed and salt collisions are counted before any good-branch conditioning. -/
 def coinCollision {n : Nat} (seeds : Fin (8*n) → NZ)
@@ -101,7 +105,7 @@ theorem two_world_exclusion_with_entropy (n : Nat)
           RoundSalt143.entropyFailure n coins)) ≤
         RoundSalt143.ind (coinCollision s v ∨ coinCollision s (Function.update v i r)) +
           RoundSalt143.entropyTerm n := by
-    exact (RoundSalt143.event_with_entropy n
+    simpa only [RoundSalt143.ind] using (RoundSalt143.event_with_entropy n
       (fun _ => coinCollision s v ∨ coinCollision s (Function.update v i r))).trans_eq
         (congrArg (fun x => x + RoundSalt143.entropyTerm n) (mean_const _))
   have h := mean_mono (fun s : Fin (8*n) → NZ => mean_mono
