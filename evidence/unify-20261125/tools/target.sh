@@ -15,6 +15,7 @@ for pkg in Cli batteries Qq aesop proofwidgets importGraph LeanSearchClient plau
 done
 export LEAN_PATH="$LEAN_PATH:$AENEAS_OBJECTS"
 cap=6; high=5; mem=5500
+if [ "$module" = UnifyProbe ]; then mem=5000; fi
 # This label is reserved for a lead-authorized correction to the old code runner.
 # It is NEVER scheduled by either source-walk controller.
 if [ "$attempt" = geometry-runner-match-1 ]; then
