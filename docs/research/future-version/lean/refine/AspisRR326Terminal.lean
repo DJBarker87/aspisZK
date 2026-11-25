@@ -9,7 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortBatchDraft
-open OraclePortAllSelectedRecoveryC6
+open OraclePortAllSelectedRecoveryC6 OraclePortSelectedDraft
 open AspisOneTx AspisR33 AspisR33.Run
 open AspisRR.Round226 AspisRR.Round228 AspisRR.Round320 AspisRR.Round322
 open AspisRR.Round324 AspisRR.Round325
@@ -80,6 +80,7 @@ theorem indexed_terminal_replay (node : NodeAddress) {n k : Nat} (tape : Nat →
   change (Semantics.terminal D d z).1 = V ∧ (Semantics.terminal D d z).2.2 = true
   simp only [Semantics.terminal,AspisRR.experiment,eval_bind,eval,List.nil_append,
     List.append_nil,inputEq,replay]
+  exact ⟨trivial,trivial⟩
 
 /-- The node-parametric semantic recovery step needed before a scalar residual
 estimate: each authenticated leaf is historically known or a terminal preimage.
