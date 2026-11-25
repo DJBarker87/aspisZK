@@ -41,9 +41,9 @@ theorem common_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
     (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
     selected (eval H (commonEnd D s m post dec)).2 k =
       (eval H (endObservation D s m k post dec)).2 := by
-  rw [common_marginal]
-  exact Prod.ext (end_observation_at D s m k H post dec).symm
-    (end_prefix_at D s m k H post dec).1.symm
+  exact (common_marginal D s m k H post dec).trans
+    (Prod.ext (end_observation_at D s m k H post dec).symm
+      (end_prefix_at D s m k H post dec).1.symm)
 
 /-- The retained Run is the original END, before any diagnostic reads. -/
 theorem common_retained_run {Private : Type} {n : Nat} (D : OrderedData Private)
