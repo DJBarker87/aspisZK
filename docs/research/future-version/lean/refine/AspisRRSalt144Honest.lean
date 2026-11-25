@@ -1,4 +1,4 @@
-import AspisRRSalt144Family
+import AspisRRSalt144History
 
 set_option autoImplicit false
 noncomputable section
@@ -73,7 +73,6 @@ theorem honest_stage_swap (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
         if av.1 = derive selected then (av.1,replacement) else (swap av.1,av.2)),
        (eval K (orderedFamily P m s k f pay)).2) := by
   dsimp only
-  rw [installed_family_history, installed_family_history]
   let a := famAddr f.val pay (familySalt salts) selected.val
   let b := famAddr f.val pay (familySalt (Function.update salts selected replacement)) selected.val
   let swap := Equiv.swap a b
@@ -87,37 +86,23 @@ theorem honest_stage_swap (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
       family_leaf_pairing f pay salts selected replacement oldDistinct newDistinct)
   rw [family_leaf_address, family_leaf_address] at tree
   change eval (H ∘ swap) _ = _ at tree
-  have prefixLog :
-      (List.ofFn (fun i : Fin 262144 => (addrR P m s k f i, salts i))).map
-        (fun av => if av.1 = addrR P m s k f selected then (av.1,replacement)
-          else (swap av.1,av.2)) =
-      List.ofFn (fun i => (addrR P m s k f i, Function.update salts selected replacement i)) := by
-    rw [List.map_ofFn]
-    apply congrArg List.ofFn
-    funext i
-    dsimp only [Function.comp_apply]
-    by_cases hi : i = selected
-    · subst i; simp only [ite_eq_left rfl, Function.update_self]
-    · have hd : addrR P m s k f i ≠ addrR P m s k f selected :=
-        fun eq => hi (family_derivation_injective P m s k f eq)
+  have prefixLog := derivation_prefix_map (addrR P m s k f)
+    (family_derivation_injective P m s k f) salts selected replacement swap (by
+      intro i
       have ha : addrR P m s k f i ≠ a :=
         Ne.symm (leaf_ne_family_derivation P m s k f i (familyLeaf f pay salts selected.val))
       have hb : addrR P m s k f i ≠ b :=
         Ne.symm (leaf_ne_family_derivation P m s k f i
           (familyLeaf f pay (Function.update salts selected replacement) selected.val))
-      simp only [Function.comp_apply, ite_eq_right hd, Function.update_of_ne hi,
-        swap, Equiv.swap_apply_of_ne_of_ne ha hb]
+      exact Equiv.swap_apply_of_ne_of_ne ha hb)
   have tm := tree_history_map H (familyLeaf f pay salts) (addrR P m s k f selected)
     replacement swap (fun i => leaf_ne_family_derivation P m s k f selected _)
     (fun l r => node_ne_family_derivation P m s k f selected l r) 18 0
   rw [family_leaf_address] at tm
-  change (_ ++ (eval (H ∘ swap) _).1, (eval (H ∘ swap) _).2) =
-    (((List.ofFn (fun i : Fin 262144 => (addrR P m s k f i, salts i))) ++
-      (eval H (program nodeC (famAddr f.val pay (familySalt salts)) 18 0)).1).map
-        (fun av => if av.1 = addrR P m s k f selected then (av.1,replacement)
-          else (swap av.1,av.2)), _)
-  simp only [List.map_append, prefixLog, tm]
-  rw [tree]
+  exact history_join _ _ _ _ _ _ _ _
+    (installed_family_history P m s k f pay salts H)
+    (installed_family_history P m s k f pay (Function.update salts selected replacement) (H ∘ swap))
+    tree prefixLog tm
 
 #print axioms family_leaf_address
 #print axioms family_leaf_pairing
