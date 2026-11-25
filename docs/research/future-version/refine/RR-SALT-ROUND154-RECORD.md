@@ -98,4 +98,6 @@ No Rust inspection was repeated and no new Rust-source finding is made. The acce
 
 K1 guard reproduced and inspected. K2 constructor replacement passed for the common and build bridges; the original jointEnd equation was not delivered after its private-name parser failure. K3 P1 delivered on the common experiment. K3 P2 delivered executed build attachment and actual retry-history replay, stopping before semantic invocation/opening visibility and KnownLabel-to-openingData attachment. N3 therefore remains partial. The stored-label transport and any OrderedTerminalConsumer instance were not worked on. M3-M6 were not started. Out of scope: the real program; any bit figure.
 
+landing check exits 0.
+
 Status: target not yet established.
