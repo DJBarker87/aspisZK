@@ -34,6 +34,7 @@ theorem reference_seed_bound (N : Nat) (qs : List Bytes) :
     mean (fun s : Fin N → NZ =>
       if ∃ j q, q ∈ qs ∧ bytes (s j).1 = Round123.seedSuffix q then (1:ℚ) else 0) ≤
       (N:ℚ) * qs.length / ((2:ℚ)^256-1) := by
+  classical
   have single (j : Fin N) :
       mean (fun s : Fin N → NZ =>
         if ∃ q ∈ qs, bytes (s j).1 = Round123.seedSuffix q then (1:ℚ) else 0) ≤
@@ -45,6 +46,7 @@ theorem reference_seed_bound (N : Nat) (qs : List Bytes) :
     apply mean_congr
     intro s
     congr 1
+    apply propext
     simp only [List.mem_map]
     constructor
     · rintro ⟨q,hq,eq⟩
