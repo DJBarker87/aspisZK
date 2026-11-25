@@ -133,3 +133,20 @@ memory limit); its old code receipt repair001236 accepted identical bytes at
 require the explicit approval environment flag and exact source hashes; neither
 controller schedules them. Both ordinary labels are refused after the recorded
 initial failures. No shared or emitted source is edited. No systemd cap changes.
+
+The six specification declaring modules have completed individual headline
+audits: eight headlines measured, with zero source-hash, literal header,
+axiom-list or axiom-rendering changes. All eight rejected-row checks pass.
+No earlier audit is repeated. The two memory-failing modules still block the
+six code and seven composition headline audits. RESTRICTIONS.tsv records zero
+occurrences of each of the four DecoderQueryAccounting-only names across all
+3,286 selected source files, with their manifest hashes checked. Thus no
+query-accounting extra-declaration wrapper is added.
+
+For the final source snapshot, run `tools/closure_record.py CHECKER_PATH
+--revision COMMIT` locally. Supply the lead's mandated closure-check.py path
+at invocation; it is never written as a home path in evidence. This invokes
+the exact checker on all nineteen distinct root files in one command and
+records its exit, three summary lines, source revision, checker hash and local
+resource measurements in the one consolidated CLOSURE.tsv. Do not repeat an
+unchanged source closure check. The checker has not run yet in this pass.
