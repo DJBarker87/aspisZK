@@ -25,7 +25,7 @@ theorem blocksAt_congr {Seed : Type}
   | stop => rfl
   | ask a f ih =>
     have ha : J a = H a := agree a (by simp only [blocksAt,List.flatMap_cons,KBlk.log,
-      List.singleton_append,List.map_cons,List.mem_cons]; exact Or.inl rfl)
+      List.singleton_append,List.map_cons,List.mem_cons]; exact Or.inl trivial)
     simp only [blocksAt,ha]
     congr 1
     apply ih
@@ -55,7 +55,7 @@ theorem blocksAt_congr {Seed : Type}
       apply agree
       simp only [blocksAt,List.flatMap_cons,KBlk.log,List.map_append,List.mem_append]
       exact Or.inr ha)
-    simpa only [blocksAt,hs,P,hx,hc,c,h',rest]
+    simp only [blocksAt,hs,P,hx,hc,c,h',rest]
   | submit P f ih =>
     have hp : eval J P = eval H P := by
       apply OracleProgramReplay.eval_eq_of_agrees
@@ -79,7 +79,7 @@ theorem blocksAt_congr {Seed : Type}
       apply agree
       simp only [blocksAt,List.flatMap_cons,KBlk.log,List.map_append,List.mem_append]
       exact Or.inr ha)
-    simpa only [blocksAt,hp,hv,L,h1,v,h2,rest]
+    simp only [blocksAt,hp,hv,L,h1,v,h2,rest]
 
 /-- Blocks computed from the observed log are exactly the actual execution blocks. -/
 theorem blocks_replay (node : NodeAddress) {n k : Nat} (tape : Nat → State)
