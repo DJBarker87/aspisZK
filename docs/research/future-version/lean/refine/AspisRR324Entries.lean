@@ -40,13 +40,13 @@ theorem entries_get_view (pre bs : List KBlk) (i : Nat) :
         congr 1
         funext r
         simp only [List.flatMap_append,List.flatMap_cons,List.flatMap_nil,KBlk.log,
-          List.append_nil,List.append_assoc]
+          List.append_nil,List.append_assoc,Function.comp_apply]
     | call S A v =>
         simp only [entries,ih,blockBoundary,Option.map_map]
         congr 1
         funext r
         simp only [List.flatMap_append,List.flatMap_cons,List.flatMap_nil,KBlk.log,
-          List.append_nil,List.append_assoc]
+          List.append_nil,List.append_assoc,Function.comp_apply]
     | sub L inp ok V =>
         cases i with
         | zero => simp only [entries,List.map_cons,List.getElem?_cons_zero,blockBoundary,Option.map_some,List.append_assoc]
@@ -55,7 +55,7 @@ theorem entries_get_view (pre bs : List KBlk) (i : Nat) :
             congr 1
             funext r
             simp only [List.flatMap_append,List.flatMap_cons,List.flatMap_nil,KBlk.log,
-              List.append_nil,List.append_assoc]
+              List.append_nil,List.append_assoc,Function.comp_apply]
 
 /-- At an indexed selected block, both the view and prior visits are exact. -/
 theorem entries_selected (pre post : List KBlk) (L V : List (Bytes × State))
@@ -72,7 +72,7 @@ theorem entries_selected (pre post : List KBlk) (L V : List (Bytes × State))
     | cons b pre ih =>
         intro acc
         cases b <;> simp only [List.cons_append,entries,fs_adv,fs_call,fs_sub,List.length_cons,
-          List.getElem?_cons_succ,ih,List.append_assoc,List.singleton_append]
+          List.getElem?_cons_succ,ih,List.append_assoc,List.cons_append,List.nil_append]
   simpa only [List.nil_append] using general []
 
 /-- All campaign views, in order, equal the canonical per-submission views. -/
@@ -87,7 +87,9 @@ theorem campaign_entries (node : NodeAddress) {n k : Nat} (tape : Nat → State)
   intro i
   by_cases hi : i < k
   · rw [campaign_entry_blocks node tape C D d fallback H i hi,entries_get_view]
-    simp only [List.flatMap_nil,List.nil_append,Option.map_id_fun]
+    simp only [List.flatMap_nil,List.nil_append]
+    change _ = (blockBoundary (blocks node tape C D d H) i).map id
+    rw [Option.map_id]
   · rw [List.getElem?_eq_none (by omega),List.getElem?_eq_none]
     simp only [List.length_map,entries_length,hk]
     omega
