@@ -89,7 +89,7 @@ theorem genNK_cut_own (node : NodeAddress) {n k : Nat}
   have roots := stopBefore_roots node H (genNK node tape C D decision) [] [] i f cut
   simp only [List.flatMap_nil,List.nil_append] at roots
   rw [cutTrace,Round97.run_seq]
-  simpa only [run,List.map_id,List.map_map,List.append_nil] using roots.symm
+  simpa only [run,List.flatMap_map,Function.comp_def,Round97.extendCall,List.append_nil] using roots.symm
 
 /-- Case (a) supplies a root to the stable observer of the actual stopped
 execution. Availability is proved from completion, not supplied as an equality. -/
