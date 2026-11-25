@@ -8,7 +8,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 open OraclePortStoredExperimentC4 AspisRR.Round196
-open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt11 AspisRR.RoundSalt13
+open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt8 AspisRR.RoundSalt11 AspisRR.RoundSalt13
 open AspisRR.RoundSalt15 AspisRR.RoundSalt17 AspisRR.RoundSalt145 AspisRR.RoundSalt146
 open AspisRR.RoundSalt147 AspisRR.RoundSalt148 AspisRR.RoundSalt149
 attribute [local instance] Classical.propDecidable
@@ -58,7 +58,10 @@ theorem derivation_read_bound {Private : Type} {n : Nat} (D : OrderedData Privat
           then (1:ℚ) else 0) ≤
         (if ∃ h q, q ∈ qs ∧ bytes (s h).1 = Round123.seedSuffix q then 1 else 0) := by
       by_cases hs : Function.Injective s
-      · rw [observation_at D s hs]
+      · change (if Function.Injective s ∧ touches (derivDanger D s)
+          (eval (RoundSalt147.installed D s v H) (observationProgram D s m k post)).2.2.2.1
+          then (1:ℚ) else 0) ≤ _
+        rw [observation_at D s hs]
         have replyEq := executed_reply_seed_congr D shown factors s s0 hs hs0 v m H
         have agree (a : Bytes) (ha : ¬ derivDanger D s a) :
             RoundSalt147.installed D s v H a = H a := by
