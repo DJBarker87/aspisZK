@@ -72,7 +72,7 @@ if a.materialise:
   f=pathlib.Path(r['source_path']);b=texts[r['module']]
   if f.exists():assert f.read_bytes()==b,f
   else:f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b)
- audit=''.join('import '+m+'\n' for m in dict.fromkeys(r['module'] for r in roots))+'import Lean\n\nset_option pp.width 200\n'
+ audit=''.join('import '+m+'\n' for m in dict.fromkeys(r['module'] for r in roots))+'import Lean\n\n'
  for r in roots:audit+='#check '+r['headline']+'\n#print axioms '+r['headline']+'\n'
  (E/'lean/UnifyCertificateAudit.lean').write_text(audit)
 if a.stage:

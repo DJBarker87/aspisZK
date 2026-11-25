@@ -347,5 +347,14 @@ python3 evidence/unify-20261125/tools/cert_result.py --mirror REPORT_PATH
 ```
 
 The certificate source checker already ran at a8818a56a02 with MISSING 0.
-No Lean source changed during the resource-only continuation; use that receipt
+No root or prerequisite source changed during the continuation; use that receipt
 and do not repeat the unchanged closure check or reconstruction-export check.
+
+Audit wrapper correction: the initial joint and nine per-root audit wrappers
+failed on the unsupported pp.width option. Remove that option from all ten
+wrappers and the generator, commit before staging, then run the focused
+UnifyCertAudit_AspisPrivacyCertificate62j first and UnifyCertificateAudit second
+via cert_audit_repair.sh. Use unique cert-audit-option-* receipts, unchanged
+5G/6G -M5000 caps, and collect with DONE-cert-audit-repair. These are changed
+sources; no project module is rebuilt. Preserve all ten original diagnostics.
+The correction is outside the checked certificate root dependency closure.

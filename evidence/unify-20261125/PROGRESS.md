@@ -224,3 +224,16 @@ active; collection pauses only for this metadata checkpoint. One transport
 status delay left a successful target at its ACK barrier; collection caught up
 without a duplicate call. BUILD.md now records the confirmed bindings and exact
 resource-only resume/finalization commands. No Lean source or resource cap changed.
+
+Certificate source walk complete: 236/236 certificate modules and 51/51 selected
+soundness prerequisites compiled unchanged, zero source failures and zero new
+forks. The controller's joint and nine fallback audit wrappers failed on a
+wrapper-only unsupported pp.width option. Preserve all ten receipts; exact
+error lines are consolidated in FAILURES-cert.tsv without unrelated stdout.
+The option is removed from every audit wrapper and the generator. Next compile
+the smallest corrected per-root wrapper, then the corrected joint audit, under
+unchanged caps and new labels, never repeating a successful project compile.
+The checked root/dependency closure is unchanged by these wrapper-only edits.
+A shared-host 8/8 admission saturation delayed ACK collection once; read-only
+inspection isolated an already successful receipt, and slots later cleared
+without any cap change, rerun, or replacement controller.

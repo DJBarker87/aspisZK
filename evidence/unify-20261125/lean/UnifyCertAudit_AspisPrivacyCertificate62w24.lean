@@ -1,6 +1,5 @@
 import AspisPrivacyCertificate62w24
 import Lean
 
-set_option pp.width 200
 #check PTOP.AspisPrivacyCertificate62.privacy_final62_distinct
 #print axioms PTOP.AspisPrivacyCertificate62.privacy_final62_distinct

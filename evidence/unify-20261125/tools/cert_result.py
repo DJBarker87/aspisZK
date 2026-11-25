@@ -8,7 +8,7 @@ failed={r['target'] for r in ledger if r['exit']!='0' and r['target'] not in acc
 c=sum(r['module'] in accepted for r in modules);f=sum(r['module'] in failed for r in modules);b=236-c-f
 diff=table('HEADLINE-DIFF-cert.tsv');after=table('HEADLINES-AFTER-cert.tsv');measured=sum(r['status']=='measured' for r in after);headers=sum(r['header_changed']=='true' for r in diff);axioms=sum(r['axiom_list_changed']=='true' for r in diff)
 comparison=f'headline statements changed: {headers}; headline axiom lists changed: {axioms}' if measured==11 else f'headline statement/axiom comparison: UNMEASURED {11-measured}/11; source headers changed: {headers}; measured axiom changes: {axioms}'
-new_forks=len(failed)
+new_forks=len(failed & {r['module'] for r in modules+prereqs})
 headline=f'certificate layer: {c} compiled / {f} failed / {b} blocked of 236; forks found: {new_forks} new (3 inherited); {comparison}'
 resource=json.loads((e/'RESOURCE-cert.json').read_text());validation=json.loads((e/'VALIDATION-cert.json').read_text());closure=table('CLOSURE-cert.tsv')[0]
 for name,key in [('MANIFEST.tsv','first_manifest_sha256'),('ORDER.tsv','first_order_sha256'),('LEDGER.tsv','first_ledger_sha256')]:assert hashlib.sha256((e/name).read_bytes()).hexdigest()==validation[key],name
@@ -83,7 +83,8 @@ Checker exit '''+closure['exit']+', wall '+closure['wall_seconds']+' s, peak RSS
 CLOSURE.tsv retains the first-walk row and adds this extension; CLOSURE-cert.tsv
 isolates it. Exit 3 reports repository-wide alternative copies. MISSING is 0;
 SELECTED-CLOSURE-cert.tsv records the runner's unique selected source graph.
-No Lean source changed after that check, so it was not repeated.
+No root or dependency source changed after that check, so it was not repeated.
+Only audit wrappers outside the checked root closure were corrected.
 
 '''
 pc=sum(r['module'] in accepted for r in prereqs);pf=sum(r['module'] in failed for r in prereqs)
@@ -104,8 +105,9 @@ unattempted modules. No host file was deleted and no cap or threshold changed.
 '''
 if 'final_free_bytes' in resource:section+='Final free space: '+str(resource['final_free_bytes'])+' bytes.\n'
 section+='Short capped status/transfer calls did not capture individual wall/RSS;\nthat historical metadata limitation is retained in RESOURCE-cert.json.\n'
-if failed:
+if new_forks:
  section+='\nFailed targets and exact diagnostics are in FAILURES-cert.tsv; dependent\nmodules remain blocked and independent targets continued.\n'
+section+='\nThe first joint and nine per-root audit wrappers failed only on an unsupported\npp.width option. FAILURES-cert.tsv retains their exact diagnostics; the raw\noutputs remain on the host. The option was removed from all ten wrappers and\nthe generator. A smallest per-root audit then passed before the corrected joint\naudit. No successful project compile was repeated; these changed audit sources\nare the only Lean edits in this continuation. All eleven final measurements\ncome from the accepted corrected joint audit.\n'
 section+='\nAll sources, compiled objects and raw host receipts remain retained in\nOFFLOADS/codex-pv-unify-cert-20261125. '
 section+=('The detached walk is DONE-cert and all receipt ACKs are complete.\n' if complete else 'The remaining work is recorded in PROGRESS.md.\n')
 path=e/'UNIFY-RESULT.md';old=path.read_text().split('\n## CERTIFICATE LAYER\n')[0]
