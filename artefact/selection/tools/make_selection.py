@@ -19,9 +19,9 @@ A module with two different sources inside one rule class is written with rule
 """
 import json, subprocess, sys, collections
 
-SOUND_REV = "b91c1d3933f"
+SOUND_REV = "5cc3a4f0244"
 SOUND_DIR = "docs/research/future-version/refine/manifest-soundness"
-SOUND = ["x20-item-29", "x20-rr-ks", "x20-rr-lean", "x21-fund"]
+SOUND = ["x20-item-29", "x20-rr-ks", "x20-rr-ksc-final", "x20-rr-lean", "x21-fund"]
 PRIV = [("compose", "47a33a7680e44e9b84afd39bfb719e5b3e267976", "evidence/repro-20261124/compose/MANIFEST.tsv"),
         ("code", "84d7fb237ab0036c77be7162977b739f887f16fd", "evidence/repro-20261124/code/MANIFEST.tsv"),
         ("instance", "931f76314fea3b0b97c94ba1b5edb9f12b10e339", "evidence/repro-20261124/instance/MANIFEST.tsv")]
