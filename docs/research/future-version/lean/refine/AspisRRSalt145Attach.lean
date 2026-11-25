@@ -59,9 +59,9 @@ theorem original_le_installed_union {O : Type} {n : Nat} (D : R3Data)
             (fun z => ind (E s c z)) ≤
           lazyMean (p s c) (Round102.install (derivAddress D s) v emptyTable)
             (fun z => ind (E s c z ∨ excluded s v i r c)) := by
-        apply OracleProgramLawExt.lazyMean_le_of_eval
-        intro H
-        by_cases he : E s c (eval H (p s c)) <;> simp [ind, he]
+        apply FS.lazyMean_mono
+        intro z
+        by_cases he : E s c z <;> simp [ind, he]
       exact (le_of_eq (mean_const _).symm).trans (mean_mono one)
     · have all (v : Fin (Fintype.card (DerivIndex n)) → State) (r : State)
           (z : View Bytes State O) : ind (E s c z ∨ excluded s v i r c) = 1 := by
@@ -100,9 +100,9 @@ theorem original_good_bound {O : Type} {n : Nat} (D : R3Data)
       lazyMean (p s c) (Round102.install (derivAddress D s) v emptyTable)
         (fun _ => ind (excluded s v i r c)) := by
     rw [← lazyMean_add]
-    apply OracleProgramLawExt.lazyMean_le_of_eval
-    intro H
-    by_cases he : E s c (eval H (p s c)) <;>
+    apply FS.lazyMean_mono
+    intro z
+    by_cases he : E s c z <;>
       by_cases hb : excluded s v i r c <;> simp [ind, he, hb]
   have hu := mean_mono (fun s => mean_mono (fun v => mean_mono
     (fun r => mean_mono (point s v r))))
