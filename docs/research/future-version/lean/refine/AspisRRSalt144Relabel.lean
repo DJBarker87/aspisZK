@@ -5,7 +5,7 @@ noncomputable section
 namespace AspisRR.RoundSalt144
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
-open AspisV8PairedCommitment
+open AspisV8PairedCommitment PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 variable {I A O : Type} [DecidableEq I] [Fintype A] [Nonempty A]
@@ -23,7 +23,10 @@ theorem put_rekey (e : I ≃ I) (t : Table I A) (i : I) (a : A) :
   funext j
   by_cases h : j = e i
   · subst j; simp only [put, Function.comp_apply, e.symm_apply_apply, ite_true]
-  · have h' : e.symm j ≠ i := fun eq => h ((e.apply_eq_iff_eq_symm_apply).mpr eq.symm).symm
+  · have h' : e.symm j ≠ i := by
+      intro eq
+      apply h
+      simpa only [e.apply_symm_apply] using congrArg e eq
     simp only [put, Function.comp_apply, ite_eq_right h, ite_eq_right h']
 
 /-- Complete lazy-oracle law, including hits, repeated queries and abort outputs. -/
@@ -54,8 +57,8 @@ theorem lazy_rekey_back (e : I ≃ I) (p : Program I A O) (t : Table I A)
     lazyMean (rekey e p) (t ∘ e.symm) (fun v => score (rekeyView e.symm v)) =
       lazyMean p t score := by
   rw [lazy_rekey]
-  apply lazyMean_congr
-  intro v
+  apply congrArg (lazyMean p t)
+  funext v
   have h : rekeyView e.symm (rekeyView e v) = v := by
     cases v with
     | mk log out =>
@@ -72,6 +75,7 @@ theorem install_rekey {N : Nat} (e : I ≃ I) (derive : Fin N → I)
   | succ N ih =>
     simp only [Round102.install]
     rw [ih, ← put_rekey]
+    rfl
 
 /-- A permutation fixing every reserved key preserves the installed table. -/
 theorem installed_table_fixed {N : Nat} (e : I ≃ I) (derive : Fin N → I)
