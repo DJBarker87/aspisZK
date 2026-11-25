@@ -51,9 +51,9 @@ theorem append_opening_reads (node : NodeAddress) (x : Public)
     | nil => rfl
     | cons l ls ih =>
       simpa only [reads, List.map_cons, List.flatMap_cons, List.flatMap_nil,
-        SEvent.erase, Round320.eventReads, List.append_nil, List.cons_append] using
+        SEvent.erase, Round320.eventReads, List.append_nil, List.nil_append, List.cons_append] using
         congrArg (List.cons (l.address,l.label)) ih
-  change ((es ++ ls.map (fun l => .ordinary (.opening l))).flatMap SEvent.erase).flatMap _ = _
+  change ((es ++ ls.map (fun l => SEvent.ordinary (.opening l))).flatMap SEvent.erase).flatMap _ = _
   rw [List.flatMap_append, List.flatMap_append]
   exact congrArg (List.append (reads node x es)) onlyOpen
 
