@@ -69,6 +69,9 @@ theorem initial_erased_decodes {M Cv : Type} {L : Nat}
   rw [tab] at hf
   let own := InitialSamplerLaw.own p init (PublicInitFrame.row0 p hD)
   let g := fun x bs => UnifiedInitialDecoder.output p pub root x bs
+  change bfollow (fun x bs => (p.σ 0 (bs.headD default), x))
+    (traceFrom bt init) own [] T =
+    some (p.σ 0 (Hb (squeezeA p (Hb a))), Hb (advanceA p (Hb a))) at hf
   have hdi : UnifiedInitialDecoder.decode p hD pub init T = some (own, [], g) :=
     UnifiedInitialDecoder.decode_of_parse p hD pub init T root hp
   have hfi : bfollow g (traceFrom bt init) own [] T =
