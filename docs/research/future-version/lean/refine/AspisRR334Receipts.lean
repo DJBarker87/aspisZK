@@ -42,7 +42,8 @@ theorem recorded_transfer (J H : Bytes → State) (log : List (Bytes × State))
       rw [← buildAddress_state H]
       exact (consistent _ last).trans (congrArg H address)
     refine ⟨state,address,recorded_next H log x root pay n rec ?_⟩
-    simpa only [address,state,buildAddress,buildState] using last
+    rw [address,state] at last
+    exact last
 
 /-- The selected accepted boundary supplies the candidate's canonical receipts
 under the actual campaign oracle, including every query coordinate and root kind.
@@ -74,15 +75,19 @@ theorem selected_candidate_receipt_join {Seed : Type} (node : NodeAddress)
     rw [← show (eval H (HitMass.original D decision P)).1 = z.1 from congrArg Prod.fst actual]
     exact FS.eval_consistent H _
   have replayed : eval J (HitMass.original D decision P) = (z.1,(inp,true)) := by
-    rw [OracleProgramReplay.eval_eq_of_agrees (H := H) (H' := J) ?_,actual]
-    intro a member
-    rw [actual] at member
-    exact OracleProgramReplay.oracleOf_eq H z.1 consistent a member
+    calc
+      _ = eval H (HitMass.original D decision P) := by
+        apply OracleProgramReplay.eval_eq_of_agrees
+        intro a member
+        rw [actual] at member
+        exact OracleProgramReplay.oracleOf_eq H z.1 consistent a member
+      _ = _ := actual
   have inputEq : input P J = inp := by
     simpa only [HitMass.original_eval] using congrArg (fun r => r.2.1) replayed
   obtain ⟨p',q',data,parsed,query,matching⟩ := aligned D P J (by rw [replayed])
-  have samep : p' = p := Option.some.inj
-    ((by simpa only [inputEq] using (parsedS _ _ p' parsed).1).symm.trans candidate.1)
+  have parsedInput : parseSummed inp.stored = some p' := by
+    simpa only [inputEq] using (parsedS _ _ p' parsed).1
+  have samep : p' = p := Option.some.inj (parsedInput.symm.trans candidate.1)
   subst p'
   have query' : queries (take33 (reached40 D P J)) = some q := by
     unfold reached40
@@ -93,8 +98,8 @@ theorem selected_candidate_receipt_join {Seed : Type} (node : NodeAddress)
   obtain ⟨c,word,b,initial,payload,_⟩ := Round327.parsed_prefix D decision P J p parsed
   let pay : Nat → Bytes := fun r => (b r).val
   have recs (d : Fin 8) : BuildRecorded J z.1 inp.statement c pay (64+d.val) := by
-    rw [← inputEq,← replayed]
-    apply canonical_recorded_queries D J _ _ c word b _ initial payload _ d.val d.isLt
+    rw [← inputEq,← show (eval J (HitMass.original D decision P)).1 = z.1 from congrArg Prod.fst replayed]
+    apply canonical_recorded_queries D J _ _ c word b _ initial payload _ d.val (by omega)
     intro r hr av mem
     exact Round327.row_inclusion D decision P J r (by omega) av mem
   refine ⟨c,pay,?_,?_⟩
@@ -107,14 +112,14 @@ theorem selected_candidate_receipt_join {Seed : Type} (node : NodeAddress)
       have same : queryPayload (input P J).proof = b 31 := by
         simp only [queryPayload,payload 31 (by omega) (by omega)]
       unfold actualQueryInput
-      rw [same,query_state_build D J _ _ c word b initial payload d.val d.isLt]
+      rw [same,query_state_build D J _ _ c word b initial payload d.val (by omega)]
     exact operand.trans (congrArg Fixed.challengeInput transfer.1)
   · intro kind
     have targets := parsed_matching_targets D P J p q data parsed matching kind
     rw [← canonical_root_frame D P J c word b initial payload kind,inputEq] at targets
     have phase : rootPhase kind.val ≤ 64 := by unfold rootPhase; split <;> (try split) <;> omega
-    have rec := Round110.recorded_le J z.1 inp.statement c pay (rootPhase kind.val) 64 phase (recs 0)
-    have transfer := recorded_transfer J H z.1 consistent inp.statement c pay (rootPhase kind.val) rec
+    have receipt := Round110.recorded_le J z.1 inp.statement c pay (rootPhase kind.val) 64 phase (recs 0)
+    have transfer := recorded_transfer J H z.1 consistent inp.statement c pay (rootPhase kind.val) receipt
     refine ⟨OraclePortReachedRootsC6.selectors kind,?_⟩
     simpa only [← transfer.2.1,pay] using targets
 
