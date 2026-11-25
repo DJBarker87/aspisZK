@@ -125,6 +125,7 @@ def nodeCRecoverLog (log : Log) (tag : BinMerkle32Path.Byte) (width : Nat)
       have hf := (AspisRR.RoundKS98.recovery_later AspisRR.RoundKS23.node iv Q H v consistent budget
         (BinRawByteCutRecovery.cut v.1 late) v.1 (fun _ h => List.mem_of_mem_take h) (fun _ h => h)
         tag width slots root data lateFound).resolve_right collision
+      change nodeCRecoverLog v.1 tag width slots root = some data at hf
       rw [full] at hf
       cases hf
   | some data =>
