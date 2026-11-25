@@ -86,6 +86,7 @@ theorem accepted_final_choose (D : LiteralByteProtocol.Decoder) (P : Prover) (H 
     dsimp only [f]
     rw [← effective_frame_early D (canon P) H j hj,
       WordRun.frameFromView_eq40 D (canon P) H j (by omega)]
+    rfl
   have pred0 : AspisRR.RoundKS60.nodeCTarget 2 (f 0) = some r0 := by
     rw [frameEq 0 (by omega)]
     exact RWireConstructedWords.initial_root D H i.statement pf r0 w0 e0
