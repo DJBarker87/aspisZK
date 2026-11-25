@@ -29,6 +29,8 @@ def leafSwap {Private : Type} {n : Nat} (D : OrderedData Private)
     (familyLeaf f (selectedPayload D v m k f H)
       (Function.update (saltsAt v m k f) i r) i.val).address
 
+attribute [local irreducible] installedTrace
+
 /-- The selected stage root is unchanged under A1. -/
 private theorem selected_root (f : Fin 3) (pay : Nat → Bytes) (v : Fin 262144 → State)
     (i : Fin 262144) (r : State) (H : Bytes → State)
