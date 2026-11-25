@@ -77,20 +77,22 @@ elif sys.argv[1]=='diff':
    p=r.get('candidate_source',r.get('selected_source'));a=show(c,p);b=show(q['commit'],q['source_path']);assert sha(a)==r['sha256'] and sha(b)==q['sha256']
    # Conservative textual classification: erase only theorem proof terms, never definition/instance bodies.
    def signature(s):
-    t=clean(s);ms=list(DECL.finditer(t));out=[];last=0
+    t=clean(s)
+    command=re.compile(r'(?m)^[ \t]*(?:@\[[^\n]*?\][ \t]*)*(?:(?:private|protected|noncomputable|unsafe|partial|nonrec)\s+)*(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom|namespace|end|section|open|attribute|set_option|variable|variables|universe|universes|include|omit|notation|infix|infixl|infixr|prefix|postfix|syntax|macro|elab|export|local|scoped|import|#\w+)\b')
+    ms=list(command.finditer(t));out=[];last=0
     for i,x in enumerate(ms):
      if x[1] not in ('theorem','lemma'):continue
      end=ms[i+1].start() if i+1<len(ms) else len(t)
      body=t.find(':=',x.end(),end)
      if body<0:continue
-     # Stop proof at next top-level namespace/end/attribute/open/option/import command.
-     stop=re.search(r'(?m)^(?:end\b|namespace\b|section\b|open\b|attribute\b|set_option\b|import\b|#)',t[body:end])
-     end=body+stop.start() if stop else end
      out.append(t[last:body]);out.append(':= <PROOF>\n');last=end
-    out.append(t[last:]);return re.sub(r'\s+',' ',''.join(out)).strip()
+    out.append(t[last:]);t=''.join(out)
+    t=re.sub(r'(?m)^\s*(?:public\s+)?import\s+[^\n]+','',t)
+    t=re.sub(r'(?m)^\s*set_option\s+[^\n]+','',t)
+    return re.sub(r'\s+',' ',t).strip()
    def noimports(t):return re.sub(r'(?m)^\s*(?:public\s+)?import\s+[^\n]+','',t)
    ca,cb=clean(a),clean(b)
-   if re.sub(r'\s+','',ca)==re.sub(r'\s+','',cb):kind='comment or option only'
+   if re.sub(r'\s+','',re.sub(r'(?m)^\s*set_option\s+[^\n]+','',ca))==re.sub(r'\s+','',re.sub(r'(?m)^\s*set_option\s+[^\n]+','',cb)):kind='comment or option only'
    elif re.sub(r'\s+','',noimports(ca))==re.sub(r'\s+','',noimports(cb)):kind='import-only'
    elif signature(a)==signature(b):kind='proof-only'
    else:kind='DECLARATION DIFFERENCE'
