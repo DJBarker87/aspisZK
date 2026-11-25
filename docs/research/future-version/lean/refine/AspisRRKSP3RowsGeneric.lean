@@ -12,7 +12,7 @@ open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisV8R19.CausalFirstHitUnionBound
 open AspisR1 AspisR1.OraclePortStoredExperimentC4 AspisR1.OraclePortStoredAdmissionC4
 open AspisR1.OraclePortCompactDraft
-open AspisOneTx AspisR33 AspisR33.Run AspisRR.RoundKS14
+open AspisOneTx AspisR33 AspisR33.Run
 open AspisCharge40
 attribute [local instance] Classical.propDecidable
 
@@ -20,7 +20,7 @@ attribute [local irreducible] transcriptR33
 
 theorem transcript_guard_tag (D : LiteralByteProtocol.Decoder) (s : Bytes)
     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
-    (guard : OraclePortAdmission.Guard (OraclePortStoredDecisionDraftC4.take33
+    (guard : OraclePortAdmission.Guard (AspisOneTx.take33
       (LiteralTranscript.erasePrefix (transcriptR33 (pr D) s H pub pf 40)))) :
     pub.tag = 2 := by
   have tag := guard.1
