@@ -66,8 +66,9 @@ theorem campaign_recordedFails (node : NodeAddress)
       (RoundKS2.pre D (RoundKS14.decision verifyNode) A i [] []))).2.2 = true
   · have hw := recordedWords_accepted node verifyNode D
       (RoundKS2.pre D (RoundKS14.decision verifyNode) A i [] []) H ha
-    simp only [recordedFails,nodeFailsAt,view,hw]
-  · simp only [recordedFails,nodeFailsAt,view,ha,false_and]
+    unfold recordedFails nodeFailsAt
+    rw [hw]
+  · simp [recordedFails,nodeFailsAt,view,ha]
 
 /-- Terminal failures reach the campaign union, including failures with reused roots. -/
 theorem terminalFailureK_campaign (node : NodeAddress) {n k : Nat} (tape : Nat → State)
