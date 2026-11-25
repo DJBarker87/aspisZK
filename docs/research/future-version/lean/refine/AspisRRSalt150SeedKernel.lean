@@ -55,8 +55,16 @@ theorem reference_seed_bound (N : Nat) (qs : List Bytes) :
       exact ⟨q,hq,eq⟩
   have union := Round123.finite_union (fun (s : Fin N → NZ) (j : Fin N) =>
     ∃ q ∈ qs, bytes (s j).1 = Round123.seedSuffix q)
-  have sums := Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) => single j)
-  have result := union.trans sums
+  have result := union.trans (show _ ≤ ∑ _j : Fin N,
+      (qs.length:ℚ) / ((2:ℚ)^256-1) from by
+    apply Finset.sum_le_sum
+    intro j _
+    convert single j using 1
+    apply mean_congr
+    intro s
+    by_cases hit : ∃ q ∈ qs, bytes (s j).1 = Round123.seedSuffix q
+    · simp only [ite_eq_left hit]
+    · simp only [ite_eq_right hit])
   simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     mul_div_assoc] using result
 
