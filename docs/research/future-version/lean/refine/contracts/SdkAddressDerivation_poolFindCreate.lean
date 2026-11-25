@@ -7,7 +7,7 @@ the stated bytes, with the off-curve rule for program addresses (syscall on
 SBF, SDK code on host)".
 
 Pinned Cargo.lock at 25693841f3e: solana-pubkey 2.4.0. Source:
-/Users/dominic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-pubkey-2.4.0/src/lib.rs
+$CARGO_HOME/registry/src/index.crates.io-1949cf8c6b5b557f/solana-pubkey-2.4.0/src/lib.rs
 SHA256 a667b28ce392328ef9ef3a6a4ef24606e9c764d58c9c536afe1d22a191898a24.
 Lines 800-803: find calls try_find and panics on None, with message
 "Unable to find a viable program address bump seed".

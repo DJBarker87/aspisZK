@@ -630,3 +630,30 @@ Not yet carried out. Facts read from the pinned source by the landing lead:
 - It is a source change, so a new pin. Gates for the archive step: the spend path builds and its tests pass; the
   client and on-chain emissions are byte-identical; the deployable verifier and Pool builds are byte-identical to
   the pin record.
+
+## 43. Legacy prover: archive every generation that is off the spend path (owner, 25 November, in the landing lead's session)
+
+Follows item 42. Question: archive every prover generation in crates/aspis-prover that the current spend path does
+not use, not only the modules named v5? Owner: "1 yes". Decision: every off-path generation moves out of the Cargo
+workspace into an archive directory. Gates before the result is adopted as a pin: the spend path builds and its
+tests pass; the client and on-chain emissions are byte-identical; the deployable verifier and Pool builds are
+byte-identical to the pin record. Basis so far (codex/prover-archive-20261125 at eeee165b986, compile experiments,
+nothing moved): of 112 files, 98 are off the spend build's compile path, 13 on it, 1 undecided.
+
+## 44. Crate rename only after a measured build (owner, 25 November, in the landing lead's session)
+
+Follows item 42. Question: rename the crate aspis-r1-cost-probe to aspis-r1 and the verifier program package to
+aspis-r1-verifier, but only after one build shows whether the deployed verifier's bytes change? Owner: "2 yes".
+Decision: one measured build with the new names first. If the verifier's bytes are unchanged the rename goes ahead;
+if they change, the rename waits for the next pin move that changes the verifier.
+
+## 45. Source-location comment of one contract file rewritten (owner, 25 November, in the landing lead's session)
+
+Question: in lean/refine/contracts/SdkAddressDerivation_poolFindCreate.lean, leave the source-location line of the
+header comment as it is, or change it? The soundness lead recommended changing it; the privacy lead and the landing
+lead recommended leaving it. Owner: "3 change". Decision: the line is rewritten to a path relative to the cargo
+home directory. Comment only; no declaration or statement changes; the line count is unchanged. This is a byte
+change to the file of an adopted row (SdkAddressDerivation): sha256 before
+5baa1a370f7e1fcae75f6c7b063098ff03108d186c45e09dc362eb3b34360a79, after
+4cdfd297663274429c6ed6b658dfa8631800ee7f970f2004ed3d59e6960ea893. Coupled updates owed: the row of this module in the soundness
+manifest x21-fund, the selection row, and one recompile of the module.
