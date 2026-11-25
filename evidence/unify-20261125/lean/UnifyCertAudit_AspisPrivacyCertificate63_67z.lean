@@ -1,0 +1,10 @@
+import AspisPrivacyCertificate63_67z
+import Lean
+
+set_option pp.width 200
+#check PTOP.AspisPrivacyCertificate62.privacy_native_final65_distinct_conditional
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_final65_distinct_conditional
+#check PTOP.AspisPrivacyCertificate62.common_inventory_impossible66
+#print axioms PTOP.AspisPrivacyCertificate62.common_inventory_impossible66
+#check PTOP.AspisPrivacyCertificate62.wallet_numeric_charged67
+#print axioms PTOP.AspisPrivacyCertificate62.wallet_numeric_charged67
