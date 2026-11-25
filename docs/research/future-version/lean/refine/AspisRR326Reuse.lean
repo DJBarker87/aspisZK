@@ -78,7 +78,7 @@ theorem accepted_candidate_linkage (node : NodeAddress)
       path recorded (fold.trans rootEq.symm) with good | collision
   · obtain ⟨_,event,l,lmem,_,address⟩ := good
     obtain ⟨owner,_,fallback,pole,commit,origin,hit,_⟩ :=
-      covered_leaf_receipt node v.publicInput v.history v.call.privateRun id t _ b 0 event l valid lmem
+      Round321.covered_leaf_receipt node v.publicInput v.history v.call.privateRun id t _ b 0 event l valid lmem
     exact ⟨l,⟨v,List.mem_of_getElem? candidate.2.2.2.1,fallback,pole,commit,origin,
       List.mem_of_getElem? hit⟩,owner,address.trans fields.1.symm⟩
   · exact False.elim (clean collision)
