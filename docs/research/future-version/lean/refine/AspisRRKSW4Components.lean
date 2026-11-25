@@ -79,17 +79,17 @@ attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
     change BinRawByteCollisionTargets.pred 2 (frame 0) = some r0 at target0
     simpa only [RawCutWordsFromView.rootFrom, RawByteCollisionTargets.pred_tail,
       BinRawByteCollisionTargets.pred_tail, RawByteCollisionTargets.trailing,
-      BinRawByteCollisionTargets.trailing] using congrArg (fun x => x.getD default) target0
+      BinRawByteCollisionTargets.trailing, Option.getD_some] using congrArg (fun x => x.getD default) target0
   have root2 : RawCutWordsFromView.rootFrom 8 (frame 2) = r2 := by
     change BinRawByteCollisionTargets.pred 2 (frame 2) = some r2 at target2
     simpa only [RawCutWordsFromView.rootFrom, RawByteCollisionTargets.pred_tail,
       BinRawByteCollisionTargets.pred_tail, RawByteCollisionTargets.trailing,
-      BinRawByteCollisionTargets.trailing] using congrArg (fun x => x.getD default) target2
+      BinRawByteCollisionTargets.trailing, Option.getD_some] using congrArg (fun x => x.getD default) target2
   have root30 : RawCutWordsFromView.rootFrom 9 (frame 30) = v30.1 := by
     change BinRawByteCollisionTargets.pred 3 (frame 30) = some v30.1 at target30
     simpa only [RawCutWordsFromView.rootFrom, RawByteCollisionTargets.pred_middle,
       BinRawByteCollisionTargets.pred_middle, RawByteCollisionTargets.fixed,
-      BinRawByteCollisionTargets.fixed] using congrArg (fun x => x.getD default) target30
+      BinRawByteCollisionTargets.fixed, Option.getD_some] using congrArg (fun x => x.getD default) target30
   have choice0 : LiteralTableWordChoice.c1Root Pn mn = r0 :=
     LiteralTableChoiceRun.c1_root D H i.statement i.proof n r0 w0 h0
   refine ⟨?_, ?_, ?_⟩
