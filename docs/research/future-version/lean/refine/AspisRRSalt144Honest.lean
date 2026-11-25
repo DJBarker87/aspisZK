@@ -74,13 +74,16 @@ theorem honest_stage_swap (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
        (eval K (orderedFamily P m s k f pay)).2) := by
   dsimp only
   rw [installed_family_history, installed_family_history]
-  let a := (familyLeaf f pay salts selected.val).address
-  let b := (familyLeaf f pay (Function.update salts selected replacement) selected.val).address
+  let a := famAddr f.val pay (familySalt salts) selected.val
+  let b := famAddr f.val pay (familySalt (Function.update salts selected replacement)) selected.val
   let swap := Equiv.swap a b
+  have addrAt : ∀ v i, (familyLeaf f pay v i).address = famAddr f.val pay (familySalt v) i :=
+    fun _ _ => rfl
   have tree := RoundSalt137.tree_read_swap_bounded H a b
     (familyLeaf f pay salts) (familyLeaf f pay (Function.update salts selected replacement))
-    (RoundSalt128.leaf_nodes_unaffected H _ _ _) 18 0
-    (by simpa only [zero_add, one_mul, a, b, show (2:Nat)^18 = 262144 from rfl] using
+    (RoundSalt128.leaf_nodes_unaffected H (familyLeaf f pay salts selected.val)
+      (familyLeaf f pay (Function.update salts selected replacement) selected.val) _) 18 0
+    (by simpa only [zero_add, one_mul, a, b, addrAt, show (2:Nat)^18 = 262144 from rfl] using
       family_leaf_pairing f pay salts selected replacement oldDistinct newDistinct)
   rw [family_leaf_address, family_leaf_address] at tree
   change eval (H ∘ swap) _ = _ at tree
@@ -90,16 +93,18 @@ theorem honest_stage_swap (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
           else (swap av.1,av.2)) =
       List.ofFn (fun i => (addrR P m s k f i, Function.update salts selected replacement i)) := by
     rw [List.map_ofFn]
-    congr 1
+    apply congrArg List.ofFn
     funext i
+    dsimp only [Function.comp_apply]
     by_cases hi : i = selected
     · subst i; simp only [ite_eq_left rfl, Function.update_self]
     · have hd : addrR P m s k f i ≠ addrR P m s k f selected :=
         fun eq => hi (family_derivation_injective P m s k f eq)
       have ha : addrR P m s k f i ≠ a :=
-        Ne.symm (leaf_ne_family_derivation P m s k f i _)
+        Ne.symm (leaf_ne_family_derivation P m s k f i (familyLeaf f pay salts selected.val))
       have hb : addrR P m s k f i ≠ b :=
-        Ne.symm (leaf_ne_family_derivation P m s k f i _)
+        Ne.symm (leaf_ne_family_derivation P m s k f i
+          (familyLeaf f pay (Function.update salts selected replacement) selected.val))
       simp only [Function.comp_apply, ite_eq_right hd, Function.update_of_ne hi,
         swap, Equiv.swap_apply_of_ne_of_ne ha hb]
   have tm := tree_history_map H (familyLeaf f pay salts) (addrR P m s k f selected)
