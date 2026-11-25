@@ -5,7 +5,8 @@ Inputs are read from git objects only (run inside a clone that has the commits):
   soundness: manifest-soundness/*-resolution.json at SOUND_REV
   privacy:   compose MANIFEST.tsv, code MANIFEST.tsv, and the specification
              environment, which is exactly lean/ at SPEC_REV
-             and the certificate environment's MANIFEST.tsv (instance)
+             and the certificate environment's MANIFEST.tsv (instance),
+             and the unified privacy environment's three manifests (unify)
 Rules (agreed by the soundness and privacy leads, 25 November 2026):
   shared       module in both trees: the soundness canonical source
   sound-only   module only in the soundness tree: its canonical source
@@ -26,11 +27,19 @@ PRIV = [("compose", "47a33a7680e44e9b84afd39bfb719e5b3e267976", "evidence/repro-
         ("code", "84d7fb237ab0036c77be7162977b739f887f16fd", "evidence/repro-20261124/code/MANIFEST.tsv"),
         ("instance", "931f76314fea3b0b97c94ba1b5edb9f12b10e339", "evidence/repro-20261124/instance/MANIFEST.tsv")]
 SPEC = ("spec", "9c0df5bf43ebbc07f90574161d3aaedc554438d9", "lean/")
+# The unified privacy environment (25 November 2026): what the privacy side compiles. Its manifests are in the
+# table's own format (module, rule, source_path, commit, sha256, imports); each row's own commit is the source commit.
+UNIFY = ("unify", "6c1c460b2c7", ["evidence/unify-20261125/MANIFEST.tsv",
+                                  "evidence/unify-20261125/MANIFEST-cert-prereqs.tsv",
+                                  "evidence/unify-20261125/MANIFEST-cert.tsv"])
 # Privacy lead's picks for modules with two privacy sources (25 November 2026):
 # the composition environment's source.
 PRIVACY_PICKS = {m: "compose" for m in (
     "CausalInterface14mP", "CausalOneTxEncoderFacts12c", "ComposeInstance43P",
     "MaskValidity2Pivot", "TypedCall", "TypedCallPivot")}
+# The unified build's repaired source (privacy lead's ruling U2, 25 November 2026: fixture extension forced by a
+# shared structure; no statement changed).
+PRIVACY_PICKS["TraceReadDecomposeP"] = "unify"
 LIB = {"Aeneas", "AeneasMeta", "Lake", "Mathlib", "Batteries", "Aesop", "Qq", "Lean", "Std", "Init",
        "ProofWidgets", "Plausible", "ImportGraph", "LeanSearchClient", "Cli"}
 EMISSION = {"ProverAspis", "AspisX1", "AspisX2"}
@@ -73,6 +82,13 @@ for path in subprocess.run(["git", "ls-tree", "-r", "--full-tree", "--name-only"
         data = subprocess.run(["git", "show", f"{rev_}:{path}"], check=True, capture_output=True).stdout
         mod = path[len(root_):-5].replace("/", ".")
         pv[mod].setdefault(hashlib.sha256(data).hexdigest(), (path, rev_[:11], env_))
+env_, rev_, paths_ = UNIFY
+for path in paths_:
+    for i, line in enumerate(show(rev_, path).splitlines()):
+        if i == 0:
+            continue
+        c = line.split("\t")
+        pv[c[0]].setdefault(c[4], (c[2], c[3][:11], env_))
 for m, env in PRIVACY_PICKS.items():
     pv[m] = {k: v for k, v in pv[m].items() if v[2] == env}
 
