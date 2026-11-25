@@ -12,6 +12,7 @@ open AspisR1.OraclePortBatchDraft AspisR1.OraclePortStoredExperimentC4
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisOneTx AspisR33 AspisR33.Run
+open AspisR1.OraclePortAllSelectedRecoveryC6
 open AspisRR.Round226 AspisRR.Round318 AspisRR.Round320 AspisRR.Round321 AspisRR.Round322
 attribute [local instance] Classical.propDecidable
 
