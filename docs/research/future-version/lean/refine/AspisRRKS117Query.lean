@@ -86,7 +86,7 @@ theorem query_before_rho (D : LiteralByteProtocol.Decoder) (P : Prover)
     let p := SelectedTranscriptParams.params
     let a := UnifiedSampler.absorb p 31 (LiteralTranscript.erasePrefix (rowPrefix D P H 31)) m
     have sampler : LiteralByteSampler.samp 31 (rowPrefix D P H 31) ((input P H).proof 31) =
-        ProgramSamplerMap.map Addr.toBytes (QuerySamplerBridge.sampler p a UnifiedSampler.liftQuery) := by
+        ProgramSamplerMap.map Addr.toBytes (QuerySamplerBridge.sampler p a (UnifiedSampler.liftQuery (Cv := AspisWideTower.WideExact))) := by
       change ProgramSamplerMap.map Addr.toBytes (UnifiedSampler.samp _ _ _ _ _) = _
       rw [msg, UnifiedSampler.row_query]
     have entry : frame D P H 31 = a.toBytes := by
@@ -103,7 +103,7 @@ theorem query_before_rho (D : LiteralByteProtocol.Decoder) (P : Prover)
       change _ ∈ (eval H (LiteralByteSampler.samp 31 (rowPrefix D P H 31) ((input P H).proof 31)).toProgram).1.map Prod.fst
       rw [sampler, mapped_eval]
       have mem := (QuerySamplerBridge.reads_pairs p (fun x => H x.toBytes) a
-        UnifiedSampler.liftQuery j hj).2
+        (UnifiedSampler.liftQuery (Cv := AspisWideTower.WideExact)) j hj).2
       obtain ⟨q, hq, eq⟩ := List.mem_map.mp mem
       exact List.mem_map.mpr ⟨(q.1.toBytes,q.2), List.mem_map.mpr ⟨q,hq,rfl⟩,
         congrArg Addr.toBytes eq⟩
@@ -116,8 +116,9 @@ theorem query_before_rho (D : LiteralByteProtocol.Decoder) (P : Prover)
           (eval H (LiteralByteSampler.samp 31 _ _).toProgram).2)) = _
       rw [LiteralTranscript.erasePrefix_ext, UnifiedSampler.stateOf_ext]
       change (eval H (LiteralByteSampler.samp 31 (rowPrefix D P H 31) ((input P H).proof 31)).toProgram).2.2 = _
-      rw [sampler, mapped_eval,
-        QuerySamplerBridge.output]
+      rw [sampler, mapped_eval]
+      dsimp only [mapView]
+      rw [QuerySamplerBridge.output]
       rfl
     rw [entry]
     apply query_endpoint_before p H iv _ Q (FS.eval_consistent H _) budget clean _ _
