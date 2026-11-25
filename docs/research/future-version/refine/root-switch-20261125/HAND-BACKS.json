@@ -2,7 +2,7 @@
   {
     "module": "AspisRRKS94NodeTables",
     "declaration": "nodeC_recorded_table_mismatch",
-    "statement": "theorem nodeC_recorded_table_mismatch (l r d : State) :\n    let log",
+    "statement": "theorem nodeC_recorded_table_mismatch (l r d : State) :\n    let log := [(AspisRR.RoundKS9.nodeC 0xFF l r, d)]\n    BinMerkleRecordedLog.nodes log = [] ∧\n      ∃ cs, BinMerkleTable.lookup (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) d = some cs",
     "tried": "One focused compile of the unchanged branch source; no proof edit or new proof idea attempted. Repair would require a statement change outside the recorded changes or a new proof idea. Source left out of the change.",
     "exact_failure": "AspisRRKS94NodeTables.lean:16:38: error(lean.unknownIdentifier): Unknown identifier `AspisRR.RoundKS60.old_parser_rejects_nodeC`\nAspisRRKS94NodeTables.lean:16:2: error: unsolved goals\ncase left\nl r d : State\n⊢ BinMerkleNodeCodec.parse (RoundKS9.nodeC 255 l r) = none\n'AspisRR.RoundKS94.nodeC_recorded_table_mismatch' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n",
     "attempt": "root-switch-source-102-1795641106"

@@ -19,7 +19,7 @@ for r in results['attempts']:
         text=subprocess.check_output(['git','show','HEAD:'+r['source_path']],text=True)
         for full in names:
             name=full.rsplit('.',1)[-1];m=re.search(r'^(?:theorem|lemma|def)\s+'+re.escape(name)+r'\b',text,re.M);assert m
-            end=text.index(' :=',m.start());statement=text[m.start():end]
+            end=text.index(' := by',m.start());statement=text[m.start():end]
             handbacks.append({'module':r['module'],'declaration':name,'statement':statement,'tried':'One focused compile of the unchanged branch source; no proof edit or new proof idea attempted. Repair would require a statement change outside the recorded changes or a new proof idea. Source left out of the change.','exact_failure':r['stdout'],'attempt':r['attempt']})
 with (O/'UNRESOLVED-OWNER.tsv').open('w') as f:
     w=csv.DictWriter(f,fieldnames=['module','path','class','error','attempt'],delimiter='\t');w.writeheader();w.writerows(rows)

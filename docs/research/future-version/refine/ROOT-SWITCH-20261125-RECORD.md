@@ -5,7 +5,9 @@ HAND BACK: AspisRRKS94NodeTables.nodeC_recorded_table_mismatch
 Full statement:
 ```lean
 theorem nodeC_recorded_table_mismatch (l r d : State) :
-    let log
+    let log := [(AspisRR.RoundKS9.nodeC 0xFF l r, d)]
+    BinMerkleRecordedLog.nodes log = [] ∧
+      ∃ cs, BinMerkleTable.lookup (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) d = some cs
 ```
 
 One focused compile of the unchanged branch source; no proof edit or new proof idea attempted. Repair would require a statement change outside the recorded changes or a new proof idea. Source left out of the change.
