@@ -675,3 +675,12 @@ in AspisX1/Funs.lean and 163 in Types.lean at the item-29 emission), so a rename
 the verifier refinement proofs cite (555 Lean files under lean/ name the crate, by the soundness lead's text count).
 In the client emission the name occurs only in comments. The leads recommend that a rename, if still wanted, is done
 together with a re-extraction that is happening anyway.
+
+## 46. Batched insertion goes on the list for a later protocol version (owner, 25 November, in the privacy lead's session, relayed)
+
+Owner: "ultimately this is a problem for later, but i wonder, is there a way of batching? so eg proofs are uploaded,
+and the pool iteslef batches a bunmvh together", and after the privacy lead's answer: "ok put it on future version
+list". Decision: batched insertion of output notes is recorded as entry 1 of FUTURE-VERSION-LIST.md (a new file kept
+next to this record). It is not designed and not scheduled, and no pin is affected. The same file lists, as
+undecided, sixteen lanes and the wallet-side steps against lane staleness, and the deferred items of this record
+(43 second stage, 44).
