@@ -54,9 +54,9 @@ theorem campaign_drawn_read {n k : Nat} (node : NodeAddress) (tape : Nat → Sta
     (root : State) (drawn : root ∈ (Round321.drawn node v.publicInput v.history v.call).roots) :
     ∃ address, (address,root) ∈ v.call.log := by
   obtain ⟨pre,f,a,p,c,o,post,split,value⟩ :=
-    Round323.received_query node v.publicInput ⟨v.history.table,[],[],[],false⟩
+    Round321.received_query node v.publicInput ⟨v.history.table,[],[],[],false⟩
       v.call.privateRun.erase.events root drawn
-  have logged := Round323.query_logged node v.publicInput v.history v.call.privateRun.erase.events
+  have logged := Round321.query_logged node v.publicInput v.history v.call.privateRun.erase.events
     pre post f a p c o split
   rw [← value] at logged
   have rep := (campaign_visit_data node tape sample nc pc D decision C H v member).2.2
