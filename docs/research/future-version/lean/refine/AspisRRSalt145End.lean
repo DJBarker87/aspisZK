@@ -91,10 +91,8 @@ theorem installed_exclusion {O : Type} {n : Nat} (D : R3Data)
       (v : Fin (Fintype.card (DerivIndex n)) → State) (r : State) (c : EntropyCoins n) :
       ind (excluded s v i r c) = ind
         ((coinCollision s v ∨ coinCollision s (Function.update v i r)) ∨ entropyFailure n c) := by
-    by_cases h : ((coinCollision s v ∨ coinCollision s (Function.update v i r)) ∨
-      entropyFailure n c)
-    · simp only [excluded, ind, if_pos h]
-    · simp only [excluded, ind, if_neg h]
+    unfold ind
+    split <;> split <;> simp_all [excluded]
   simp_rw [indicator]
   simpa only [combinedCollisionTerm, RoundSalt131.derivation_count,
     entropyTerm, mul_add] using two_world_exclusion_with_entropy n i
