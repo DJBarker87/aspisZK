@@ -41,7 +41,8 @@ theorem decodes_rows_final_iv0 :
   obtain ⟨own,pend,g,decoded,followed⟩ := raw_final_follow AspisRR.RoundKS23.node
     D (canon P) H Q shape.2.1 late shape.1 budget collision n a hlo hhi baseFirst
   have dispatch := AspisRR.RoundKSH4.accepted_NodeDec_dispatch D P H iv0 Q
-    accepted budget clean collision n a hlo hhi hfirst _
+    accepted budget clean collision n a hlo hhi hfirst
+    (tableBefore emptyTable (eval H (HitMass.original D (decision separatedNode) (canon P))).1 a)
   have restoration := AspisRR.RoundKSH4.accepted_final_restoration D P H iv0 Q
     accepted budget clean collision n a hlo hhi hfirst
   refine ⟨own,pend,g,?_,?_⟩
