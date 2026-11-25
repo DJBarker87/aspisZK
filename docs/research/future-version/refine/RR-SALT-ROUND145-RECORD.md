@@ -28,7 +28,7 @@ Write `N(n) = 24*n*262144`. The three extra terms of the final theorem are exact
 
 The first two each include the factor two. No independence conditional on a collision-free branch is asserted, and no division by that branch's mass occurs.
 
-`installed_exclusion` (`AspisRRSalt145End.lean:77`) lifts round 144's product-coin exclusion to the full installed lazy execution. It holds for every adaptive program, even when that program depends on the entropy coins. Lazy execution has total mass one; its reads do not alter the marginal coin exclusion.
+`installed_exclusion` (`AspisRRSalt145End.lean:81`) lifts round 144's product-coin exclusion to the full installed lazy execution. It holds for every adaptive program, even when that program depends on the entropy coins. Lazy execution has total mass one; its reads do not alter the marginal coin exclusion.
 
 `ordered_end_presampling` (`AspisRRSalt145Attach.lean:29`) gives the exact complete-view score law on this corrected END for injective seeds. This is the same distinct-address pre-sampling theorem applied to the new execution, not a claim that equal output permits read reordering.
 
@@ -76,7 +76,7 @@ Two final focused X20 module compiles exit 0. Every public theorem has an axioms
 
 The ordered `LEAN_PATH` is recorded in the committed path-list file and every receipt, lane overlay first and main RR overlay second, followed by the X20 roots. Unchanged dependency objects were reused by reference. No package or manifest replay was run. Every started compile has finished and no task background job remains. Disk free space was checked before every commit, including the upstream merge.
 
-Landing check pending.
+Landing check exits 0.
 
 ## Exact public theorem statements
 
