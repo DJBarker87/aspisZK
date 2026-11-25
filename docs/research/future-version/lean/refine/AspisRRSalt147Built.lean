@@ -36,8 +36,10 @@ private theorem selected_root (f : Fin 3) (pay : Nat → Bytes) (v : Fin 262144 
     (installedTrace f pay (Function.update v i r)
       (H ∘ Equiv.swap (familyLeaf f pay v i.val).address
         (familyLeaf f pay (Function.update v i r) i.val).address)).tree.2 =
-      (installedTrace f pay v H).tree.2 :=
-  congrArg Prod.fst (family_replay_swap f pay v i r [] (by simp) old fresh H)
+      (installedTrace f pay v H).tree.2 := by
+  have h := family_replay_swap f pay v i r [] (by simp) old fresh H
+  have root := congrArg Prod.fst h
+  exact root
 
 /-- The other two trees and all received squeezes are the actual old values.
 The changed stage is still an actual evaluation, not an assumed context. -/
