@@ -69,6 +69,7 @@ theorem joint_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
     (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
     selected (eval H (jointEnd D s m post dec)).2 k =
       (eval H (endObservation D s m k post dec)).2 := by
+  rw [jointEnd]
   exact selected_core (endObservation D s m 0 post dec)
     (endObservation D s m k post dec)
     (fun j => forcedBuild D m.val (tapeOf s m.val) j.val) k H
