@@ -83,7 +83,7 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
     rw [prefix_round]; exact hround
   by_cases h33 : n = 33
   · subst h33
-    have hread : ∀ Pm, (fun Pm => read33 decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2)) Pm = read33 decodePair
+    have hread : ∀ Pm : ErasedPrefix × ErasedMessage, (fun Pm : ErasedPrefix × ErasedMessage => read33 decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2)) Pm = read33 decodePair
         (restorePrefix (choose a T Pm.1 Pm.2) Pm.1)
         (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2) := fun _ => rfl
     have hpt : ∀ ch : LiteralTranscript.Challenge,
@@ -91,7 +91,7 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
           (restore (choose a T) (P, m, ch)).1
           (restore (choose a T) (P, m, ch)).2.1 T
           (restore (choose a T) (P, m, ch)).2.2) =
-        indicator (ordEvent (setBad ((fun Pm => read33 decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) S33 (P, m)) ch) := by
+        indicator (ordEvent (setBad ((fun Pm : ErasedPrefix × ErasedMessage => read33 decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) S33 (P, m)) ch) := by
       intro ch
       apply indicator_iff
       simp only [restore, classifier40]
@@ -108,13 +108,13 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
         cases r <;> exact Iff.rfl
       | queries _ => exact Iff.rfl
     simp only [hpt]
-    have h := combining_unified_density ((fun Pm => read33 decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) S33 S33_card AspisRows40.FinalByte.p
+    have h := combining_unified_density ((fun Pm : ErasedPrefix × ErasedMessage => read33 decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) S33 S33_card AspisRows40.FinalByte.p
       AspisRows40.FinalByte.hD 33 P m (by omega)
       (AspisRows40.Final.messageValid_final 33 le_rfl _)
       (AspisRows40.Protocol.final_sigma_rho 33 (by omega))
     simpa [finalCap] using h
   · have h34 : 34 ≤ n := by omega
-    have hread : ∀ Pm, (fun Pm => readR decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2)) Pm = readR decodePair
+    have hread : ∀ Pm : ErasedPrefix × ErasedMessage, (fun Pm : ErasedPrefix × ErasedMessage => readR decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2)) Pm = readR decodePair
         (restorePrefix (choose a T Pm.1 Pm.2) Pm.1)
         (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2) := fun _ => rfl
     have hpt : ∀ ch : LiteralTranscript.Challenge,
@@ -122,7 +122,7 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
           (restore (choose a T) (P, m, ch)).1
           (restore (choose a T) (P, m, ch)).2.1 T
           (restore (choose a T) (P, m, ch)).2.2) =
-        indicator (ordEvent (setBad ((fun Pm => readR decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) (SR n) (P, m)) ch) := by
+        indicator (ordEvent (setBad ((fun Pm : ErasedPrefix × ErasedMessage => readR decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) (SR n) (P, m)) ch) := by
       intro ch
       apply indicator_iff
       simp only [restore, classifier40]
@@ -139,7 +139,7 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
         cases r <;> exact Iff.rfl
       | queries _ => exact Iff.rfl
     simp only [hpt]
-    have h := round_unified_density ((fun Pm => readR decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) (SR n) (SR_card n) AspisRows40.FinalByte.p
+    have h := round_unified_density ((fun Pm : ErasedPrefix × ErasedMessage => readR decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2))) (SR n) (SR_card n) AspisRows40.FinalByte.p
       AspisRows40.FinalByte.hD n P m (by omega)
       (AspisRows40.Final.messageValid_final n hlo _)
       (AspisRows40.Protocol.final_sigma_rho n (by omega))
