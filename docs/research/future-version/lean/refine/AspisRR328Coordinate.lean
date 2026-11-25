@@ -65,11 +65,13 @@ theorem commit_coordinate (node : NodeAddress) (x : Public) (h : History) (r : S
     simp only [Round321.sharedLog,Round321.rawExecute,SRun.erase,split,List.flatMap_append,
       List.flatMap_cons,SEvent.erase,List.foldl_append,List.foldl_cons]
     change h.log ++ _ = _
+    simp only [List.foldl_cons,List.foldl_nil] at extension
+    simp only [List.foldl_nil]
     rw [extension]
     simp only [Round320.eventStep,Round320.frameAddress,← Leaf.address,readOne,answer,
       List.append_assoc,List.singleton_append]
   rw [logs,← len]
-  simp only [List.take_append, List.take_length, Nat.sub_self, List.take_zero, List.append_nil]
+  simp only [split,List.take_append, List.take_length, Nat.sub_self, List.take_zero, List.append_nil]
   rw [← width']
   simp only [List.getElem?_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
     List.getElem?_append_right (Nat.le_refl _), Nat.sub_self,List.getElem?_cons_zero]
