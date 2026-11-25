@@ -79,7 +79,7 @@ theorem campaign_inside_challenge_binding {s n k : Nat} (c : Nat)
     x = v.publicInput ∨ BinCombinedMerkleCollision.Coll iv Q
       (eval H (erase (campaign sample code nc pc D decision C))) := by
   let T := campaign sample code nc pc D decision C
-  obtain ⟨otherRoot,otherPayload,phase,at,valid,_,otherChain⟩ :=
+  obtain ⟨otherRoot,otherPayload,phase,phaseIndex,valid,_,otherChain⟩ :=
     campaign_visit_chained c sample code provider chained nc pc D decision C H v member
       idx state answer inside
   have decomposition := campaign_visit_decomposition c sample code provider nc pc D decision C H v member
@@ -92,7 +92,7 @@ theorem campaign_inside_challenge_binding {s n k : Nat} (c : Nat)
     x v.publicInput (run H T).1 v.call.log
     (by intro av mem; rwa [← projection])
     (by intro av mem; rw [← projection]; exact included av mem)
-    root otherRoot payload otherPayload d.val j at phase state state
+    root otherRoot payload otherPayload d.val j phaseIndex phase state state
     (by omega) selectedChain otherChain valid rfl
 
 /-- Fixture corollary only: the code clauses hold for every input and history.
