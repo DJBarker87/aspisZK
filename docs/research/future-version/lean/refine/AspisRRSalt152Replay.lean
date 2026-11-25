@@ -23,7 +23,7 @@ theorem end_prefix_at {Private : Type} {n : Nat} (D : OrderedData Private)
         (eval H (forcedBuild D m.val (tapeOf s m.val) k.val)).1 := by
   simp only [endObservation,localEnd,AspisRR.experiment,eval_bind,
     Round87.capture_eval,eval,List.nil_append,List.append_nil,List.append_assoc]
-  exact ⟨rfl,rfl⟩
+  exact ⟨True.intro,True.intro⟩
 
 /-- At the first call this is the corrected orderedEnd itself, rather than
 the legacy sampler-then-code campaign. The submission program is arbitrary. -/
