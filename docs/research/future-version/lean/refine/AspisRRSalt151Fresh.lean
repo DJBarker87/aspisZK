@@ -51,10 +51,15 @@ theorem masked_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData Pri
         ∑ j : Fin W, mean (fun a : State =>
           if bytes a = Round123.seedSuffix (candidates z j) then (1:ℚ) else 0) := by
       convert hu using 1
-      apply mean_congr
-      intro a
-      unfold candidateScore
-      split <;> split <;> simp_all [candidateHit]
+      · apply mean_congr
+        intro a
+        unfold candidateScore
+        split <;> split <;> simp_all [candidateHit]
+      · apply Finset.sum_congr rfl
+        intro j _
+        apply mean_congr
+        intro a
+        split <;> split <;> simp_all
     apply hu'.trans
     apply (Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) =>
       Round123.uniform_seed_guess (Round123.seedSuffix (candidates z j)))).trans
