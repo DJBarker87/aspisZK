@@ -33,9 +33,12 @@ private theorem resolved_mass {Private : Type} {n : Nat} (D : OrderedData Privat
     (score : State → View Bytes State Input → ℚ) :
     lazyMean (resolvedObservation D s v m k post) (reserved D s w)
       (fun z => dataScore D shown s v m k f i r a score z.2.2) =
-      observationMass D shown s v m k f i r a post score :=
-  resolved_law (derivAddress (inventoryData D) s)
-    (RoundSalt131.derivation_inputs_distinct (inventoryData D) s distinct) v w _ _
+      observationMass D shown s v m k f i r a post score := by
+  unfold resolvedObservation reserved observationMass
+  exact resolved_law (derivAddress (inventoryData D) s)
+    (RoundSalt131.derivation_inputs_distinct (inventoryData D) s distinct) v w
+    (observationProgram D s m k post)
+    (fun z => dataScore D shown s v m k f i r a score z.2)
 
 private theorem cut_mass {Private : Type} {n : Nat} (D : OrderedData Private)
     (shown : ShowPlan) (factors : PublishFactors D shown)
@@ -53,9 +56,16 @@ private theorem cut_mass {Private : Type} {n : Nat} (D : OrderedData Private)
           (fun z => dataScore D shown s (Function.update v (coordinate m k f i) r) m k f i
             (v (coordinate m k f i)) r score z.2.2)) =
       observationMass D shown s v m k f i r r post score := by
-  rw [← Round180.captured_bind]
-  exact (observable_cut_join D shown factors s distinct v m k f i r post old fresh score).trans
-    (resolved_mass D shown s distinct v _ m k f i r r post score)
+  have captureLaw := Round180.captured_bind (payloadPrefix D v m k f)
+    (fun pre => rekey (payloadSwap v m k f i r pre.2)
+      (resolvedObservation D s (Function.update v (coordinate m k f i) r) m k post))
+    (reserved D s (Function.update v (coordinate m k f i) r))
+    (fun z : View Bytes State Observation =>
+      dataScore D shown s (Function.update v (coordinate m k f i) r) m k f i
+        (v (coordinate m k f i)) r score z.2)
+  exact captureLaw.symm.trans
+    ((observable_cut_join D shown factors s distinct v m k f i r post old fresh score).trans
+      (resolved_mass D shown s distinct v _ m k f i r r post score))
 
 /-- M2''(i): exact unnormalised no-read observable law. The selected old salt
 can be replaced by an independent uniform cell in every observable-view score.
@@ -96,7 +106,7 @@ theorem no_read_observable_law {Private : Type} {n : Nat} (D : OrderedData Priva
       apply mean_congr; intro r
       by_cases good : saltPairGood v (coordinate m k f i) r
       · rw [ite_eq_left good, ite_eq_left good]
-        simpa only [q, test, rekeyView, Function.update_self] using
+        simpa only [q, test, rekeyView, Function.update_self, reserved] using
           cut_mass D shown factors s distinct v m k f i r post good.1 good.2 score
       · rw [ite_eq_right good, ite_eq_right good]
 
