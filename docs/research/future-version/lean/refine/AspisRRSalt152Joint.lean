@@ -11,6 +11,7 @@ open OraclePortStoredExperimentC4 AspisRR.Round196
 open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt46
 open AspisRR.RoundSalt143 AspisRR.RoundSalt145 AspisRR.RoundSalt146
 open AspisRR.RoundSalt147 AspisRR.RoundSalt149 AspisRR.RoundSalt151
+attribute [local irreducible] endObservation forcedBuild
 
 private def collect {A : Type} : {r : Nat} →
     (Fin r → Program Bytes State A) → Program Bytes State (Fin r → A)
