@@ -31,7 +31,7 @@ theorem lazy_finite_union {O J : Type} [Fintype J]
   · obtain ⟨j,hj⟩ := hit
     have h := Finset.single_le_sum (f := fun j => if E j z then (1:ℚ) else 0)
       (fun _ _ => by split <;> norm_num) (Finset.mem_univ j)
-    simpa only [ite_eq_left ⟨j,hj⟩, ite_eq_left hj] using h
+    simpa only [ite_eq_left (show ∃ j, E j z from ⟨j,hj⟩), ite_eq_left hj] using h
   · rw [ite_eq_right hit]
     exact Finset.sum_nonneg (fun _ _ => by split <;> norm_num)
 
@@ -66,7 +66,9 @@ theorem leaf_before_bound {Private : Type} {n : Nat} (D : OrderedData Private)
         slotMass D shown s v m k f i r post base q.val else 0 := by
     by_cases good : saltPairGood v (coordinate m k f i) r
     · simp only [ite_eq_left good, leafBeforeMass, leafBefore, slotMass]
-      exact lazy_finite_union _ _ _
+      exact lazy_finite_union (observationProgram D s m k post) (reserved D s v)
+        (fun q : Fin Z => fun z => leafStep D shown s v m k f i r
+          (cutObservation base q.val z.2))
     · simp only [ite_eq_right good, Finset.sum_const_zero, le_refl]
   calc
     _ ≤ mean (fun v : Values n => mean (fun r : State =>
