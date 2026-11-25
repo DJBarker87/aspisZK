@@ -74,11 +74,11 @@ theorem decodes_r1_protocol_iv :
     rw [transcript_first33 D (AspisRows40.Protocol.protocol D).extract _ H _ _ n (by omega),
       LiteralByteProtocol.transcript_eq, LiteralByteProtocol.transcript_eq]
   have words := r1_choose_agrees D P H _ Q ha budget bad coll n hi a first
-  change let chosen := AspisRR.RoundKS95.choose AspisRR.RoundKS23.node a
+  change (let chosen := AspisRR.RoundKS95.choose AspisRR.RoundKS23.node a
     (tableBefore emptyTable run.1 a)
     (LiteralTranscript.erasePrefix (transcriptR33 (pr D) i.stored H i.statement i.proof n))
-    (LiteralTranscript.erase (i.proof n))
-    chosen.c1 = w.c1 ∧ (2 ≤ n → chosen.c2 = w.c2) ∧ (30 ≤ n → chosen.final = w.final) at words
+    (LiteralTranscript.erase (i.proof n));
+    chosen.c1 = w.c1 ∧ (2 ≤ n → chosen.c2 = w.c2) ∧ (30 ≤ n → chosen.final = w.final)) at words
   rw [tab, preEq] at words
   obtain ⟨own,pend,g,hd,follow⟩ := RWireRawLiteralDecoderRestore.decodes_and_follows D
     (fun _ _ => true) H i.statement i.proof format.1 (eval H (canon P)).1
