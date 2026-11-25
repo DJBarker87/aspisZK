@@ -29,7 +29,7 @@ theorem blocksAt_boundary {Seed : Type}
   | ask a f ih =>
       simp only [countedSegmentAt,eval] at hi ⊢
       simp only [blocksAt,blockBoundary,ih (H a) _ _ _ hi,Option.map_some]
-      simp only [List.singleton_append,List.cons_append]
+      simp only [List.cons_append,List.nil_append]
   | call f ih =>
       simp only [countedSegmentAt,eval_bind,track_eval] at hi ⊢
       simp only [blocksAt,blockBoundary,ih _ _ _ _ hi,Option.map_some]
