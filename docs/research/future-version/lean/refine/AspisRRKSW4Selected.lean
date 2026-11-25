@@ -36,7 +36,7 @@ theorem selected_table_word_eq_cut_word_later (D : LiteralByteProtocol.Decoder) 
         (committedRoot p k.val)).map Prod.fst =
           AspisRR.RoundKS77.cutWord D P H p k (index q k.val pos) := by
   obtain ⟨p,q,hp,hq,_,hr⟩ := AspisRR.RoundKSW1.query_row_recovery_and_cut_words
-    recovery D P H iv Q ha budget hbad hcoll
+    AspisRR.RoundKS116.recovery_at31 D P H iv Q ha budget hbad hcoll
   refine ⟨p,q,hp,hq,?_⟩
   intro late order k pos hpos
   let m := fun j => (AspisRR.RoundKS95.recoverFromTable AspisRR.RoundKS23.node
