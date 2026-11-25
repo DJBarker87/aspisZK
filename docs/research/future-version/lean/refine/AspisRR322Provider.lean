@@ -103,7 +103,8 @@ theorem callN_law (node : NodeAddress) (tape : Nat → State) :
     obtain ⟨H,_,eq⟩ := outputs_witness _ _ ow mem
     have rep := published_replay_output node (Round196.saltsN tape h)
       (Round196.baseN h.replies.length) x h H
-    change (eval H (callCodeN node tape 0 x h)).2 = _ at rep
+    change (eval H (callCodeN node tape 0 x h)).2 =
+      Round320.replay node x h (eval H (callCodeN node tape 0 x h)).2.privateRun at rep
     rw [eq] at rep
     exact Prod.ext rep.symm rfl
   refine ⟨by omega,?_,?_⟩
