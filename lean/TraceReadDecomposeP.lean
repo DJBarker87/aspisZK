@@ -103,6 +103,9 @@ theorem helper_openings {E Ch : Type} [Field E] (c : Public F E Ch 10 64 22)
 
 def semanticPublic : R0P.Public ℚ where
   variant := .privateTransfer
+  pool := List.replicate 32 0
+  deploymentDomain := List.replicate 32 0
+  destination := none
   anchor := 0
   nullifier := 0
   assetId := 0
