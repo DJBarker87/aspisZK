@@ -59,7 +59,7 @@ theorem masked_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData Pri
         intro j _
         apply mean_congr
         intro a
-        split <;> split <;> simp_all
+        split <;> rfl
     apply hu'.trans
     apply (Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) =>
       Round123.uniform_seed_guess (Round123.seedSuffix (candidates z j)))).trans
