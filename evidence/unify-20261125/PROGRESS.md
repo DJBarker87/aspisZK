@@ -51,3 +51,17 @@ no replacement closure check has run yet. Six of the 54 static candidates drop
 from the unified closure; the other 48 await downstream compile outcomes.
 
 The ruled continuation has passed 500 additional source compiles without a new failure. The retained controller/collector remain active. The report checkpoint is not final: project sources remain pending and 13 headline audits await the walk. No new Lean repair was needed beyond U2; exploratory count remains 12/400. All U1 failed and replacement receipts are retained.
+
+U1 BinHonestStartFrames: first selected x6 attempt u1-resume-01700 used 5G/6G
+-M5500, exit 1 at reject_row_zero line 48 (kernel excessive memory), 8.63 s,
+RSS 5633740 KiB, swap 0. The expressly authorized one-off
+bin-start-frames-oneoff-1 used 7G/8G -M7000 on identical bytes, exit 0, 9.59 s,
+RSS 5957128 KiB, swap 0. Its receipt is committed. No source edit or third
+attempt. The current u1-resume controller already stored Bin as failed in its
+in-memory state before the manual replacement; it will finish independent
+work and available audits, then needs a fresh retained-object continuation
+(e.g. bin-resume) to consume the accepted Bin object and compile only remaining
+missing dependants. Do not restart while u1-resume is active. Record resources
+for both controllers. Exploratory count is now 13/400. All prior sources and
+receipts remain retained. The collector is paused at an unacknowledged I3
+receipt while this checkpoint is committed; resume it with DONE-u1-resume.

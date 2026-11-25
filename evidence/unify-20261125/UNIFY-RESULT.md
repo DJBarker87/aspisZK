@@ -1,8 +1,8 @@
-unified build: 3286 modules, 1618 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
+unified build: 3286 modules, 1711 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
 
-Tool record, nothing proved. Continuation in progress: 1668 project modules pending; 8/21 headline measurements available.
+Tool record, nothing proved. Continuation in progress: 1575 project modules pending; 8/21 headline measurements available.
 
-Source/evidence snapshot: `e6ca24e3d1c3a3509d9ffafd3cf8848657417f99`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
+Source/evidence snapshot: `b79d9f9657c0f571714ecf968504ff2043f8b5df`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
 
 Forks retained for the selection owner (three codec theorem pairs remain forks under U4 even though the pinned importer accepts matching type/levels/group metadata). Full static differences and both source texts remain in UNIFY-DIFF.tsv and FORKS.tsv. Compiler dependency chains for every historical and unified root are in CODEC-IMPORTS.tsv; actual codec object metadata is in CODEC-DECLARATIONS.tsv.
 
@@ -220,13 +220,15 @@ U1 failed/replacement receipts, side by side (all 5G/6G, swap 0; first calls -M5
 | ProverAspis.Funs | closure-00175: 134 / 129.95 s / 5122680 | emission-runner-match-1: 0 / 73.04 s / 5788484 |
 | R1Line18Geometry | closure-00402: 1 / 24.07 s / 5120880 | geometry-runner-match-1: 0 / 14.89 s / 4985768 |
 
+U1 BinHonestStartFrames one-off (identical selected x6 SHA-256 eaa6148e406b978f2ee34ad146b744d16fb11f936f7cdbde5a0f41ae7f9c049d): first u1-resume-01700, 5G/6G -M5500, exit 1, wall 8.63 s, RSS 5633740 KiB, swap 0; replacement bin-start-frames-oneoff-1, 7G/8G -M7000, exit 0, wall 9.59 s, RSS 5957128 KiB, swap 0. The isolated declaration was reject_row_zero at line 48. No source edit and no third attempt. The original continuation retains its in-memory failed state; a subsequent missing-target-only continuation consumes this accepted object.
+
 The initial two-line Aeneas/Mathlib probe failed at -M5000 (exit 134, 9.17 s, RSS 6559040 KiB, swap 0); it was isolated and never repeated. It is outside the selected project-module count. No inference about the x20 Discriminant hunk is drawn from these failures. All later first-time project targets use their recorded -M5500 recipe. BinHonestStartFrames first uses 5G/6G -M5500; a named U1 one-off alone permits 7G/8G -M7000 after a memory failure. LEDGER.tsv records whether that exception was needed.
 
 Final statuses for the 54 static candidate modules, without separate candidate compiles:
 
 | Module | Outcome | Repairs | Failed dependants | Uncompiled dependants |
 |---|---|---|---|---|
-| AspisFormal.CircleFibreRoots | pending dependant outcome | TraceReadDecomposeP | - | 860 |
+| AspisFormal.CircleFibreRoots | pending dependant outcome | TraceReadDecomposeP | - | 823 |
 | AspisRowStarts | pending dependant outcome | - | - | 609 |
 | AspisRowStarts40 | pending dependant outcome | - | - | 605 |
 | AspisRows40FinalStarts | pending dependant outcome | - | - | 703 |
@@ -253,32 +255,32 @@ Final statuses for the 54 static candidate modules, without separate candidate c
 | OraclePortStoredAdmissionC4 | pending dependant outcome | - | - | 753 |
 | OraclePortStoredProjectionC4 | pending dependant outcome | - | - | 731 |
 | OraclePortStoredReductionC7 | pending dependant outcome | - | - | 719 |
-| PublicCodecAgreement | pending dependant outcome | - | - | 830 |
-| PublicOptionShape | pending dependant outcome | - | - | 859 |
+| PublicCodecAgreement | pending dependant outcome | - | - | 822 |
+| PublicOptionShape | pending dependant outcome | - | - | 822 |
 | PublicRawAmountGuardAgreement | dropped from unified closure; no compile required | - | - | 0 |
-| PublicRawCore | pending dependant outcome | - | - | 830 |
+| PublicRawCore | pending dependant outcome | - | - | 822 |
 | PublicRawCoreAgreement | dropped from unified closure; no compile required | - | - | 0 |
-| R0P.CircleSampler | pending dependant outcome | - | - | 859 |
-| R0P.Core | pending dependant outcome | TraceReadDecomposeP | - | 860 |
+| R0P.CircleSampler | pending dependant outcome | - | - | 822 |
+| R0P.Core | pending dependant outcome | TraceReadDecomposeP | - | 823 |
 | R15WriterModel | pending dependant outcome | - | - | 783 |
 | R16CanonReduction | pending dependant outcome | - | - | 780 |
 | R16DecisionErasure | pending dependant outcome | - | - | 781 |
 | R19BudgetOriginalReads | pending dependant outcome | - | - | 808 |
-| R1PublicByteCodec | pending dependant outcome | - | - | 830 |
-| R1PublicByteCodecLaws | pending dependant outcome | - | - | 830 |
-| R1PublicCodecAgreement | pending dependant outcome | - | - | 830 |
+| R1PublicByteCodec | pending dependant outcome | - | - | 822 |
+| R1PublicByteCodecLaws | pending dependant outcome | - | - | 822 |
+| R1PublicCodecAgreement | pending dependant outcome | - | - | 822 |
 | R1PublicSourceBoundary | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRaw | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRawMap | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRawSuccess | dropped from unified closure; no compile required | - | - | 0 |
-| R1SelectedTranscriptParams | pending dependant outcome | - | - | 859 |
-| R1SemanticPublicByteBinding | pending dependant outcome | - | - | 859 |
-| R1SemanticPublicCodecComplete | pending dependant outcome | - | - | 859 |
-| R1SemanticPublicWire | pending dependant outcome | - | - | 859 |
-| R1SemanticPublicWireInjective | pending dependant outcome | - | - | 859 |
-| R1SemanticPublicWireRoundTrip | pending dependant outcome | - | - | 859 |
-| R1SemanticPublicWireSound | pending dependant outcome | - | - | 859 |
-| R1SpendDataMap | pending dependant outcome | - | - | 859 |
+| R1SelectedTranscriptParams | pending dependant outcome | - | - | 822 |
+| R1SemanticPublicByteBinding | pending dependant outcome | - | - | 822 |
+| R1SemanticPublicCodecComplete | pending dependant outcome | - | - | 822 |
+| R1SemanticPublicWire | pending dependant outcome | - | - | 822 |
+| R1SemanticPublicWireInjective | pending dependant outcome | - | - | 822 |
+| R1SemanticPublicWireRoundTrip | pending dependant outcome | - | - | 822 |
+| R1SemanticPublicWireSound | pending dependant outcome | - | - | 822 |
+| R1SpendDataMap | pending dependant outcome | - | - | 822 |
 | R1VerifierCallBudget | pending dependant outcome | - | - | 808 |
 
 SELECTION-UPDATES.tsv contains 84 landing actions: every accepted repaired/extended source with path, commit and SHA-256; every retained fork; and every dropped unified-closure row. A drop is from this privacy closure; global retention is LEAD TO CONFIRM. The selection owner should apply replacement rows and adjudicate fork rows, rather than silently replacing shared source. DecoderQueryAccounting and AeneasFromResidualCompat both drop out. None of the four extra query-accounting declarations is used (RESTRICTIONS.tsv), so no replacement wrapper or shim is added.
@@ -322,7 +324,7 @@ AMBIGUOUS (more than one copy): 1441
 ```
 Exit 3; wall 43.885 s; RSS 168816 KiB; swap 0. Repository-wide alternative source copies produce the reported ambiguity; the runner uses only the hash-checked single-source overlay. Exact diagnostics and checker hash: CLOSURE.tsv.
 
-Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 5672.781 s. Exploratory budget 12/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
+Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 5926.931 s. Exploratory budget 13/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
 
 Controller controller-final: exit 0, wall 7950.0 s, RSS 6559040 KiB, swap 0.
 
