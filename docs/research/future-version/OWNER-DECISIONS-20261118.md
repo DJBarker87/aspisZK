@@ -549,3 +549,22 @@ packaged for the soundness lane's X20 environment (14bd4af052e); new immutable d
 Fo6NnPKyNY1Kp6Sv1ix8p9icRD4frwqVXkxFiXUk9Qpv; devnet run 7 passed. This is now the wallet, client and verifier source
 of record (replacing 881b95545d0 for the client and wallet). The soundness proofs about the deployed verifier's node
 calls are still owed; nothing is claimed for them yet.
+
+## 34. An observed honest spend counts as one unit of attacker work (owner, 25 November, in the privacy lead's session, relayed)
+
+Question put to the owner as one ruling for both proof lanes (privacy and redirect resistance): how should an honest
+spend that the attacker observes be counted? Option 1, as one unit of attacker work; option 2, as a separate budget.
+The privacy lead recommended option 1 and the soundness lead agreed. The owner answered "1".
+
+Decision: in the security contract's accounting, each honest spend the attacker observes counts as one unit of attacker
+work, alongside each hash query and each submitted proof. The contract itself (D4) is unchanged.
+
+Why it was asked: each observed honest spend gives the attacker a fixed charge that does not depend on the attacker's
+own work. In the one-call privacy bound that charge is 2^-108, which is 0.0039 in units of 2^-100. For redirect
+resistance there is no number yet. Without the ruling, a many-spend figure would hold only up to a bounded number of
+observed spends.
+
+Limits:
+- It is an accounting rule, not a credit. The per-call charges still have to be proved, with their numbers.
+- A charge above one unit per call fails the 100-bit line and returns to the owner.
+- No many-spend privacy theorem exists yet.
