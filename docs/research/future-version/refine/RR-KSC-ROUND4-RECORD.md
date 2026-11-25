@@ -1,4 +1,4 @@
-Proved g1: campaign_final_of_ranges and its coefficient form, conditional exactly on the three NodeDec decoding ranges and budgets. No new event, no change to capMax or verifierCharge40. Row decoding remains open; g2 work starts with rows 10–20.
+Proved g1: campaign_final_of_ranges and its coefficient form, conditional exactly on the three NodeDec decoding ranges and budgets. No new event, no change to capMax or verifierCharge40. The g2 middle-row work is superseded by the other decoding lanes; no further decoding work is claimed here.
 
 # RR-KSC round 4: final campaign join
 
@@ -67,3 +67,7 @@ theorem campaign_coefficients_of_ranges
     (single_pass_of_ranges NodeDec _ early query late) D A k Q hQ hk hadv
 
 ```
+
+## Round-4 closeout
+
+The lead stopped g2 because decoding was closed by the other lanes. The g1 theorem campaign_final_of_ranges compiled in attempt rr-ksc-r4-join-20261125-1 (exit 0). The round-4 sources with exit-0 receipts matching their current hashes are AspisRRKSC4Join, AspisRRKSC4Witness, AspisRRKSC4Stable, AspisRRKSC4Later, AspisRRKSC4Ordinary, AspisRRKSC4Raw, AspisRRKSC4IV and AspisRRKSC4Reads. Their focused evidence is retained in RR-KSC-ROUND4-RECEIPTS.json. AspisRRKSC4Erased is an unfinished attempt and is retained as attempts/AspisRRKSC4Erased.lean.txt, outside the Lean module set. No unfinished attempt is used as proof evidence. The landing check exits 0.
