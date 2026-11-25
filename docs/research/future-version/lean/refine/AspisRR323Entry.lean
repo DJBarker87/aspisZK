@@ -96,7 +96,7 @@ theorem campOriginsAt_projection (D : LiteralByteProtocol.Decoder) (d : Decision
           (eval H (HitMass.verifier D d (RoundKSC2.originEval H (A L h)).2)).1))
         (h ++ [((RoundKSC2.originEval H (A L h)).2,
           (eval H (HitMass.verifier D d (RoundKSC2.originEval H (A L h)).2)).2)])
-      simp only [Round317.campOriginsAt,camp,eval_bind,RoundKSC2.recordOrigin_eval,OracleProgramRecording.eval_record,
+      simp only [Round317.campOriginsAt,RoundKS2.camp,eval_bind,RoundKSC2.recordOrigin_eval,OracleProgramRecording.eval_record,
         HitMass.original_eval,RoundKSC2.eraseAdv,RoundKSC2.eraseOrigin_eval,eval,List.append_nil]
       rw [← hr]
       simp only [List.append_assoc]
@@ -125,7 +125,11 @@ theorem campaign_entry_prefix (node : NodeAddress) {n k : Nat} (tape : Nat → S
   rw [projection] at hc
   have he := RoundKSC2.eraseOrigin_eval H (markedPrefix node tape C D d j)
   rw [erase_originSegmentAt] at he
-  rw [he] at hi hc
+  have inputEq := congrArg Prod.snd he
+  have logEq := congrArg Prod.fst he
+  dsimp only at inputEq logEq
+  rw [← inputEq] at hi
+  rw [← logEq] at hc
   obtain ⟨tail,ht⟩ := countedSegmentAt_verifier_prefix (Round196.sampleN tape)
     (callCodeN node tape) Round155.tape Round155.tape D d C 0 [] [] 0
     Round168.Fixed.initial [] j H inp hi
