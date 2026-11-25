@@ -24,12 +24,12 @@ theorem fin_boundDec (choose : RawLiteralDecoderDensity.WordChoice) (n : Nat) (h
     (obs : RawLiteralDecoderDensity.LiteralOutput → ℚ) (B : ℚ)
     (hfixed : ∀ (pub : UnifiedSampler.Public L) (c : Addr L), c.toBytes = a →
       ∀ ctx, Context.parse p pub.pubBytes pub.tag n c (RawBoundedTrace.table L T) = some ctx →
-      ∀ as, as.length = (Final.missing p (RawBoundedTrace.table L T) ctx).length →
+      ∀ ans, ans.length = (Final.missing p (RawBoundedTrace.table L T) ctx).length →
         independentMean
-          (UnifiedSampler.samp p hD n (Final.prefixOf p pub (RawBoundedTrace.table L T) ctx as)
+          (UnifiedSampler.samp p hD n (Final.prefixOf p pub (RawBoundedTrace.table L T) ctx ans)
             (.payload ctx.message)).toProgram
           (fun w => obs (RawLiteralDecoderDensity.restore (choose a T)
-            (Final.prefixOf p pub (RawBoundedTrace.table L T) ctx as, .payload ctx.message, w.2)))
+            (Final.prefixOf p pub (RawBoundedTrace.table L T) ctx ans, .payload ctx.message, w.2)))
           ≤ B) :
     blaw g obs own pend ≤ B := by
   unfold finOf at hd
@@ -60,7 +60,7 @@ theorem fin_boundDec (choose : RawLiteralDecoderDensity.WordChoice) (n : Nat) (h
               obtain ⟨rfl, rfl, rfl⟩ := hd
               rw [BackgroundLawMap.blaw_map, RawBackgroundCompletion.blaw_eq]
               exact Final.component_bound p hD pub n hlo ac.val (RawBoundedTrace.table L T)
-                s ps g0 hcomp _ B (fun ctx hp as has => hfixed pub ac.val hb ctx hp as has)
+                s ps g0 hcomp _ B (fun ctx hp ans has => hfixed pub ac.val hb ctx hp ans has)
 
 open LiteralDecoderEnrichment CanonicalCutEnrichedTranscript RawLiteralDecoderDensity in
 theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : Codec) (n : Nat) (hlo : 33 ≤ n) (hhi : n < 40)
