@@ -120,7 +120,7 @@ theorem information_or_terminal (node : NodeAddress) (D : LiteralByteProtocol.De
         (List.mem_map.mpr ⟨(l.address,l.label),logged,rfl⟩)).trans (consistent _ logged).symm
     rw [address] at label
     simpa only [Semantics.terminal,AspisRR.experiment,HitMass.original_eval,
-      eval_bind,eval,List.nil_append,label] using mem
+      eval_bind,eval,List.nil_append,List.append_nil,label] using mem
   · simpa only [owner] using known
 
 #print axioms blocksAt_verifiers
