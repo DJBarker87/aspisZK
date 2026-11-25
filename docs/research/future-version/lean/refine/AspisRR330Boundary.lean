@@ -62,9 +62,10 @@ theorem stopBefore_roots {O : Type} (node : NodeAddress)
       simp [stopBefore,run]
     | succ i => exact ih (H a) _ calls i cut
   | visit x h c next ih =>
+    change (Round72.cuts H next log (calls ++ [⟨x,h,c,(run H next).1⟩]))[i]? = some f at cut
     have result := ih log (calls ++ [⟨x,h,c,(run H next).1⟩]) i cut
     simpa only [stopBefore,run,List.flatMap_cons,List.flatMap_append,List.flatMap_singleton,
-      List.append_assoc] using result
+      List.flatMap_nil,List.nil_append,List.append_assoc] using result
 
 /-- The stopped prefix has a conventional outcome solely to use the stable
 observer interface. Its source queries and completed calls are the actual
@@ -84,7 +85,7 @@ theorem genNK_cut_own (node : NodeAddress) {n k : Nat}
     Round321.own node (cutTrace node tape C D decision i outcome)
       (eval H (erase (cutTrace node tape C D decision i outcome))) =
       f.beforeCalls.flatMap (fun v => (Round321.drawn node v.publicInput v.history v.call).roots) := by
-  rw [Round37.produced_at]
+  rw [Round321.own,Round37.produced_at]
   have roots := stopBefore_roots node H (genNK node tape C D decision) [] [] i f cut
   simp only [List.flatMap_nil,List.nil_append] at roots
   rw [cutTrace,Round97.run_seq]
