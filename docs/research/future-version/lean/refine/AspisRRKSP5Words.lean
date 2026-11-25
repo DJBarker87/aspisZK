@@ -77,10 +77,10 @@ theorem r1_choose_agrees (D : LiteralByteProtocol.Decoder) (P : Prover)
   have order (c : Nat) (hc : c ≤ n) (bound : c ≤ 31) :
       firstIdx (f c) run.1 ≤ firstIdx a run.1 := by
     have ea := frame_eq_first D (canon P) H n hi a first
-    change f n = a at ea
+    have eaF : f n = a := ea
     by_cases eq : c = n
     · subst c
-      rw [ea]
+      rw [eaF]
     · by_cases hn : n ≤ 31
       · have before := AspisRR.RoundKS115.rows_before D (canon P) H iv Q ha budget bad c n
           (by omega) hn
