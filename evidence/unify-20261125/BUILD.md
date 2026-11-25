@@ -370,3 +370,38 @@ and joint correction receipts both passed; no per-root source was recompiled
 once accepted. RECIPE-CHECK-cert.json retains the original 3573-source export
 receipt and adds the ten-wrapper git-object delta check. Imports and declared
 statements are unchanged, so the certificate-root closure check is reused.
+
+PLAIN-TREE RECONSTRUCTION (preparation; no Lean execution in this pass)
+
+With a landing tree containing the selected tip paths, selection table, base
+recipe and this evidence directory, run the source-only check first:
+
+```
+python3 TREE/evidence/unify-20261125/tools/tree_runner.py --tree TREE --preflight-only
+```
+
+For a reconstruction use a new output directory and the base inputs explicitly:
+
+```
+python3 TREE/evidence/unify-20261125/tools/tree_runner.py --tree TREE \
+  --base-root BASE_ROOT --aeneas-direct AENEAS_DIRECT \
+  --packages-root PACKAGES_ROOT --output NEW_OUTPUT \
+  --admission TURN_SH --revision SOURCE_LABEL
+```
+
+BASE_ROOT names the base environment; AENEAS_DIRECT is its complete Aeneas
+object directory and PACKAGES_ROOT holds package subdirectories. Their exact
+locations are explicit, not inferred from BASE_ROOT. The runner prints its
+search path and checks the recorded Aeneas hashes and, when present, the base
+recipe's effective object index. It checks all selected source hashes before
+compilation, checks the declared order against imports, requires a new output
+outside the input tree, and uses the pinned toolchain on PATH. Each target is
+admitted through TURN_SH and run in a swap-free systemd scope. It pauses below
+64 GiB free and never deletes data. It writes LEDGER-fresh.tsv and, after both
+audits, HEADLINE-DIFF-fresh.tsv in NEW_OUTPUT. Audit differences cause failure.
+FRESH-READS.tsv lists the 14 non-selected files read from the landing tree;
+external runtime inputs are the admission script, systemd-run, time, timeout,
+the pinned Lean toolchain and the library objects enumerated by the base index.
+The runner also reads its own newly written timing and audit output files.
+No other option file or shim is read from the landing tree. The plain-tree
+reconstruction itself has not yet run and is the next host task.
