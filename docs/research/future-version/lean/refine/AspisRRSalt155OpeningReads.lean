@@ -45,14 +45,17 @@ theorem append_opening_reads (node : NodeAddress) (x : Public)
     (es : List SEvent) (ls : List Leaf) :
     reads node x (es ++ ls.map (fun l => .ordinary (.opening l))) =
       reads node x es ++ ls.map (fun l => (l.address,l.label)) := by
-  induction ls with
-  | nil => simp [reads]
-  | cons l ls ih =>
-    simp only [reads, List.flatMap_append, List.map_cons, List.flatMap_cons,
-      List.flatMap_nil, SEvent.erase, Round320.eventReads, List.nil_append,
-      List.append_nil, List.map_map, Function.comp_def] at ih ⊢
-    simp only [List.append_assoc] at ih ⊢
-    simpa using ih
+  have onlyOpen : reads node x (ls.map (fun l => .ordinary (.opening l))) =
+      ls.map (fun l => (l.address,l.label)) := by
+    induction ls with
+    | nil => rfl
+    | cons l ls ih =>
+      simpa only [reads, List.map_cons, List.flatMap_cons, List.flatMap_nil,
+        SEvent.erase, Round320.eventReads, List.append_nil, List.cons_append] using
+        congrArg (List.cons (l.address,l.label)) ih
+  change ((es ++ ls.map (fun l => .ordinary (.opening l))).flatMap SEvent.erase).flatMap _ = _
+  rw [List.flatMap_append, List.flatMap_append]
+  exact congrArg (List.append (reads node x es)) onlyOpen
 
 /-- Appending a nonempty opening list cannot preserve the complete issued log.
 This is a list theorem; it does not evaluate an honest tree. -/
