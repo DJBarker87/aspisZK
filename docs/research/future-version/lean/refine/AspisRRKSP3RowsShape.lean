@@ -1,5 +1,5 @@
 import AspisRRKSP3Assembly
-import AspisR33CleanFactsCore
+import AspisRRKSP3RowsGeneric
 
 /-! Source-format prerequisites derived on the actual accepted nodeC run. -/
 set_option autoImplicit false
@@ -46,15 +46,9 @@ theorem accepted_clean_shapes (D : LiteralByteProtocol.Decoder) (P : Prover)
   · exact False.elim (hc h)
   · exact False.elim (hb h)
   obtain ⟨checks⟩ := h
-  have fmt := CleanFacts.format_of_checks D _ H _ _ checks
-  have late := FinalShape.latePayload_of_checks D _ H _ _ checks
-  have fmt0 := RWireCheckedFormat.format_of_enrich _ _ fmt
-  have late0 := (FinalShape.latePayload_enrich _ _).mp late
-  have tag := (AspisRR.RoundKS20.accepted_guard separatedNode D (canon P) H ha).1
-  change (transcriptR33 (pr D) (input (canon P) H).stored H
-    (input (canon P) H).statement (input (canon P) H).proof 40).statement.tag = 2 at tag
-  rw [AspisR33.transcript_statement] at tag
-  exact ⟨fmt0, fmt, tag, late0, late⟩
+  exact enriched_shapes_of_checks D _ H _ _ _ checks
+    (transcript_guard_tag D _ H _ _
+      (AspisRR.RoundKS20.accepted_guard separatedNode D (canon P) H ha))
 
 #print axioms accepted_clean_shapes
 end AspisRR.RoundKSP3
