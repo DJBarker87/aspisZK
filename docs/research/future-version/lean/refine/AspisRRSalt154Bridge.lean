@@ -9,7 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open OraclePortStoredExperimentC4
 open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt143
 open AspisRR.RoundSalt145 AspisRR.RoundSalt146 AspisRR.RoundSalt149
-open AspisRR.RoundSalt152
+open AspisRR.RoundSalt46 AspisRR.RoundSalt152
 
 /-- Each concrete program gets one constructor equation, without evaluation. -/
 theorem common_equation {Private : Type} {n : Nat} (D : OrderedData Private)
