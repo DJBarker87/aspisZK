@@ -5,6 +5,7 @@ Inputs are read from git objects only (run inside a clone that has the commits):
   soundness: manifest-soundness/*-resolution.json at SOUND_REV
   privacy:   compose MANIFEST.tsv, code MANIFEST.tsv, and the specification
              environment, which is exactly lean/ at SPEC_REV
+             and the certificate environment's MANIFEST.tsv (instance)
 Rules (agreed by the soundness and privacy leads, 25 November 2026):
   shared       module in both trees: the soundness canonical source
   sound-only   module only in the soundness tree: its canonical source
@@ -22,7 +23,8 @@ SOUND_REV = "b91c1d3933f"
 SOUND_DIR = "docs/research/future-version/refine/manifest-soundness"
 SOUND = ["x20-item-29", "x20-rr-ks", "x20-rr-lean", "x21-fund"]
 PRIV = [("compose", "47a33a7680e44e9b84afd39bfb719e5b3e267976", "evidence/repro-20261124/compose/MANIFEST.tsv"),
-        ("code", "84d7fb237ab0036c77be7162977b739f887f16fd", "evidence/repro-20261124/code/MANIFEST.tsv")]
+        ("code", "84d7fb237ab0036c77be7162977b739f887f16fd", "evidence/repro-20261124/code/MANIFEST.tsv"),
+        ("instance", "931f76314fea3b0b97c94ba1b5edb9f12b10e339", "evidence/repro-20261124/instance/MANIFEST.tsv")]
 SPEC = ("spec", "9c0df5bf43ebbc07f90574161d3aaedc554438d9", "lean/")
 # Privacy lead's picks for modules with two privacy sources (25 November 2026):
 # the composition environment's source.

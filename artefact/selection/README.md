@@ -5,7 +5,7 @@ Tool record, nothing proved. Module source selection for artefact/aspis-20261124
 Inputs:
 - Soundness: the four resolution manifests at b91c1d3933f, under docs/research/future-version/refine/manifest-soundness/ (X20 RR-LEAN, X20 RR-KS, X20 with the item-29 package, X21 fund).
 - Privacy: the code-level environment at 84d7fb237ab and the composition environment at 47a33a7680e, evidence/repro-20261124/{code,compose}/MANIFEST.tsv, and the specification environment, which is exactly lean/ on codex/pv-ptheory-20261118 at 9c0df5bf43e (35 modules: 18 of its own, 17 byte-identical to the composition or code selection).
-- The certificate environment is not yet included; its manifest will be evidence/repro-20261124/instance/MANIFEST.tsv.
+- The certificate environment at 931f76314fe, evidence/repro-20261124/instance/MANIFEST.tsv (2,240 modules: 2,004 already selected from the other inputs, 236 added as privacy-only rows, 234 AspisPrivacyCertificate modules, AspisPrivacyInstance48P and ComposeReplayXvs). Adding it changes no previously selected source; 37 modules previously labelled sound-only are now labelled shared, with the same soundness source. The module counts in the table below predate this addition: shared 1,642, sound-only 2,601, privacy-only 1,993.
 
 Rules, agreed by the soundness and privacy leads on 25 November 2026:
 
