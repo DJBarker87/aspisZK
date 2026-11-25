@@ -20,4 +20,6 @@ W4 performed last, compile-free, in `RR-LEAN-ROUND324-SCOPE.md`. Neither request
 
 Stopped at the W2-to-W3 event-composition boundary after the exact indexed freshness and summed identities, plus the node-parametric event inclusion. Next: connect the required terminal failure observable to that node-parametric event without an unproved raw-extractor or old-observer equality, integrate under the actual execution law, and compose the terminal residuals with the accepted seed-averaged campaign bound. The real program and any bit figure are out of scope.
 
+landing check exits 0.
+
 Status: target not yet established.
