@@ -34,10 +34,10 @@ def observationBody (honest : Program Bytes State Exit)
   bind (Round87.capture honest) fun p =>
   bind (Round87.capture (post p)) fun z => .done (b,c.2.exit,z)
 
-def commonBody (prefix : Program Bytes State (Outcome × Bool))
+def commonBody (head : Program Bytes State (Outcome × Bool))
     (diagnostics : Fin 8 → Program Bytes State Observation) :
     Program Bytes State RoundSalt153.CommonObservation :=
-  RoundSalt153.joined (Round87.capture prefix) diagnostics
+  RoundSalt153.joined (Round87.capture head) diagnostics
 
 /-- This is checked while every program being evaluated is a variable. -/
 theorem constructor_bridge (honest : Program Bytes State Exit)
@@ -52,7 +52,7 @@ theorem constructor_bridge (honest : Program Bytes State Exit)
   have exits := congrArg Prod.snd projection
   dsimp only [projectCallView] at exits
   simp only [RoundSalt153.selected, commonBody, RoundSalt153.joined_at,
-    Round87.capture_eval, localBody, observationBody, endBody, eval_bind, eval, exits]
+    Round87.capture_eval, localBody, observationBody, endBody, eval_bind, eval, exits, List.append_nil, List.append_assoc]
 
 private theorem assoc {A B C : Type} (p : Program Bytes State A)
     (f : A → Program Bytes State B) (g : B → Program Bytes State C) :
@@ -60,7 +60,7 @@ private theorem assoc {A B C : Type} (p : Program Bytes State A)
   induction p with
   | done a => rfl
   | ask a next ih =>
-    simp only [bind]
+    simp only [AspisV8R19.OracleProgramOps.bind]
     congr 1
     funext v
     exact ih v
@@ -72,7 +72,7 @@ theorem experiment_factor (honest : Program Bytes State Exit)
     AspisRR.experiment dec decision
       (bind (Round87.capture honest) fun p => bind (post p) fun f => .done (out f)) =
     localBody honest post (fun f => AspisRR.experiment dec decision (.done (out f))) := by
-  simp only [AspisRR.experiment, localBody, assoc, bind]
+  simp only [AspisRR.experiment, localBody, assoc, AspisV8R19.OracleProgramOps.bind]
 
 /-- The build projection, with the terminal experiment still a variable. -/
 theorem constructor_build (honest : Program Bytes State Exit)
