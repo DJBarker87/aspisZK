@@ -61,18 +61,18 @@ theorem query_choose_eq (D : LiteralByteProtocol.Decoder) (P : Prover)
   have target0 : AspisRR.RoundKS60.nodeCTarget 2 (f 0) = some r0 := by
     rw [fe 0 (by omega)]
     simpa only [AspisRR.RoundKS60.nodeCTarget, show (2 : Fin 5).val ≠ 0 by decide,
-      show (2 : Fin 5).val ≠ 1 by decide, if_false, BinRawByteCollisionTargets.pred_tail,
-      RawByteCollisionTargets.pred_tail] using root0
+      show (2 : Fin 5).val ≠ 1 by decide, ite_false, BinRawByteCollisionTargets.pred_tail,
+      RawByteCollisionTargets.pred_tail, BinRawByteCollisionTargets.trailing, RawByteCollisionTargets.trailing] using root0
   have target2 : AspisRR.RoundKS60.nodeCTarget 2 (f 2) = some r2 := by
     rw [fe 2 (by omega)]
     simpa only [AspisRR.RoundKS60.nodeCTarget, show (2 : Fin 5).val ≠ 0 by decide,
-      show (2 : Fin 5).val ≠ 1 by decide, if_false, BinRawByteCollisionTargets.pred_tail,
-      RawByteCollisionTargets.pred_tail] using root2
+      show (2 : Fin 5).val ≠ 1 by decide, ite_false, BinRawByteCollisionTargets.pred_tail,
+      RawByteCollisionTargets.pred_tail, BinRawByteCollisionTargets.trailing, RawByteCollisionTargets.trailing] using root2
   have target30 : AspisRR.RoundKS60.nodeCTarget 3 (f 30) = some v30.1 := by
     rw [fe 30 (by omega)]
     simpa only [AspisRR.RoundKS60.nodeCTarget, show (3 : Fin 5).val ≠ 0 by decide,
-      show (3 : Fin 5).val ≠ 1 by decide, if_false, BinRawByteCollisionTargets.pred_middle,
-      RawByteCollisionTargets.pred_middle] using root30
+      show (3 : Fin 5).val ≠ 1 by decide, ite_false, BinRawByteCollisionTargets.pred_middle,
+      RawByteCollisionTargets.pred_middle, BinRawByteCollisionTargets.fixed, RawByteCollisionTargets.fixed] using root30
   have order (c : Nat) (hc : c < 31) : firstIdx (f c) run.1 ≤ firstIdx a run.1 := by
     have before := AspisRR.RoundKS115.rows_before D (canon P) H iv Q ha budget bad c 31 hc (by omega)
     have ea := frame_eq_first D (canon P) H n hi a first
@@ -96,7 +96,7 @@ theorem query_choose_eq (D : LiteralByteProtocol.Decoder) (P : Prover)
   have e30 (q : Fin 65536) := nodeC_table_later iv Q H run (FS.eval_consistent H _)
     budget bad coll (f 30) a (order 30 (by omega)) 3 v30.1 (read 30 (by omega)) target30
     0x72 128 (BinMultiproof.slots 18 q.val)
-  have prefix : transcriptR33 (pr D) i.stored H i.statement i.proof n =
+  have preEq : transcriptR33 (pr D) i.stored H i.statement i.proof n =
       (LiteralByteProtocol.protocol D).transcript H i.statement i.proof n := by
     rw [transcript_first33 D (AspisRows40.Protocol.protocol D).extract _ H _ _ n (by omega),
       LiteralByteProtocol.transcript_eq, LiteralByteProtocol.transcript_eq]
@@ -104,7 +104,7 @@ theorem query_choose_eq (D : LiteralByteProtocol.Decoder) (P : Prover)
     (LiteralTranscript.erasePrefix (transcriptR33 (pr D) i.stored H i.statement i.proof n))
     (LiteralTranscript.erase (i.proof n)) = _
   unfold AspisRR.RoundKS95.choose
-  rw [prefix, LiteralTableChoiceRun.c1_root D H i.statement i.proof n r0 w0 h0,
+  rw [preEq, LiteralTableChoiceRun.c1_root D H i.statement i.proof n r0 w0 h0,
     LiteralTableChoiceRun.c2_root D H i.statement i.proof n (by omega) b2 w2 r2 h2 hp2,
     LiteralTableChoiceRun.final_root D H i.statement i.proof n (by omega) b30 w30 v30 h30 hp30]
   unfold AspisRR.RoundKS79.wordsFromRun
