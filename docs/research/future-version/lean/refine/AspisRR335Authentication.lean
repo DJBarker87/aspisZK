@@ -178,8 +178,8 @@ theorem campaign_submission_shared_prefix (node : NodeAddress) {n k : Nat} (tape
     have fullSplit : blocksAt sample (callCodeN node tape) nc pc D d H C 0 Round168.Fixed.initial = before ++ KBlk.call S CL v ::
         (between ++ KBlk.sub L inp ok V :: post) := by
       simpa only [preEq,List.append_assoc,List.cons_append] using split
-    have suffix := Round328.blocksAt_call_after (Round196.sampleN tape) (callCodeN node tape)
-      Round155.tape Round155.tape D d H C 0 Round168.Fixed.initial
+    have suffix := Round328.blocksAt_call_after sample (callCodeN node tape)
+      nc pc D d H C 0 Round168.Fixed.initial
       before (between ++ KBlk.sub L inp ok V :: post) S CL v fullSplit
     have vm := campaign_submission_call_member node tape sample nc pc C D d H pre post L V inp ok split v member
     have actual := campaign_visit_decomposition _ sample (callCodeN node tape) (callN_provider node tape) nc pc D d C H v vm
@@ -214,7 +214,6 @@ theorem campaign_submission_leaf_read (node : NodeAddress) {n k : Nat} (tape : N
     event t l fallback pole commit origin atEvent received
   obtain ⟨tail,logPrefix⟩ := campaign_submission_shared_prefix node tape sample nc pc C D d H pre post L V inp ok split v member
   refine ⟨fallback,pole,commit,origin,atEvent,received,?_⟩
-  change (submissionObservation pre L V inp ok).1[Semantics.readOffset node v event]? = _
   change (Round321.sharedLog node v.publicInput v.history v.call.privateRun)[Semantics.readOffset node v event]? = _ at coordinate
   rw [logPrefix,List.getElem?_append_left (List.getElem?_eq_some_iff.mp coordinate).1]
   exact coordinate
