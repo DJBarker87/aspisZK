@@ -1,4 +1,5 @@
 import AspisRRSalt153Common
+import AspisRRSalt152Joint
 
 set_option autoImplicit false
 set_option diagnostics true
@@ -20,6 +21,8 @@ theorem pair_step {A B : Type} (x : A) (y : B) (z : A × B)
   Prod.ext hx hy
 #print pair_step
 
+/- Minimal guard reproducer, compiled at bc0dd09910e. The inactive text is
+retained so this diagnostic module itself has a clean checked form.
 /-- Isolated conversion from the two compiled components to their product. -/
 theorem common_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
     (s : Fin (8*n) → NZ) (m : Fin n) (k : Fin 8) (H : Bytes → State)
@@ -29,7 +32,9 @@ theorem common_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
   show_term
     exact Prod.ext (end_observation_at D s m k H post dec).symm
       (end_prefix_at D s m k H post dec).1.symm
-#print common_selected_at
-#print axioms common_selected_at
+-/
+#print axioms pair_step
+set_option pp.privateNames true in
+#print AspisRR.RoundSalt152.jointEnd
 end AspisRR.RoundSalt154.KernelProbe
 end
