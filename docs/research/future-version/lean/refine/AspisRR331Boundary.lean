@@ -112,7 +112,7 @@ theorem submissionTraceAt_counted {Seed : Type}
       subst inp
       simp only [submissionTraceAt,Round97.run_seq,run_subRun,Round155.run_lift,track_eval,run,
         List.map_nil,List.nil_append,List.append_nil,countedSegmentAt,eval_bind,eval]
-      exact ⟨rfl,True.intro,True.intro⟩
+      trivial
     | succ i =>
       simp only [countedSegmentAt,eval_bind,track_eval] at present ⊢
       obtain ⟨log,input,verdict⟩ := ih _ j xs hs _ _ i present
