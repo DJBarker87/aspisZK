@@ -41,8 +41,8 @@ open AspisR1.BinMerkleLeafRecovery AspisR1.BinMerkleRecordedLog
         have fill : fillChild slot cs digest = cs := by
           funext j
           by_cases eq : j = slot
-          · subst j; simp only [fillChild, ↓reduceIte, hd]
-          · simp only [fillChild, eq, ↓reduceIte]
+          · subst j; simp [fillChild, hd]
+          · simp [fillChild, eq]
         obtain ⟨path, fold, reads⟩ := ih parent hw
         refine ⟨.cons cs path, ?_, ?_⟩
         · simpa only [AspisRR.RoundKS23.fold, fill, hp] using fold
