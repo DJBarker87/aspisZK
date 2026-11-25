@@ -150,3 +150,14 @@ the exact checker on all nineteen distinct root files in one command and
 records its exit, three summary lines, source revision, checker hash and local
 resource measurements in the one consolidated CLOSURE.tsv. Do not repeat an
 unchanged source closure check. The checker has not run yet in this pass.
+
+Once the original controller's DONE marker exists, stage the committed
+`tools/final_status.py` and run it through turn.sh in a 1G/2G, swap-0 metadata
+scope, with METADATA_REVISION set to the commit containing that script. It
+reads the original controller's SUMMARY and time receipt, counts retained
+objects, and emits portable controller/metadata rows for LEDGER.tsv plus the
+completion summary. It does not compile or clean up anything. Controller
+resources include its child targets and therefore overlap target metrics;
+report controller wall separately from the sum of target wall times. The
+controller's initial source revision comes from its first immutable receipt;
+per-target source and runner revisions remain individually pinned in LEDGER.
