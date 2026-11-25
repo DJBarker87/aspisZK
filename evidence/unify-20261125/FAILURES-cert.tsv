@@ -567,3 +567,16 @@ UnifyCertAudit_AspisPrivacyCertificate62j	cert-audit-AspisPrivacyCertificate62j	
                 guard4 allocateWeights allocateEvaluation)
               store publish0 pc y) ∧
           ¬PTOP.AspisPrivacyCertificate58cP."
+UnifyCertAudit_AspisPrivacyCertificate62q1	cert-audit-AspisPrivacyCertificate62q1	1	"$W/src/UnifyCertAudit_AspisPrivacyCertificate62q1.lean:4:0: error: Unknown option `pp.width`
+  (store : PVSim.Prelude.Store) (publish0 : PVSim.Causal.Publication → Pi)
+  (guard : PVSim.Causal.sourcePublicCheck s0.publicInput = true)
+  (c2width :
+    ∀ (r : PVSim.Prelude.Ready) (hs : List PVSim.Semantic.Q) (i : ℕ),
+      List.length ((PVSim.Causal.backbone21 s0).encodeC2 r hs i) = 128)
+  (reads :
+    PTOP.ComposeTerminal31P.Observation31
+        (Pi × List (AspisV8R19.DuplexFrames.Bytes × AspisV8R19.SourceDuplexStep.State)) →
+      List (AspisV8R19.DuplexFrames.Bytes × AspisV8R19.SourceDuplexStep.State)) :
+  PTOP.AspisPrivacyCertificate39P.WholeCallCover39 (fun b => b = s0.publicInput.pubBytes) reads
+    (PTOP.AspisPrivacyCertificate62.sim62 s0 store publish0) (fun x x_1 => Finset.univ) fun j i =>
+    PTOP.AspisPrivacyCertificate57fP.windows57 (List.length s0.publicInput.pubBytes) j i"
