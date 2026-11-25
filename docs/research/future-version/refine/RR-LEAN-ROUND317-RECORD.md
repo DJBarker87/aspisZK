@@ -214,7 +214,7 @@ theorem node_singleton_route_zero (L : List (Bytes × State)) (T : Table Bytes S
 
 Validation: focused X20 compiles and axiom audits only. Every new source has a clean exit-0 receipt in `RR-LEAN-ROUND276-RECEIPTS.json`; the accepted axiom set is `[propext, Classical.choice, Quot.sound]`. The unchanged `AspisRRKS9Counter.lean` dependency was compiled into this lane's overlay because its object was missing. Other compiled imports were reused; no full regression was repeated. Two concrete canonical-decoding conversion attempts reached the recursion limit; replacing that conversion with a generic canonical-address lemma succeeded without raising any limit. All jobs used the recorded 8 GiB cap and no swap. No background job remains.
 
-Landing check pending.
+Landing check exits 0.
 
 Status: target not yet established.
 
