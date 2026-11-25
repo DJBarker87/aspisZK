@@ -37,7 +37,8 @@ theorem recorded_first_chain {O : Type} (T : Trace SRun O) (H : Bytes → State)
         some (buildAddress H x root payload m,buildState H x root payload m) := by
     have mem := rec _ (buildAddress_mem H x root payload m)
     obtain ⟨value,first⟩ := Round95.firstIdx_read _ _ (List.mem_map.mpr ⟨_,mem,rfl⟩)
-    have same := (consistent _ (List.mem_of_getElem? first)).trans (consistent _ mem).symm
+    have same : value = buildState H x root payload m :=
+      (consistent _ (List.mem_of_getElem? first)).trans (consistent _ mem).symm
     simpa only [same] using first
   induction n with
   | zero => exact .start _ _ (atFirst 0 recorded)
@@ -70,7 +71,9 @@ theorem chain_initial_target_before_cut {O : Type} (T : Trace SRun O)
   have len := (Round73.indexed_cut H T [] [] i f cut).1
   simp only [List.length_nil,Nat.zero_add] at len
   rw [whole,List.getElem?_append_left (by omega : idx < f.beforeLog.length)] at read
-  exact ⟨answer,List.mem_of_getElem? read,Round79.initial_root_target x root⟩
+  refine ⟨answer,List.mem_of_getElem? read,?_⟩
+  rw [BinRawByteCollisionTargets.pred_tail]
+  exact BinRawByteCollisionTargets.trailing_frame _ root
 
 /-- The inside-call case at an actual indexed cut, using unordered canonical
 receipts instead of an assumed selected chronological chain. -/
