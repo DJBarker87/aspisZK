@@ -14,7 +14,7 @@ open AspisRR.RoundSalt13 AspisRR.RoundSalt15 AspisRR.RoundSalt17 AspisRR.RoundSa
 open AspisRR.RoundSalt143 AspisRR.RoundSalt144 AspisRR.RoundSalt145 AspisRR.RoundSalt146
 open AspisRR.RoundSalt147 AspisRR.RoundSalt148 AspisRR.RoundSalt149
 attribute [local instance] Classical.propDecidable
-attribute [local irreducible] mean
+attribute [local irreducible] mean observationProgram
 
 open AspisRR.RoundSalt150
 
@@ -69,15 +69,23 @@ theorem original_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData P
           else 0 else 0) := by
     apply cached_le (p s c) (reserved D s v)
     intro H
+    change ind (E s c (eval (RoundSalt147.installed D s v H) (p s c)) ∧
+        ¬ excluded s v (coordinate m k f i) r c) ≤
+      (if Function.Injective s then
+        if saltPairGood v (coordinate m k f i) r then
+          if openingData shown m k f i (eval (RoundSalt147.installed D s v H) (p s c)).2 ∧
+            candidateHit candidates (v (coordinate m k f i))
+              (eval (RoundSalt147.installed D s v H) (p s c)).2.2.2 then 1 else 0
+        else 0 else 0)
     by_cases win : E s c (eval (RoundSalt147.installed D s v H) (p s c)) ∧
         ¬ excluded s v (coordinate m k f i) r c
     · have hs : Function.Injective s := by
-        intro hn
+        by_contra hn
         exact win.2 (Or.inl (Or.inl (Or.inl hn)))
       have hp : saltPairGood v (coordinate m k f i) r := by
         constructor
-        · intro hn; exact win.2 (Or.inl (Or.inl (Or.inr hn)))
-        · intro hn; exact win.2 (Or.inl (Or.inr (Or.inr hn)))
+        · by_contra hn; exact win.2 (Or.inl (Or.inl (Or.inr hn)))
+        · by_contra hn; exact win.2 (Or.inl (Or.inr (Or.inr hn)))
       have hit : openingData shown m k f i
           (eval (RoundSalt147.installed D s v H) (p s c)).2 ∧
           candidateHit candidates (v (coordinate m k f i))
@@ -86,8 +94,8 @@ theorem original_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData P
         dsimp only [E, candidateEvent] at he
         rw [observed_salt_at D s hs] at he
         exact he
-      simp only [ind,if_pos win,if_pos hs,if_pos hp,if_pos hit]
-    · simp only [ind,if_neg win]
+      simp only [ind,ite_eq_left win,ite_eq_left hs,ite_eq_left hp,ite_eq_left hit]
+    · simp only [ind,ite_eq_right win]
       split <;> (try split) <;> (try split) <;> norm_num
   have good : installedMean (inventoryData D) p
       (fun s v r c z => ind (E s c z ∧ ¬ excluded s v (coordinate m k f i) r c)) ≤
@@ -97,12 +105,13 @@ theorem original_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData P
       (fun r => mean_mono (localBound s v r))))
     simpa only [p, mean_const, goodCandidateMass, reserved] using b
   have bound := good_candidate_bound D shown factors m k f i post candidates base Z budget
-  dsimp only [p,E] at accounted
-  simp only [mean_const] at accounted
-  change originalCandidateMass D shown m k f i post candidates ≤ _ at accounted
-  have finish := accounted.trans (add_le_add_right
-    (add_le_add_right (add_le_add_right (good.trans bound) _) _) _)
-  simpa only [seedTwo,saltTwo,RoundSalt131.derivation_count,entropyTerm] using finish
+  have accounted' : originalCandidateMass D shown m k f i post candidates ≤
+      installedMean (inventoryData D) p
+        (fun s v r c z => ind (E s c z ∧ ¬ excluded s v (coordinate m k f i) r c)) +
+        seedTwo n + saltTwo n + entropyTerm n := by
+    simpa only [p,E,mean_const,originalCandidateMass,seedTwo,saltTwo,
+      RoundSalt131.derivation_count,entropyTerm] using accounted
+  linarith
 
 #print axioms original_candidate_bound
 end AspisRR.RoundSalt151
