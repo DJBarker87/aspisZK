@@ -71,7 +71,7 @@ theorem weight_domain (dec : AspisRows40.Starts.BDec) (domain : SameDomain dec)
   | nil => rfl
   | cons x xs ih =>
     rcases x with ⟨a,v⟩
-    simp only [decoderFirstWeight, domain a T, ih]
+    simp only [decoderFirstWeight, ne_eq, domain a T, ih]
 
 #print axioms r1_none
 #print axioms fin_none
