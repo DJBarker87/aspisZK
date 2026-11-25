@@ -18,7 +18,7 @@ private theorem cached_eval_le {O : Type} (p : Program Bytes State O)
     (t : Table Bytes State) (f g : View Bytes State O → ℚ)
     (bound : ∀ H, f (eval (complete t H) p) ≤ g (eval (complete t H) p)) :
     lazyMean p t f ≤ lazyMean p t g := by
-  rw [Round179.cached_program_law, Round179.cached_program_law]
+  rw [Round179.cached_program_law p t f, Round179.cached_program_law p t g]
   apply OracleProgramLawExt.lazyMean_le_of_eval
   intro H
   rw [Round179.cached_program_eval]
