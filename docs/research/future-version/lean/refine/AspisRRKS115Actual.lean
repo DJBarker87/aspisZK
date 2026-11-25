@@ -49,11 +49,11 @@ theorem accepted_messages (D : LiteralByteProtocol.Decoder) (P : Prover)
     change LiteralTranscript.erase ((input P H).proof row) = .payload b at msg
     rw [msg]
     cases row with
-    | zero => contradiction
-    | succ i => trivial
+    | zero => exact (hr rfl).elim
+    | succ i => exact True.intro
 
 /-- Every state-carrying address is read in the actual chain, including the
-row-zero absorb and row-26 reseed, and its exit is the next rowPrefix state. -/
+row-zero absorb and row-26 reseed, and its exit is the next prefix state. -/
 theorem actual_row_exit (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State)
     (ha : (eval H (HitMass.original D (decision separatedNode) P)).2.2 = true)
