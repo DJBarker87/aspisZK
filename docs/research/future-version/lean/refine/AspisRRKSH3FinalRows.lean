@@ -32,7 +32,8 @@ theorem accepted_final_dispatch (D : LiteralByteProtocol.Decoder) (P : Prover)
   have shape := accepted_final_shape D P H iv Q accepted budget clean collision
   dsimp only at shape
   intro n a hlo hhi hfirst
-  have hc := FinalLegacy.chain_firstCell_eq40 D _ H _ _ shape.2.2.2.2.2 n hhi
+  have hc := FinalLegacy.chain_firstCell_eq40 D (input (canon P) H).stored H
+    (input (canon P) H).statement _ shape.2.2.2.2.2 n hhi
   rw [AspisRec40.FinalLegacy.legacy_firstCell _ _ _ n (by omega) (by omega) (by omega),
     hfirst] at hc
   have hrow : AspisRows40.Starts.finalRow a = some n := by
