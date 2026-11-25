@@ -16,3 +16,9 @@ So every library object the existing environments used is reproducible from the 
 What this does not establish: nothing here compiles a project module. The project environments have not been rebuilt against this root in an empty workspace; that is the next run.
 
 BASE_ROOT for project recipes: `aeneas/backends/lean` of the run's work directory. Search path: BASE_ROOT/.lake/build/lib/lean, then BASE_ROOT/.lake/packages/<name>/.lake/build/lib/lean for each package. The Cli package has no object in this root (nothing in the Aeneas library imports it).
+
+Addition, same day: step 6 of `base.sh` (`direct-three.sh`). It makes a complete Aeneas object directory, `aeneas-direct`: a copy of the lake-built Aeneas objects in which `Aeneas/Data/Discriminant`, `Aeneas/Data` and `Aeneas` are recompiled with the Lean binary directly and the recorded options. A complete directory is needed because Lean resolves a module prefix in the first search-path entry that has it. The step was run on the existing work directory of the run above, not by repeating the whole run: exit 0, 0:04 wall, peak RSS 1,381,132 KiB; the three sha256 values are the host's (61dd8f77..., 5a3c4a7d..., f53aed24...).
+
+`BASE-EFFECTIVE-OBJECTS.sha256` lists the package objects of the lake build together with the 272 objects of `aeneas-direct`. Against the library objects of the existing environments: 9,371 of 9,371 equal, none different, none absent.
+
+Search path for a project build that is to see exactly the recorded library bytes: `<work>/aeneas-direct`, then BASE_ROOT/.lake/packages/<name>/.lake/build/lib/lean for each package. A project build may instead use BASE_ROOT/.lake/build/lib/lean (the lake-built Aeneas objects); the two differ only in the three files above.

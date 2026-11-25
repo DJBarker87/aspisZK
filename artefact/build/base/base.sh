@@ -1,7 +1,8 @@
 #!/bin/bash
 # Base library environment from public pins. usage: base.sh <empty-work-directory>
 # Run inside one memory-capped scope (MemoryHigh=7G MemoryMax=8G MemorySwapMax=0). Needs elan, git, network.
-# Output: <work>/aeneas/backends/lean with its .lake tree = BASE_ROOT, and <work>/BASE-OBJECTS.sha256.
+# Output: <work>/aeneas/backends/lean with its .lake tree = BASE_ROOT, <work>/BASE-OBJECTS.sha256, and
+# <work>/aeneas-direct with three directly compiled Aeneas objects (first on the search path).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 W="$1"; [ -d "$W" ] && [ -z "$(ls -A "$W")" ] || { echo "work directory must exist and be empty"; exit 2; }
@@ -38,4 +39,7 @@ lake exe cache get 2>&1 | tail -3
 # 5. object hashes, relative paths
 ( find .lake/build/lib/lean .lake/packages/*/.lake/build/lib/lean -type f -name '*.olean' | LC_ALL=C sort | xargs sha256sum ) > "$W/BASE-OBJECTS.sha256"
 wc -l < "$W/BASE-OBJECTS.sha256"
+# 6. the three Aeneas objects in directly compiled form, as the existing environments use them; this directory
+#    goes first on a project build's search path, so that the effective object set equals the recorded one
+bash "$HERE/direct-three.sh" "$PWD" "$W/aeneas-direct"
 echo "base-exit=0"
