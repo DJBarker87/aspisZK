@@ -35,8 +35,12 @@ private theorem separate_events (x e : ℚ) (a b c : Prop)
     (he : 0 ≤ e) (hx : x ≤ 1) (clean : ¬ a → ¬ b → ¬ c → x ≤ e) :
     x ≤ indicator a + indicator b + indicator c + e := by
   by_cases ha : a <;> by_cases hb : b <;> by_cases hc : c
-  all_goals simp only [indicator, ha, hb, hc, if_true, if_false]
+  all_goals simp only [indicator, ha, hb, hc, ite_true, ite_false]
   all_goals first | linarith | simpa only [zero_add] using clean ha hb hc
+
+attribute [local irreducible] R0C.V3.hitsChain3 GenericNoHit.hitFrom AspisAcceptance.bad
+  transcriptR33 effectiveMessage chainR33 HitMass.original
+  AspisRR.RoundKS79.wordsFromRun AspisRR.RoundKS14.decision
 
 theorem single_pass_of_decodes (iv : State) (decodes : DecodesRowsNodeCAt iv 0 40) :
     SinglePassNodeCAt iv := by
