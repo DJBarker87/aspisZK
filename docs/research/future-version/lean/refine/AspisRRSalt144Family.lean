@@ -26,7 +26,7 @@ theorem leaf_ne_family_derivation (P : PubData) (m : Nat) (s : CallSeeds)
   have h := congrArg List.head? eq
   rw [PVSim.Round23.leaf_exact] at h
   simp [addrR, Round121.saltFrame, AspisRR.Round123.salt_domain,
-    List.head?_append] at h
+    Round84.privateTag, List.head?_append] at h
 
 theorem node_ne_family_derivation (P : PubData) (m : Nat) (s : CallSeeds)
     (k : Nat) (f : Fin 3) (i : Fin 262144) (l r : State) :
@@ -34,7 +34,7 @@ theorem node_ne_family_derivation (P : PubData) (m : Nat) (s : CallSeeds)
   intro eq
   have h := congrArg List.head? eq
   simp [nodeC, addrR, Round121.saltFrame, AspisRR.Round123.salt_domain,
-    List.head?_append] at h
+    Round84.privateTag, List.head?_append] at h
 
 /-- Complete tree histories depend only on leaf and node answers. -/
 theorem tree_eval_congr (H K : Bytes → State) (leaf : Nat → Leaf)
@@ -78,19 +78,21 @@ theorem installed_family_history (P : PubData) (m : Nat) (s : CallSeeds) (k : Na
     complete_cached _ _ _ _ (Round102.install_at _
       (family_derivation_injective P m s k f) salts emptyTable i)
   have vals : (famInputs P m s k f).map K = List.ofFn salts := by
-    simp only [famInputs, List.map_ofFn, hk]
+    simp only [famInputs, List.map_ofFn, Function.comp_def, hk]
   have lookup : (fun i => (List.ofFn salts)[i]?.getD 0) = familySalt salts := by
     funext i
     by_cases hi : i < 262144
-    · simp [familySalt, hi]
-    · simp [familySalt, hi]
+    · simp only [familySalt, List.getElem?_ofFn, dif_pos hi, Option.getD_some]
+    · simp only [familySalt, List.getElem?_ofFn, dif_neg hi, Option.getD_none]
   have logs : (famInputs P m s k f).map (fun a => (a, K a)) =
       List.ofFn (fun i => (addrR P m s k f i, salts i)) := by
-    simp only [famInputs, List.map_ofFn, hk]
+    simp only [famInputs, List.map_ofFn, Function.comp_def, hk]
+  change eval K (orderedFamily P m s k f pay) = _
   simp only [orderedFamily, eval_bind, readList_eval, vals, logs, lookup]
   change (_ ++ (eval K _).1, (eval K _).2) = _
   have ht := tree_eval_installed P m s k f salts H
-    (fun i => ⟨Round84.treeTag (famT f.val), pay i, familySalt salts i⟩) 18 0
+    (fun i => { instanceId := ⟨0,0⟩, root := 0, position := i,
+      tag := Round84.treeTag (famT f.val), payload := pay i, salt := familySalt salts i, label := 0 }) 18 0
   exact congrArg (fun v => (List.ofFn (fun i => (addrR P m s k f i, salts i)) ++ v.1, v.2)) ht
 
 #print axioms family_derivation_injective
