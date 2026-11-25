@@ -53,7 +53,8 @@ theorem history_indexed_opening {Private : Type} {n : Nat} (D : OrderedData Priv
     (opening f (familyAt b f) i).label = l.label ∧
     l.instanceId = ⟨8*m.val+k.val,f⟩ ∧ l.position = i.val := by
   refine ⟨?_,rfl,history_opening_label D s m k H post dec t b f i entered completed,rfl,rfl⟩
-  exact opening_slot_indexed nodeC (indexedLeaf m.val k.val f H b) H 18 0 0 i.val i.isLt
+  simpa only [Nat.zero_add, Nat.mul_zero, indexedStage] using
+    opening_slot_indexed nodeC (indexedLeaf m.val k.val f H b) H 18 0 0 i.val i.isLt
 
 /-- Observer read erasure agrees with the generated tree program. No opening
 events have been inserted, and no large concrete tree is reduced. -/
@@ -74,7 +75,7 @@ theorem tree_observer_reads (node : NodeAddress) (x : Public) (tree : Tree)
       | zero => rfl
       | succ h hh => simp only [program, eval_bind, eval, value, hh]
     rw [← ih (2*base) off, ← ih (2*base+1) (off+cellCount n)]
-    simp only [values, reads, List.append_assoc]
+    simp only [values, reads, List.append_assoc, value]
 
 /-- A counterexample to attaching openings by appending them to the unchanged
 indexed build: even a singleton opening changes the exact issued log. -/
@@ -87,9 +88,37 @@ theorem singleton_opening_not_replay (node : NodeAddress) (x : Public) (tree : T
     (events node tree id leaf H n base off) [l] (by simp)
   simpa only [List.map_cons, List.map_nil, tree_observer_reads] using changeReads
 
+/-- The append-opening obstruction applies to a family selected from the actual
+returned corrected END history, with its exact original retained tree log. -/
+theorem history_family_not_append_replay {Private : Type} {n : Nat} (D : OrderedData Private)
+    (s : Fin (8*n) → NZ) (m : Fin n) (k : Fin 8) (H : Bytes → State)
+    (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder)
+    (t : AttemptTrace) (b : Built) (f : Fin 3) (i : Fin 262144)
+    (entered : (k.val,t) ∈ (eval H (historyEnd D s m post dec)).2.1.attempts)
+    (completed : t.built = some b) :
+    reads nodeC (D.publicInput m.val)
+      (events nodeC (famT f.val) ⟨8*m.val+k.val,f⟩ (indexedLeaf m.val k.val f H b)
+        H 18 0 0 ++ [.ordinary (.opening (indexedLeaf m.val k.val f H b i.val))]) ≠
+      (familyAt b f).tree.1 := by
+  have enteredCall := Eq.mp (congrArg (fun attempts => (k.val,t) ∈ attempts)
+    (history_attempts_at D s m H post dec)) entered
+  have actual := executed_attempt (attempt D m.val (tapeOf s m.val)) H 7 0 k.val t enteredCall
+  have shape := family_at_exact H b
+    (completed_attempt_exact D m.val (tapeOf s m.val) k.val H b (actual ▸ completed)) f
+  have programEq : program nodeC (fun j => (indexedLeaf m.val k.val f H b j).address) 18 0 =
+      program nodeC (famAddr f.val (familyAt b f).payload
+        (fun j => (familyAt b f).salts[j]?.getD 0)) 18 0 := rfl
+  have logEq := Eq.trans (congrArg (fun p => (eval H p).1) programEq)
+    (congrArg Prod.fst (Eq.symm shape))
+  have bad := singleton_opening_not_replay nodeC (D.publicInput m.val) (famT f.val)
+    ⟨8*m.val+k.val,f⟩ (indexedLeaf m.val k.val f H b) H 18 0 0
+    (indexedLeaf m.val k.val f H b i.val)
+  exact fun same => bad (Eq.trans same logEq.symm)
+
 #print axioms opening_slot_indexed
 #print axioms history_indexed_opening
 #print axioms tree_observer_reads
 #print axioms singleton_opening_not_replay
+#print axioms history_family_not_append_replay
 end AspisRR.RoundSalt155
 end
