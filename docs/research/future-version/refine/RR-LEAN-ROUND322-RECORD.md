@@ -36,4 +36,6 @@ W4 was performed last, compile-free, in `RR-LEAN-ROUND322-SCOPE.md`. RR_end_NK a
 
 Stopped within W1 after actual saved-path authentication, full honest-code classification and cross-call allocation. Next: complete the accepted/reused-root authentication joins on the parameterised execution; then W2's per-submission freshness equivalence and sum; then W3's budget-only endpoint and five consumers. The real program and any bit figure are out of scope.
 
+landing check exits 0.
+
 Status: target not yet established.
