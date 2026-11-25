@@ -27,7 +27,10 @@ theorem genNK_verifier_reads (node : NodeAddress) {n k : Nat} (tape : Nat → St
     (callCodeN node tape) Round155.tape Round155.tape D d C 0 [] [] 0
     Round168.Fixed.initial [] i H inp selected
   intro entry member
-  rw [← congrArg Prod.fst (run_projection H (genNK node tape C D d)),split]
+  rw [← congrArg Prod.fst (run_projection H (genNK node tape C D d))]
+  change entry ∈ (run H (genNK node tape C D d)).1
+  change (run H (genNK node tape C D d)).1 = _ at split
+  rw [split]
   exact List.mem_append_left _ (List.mem_append_right _ member)
 
 /-- Accepted paths are constructed from the selected submission, with their reads in genNK. -/
@@ -86,8 +89,9 @@ theorem genNK_accepted_saved_authentication (node : NodeAddress)
   obtain ⟨p,q,parsed,queried,paths⟩ := genNK_accepted_paths node tape C D H i inp selected accepted
   refine ⟨p,q,parsed,queried,?_⟩
   intro kind hk pos hpos v member t l saved position root
-  obtain ⟨path,fold,recorded⟩ := paths kind hk pos hpos
-  rw [← position] at path
+  have comparison := paths kind hk pos hpos
+  rw [← position] at comparison
+  obtain ⟨path,fold,recorded⟩ := comparison
   exact genNK_saved_authentication node width head injective tape C D
     (RoundKS14.decision (childrenNode node)) H iv Q budget v member t l saved path
     (leaf p kind pos) recorded (fold.trans root.symm)
