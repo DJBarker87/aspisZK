@@ -1,0 +1,16 @@
+Tool record, nothing proved. Node tag fixtures: regenerated and in-scope release gates pass.
+
+Source `c00a8de6d66`; fixture commit `5284c553a12`; old verifier `881b95545d0`.
+The fixture commit changes only six proof binaries; no public statements, test source, logic, tolerance, or expected constants changed. [Full old/new SHA-256 list](FIXTURE-VALUES.md).
+
+The 2026-10-19 adoption receipts identify the patched `pool_gate` measurement driver, `--mask-entropy os --split 10 --tx-version v1`, for transfer and withdrawal at 13, 255, and 1023 pairs. Its patch is `docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/harness/patch_driver_adopt.py`; it uses LiteSVM, program ELFs and `prove_masked_attempt`. The recorded driver and ELF locations are absent on BUILD_HOST. Commit `c7593d23fdc` later replaced the six proofs; no separate command receipt for that replacement was found, so its exact procedure is not established.
+
+The replacement host-only generator is `OFFLOADS/node-tag-20261123/fixtures/src/crates/aspis-r1-cost-probe/examples/node_fixture_gen.rs` (SHA-256 `bae1f550a5630495ddee0b4de8dc36a0c2a6e3511024bed39e939ab3265d9757`). It decodes each saved ASF8 statement, reconstructs the same deterministic input witness and lane snapshot, checks the complete reconstructed statement equals the saved bytes, and invokes the new prover for S2. It uses `prove_masked_fixture` with a deterministic statement-derived seed, rather than the driver's OS-generated attempt secrets, and performs native and dense checks rather than LiteSVM execution. All six outputs are 57,607-byte proof files; all six native and dense checks passed. The old public files remain byte-identical.
+
+The new verifier program release suite (`pool-adapter,private-leaf-salts`) passed 105/105. The cost-probe release library suite passed 176, ignored 21, filtered the three out-of-scope tests, and failed 0. The wallet release suite passed 65, ignored 1, and `quiet_panic` passed. Verifier program and wallet release builds passed. The earlier SBF build in REPORT.md is reused: source and build inputs under `crates/`, `programs/` and workspace manifests are unchanged from its source commit; this fixture job did not rebuild the ELF.
+
+Old-verifier samples: `transfer-13` and `withdrawal-13` each returned `Err(Merkle)` on the corresponding regenerated proof and unchanged statement. The checker and outputs are retained under `OFFLOADS/node-tag-20261123/fixtures/old-src` and `runs/FIX-OLD`.
+
+Out of scope and not run: `pv_r3a_prove_masked_retrying_matches_pinned` (previously flaky at the old commit), `pv_r3a_verdict_core_matches_the_check`, and `pv_r4c_boundary_matches_the_check_on_real_attempts`. The latter two were not run individually because the prior attempts ran for over an hour.
+
+[Job commands, exits, wall times, memory and cgroup limits](FIXTURE-JOBS.md). The initial generator build failed because `ActivePole` is gated by `r1p-check`; the successful rebuild enabled that existing feature. Two initial wallet commands failed because the wallet is a separate Cargo workspace; the manifest-path commands passed. At the cost-suite ten- and twenty-minute reviews the job was progressing through named proof/retry tests, below the 8 GiB cap, with no cap increase. No network transaction was sent.

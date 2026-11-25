@@ -147,7 +147,7 @@ impl Selectors {
         let mut len = 1usize;
         for coordinate in coordinates {
             let prepared = PreparedQm31Multiplier::new(*coordinate);
-            for index in (0..len).rev() {
+            let mut index = len; while index > 0 { index -= 1;
                 let parent = weights[index];
                 let right = prepared.mul(parent);
                 weights[2 * index] = parent.sub(right);
@@ -173,7 +173,7 @@ impl Selectors {
     #[inline(always)]
     pub(crate) fn row(&self, row: usize) -> QM31 {
         debug_assert!(row < POOL_V1_PAIR_FOREST_COPY_TERMINAL_ROWS_V1);
-        self.high[row >> 4].mul(self.low[row & 15])
+        self.high[row >> 4u32].mul(self.low[row & 15])
     }
 
     #[cfg(any(test, not(feature = "pool-v1-pair-forest-active-mask-basis-audit")))]
@@ -393,8 +393,8 @@ fn link_weight(
         2 => M31(u32::from(
             variant == PoolV1PairForestCompiledVariantV1::Withdrawal,
         )),
-        3 => M31(1 - ((append_index >> link.weight_level) & 1) as u32),
-        4 => M31(((append_index >> link.weight_level) & 1) as u32),
+        3 => M31(1 - ((append_index >> u32::from(link.weight_level)) & 1) as u32),
+        4 => M31(((append_index >> u32::from(link.weight_level)) & 1) as u32),
         _ => unreachable!("generated Pool V1 pair-forest Copy weight"),
     }
 }
@@ -837,7 +837,7 @@ fn accumulate_endpoint_selector_tensor_basis(
     let group = side + usize::from(endpoint.slot);
     let row = usize::from(endpoint.row);
     let local = row & 15;
-    let high = selectors.high[row >> 4];
+    let high = selectors.high[row >> 4u32];
     let group_local = usize::from(COPY_GROUP_LOCAL_COORDINATES[group][local]);
     #[cfg(not(feature = "pool-v1-pair-forest-copy-tag-dot-basis-audit"))]
     {
@@ -1661,5 +1661,210 @@ mod tp2_pattern_values_windowed_oracle {
             );
             case += 1;
         }
+    }
+}
+
+/// pv-aspis-r2s: `constants::COPY_PATTERNS` with its arrays of sixteen equal
+/// entries written as named constants has the value of the literal it replaces.
+#[cfg(test)]
+mod pv_aspis_r2s_copy_patterns_literal {
+    use super::{constants, CompiledPoolV1PairForestPattern};
+    include!("pair_forest_copy_terminal_constants_literal_test.rs");
+
+    #[test]
+    fn pv_aspis_r2s_copy_patterns_equal_the_literal() {
+        assert_eq!(constants::COPY_PATTERNS.len(), COPY_PATTERNS_LITERAL.len());
+        for (new, old) in constants::COPY_PATTERNS.iter().zip(COPY_PATTERNS_LITERAL) {
+            assert_eq!(new.kinds, old.kinds);
+            assert_eq!(new.columns, old.columns);
+            assert_eq!(new.offsets, old.offsets);
+        }
+    }
+}
+
+/// Differential test of `Selectors::expand` against the frozen body (pair_forest_copy_terminal.rs
+/// 144-158), for 0 to 4 coordinates.
+#[cfg(test)]
+mod counted_loop_form {
+    use super::*;
+    fn old<const N: usize>(coordinates: &[QM31]) -> [QM31; N] {
+        let mut weights = [QM31::ZERO; N];
+        weights[0] = QM31::ONE;
+        let mut len = 1usize;
+        for coordinate in coordinates {
+            let prepared = PreparedQm31Multiplier::new(*coordinate);
+            for index in (0..len).rev() {
+                let parent = weights[index];
+                let right = prepared.mul(parent);
+                weights[2 * index] = parent.sub(right);
+                weights[2 * index + 1] = right;
+            }
+            len *= 2;
+        }
+        weights
+    }
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    /// A QM31 value from four canonical limbs, with the edges 0, 1 and p - 1 among them.
+    fn q(s: &mut u64) -> QM31 {
+        let mut b = [0u8; 16];
+        for k in 0..4 { let v = match next(s) % 8 { 0 => 0, 1 => 1, 2 => 0x7fff_fffe, _ => (next(s) as u32) % 0x7fff_ffff }; b[4 * k..4 * k + 4].copy_from_slice(&v.to_le_bytes()); }
+        QM31::from_le_bytes(&b).unwrap()
+    }
+    #[test]
+    fn same_result() {
+        let mut s = 27u64;
+        for n in 0..5_000 {
+            let c: [QM31; 4] = [q(&mut s), q(&mut s), q(&mut s), q(&mut s)];
+            let k = n % 5;
+            assert_eq!(Selectors::expand::<16>(&c[..k]), old::<16>(&c[..k]));
+        }
+    }
+}
+
+/// Differential test of `Selectors::expand` against its frozen body (commit 3d700effcabe,
+/// pair_forest_copy_terminal.rs 144-159) at both sizes the crates use it with: 64 (`high`, six coordinates) and 16
+/// (`low`, four coordinates), from `Selectors::at_point`, its only caller. Also every shorter coordinate list at
+/// both sizes, and one coordinate too many at both sizes, where both bodies panic. The frozen body is kept
+/// verbatim; adapted only by its name (a free function in place of an associated one).
+#[cfg(test)]
+mod differential_selectors_expand_sizes {
+    extern crate std;
+    use super::*;
+    use aspis_core::field::P;
+
+    fn frozen_expand<const N: usize>(coordinates: &[QM31]) -> [QM31; N] {
+        let mut weights = [QM31::ZERO; N];
+        weights[0] = QM31::ONE;
+        let mut len = 1usize;
+        for coordinate in coordinates {
+            let prepared = PreparedQm31Multiplier::new(*coordinate);
+            for index in (0..len).rev() {
+                let parent = weights[index];
+                let right = prepared.mul(parent);
+                weights[2 * index] = parent.sub(right);
+                weights[2 * index + 1] = right;
+            }
+            len *= 2;
+        }
+        weights
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        /// A canonical M31 limb: 0, 1, 2, p - 2 or p - 1 with probability 3/8, otherwise uniform below p.
+        fn limb(&mut self) -> u32 {
+            match self.next() % 8 {
+                0 => 0,
+                1 => 1,
+                2 => [2, P - 2, P - 1][(self.next() % 3) as usize],
+                _ => (self.next() % u64::from(P)) as u32,
+            }
+        }
+        fn qm31(&mut self) -> QM31 {
+            qm31([self.limb(), self.limb(), self.limb(), self.limb()])
+        }
+    }
+
+    fn qm31(l: [u32; 4]) -> QM31 {
+        QM31 { c0: CM31 { a: M31(l[0]), b: M31(l[1]) }, c1: CM31 { a: M31(l[2]), b: M31(l[3]) } }
+    }
+
+    /// The panic message, or the value.
+    fn outcome<T>(f: impl FnOnce() -> T) -> Result<T, std::string::String> {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|payload| {
+            if let Some(s) = payload.downcast_ref::<&str>() {
+                std::string::String::from(*s)
+            } else if let Some(s) = payload.downcast_ref::<std::string::String>() {
+                s.clone()
+            } else {
+                std::string::String::from("non-string panic payload")
+            }
+        })
+    }
+
+    #[test]
+    fn same_result_as_frozen_body_at_sizes_16_and_64() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0xe7a0_d000_0000_0004);
+        let edges = [
+            QM31::ZERO,
+            QM31::ONE,
+            qm31([P - 1, 0, 0, 0]),
+            qm31([0, P - 1, 0, 0]),
+            qm31([0, 0, P - 1, 0]),
+            qm31([0, 0, 0, P - 1]),
+            qm31([2; 4]),
+            qm31([P - 2; 4]),
+            qm31([P - 1; 4]),
+        ];
+        let mut cases = 0usize;
+        // All coordinates at one edge value; every list length at both sizes.
+        for &e in &edges {
+            let c = [e; 7];
+            for k in 0..=6 {
+                assert_eq!(Selectors::expand::<64>(&c[..k]), frozen_expand::<64>(&c[..k]));
+                cases += 1;
+            }
+            for k in 0..=4 {
+                assert_eq!(Selectors::expand::<16>(&c[..k]), frozen_expand::<16>(&c[..k]));
+                cases += 1;
+            }
+        }
+        // One coordinate at an edge value, the others random.
+        for slot in 0..6 {
+            for &e in &edges {
+                let mut c: [QM31; 6] = core::array::from_fn(|_| rng.qm31());
+                c[slot] = e;
+                assert_eq!(Selectors::expand::<64>(&c), frozen_expand::<64>(&c));
+                assert_eq!(Selectors::expand::<16>(&c[..4]), frozen_expand::<16>(&c[..4]));
+                cases += 2;
+            }
+        }
+        // The call sites: `at_point` against the frozen body on the same halves of the point.
+        for _ in 0..20_000 {
+            let point: [QM31; 10] = core::array::from_fn(|_| rng.qm31());
+            let selectors = Selectors::at_point(&point);
+            assert_eq!(selectors.high, frozen_expand::<64>(&point[..6]), "point {point:?}");
+            assert_eq!(selectors.low, frozen_expand::<16>(&point[6..]), "point {point:?}");
+            cases += 2;
+        }
+        // Random coordinates, every list length at both sizes.
+        for _ in 0..20_000 {
+            let c: [QM31; 6] = core::array::from_fn(|_| rng.qm31());
+            for k in 0..=6 {
+                assert_eq!(Selectors::expand::<64>(&c[..k]), frozen_expand::<64>(&c[..k]), "coordinates {c:?}");
+                cases += 1;
+            }
+            for k in 0..=4 {
+                assert_eq!(Selectors::expand::<16>(&c[..k]), frozen_expand::<16>(&c[..k]), "coordinates {c:?}");
+                cases += 1;
+            }
+        }
+        // One coordinate too many: both bodies panic, with the same message.
+        let mut panics = 0usize;
+        for _ in 0..10 {
+            let c: [QM31; 7] = core::array::from_fn(|_| rng.qm31());
+            let new = outcome(|| Selectors::expand::<64>(&c));
+            assert!(new.is_err());
+            assert_eq!(new, outcome(|| frozen_expand::<64>(&c)));
+            let new = outcome(|| Selectors::expand::<16>(&c[..5]));
+            assert!(new.is_err());
+            assert_eq!(new, outcome(|| frozen_expand::<16>(&c[..5])));
+            cases += 2;
+            panics += 2;
+        }
+        assert_eq!(cases, 9 * 12 + 6 * 9 * 2 + 20_000 * 2 + 20_000 * 12 + 20);
+        std::println!(
+            "differential_selectors_expand_sizes: {cases} cases ({panics} panicking in both), {} ms",
+            start.elapsed().as_millis()
+        );
     }
 }

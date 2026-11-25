@@ -122,8 +122,8 @@ pub fn verify_batched<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H, ob
 }
 
 const NO_BYTES: &[u8] = &[];
-fn relation_view(proof: &[u8]) -> Result<View<'_>, Error> {
-    let inactive = E::from_le_bytes(&proof[compact::OFF_INACTIVE..compact::OFF_ROUND0]).ok_or(Error::Parse)?;
+fn relation_view(proof: &[u8]) -> Result<View<'_>, Error> { let inactive = match
+                   E::from_le_bytes(&proof[compact::OFF_INACTIVE..compact::OFF_ROUND0]) { Some(v) => v, None => return Err(Error::Parse) };
     Ok(View {
         variant: Variant::S2,
         semantic: NO_BYTES,
@@ -211,7 +211,7 @@ fn base_lane(openings: &[u8], circle: &[[K; 4]], lane: usize) -> [K; 4] {
         let signed = [u + w, x + y, u + 2 * P64 - w, x + 2 * P64 - y];
         let c = &circle[i];
         for k in 0..4 {
-            let mut s = (signed[k] & P64) + (signed[k] >> 31);
+            let mut s = (signed[k] & P64) + (signed[k] >> 31u32);
             if s >= P64 {
                 s -= P64;
             }
@@ -223,13 +223,13 @@ fn base_lane(openings: &[u8], circle: &[[K; 4]], lane: usize) -> [K; 4] {
         if i & 3 == 3 {
             for row in &mut acc {
                 for limb in row {
-                    *limb = (*limb & P64) + (*limb >> 31);
+                    *limb = (*limb & P64) + (*limb >> 31u32);
                 }
             }
         }
     }
     core::array::from_fn(|k| {
-        let [a, b, c, d] = acc[k].map(M31::reduce_u64);
+        let [a, b, c, d] = acc[k]; let (a,b,c,d) = (M31::reduce_u64(a),M31::reduce_u64(b),M31::reduce_u64(c),M31::reduce_u64(d));
         K { c0: aspis_core::field::CM31 { a, b }, c1: aspis_core::field::CM31 { a: c, b: d } }
     })
 }
@@ -440,7 +440,7 @@ fn base_query(acc: &mut [u64; 416], q: &[u8; 480], c: &[K; 4]) {
         let w = v2 + v3;
         let x = v0 + P64 - v1;
         let y = v3 + P64 - v2;
-        let fold = |z: u64| (z & P64) + (z >> 31);
+        let fold = |z: u64| (z & P64) + (z >> 31u32);
         let signed = [fold(u + w), fold(x + y), fold(u + 2 * P64 - w), fold(x + 2 * P64 - y)];
         let base = 16 * lane;
         for k in 0..4 {
@@ -457,14 +457,14 @@ fn base_fold(acc: &mut [u64; 416]) {
     let mut t = 0;
     while t < 52 {
         let b = 8 * t;
-        acc[b] = (acc[b] & P64) + (acc[b] >> 31);
-        acc[b + 1] = (acc[b + 1] & P64) + (acc[b + 1] >> 31);
-        acc[b + 2] = (acc[b + 2] & P64) + (acc[b + 2] >> 31);
-        acc[b + 3] = (acc[b + 3] & P64) + (acc[b + 3] >> 31);
-        acc[b + 4] = (acc[b + 4] & P64) + (acc[b + 4] >> 31);
-        acc[b + 5] = (acc[b + 5] & P64) + (acc[b + 5] >> 31);
-        acc[b + 6] = (acc[b + 6] & P64) + (acc[b + 6] >> 31);
-        acc[b + 7] = (acc[b + 7] & P64) + (acc[b + 7] >> 31);
+        acc[b] = (acc[b] & P64) + (acc[b] >> 31u32);
+        acc[b + 1] = (acc[b + 1] & P64) + (acc[b + 1] >> 31u32);
+        acc[b + 2] = (acc[b + 2] & P64) + (acc[b + 2] >> 31u32);
+        acc[b + 3] = (acc[b + 3] & P64) + (acc[b + 3] >> 31u32);
+        acc[b + 4] = (acc[b + 4] & P64) + (acc[b + 4] >> 31u32);
+        acc[b + 5] = (acc[b + 5] & P64) + (acc[b + 5] >> 31u32);
+        acc[b + 6] = (acc[b + 6] & P64) + (acc[b + 6] >> 31u32);
+        acc[b + 7] = (acc[b + 7] & P64) + (acc[b + 7] >> 31u32);
         t += 1;
     }
 }
@@ -652,9 +652,9 @@ fn final_rounds<H: Digest32>(t: &mut Transcript<H>, certificate: &[u8], start: E
     let mut current = start;
     let mut r = [K::ZERO; 6];
     for b in 0..6 {
-        let bytes = &certificate[64 * b..64 * b + 64];
-        let c0 = E::from_le_bytes(&bytes[..32]).ok_or(Error::Parse)?;
-        let c2 = E::from_le_bytes(&bytes[32..]).ok_or(Error::Parse)?;
+        let bytes = &certificate[64 * b..64 * b + 64]; let c0 = match
+                 E::from_le_bytes(&bytes[..32]) { Some(v) => v, None => return Err(Error::Parse) }; let c2 = match
+                 E::from_le_bytes(&bytes[32..]) { Some(v) => v, None => return Err(Error::Parse) };
         r[b] = t.scalar_k(ROW_ROUND + b as u8, bytes);
         // s(0) + s(1) = 2 c0 + c1 + c2 is the running claim.
         let c1 = current.sub(c0).sub(c0).sub(c2);
@@ -761,70 +761,70 @@ fn query_weight_mle_pairs(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) ->
     Ok(dot.finish())
 }
 
-/// The explicit 64-entry vectors of stage D for an accepting-shape proof:
-/// `(claim, rhs2, f, W, w)`. Host and test use only.
-#[cfg(any(test, feature = "prover"))]
-#[allow(clippy::type_complexity)]
-fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<(Box<Prepared>, E, E, Vec<E>, Vec<E>, Vec<K>), Error> {
-    parse_shape(proof)?;
-    canonical_scan(proof)?;
-    let mut g = [E::ZERO; 29];
-    let p = prepare(public, proof, hash, None, &mut g)?;
-    let geometry = QueryGeometry::for_range(&p.queries, 0, QUERIES)?;
-    let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
-    let sums = fold_sums(openings, &p.queries, p.rho, &p.alpha, &g, &geometry, Hook::NONE)?;
-    let v = relation_view(proof)?;
-    let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
-    claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
-    let weights = Weights::new(p.variant, &p.semantic_alpha, &p.z)?;
-    let kp = powers::<7>(p.kappa);
-    let f: Vec<E> = (0..64).map(|j| field(v.final_message, j)).collect();
-    let relation: Vec<E> = (0..64)
-        .map(|j| (0..7).fold(E::ZERO, |w, kind| w.add(kp[kind].mul(weights.dual_raw(kind, j, &p.alpha[..2])))))
-        .collect();
-    let mut a = Accumulator::new(Variant::S2)?;
-    let mut pending = BatchedWeights::new(&a.weights)?;
-    accumulate_weights(&p, &mut a, &geometry, &mut pending);
-    pending.finish(&mut a.weights);
-    Ok((p, claim, sums.rhs2, f, relation, a.weights))
-}
-
-/// Honest sumcheck prover for `sum_j f_j u_j` with `u = W + lambda w`, on the
-/// transcript the verifier uses, given the claims the verifier will bind.
-#[cfg(any(test, feature = "prover"))]
-fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[K], hash: H) -> Vec<u8> {
-    // The final sumcheck continues the opening transcript after rho; it does not start a new one.
-    let mut t = Transcript::resume(hash, p.state);
-    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
-    let mut u: Vec<E> = (0..64).map(|j| relation[j].add(E::from_qm31(query[j].mul(lambda)))).collect();
-    let half = M31(1 << 30);
-    let mut out = Vec::new();
-    for b in 0..6 {
-        let n = f.len() / 2;
-        let (mut s0, mut s1, mut s2) = (E::ZERO, E::ZERO, E::ZERO);
-        for m in 0..n {
-            s0 = s0.add(f[2 * m].mul(u[2 * m]));
-            s1 = s1.add(f[2 * m + 1].mul(u[2 * m + 1]));
-            s2 = s2.add(f[2 * m + 1].add(f[2 * m + 1]).sub(f[2 * m]).mul(u[2 * m + 1].add(u[2 * m + 1]).sub(u[2 * m])));
-        }
-        let c2 = s2.sub(s1).sub(s1).add(s0).mul_m31(half);
-        out.extend_from_slice(&s0.to_le_bytes());
-        out.extend_from_slice(&c2.to_le_bytes());
-        let r = t.scalar_k(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64]);
-        f = (0..n).map(|m| f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul_qm31(r))).collect();
-        u = (0..n).map(|m| u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul_qm31(r))).collect();
-    }
-    out
-}
-
-/// The honest stage D certificate of a proof. It is a function of public
-/// proof data only (no witness).
-#[cfg(any(test, feature = "prover"))]
-pub fn final_message_certificate<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Vec<u8>, Error> {
-    let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(public, proof, hash)?;
-    Ok(final_sumcheck_rounds(&p, claim, rhs2, f, &relation, &query, hash))
-}
-
+// Prover-only certificate code is below the deployed section.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
 /// The Aspis proof format. The two-transaction verifier's compact
 /// layout up to the end of the 22 openings (same offsets), then one multiproof
 /// per tree over all 22 queries in a fixed zero-padded slot, then the final-sumcheck
@@ -862,7 +862,7 @@ pub fn parse_packed_shape(proof: &[u8]) -> Result<(), Error> {
     if proof.len() != format::PROOF_BYTES
         || &proof[..8] != format::MAGIC
         || proof[8] != Variant::S2.tag()
-        || proof[9..16].iter().any(|&x| x != 0)
+        || proof[9..16] != [0u8; 7]
     {
         return Err(Error::Parse);
     }
@@ -875,7 +875,7 @@ fn merged_keys(queries: &[u32; 22], folded: bool) -> [u64; 22] {
     let mut keys = [0u64; 22];
     for j in 0..22 {
         let index = if folded { queries[j] / 4 } else { queries[j] };
-        keys[j] = (u64::from(index) << 8) | j as u64;
+        keys[j] = (u64::from(index) << 8u32) | j as u64;
     }
     for i in 1..22 {
         let mut j = i;
@@ -896,7 +896,7 @@ fn merged_tree<H: Digest32>(proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tre
     let mut val = [[0u8; 32]; multiproof::MAX_MERGED];
     let mut d = 0;
     for &key in keys {
-        let index = (key >> 8) as u32;
+        let index = (key >> 8u32) as u32;
         let leaf = batch_leaf(hash, tree, opening(proof, (key & 0xff) as usize));
         if d > 0 && idx[d - 1] == index {
             if val[d - 1] != leaf {
@@ -1004,7 +1004,7 @@ fn supplied_positions(indices: &[u32]) -> Vec<(u32, u32)> {
                 out.push((depth, level[i] ^ 1));
                 i += 1;
             }
-            next.push(level[i - 1] >> 1);
+            next.push(level[i - 1] >> 1u32);
         }
         level = next;
     }
@@ -1013,7 +1013,13 @@ fn supplied_positions(indices: &[u32]) -> Vec<(u32, u32)> {
 
 #[cfg(any(test, feature = "prover"))]
 fn distinct_sorted(queries: &[u32], folded: bool) -> Vec<u32> {
-    let mut out: Vec<u32> = queries.iter().map(|&u| if folded { u / 4 } else { u }).collect();
+    let mut out = Vec::with_capacity(queries.len());
+    let mut i = 0;
+    while i < queries.len() {
+        let u = queries[i];
+        out.push(if folded { u / 4 } else { u });
+        i += 1;
+    }
     out.sort_unstable();
     out.dedup();
     out
@@ -1029,37 +1035,82 @@ fn distinct_sorted(queries: &[u32], folded: bool) -> Vec<u32> {
 pub fn pack<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Vec<u8>, Error> {
     let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(public, proof, hash)?;
     let certificate = final_sumcheck_rounds(&p, claim, rhs2, f, &relation, &query, hash);
+    pack_nodes(proof, &p.queries, &certificate)
+}
+
+// Keep the node-copy loops outside the context containing Public's borrows.
+// This is the existing packing body, moved once, with no alternate packer.
+#[cfg(any(test, feature = "prover"))]
+fn pack_nodes(proof: &[u8], queries: &[u32; 22], certificate: &[u8]) -> Result<Vec<u8>, Error> {
     let mut out = Vec::with_capacity(format::PROOF_BYTES);
     out.extend_from_slice(&proof[..compact::OFF_NODES]);
     out[..8].copy_from_slice(format::MAGIC);
-    for tree in 0..3 {
-        let mut known: Vec<((u32, u32), [u8; 32])> = Vec::new();
-        for batch in 0..2 {
-            let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 22) };
-            let positions = supplied_positions(&distinct_sorted(&p.queries[lo..hi], tree == 2));
-            let nodes = slot(proof, 3 * batch + tree);
-            if 32 * positions.len() > nodes.len() {
-                return Err(Error::Merkle);
-            }
-            for (k, position) in positions.into_iter().enumerate() {
-                known.push((position, nodes[32 * k..32 * k + 32].try_into().unwrap()));
-            }
-        }
-        let merged = supplied_positions(&distinct_sorted(&p.queries, tree == 2));
-        if merged.len() > format::SLOT_NODES[tree] {
-            return Err(Error::Merkle);
-        }
-        for position in &merged {
-            let node = known.iter().find(|(at, _)| at == position).ok_or(Error::Merkle)?;
-            out.extend_from_slice(&node.1);
-        }
-        out.resize(format::slot_offset(tree + 1), 0);
-    }
-    out.extend_from_slice(&certificate);
-    if out.len() != format::PROOF_BYTES {
-        return Err(Error::Parse);
-    }
+    pack_tree(&mut out, proof, queries, 0)?;
+    pack_tree(&mut out, proof, queries, 1)?;
+    pack_tree(&mut out, proof, queries, 2)?;
+    out.extend_from_slice(certificate);
+    if out.len() != format::PROOF_BYTES { return Err(Error::Parse); }
     Ok(out)
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn pack_tree(out:&mut Vec<u8>, proof:&[u8], queries:&[u32;22], tree:usize)->Result<(),Error> {
+    let mut known=Vec::new();
+    collect_batch_nodes(&mut known,proof,queries,tree,0)?;
+    collect_batch_nodes(&mut known,proof,queries,tree,1)?;
+    let merged=supplied_positions(&distinct_sorted(queries,tree==2));
+    if merged.len()>format::SLOT_NODES[tree] {return Err(Error::Merkle);}
+    append_merged_nodes(out,&known,merged)?;
+    out.resize(format::slot_offset(tree+1),0);
+    Ok(())
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn collect_batch_nodes(known:&mut Vec<((u32,u32),[u8;32])>,proof:&[u8],queries:&[u32;22],tree:usize,batch:usize)->Result<(),Error> {
+    let (lo,hi)=if batch==0 {(0,SPLIT)}else{(SPLIT,22)};
+    let positions=supplied_positions(&distinct_sorted(&queries[lo..hi],tree==2));
+    let nodes_len=slot(proof,3*batch+tree).len();
+    if 32*positions.len()>nodes_len {return Err(Error::Merkle);}
+    append_known_nodes(known,positions,proof,3*batch+tree);
+    Ok(())
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn packed_node_at(proof: &[u8], slot_index: usize, node_index: usize) -> [u8;32] {
+    let nodes = slot(proof, slot_index);
+    let mut node=[0u8;32];
+    node.copy_from_slice(&nodes[32*node_index..32*node_index+32]);
+    node
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn append_known_nodes(known:&mut Vec<((u32,u32),[u8;32])>, positions:Vec<(u32,u32)>, proof:&[u8], slot_index:usize) {
+    let mut k=0;
+    while k<positions.len() {
+        known.push((positions[k],packed_node_at(proof,slot_index,k)));
+        k+=1;
+    }
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn known_node(known:&[((u32,u32),[u8;32])],position:(u32,u32))->Option<[u8;32]> {
+    let mut k=0;
+    while k<known.len() && known[k].0!=position { k+=1; }
+    if k==known.len() { return None; }
+    Some(known[k].1)
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn append_merged_nodes(out:&mut Vec<u8>,known:&[((u32,u32),[u8;32])],merged:Vec<(u32,u32)>)->Result<(),Error> {
+    let mut m=0;let mut failed=false;
+    while m<merged.len() && !failed {
+        match known_node(known,merged[m]) {
+            Some(node)=>out.extend_from_slice(&node),
+            None=>failed=true,
+        }
+        m+=1;
+    }
+    if failed {Err(Error::Merkle)}else{Ok(())}
 }
 
 /// MEASUREMENT PROBE ONLY: it verifies nothing and its result has no meaning.
@@ -1663,7 +1714,7 @@ mod tests {
                     let mut d = 0;
                     for position in 0..n {
                         let key = keys[position];
-                        let index = (key >> 8) as u32;
+                        let index = (key >> 8u32) as u32;
                         let leaf = batch_leaf(Sha, tree, opening(proof, lo + (key & 0xff) as usize));
                         if d > 0 && idx[d - 1] == index {
                             continue;
@@ -1862,6 +1913,86 @@ mod tests {
         assert!(rejected > 100);
     }
 
+    #[cfg(feature = "r1p-check")]
+    #[test]
+    fn publication_packing_differential_saved_and_malformed() {
+        use aspis_core::digest::LegacyHashFn;
+        use crate::prover::HostSha256;
+        for (name, proof, public) in FIXTURES {
+            let statement = decode(public);
+            let p = statement.semantic_public();
+            let expected = super::publication_pack_pin::pack(p, proof, HostSha256);
+            assert_eq!(pack(p, proof, HostSha256), expected, "{name}");
+            assert_eq!(pack(p, proof, LegacyHashFn(aspis_prover::HOST_HASH)), expected, "{name}");
+            assert_eq!(super::publication_pack_pin::pack(p, proof, LegacyHashFn(aspis_prover::HOST_HASH)), expected);
+            for len in [0, 1, 7, 8, compact::OFF_NODES - 1, proof.len() - 1] {
+                let bad = &proof[..len];
+                assert_eq!(pack(p, bad, HostSha256), super::publication_pack_pin::pack(p, bad, HostSha256));
+            }
+            for at in mutation_offsets() {
+                let mut bad = proof.to_vec();
+                bad[at] ^= 1;
+                assert_eq!(pack(p, &bad, HostSha256), super::publication_pack_pin::pack(p, &bad, HostSha256), "{name} at {at}");
+                assert_eq!(pack(p, &bad, LegacyHashFn(aspis_prover::HOST_HASH)), super::publication_pack_pin::pack(p, &bad, LegacyHashFn(aspis_prover::HOST_HASH)));
+            }
+        }
+    }
+
+    #[cfg(feature = "r1p-check")]
+    #[test]
+    #[ignore = "requires the retained proof-table corpus"]
+    fn publication_packing_differential_proof_table_corpus() {
+        use aspis_core::digest::LegacyHashFn;
+        use crate::prover::HostSha256;
+        let directory = std::path::PathBuf::from(std::env::var_os("PV_PUBLICATION_CORPUS").expect("public corpus"));
+        let mut count = 0;
+        for entry in std::fs::read_dir(directory).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|s| s.to_str()) != Some("proof") { continue; }
+            let proof = std::fs::read(&path).unwrap();
+            let statement = std::fs::read(path.with_extension("statement")).unwrap();
+            let statement = decode(&statement);
+            let public = statement.semantic_public();
+            let mut semantic = vec![0;compact::LOGICAL_SEMANTIC];
+            compact::expand_semantic(&proof[compact::OFF_SEMANTIC..compact::OFF_Y1],&mut semantic).unwrap();
+            crate::r1_semantic::publication_compare_default_helpers(public,&semantic,HostSha256);
+            let mut g = [E::ZERO;29];
+            let prepared = prepare(public,&proof,HostSha256,None,&mut g).unwrap();
+            let geometry = QueryGeometry::for_range(&prepared.queries,0,QUERIES).unwrap();
+            let c = coefficients(prepared.rho,&geometry).unwrap();
+            let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
+            for lane in 0..26 {
+                assert_eq!(base_lane(openings,&c.circle,lane),super::publication_base_lane_pin::base_lane_pinned(openings,&c.circle,lane));
+            }
+            let expected = super::publication_pack_pin::pack(public, &proof, HostSha256);
+            let actual = pack(public, &proof, HostSha256);
+            assert_eq!(actual, expected);
+            assert_eq!(pack(public,&proof,LegacyHashFn(aspis_prover::HOST_HASH)),expected);
+            assert_eq!(super::publication_pack_pin::pack(public,&proof,LegacyHashFn(aspis_prover::HOST_HASH)),expected);
+            if let Ok(packed) = actual {
+                verify(public,&packed,HostSha256,None).unwrap();
+                let afterstate=&statement.common().lane_transition.candidate_afterstate;
+                let mut framed=aspis_statement::pool_v1::encode_pool_v1_pair_verified_afterstate_v1(afterstate).unwrap().to_vec();framed.extend_from_slice(&packed);
+                assert_eq!(crate::RealR1_client::publication::frame_for_publication(afterstate,&packed).unwrap(),framed);
+            }
+            count += 1;
+        }
+        assert!(count > 0);
+        std::println!("publication corpus: {count} distinct proof/statement pairs");
+    }
+
+    #[test]
+    fn publication_base_lane_edges_match_pin() {
+        for limb in [0,1,aspis_core::field::P-1] {
+            let mut openings = vec![0;QUERIES*OPENING];
+            for chunk in openings.chunks_exact_mut(4) { chunk.copy_from_slice(&limb.to_le_bytes()); }
+            for k in [K::ZERO,K::ONE,K{c0:aspis_core::field::CM31{a:M31(limb),b:M31(limb)},c1:aspis_core::field::CM31{a:M31(limb),b:M31(limb)}}] {
+                let circle = vec![[k;4];QUERIES];
+                for lane in 0..26 { assert_eq!(base_lane(&openings,&circle,lane),super::publication_base_lane_pin::base_lane_pinned(&openings,&circle,lane)); }
+            }
+        }
+    }
+
     fn packed_fixture(index: usize) -> (Vec<u8>, &'static [u8]) {
         let (_, proof, public) = FIXTURES[index];
         (pack(decode(public).semantic_public(), proof, Sha).unwrap(), public)
@@ -1952,4 +2083,1211 @@ mod tests {
             assert!(multiproof::node_count_merged(&low).unwrap() <= format::SLOT_NODES[2]);
         }
     }
+}
+
+/// Differential test of `relation_view` against its frozen body (commit 3d700effcabe, one_tx.rs 125-138). The frozen
+/// body is kept verbatim; adapted only by its name. The complete result is compared (every field of the view, the
+/// slices by address and length, or the error value), and where the frozen body panics (a proof shorter than the
+/// fields it reads) the new one must panic with the same message.
+#[cfg(test)]
+mod differential_relation_view {
+    extern crate std;
+    use super::*;
+    use alloc::vec::Vec;
+    use aspis_core::field::P;
+
+    fn frozen_relation_view(proof: &[u8]) -> Result<View<'_>, Error> {
+        let inactive = E::from_le_bytes(&proof[compact::OFF_INACTIVE..compact::OFF_ROUND0]).ok_or(Error::Parse)?;
+        Ok(View {
+            variant: Variant::S2,
+            semantic: NO_BYTES,
+            y1: NO_BYTES,
+            inactive,
+            round0: &proof[compact::OFF_ROUND0..compact::OFF_FOLDED_ROOT],
+            folded_root: None,
+            round1: &proof[compact::OFF_ROUND1..compact::OFF_FINAL],
+            final_message: &proof[compact::OFF_FINAL..compact::OFF_OPENINGS],
+            query_bytes: NO_BYTES,
+        })
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        /// A canonical limb: 0, 1, 2, p - 2 or p - 1 with probability 3/8, otherwise uniform below p.
+        fn limb(&mut self) -> u32 {
+            match self.next() % 8 {
+                0 => 0,
+                1 => 1,
+                2 => [2, P - 2, P - 1][(self.next() % 3) as usize],
+                _ => (self.next() % u64::from(P)) as u32,
+            }
+        }
+        /// Any limb: as `limb`, or with probability 1/16 one of p, p + 1, 2^31, u32::MAX.
+        fn any_limb(&mut self) -> u32 {
+            if self.next() % 16 == 0 {
+                [P, P + 1, 1 << 31, u32::MAX][(self.next() % 4) as usize]
+            } else {
+                self.limb()
+            }
+        }
+        fn bytes(&mut self, n: usize) -> Vec<u8> {
+            (0..n).map(|_| self.next() as u8).collect()
+        }
+    }
+
+    /// Eight little-endian limbs into 32 bytes.
+    fn put(out: &mut [u8], limbs: [u32; 8]) {
+        for (k, limb) in limbs.iter().enumerate() {
+            out[4 * k..4 * k + 4].copy_from_slice(&limb.to_le_bytes());
+        }
+    }
+
+    /// The panic message, or the value.
+    fn outcome<T>(f: impl FnOnce() -> T) -> Result<T, std::string::String> {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|payload| {
+            if let Some(s) = payload.downcast_ref::<&str>() {
+                std::string::String::from(*s)
+            } else if let Some(s) = payload.downcast_ref::<std::string::String>() {
+                s.clone()
+            } else {
+                std::string::String::from("non-string panic payload")
+            }
+        })
+    }
+
+    /// Every field of a view: each slice as (address, length), an empty slice as (0, 0); the inactive value; the
+    /// folded root as (address, bytes).
+    type Key = (Variant, [(usize, usize); 6], E, Option<(usize, [u8; 32])>);
+    fn key(v: View<'_>) -> Key {
+        fn s(x: &[u8]) -> (usize, usize) {
+            if x.is_empty() {
+                (0, 0)
+            } else {
+                (x.as_ptr() as usize, x.len())
+            }
+        }
+        (
+            v.variant,
+            [s(v.semantic), s(v.y1), s(v.round0), s(v.round1), s(v.final_message), s(v.query_bytes)],
+            v.inactive,
+            v.folded_root.map(|r| (r.as_ptr() as usize, *r)),
+        )
+    }
+
+    /// Proof lengths: zero, and one short, exact and one long at the end of every field the view reads, and at
+    /// the full proof length.
+    fn lengths() -> [usize; 23] {
+        use compact::*;
+        [
+            0,
+            1,
+            OFF_INACTIVE,
+            OFF_ROUND0 - 1,
+            OFF_ROUND0,
+            OFF_ROUND0 + 1,
+            OFF_FOLDED_ROOT - 1,
+            OFF_FOLDED_ROOT,
+            OFF_FOLDED_ROOT + 1,
+            OFF_ROUND1 - 1,
+            OFF_ROUND1,
+            OFF_ROUND1 + 1,
+            OFF_FINAL - 1,
+            OFF_FINAL,
+            OFF_FINAL + 1,
+            OFF_OPENINGS - 1,
+            OFF_OPENINGS,
+            OFF_OPENINGS + 1,
+            PROOF_BYTES - 1,
+            PROOF_BYTES,
+            PROOF_BYTES + 1,
+            OFF_INACTIVE + 16,
+            OFF_INACTIVE + 31,
+        ]
+    }
+
+    /// The inactive field: canonical, or one limb (0 or 7) non-canonical.
+    fn inactive_variants(rng: &mut Rng) -> [[u32; 8]; 9] {
+        let good: [u32; 8] = core::array::from_fn(|_| rng.limb());
+        let mut out = [good; 9];
+        for (k, v) in [P, P + 1, 1 << 31, u32::MAX].into_iter().enumerate() {
+            out[1 + 2 * k][0] = v;
+            out[2 + 2 * k][7] = v;
+        }
+        out
+    }
+
+    /// [view, Parse, panic]
+    fn compare(proof: &[u8], seen: &mut [usize; 3]) {
+        let new = outcome(|| relation_view(proof).map(key));
+        let old = outcome(|| frozen_relation_view(proof).map(key));
+        assert_eq!(new, old, "proof length {} inactive {:?}", proof.len(), proof.get(compact::OFF_INACTIVE..compact::OFF_ROUND0));
+        seen[match new {
+            Ok(Ok(_)) => 0,
+            Ok(Err(_)) => 1,
+            Err(_) => 2,
+        }] += 1;
+    }
+
+    #[test]
+    fn same_result_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x7e1a_0000_0000_000c);
+        let mut seen = [0usize; 3];
+        let mut cases = 0usize;
+        // Every length edge (of the compact layout the function reads, and the one-transaction proof length) with
+        // three inactive fields (canonical, limb 0 = p, limb 7 = p).
+        for length in lengths().into_iter().chain([format::PROOF_BYTES - 1, format::PROOF_BYTES, format::PROOF_BYTES + 1]) {
+            let variants = inactive_variants(&mut rng);
+            for limbs in [variants[0], variants[1], variants[2]] {
+                let mut proof = rng.bytes(compact::PROOF_BYTES + 1);
+                put(&mut proof[compact::OFF_INACTIVE..compact::OFF_ROUND0], limbs);
+                compare(&proof[..length], &mut seen);
+                cases += 1;
+            }
+        }
+        // Full-length proofs of both formats: every inactive variant.
+        for _ in 0..20 {
+            for limbs in inactive_variants(&mut rng) {
+                for length in [compact::PROOF_BYTES, format::PROOF_BYTES] {
+                    let mut proof = rng.bytes(length);
+                    put(&mut proof[compact::OFF_INACTIVE..compact::OFF_ROUND0], limbs);
+                    compare(&proof, &mut seen);
+                    cases += 1;
+                }
+            }
+        }
+        // Random proofs: inactive limbs over the whole range, some non-canonical.
+        for n in 0..20_000 {
+            let mut proof = rng.bytes(if n % 2 == 0 { compact::PROOF_BYTES } else { format::PROOF_BYTES });
+            let limbs = core::array::from_fn(|_| rng.any_limb());
+            put(&mut proof[compact::OFF_INACTIVE..compact::OFF_ROUND0], limbs);
+            compare(&proof, &mut seen);
+            cases += 1;
+        }
+        assert_eq!(cases, 26 * 3 + 20 * 9 * 2 + 20_000);
+        assert!(seen[0] > 5_000 && seen[1] > 1_000 && seen[2] > 10, "{seen:?}");
+        std::println!(
+            "differential_relation_view: {cases} cases (view {}, Parse {}, panic in both {}), {} ms",
+            seen[0],
+            seen[1],
+            seen[2],
+            start.elapsed().as_millis()
+        );
+    }
+}
+
+/// Differential test of `final_rounds` against its frozen body (commit 3d700effcabe, one_tx.rs 651-664). The frozen
+/// body is kept verbatim; adapted only by its name and by dropping `#[inline(always)]`. Compared: the result (the
+/// running claim and the six challenges, or the error value) and the transcript state afterwards (the function
+/// absorbs one round into the transcript before it reads the next); where the frozen body panics (a certificate
+/// shorter than the rounds it reaches) the new one must panic with the same message and leave the same state.
+#[cfg(test)]
+mod differential_final_rounds {
+    extern crate std;
+    use super::*;
+    use alloc::vec::Vec;
+    use aspis_core::field::P;
+    use sha2::{Digest, Sha256};
+
+    fn frozen_final_rounds<H: Digest32>(t: &mut Transcript<H>, certificate: &[u8], start: E) -> Result<(E, [K; 6]), Error> {
+        let mut current = start;
+        let mut r = [K::ZERO; 6];
+        for b in 0..6 {
+            let bytes = &certificate[64 * b..64 * b + 64];
+            let c0 = E::from_le_bytes(&bytes[..32]).ok_or(Error::Parse)?;
+            let c2 = E::from_le_bytes(&bytes[32..]).ok_or(Error::Parse)?;
+            r[b] = t.scalar_k(ROW_ROUND + b as u8, bytes);
+            // s(0) + s(1) = 2 c0 + c1 + c2 is the running claim.
+            let c1 = current.sub(c0).sub(c0).sub(c2);
+            current = c0.add(c1.add(c2.mul_qm31(r[b])).mul_qm31(r[b]));
+        }
+        Ok((current, r))
+    }
+
+    #[derive(Clone, Copy)]
+    struct Sha;
+    impl Digest32 for Sha {
+        fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+            let mut d = Sha256::new();
+            for part in parts {
+                d.update(part);
+            }
+            d.finalize().into()
+        }
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        /// A canonical limb: 0, 1, 2, p - 2 or p - 1 with probability 3/8, otherwise uniform below p.
+        fn limb(&mut self) -> u32 {
+            match self.next() % 8 {
+                0 => 0,
+                1 => 1,
+                2 => [2, P - 2, P - 1][(self.next() % 3) as usize],
+                _ => (self.next() % u64::from(P)) as u32,
+            }
+        }
+        /// A canonical wide value over the whole range (all eight limbs drawn).
+        fn wide(&mut self) -> E {
+            E::from_limbs(core::array::from_fn(|_| self.limb())).unwrap()
+        }
+    }
+
+    /// Eight little-endian limbs into 32 bytes.
+    fn put(out: &mut [u8], limbs: [u32; 8]) {
+        for (k, limb) in limbs.iter().enumerate() {
+            out[4 * k..4 * k + 4].copy_from_slice(&limb.to_le_bytes());
+        }
+    }
+
+    /// The panic message, or the value.
+    fn outcome<T>(f: impl FnOnce() -> T) -> Result<T, std::string::String> {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|payload| {
+            if let Some(s) = payload.downcast_ref::<&str>() {
+                std::string::String::from(*s)
+            } else if let Some(s) = payload.downcast_ref::<std::string::String>() {
+                s.clone()
+            } else {
+                std::string::String::from("non-string panic payload")
+            }
+        })
+    }
+
+    /// A certificate of `length` bytes: canonical wide values over the whole range, then with probability 1/2 one
+    /// limb (of c0 or c2 of a random round) replaced by a non-canonical value.
+    fn certificate(rng: &mut Rng, length: usize) -> Vec<u8> {
+        let mut out = alloc::vec![0u8; length.max(CERTIFICATE_BYTES)];
+        for k in 0..CERTIFICATE_BYTES / 32 {
+            put(&mut out[32 * k..32 * k + 32], core::array::from_fn(|_| rng.limb()));
+        }
+        if rng.next() % 2 == 0 {
+            let limb = (rng.next() % (CERTIFICATE_BYTES as u64 / 4)) as usize;
+            out[4 * limb..4 * limb + 4].copy_from_slice(&[P, P + 1, 1 << 31, u32::MAX][(rng.next() % 4) as usize].to_le_bytes());
+        }
+        out.truncate(length);
+        out
+    }
+
+    type Run = (Result<Result<(E, [K; 6]), Error>, std::string::String>, [u8; 32]);
+
+    /// [Ok, Parse, panic]
+    fn compare(state: [u8; 32], certificate: &[u8], start: E, seen: &mut [usize; 3]) {
+        let mut t = Transcript::resume(Sha, state);
+        let new: Run = (outcome(|| final_rounds(&mut t, certificate, start)), t.state);
+        let mut t = Transcript::resume(Sha, state);
+        let old: Run = (outcome(|| frozen_final_rounds(&mut t, certificate, start)), t.state);
+        assert_eq!(new, old, "state {state:?} certificate {certificate:?} start {start:?}");
+        seen[match new.0 {
+            Ok(Ok(_)) => 0,
+            Ok(Err(_)) => 1,
+            Err(_) => 2,
+        }] += 1;
+    }
+
+    #[test]
+    fn same_result_and_transcript_as_frozen_body() {
+        let start_time = std::time::Instant::now();
+        let mut rng = Rng(0xf1a1_0000_0000_000d);
+        let mut seen = [0usize; 3];
+        let mut cases = 0usize;
+        // Every block boundary of the certificate: one short, exact and one long at the end of each c0 and c2.
+        let mut lengths = alloc::vec![0usize, 1];
+        for b in 1..=12 {
+            lengths.extend_from_slice(&[32 * b - 1, 32 * b, 32 * b + 1]);
+        }
+        lengths.push(2 * CERTIFICATE_BYTES);
+        for &length in &lengths {
+            for _ in 0..3 {
+                let state: [u8; 32] = core::array::from_fn(|_| rng.next() as u8);
+                let certificate = certificate(&mut rng, length);
+                compare(state, &certificate, rng.wide(), &mut seen);
+                cases += 1;
+            }
+        }
+        // Every limb of the exact-length certificate set to each non-canonical value in turn (an error at every
+        // round, in c0 and in c2), and to p - 1.
+        let mut base = alloc::vec![0u8; CERTIFICATE_BYTES];
+        for k in 0..CERTIFICATE_BYTES / 32 {
+            put(&mut base[32 * k..32 * k + 32], core::array::from_fn(|_| rng.limb()));
+        }
+        for limb in 0..CERTIFICATE_BYTES / 4 {
+            for v in [P - 1, P, P + 1, 1 << 31, u32::MAX] {
+                let mut c = base.clone();
+                c[4 * limb..4 * limb + 4].copy_from_slice(&v.to_le_bytes());
+                compare([7u8; 32], &c, E::ZERO, &mut seen);
+                cases += 1;
+            }
+        }
+        // Edge starts (zero, one, all limbs p - 1) on canonical certificates of zeros and of p - 1.
+        for start in [E::ZERO, E::ONE, E::from_limbs([P - 1; 8]).unwrap()] {
+            for fill in [0u32, 1, P - 1] {
+                let mut c = alloc::vec![0u8; CERTIFICATE_BYTES];
+                for k in 0..CERTIFICATE_BYTES / 32 {
+                    put(&mut c[32 * k..32 * k + 32], [fill; 8]);
+                }
+                compare([0u8; 32], &c, start, &mut seen);
+                cases += 1;
+            }
+        }
+        // Random exact-length certificates.
+        for _ in 0..20_000 {
+            let state: [u8; 32] = core::array::from_fn(|_| rng.next() as u8);
+            let certificate = certificate(&mut rng, CERTIFICATE_BYTES);
+            compare(state, &certificate, rng.wide(), &mut seen);
+            cases += 1;
+        }
+        assert_eq!(cases, 39 * 3 + 96 * 5 + 9 + 20_000);
+        assert!(seen[0] > 5_000 && seen[1] > 5_000 && seen[2] > 10, "{seen:?}");
+        std::println!(
+            "differential_final_rounds: {cases} cases (Ok {}, Parse {}, panic in both {}), {} ms",
+            seen[0],
+            seen[1],
+            seen[2],
+            start_time.elapsed().as_millis()
+        );
+    }
+}
+
+/// Differential test of `parse_packed_shape` against its frozen body (commit 3d700effcabe, one_tx.rs 861-870). The
+/// frozen body is kept verbatim; adapted only by its name and by dropping `pub` and `#[inline(never)]`.
+#[cfg(test)]
+mod differential_parse_packed_shape {
+    extern crate std;
+    use super::*;
+    use alloc::vec::Vec;
+
+    fn frozen_parse_packed_shape(proof: &[u8]) -> Result<(), Error> {
+        if proof.len() != format::PROOF_BYTES
+            || &proof[..8] != format::MAGIC
+            || proof[8] != Variant::S2.tag()
+            || proof[9..16].iter().any(|&x| x != 0)
+        {
+            return Err(Error::Parse);
+        }
+        Ok(())
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn bytes(&mut self, n: usize) -> Vec<u8> {
+            (0..n).map(|_| self.next() as u8).collect()
+        }
+    }
+
+    #[test]
+    fn same_result_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x9ac4_0000_0000_000e);
+        // [Ok, Parse]
+        let mut seen = [0usize; 2];
+        let mut cases = 0usize;
+        let check = |proof: &[u8], seen: &mut [usize; 2]| {
+            let new = parse_packed_shape(proof);
+            assert_eq!(new, frozen_parse_packed_shape(proof), "length {} header {:?}", proof.len(), &proof[..proof.len().min(16)]);
+            seen[usize::from(new.is_err())] += 1;
+        };
+        let mut proof = rng.bytes(compact::PROOF_BYTES.max(format::PROOF_BYTES + 1));
+        proof[..8].copy_from_slice(&format::MAGIC[..]);
+        proof[8] = Variant::S2.tag();
+        proof[9..16].fill(0);
+        // Every length from 0 to 17, one short, exact and one long, and the two-transaction (compact) length.
+        for length in (0..=17).chain([format::PROOF_BYTES - 1, format::PROOF_BYTES, format::PROOF_BYTES + 1, compact::PROOF_BYTES]) {
+            check(&proof[..length], &mut seen);
+            cases += 1;
+        }
+        // Every value of every header byte, at the exact length.
+        for position in 0..16 {
+            for value in 0..=255u8 {
+                let mut p = proof[..format::PROOF_BYTES].to_vec();
+                p[position] = value;
+                check(&p, &mut seen);
+                cases += 1;
+            }
+        }
+        // Random headers: valid magic and tag, tail bytes zero or with up to three random bytes.
+        for n in 0..20_000 {
+            let mut p = proof[..format::PROOF_BYTES].to_vec();
+            for _ in 0..(n % 4) {
+                p[9 + (rng.next() % 7) as usize] = rng.next() as u8;
+            }
+            if n % 5 == 0 {
+                p[(rng.next() % 9) as usize] = rng.next() as u8;
+            }
+            check(&p, &mut seen);
+            cases += 1;
+        }
+        assert_eq!(cases, 22 + 16 * 256 + 20_000);
+        assert!(seen[0] > 1_000 && seen[1] > 1_000, "{seen:?}");
+        std::println!(
+            "differential_parse_packed_shape: {cases} cases (Ok {}, Parse {}), {} ms",
+            seen[0],
+            seen[1],
+            start.elapsed().as_millis()
+        );
+    }
+}
+
+/// Differential test of `base_query` (round 2a: closure `fold`, `z >> 31u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/one_tx.rs, lines 427-452, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_base_query {
+    extern crate std;
+    use super::*;
+    use aspis_core::field::P;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let _hook_guard = crate::differential_hook::LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// Run both, return the common value or the common panic message (None for a value: Ok). A one-sided panic fails.
+    fn both<T: PartialEq + core::fmt::Debug>(new: impl FnOnce() -> T, old: impl FnOnce() -> T, what: &dyn core::fmt::Debug) -> Option<std::string::String> {
+        match (std::panic::catch_unwind(std::panic::AssertUnwindSafe(new)), std::panic::catch_unwind(std::panic::AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                None
+            }
+            (Err(a), Err(b)) => {
+                let (a, b) = (payload(a), payload(b));
+                assert_eq!(a, b, "{what:?}");
+                Some(a)
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[inline(never)]
+    fn frozen_base_query(acc: &mut [u64; 416], q: &[u8; 480], c: &[K; 4]) {
+        let mut l = [0u64; 16];
+        for k in 0..4 {
+            l[4 * k] = u64::from(c[k].c0.a.0);
+            l[4 * k + 1] = u64::from(c[k].c0.b.0);
+            l[4 * k + 2] = u64::from(c[k].c1.a.0);
+            l[4 * k + 3] = u64::from(c[k].c1.b.0);
+        }
+        for lane in 0..26 {
+            let at = 4 * lane;
+            let read = |o: usize| u64::from(u32::from_le_bytes([q[o], q[o + 1], q[o + 2], q[o + 3]]));
+            let (v0, v1, v2, v3) = (read(at), read(120 + at), read(240 + at), read(360 + at));
+            let u = v0 + v1;
+            let w = v2 + v3;
+            let x = v0 + P64 - v1;
+            let y = v3 + P64 - v2;
+            let fold = |z: u64| (z & P64) + (z >> 31);
+            let signed = [fold(u + w), fold(x + y), fold(u + 2 * P64 - w), fold(x + 2 * P64 - y)];
+            let base = 16 * lane;
+            for k in 0..4 {
+                for j in 0..4 {
+                    acc[base + 4 * k + j] += l[4 * k + j] * signed[k];
+                }
+            }
+        }
+    }
+
+    const LIMBS: [u32; 10] = [0, 1, 2, P - 2, P - 1, 1 << 30, (1 << 30) - 1, (1 << 30) + 1, P / 2, 12345];
+    /// Outside the canonical range (the precondition is `< P`): both bodies must still agree.
+    const WILD: [u32; 6] = [P, P + 1, 1 << 31, u32::MAX, u32::MAX - 1, 0xdead_beef];
+
+    fn limb(rng: &mut Rng, mode: usize) -> u32 {
+        match mode {
+            0 => LIMBS[rng.below(10) as usize],
+            1 => (rng.next() % u64::from(P)) as u32,
+            2 => match rng.below(3) {
+                0 => WILD[rng.below(6) as usize],
+                1 => rng.next() as u32,
+                _ => LIMBS[rng.below(10) as usize],
+            },
+            // a single constant limb value over the whole opening
+            _ => LIMBS[(mode - 3) % 10],
+        }
+    }
+
+    #[test]
+    fn same_accumulators_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a04_0000_0000_0001);
+        // [equal values, both panic]
+        let mut seen = [0usize; 2];
+        let mut cases = 0usize;
+        quiet(|| {
+            // 13 limb modes x 3 accumulator modes x 6000 rounds
+            for round in 0..6000usize {
+                for mode in 0..13usize {
+                    let mut q = [0u8; 480];
+                    for chunk in q.chunks_exact_mut(4) {
+                        chunk.copy_from_slice(&limb(&mut rng, mode).to_le_bytes());
+                    }
+                    let mut c = [K::ZERO; 4];
+                    for k in &mut c {
+                        let m = if mode == 2 { 0 } else { mode.min(1) };
+                        *k = K {
+                            c0: aspis_core::field::CM31 { a: M31(limb(&mut rng, m)), b: M31(limb(&mut rng, m)) },
+                            c1: aspis_core::field::CM31 { a: M31(limb(&mut rng, m)), b: M31(limb(&mut rng, m)) },
+                        };
+                    }
+                    for acc_mode in 0..3usize {
+                        let mut acc = [0u64; 416];
+                        for a in &mut acc {
+                            *a = match acc_mode {
+                                0 => 0,
+                                // below 2^34: the documented precondition
+                                1 => rng.next() >> 30,
+                                _ => if rng.below(2) == 0 { u64::MAX - rng.below(1 << 40) } else { rng.next() },
+                            };
+                        }
+                        let run = |frozen: bool| {
+                            let mut a = acc;
+                            if frozen {
+                                frozen_base_query(&mut a, std::hint::black_box(&q), std::hint::black_box(&c));
+                            } else {
+                                base_query(&mut a, std::hint::black_box(&q), std::hint::black_box(&c));
+                            }
+                            a
+                        };
+                        match both(|| run(false), || run(true), &(round, mode, acc_mode)) {
+                            None => seen[0] += 1,
+                            Some(_) => seen[1] += 1,
+                        }
+                        cases += 1;
+                    }
+                }
+            }
+        });
+        assert_eq!(cases, 6000 * 13 * 3);
+        assert!(seen[0] > 20_000, "{seen:?}");
+        std::println!("differential_base_query: {cases} cases (equal {}, both panic {}), {} ms", seen[0], seen[1], start.elapsed().as_millis());
+    }
+}
+
+/// Differential test of `base_fold` (round 2a: eight `acc[..] >> 31u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/one_tx.rs, lines 456-470, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_base_fold {
+    extern crate std;
+    use super::*;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    const VALUES: [u64; 16] = [
+        0, 1, P64 - 1, P64, P64 + 1, 2 * P64, (1 << 32) - 1, 1 << 32, (1 << 33) + 5, (1 << 34) - 1, 1 << 62, (1 << 63) - 1, 1 << 63, u64::MAX - 1, u64::MAX, 0x7fff_ffff_8000_0000,
+    ];
+
+    #[inline(never)]
+    fn frozen_base_fold(acc: &mut [u64; 416]) {
+        let mut t = 0;
+        while t < 52 {
+            let b = 8 * t;
+            acc[b] = (acc[b] & P64) + (acc[b] >> 31);
+            acc[b + 1] = (acc[b + 1] & P64) + (acc[b + 1] >> 31);
+            acc[b + 2] = (acc[b + 2] & P64) + (acc[b + 2] >> 31);
+            acc[b + 3] = (acc[b + 3] & P64) + (acc[b + 3] >> 31);
+            acc[b + 4] = (acc[b + 4] & P64) + (acc[b + 4] >> 31);
+            acc[b + 5] = (acc[b + 5] & P64) + (acc[b + 5] >> 31);
+            acc[b + 6] = (acc[b + 6] & P64) + (acc[b + 6] >> 31);
+            acc[b + 7] = (acc[b + 7] & P64) + (acc[b + 7] >> 31);
+            t += 1;
+        }
+    }
+
+    #[test]
+    fn same_accumulators_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a04_0000_0000_0002);
+        let mut cases = 0usize;
+        let mut check = |acc: &[u64; 416], cases: &mut usize| {
+            let (mut a, mut b) = (*acc, *acc);
+            base_fold(std::hint::black_box(&mut a));
+            frozen_base_fold(std::hint::black_box(&mut b));
+            assert!(a == b, "accumulators differ for {:?}", &acc[..8]);
+            *cases += 1;
+        };
+        // every entry position (all 52 groups of eight, every slot of a group) at every edge value, others random
+        for position in 0..416 {
+            for &v in &VALUES {
+                let mut acc = [0u64; 416];
+                for x in &mut acc {
+                    *x = rng.next();
+                }
+                acc[position] = v;
+                check(&acc, &mut cases);
+            }
+        }
+        // the whole array at one edge value, and at a mix of edge values
+        for &v in &VALUES {
+            check(&[v; 416], &mut cases);
+        }
+        for _ in 0..200_000 {
+            let mut acc = [0u64; 416];
+            for x in &mut acc {
+                *x = match rng.below(3) {
+                    0 => VALUES[rng.below(16) as usize],
+                    1 => rng.next() >> 30,
+                    _ => rng.next(),
+                };
+            }
+            check(&acc, &mut cases);
+        }
+        assert_eq!(cases, 416 * 16 + 16 + 200_000);
+        std::println!("differential_base_fold: {cases} cases (all equal; no panic is possible: each entry is masked then added to a shift of at most 2^33), {} ms", start.elapsed().as_millis());
+    }
+}
+
+/// Differential test of `merged_keys` (round 2a: `<< 8u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/one_tx.rs, lines 874-888, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_merged_keys {
+    extern crate std;
+    use super::*;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    const EDGE: [u32; 12] = [0, 1, 2, 3, 4, 255, 256, (1 << 18) - 1, 1 << 18, (1 << 20) - 1, u32::MAX - 3, u32::MAX];
+
+    #[inline(never)]
+    fn frozen_merged_keys(queries: &[u32; 22], folded: bool) -> [u64; 22] {
+        let mut keys = [0u64; 22];
+        for j in 0..22 {
+            let index = if folded { queries[j] / 4 } else { queries[j] };
+            keys[j] = (u64::from(index) << 8) | j as u64;
+        }
+        for i in 1..22 {
+            let mut j = i;
+            while j > 0 && keys[j - 1] > keys[j] {
+                keys.swap(j - 1, j);
+                j -= 1;
+            }
+        }
+        keys
+    }
+
+    #[test]
+    fn same_keys_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a04_0000_0000_0003);
+        let mut cases = 0usize;
+        let mut check = |queries: &[u32; 22], cases: &mut usize| {
+            for folded in [false, true] {
+                let new = merged_keys(std::hint::black_box(queries), folded);
+                let old = frozen_merged_keys(std::hint::black_box(queries), folded);
+                assert_eq!(new, old, "{queries:?} folded {folded}");
+                // the keys are sorted by index and carry their position in the low byte
+                assert!(new.windows(2).all(|w| w[0] <= w[1]));
+                *cases += 1;
+            }
+        };
+        // every position at every edge value, the others at a position-dependent edge value
+        for position in 0..22 {
+            for &v in &EDGE {
+                for fill in 0..12 {
+                    let mut q = [EDGE[(fill + position) % 12]; 22];
+                    q[position] = v;
+                    check(&q, &mut cases);
+                }
+            }
+        }
+        // increasing, decreasing, constant, with duplicates
+        for &v in &EDGE {
+            check(&[v; 22], &mut cases);
+        }
+        for step in [1u32, 2, 3, 4, 1 << 12] {
+            let base = (1u32 << 18).saturating_sub(23 * step);
+            let up: [u32; 22] = core::array::from_fn(|i| base + step * i as u32);
+            let down: [u32; 22] = core::array::from_fn(|i| base + step * (21 - i) as u32);
+            check(&up, &mut cases);
+            check(&down, &mut cases);
+        }
+        for _ in 0..200_000 {
+            let mut q = [0u32; 22];
+            let domain = [1u64 << 4, 1 << 18, 1 << 32][rng.below(3) as usize];
+            for x in &mut q {
+                *x = if rng.below(5) == 0 { EDGE[rng.below(12) as usize] } else { rng.below(domain) as u32 };
+            }
+            check(&q, &mut cases);
+        }
+        assert_eq!(cases, 2 * (22 * 12 * 12 + 12 + 10 + 200_000));
+        std::println!("differential_merged_keys: {cases} cases (all equal; no panic is possible: the shift is by the constant 8 of a u64), {} ms", start.elapsed().as_millis());
+    }
+}
+
+/// Differential test of `merged_tree` (round 2a: `(key >> 8u32) as u32`) against its frozen body, on the six saved
+/// PIN2 fixtures and their mutations.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/one_tx.rs, lines 894-913, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_merged_tree {
+    extern crate std;
+    use super::*;
+
+    use sha2::{Digest, Sha256};
+
+    #[derive(Clone, Copy)]
+    struct Sha;
+    impl Digest32 for Sha {
+        fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+            let mut d = Sha256::new();
+            for part in parts {
+                d.update(part);
+            }
+            d.finalize().into()
+        }
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+    use aspis_statement::pool_v1::decode_pool_v1_pair_forest_terminal_statement_v1;
+
+    macro_rules! fixture {
+        ($name:literal) => {
+            (
+                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/", $name, "/r1-s2-proof.bin")) as &[u8],
+                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/", $name, "/r1-s2-public-asf8.bin")) as &[u8],
+            )
+        };
+    }
+    /// The six saved fixtures (the same files as the one-transaction tests use).
+    const FIXTURES: [(&[u8], &[u8]); 6] = [
+        fixture!("transfer-13"),
+        fixture!("transfer-255"),
+        fixture!("transfer-1023"),
+        fixture!("withdrawal-13"),
+        fixture!("withdrawal-255"),
+        fixture!("withdrawal-1023"),
+    ];
+
+    #[inline(never)]
+    fn frozen_merged_tree<H: Digest32>(proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tree: usize, hash: H) -> Result<(), Error> {
+        let mut idx = [0u32; multiproof::MAX_MERGED];
+        let mut val = [[0u8; 32]; multiproof::MAX_MERGED];
+        let mut d = 0;
+        for &key in keys {
+            let index = (key >> 8) as u32;
+            let leaf = batch_leaf(hash, tree, opening(proof, (key & 0xff) as usize));
+            if d > 0 && idx[d - 1] == index {
+                if val[d - 1] != leaf {
+                    return Err(Error::Merkle);
+                }
+                continue;
+            }
+            idx[d] = index;
+            val[d] = leaf;
+            d += 1;
+        }
+        let nodes = &proof[format::slot_offset(tree)..format::slot_offset(tree + 1)];
+        merkle_verdict(multiproof::verify_counting_merged(hash, root, &mut idx, &mut val, d, nodes), nodes)
+    }
+
+    /// The byte ranges of one opening that the leaf of `tree` covers: the values and the salt.
+    const LEAF_RANGES: [[(usize, usize); 2]; 3] = [[(0, 480), (608, 640)], [(480, 608), (640, 672)], [(672, 800), (800, 832)]];
+
+    #[test]
+    fn same_verdict_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a04_0000_0000_0004);
+        // [Ok, Merkle, Parse]
+        let mut seen = [0usize; 3];
+        let mut cases = 0usize;
+        let mut check = |proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tree: usize, seen: &mut [usize; 3], cases: &mut usize| {
+            let new = merged_tree(std::hint::black_box(proof), keys, root, tree, Sha);
+            let old = frozen_merged_tree(std::hint::black_box(proof), keys, root, tree, Sha);
+            assert_eq!(new, old, "tree {tree} keys {keys:?}");
+            seen[match new { Ok(()) => 0, Err(Error::Merkle) => 1, Err(_) => 2 }] += 1;
+            *cases += 1;
+        };
+        for (compact_proof, public) in FIXTURES {
+            let statement = decode_pool_v1_pair_forest_terminal_statement_v1(public).unwrap();
+            // the fixtures are two-transaction (compact) proofs; the merged traversal reads the packed format
+            let packed = pack(statement.semantic_public(), compact_proof, Sha).unwrap();
+            let proof: &[u8] = &packed;
+            let mut g = [E::ZERO; 29];
+            let p = prepare_packed(statement.semantic_public(), proof, Sha, Hook::NONE, &mut g).unwrap();
+            let folded_root: [u8; 32] = proof[compact::OFF_FOLDED_ROOT..compact::OFF_ROUND1].try_into().unwrap();
+            let roots = [p.roots[0], p.roots[1], folded_root];
+            let keys_for = |tree: usize, queries: &[u32; 22]| merged_keys(queries, tree == 2);
+            // the honest proof, every tree
+            for tree in 0..3 {
+                let keys = keys_for(tree, &p.queries);
+                check(proof, &keys, &roots[tree], tree, &mut seen, &mut cases);
+                // a wrong root
+                let mut bad = roots[tree];
+                bad[rng.below(32) as usize] ^= 1 << rng.below(8);
+                check(proof, &keys, &bad, tree, &mut seen, &mut cases);
+            }
+            // a changed leaf byte: first and last byte of the values and of the salt, of each of the 22 openings
+            for tree in 0..3 {
+                let keys = keys_for(tree, &p.queries);
+                for opening in 0..22 {
+                    for (lo, hi) in LEAF_RANGES[tree] {
+                        for at in [lo, hi - 1] {
+                            let mut copy = proof.to_vec();
+                            copy[compact::OFF_OPENINGS + opening * OPENING + at] ^= 0x01;
+                            check(&copy, &keys, &roots[tree], tree, &mut seen, &mut cases);
+                        }
+                    }
+                }
+            }
+            // a changed node (first and last byte of every node of the slot), and a changed padding byte
+            for tree in 0..3 {
+                let keys = keys_for(tree, &p.queries);
+                let (lo, hi) = (format::slot_offset(tree), format::slot_offset(tree + 1));
+                for at in (lo..hi).step_by(32).chain((lo + 31..hi).step_by(32)) {
+                    let mut copy = proof.to_vec();
+                    copy[at] ^= 0x80;
+                    check(&copy, &keys, &roots[tree], tree, &mut seen, &mut cases);
+                }
+                let mut copy = proof.to_vec();
+                copy[hi - 1] ^= 1;
+                check(&copy, &keys, &roots[tree], tree, &mut seen, &mut cases);
+            }
+            // other query sets over the honest proof (arbitrary indices including the domain edges, and duplicates:
+            // equal folded indices with differing leaves, and with leaves made equal)
+            for round in 0..300 {
+                let mut q = [0u32; 22];
+                for x in &mut q {
+                    *x = match rng.below(6) {
+                        0 => [0u32, 1, 2, 3, (1 << 18) - 1, (1 << 18) - 2][rng.below(6) as usize],
+                        1 => p.queries[rng.below(22) as usize],
+                        _ => rng.below(1 << 18) as u32,
+                    };
+                }
+                if round % 3 == 0 {
+                    // folded duplicates: indices equal modulo 4
+                    let j = rng.below(22) as usize;
+                    let k = rng.below(22) as usize;
+                    q[j] = (q[k] & !3) | rng.below(4) as u32;
+                }
+                let mut copy = proof.to_vec();
+                if round % 3 == 1 {
+                    // make opening j a copy of opening k, so duplicates agree
+                    let (j, k) = (rng.below(22) as usize, rng.below(22) as usize);
+                    q[j] = q[k];
+                    let src = compact::OFF_OPENINGS + k * OPENING;
+                    let dst = compact::OFF_OPENINGS + j * OPENING;
+                    let bytes = proof[src..src + OPENING].to_vec();
+                    copy[dst..dst + OPENING].copy_from_slice(&bytes);
+                }
+                for tree in 0..3 {
+                    let keys = keys_for(tree, &q);
+                    check(&copy, &keys, &roots[tree], tree, &mut seen, &mut cases);
+                }
+            }
+        }
+        assert!(seen[0] >= 18 && seen[1] > 1000, "{seen:?}");
+        std::println!("differential_merged_tree: {cases} cases (Ok {}, Merkle {}, Parse {}), {} ms", seen[0], seen[1], seen[2], start.elapsed().as_millis());
+    }
+}
+
+
+#[cfg(test)]
+mod publication_pack_pin {
+    use super::*;
+fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<(Box<Prepared>, E, E, Vec<E>, Vec<E>, Vec<K>), Error> {
+    parse_shape(proof)?;
+    canonical_scan(proof)?;
+    let mut g = [E::ZERO; 29];
+    let p = prepare(public, proof, hash, None, &mut g)?;
+    let geometry = QueryGeometry::for_range(&p.queries, 0, QUERIES)?;
+    let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
+    let sums = fold_sums(openings, &p.queries, p.rho, &p.alpha, &g, &geometry, Hook::NONE)?;
+    let v = relation_view(proof)?;
+    let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
+    claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
+    let weights = Weights::new(p.variant, &p.semantic_alpha, &p.z)?;
+    let kp = powers::<7>(p.kappa);
+    let f: Vec<E> = (0..64).map(|j| field(v.final_message, j)).collect();
+    let relation: Vec<E> = (0..64)
+        .map(|j| (0..7).fold(E::ZERO, |w, kind| w.add(kp[kind].mul(weights.dual_raw(kind, j, &p.alpha[..2])))))
+        .collect();
+    let mut a = Accumulator::new(Variant::S2)?;
+    let mut pending = BatchedWeights::new(&a.weights)?;
+    accumulate_weights(&p, &mut a, &geometry, &mut pending);
+    pending.finish(&mut a.weights);
+    Ok((p, claim, sums.rhs2, f, relation, a.weights))
+}
+
+fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[K], hash: H) -> Vec<u8> {
+    // The final sumcheck continues the opening transcript after rho; it does not start a new one.
+    let mut t = Transcript::resume(hash, p.state);
+    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
+    let mut u: Vec<E> = (0..64).map(|j| relation[j].add(E::from_qm31(query[j].mul(lambda)))).collect();
+    let half = M31(1 << 30);
+    let mut out = Vec::new();
+    for b in 0..6 {
+        let n = f.len() / 2;
+        let (mut s0, mut s1, mut s2) = (E::ZERO, E::ZERO, E::ZERO);
+        for m in 0..n {
+            s0 = s0.add(f[2 * m].mul(u[2 * m]));
+            s1 = s1.add(f[2 * m + 1].mul(u[2 * m + 1]));
+            s2 = s2.add(f[2 * m + 1].add(f[2 * m + 1]).sub(f[2 * m]).mul(u[2 * m + 1].add(u[2 * m + 1]).sub(u[2 * m])));
+        }
+        let c2 = s2.sub(s1).sub(s1).add(s0).mul_m31(half);
+        out.extend_from_slice(&s0.to_le_bytes());
+        out.extend_from_slice(&c2.to_le_bytes());
+        let r = t.scalar_k(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64]);
+        f = (0..n).map(|m| f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul_qm31(r))).collect();
+        u = (0..n).map(|m| u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul_qm31(r))).collect();
+    }
+    out
+}
+
+fn distinct_sorted(queries: &[u32], folded: bool) -> Vec<u32> {
+    let mut out: Vec<u32> = queries.iter().map(|&u| if folded { u / 4 } else { u }).collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+pub(super) fn pack<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Vec<u8>, Error> {
+    let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(public, proof, hash)?;
+    let certificate = final_sumcheck_rounds(&p, claim, rhs2, f, &relation, &query, hash);
+    let mut out = Vec::with_capacity(format::PROOF_BYTES);
+    out.extend_from_slice(&proof[..compact::OFF_NODES]);
+    out[..8].copy_from_slice(format::MAGIC);
+    for tree in 0..3 {
+        let mut known: Vec<((u32, u32), [u8; 32])> = Vec::new();
+        for batch in 0..2 {
+            let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 22) };
+            let positions = supplied_positions(&distinct_sorted(&p.queries[lo..hi], tree == 2));
+            let nodes = slot(proof, 3 * batch + tree);
+            if 32 * positions.len() > nodes.len() {
+                return Err(Error::Merkle);
+            }
+            for (k, position) in positions.into_iter().enumerate() {
+                known.push((position, nodes[32 * k..32 * k + 32].try_into().unwrap()));
+            }
+        }
+        let merged = supplied_positions(&distinct_sorted(&p.queries, tree == 2));
+        if merged.len() > format::SLOT_NODES[tree] {
+            return Err(Error::Merkle);
+        }
+        for position in &merged {
+            let node = known.iter().find(|(at, _)| at == position).ok_or(Error::Merkle)?;
+            out.extend_from_slice(&node.1);
+        }
+        out.resize(format::slot_offset(tree + 1), 0);
+    }
+    out.extend_from_slice(&certificate);
+    if out.len() != format::PROOF_BYTES {
+        return Err(Error::Parse);
+    }
+    Ok(out)
+}
+}
+
+/// The explicit 64-entry vectors of stage D for an accepting-shape proof:
+/// `(claim, rhs2, f, W, w)`. Host and test use only.
+#[cfg(any(test, feature = "prover"))]
+#[allow(clippy::type_complexity)]
+fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<(Box<Prepared>, E, E, Vec<E>, Vec<E>, Vec<K>), Error> {
+    parse_shape(proof)?;
+    canonical_scan(proof)?;
+    let mut g = [E::ZERO; 29];
+    let p = prepare_packed(public, proof, hash, Hook::NONE, &mut g)?;
+    let geometry = QueryGeometry::for_range(&p.queries, 0, QUERIES)?;
+    let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
+    let sums = fold_sums(openings, &p.queries, p.rho, &p.alpha, &g, &geometry, Hook::NONE)?;
+    let v = relation_view(proof)?;
+    let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
+    claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
+    let dual_weights = Weights::new(p.variant, &p.semantic_alpha, &p.z)?;
+    let kp = powers::<7>(p.kappa);
+    let mut f = Vec::with_capacity(64);
+    let mut j = 0;
+    while j < 64 { f.push(field(v.final_message, j)); j += 1; }
+    let mut relation = Vec::with_capacity(64);
+    let mut j = 0;
+    while j < 64 {
+        let mut w = E::ZERO;
+        let mut kind = 0;
+        while kind < 7 {
+            w = w.add(kp[kind].mul(dual_weights.dual_raw(kind, j, &p.alpha[..2])));
+            kind += 1;
+        }
+        relation.push(w);
+        j += 1;
+    }
+    let mut a = Accumulator::new(Variant::S2)?;
+    let mut pending = BatchedWeights::new(&a.weights)?;
+    accumulate_weights(&p, &mut a, &geometry, &mut pending);
+    pending.finish(&mut a.weights);
+    Ok((p, claim, sums.rhs2, f, relation, a.weights))
+}
+
+/// Honest sumcheck prover for `sum_j f_j u_j` with `u = W + lambda w`, on the
+/// transcript the verifier uses, given the claims the verifier will bind.
+#[cfg(any(test, feature = "prover"))]
+fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[K], hash: H) -> Vec<u8> {
+    // The final sumcheck continues the opening transcript after rho; it does not start a new one.
+    let mut t = Transcript::resume(hash, p.state);
+    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
+    let mut u = Vec::with_capacity(64);
+    let mut j = 0;
+    while j < 64 {
+        u.push(relation[j].add(E::from_qm31(query[j].mul(lambda))));
+        j += 1;
+    }
+    let half = M31(1 << 30u32);
+    let mut out = Vec::new();
+    for b in 0..6 {
+        let n = f.len() / 2;
+        let (mut s0, mut s1, mut s2) = (E::ZERO, E::ZERO, E::ZERO);
+        for m in 0..n {
+            s0 = s0.add(f[2 * m].mul(u[2 * m]));
+            s1 = s1.add(f[2 * m + 1].mul(u[2 * m + 1]));
+            s2 = s2.add(f[2 * m + 1].add(f[2 * m + 1]).sub(f[2 * m]).mul(u[2 * m + 1].add(u[2 * m + 1]).sub(u[2 * m])));
+        }
+        let c2 = s2.sub(s1).sub(s1).add(s0).mul_m31(half);
+        out.extend_from_slice(&s0.to_le_bytes());
+        out.extend_from_slice(&c2.to_le_bytes());
+        let r = t.scalar_k(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64]);
+        let mut next_f = Vec::with_capacity(n);
+        let mut m = 0;
+        while m < n {
+            next_f.push(f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul_qm31(r)));
+            m += 1;
+        }
+        f = next_f;
+        let mut next_u = Vec::with_capacity(n);
+        let mut m = 0;
+        while m < n {
+            next_u.push(u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul_qm31(r)));
+            m += 1;
+        }
+        u = next_u;
+    }
+    out
+}
+
+/// The honest stage D certificate of a proof. It is a function of public
+/// proof data only (no witness).
+#[cfg(any(test, feature = "prover"))]
+pub fn final_message_certificate<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Vec<u8>, Error> {
+    let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(public, proof, hash)?;
+    Ok(final_sumcheck_rounds(&p, claim, rhs2, f, &relation, &query, hash))
+}
+
+
+#[cfg(test)]
+mod publication_base_lane_pin {
+    use super::*;
+pub(super) fn base_lane_pinned(openings: &[u8], circle: &[[K; 4]], lane: usize) -> [K; 4] {
+    let mut acc = [[0u64; 4]; 4];
+    let at = 4 * lane;
+    for i in 0..QUERIES {
+        let q = &openings[i * OPENING..i * OPENING + 480];
+        let read = |s: usize| u64::from(u32::from_le_bytes(q[s * 120 + at..s * 120 + at + 4].try_into().unwrap()));
+        let (v0, v1, v2, v3) = (read(0), read(1), read(2), read(3));
+        let u = v0 + v1;
+        let w = v2 + v3;
+        let x = v0 + P64 - v1;
+        let y = v3 + P64 - v2;
+        let signed = [u + w, x + y, u + 2 * P64 - w, x + 2 * P64 - y];
+        let c = &circle[i];
+        for k in 0..4 {
+            let mut s = (signed[k] & P64) + (signed[k] >> 31);
+            if s >= P64 {
+                s -= P64;
+            }
+            acc[k][0] += u64::from(c[k].c0.a.0) * s;
+            acc[k][1] += u64::from(c[k].c0.b.0) * s;
+            acc[k][2] += u64::from(c[k].c1.a.0) * s;
+            acc[k][3] += u64::from(c[k].c1.b.0) * s;
+        }
+        if i & 3 == 3 {
+            for row in &mut acc {
+                for limb in row {
+                    *limb = (*limb & P64) + (*limb >> 31);
+                }
+            }
+        }
+    }
+    core::array::from_fn(|k| {
+        let [a, b, c, d] = acc[k].map(M31::reduce_u64);
+        K { c0: aspis_core::field::CM31 { a, b }, c1: aspis_core::field::CM31 { a: c, b: d } }
+    })
+}
+
 }

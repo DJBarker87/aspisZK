@@ -252,7 +252,13 @@ fn nullifier_input(input: &PoolV1PairInputNoteWitnessV1) -> [M31; 16] {
 }
 
 pub(super) fn value_bits(value: u32) -> [M31; POOL_V1_PAIR_VALUE_BITS] {
-    core::array::from_fn(|bit| M31((value >> bit) & 1))
+    let mut result = [M31::ZERO; POOL_V1_PAIR_VALUE_BITS];
+    let mut bit = 0u32;
+    while (bit as usize) < POOL_V1_PAIR_VALUE_BITS {
+        result[bit as usize] = M31((value >> bit) & 1);
+        bit += 1;
+    }
+    result
 }
 
 fn directions(input: &PoolV1PairInputNoteWitnessV1) -> [M31; POOL_V1_PAIR_PRIVATE_DIRECTIONS] {
@@ -467,6 +473,7 @@ fn write_occupancy(
     }
 }
 
+#[cfg(not(test))]
 pub(super) fn validate_common(
     public_pool: [u8; 32],
     public_domain: [u8; 32],
@@ -498,13 +505,69 @@ pub(super) fn validate_common(
     {
         return Err(PoolV1PairTraceErrorV1::WitnessDigest);
     }
-    if input.value == 0 || input.value >= VALUE_LIMIT || input.membership.index >= (1 << 20) {
+    if input.value == 0 || input.value >= VALUE_LIMIT || input.membership.index >= (1u32 << 20u32) {
         return Err(PoolV1PairTraceErrorV1::ValueOutOfRange);
     }
     input
         .pair_leaf
         .require_selected_spendable(input.selected_second)
         .map_err(PoolV1PairTraceErrorV1::PairLeaf)
+}
+#[cfg(test)]
+pub(super) fn validate_common_cemit2(
+    public_pool: [u8; 32],
+    public_domain: [u8; 32],
+    anchor_sequence: u64,
+    anchor: Digest,
+    nullifier: Digest,
+    asset: M31,
+    input: &PoolV1PairInputNoteWitnessV1,
+    context: PoolV1PaymentRelationContextV1<'_>,
+) -> Result<(), PoolV1PairTraceErrorV1> {
+    if context.runtime_binding.pool != public_pool
+        || context.runtime_binding.deployment_domain != public_domain
+        || context.runtime_binding.anchor_sequence != anchor_sequence
+        || context.runtime_binding.anchor_root != anchor
+        || context.runtime_binding.asset_id != asset
+    {
+        return Err(PoolV1PairTraceErrorV1::RuntimeBinding);
+    }
+    if context.spent_nullifiers.contains(&nullifier) {
+        return Err(PoolV1PairTraceErrorV1::NullifierAlreadySpent);
+    }
+    if !digest_canonical(&input.nullifier_key)
+        || !digest_canonical(&input.salt)
+        || input
+            .membership
+            .siblings
+            .iter()
+            .any(|node| !digest_canonical(node))
+    {
+        return Err(PoolV1PairTraceErrorV1::WitnessDigest);
+    }
+    if input.value == 0 || input.value >= VALUE_LIMIT || input.membership.index >= (1u32 << 20u32) {
+        return Err(PoolV1PairTraceErrorV1::ValueOutOfRange);
+    }
+    input
+        .pair_leaf
+        .require_selected_spendable(input.selected_second)
+        .map_err(PoolV1PairTraceErrorV1::PairLeaf)
+}
+#[cfg(test)]
+pub(super) fn validate_common(
+    public_pool: [u8; 32],
+    public_domain: [u8; 32],
+    anchor_sequence: u64,
+    anchor: Digest,
+    nullifier: Digest,
+    asset: M31,
+    input: &PoolV1PairInputNoteWitnessV1,
+    context: PoolV1PaymentRelationContextV1<'_>,
+) -> Result<(), PoolV1PairTraceErrorV1> {
+    let expected = validate_common_pinned(public_pool, public_domain, anchor_sequence, anchor, nullifier, asset, input, context);
+    let actual = validate_common_cemit2(public_pool, public_domain, anchor_sequence, anchor, nullifier, asset, input, context);
+    assert_eq!(actual, expected);
+    actual
 }
 
 fn build_common_stable(
@@ -1011,7 +1074,8 @@ pub struct PoolV1PairCopyLinkV1 {
 
 #[inline]
 fn bank_for_row(row: usize) -> PoolV1PairTraceBankV1 {
-    if (544..864).contains(&row) {
+    // pv-aspis-r3d: `(544..864).contains(&row)` as the two comparisons it stands for.
+    if 544 <= row && row < 864 {
         PoolV1PairTraceBankV1::Late
     } else {
         PoolV1PairTraceBankV1::Stable
@@ -1487,4 +1551,86 @@ mod tests {
         )
         .unwrap();
     }
+}
+
+/// pv-aspis-r3d: the body of `bank_for_row` at 4e8dec876c7, kept verbatim only
+/// for the differential test below.
+#[cfg(test)]
+fn bank_for_row_pin(row: usize) -> PoolV1PairTraceBankV1 {
+    if (544..864).contains(&row) {
+        PoolV1PairTraceBankV1::Late
+    } else {
+        PoolV1PairTraceBankV1::Stable
+    }
+}
+
+#[cfg(test)]
+mod pv_aspis_r3d_bank_for_row {
+    use super::*;
+
+    /// Every row 0..=70_000 and edge values of `usize`.
+    #[test]
+    fn pv_aspis_r3d_bank_for_row_matches_pin_body() {
+        let mut late = 0usize;
+        for row in (0..=70_000usize).chain([1 << 32, (1 << 32) + 600, usize::MAX - 1, usize::MAX]) {
+            assert_eq!(bank_for_row(row), bank_for_row_pin(row), "row {row}");
+            late += usize::from(bank_for_row(row) == PoolV1PairTraceBankV1::Late);
+        }
+        assert_eq!(late, 320);
+    }
+}
+
+#[cfg(test)]
+pub(super) fn value_bits_pinned(value: u32) -> [M31; POOL_V1_PAIR_VALUE_BITS] {
+    core::array::from_fn(|bit| M31((value >> bit) & 1))
+}
+
+#[cfg(test)]
+pub(super) fn validate_common_pinned(
+    public_pool: [u8; 32],
+    public_domain: [u8; 32],
+    anchor_sequence: u64,
+    anchor: Digest,
+    nullifier: Digest,
+    asset: M31,
+    input: &PoolV1PairInputNoteWitnessV1,
+    context: PoolV1PaymentRelationContextV1<'_>,
+) -> Result<(), PoolV1PairTraceErrorV1> {
+    if context.runtime_binding.pool != public_pool
+        || context.runtime_binding.deployment_domain != public_domain
+        || context.runtime_binding.anchor_sequence != anchor_sequence
+        || context.runtime_binding.anchor_root != anchor
+        || context.runtime_binding.asset_id != asset
+    {
+        return Err(PoolV1PairTraceErrorV1::RuntimeBinding);
+    }
+    if context.spent_nullifiers.contains(&nullifier) {
+        return Err(PoolV1PairTraceErrorV1::NullifierAlreadySpent);
+    }
+    if !digest_canonical(&input.nullifier_key)
+        || !digest_canonical(&input.salt)
+        || input
+            .membership
+            .siblings
+            .iter()
+            .any(|node| !digest_canonical(node))
+    {
+        return Err(PoolV1PairTraceErrorV1::WitnessDigest);
+    }
+    if input.value == 0 || input.value >= VALUE_LIMIT || input.membership.index >= (1 << 20) {
+        return Err(PoolV1PairTraceErrorV1::ValueOutOfRange);
+    }
+    input
+        .pair_leaf
+        .require_selected_spendable(input.selected_second)
+        .map_err(PoolV1PairTraceErrorV1::PairLeaf)
+}
+
+
+#[cfg(test)]
+#[test]
+fn cemit2_value_bits_differential() {
+    let mut seed = 7u32;
+    for value in [0, 1, (1 << 20) - 1, 1 << 20, u32::MAX] { assert_eq!(value_bits(value), value_bits_pinned(value)); }
+    for _ in 0..256 { seed = seed.wrapping_mul(1664525).wrapping_add(1013904223); assert_eq!(value_bits(seed), value_bits_pinned(seed)); }
 }

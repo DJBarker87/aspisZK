@@ -190,36 +190,36 @@ pub fn build_range_logup_helper(
 
 /// Construct the copy helper for the bounded multi-endpoint row layout.
 pub fn build_copy_logup_helper(rows: &[CopyLogUpRow], chi: QM31) -> Result<Vec<QM31>, LogUpError> {
+    // pv-aspis-r2s (extraction rewrite, behaviour unchanged): a loop over the
+    // row indices in place of `for (row_index, row) in rows.iter().enumerate()`
+    // with two inner loops over zipped arrays. The value of one row is
+    // `copy_logup_helper_row` (at the end of this file): the two producer
+    // endpoints in order, then the two consumer endpoints in order, each
+    // skipped when its weight is zero, with the same inversion, the same
+    // `ActivePole` error and the same `add` / `sub`. The loop has no early
+    // return: it breaks at the first row that fails and that error is
+    // returned after the loop. This function keeps the number of lines it
+    // had, so that no later line of this file moves
+    // (evidence/pv-aspis-r2s-20261112/README.md).
+    //
+    //
+    //
+    //
+    //
+    //
     let mut helper = Vec::with_capacity(rows.len());
-    for (row_index, row) in rows.iter().enumerate() {
-        let mut value = QM31::ZERO;
-        for (producer_value, weight) in row.producer_values.into_iter().zip(row.producer_weights) {
-            if weight != M31::ZERO {
-                value = value.add(
-                    chi.sub(producer_value)
-                        .try_inv()
-                        .ok_or(LogUpError::ActivePole {
-                            row: row_index,
-                            side: LogUpSide::Producer,
-                        })?
-                        .mul_m31(weight),
-                );
+    let mut failure = None;
+    for row_index in 0..rows.len() {
+        match copy_logup_helper_row(&rows[row_index], row_index, chi) {
+            Ok(value) => helper.push(value),
+            Err(error) => {
+                failure = Some(error);
+                break;
             }
         }
-        for (consumer_value, weight) in row.consumer_values.into_iter().zip(row.consumer_weights) {
-            if weight != M31::ZERO {
-                value = value.sub(
-                    chi.sub(consumer_value)
-                        .try_inv()
-                        .ok_or(LogUpError::ActivePole {
-                            row: row_index,
-                            side: LogUpSide::Consumer,
-                        })?
-                        .mul_m31(weight),
-                );
-            }
-        }
-        helper.push(value);
+    }
+    if let Some(error) = failure {
+        return Err(error);
     }
     Ok(helper)
 }
@@ -608,5 +608,178 @@ mod tests {
             verify_logup_constraints(&rows, &helper, challenge()),
             Err(LogUpError::TotalSumMismatch)
         );
+    }
+}
+
+/// pv-aspis-r2s: the helper value of one row of `build_copy_logup_helper`
+/// (the former body of its loop, the two inner loops over two slots written
+/// out): producer slots 0 and 1 added, then consumer slots 0 and 1
+/// subtracted, a slot with weight zero skipped.
+fn copy_logup_helper_row(
+    row: &CopyLogUpRow,
+    row_index: usize,
+    chi: QM31,
+) -> Result<QM31, LogUpError> {
+    let mut value = QM31::ZERO;
+    if row.producer_weights[0] != M31::ZERO {
+        value = value.add(copy_logup_helper_term(
+            chi,
+            row.producer_values[0],
+            row.producer_weights[0],
+            row_index,
+            LogUpSide::Producer,
+        )?);
+    }
+    if row.producer_weights[1] != M31::ZERO {
+        value = value.add(copy_logup_helper_term(
+            chi,
+            row.producer_values[1],
+            row.producer_weights[1],
+            row_index,
+            LogUpSide::Producer,
+        )?);
+    }
+    if row.consumer_weights[0] != M31::ZERO {
+        value = value.sub(copy_logup_helper_term(
+            chi,
+            row.consumer_values[0],
+            row.consumer_weights[0],
+            row_index,
+            LogUpSide::Consumer,
+        )?);
+    }
+    if row.consumer_weights[1] != M31::ZERO {
+        value = value.sub(copy_logup_helper_term(
+            chi,
+            row.consumer_values[1],
+            row.consumer_weights[1],
+            row_index,
+            LogUpSide::Consumer,
+        )?);
+    }
+    Ok(value)
+}
+
+/// pv-aspis-r2s: `(chi - endpoint)^-1 * weight`, or `ActivePole` for this row
+/// and side when `chi - endpoint` has no inverse (`.try_inv().ok_or(e)?` as a
+/// match).
+fn copy_logup_helper_term(
+    chi: QM31,
+    endpoint: QM31,
+    weight: M31,
+    row: usize,
+    side: LogUpSide,
+) -> Result<QM31, LogUpError> {
+    match chi.sub(endpoint).try_inv() {
+        Some(inverse) => Ok(inverse.mul_m31(weight)),
+        None => Err(LogUpError::ActivePole { row, side }),
+    }
+}
+
+/// Body of `build_copy_logup_helper` at 6eccfb5dfa2, kept only for the
+/// differential test of the pv-aspis-r2s rewrite.
+#[cfg(test)]
+mod pv_aspis_r2s_tests {
+    use super::*;
+
+    fn build_copy_logup_helper_pin(
+        rows: &[CopyLogUpRow],
+        chi: QM31,
+    ) -> Result<Vec<QM31>, LogUpError> {
+        let mut helper = Vec::with_capacity(rows.len());
+        for (row_index, row) in rows.iter().enumerate() {
+            let mut value = QM31::ZERO;
+            for (producer_value, weight) in
+                row.producer_values.into_iter().zip(row.producer_weights)
+            {
+                if weight != M31::ZERO {
+                    value = value.add(
+                        chi.sub(producer_value)
+                            .try_inv()
+                            .ok_or(LogUpError::ActivePole {
+                                row: row_index,
+                                side: LogUpSide::Producer,
+                            })?
+                            .mul_m31(weight),
+                    );
+                }
+            }
+            for (consumer_value, weight) in
+                row.consumer_values.into_iter().zip(row.consumer_weights)
+            {
+                if weight != M31::ZERO {
+                    value = value.sub(
+                        chi.sub(consumer_value)
+                            .try_inv()
+                            .ok_or(LogUpError::ActivePole {
+                                row: row_index,
+                                side: LogUpSide::Consumer,
+                            })?
+                            .mul_m31(weight),
+                    );
+                }
+            }
+            helper.push(value);
+        }
+        Ok(helper)
+    }
+
+    /// Pseudo-random rows; in a share of the cases one or more endpoint
+    /// values are set to `chi` itself, with a zero or a non-zero weight, so
+    /// that every `ActivePole` exit (each side, each slot, first row or a
+    /// later one, several poles at once) is reached, and the pole with weight
+    /// zero that must be skipped.
+    #[test]
+    fn pv_aspis_r2s_copy_logup_helper_matches_old_body() {
+        let mut state = 0x243f_6a88_85a3_08d3u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let (mut accepted, mut producer_poles, mut consumer_poles) = (0usize, 0usize, 0usize);
+        for case in 0..6_000usize {
+            let p = u64::from(aspis_core::field::P);
+            let ext = |next: &mut dyn FnMut() -> u64| QM31 {
+                c0: CM31::new(M31((next() % p) as u32), M31((next() % p) as u32)),
+                c1: CM31::new(M31((next() % p) as u32), M31((next() % p) as u32)),
+            };
+            let chi = ext(&mut next);
+            let length = case % 9;
+            let mut rows = alloc::vec::Vec::new();
+            for _ in 0..length {
+                let mut weights = [M31::ZERO; 4];
+                for weight in &mut weights {
+                    let draw = next() % 4;
+                    *weight = if draw == 0 { M31::ZERO } else { M31((next() % p) as u32) };
+                }
+                rows.push(CopyLogUpRow {
+                    producer_values: [ext(&mut next), ext(&mut next)],
+                    producer_weights: [weights[0], weights[1]],
+                    consumer_values: [ext(&mut next), ext(&mut next)],
+                    consumer_weights: [weights[2], weights[3]],
+                });
+            }
+            if case % 3 != 0 && length != 0 {
+                for _ in 0..1 + next() % 3 {
+                    let row = (next() % length as u64) as usize;
+                    match next() % 4 {
+                        0 => rows[row].producer_values[0] = chi,
+                        1 => rows[row].producer_values[1] = chi,
+                        2 => rows[row].consumer_values[0] = chi,
+                        _ => rows[row].consumer_values[1] = chi,
+                    }
+                }
+            }
+            let new = build_copy_logup_helper(&rows, chi);
+            assert_eq!(new, build_copy_logup_helper_pin(&rows, chi), "case {case}");
+            match new {
+                Ok(_) => accepted += 1,
+                Err(LogUpError::ActivePole { side: LogUpSide::Producer, .. }) => producer_poles += 1,
+                Err(_) => consumer_poles += 1,
+            }
+        }
+        assert!(accepted > 500 && producer_poles > 500 && consumer_poles > 500);
     }
 }

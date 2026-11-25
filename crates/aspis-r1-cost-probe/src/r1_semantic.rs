@@ -119,13 +119,13 @@ fn mark(obs: crate::verifier::Observer, i: u8) {
 
 #[cfg(not(feature = "lazy-boundary"))]
 fn semantic_boundary(polynomial: &[QM31; 28]) -> QM31 {
-        let boundary = polynomial.iter().copied().fold(polynomial[0], QM31::add);
+        let mut boundary = polynomial[0]; let mut i = 0; while i < 28 { boundary = boundary.add(polynomial[i]); i += 1; }
     boundary
 }
 /// Aspis new gate (replaces the pinned `semantic_boundary` when `lazy-boundary` is on); equality with the pinned function is owed.
 #[cfg(feature = "lazy-boundary")]
 fn semantic_boundary(polynomial: &[QM31; 28]) -> QM31 {
-    // FUTURE-VERSION EXPERIMENT E8 (default off): the same sum
+    // The deployed form (`lazy-boundary` is on in the deployed verifier build): the same sum
     // `p[0] + (p[0] + ... + p[27])` with one reduction per limb. The 29
     // canonical limbs sum below 2^36.
     use aspis_core::field::{CM31, M31};
@@ -181,17 +181,17 @@ mod lazy_boundary_tests {
 
 #[cfg(not(feature = "lazy-horner"))]
 fn semantic_value(polynomial: &[QM31; 28], alpha: &[QM31; 10], round: usize) -> QM31 {
-        let value = polynomial
-            .iter()
-            .rev()
-            .fold(QM31::ZERO, |a, &c| a.mul(alpha[round]).add(c));
+        let mut value = QM31::ZERO;
+        let mut i = 28;
+        while i > 0 { i -= 1; value = value.mul(alpha[round]).add(polynomial[i]); }
+        // Preserve the deployed alternative's source lines.
     value
 }
 /// Aspis new gate (replaces the pinned `semantic_value` when `lazy-horner` is on); equality with the pinned function is owed.
 #[cfg(feature = "lazy-horner")]
 fn semantic_value(polynomial: &[QM31; 28], alpha: &[QM31; 10], round: usize) -> QM31 {
-        // FUTURE-VERSION EXPERIMENT G2: `mul_add` is `mul` then `add` unless
-        // `aspis-core/lazy-horner` is on, when it reduces once.
+        // The deployed form (`lazy-horner` is on in the deployed verifier build): `mul_add` is
+        // `mul` then `add` unless `aspis-core/lazy-horner` is on, when it reduces once.
         let mut value = QM31::ZERO;
         let mut i = 28;
         while i > 0 {
@@ -470,7 +470,7 @@ fn verify_finish_unobserved<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>,
     let z0 = transcript.circle_validated(prefix.validated_record(25)?)?;
     let before_z1 = prefix.validated_record(26)?.decode_k::<29>(0)?;
     let z1 = transcript.circle_validated(prefix.validated_record(26)?)?;
-    #[cfg(feature = "prover")]
+    #[cfg(all(feature = "prover", feature = "trace"))]
     {
         for (i, x) in [z0.x, z0.y, z1.x, z1.y].into_iter().enumerate() {
             crate::trace::value(3, i, aspis_core::field::WideExact::from_qm31(x));
@@ -510,4 +510,45 @@ fn verify_finish_unobserved<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>,
         #[cfg(feature = "prover")]
         masked_terminal,
     })
+}
+
+#[cfg(all(test, not(feature = "lazy-boundary"), not(feature = "lazy-horner")))]
+mod publication_default_pins {
+    use super::*;
+pub(super) fn semantic_boundary_pinned(polynomial: &[QM31; 28]) -> QM31 {
+        let boundary = polynomial.iter().copied().fold(polynomial[0], QM31::add);
+    boundary
+}
+pub(super) fn semantic_value_pinned(polynomial: &[QM31; 28], alpha: &[QM31; 10], round: usize) -> QM31 {
+        let value = polynomial
+            .iter()
+            .rev()
+            .fold(QM31::ZERO, |a, &c| a.mul(alpha[round]).add(c));
+    value
+}
+    #[test]
+    fn publication_semantic_defaults_match_pins() {
+        use aspis_core::field::{M31,CM31,P};
+        let mut state=0x3141_5926_5358_9793u64;
+        for case in 0..256 {
+            let mut limb=|| { state^=state<<13;state^=state>>7;state^=state<<17; M31(match case%4 {0=>0,1=>1,2=>P-1,_=>(state%u64::from(P))as u32}) };
+            let mut element=|| QM31{c0:CM31{a:limb(),b:limb()},c1:CM31{a:limb(),b:limb()}};
+            let polynomial=core::array::from_fn(|_|element());
+            let alpha=core::array::from_fn(|_|element());
+            assert_eq!(semantic_boundary(&polynomial),semantic_boundary_pinned(&polynomial));
+            for round in 0..10 { assert_eq!(semantic_value(&polynomial,&alpha,round),semantic_value_pinned(&polynomial,&alpha,round)); }
+        }
+    }
+}
+
+#[cfg(all(test, not(feature = "lazy-boundary"), not(feature = "lazy-horner")))]
+pub(crate) fn publication_compare_default_helpers<H: Digest32>(public:Public<'_>,bytes:&[u8],hash:H) {
+    crate::r1_wire::publication_compare_default_decode(bytes);
+    let verified=verify_unobserved(public,bytes,hash).unwrap();
+    let prefix=Prefix::parse(bytes).unwrap();
+    for round in 0..10 {
+        let polynomial=prefix.validated_record(15+round as u8).unwrap().decode_k::<28>(0).unwrap();
+        assert_eq!(semantic_boundary(&polynomial),publication_default_pins::semantic_boundary_pinned(&polynomial));
+        assert_eq!(semantic_value(&polynomial,&verified.alpha,round),publication_default_pins::semantic_value_pinned(&polynomial,&verified.alpha,round));
+    }
 }

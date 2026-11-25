@@ -89,7 +89,7 @@ fn multiproof(hash:HashFn,root:&[u8;32],leaves:BTreeMap<u32,[u8;32]>,slot:&[u8])
             let (l,r)=if k&1==0 {
                 if i+1<keys.len()&&keys[i+1]==k+1 {i+=2;(level[&k],level[&(k+1)])} else {i+=1;let Some(s)=take(&mut at) else {return false};(level[&k],s)}
             } else {i+=1;let Some(s)=take(&mut at) else {return false};(s,level[&k])};
-            next.insert(k>>1,hash(&[&[0x12],&l,&r]));
+            next.insert(k>>1,hash(&[&[0x12],&l,&[0xFF],&r]));
         }
         level=next;
     }

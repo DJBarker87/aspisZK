@@ -47,7 +47,7 @@ fn children(w: &RW, p: &RP, h: usize) -> ([u32; 8], [u32; 8]) {
     else if h == 33 {
         if p.transfer { (recip_dr(w, p), change_dr(w, p)) } else { (change_dr(w, p), ZERO8) }
     }
-    else if 34 <= h && h <= 53 { ordered_r(app_cur_r(w, p, h - 34), app_sib_r(p, h - 34), app_bit_r(p, h - 34)) }
+    else if 34 <= h && h <= 53 { let level = (h - 34).try_into().unwrap(); ordered_r(app_cur_r(w, p, level), app_sib_r(p, level), app_bit_r(p, level)) }
     else { (ZERO8, ZERO8) }
 }
 

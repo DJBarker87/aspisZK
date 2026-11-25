@@ -12,6 +12,14 @@ fn p_r1_core_verdict(ch: &R1PublicChallenges) -> bool {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| p_r1_core(ch))).unwrap_or(false)
 }
 
+/// pv-r4c tests: how the pure core ends on one input: `Ok(true)` accepted, `Ok(false)` rejected by a returned
+/// `false`, `Err(())` rejected by a panic.  The core is called directly (no shell, no quiet hook), so a panic
+/// prints the default message on the test's stderr.
+#[cfg(test)]
+fn p_r1_core_outcome(ch: &R1PublicChallenges) -> Result<bool, ()> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| p_r1_core(ch))).map_err(|_| ())
+}
+
 /// pv-rw-d: the pinned source tree, for the differential tests only.
 #[cfg(test)]
 #[path = "orig/probe.rs"]

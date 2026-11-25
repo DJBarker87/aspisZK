@@ -203,3 +203,50 @@ fn timing() {
         eprintln!("PV_RW_D_TIMING original={to:.3}s ({o}; {tm:?}) shell={ts:.3}s ({s}; {tn:?}) core={tk:.3}s ({k})");
     }
 }
+
+// ---------------------------------------------------------------------------
+// pv-r4c (2026-11-15): how each rejection of the pure core happens, by a returned `false` or by a panic, on the
+// structured inputs above and on the random ones; and the form the client's boundary has
+// (`catch_unwind(..).unwrap_or(false)` around the core, crates/aspis-r1-cost-probe/src/prover.rs
+// `r1p_verdict_or_reject`) against the shell `p_r1_check` on the same inputs.  A test on the listed inputs.
+
+fn outcome_name(o: Result<bool, ()>) -> &'static str {
+    match o {
+        Ok(true) => "accept",
+        Ok(false) => "false",
+        Err(()) => "panic",
+    }
+}
+
+/// One line per input: the shell's verdict and the way the core ended.  Returns [accept, false, panic] counts.
+fn classify(cases: &[(String, Case)]) -> [usize; 3] {
+    warm();
+    let mut seen = [0usize; 3];
+    for (name, c) in cases {
+        let shell = crate::p_r1_check(&c.new_ch()).0;
+        let outcome = crate::p_r1_core_outcome(&c.new_ch());
+        eprintln!("PV_R4C_OUTCOME {name} shell={shell} core={}", outcome_name(outcome));
+        assert_eq!(outcome.unwrap_or(false), shell, "{name}: the core with a panic read as false differs from the shell");
+        seen[match outcome {
+            Ok(true) => 0,
+            Ok(false) => 1,
+            Err(()) => 2,
+        }] += 1;
+    }
+    seen
+}
+
+#[test]
+fn pv_r4c_core_outcomes_on_structured_inputs() {
+    let seen = classify(&structured());
+    eprintln!("PV_R4C_OUTCOMES structured accept={} false={} panic={}", seen[0], seen[1], seen[2]);
+    assert!(seen[1] + seen[2] > 0, "the structured set must contain rejecting inputs");
+}
+
+#[test]
+fn pv_r4c_core_outcomes_on_random_inputs() {
+    let n: u64 = std::env::var("PV_R4C_RANDOM").ok().and_then(|s| s.parse().ok()).unwrap_or(24);
+    let cases: Vec<(String, Case)> = (0..n).map(|seed| (format!("random-{seed}"), Case::random(1000 + seed))).collect();
+    let seen = classify(&cases);
+    eprintln!("PV_R4C_OUTCOMES random accept={} false={} panic={}", seen[0], seen[1], seen[2]);
+}

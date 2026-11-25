@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/dombarker/project-offloads/future-version-20261111/devnet-a2/rehearse.py", line 129, in <module>
+    send('pool-extend',[loader(6,[meta(pd(POOL),True),meta(POOL,True),meta(SYSTEM),meta(PAYER.pubkey(),True,True)],struct.pack('<I',len(NEW_POOL)-340320))])
+  File "/home/dombarker/project-offloads/future-version-20261111/devnet-a2/rehearse.py", line 37, in send
+    def send(label,ixs,keys=None):return a.send_many([signed(ixs,keys or [PAYER])],label)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dombarker/project-offloads/future-version-20261111/devnet-a2/src/crates/aspis-wallet/examples/devnet_a2_rpc.py", line 76, in send_many
+    raise RuntimeError('simulation rejected; retained keys and recorded transaction')
+RuntimeError: simulation rejected; retained keys and recorded transaction

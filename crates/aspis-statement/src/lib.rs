@@ -223,3 +223,17 @@ pub use wide_v4::{
 
 #[cfg(feature = "r0")]
 pub mod r0;
+
+/// Test-only: serialises the differential tests that swap the global panic hook, so two tests running in
+/// parallel cannot interleave their take_hook / set_hook pairs. Poisoning is ignored by the users.
+#[cfg(test)]
+pub(crate) mod differential_hook {
+    extern crate std;
+    pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+}
+
+#[cfg(all(test, feature = "pool-v1-pair-forest-writer-reference"))]
+extern crate self as aspis_statement;
+#[cfg(all(test, feature = "pool-v1-pair-forest-writer-reference"))]
+#[path = "../tests/pair_forest_writer_migration.rs"]
+mod cemit2_compiler_fixture_tests;

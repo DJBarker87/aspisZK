@@ -1,0 +1,128 @@
+---NODE-C---
+{
+  "name": "NODE-C",
+  "expected_work": "Charon emission and dependency compilation; PIN3 union roots plus publication binding",
+  "timeout_s": 3600,
+  "cwd": "OFFLOADS/node-tag-20261123",
+  "command": [
+    "python3",
+    "OFFLOADS/codex-pv-aspis-pin3-20261117/tools/p2_charon.py",
+    "OFFLOADS/node-tag-20261123/src-roots",
+    "OFFLOADS/node-tag-20261123/union/C/out.llbc",
+    "OFFLOADS/node-tag-20261123/target",
+    "OFFLOADS/node-tag-20261123/tools/roots.txt",
+    "OFFLOADS/codex-pv-aspis-pin3-20261117/tools/p2-opaque-cemit2.txt",
+    "--no-base-opaque"
+  ],
+  "caps": {
+    "MemoryHigh": "3G",
+    "MemoryMax": "4G",
+    "MemorySwapMax": "0",
+    "TasksMax": "256"
+  },
+  "source_revision": "c88da9f6fbd",
+  "source_archive_sha256": null,
+  "env": {
+    "PATH": "BUILD_USER/.cargo/bin:/usr/bin:/bin",
+    "RUSTUP_TOOLCHAIN": null,
+    "RUSTFLAGS": null,
+    "CARGO_TARGET_DIR": null,
+    "CARGO_BUILD_JOBS": null,
+    "CARGO_PROFILE_DEV_OPT_LEVEL": null,
+    "CARGO_NET_OFFLINE": null,
+    "PV_SRC_REV": "c88da9f6fbd",
+    "LD_PRELOAD": null
+  },
+  "print_axioms": "N/A: Rust build, prover run or Charon/Aeneas translation; no Lean theorem checked",
+  "utc_start": "2026-11-24T13:16:40.999287+00:00",
+  "exit": "0",
+  "peak_rss_kib": "701220",
+  "swaps": "0",
+  "wall": "2:16.10",
+  "scope_exit": 0,
+  "wall_seconds_outer": 136.1365373134613,
+  "turn_wait_seconds": 0.027303457260131836,
+  "admission_attempts": 1,
+  "cgroup": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/pvpin3-NODE-C.scope",
+    "exit": 0,
+    "memory_peak": "1292152832",
+    "memory_swap_peak": "0",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+    "pids_peak": "37",
+    "memory_high": "3221225472",
+    "memory_max": "4294967296",
+    "memory_swap_max": "0",
+    "pids_max": "256"
+  },
+  "rss_measurement": "GNU time maximum resident set size of the wrapper tree; cgroup memory.peak is separate",
+  "utc_end": "2026-11-24T13:18:57.164051+00:00"
+}
+---NODE-A---
+{
+  "name": "NODE-A",
+  "expected_work": "Aeneas PIN3 union emission; one translation step",
+  "timeout_s": 3600,
+  "cwd": "OFFLOADS/node-tag-20261123",
+  "command": [
+    "OFFLOADS/codex-pc-prov-p4x-20261110/PCWH_T004_out/bin/aeneas",
+    "-max-recdepth",
+    "16384",
+    "-diagnose-translation",
+    "-sequential",
+    "-no-progress-bar",
+    "-backend",
+    "lean",
+    "-namespace",
+    "ProverAspis",
+    "-dest",
+    "OFFLOADS/node-tag-20261123/union/raw",
+    "-subdir",
+    "ProverAspis",
+    "-split-files",
+    "OFFLOADS/node-tag-20261123/union/C/out.llbc"
+  ],
+  "caps": {
+    "MemoryHigh": "5G",
+    "MemoryMax": "6G",
+    "MemorySwapMax": "0",
+    "TasksMax": "256"
+  },
+  "source_revision": "c88da9f6fbd",
+  "source_archive_sha256": null,
+  "env": {
+    "PATH": "BUILD_USER/.cargo/bin:/usr/bin:/bin",
+    "RUSTUP_TOOLCHAIN": null,
+    "RUSTFLAGS": null,
+    "CARGO_TARGET_DIR": null,
+    "CARGO_BUILD_JOBS": null,
+    "CARGO_PROFILE_DEV_OPT_LEVEL": null,
+    "CARGO_NET_OFFLINE": null,
+    "PV_SRC_REV": "c88da9f6fbd",
+    "LD_PRELOAD": null
+  },
+  "print_axioms": "N/A: Rust build, prover run or Charon/Aeneas translation; no Lean theorem checked",
+  "utc_start": "2026-11-24T13:19:19.033468+00:00",
+  "exit": "0",
+  "peak_rss_kib": "3090832",
+  "swaps": "0",
+  "wall": "3:59.40",
+  "scope_exit": 0,
+  "wall_seconds_outer": 239.43519735336304,
+  "turn_wait_seconds": 0.0691063404083252,
+  "admission_attempts": 1,
+  "cgroup": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/pvpin3-NODE-A.scope",
+    "exit": 0,
+    "memory_peak": "3186388992",
+    "memory_swap_peak": "0",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+    "pids_peak": "4",
+    "memory_high": "5368709120",
+    "memory_max": "6442450944",
+    "memory_swap_max": "0",
+    "pids_max": "256"
+  },
+  "rss_measurement": "GNU time maximum resident set size of the wrapper tree; cgroup memory.peak is separate",
+  "utc_end": "2026-11-24T13:23:18.538814+00:00"
+}

@@ -1,0 +1,269 @@
+{
+  "status": "Status: target not yet established",
+  "keys": {
+    "payer": "27sKi7irPaGm2RvBPVhpjPnriXQVQHZjhCRh1hobM5HF",
+    "governance": "HRc4dUoSYn3N8hyJCsWEAArkdC6oiZqzkq3r8ckfNPUB",
+    "mint": "84N4wqAPtuLmBQuMeaWrt2QXevhU1txSwGYiV4ij98ZN",
+    "source": "Au6midpWC8LvMUFSTEVuY2vwjdD3bFitH5uk7mLs6zVP",
+    "destination": "8Wc56oA7opsedt4eEnasZCVtQ9TXKzjcBy4QBBZKerQc",
+    "verifier": "8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC"
+  },
+  "accounts": {
+    "entry": "3DN6z17aftAv6ax83iPPAc4EgqMtr9YwvbUHrk2A1URu",
+    "lanes": [
+      "6W38JrgzUXfUKRbUmhyybLjRCGXq8YVTrDRCWuxca9xR",
+      "5mZ2VqmQwopciwNQ742iEBr9oCp1Aisx8ZegFZQXDNAt",
+      "D2Gh325FBsVRBruDsggdY5rjPi2pdhHqiiWrFys6yqeJ",
+      "6i3FZVHZCNcSaXxmfznuUnfUbKGLygevXgZZnuWDAF1A",
+      "2pP8rVf7BmAHHBSSYLmkbitQNmjwfwZR9J1cdRdFVQyc",
+      "3631WVfycU9NqCFFWQVqaJC4sdiqYt4ML9uPXnYY1mHH",
+      "8MsDxTCLU15X7aq2PyciyENszYeMwJnzypfy75tKEQcR",
+      "6N4Nwc34pbr5jEcaq6zxVWCUen98BfAkfM9Xq9zGo8Vt"
+    ],
+    "master": "7odaNpxqroFoZ3cSgzAkkkpqjwTTh7tbtdthNhZDxR3m",
+    "op": "plan",
+    "registry_account": "D3rqL9yayH4T8kwhSBPLTBJfiou6DnavuGquR5zNUSSd",
+    "vault": "CPvsSfdvtGnXiz6gatgLfciQyGTuHDqXGXDBj26UQG8B"
+  },
+  "steps": [
+    {
+      "step": "EXTERNAL Pool extend + upgrade",
+      "accounts": [
+        "4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1"
+      ],
+      "estimated_sol": 2.6,
+      "notes": "6672 bytes extension plus loader buffer rent; separate retained loader buffer"
+    },
+    {
+      "step": "EXTERNAL fresh verifier deploy + finalize",
+      "accounts": [
+        "8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC"
+      ],
+      "estimated_sol": 30.0,
+      "notes": "conservative ceiling including temporary loader buffer; measure artifact rent before deployment"
+    },
+    {
+      "step": "create-mint",
+      "accounts": [
+        "27sKi7irPaGm2RvBPVhpjPnriXQVQHZjhCRh1hobM5HF",
+        "84N4wqAPtuLmBQuMeaWrt2QXevhU1txSwGYiV4ij98ZN"
+      ],
+      "estimated_sol": 0.0015,
+      "notes": ""
+    },
+    {
+      "step": "create-source",
+      "accounts": [
+        "Au6midpWC8LvMUFSTEVuY2vwjdD3bFitH5uk7mLs6zVP",
+        "84N4wqAPtuLmBQuMeaWrt2QXevhU1txSwGYiV4ij98ZN",
+        "HRc4dUoSYn3N8hyJCsWEAArkdC6oiZqzkq3r8ckfNPUB"
+      ],
+      "estimated_sol": 0.0021,
+      "notes": ""
+    },
+    {
+      "step": "create-destination",
+      "accounts": [
+        "8Wc56oA7opsedt4eEnasZCVtQ9TXKzjcBy4QBBZKerQc",
+        "84N4wqAPtuLmBQuMeaWrt2QXevhU1txSwGYiV4ij98ZN",
+        "HRc4dUoSYn3N8hyJCsWEAArkdC6oiZqzkq3r8ckfNPUB"
+      ],
+      "estimated_sol": 0.0021,
+      "notes": ""
+    },
+    {
+      "step": "mint-supply",
+      "accounts": [
+        "84N4wqAPtuLmBQuMeaWrt2QXevhU1txSwGYiV4ij98ZN",
+        "Au6midpWC8LvMUFSTEVuY2vwjdD3bFitH5uk7mLs6zVP"
+      ],
+      "estimated_sol": 5e-06,
+      "notes": "2000 test tokens"
+    },
+    {
+      "step": "registry-init",
+      "accounts": [
+        "9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q",
+        "D3rqL9yayH4T8kwhSBPLTBJfiou6DnavuGquR5zNUSSd",
+        "7odaNpxqroFoZ3cSgzAkkkpqjwTTh7tbtdthNhZDxR3m"
+      ],
+      "estimated_sol": 0.01,
+      "notes": ""
+    },
+    {
+      "step": "registry-schedule",
+      "accounts": [
+        "D3rqL9yayH4T8kwhSBPLTBJfiou6DnavuGquR5zNUSSd",
+        "3DN6z17aftAv6ax83iPPAc4EgqMtr9YwvbUHrk2A1URu",
+        "8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC"
+      ],
+      "estimated_sol": 0.01,
+      "notes": ""
+    },
+    {
+      "step": "wait activation + registry-activate",
+      "accounts": [
+        "D3rqL9yayH4T8kwhSBPLTBJfiou6DnavuGquR5zNUSSd",
+        "3DN6z17aftAv6ax83iPPAc4EgqMtr9YwvbUHrk2A1URu"
+      ],
+      "estimated_sol": 5e-06,
+      "notes": ""
+    },
+    {
+      "step": "registry-freeze",
+      "accounts": [
+        "D3rqL9yayH4T8kwhSBPLTBJfiou6DnavuGquR5zNUSSd"
+      ],
+      "estimated_sol": 5e-06,
+      "notes": ""
+    },
+    {
+      "step": "pool-init",
+      "accounts": [
+        "4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1",
+        "7odaNpxqroFoZ3cSgzAkkkpqjwTTh7tbtdthNhZDxR3m",
+        "CPvsSfdvtGnXiz6gatgLfciQyGTuHDqXGXDBj26UQG8B",
+        "84N4wqAPtuLmBQuMeaWrt2QXevhU1txSwGYiV4ij98ZN",
+        "6W38JrgzUXfUKRbUmhyybLjRCGXq8YVTrDRCWuxca9xR",
+        "5mZ2VqmQwopciwNQ742iEBr9oCp1Aisx8ZegFZQXDNAt",
+        "D2Gh325FBsVRBruDsggdY5rjPi2pdhHqiiWrFys6yqeJ",
+        "6i3FZVHZCNcSaXxmfznuUnfUbKGLygevXgZZnuWDAF1A",
+        "2pP8rVf7BmAHHBSSYLmkbitQNmjwfwZR9J1cdRdFVQyc",
+        "3631WVfycU9NqCFFWQVqaJC4sdiqYt4ML9uPXnYY1mHH",
+        "8MsDxTCLU15X7aq2PyciyENszYeMwJnzypfy75tKEQcR",
+        "6N4Nwc34pbr5jEcaq6zxVWCUen98BfAkfM9Xq9zGo8Vt"
+      ],
+      "estimated_sol": 0.15,
+      "notes": ""
+    },
+    {
+      "step": "verifier-buffer",
+      "accounts": [
+        "8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC",
+        "27sKi7irPaGm2RvBPVhpjPnriXQVQHZjhCRh1hobM5HF"
+      ],
+      "estimated_sol": 0.014,
+      "notes": ""
+    },
+    {
+      "step": "deposit",
+      "accounts": [
+        "7odaNpxqroFoZ3cSgzAkkkpqjwTTh7tbtdthNhZDxR3m",
+        "Au6midpWC8LvMUFSTEVuY2vwjdD3bFitH5uk7mLs6zVP",
+        "CPvsSfdvtGnXiz6gatgLfciQyGTuHDqXGXDBj26UQG8B",
+        "6W38JrgzUXfUKRbUmhyybLjRCGXq8YVTrDRCWuxca9xR",
+        "5mZ2VqmQwopciwNQ742iEBr9oCp1Aisx8ZegFZQXDNAt",
+        "D2Gh325FBsVRBruDsggdY5rjPi2pdhHqiiWrFys6yqeJ",
+        "6i3FZVHZCNcSaXxmfznuUnfUbKGLygevXgZZnuWDAF1A",
+        "2pP8rVf7BmAHHBSSYLmkbitQNmjwfwZR9J1cdRdFVQyc",
+        "3631WVfycU9NqCFFWQVqaJC4sdiqYt4ML9uPXnYY1mHH",
+        "8MsDxTCLU15X7aq2PyciyENszYeMwJnzypfy75tKEQcR",
+        "6N4Nwc34pbr5jEcaq6zxVWCUen98BfAkfM9Xq9zGo8Vt"
+      ],
+      "estimated_sol": 0.05,
+      "notes": "1000 test tokens"
+    },
+    {
+      "step": "keeper deposits 0..255 for transfer output lane",
+      "accounts": [
+        "7odaNpxqroFoZ3cSgzAkkkpqjwTTh7tbtdthNhZDxR3m",
+        "Au6midpWC8LvMUFSTEVuY2vwjdD3bFitH5uk7mLs6zVP",
+        "CPvsSfdvtGnXiz6gatgLfciQyGTuHDqXGXDBj26UQG8B",
+        "6W38JrgzUXfUKRbUmhyybLjRCGXq8YVTrDRCWuxca9xR",
+        "5mZ2VqmQwopciwNQ742iEBr9oCp1Aisx8ZegFZQXDNAt",
+        "D2Gh325FBsVRBruDsggdY5rjPi2pdhHqiiWrFys6yqeJ",
+        "6i3FZVHZCNcSaXxmfznuUnfUbKGLygevXgZZnuWDAF1A",
+        "2pP8rVf7BmAHHBSSYLmkbitQNmjwfwZR9J1cdRdFVQyc",
+        "3631WVfycU9NqCFFWQVqaJC4sdiqYt4ML9uPXnYY1mHH",
+        "8MsDxTCLU15X7aq2PyciyENszYeMwJnzypfy75tKEQcR",
+        "6N4Nwc34pbr5jEcaq6zxVWCUen98BfAkfM9Xq9zGo8Vt"
+      ],
+      "estimated_sol": 0.1,
+      "notes": "retained keeper notes; runtime-selected lane/page accounts"
+    },
+    {
+      "step": "checkpoint-0",
+      "accounts": [
+        "7odaNpxqroFoZ3cSgzAkkkpqjwTTh7tbtdthNhZDxR3m",
+        "6W38JrgzUXfUKRbUmhyybLjRCGXq8YVTrDRCWuxca9xR",
+        "5mZ2VqmQwopciwNQ742iEBr9oCp1Aisx8ZegFZQXDNAt",
+        "D2Gh325FBsVRBruDsggdY5rjPi2pdhHqiiWrFys6yqeJ",
+        "6i3FZVHZCNcSaXxmfznuUnfUbKGLygevXgZZnuWDAF1A",
+        "2pP8rVf7BmAHHBSSYLmkbitQNmjwfwZR9J1cdRdFVQyc",
+        "3631WVfycU9NqCFFWQVqaJC4sdiqYt4ML9uPXnYY1mHH",
+        "8MsDxTCLU15X7aq2PyciyENszYeMwJnzypfy75tKEQcR",
+        "6N4Nwc34pbr5jEcaq6zxVWCUen98BfAkfM9Xq9zGo8Vt"
+      ],
+      "estimated_sol": 0.02,
+      "notes": "checkpoint PDA sequence 0"
+    },
+    {
+      "step": "transfer session funding, proof upload batches, terminal",
+      "accounts": [
+        "9DYn3ykkW6JEgYVKst7y7Jd9SqxSjoSNUVTgnGCHWqx5",
+        "8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC",
+        "3DN6z17aftAv6ax83iPPAc4EgqMtr9YwvbUHrk2A1URu",
+        "CPvsSfdvtGnXiz6gatgLfciQyGTuHDqXGXDBj26UQG8B"
+      ],
+      "estimated_sol": 2.0,
+      "notes": "real proof; retained generated upload base and PDA accounts"
+    },
+    {
+      "step": "keeper provisioning withdrawal lane",
+      "accounts": [
+        "7odaNpxqroFoZ3cSgzAkkkpqjwTTh7tbtdthNhZDxR3m",
+        "Au6midpWC8LvMUFSTEVuY2vwjdD3bFitH5uk7mLs6zVP",
+        "CPvsSfdvtGnXiz6gatgLfciQyGTuHDqXGXDBj26UQG8B",
+        "6W38JrgzUXfUKRbUmhyybLjRCGXq8YVTrDRCWuxca9xR",
+        "5mZ2VqmQwopciwNQ742iEBr9oCp1Aisx8ZegFZQXDNAt",
+        "D2Gh325FBsVRBruDsggdY5rjPi2pdhHqiiWrFys6yqeJ",
+        "6i3FZVHZCNcSaXxmfznuUnfUbKGLygevXgZZnuWDAF1A",
+        "2pP8rVf7BmAHHBSSYLmkbitQNmjwfwZR9J1cdRdFVQyc",
+        "3631WVfycU9NqCFFWQVqaJC4sdiqYt4ML9uPXnYY1mHH",
+        "8MsDxTCLU15X7aq2PyciyENszYeMwJnzypfy75tKEQcR",
+        "6N4Nwc34pbr5jEcaq6zxVWCUen98BfAkfM9Xq9zGo8Vt"
+      ],
+      "estimated_sol": 0.05,
+      "notes": "runtime-selected lane/page accounts"
+    },
+    {
+      "step": "checkpoint-1",
+      "accounts": [
+        "7odaNpxqroFoZ3cSgzAkkkpqjwTTh7tbtdthNhZDxR3m",
+        "6W38JrgzUXfUKRbUmhyybLjRCGXq8YVTrDRCWuxca9xR",
+        "5mZ2VqmQwopciwNQ742iEBr9oCp1Aisx8ZegFZQXDNAt",
+        "D2Gh325FBsVRBruDsggdY5rjPi2pdhHqiiWrFys6yqeJ",
+        "6i3FZVHZCNcSaXxmfznuUnfUbKGLygevXgZZnuWDAF1A",
+        "2pP8rVf7BmAHHBSSYLmkbitQNmjwfwZR9J1cdRdFVQyc",
+        "3631WVfycU9NqCFFWQVqaJC4sdiqYt4ML9uPXnYY1mHH",
+        "8MsDxTCLU15X7aq2PyciyENszYeMwJnzypfy75tKEQcR",
+        "6N4Nwc34pbr5jEcaq6zxVWCUen98BfAkfM9Xq9zGo8Vt"
+      ],
+      "estimated_sol": 0.02,
+      "notes": "checkpoint PDA sequence 1"
+    },
+    {
+      "step": "withdrawal session funding, proof upload batches, terminal",
+      "accounts": [
+        "9DYn3ykkW6JEgYVKst7y7Jd9SqxSjoSNUVTgnGCHWqx5",
+        "8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC",
+        "3DN6z17aftAv6ax83iPPAc4EgqMtr9YwvbUHrk2A1URu",
+        "CPvsSfdvtGnXiz6gatgLfciQyGTuHDqXGXDBj26UQG8B",
+        "8Wc56oA7opsedt4eEnasZCVtQ9TXKzjcBy4QBBZKerQc"
+      ],
+      "estimated_sol": 2.0,
+      "notes": "250 test tokens"
+    },
+    {
+      "step": "verifier-refund",
+      "accounts": [
+        "8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC",
+        "27sKi7irPaGm2RvBPVhpjPnriXQVQHZjhCRh1hobM5HF"
+      ],
+      "estimated_sol": 5e-06,
+      "notes": "refund to retained payer; no key cleanup"
+    }
+  ],
+  "estimated_sol_ceiling": 37.02972,
+  "estimate": "offline conservative budget; not RPC rent/fee quotation"
+}

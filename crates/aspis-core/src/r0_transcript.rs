@@ -200,7 +200,7 @@ impl QueryScan {
     /// Checks before each word, with no check after the last word. In
     /// particular, success on word 8 is detected in the next block.
     fn scan(&mut self, block: &[u8; 32]) -> bool {
-        for candidate in query_words(block) {
+        let words = query_words(block); let mut i = 0usize; while i < 8 { let candidate = words[i];
             if self.accepted_len == QUERY_COUNT || self.draws == QUERY_MAX_DRAWS {
                 return true;
             }
@@ -209,7 +209,7 @@ impl QueryScan {
                 self.accepted[self.accepted_len] = candidate;
                 self.accepted_len += 1;
             }
-        }
+        i += 1; }
         false
     }
 

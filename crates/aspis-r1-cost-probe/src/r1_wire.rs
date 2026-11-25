@@ -49,8 +49,8 @@ pub const fn row_shape(row: u8) -> Option<(u8, usize)> {
 }
 
 fn validate_record_fields(row: u8, payload: &[u8]) -> Result<(), Error> {
-    for (value, bytes) in payload.chunks_exact(32).enumerate() {
-        let x = WideExact::from_le_bytes(bytes).ok_or(Error::NonCanonical { row, value })?;
+    for (value, bytes) in payload.chunks_exact(32).enumerate() { let x = match
+                WideExact::from_le_bytes(bytes) { Some(v) => v, None => return Err(Error::NonCanonical { row, value }) };
         if x.c1() != QM31::ZERO {
             return Err(Error::NonCanonical { row, value });
         }
@@ -138,8 +138,8 @@ mod lean_parse_tests {
 
 /// Reject malformed framing and every noncanonical E limb before hashing.
 /// UNPROVED P2 subset: reject any nonzero E high component at parse.
-pub fn parse_record(row: u8, record: &[u8]) -> Result<&[u8], Error> {
-    let (tag, size) = row_shape(row).ok_or(Error::InvalidRow)?;
+pub fn parse_record(row: u8, record: &[u8]) -> Result<&[u8], Error> { let (tag, size) = match
+                      row_shape(row) { Some(v) => v, None => return Err(Error::InvalidRow) };
     if record.len() != 5 + size {
         return Err(Error::Length { row });
     }
@@ -157,7 +157,7 @@ pub fn parse_record(row: u8, record: &[u8]) -> Result<&[u8], Error> {
 }
 
 pub fn record(row: u8, payload: &[u8]) -> Result<Vec<u8>, Error> {
-    let (tag, size) = row_shape(row).ok_or(Error::InvalidRow)?;
+    let (tag, size) = match row_shape(row) { Some(shape) => shape, None => return Err(Error::InvalidRow) };
     if payload.len() != size {
         return Err(Error::Length { row });
     }
@@ -239,28 +239,28 @@ impl<'a> ValidatedRecord<'a> {
         &self,
         offset_values: usize,
     ) -> Result<[QM31; N], Error> {
-        if self.row < 14 {
-            return Err(Error::InvalidRow);
-        }
-        let byte_offset = offset_values
-            .checked_mul(32)
-            .ok_or(Error::Length { row: self.row })?;
-        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: self.row })?;
-        let end = byte_offset
-            .checked_add(byte_len)
-            .ok_or(Error::Length { row: self.row })?;
-        let bytes = self
-            .payload()
-            .get(byte_offset..end)
-            .ok_or(Error::Length { row: self.row })?;
-        let mut out = [QM31::ZERO; N];
-        for (value, part) in bytes.chunks_exact(32).enumerate() {
-            out[value] = QM31::from_le_bytes(&part[..16]).ok_or(Error::NonCanonical {
-                row: self.row,
-                value: offset_values + value,
-            })?;
-        }
-        Ok(out)
+        if self.row < 14 { return Err(Error::InvalidRow); }
+        let byte_offset = match offset_values.checked_mul(32) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        let byte_len = match N.checked_mul(32) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        let end = match byte_offset.checked_add(byte_len) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        let bytes = match self.payload().get(byte_offset..end) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        decode_checked_k_bytes(bytes, self.row, offset_values)
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
     }
     /// Aspis new gate (replaces the pinned `decode_k` when `validated-decode` is on); equality with the pinned function is owed.
     #[cfg(feature = "validated-decode")]
@@ -275,19 +275,19 @@ impl<'a> ValidatedRecord<'a> {
         if self.row < 14 {
             return Err(Error::InvalidRow);
         }
-        let byte_offset = offset_values
+        let byte_offset = match offset_values
             .checked_mul(32)
-            .ok_or(Error::Length { row: self.row })?;
-        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: self.row })?;
-        let end = byte_offset
+            { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        let Some(byte_len) = N.checked_mul(32) else { return Err(Error::Length { row: self.row }) };
+        let end = match byte_offset
             .checked_add(byte_len)
-            .ok_or(Error::Length { row: self.row })?;
-        let bytes = self
+            { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        let bytes = match self
             .payload()
             .get(byte_offset..end)
-            .ok_or(Error::Length { row: self.row })?;
+            { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
         let mut out = [QM31::ZERO; N];
-        // FUTURE-VERSION EXPERIMENT E3: the token was issued by `Prefix::parse`
+        // The deployed form (`validated-decode`): the token was issued by `Prefix::parse`
         // over these same immutable bytes, which already checked every limb
         // canonical and the high half zero; load the four limbs directly.
         {
@@ -413,9 +413,9 @@ fn parse_record_at<'a>(
     offset: usize,
 ) -> Result<(&'a [u8], usize), Error> {
     let length = 5 + row_shape(row).unwrap().1;
-    let framed = bytes
+    let framed = match bytes
         .get(offset..offset + length)
-        .ok_or(Error::Length { row })?;
+        { Some(v) => v, None => return Err(Error::Length { row }) };
     parse_record(row, framed)?;
     Ok((framed, offset + length))
 }
@@ -978,5 +978,440 @@ pub mod fields29 {
         if x.c1()!=QM31::ZERO {return Err(Error::NonCanonical{row,value});}
         let tail=payload[32..].to_vec();
         finite(row,tail,value.wrapping_add(1),remaining.wrapping_sub(1))
+    }
+}
+
+/// Differential test of `validate_record_fields`, `parse_record` and `parse_record_at` against the
+/// frozen bodies (r1_wire.rs 51-60, 141-157, 410-421).
+#[cfg(test)]
+mod ok_or_explicit_match {
+    extern crate std;
+    use super::*;
+    fn old_validate_record_fields(row: u8, payload: &[u8]) -> Result<(), Error> {
+        for (value, bytes) in payload.chunks_exact(32).enumerate() {
+            let x = WideExact::from_le_bytes(bytes).ok_or(Error::NonCanonical { row, value })?;
+            if x.c1() != QM31::ZERO {
+                return Err(Error::NonCanonical { row, value });
+            }
+        }
+        Ok(())
+    }
+    fn old_parse_record(row: u8, record: &[u8]) -> Result<&[u8], Error> {
+        let (tag, size) = row_shape(row).ok_or(Error::InvalidRow)?;
+        if record.len() != 5 + size {
+            return Err(Error::Length { row });
+        }
+        if record[0] != tag {
+            return Err(Error::Tag { row });
+        }
+        if u32::from_le_bytes([record[1], record[2], record[3], record[4]]) as usize != size {
+            return Err(Error::Length { row });
+        }
+        let payload = &record[5..];
+        if row >= 14 {
+            old_validate_record_fields(row, payload)?;
+        }
+        Ok(payload)
+    }
+    fn old_parse_record_at<'a>(bytes: &'a [u8], row: u8, offset: usize) -> Result<(&'a [u8], usize), Error> {
+        let length = 5 + row_shape(row).unwrap().1;
+        let framed = bytes
+            .get(offset..offset + length)
+            .ok_or(Error::Length { row })?;
+        old_parse_record(row, framed)?;
+        Ok((framed, offset + length))
+    }
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    /// Little-endian 4-byte limbs, mostly canonical M31 values, with the edges 0, p - 1, p, p + 1 and 2^32 - 1;
+    /// with probability 1/2 per 16-byte group the group is zero (so wide values with a zero high half occur).
+    fn limbs(s: &mut u64, n: usize) -> std::vec::Vec<u8> {
+        let mut out = std::vec::Vec::new();
+        while out.len() < n {
+            let zero = next(s) % 2 == 0;
+            for _ in 0..4 {
+                let v = if zero { 0 } else { match next(s) % 64 { 0 => 0, 1 => 0x7fff_fffe, 2 => 0x7fff_ffff, 3 => 0x8000_0000, 4 => u32::MAX, _ => (next(s) as u32) % 0x7fff_ffff } };
+                out.extend_from_slice(&v.to_le_bytes());
+            }
+        }
+        out.truncate(n);
+        out
+    }
+    fn framed(s: &mut u64, row: u8) -> std::vec::Vec<u8> {
+        let (tag, size) = row_shape(row).unwrap_or((0, 32));
+        let mut r = std::vec![tag];
+        r.extend_from_slice(&(size as u32).to_le_bytes());
+        r.extend(limbs(s, size));
+        match next(s) % 8 { 0 => r[0] ^= 1, 1 => r[1] ^= 1, 2 => { r.pop(); } 3 => r.push(0), _ => {} }
+        r
+    }
+    #[test]
+    fn same_result() {
+        let mut s = 13u64;
+        let mut seen = [0usize; 2];
+        for n in 0..6_000 {
+            let row = (n % 30) as u8;
+            let r = framed(&mut s, row);
+            let a = parse_record(row, &r);
+            seen[a.is_ok() as usize] += 1;
+            assert_eq!(a, old_parse_record(row, &r));
+            assert_eq!(validate_record_fields(row, &r[1..]), old_validate_record_fields(row, &r[1..]));
+            if row_shape(row).is_some() {
+                let prefix = (next(&mut s) % 64) as usize;
+                let mut buf = limbs(&mut s, prefix);
+                let offset = buf.len();
+                buf.extend_from_slice(&r);
+                if next(&mut s) % 4 == 0 { buf.truncate(buf.len() - 1); }
+                for off in [offset, offset.saturating_sub(1), offset + 1, usize::MAX / 2] {
+                    assert_eq!(parse_record_at(&buf, row, off), old_parse_record_at(&buf, row, off));
+                }
+            }
+        }
+        assert!(seen[0] > 500 && seen[1] > 500);
+    }
+}
+
+/// Differential test of `ValidatedRecord::decode_k` against the frozen bodies of both of its copies
+/// (r1_wire.rs at 2c4e41d232e: pinned copy 238-264, `validated-decode` copy 271-302). Round 2b changed only the
+/// `validated-decode` copy (`.ok_or(..)?` to explicit `match`/`let else`); the pinned copy is unchanged text and is
+/// covered here as a regression check. The live `decode_k` is whichever copy the feature selects; it is compared with
+/// the frozen copy of that same feature configuration. Renames: `decode_k` to `frozen_pinned_decode_k` /
+/// `frozen_validated_decode_k`, free functions taking `&ValidatedRecord` instead of `&self`.
+#[cfg(test)]
+mod differential_decode_k {
+    extern crate std;
+    use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    fn frozen_pinned_decode_k<const N: usize>(this: &ValidatedRecord<'_>, offset_values: usize) -> Result<[QM31; N], Error> {
+        if this.row < 14 {
+            return Err(Error::InvalidRow);
+        }
+        let byte_offset = offset_values
+            .checked_mul(32)
+            .ok_or(Error::Length { row: this.row })?;
+        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: this.row })?;
+        let end = byte_offset
+            .checked_add(byte_len)
+            .ok_or(Error::Length { row: this.row })?;
+        let bytes = this
+            .payload()
+            .get(byte_offset..end)
+            .ok_or(Error::Length { row: this.row })?;
+        let mut out = [QM31::ZERO; N];
+        for (value, part) in bytes.chunks_exact(32).enumerate() {
+            out[value] = QM31::from_le_bytes(&part[..16]).ok_or(Error::NonCanonical {
+                row: this.row,
+                value: offset_values + value,
+            })?;
+        }
+        Ok(out)
+    }
+    fn frozen_validated_decode_k<const N: usize>(this: &ValidatedRecord<'_>, offset_values: usize) -> Result<[QM31; N], Error> {
+        if this.row < 14 {
+            return Err(Error::InvalidRow);
+        }
+        let byte_offset = offset_values
+            .checked_mul(32)
+            .ok_or(Error::Length { row: this.row })?;
+        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: this.row })?;
+        let end = byte_offset
+            .checked_add(byte_len)
+            .ok_or(Error::Length { row: this.row })?;
+        let bytes = this
+            .payload()
+            .get(byte_offset..end)
+            .ok_or(Error::Length { row: this.row })?;
+        let mut out = [QM31::ZERO; N];
+        {
+            out = validated_values::<N>(bytes);
+        }
+        Ok(out)
+    }
+
+    type Out<const N: usize> = Result<Result<[QM31; N], Error>, ()>;
+    fn run<const N: usize>(f: impl FnOnce() -> Result<[QM31; N], Error>) -> Out<N> {
+        catch_unwind(AssertUnwindSafe(f)).map_err(|_| ())
+    }
+
+    #[derive(Default)]
+    struct Count { cases: usize, ok: usize, invalid_row: usize, length: usize, noncanon: usize, panics: usize, canon_cross: usize }
+
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+
+    fn live<const N: usize>(r: &ValidatedRecord<'_>, off: usize) -> Out<N> { run(|| r.decode_k::<N>(off)) }
+    fn frozen_same_feature<const N: usize>(r: &ValidatedRecord<'_>, off: usize) -> Out<N> {
+        #[cfg(feature = "validated-decode")]
+        { run(|| frozen_validated_decode_k::<N>(r, off)) }
+        #[cfg(not(feature = "validated-decode"))]
+        { run(|| frozen_pinned_decode_k::<N>(r, off)) }
+    }
+
+    fn canonical_value(s: &mut u64, v: &mut std::vec::Vec<u8>) {
+        for k in 0..4 {
+            let limb = match next(s) % 16 { 0 => 0, 1 => 0x7fff_fffe, _ => (next(s) as u32) % 0x7fff_ffff };
+            let _ = k;
+            v.extend_from_slice(&limb.to_le_bytes());
+        }
+        v.extend_from_slice(&[0u8; 16]);
+    }
+
+    fn check<const N: usize>(c: &mut Count, row: u8, framed: &[u8], off: usize, canonical_low: bool) {
+        let rec = ValidatedRecord { row, framed };
+        let a = live::<N>(&rec, off);
+        let b = frozen_same_feature::<N>(&rec, off);
+        assert_eq!(a, b, "N={N} row={row} len={} off={off}", framed.len());
+        c.cases += 1;
+        match a {
+            Ok(Ok(_)) => c.ok += 1,
+            Ok(Err(Error::InvalidRow)) => c.invalid_row += 1,
+            Ok(Err(Error::Length { .. })) => c.length += 1,
+            Ok(Err(Error::NonCanonical { .. })) => c.noncanon += 1,
+            Ok(Err(e)) => panic!("unexpected error {e:?}"),
+            Err(()) => c.panics += 1,
+        }
+        // On a record whose low halves are canonical the two frozen copies must also agree with each other
+        // (the "equality with the pinned function is owed" claim), and with the live copy at feature on.
+        if canonical_low {
+            let p = run(|| frozen_pinned_decode_k::<N>(&rec, off));
+            let v = run(|| frozen_validated_decode_k::<N>(&rec, off));
+            assert_eq!(p, v, "pinned vs validated N={N} row={row} len={} off={off}", framed.len());
+            assert_eq!(a, p);
+            c.canon_cross += 1;
+        }
+    }
+
+    fn sweep<const N: usize>(c: &mut Count) {
+        let mut s = 0x5eed_0000 + N as u64;
+        // 1. every framed length from 0 to past the maximum, canonical payloads, offsets around the edges.
+        let max_values = 31usize; // payload values at most 31 in the sweep; decode_k::<N> offsets up to max+2
+        for len in 0..(5 + 32 * (max_values + N) + 3) {
+            for row in [0u8, 13, 14, 25, 29] {
+                let mut framed = std::vec![0u8; 5];
+                let mut payload = std::vec::Vec::new();
+                while payload.len() < len.saturating_sub(5) { canonical_value(&mut s, &mut payload); }
+                payload.truncate(len.saturating_sub(5));
+                framed.extend_from_slice(&payload);
+                framed.truncate(len);
+                if len < 5 { framed.resize(len, 0); }
+                let nvals = payload.len() / 32;
+                for off in 0..=(nvals + 2) {
+                    check::<N>(c, row, &framed, off, true);
+                }
+                for off in [usize::MAX, usize::MAX / 32, usize::MAX / 32 + 1, usize::MAX - 31, (usize::MAX / 32).wrapping_sub(N), 1 << 59, (1 << 59) - 1] {
+                    check::<N>(c, row, &framed, off, true);
+                }
+            }
+        }
+        // 2. single-byte values at each payload position, base payload of N+1 canonical values, all offsets 0..=1.
+        let mut base = std::vec![0u8; 5];
+        for _ in 0..=N { canonical_value(&mut s, &mut base); }
+        for pos in 5..base.len() {
+            for v in 0..=255u8 {
+                let mut framed = base.clone();
+                framed[pos] = v;
+                for off in 0..=1 {
+                    // canonical_low iff the low 16 bytes of every value are canonical (limbs < 2^31-1)
+                    let ok = framed[5..].chunks_exact(32).all(|p| QM31::from_le_bytes(&p[..16]).is_some());
+                    check::<N>(c, 20, &framed, off, ok);
+                }
+            }
+        }
+        // 3. random strings: random bytes with biased limb edges, random lengths and offsets.
+        for _ in 0..20_000 {
+            let len = (next(&mut s) % (5 + 32 * (N as u64 + 4))) as usize;
+            let mut framed: std::vec::Vec<u8> = (0..len).map(|_| match next(&mut s) % 4 { 0 => 0, 1 => 0xff, 2 => 0x7f, _ => next(&mut s) as u8 }).collect();
+            if len > 0 && next(&mut s) % 3 == 0 { framed[0] = 0; }
+            let row = (next(&mut s) % 30) as u8;
+            let off = (next(&mut s) % 6) as usize;
+            let ok = len >= 5 && framed[5..].chunks_exact(32).all(|p| QM31::from_le_bytes(&p[..16]).is_some());
+            check::<N>(c, row, &framed, off, ok);
+        }
+    }
+
+    #[test]
+    fn same_result_and_panics() {
+        let _hook_guard = crate::differential_hook::LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut total = Count::default();
+        let hook = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        macro_rules! go { ($($n:literal),*) => { $( {
+            let mut c = Count::default();
+            sweep::<$n>(&mut c);
+            std::println!("decode_k N={} cases={} ok={} invalid_row={} length={} noncanonical={} panics={} canon_cross={}",
+                $n, c.cases, c.ok, c.invalid_row, c.length, c.noncanon, c.panics, c.canon_cross);
+            total.cases += c.cases; total.ok += c.ok; total.invalid_row += c.invalid_row; total.length += c.length;
+            total.noncanon += c.noncanon; total.panics += c.panics; total.canon_cross += c.canon_cross;
+        } )* } }
+        go!(1, 2, 3, 28, 29);
+        std::panic::set_hook(hook);
+        std::println!("decode_k feature validated-decode={} TOTAL cases={} ok={} invalid_row={} length={} noncanonical={} panics={} canon_cross={}",
+            cfg!(feature = "validated-decode"), total.cases, total.ok, total.invalid_row, total.length, total.noncanon, total.panics, total.canon_cross);
+        assert!(total.ok > 1000 && total.invalid_row > 100 && total.length > 1000 && total.panics > 100);
+    }
+}
+
+/// pv-r3a: `encode_values` for a slice: the 32 bytes of each value, concatenated in index order, by a counted
+/// loop. The translated callers pass `&array` here; passing the array by value to the `impl IntoIterator`
+/// parameter of `encode_values` made the emission build the std iterator instance of `core::array::IntoIter`,
+/// which does not elaborate. The output starts as `Vec::new()` and grows by `extend_from_slice`, as in
+/// `encode_values` (evidence/pv-aspis-r3a-20261114/notes/17-encode_value_slice.md).
+pub fn encode_value_slice(values: &[WideExact]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut index = 0;
+    while index < values.len() {
+        out.extend_from_slice(&values[index].to_le_bytes());
+        index += 1;
+    }
+    out
+}
+
+/// pv-r3a: `encode_value_slice(&array)` against `encode_values(array)` on the three array sizes of the
+/// translated callers (28, 116, 29), on other lengths and on edge and generated values: bytes and length.
+#[cfg(test)]
+mod pv_r3a_encode_value_slice {
+    extern crate std;
+    use super::*;
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    fn value(s: &mut u64, case: usize) -> WideExact {
+        let limb = |s: &mut u64| match case % 5 { 0 => 0, 1 => 1, 2 => 0x7fff_fffe, _ => (next(s) % 0x7fff_ffff) as u32 };
+        WideExact::from_limbs(core::array::from_fn(|_| limb(s))).unwrap()
+    }
+    #[test]
+    fn slice_form_matches_encode_values() {
+        let mut s = 53u64;
+        for case in 0..40usize {
+            let a: [WideExact; 28] = core::array::from_fn(|_| value(&mut s, case));
+            let b: [WideExact; 116] = core::array::from_fn(|_| value(&mut s, case));
+            let c: [WideExact; 29] = core::array::from_fn(|_| value(&mut s, case));
+            assert_eq!(encode_value_slice(&a), encode_values(a));
+            assert_eq!(encode_value_slice(&b), encode_values(b));
+            assert_eq!(encode_value_slice(&c), encode_values(c));
+            assert_eq!(encode_value_slice(&b).len(), 116 * 32);
+            for len in [0usize, 1, 2, 7, 64, 255] {
+                let v: std::vec::Vec<WideExact> = (0..len).map(|_| value(&mut s, case)).collect();
+                assert_eq!(encode_value_slice(&v), encode_values(v.iter().copied()), "len {len}");
+            }
+        }
+    }
+}
+
+/// pv-r3a: `record` against its body at 4e8dec876c7, kept verbatim (`ok_or` became an explicit match;
+/// evidence/pv-aspis-r3a-20261114/notes/03-ok_or.md).
+#[cfg(test)]
+mod pv_r3a_record_pinned {
+    extern crate std;
+    use super::*;
+    fn record_pinned(row: u8, payload: &[u8]) -> Result<Vec<u8>, Error> {
+        let (tag, size) = row_shape(row).ok_or(Error::InvalidRow)?;
+        if payload.len() != size {
+            return Err(Error::Length { row });
+        }
+        let mut out = Vec::with_capacity(5 + size);
+        out.push(tag);
+        out.extend_from_slice(&(size as u32).to_le_bytes());
+        out.extend_from_slice(payload);
+        parse_record(row, &out)?;
+        Ok(out)
+    }
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    #[test]
+    fn same_result() {
+        let mut s = 31u64;
+        let mut seen = [0usize; 2];
+        for n in 0..4_000usize {
+            let row = (n % 32) as u8;
+            let size = row_shape(row).map(|shape| shape.1).unwrap_or(32);
+            let len = match next(&mut s) % 8 { 0 => size + 1, 1 => size.saturating_sub(1), _ => size };
+            // Limbs: mostly canonical with a zero high half; sometimes an edge limb or a nonzero high byte.
+            let mut payload = std::vec![0u8; len];
+            for chunk in payload.chunks_mut(32) {
+                for (i, limb) in chunk.chunks_mut(4).enumerate() {
+                    if i >= 4 { break; }
+                    let v = match next(&mut s) % 40 { 0 => 0x7fff_ffff, 1 => 0x8000_0000, 2 => u32::MAX, 3 => 0, _ => (next(&mut s) as u32) % 0x7fff_ffff };
+                    let bytes = v.to_le_bytes();
+                    let m = limb.len();
+                    limb.copy_from_slice(&bytes[..m]);
+                }
+                if next(&mut s) % 50 == 0 && chunk.len() == 32 { chunk[16 + (next(&mut s) as usize) % 16] = 1; }
+            }
+            let r = record(row, &payload);
+            seen[r.is_ok() as usize] += 1;
+            assert_eq!(r, record_pinned(row, &payload), "row {row} len {len}");
+        }
+        assert!(seen[0] > 200 && seen[1] > 200);
+    }
+}
+
+#[cfg(not(feature = "validated-decode"))]
+fn checked_k_at(bytes:&[u8],value:usize)->Option<QM31> {
+    QM31::from_le_bytes(&bytes[32*value..32*value+16])
+}
+#[cfg(not(feature = "validated-decode"))]
+fn decode_checked_k_bytes<const N:usize>(bytes:&[u8],row:u8,offset_values:usize)->Result<[QM31;N],Error> {
+    let mut out=[QM31::ZERO;N]; let mut value=0; let mut failed=None;
+    while value<N && failed.is_none() {
+        match checked_k_at(bytes,value) {
+            Some(x)=>out[value]=x,
+            None=>failed=Some(Error::NonCanonical{row,value:offset_values+value}),
+        }
+        value+=1;
+    }
+    match failed {Some(e)=>Err(e),None=>Ok(out)}
+}
+#[cfg(all(test,not(feature = "validated-decode")))]
+impl<'a> ValidatedRecord<'a> {
+    pub(crate) fn decode_k_pinned<const N: usize>(
+        &self,
+        offset_values: usize,
+    ) -> Result<[QM31; N], Error> {
+        if self.row < 14 {
+            return Err(Error::InvalidRow);
+        }
+        let byte_offset = offset_values
+            .checked_mul(32)
+            .ok_or(Error::Length { row: self.row })?;
+        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: self.row })?;
+        let end = byte_offset
+            .checked_add(byte_len)
+            .ok_or(Error::Length { row: self.row })?;
+        let bytes = self
+            .payload()
+            .get(byte_offset..end)
+            .ok_or(Error::Length { row: self.row })?;
+        let mut out = [QM31::ZERO; N];
+        for (value, part) in bytes.chunks_exact(32).enumerate() {
+            out[value] = QM31::from_le_bytes(&part[..16]).ok_or(Error::NonCanonical {
+                row: self.row,
+                value: offset_values + value,
+            })?;
+        }
+        Ok(out)
+    }
+}
+#[cfg(all(test,not(feature = "validated-decode")))]
+#[test]
+fn publication_default_decode_matches_pin() {
+    for row in [0,13,14,15,25,27] {
+        for len in [5,6,20,36,37,68,69,133] {
+            for mode in [0,1,2] {
+                let mut framed=alloc::vec![0;len];
+                if mode==1 { framed.fill(0xff); }
+                if mode==2 && len>5 { framed[5..].fill(1); }
+                let record=ValidatedRecord{row,framed:&framed};
+                for offset in [0,1,2,3,usize::MAX/32,usize::MAX] {
+                    assert_eq!(record.decode_k::<0>(offset),record.decode_k_pinned::<0>(offset));
+                    assert_eq!(record.decode_k::<1>(offset),record.decode_k_pinned::<1>(offset));
+                    assert_eq!(record.decode_k::<2>(offset),record.decode_k_pinned::<2>(offset));
+                }
+            }
+        }
+    }
+}
+#[cfg(all(test,not(feature = "validated-decode")))]
+pub(crate) fn publication_compare_default_decode(bytes:&[u8]) {
+    let prefix=Prefix::parse(bytes).unwrap();
+    for row in 15..25 {
+        let record=prefix.validated_record(row).unwrap();
+        assert_eq!(record.decode_k::<28>(0),record.decode_k_pinned::<28>(0));
     }
 }

@@ -24,6 +24,18 @@ impl Accounts {
         }
         Ok(Self { keys, entered: 0 })
     }
+    pub fn key_bytes(&self) -> [[u8; 32]; CAP] {
+        core::array::from_fn(|i| self.keys[i].to_bytes())
+    }
+    pub fn key_at(&self, index: usize) -> Pubkey { self.keys[index] }
+    pub fn publication_at(&self, index: usize, settlement: &mut Vec<Value>,
+                          public: Pubkey, checkpoint: Pubkey) -> Result<Value> {
+        ensure!(settlement.len() == 10, "unexpected settlement proof-account position");
+        let proof = json!([self.keys[index].to_string(), false, false]);
+        settlement.push(proof.clone());
+        Ok(json!([proof, [public.to_string(), false, false],
+                  [checkpoint.to_string(), false, true]]))
+    }
     pub fn nonce(&mut self, k: usize) -> [u8; 32] {
         // The unchanged adapter enters precisely 0..ATTEMPT_CAP in order.
         assert_eq!(k, self.entered, "selected adapter callback order changed");
@@ -68,6 +80,12 @@ mod tests {
             assert_eq!(stage1[0], settlement[10]);
             assert_eq!(stage1[1], json!([public.to_string(), false, false]));
             assert_eq!(stage1[2], json!([checkpoint.to_string(), false, true]));
+            let mut direct_settlement = vec![Value::Null;10];
+            let direct = policy.publication_at(index, &mut direct_settlement, public, checkpoint).unwrap();
+            assert_eq!(direct,stage1);
+            assert_eq!(direct_settlement,settlement);
+            assert_eq!(policy.key_at(index),key);
+            assert_eq!(policy.key_bytes()[index],key.to_bytes());
             assert!(policy.publication(attempts, &mut settlement, public, checkpoint).is_err());
             assert!(policy.selected(0).is_err()); assert!(policy.selected(9).is_err());
         }
@@ -90,7 +108,10 @@ mod route_tests {
     fn shipped_runner_has_no_generic96_fallback() {
         let planner = include_str!("plan.rs");
         let runner = include_str!("../devnet_spend.rs");
-        assert_eq!(planner.matches("RealR1_client::prove_for_proof_accounts(").count(), 1);
+        assert_eq!(planner.matches("RealR1_client::prove_for_publication_os(").count(), 1);
+        // The compact legacy route remains separate.
+        assert_eq!(planner.matches("RealR1_client::prove_for_proof_accounts_sha256(").count(), 1);
+        assert_eq!(planner.matches("RealR1_client::prove_for_proof_accounts(").count(), 0);
         for source in [planner, runner] {
             for forbidden in ["prove_masked_retrying(", "prove_masked_retrying_with(",
                               "prove_masked_attempt(", "StateOnlyAttemptSecrets", " prover::", "{prover,"] {

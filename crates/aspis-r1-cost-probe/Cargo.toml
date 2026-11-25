@@ -51,8 +51,8 @@ fold-shared = []
 # multiply-add of aspis-core. Builds of this crate name this feature, not
 # `aspis-core/lazy-horner` alone.
 lazy-horner = ["aspis-core/lazy-horner"]
-# Existing exact terminal kernels from the selected V7/R117 bundle.
-# This changes arithmetic evaluation only; the isolated R1 protocol is unproved.
+# Exact terminal kernels of the pair-forest statement, part of the deployed `aspis` build.
+# This changes arithmetic evaluation only; nothing about the verifier is proved yet.
 optimized-terminal = [
     "aspis-statement/pool-v1-pair-forest-packed-digest-selector-tensor-audit",
     "aspis-statement/pool-v1-pair-forest-binary-copy-weights-audit",
@@ -65,6 +65,10 @@ optimized-terminal = [
     "aspis-statement/pool-v1-pair-forest-active-mask-basis-audit",
 ]
 prover = ["private-leaf-salts", "dep:aspis-prover", "dep:serde_json", "dep:sha2"]
+# Records verifier intermediate values in a thread-local for the privacy harness's auxiliary-trace comparison.
+# Not enabled by `prover` or `r1p-check`: a release client keeps no such record, and the translated client
+# compiles the empty branch of `trace::value`.
+trace = ["prover"]
 private-leaf-salts = []
 # LOG D38.3: the prover-side P_R1 check (extracted C3 checker via the z4 probe
 # library) and the capped retry loop; requires private leaf salts.
@@ -114,7 +118,7 @@ required-features = ["prover"]
 # adopted tree for the same reason as proof_size_s1.
 [[example]]
 name = "native_gate"
-required-features = ["prover", "audit-eight-way"]
+required-features = ["prover", "audit-eight-way", "trace"]
 
 [[example]]
 name = "masked_fixture_gate"
@@ -122,7 +126,7 @@ required-features = ["prover"]
 
 [[example]]
 name = "authenticated_tx2_gate"
-required-features = ["prover"]
+required-features = ["prover", "trace"]
 
 [[example]]
 name = "secure_attempt_gate"

@@ -168,7 +168,7 @@ impl WideExact {
                 result = result.mul(base);
             }
             base = base.square();
-            exponent >>= 1;
+            exponent >>= 1u32;
         }
         result
     }
@@ -683,6 +683,52 @@ mod translatability_oracle {
             if limbs.iter().all(|limb| *limb < P) {
                 assert_eq!(WideExact::from_le_bytes(&value.to_le_bytes()), Some(value));
             }
+        }
+    }
+}
+
+/// pv-aspis-r3c: `WideExact::pow` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_pow {
+    use super::*;
+
+    fn pow_pinned(this: WideExact, mut exponent: u64) -> WideExact {
+        let mut result = WideExact::ONE;
+        let mut base = this;
+        while exponent != 0 {
+            if exponent & 1 != 0 {
+                result = result.mul(base);
+            }
+            base = base.square();
+            exponent >>= 1;
+        }
+        result
+    }
+
+    #[test]
+    fn pv_aspis_r3c_wide_exact_pow_matches_pinned() {
+        let exps = [0u64, 1, 2, 3, 31, 32, 63, 64, 0x7fff_fffd, 0x7fff_ffff, 0xffff_ffff, 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX];
+        let mut state = 0xa409_3822_299f_31d0u64;
+        let mut next = || {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            state
+        };
+        let top = 0x7fff_fffeu32;
+        let edges = [[0u32; 8], [1, 0, 0, 0, 0, 0, 0, 0], [top; 8], [0, 0, 0, 0, 1, 0, 0, 0], [top, 0, 1, 0, top, 0, 1, top]];
+        for limbs in edges {
+            let x = WideExact::from_limbs(limbs).expect("canonical limbs");
+            for e in exps {
+                assert!(x.pow(e) == pow_pinned(x, e), "{limbs:?} {e}");
+            }
+        }
+        for _ in 0..1024 {
+            let mut limbs = [0u32; 8];
+            for limb in &mut limbs {
+                *limb = ((next() >> 33) % 0x7fff_ffff) as u32;
+            }
+            let x = WideExact::from_limbs(limbs).expect("canonical limbs");
+            let e = next();
+            assert!(x.pow(e) == pow_pinned(x, e), "{limbs:?} {e}");
         }
     }
 }

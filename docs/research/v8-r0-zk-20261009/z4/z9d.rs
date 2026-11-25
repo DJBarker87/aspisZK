@@ -47,7 +47,7 @@ struct Fam {
 fn lane_ix(g_lane: bool, l: u32) -> u32 {
     if g_lane { 0 } else { l }
 }
-fn family(ln: &Lanes, lks: &[LaneKer], g_lane: bool) -> Option<Fam> {
+fn family(cx: &Ctx, ln: &Lanes, lks: &[LaneKer], g_lane: bool) -> Option<Fam> {
     // pv-rw-d: the lane kernels as an owned-element slice (the former
     // `&[&LaneKer]`: loops reading references out of a slice of references
     // failed "already registered mapping" / "Internal error"), state by value
@@ -56,7 +56,7 @@ fn family(ln: &Lanes, lks: &[LaneKer], g_lane: bool) -> Option<Fam> {
     let mut ok = true;
     let mut i = 0;
     while i < lks.len() && ok {
-        let (f2, ok2) = family_lane_flag(ln, &lks[i], g_lane, f);
+        let (f2, ok2) = family_lane_flag(cx, ln, &lks[i], g_lane, f);
         f = f2;
         ok = ok2;
         i += 1;
@@ -68,72 +68,72 @@ fn family(ln: &Lanes, lks: &[LaneKer], g_lane: bool) -> Option<Fam> {
     }
 }
 /// The family of one lane kernel (the former `family(ln, &[&k], g)`).
-fn family_single(ln: &Lanes, k: &LaneKer, g_lane: bool) -> Option<Fam> {
-    family_lane(ln, k, g_lane, empty_fam())
+fn family_single(cx: &Ctx, ln: &Lanes, k: &LaneKer, g_lane: bool) -> Option<Fam> {
+    family_lane(cx, ln, k, g_lane, empty_fam())
 }
 fn empty_fam() -> Fam {
     Fam { srcs: Vec::new(), ej: Vec::new(), es: Vec::new(), epo: Vec::new(), eco: Vec::new(), pidx: Vec::new(), coef: Vec::new(), ccs: Vec::new(), sid: Vec::new() }
 }
 /// `family_lane` returning the family in every case plus the success flag
 /// (on failure the partial family is discarded by the caller, as before).
-fn family_lane_flag(ln: &Lanes, l: &LaneKer, g_lane: bool, f: Fam) -> (Fam, bool) {
-    match family_lane(ln, l, g_lane, f) {
+fn family_lane_flag(cx: &Ctx, ln: &Lanes, l: &LaneKer, g_lane: bool, f: Fam) -> (Fam, bool) {
+    match family_lane(cx, ln, l, g_lane, f) {
         Some(f) => (f, true),
         None => (empty_fam(), false),
     }
 }
 /// One lane kernel of `family`: its pivots, then its entries.  None = the
 /// former `return None` (lane >= LANES or a source index out of range).
-fn family_lane(ln: &Lanes, l: &LaneKer, g_lane: bool, f: Fam) -> Option<Fam> {
+fn family_lane(cx: &Ctx, ln: &Lanes, l: &LaneKer, g_lane: bool, f: Fam) -> Option<Fam> {
     let li = l.lane as usize;
     if li >= LANES {
         return None;
     }
     let po = f.pidx.len() as u32;
-    let f = family_pivots(ln, li, l.lane, &l.piv, g_lane, f)?;
-    family_entries(ln, li, l.lane, &l.ents, po, g_lane, f)
+    let f = family_pivots(cx, ln, li, l.lane, &l.piv, g_lane, f)?;
+    family_entries(cx, ln, li, l.lane, &l.ents, po, g_lane, f)
 }
-fn family_pivots(ln: &Lanes, li: usize, lane: u32, piv: &[u32], g_lane: bool, f: Fam) -> Option<Fam> {
+fn family_pivots(cx: &Ctx, ln: &Lanes, li: usize, lane: u32, piv: &[u32], g_lane: bool, f: Fam) -> Option<Fam> {
     let count = ln.count(li);
     let mut cur: Option<Fam> = Some(f);
     let mut i = 0;
     while i < piv.len() {
         cur = match cur {
-            Some(f) => family_pivot(ln, li, lane, piv[i], count, g_lane, f),
+            Some(f) => family_pivot(cx, ln, li, lane, piv[i], count, g_lane, f),
             None => None,
         };
         i += 1;
     }
     cur
 }
-fn family_pivot(ln: &Lanes, li: usize, lane: u32, j: u32, count: usize, g_lane: bool, mut f: Fam) -> Option<Fam> {
+fn family_pivot(cx: &Ctx, ln: &Lanes, li: usize, lane: u32, j: u32, count: usize, g_lane: bool, mut f: Fam) -> Option<Fam> {
     if j as usize >= count {
         return None;
     }
     f.pidx.push(f.srcs.len() as u32);
-    f.srcs.push((lane_ix(g_lane, lane), src3(ln, li, j as usize)));
+    f.srcs.push((lane_ix(g_lane, lane), src3(cx, ln, li, j as usize)));
     f.sid.push((lane, j));
     Some(f)
 }
-fn family_entries(ln: &Lanes, li: usize, lane: u32, ents: &[(u32, Vec<u32>)], po: u32, g_lane: bool, f: Fam) -> Option<Fam> {
+fn family_entries(cx: &Ctx, ln: &Lanes, li: usize, lane: u32, ents: &[(u32, Vec<u32>)], po: u32, g_lane: bool, f: Fam) -> Option<Fam> {
     let count = ln.count(li);
     let mut cur: Option<Fam> = Some(f);
     let mut i = 0;
     while i < ents.len() {
         cur = match cur {
-            Some(f) => family_entry(ln, li, lane, ents[i].0, &ents[i].1, po, count, g_lane, f),
+            Some(f) => family_entry(cx, ln, li, lane, ents[i].0, &ents[i].1, po, count, g_lane, f),
             None => None,
         };
         i += 1;
     }
     cur
 }
-fn family_entry(ln: &Lanes, li: usize, lane: u32, j: u32, cc: &[u32], po: u32, count: usize, g_lane: bool, mut f: Fam) -> Option<Fam> {
+fn family_entry(cx: &Ctx, ln: &Lanes, li: usize, lane: u32, j: u32, cc: &[u32], po: u32, count: usize, g_lane: bool, mut f: Fam) -> Option<Fam> {
     if j as usize >= count {
         return None;
     }
     f.ej.push(f.srcs.len() as u32);
-    f.srcs.push((lane_ix(g_lane, lane), src3(ln, li, j as usize)));
+    f.srcs.push((lane_ix(g_lane, lane), src3(cx, ln, li, j as usize)));
     f.sid.push((lane, j));
     f.es.push(cc.len() as u32);
     f.epo.push(po);
@@ -228,7 +228,11 @@ fn axpy_acc(mut acc: Vec<u64>, x: u32, b: &[u32], off: usize, nj: usize) -> Vec<
     assert!(off + nj <= b.len());
     let mut j = 0;
     while j < nj {
-        acc[j] = (acc[j] + x as u64 * b[off + j] as u64) % PM;
+        // pv-aspis-z4: the remainder bound to a name before the store (the
+        // translator prints a remainder computed between `index_mut` and
+        // the store as `U64.rem`, which its Lean library does not have).
+        let v = (acc[j] + x as u64 * b[off + j] as u64) % PM;
+        acc[j] = v;
         j += 1;
     }
     acc
@@ -553,7 +557,7 @@ fn lane_widths() -> Vec<u32> {
 fn convert(p: &Pub, c: &Cert, ln: &Lanes) -> Option<(ck::Pub, ck::Cert)> {
     let bwr = p.lay.bw - BAT0;
     // QPrime.
-    let fq = family(ln, &c.qp, false)?;
+    let fq = family(&p.cx, ln, &c.qp, false)?;
     if !qprime_shape_ok(&fq) {
         return None;
     }
@@ -580,7 +584,7 @@ fn convert(p: &Pub, c: &Cert, ln: &Lanes) -> Option<(ck::Pub, ck::Cert)> {
     if c.bc_g.lane != 10 {
         return None;
     }
-    let fg = family_single(ln, &c.bc_g, true)?;
+    let fg = family_single(&p.cx, ln, &c.bc_g, true)?;
     if !g_shape_ok(&fg) {
         return None;
     }
@@ -724,11 +728,11 @@ fn builder_diff(p: &Pub, cert: &Cert, label: &str) {
         (f.sid.iter().map(|&(li, _)| li).collect(), f.sid.iter().map(|&(li, j)| j / pr(li) + 1).collect(), f.sid.iter().map(|&(li, j)| j % pr(li)).collect())
     };
     let lks: Vec<&LaneKer> = cert.qp.iter().collect();
-    let fq = family(&ln, &cert.qp, false).expect("family");
+    let fq = family(&p.cx, &ln, &cert.qp, false).expect("family");
     let (kq, rq, lq) = desc(&fq);
     let tb = Instant::now();
     let own = aspis_r1_cert_build::fill_own(&al, &zz, &tr, &sx, &sy, &inact, &kq, &rq, &lq, kq.len(), 376, nq);
-    let fg = family_single(&ln, &cert.bc_g, true).expect("family");
+    let fg = family_single(&p.cx, &ln, &cert.bc_g, true).expect("family");
     let (_, rg, lg) = desc(&fg);
     let kg = vec![10u32; rg.len()];
     let gown = aspis_r1_cert_build::fill_own(&al, &zz, &tr, &sx, &sy, &inact, &kg, &rg, &lg, kg.len(), 376, nq);

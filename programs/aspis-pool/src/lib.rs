@@ -12,6 +12,7 @@
 #[cfg(test)]
 extern crate std;
 
+pub(crate) mod account_write;
 pub mod deposit;
 pub mod deposit_transport;
 pub mod empty_roots;
@@ -105,3 +106,6 @@ pub use verifier_dispatch::{
     plan_authenticated_verifier_dispatch_v1, AuthenticatedVerifierDispatchV1,
     PlannedVerifierDispatchV1, VerifierDispatchClaimV1,
 };
+
+#[cfg(test)]
+mod differential_pool_tests;

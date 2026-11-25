@@ -43,7 +43,7 @@ mod r1 {
     pub fn row(j: usize) -> usize {
         let mut out = 0;
         for d in 0..5 {
-            out |= ((j >> (2 * d)) & 3) << (2 * TAU[d]);
+            out |= ((j >> super::sh(2 * d)) & 3) << super::sh(2 * TAU[d]);
         }
         out
     }
@@ -278,10 +278,15 @@ mod r1 {
         let mut v = K::ONE;
         let mut d = 0;
         while d < 5 {
-            v = v.mul(f[d][(j >> (2 * d)) & 3]);
+            v = v.mul(f[d][(j >> super::sh(2 * d)) & 3]);
             d += 1;
         }
         v
+    }
+    /// pv-aspis-z4: test access to the private `tensor_entry` (cfg(test) only).
+    #[cfg(test)]
+    pub fn tensor_entry_for_test(f: &[[K; 4]; 5], j: usize) -> K {
+        tensor_entry(f, j)
     }
     /// prover.rs `round`.
     pub fn round(q: &[E], w: &[E]) -> [E; 7] {
@@ -737,7 +742,7 @@ fn d18_transport() -> [u16; N] {
     out
 }
 fn d18_entry(r: usize) -> u16 {
-    ((r >> 6 & 3) + 4 * (r >> 8 & 3) + 16 * (r >> 4 & 3) + 64 * (r & 3) + 256 * (r >> 2 & 3)) as u16
+    ((r >> 6u32 & 3) + 4 * (r >> 8u32 & 3) + 16 * (r >> 4u32 & 3) + 64 * (r & 3) + 256 * (r >> 2u32 & 3)) as u16
 }
 
 // ------------------------------------------------------- batched layout
@@ -877,16 +882,17 @@ fn folded_word_step(levels: &[Vec<M31>], q1: &[W], i: usize, d: usize, acc: W) -
 /// Geo::unit_eval on the level table: prod over set bits b of d of levels[b][i >> b].
 fn unit_eval_on(levels: &[Vec<M31>], d: usize, i: usize) -> M31 {
     let mut v = M31::ONE;
-    let mut b = 0;
+    // pv-aspis-z4: the bit index is a u32 (it is a shift amount in the step).
+    let mut b: u32 = 0;
     while b < 8 {
         v = unit_eval_step(levels, d, i, b, v);
         b += 1;
     }
     v
 }
-fn unit_eval_step(levels: &[Vec<M31>], d: usize, i: usize, b: usize, v: M31) -> M31 {
+fn unit_eval_step(levels: &[Vec<M31>], d: usize, i: usize, b: u32, v: M31) -> M31 {
     if d >> b & 1 == 1 {
-        v.mul(levels[b][i >> b])
+        v.mul(levels[b as usize][i >> b])
     } else {
         v
     }
@@ -1285,45 +1291,49 @@ fn lane_rows(a: &[QM31; 10], li: usize, tr: &[u16; N]) -> Vec<Vec<QM31>> {
     out
 }
 /// z8c `Lanes` (balanced sources: e_r active, e_r - e_0 inactive).
-struct Lanes<'a> {
-    cx: &'a Ctx,
+/// pv-aspis-z4: the struct no longer stores `cx: &Ctx`; every function that
+/// read `self.cx` (only `raw`, and through it `zero_sources`, `zero_lane`,
+/// `bal`) takes the same `cx` as a parameter, and so do the functions that
+/// call them.  Callers pass the `Ctx` the lanes were built from.  (A loop
+/// that holds a `&Lanes<'a>` is a shared borrow of a value containing a
+/// borrow, which the translator's loop join rejects.)
+struct Lanes {
     rr: Vec<Vec<Vec<QM31>>>,
     zero: Vec<Vec<Src>>,
 }
-impl<'a> Lanes<'a> {
-    fn new(cx: &'a Ctx) -> Self {
+impl Lanes {
+    fn new(cx: &Ctx) -> Self {
         Self::new_with(cx, z5::transport())
     }
     /// pv-rw-d: sequential, with the transport passed in (the former version ran
     /// one std::thread per lane over the same per-lane computation, collected
     /// in lane order).
-    fn new_with(cx: &'a Ctx, tr: &[u16; N]) -> Self {
+    fn new_with(cx: &Ctx, tr: &[u16; N]) -> Self {
         let rr = all_lane_rows(&cx.a, tr);
-        let mut l = Lanes { cx, rr, zero: Vec::new() };
-        l.zero = l.zero_sources();
+        let mut l = Lanes { rr, zero: Vec::new() };
+        l.zero = l.zero_sources(cx);
         l
     }
     /// zero[li][k] = raw(li, 0, k).
-    fn zero_sources(&self) -> Vec<Vec<Src>> {
+    fn zero_sources(&self, cx: &Ctx) -> Vec<Vec<Src>> {
         let mut zero: Vec<Vec<Src>> = Vec::with_capacity(LANES);
         let mut li = 0;
         while li < LANES {
-            zero.push(self.zero_lane(li));
+            zero.push(self.zero_lane(cx, li));
             li += 1;
         }
         zero
     }
-    fn zero_lane(&self, li: usize) -> Vec<Src> {
+    fn zero_lane(&self, cx: &Ctx, li: usize) -> Vec<Src> {
         let mut zk: Vec<Src> = Vec::new();
         let mut k = 0;
         while k < per_row(li) {
-            zk.push(self.raw(li, 0, k));
+            zk.push(self.raw(cx, li, 0, k));
             k += 1;
         }
         zk
     }
-    fn raw(&self, li: usize, r: usize, k: usize) -> Src {
-        let cx = self.cx;
+    fn raw(&self, cx: &Ctx, li: usize, r: usize, k: usize) -> Src {
         if li < 10 {
             (cx.br[r][1..].to_vec(), cx.batched(phys(li), W::ONE, r), self.rr[li][r].clone())
         } else {
@@ -1337,9 +1347,9 @@ impl<'a> Lanes<'a> {
     fn row_of(&self, li: usize, i: usize) -> (usize, usize) {
         (i / per_row(li) + 1, i % per_row(li))
     }
-    fn bal(&self, li: usize, i: usize) -> Src {
+    fn bal(&self, cx: &Ctx, li: usize, i: usize) -> Src {
         let (r, k) = self.row_of(li, i);
-        let s = self.raw(li, r, k);
+        let s = self.raw(cx, li, r, k);
         if !inactive(r) {
             return s;
         }
@@ -1624,7 +1634,7 @@ pub(super) fn main() {
         lane_elim(
             n,
             |i| {
-                let (o, b, r) = ln.bal(li, i);
+                let (o, b, r) = ln.bal(&cx, li, i);
                 (o, carry(&b, &r))
             },
             |c| {
@@ -1720,9 +1730,9 @@ pub(super) fn main() {
             srcs.len(),
             |i| {
                 let (r, k, sub) = srcs[i];
-                let (o, b, _) = ln.raw(11, r, k);
+                let (o, b, _) = ln.raw(&cx, 11, r, k);
                 if sub {
-                    let (o0, b0, _) = ln.raw(11, s0, k);
+                    let (o0, b0, _) = ln.raw(&cx, 11, s0, k);
                     (sub_vec(&o, &o0, |x, y| x.sub(y)), wflat(&sub_vec(&b, &b0, |x, y| x.sub(y))))
                 } else {
                     (o, wflat(&b))
@@ -1749,7 +1759,7 @@ pub(super) fn main() {
     lane_elim(
         ln.count(10),
         |i| {
-            let (o, b, rd) = ln.bal(10, i);
+            let (o, b, rd) = ln.bal(&cx, 10, i);
             let mut vv = o;
             vv.extend(flatten(&rd));
             (vv, wflat(&b))
@@ -1782,7 +1792,7 @@ pub(super) fn main() {
         let (mut full, mut bat_on_ker) = (Ech::new(bw + DW), Ech::new(bw));
         for &r in &rows_hi {
             for k in 0..4 {
-                let (o, b, _) = ln.raw(11, r, k);
+                let (o, b, _) = ln.raw(&cx, 11, r, k);
                 let mut x = wflat(&b);
                 x.extend(o);
                 full.insert(x);
@@ -1791,7 +1801,7 @@ pub(super) fn main() {
         lane_elim(
             rows_hi.len() * 4,
             |i| {
-                let (o, b, _) = ln.raw(11, rows_hi[i / 4], i % 4);
+                let (o, b, _) = ln.raw(&cx, 11, rows_hi[i / 4], i % 4);
                 (o, wflat(&b))
             },
             |c| {

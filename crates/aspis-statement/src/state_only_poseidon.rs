@@ -327,7 +327,7 @@ fn internal_linear_lazy(state: &mut [QM31; POSEIDON2_WIDTH]) {
     for lane in 1..POSEIDON2_WIDTH {
         let limbs = extension_limbs(state[lane]);
         state[lane] = extension_from_raw_limbs(core::array::from_fn(|limb| {
-            full_sum[limb] + (u64::from(limbs[limb]) << SHIFTS[lane - 1])
+            full_sum[limb] + (u64::from(limbs[limb]) << u32::from(SHIFTS[lane - 1]))
         }));
     }
 }
@@ -591,10 +591,10 @@ pub fn evaluate_state_only_poseidon_oracle_projected(
     selectors: &StateOnlyPoseidonSelectors,
 ) -> [QM31; STATE_ONLY_POSEIDON_PACKED_LANES] {
     let leading_low = selectors.local[0];
-    let full_low = [1usize, 9, 10]
-        .into_iter()
-        .fold(QM31::ZERO, |sum, row| sum.add(selectors.local[row]));
-    let internal_low = (2usize..=8).fold(QM31::ZERO, |sum, row| sum.add(selectors.local[row]));
+    let full_low = QM31::ZERO
+        .add(selectors.local[1]).add(selectors.local[9])
+        .add(selectors.local[10]);
+    let internal_low = QM31::ZERO.add(selectors.local[2]).add(selectors.local[3]).add(selectors.local[4]).add(selectors.local[5]).add(selectors.local[6]).add(selectors.local[7]).add(selectors.local[8]);
     let leading = leading_pair_packed(openings);
     let full = interpolated_full_pair_packed(openings.z, &selectors.local);
     let internal = interpolated_internal_pair(openings.z, &selectors.local);
@@ -1356,5 +1356,292 @@ mod tp2_external_linear_lazy_oracle {
             assert!(a == b, "case {case}");
             case += 1;
         }
+    }
+}
+
+/// Differential test of `evaluate_state_only_poseidon_oracle_projected` against its frozen body (commit
+/// 3d700effcabe, state_only_poseidon.rs 589-621). The frozen body is kept verbatim; adapted only by its name and
+/// by dropping `pub` and `#[inline(never)]`. Both bodies call the same shipped helpers.
+#[cfg(test)]
+mod differential_evaluate_state_only_poseidon_oracle_projected {
+    extern crate std;
+    use super::*;
+
+    fn frozen_evaluate_state_only_poseidon_oracle_projected(
+        openings: &StateOnlyPoseidonOpenings,
+        selectors: &StateOnlyPoseidonSelectors,
+    ) -> [QM31; STATE_ONLY_POSEIDON_PACKED_LANES] {
+        let leading_low = selectors.local[0];
+        let full_low = [1usize, 9, 10]
+            .into_iter()
+            .fold(QM31::ZERO, |sum, row| sum.add(selectors.local[row]));
+        let internal_low = (2usize..=8).fold(QM31::ZERO, |sum, row| sum.add(selectors.local[row]));
+        let leading = leading_pair_packed(openings);
+        let full = interpolated_full_pair_packed(openings.z, &selectors.local);
+        let internal = interpolated_internal_pair(openings.z, &selectors.local);
+        let prepared_weights = [leading_low, full_low, internal_low].map(PreparedQm31Multiplier::new);
+        let prepared_block = PreparedQm31Multiplier::new(selectors.block);
+
+        core::array::from_fn(|group| {
+            let start = 4 * group;
+            let target = qm31_pack_base4(&openings.succ_z[start..start + 4]);
+            let internal = qm31_pack_base4(&internal[start..start + 4]);
+            // `active_low = leading_low + full_low + internal_low`, so the
+            // four-product residual is exactly three weighted differences. This
+            // removes one QM31 product per packed group without changing the
+            // polynomial or its selector basis.
+            prepared_block.mul(qm31_sum_products3_prepared(
+                &prepared_weights,
+                &[
+                    target.sub(leading[group]),
+                    target.sub(full[group]),
+                    target.sub(internal),
+                ],
+            ))
+        })
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        /// A canonical M31 limb: 0, 1, 2, p - 2 or p - 1 with probability 3/8, otherwise uniform below p.
+        fn limb(&mut self) -> u32 {
+            match self.next() % 8 {
+                0 => 0,
+                1 => 1,
+                2 => [2, P - 2, P - 1][(self.next() % 3) as usize],
+                _ => (self.next() % u64::from(P)) as u32,
+            }
+        }
+        fn qm31(&mut self) -> QM31 {
+            qm31([self.limb(), self.limb(), self.limb(), self.limb()])
+        }
+        fn openings(&mut self) -> StateOnlyPoseidonOpenings {
+            StateOnlyPoseidonOpenings {
+                z: core::array::from_fn(|_| self.qm31()),
+                succ_z: core::array::from_fn(|_| self.qm31()),
+                xor12_z: core::array::from_fn(|_| self.qm31()),
+            }
+        }
+    }
+
+    fn qm31(l: [u32; 4]) -> QM31 {
+        QM31 { c0: CM31 { a: M31(l[0]), b: M31(l[1]) }, c1: CM31 { a: M31(l[2]), b: M31(l[3]) } }
+    }
+
+    /// Zero, one, the four unit limbs at p - 1, and every limb equal to 2, p - 2 or p - 1.
+    fn edges() -> [QM31; 9] {
+        [
+            QM31::ZERO,
+            QM31::ONE,
+            qm31([P - 1, 0, 0, 0]),
+            qm31([0, P - 1, 0, 0]),
+            qm31([0, 0, P - 1, 0]),
+            qm31([0, 0, 0, P - 1]),
+            qm31([2; 4]),
+            qm31([P - 2; 4]),
+            qm31([P - 1; 4]),
+        ]
+    }
+
+    fn check(openings: &StateOnlyPoseidonOpenings, selectors: &StateOnlyPoseidonSelectors) {
+        assert_eq!(
+            evaluate_state_only_poseidon_oracle_projected(openings, selectors),
+            frozen_evaluate_state_only_poseidon_oracle_projected(openings, selectors),
+            "openings {openings:?} selectors {selectors:?}"
+        );
+    }
+
+    #[test]
+    fn same_result_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x9050_1d0e_0000_0002);
+        let edges = edges();
+        let mut cases = 0usize;
+        // Every opening and selector at one edge value each.
+        for &opening in &edges {
+            for &selector in &edges {
+                let openings = StateOnlyPoseidonOpenings { z: [opening; 16], succ_z: [opening; 16], xor12_z: [opening; 16] };
+                check(&openings, &StateOnlyPoseidonSelectors { block: selector, local: [selector; 16] });
+                cases += 1;
+            }
+        }
+        // One local selector row at an edge value and the others zero (each summed row alone), random openings.
+        for row in 0..STATE_ONLY_POSEIDON_BLOCK_ROWS {
+            for &e in &edges {
+                let mut local = [QM31::ZERO; STATE_ONLY_POSEIDON_BLOCK_ROWS];
+                local[row] = e;
+                check(&rng.openings(), &StateOnlyPoseidonSelectors { block: rng.qm31(), local });
+                cases += 1;
+            }
+        }
+        // Selectors as the verifier builds them, at random points; and fully random selectors.
+        for n in 0..40_000 {
+            let openings = rng.openings();
+            let selectors = if n % 2 == 0 {
+                StateOnlyPoseidonSelectors::at_point(&core::array::from_fn(|_| rng.qm31()))
+            } else {
+                StateOnlyPoseidonSelectors { block: rng.qm31(), local: core::array::from_fn(|_| rng.qm31()) }
+            };
+            check(&openings, &selectors);
+            cases += 1;
+        }
+        assert_eq!(cases, 9 * 9 + 16 * 9 + 40_000);
+        std::println!(
+            "differential_evaluate_state_only_poseidon_oracle_projected: {cases} cases, {} ms",
+            start.elapsed().as_millis()
+        );
+    }
+}
+
+/// Differential test of `internal_linear_lazy` (round 2a: `<< u32::from(SHIFTS[lane - 1])`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-statement/src/state_only_poseidon.rs, lines 308-333, kept verbatim; adapted only by `#[inline(never)]` and by its name.
+#[cfg(test)]
+mod differential_internal_linear_lazy {
+    extern crate std;
+    use super::*;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let _hook_guard = crate::differential_hook::LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// Run both, return the common value or the common panic message (None for a value: Ok). A one-sided panic fails.
+    fn both<T: PartialEq + core::fmt::Debug>(new: impl FnOnce() -> T, old: impl FnOnce() -> T, what: &dyn core::fmt::Debug) -> Option<std::string::String> {
+        match (std::panic::catch_unwind(std::panic::AssertUnwindSafe(new)), std::panic::catch_unwind(std::panic::AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                None
+            }
+            (Err(a), Err(b)) => {
+                let (a, b) = (payload(a), payload(b));
+                assert_eq!(a, b, "{what:?}");
+                Some(a)
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[inline(never)]
+    fn frozen_internal_linear_lazy(state: &mut [QM31; POSEIDON2_WIDTH]) {
+        const SHIFTS: [u8; 15] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16];
+        let old_zero = extension_limbs(state[0]);
+        let mut part_sum = [0u64; 4];
+        let mut lane = 1usize;
+        while lane < POSEIDON2_WIDTH {
+            let limbs = extension_limbs(state[lane]);
+            let mut limb = 0usize;
+            while limb < 4 {
+                part_sum[limb] += u64::from(limbs[limb]);
+                limb += 1;
+            }
+            lane += 1;
+        }
+        let full_sum: [u64; 4] =
+            core::array::from_fn(|limb| part_sum[limb] + u64::from(old_zero[limb]));
+        state[0] = extension_from_raw_limbs(core::array::from_fn(|limb| {
+            part_sum[limb] + u64::from(P) - u64::from(old_zero[limb])
+        }));
+        for lane in 1..POSEIDON2_WIDTH {
+            let limbs = extension_limbs(state[lane]);
+            state[lane] = extension_from_raw_limbs(core::array::from_fn(|limb| {
+                full_sum[limb] + (u64::from(limbs[limb]) << SHIFTS[lane - 1])
+            }));
+        }
+    }
+
+    const LIMBS: [u32; 8] = [0, 1, 2, P - 1, P - 2, 1 << 30, (1 << 30) - 1, 99];
+    const WILD: [u32; 6] = [P, P + 1, 1 << 31, u32::MAX, u32::MAX - 1, 0xdead_beef];
+
+    fn q(l: [u32; 4]) -> QM31 {
+        QM31 { c0: CM31 { a: M31(l[0]), b: M31(l[1]) }, c1: CM31 { a: M31(l[2]), b: M31(l[3]) } }
+    }
+
+    #[test]
+    fn same_state_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a06_0000_0000_0001);
+        let mut cases = 0usize;
+        // [equal states, both panic]
+        let mut seen = [0usize; 2];
+        quiet(|| {
+            let mut check = |state: [QM31; POSEIDON2_WIDTH], seen: &mut [usize; 2], cases: &mut usize| {
+                let run = |frozen: bool| {
+                    let mut s = std::hint::black_box(state);
+                    if frozen {
+                        frozen_internal_linear_lazy(&mut s);
+                    } else {
+                        internal_linear_lazy(&mut s);
+                    }
+                    s
+                };
+                match both(|| run(false), || run(true), &state) {
+                    None => seen[0] += 1,
+                    Some(_) => seen[1] += 1,
+                }
+                *cases += 1;
+            };
+            // every lane (each of the 15 shift amounts 0..=16 with gaps) alone nonzero, every limb, every edge value
+            for lane in 0..POSEIDON2_WIDTH {
+                for limb in 0..4 {
+                    for &v in LIMBS.iter().chain(WILD.iter()) {
+                        let mut l = [0u32; 4];
+                        l[limb] = v;
+                        let mut state = [QM31::ZERO; POSEIDON2_WIDTH];
+                        state[lane] = q(l);
+                        check(state, &mut seen, &mut cases);
+                    }
+                }
+            }
+            // every lane at one edge value (all limbs), and at a lane-dependent edge value
+            for &v in LIMBS.iter().chain(WILD.iter()) {
+                check([q([v; 4]); POSEIDON2_WIDTH], &mut seen, &mut cases);
+            }
+            for round in 0..200_000usize {
+                let wild = round % 4 == 3;
+                let state: [QM31; POSEIDON2_WIDTH] = core::array::from_fn(|_| {
+                    q(core::array::from_fn(|_| match rng.below(4) {
+                        0 => LIMBS[rng.below(8) as usize],
+                        1 if wild => WILD[rng.below(6) as usize],
+                        2 if wild => rng.next() as u32,
+                        _ => (rng.next() % u64::from(P)) as u32,
+                    }))
+                });
+                check(state, &mut seen, &mut cases);
+            }
+        });
+        assert_eq!(cases, POSEIDON2_WIDTH * 4 * 14 + 14 + 200_000);
+        assert!(seen[0] > 100_000, "{seen:?}");
+        std::println!("differential_internal_linear_lazy: {cases} cases (equal {}, both panic {}), {} ms", seen[0], seen[1], start.elapsed().as_millis());
     }
 }

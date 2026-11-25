@@ -44,3 +44,13 @@ compile_error!("the adopted R1 proof format is defined over private leaf salts; 
 compile_error!("`audit-eight-way` is audit-only: it is never combined with the prover (PREREG-PROOF-SIZE-2 item 4)");
 #[cfg(all(feature="audit-eight-way",any(target_os="solana",feature="program-build")))]
 compile_error!("`audit-eight-way` is audit-only: it is never built for a program (PREREG-PROOF-SIZE-2 item 4)");
+
+/// Test-only: serialises the differential tests that swap the global panic hook, so two tests running in
+/// parallel cannot interleave their take_hook / set_hook pairs. Poisoning is ignored by the users.
+#[cfg(test)]
+pub(crate) mod differential_hook {
+    extern crate std;
+    pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+}
+#[cfg(feature = "r1p-check")]
+pub mod publication_binding;

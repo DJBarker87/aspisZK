@@ -655,14 +655,32 @@ mod tests {
         PoolV1PrivateTransferPublicV1,
         PoolV1PairForestMergedC1CompilationV1,
     ) {
+        transfer_pin3_case(append_index, 400, 0).unwrap()
+    }
+
+    fn transfer_pin3_case(
+        append_index: u64,
+        change_value: u32,
+        mutation: usize,
+    ) -> Result<(
+        PoolV1PrivateTransferPublicV1,
+        PoolV1PairForestMergedC1CompilationV1,
+    ), super::super::pair_trace::PoolV1PairTraceErrorV1> {
         let input = input_witness(1_000);
-        let recipient = output(300, 600);
-        let change = output(500, 400);
-        let witness = PoolV1PairForestPrivateTransferWitnessV1 {
+        let recipient = output(300, 1_000 - change_value);
+        let change = output(500, change_value);
+        let mut witness = PoolV1PairForestPrivateTransferWitnessV1 {
             input,
             recipient,
             change,
         };
+        match mutation {
+            1 => witness.change.owner_key[0] = M31(aspis_core::field::P),
+            2 => witness.change.salt[0] = M31(aspis_core::field::P),
+            3 => witness.recipient.owner_key[0] = M31(aspis_core::field::P),
+            4 => witness.recipient.salt[0] = M31(aspis_core::field::P),
+            _ => {}
+        }
         let asset_id = M31(77);
         let anchor = global_anchor(&witness.input);
         let public = PoolV1PrivateTransferPublicV1 {
@@ -694,9 +712,8 @@ mod tests {
             &witness,
             context(public.pool, public.deployment_domain, anchor, asset_id),
             snapshot,
-        )
-        .unwrap();
-        (public, compiled)
+        )?;
+        Ok((public, compiled))
     }
 
     fn withdrawal_at(
@@ -705,9 +722,25 @@ mod tests {
         PoolV1WithdrawalPublicV1,
         PoolV1PairForestMergedC1CompilationV1,
     ) {
+        withdrawal_pin3_case(append_index, 750, 0).unwrap()
+    }
+
+    fn withdrawal_pin3_case(
+        append_index: u64,
+        change_value: u32,
+        mutation: usize,
+    ) -> Result<(
+        PoolV1WithdrawalPublicV1,
+        PoolV1PairForestMergedC1CompilationV1,
+    ), super::super::pair_trace::PoolV1PairTraceErrorV1> {
         let input = input_witness(1_000);
-        let change = output(700, 750);
-        let witness = PoolV1PairForestWithdrawalWitnessV1 { input, change };
+        let change = output(700, change_value);
+        let mut witness = PoolV1PairForestWithdrawalWitnessV1 { input, change };
+        match mutation {
+            1 => witness.change.owner_key[0] = M31(aspis_core::field::P),
+            2 => witness.change.salt[0] = M31(aspis_core::field::P),
+            _ => {}
+        }
         let asset_id = M31(77);
         let anchor = global_anchor(&witness.input);
         let public = PoolV1WithdrawalPublicV1 {
@@ -720,7 +753,7 @@ mod tests {
                 &witness.input.pair.salt,
             ),
             asset_id,
-            amount: 250,
+            amount: 1_000 - change_value,
             destination_token_account: [9; 32],
             change_commitment: pool_v1_note_commitment(
                 &witness.change.owner_key,
@@ -735,9 +768,29 @@ mod tests {
             &witness,
             context(public.pool, public.deployment_domain, anchor, asset_id),
             snapshot,
-        )
-        .unwrap();
-        (public, compiled)
+        )?;
+        Ok((public, compiled))
+    }
+
+    #[test]
+    fn pin3_noncanonical_output_words_refused() {
+        use super::super::pair_trace::PoolV1PairTraceErrorV1::WitnessDigest;
+        for mutation in 1..=4 {
+            assert_eq!(transfer_pin3_case(13, 400, mutation).unwrap_err(), WitnessDigest);
+        }
+        for mutation in 1..=2 {
+            assert_eq!(withdrawal_pin3_case(13, 750, mutation).unwrap_err(), WitnessDigest);
+        }
+    }
+
+    #[test]
+    fn pin3_zero_change_compiles_and_has_zero_residuals() {
+        let (public, compiled) = transfer_pin3_case(13, 0, 0).unwrap();
+        assert!(transfer_residuals(&public, &compiled).all_zero());
+        let (public, compiled) = withdrawal_pin3_case(13, 0, 0).unwrap();
+        assert!(evaluate_pool_v1_pair_forest_withdrawal_constraint_residuals_v1(
+            &public, &compiled.public_statement, &compiled.semantic_c1,
+        ).unwrap().all_zero());
     }
 
     fn transfer_residuals(
@@ -890,5 +943,190 @@ mod tests {
             &transfer_residuals(&public, &changed),
             PoolV1PairResidualClassV1::ZeroPadding,
         );
+    }
+
+    /// pv-aspis-r2s: `pool_v1_pair_forest_copy_rows_v1` against its body at
+    /// 6eccfb5dfa2, on the two fixture traces, on traces with pseudo-random
+    /// cells, and on damaged registries that reach the `CopyLayout` exit on the
+    /// producer and on the consumer side.
+    #[test]
+    fn pv_aspis_r2s_copy_rows_match_old_body() {
+        use crate::pool_v1::pair_forest_trace::{
+            build_pool_v1_pair_forest_copy_registry_v1, pool_v1_pair_forest_copy_rows_v1,
+            pool_v1_pair_forest_copy_rows_v1_new_with, pool_v1_pair_forest_copy_rows_v1_pin_with,
+        };
+        let registry = build_pool_v1_pair_forest_copy_registry_v1().unwrap();
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state % u64::from(aspis_core::field::P)) as u32
+        };
+        let (_, transfer) = transfer_at(13);
+        let (_, withdrawal) = withdrawal_at(13);
+        let mut traces = alloc::vec![transfer.trace.clone(), withdrawal.trace.clone()];
+        for base in [&transfer.trace, &withdrawal.trace] {
+            let mut noisy = base.clone();
+            for column in noisy.stable.c1.iter_mut().chain(noisy.late.iter_mut()) {
+                for cell in column.iter_mut() {
+                    *cell = M31(next());
+                }
+            }
+            traces.push(noisy);
+        }
+        let mut damaged = alloc::vec![registry.clone(), alloc::vec::Vec::new()];
+        damaged.push(registry.iter().rev().copied().collect());
+        damaged.push(registry.iter().chain(registry.iter()).copied().collect());
+        for cut in [1usize, 7, registry.len() / 2, registry.len() - 1] {
+            damaged.push(registry[..cut].to_vec());
+            let mut twice = registry[cut..].to_vec();
+            twice.extend_from_slice(&registry[..cut]);
+            twice.extend_from_slice(&registry[cut - 1..cut]);
+            twice.extend_from_slice(&registry[cut - 1..cut]);
+            damaged.push(twice);
+        }
+        let (mut accepted, mut rejected) = (0usize, 0usize);
+        for trace in &traces {
+            for append_index in [0u64, 1, 13, 0x5555_5555, u64::MAX] {
+                let lambda = QM31 {
+                    c0: CM31::new(M31(next()), M31(next())),
+                    c1: CM31::new(M31(next()), M31(next())),
+                };
+                let new = pool_v1_pair_forest_copy_rows_v1(trace, append_index, lambda);
+                assert!(new.is_ok());
+                assert_eq!(
+                    new,
+                    pool_v1_pair_forest_copy_rows_v1_pin_with(
+                        registry.clone(),
+                        trace,
+                        append_index,
+                        lambda
+                    )
+                );
+                for variant in &damaged {
+                    let old = pool_v1_pair_forest_copy_rows_v1_pin_with(
+                        variant.clone(),
+                        trace,
+                        append_index,
+                        lambda,
+                    );
+                    assert_eq!(
+                        pool_v1_pair_forest_copy_rows_v1_new_with(
+                            variant.clone(),
+                            trace,
+                            append_index,
+                            lambda
+                        ),
+                        old
+                    );
+                    if old.is_ok() {
+                        accepted += 1
+                    } else {
+                        rejected += 1
+                    }
+                }
+            }
+        }
+        assert!(accepted > 50 && rejected > 50, "{accepted} {rejected}");
+    }
+
+    /// pv-aspis-r3d: `tuple_value` (counted loop) against its body at
+    /// 4e8dec876c7 (`tuple.limbs.map(..)`): every producer and consumer tuple
+    /// of the real registry on the two fixture traces and on two traces with
+    /// pseudo-random cells, generated tuples with cells in both banks at
+    /// in-range rows and columns, and tuples with an out-of-range row or
+    /// column, where both bodies must panic.
+    #[test]
+    fn pv_aspis_r3d_tuple_value_matches_pin_body() {
+        use crate::pool_v1::pair_forest_trace::{
+            build_pool_v1_pair_forest_copy_registry_v1, tuple_value_new_with, tuple_value_pin_with,
+        };
+        use crate::pool_v1::pair_trace::{
+            PoolV1PairCopyTupleV1, PoolV1PairTraceBankV1, PoolV1PairTraceCellV1,
+            PoolV1PairTupleLimbV1,
+        };
+        use crate::trace_v4::TraceCell;
+        let registry = build_pool_v1_pair_forest_copy_registry_v1().unwrap();
+        let mut state = 0x7233_6400_0000_0006u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let (_, transfer) = transfer_at(13);
+        let (_, withdrawal) = withdrawal_at(13);
+        let mut traces = alloc::vec![transfer.trace.clone(), withdrawal.trace.clone()];
+        for base in [&transfer.trace, &withdrawal.trace] {
+            let mut noisy = base.clone();
+            for column in noisy.stable.c1.iter_mut().chain(noisy.late.iter_mut()) {
+                for cell in column.iter_mut() {
+                    *cell = M31((next() % u64::from(aspis_core::field::P)) as u32);
+                }
+            }
+            traces.push(noisy);
+        }
+        let mut compared = 0usize;
+        let mut nonzero = 0usize;
+        for trace in &traces {
+            let stable_rows = trace.stable.c1[0].len();
+            let late_rows = trace.late[0].len();
+            let mut tuples = alloc::vec::Vec::new();
+            for link in &registry {
+                tuples.push(link.producer);
+                tuples.push(link.consumer);
+            }
+            for _ in 0..400 {
+                let mut limbs = [PoolV1PairTupleLimbV1::Zero; 16];
+                for limb in limbs.iter_mut() {
+                    let r = next();
+                    if r & 3 != 0 {
+                        let late = r & 4 != 0;
+                        let rows = if late { late_rows } else { stable_rows };
+                        *limb = PoolV1PairTupleLimbV1::Cell {
+                            source: PoolV1PairTraceCellV1 {
+                                bank: if late { PoolV1PairTraceBankV1::Late } else { PoolV1PairTraceBankV1::Stable },
+                                cell: TraceCell {
+                                    row: ((r >> 8) % rows as u64) as u16,
+                                    column: ((r >> 40) % 16) as u8,
+                                },
+                            },
+                            offset: M31(((r >> 20) % u64::from(aspis_core::field::P)) as u32),
+                        };
+                    }
+                }
+                tuples.push(PoolV1PairCopyTupleV1 { row: (next() % 1024) as u16, limbs });
+            }
+            for tuple in &tuples {
+                let new = tuple_value_new_with(trace, *tuple);
+                let old = tuple_value_pin_with(trace, *tuple);
+                assert_eq!(new, old);
+                compared += 1;
+                nonzero += usize::from(new.iter().any(|value| *value != M31::ZERO));
+            }
+            // out of range: a row past the column, a column past the bank
+            for (slot, late, row, column) in [
+                (0usize, false, stable_rows as u16, 0u8),
+                (15, false, u16::MAX, 3),
+                (7, true, late_rows as u16, 1),
+                (3, true, 0, 16),
+                (9, false, 0, 255),
+            ] {
+                let mut limbs = [PoolV1PairTupleLimbV1::Zero; 16];
+                limbs[slot] = PoolV1PairTupleLimbV1::Cell {
+                    source: PoolV1PairTraceCellV1 {
+                        bank: if late { PoolV1PairTraceBankV1::Late } else { PoolV1PairTraceBankV1::Stable },
+                        cell: TraceCell { row, column },
+                    },
+                    offset: M31::ZERO,
+                };
+                let tuple = PoolV1PairCopyTupleV1 { row: 0, limbs };
+                let new = std::panic::catch_unwind(|| tuple_value_new_with(trace, tuple)).is_err();
+                let old = std::panic::catch_unwind(|| tuple_value_pin_with(trace, tuple)).is_err();
+                assert!(new && old, "slot {slot}: new panics {new}, old panics {old}");
+            }
+        }
+        assert!(compared > 1500 && nonzero > 1500, "{compared} {nonzero}");
     }
 }

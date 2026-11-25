@@ -1,0 +1,142 @@
+Status: target not yet established.
+
+WALLET7-final-06
+
+running 66 tests
+test ciphertext_carrier::tests::carrier_rejects_truncation_trailing_reserved_mask_and_ciphertext_mutations ... ok
+test ciphertext_carrier::tests::carrier_is_fixed_canonical_and_binds_the_exact_terminal ... ok
+test envelope::tests::encryption_refuses_a_note_that_does_not_open_the_bound_commitment ... ok
+test envelope::tests::plaintext_serializes_owner_key_never_nullifier_spending_secret ... ok
+test keeper::tests::keeper_missing_near_full_and_healthy_schedule ... ok
+test keeper::tests::keeper_missing_full_wrong_root_and_rollover ... ok
+test ledger::operational_tests::e2_kill_child ... ok
+test envelope::tests::fixed_suite_known_answer_roundtrips_and_recomputes_commitment ... ok
+test envelope::tests::framing_and_note_fields_fail_closed ... ok
+test notes::tests::c2_c3_public_sentinel_only ... ok
+test delivery::tests::wallet5_zero_change_delivery ... ok
+test notes::tests::c1_zero_value_rejected ... ok
+test notes::tests::c2_zero_sentinel_resamples_only_salt ... ok
+test notes::tests::k1_independent_draws_k4_protocol_owner ... ok
+test notes::tests::k2_full_31_bit_law_rejection ... ok
+test ledger::tests::e2_missing_ledger_is_not_recreated ... ok
+test notes::tests::k7_rng_failure_aborts ... ok
+test notes::tests::k3_no_lane_conditioning_on_first_draws ... ok
+test pinned_conflicts::e1_double_prime_pinned_upload_requires_seed_address ... ok
+test delivery::tests::k6_delivery_binds_note_commitment_and_pair_slot ... ok
+test pinned_conflicts::k5_prime_pinned_deposit_publishes_opening ... ok
+test pinned_conflicts::pinned_asq8_rejects_ciphertext_extension ... ok
+test session::tests::session_gross_allowance_never_replenished ... ok
+test spend::tests::p1_explicit_finite_budget ... ok
+test delivery::tests::k6_transfer_encrypts_two_distinct_slots ... ok
+test submission::tests::b1_only_resource_instructions_precede_delivery ... ok
+test spend::tests::b3_unused_keys_order_and_audit_not_projected ... ok
+test spend::entry_failure_tests::wallet5_refusals ... ok
+test spend::tests::r1_invalid_attempt_counts_have_no_artifact ... ok
+test notes::tests::k6_hpke_roundtrip_and_tamper ... ok
+test submission::tests::r2_bad_binding_is_empty_public_transcript ... ok
+test submission::tests::b1_pinned_heap_frame_is_required_before_funding ... ok
+wallet7 transfer_rollover_settle_wire=1448 keys=15
+test submission::tests::wallet7_static_settle_transfer_with_rollover ... ok
+test keeper::tests::keeper_operator_smallest_positive_targets_public_lane ... ok
+test envelope::tests::wrong_key_context_or_ciphertext_is_a_deterministic_negative_scan ... ok
+test submission::tests::b1_corrupt_readback_never_submits_terminal_and_retains_authority ... ok
+wallet7 full_write_wire=4029
+test terminal::tests::b1_full_tree_rejected_before_bump_arithmetic ... ok
+test submission::tests::wallet7_wire_limit_and_explicit_refusal ... ok
+test upload::overhead_measurement::wallet_only_overhead_without_prover ... ignored
+test terminal::tests::p2_changed_pool_fails_binding ... ok
+test deposit::tests::k5_prime_k6_deposit_public_opening_and_encrypted_payload ... ok
+test upload::tests::e1_double_prime_collision_and_rng_failure_abort ... ok
+test upload::tests::e1_double_prime_full_uniform_alphabet ... ok
+test terminal::tests::b1_registry_roles_are_canonical_account_pdas ... ok
+test upload::wiping_tests::wallet6_public_seed_buffer_wipe ... ok
+test upload::wiping_tests::wallet6_wiping_types ... ok
+test upload::tests::e1_rng_error_each_draw_aborts_without_fallback ... ok
+test upload::tests::e1_double_prime_seed_law_and_used_only_bytes ... ok
+test submission::tests::b1_submission_one_approval_upload_readback_terminal_close_refund ... ok
+test spend::entry_failure_tests::wallet5_full_larger ... ok
+wallet7 uploaded=56503 split=15x3763+58 total=18 session=17 settle_wire=1580 settle_keys=19
+test submission::tests::wallet7_transaction_count_and_plan ... ok
+test terminal::tests::b1_b2_exact_request_hints_account_layout ... ok
+test submission::tests::keeper_missing_page_stops_before_funding_and_upload ... ok
+test submission::tests::p1_finalized_rejection_refunds_but_unknown_outcome_retains ... ok
+test spend::entry_failure_tests::wallet5_full_value_one ... ok
+test submission::tests::session_one_approval_reproof_binding_budget_and_allowance ... ok
+test submission::tests::wallet7_one_user_signature_whole_payment ... ok
+test spend::entry_failure_tests::wallet6_call_cap ... ok
+test submission::tests::wallet6_session_call_cap ... ok
+test ledger::operational_tests::e2_sync_precedes_successful_reservation ... ok
+test ledger::tests::e2_durable_reservation_global_and_partial ... ok
+test spend::entry_failure_tests::wallet6_third_prove_refused ... ok
+test ledger::tests::e2_exclusive_lock_and_no_redirect ... ok
+test spend::entry_failure_tests::r2_real_os_entry_nonce_refusal_has_no_publication ... ok
+test ledger::operational_tests::e2_kill_every_ledger_step ... ok
+test ledger::operational_tests::e2_anchor_detects_older_backup_and_changed_record ... ok
+
+test result: ok. 65 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+
+WALLET7-local-probe-04
+solana-test-validator 2.3.0 (src:a2e21dda; feat:3640012085, client:Agave)
+version={"jsonrpc": "2.0", "result": {"feature-set": 3640012085, "solana-core": "2.3.0"}, "id": 1}
+feature={"jsonrpc": "2.0", "result": {"context": {"apiVersion": "2.3.0", "slot": 0}, "value": null}, "id": 1}
+v1_simulation={"jsonrpc": "2.0", "error": {"code": -32602, "message": "failed to deserialize solana_transaction::versioned::VersionedTransaction: io error: failed to fill whole buffer"}, "id": 1}
+LOCAL_FLOW_STOPPED: installed validator refuses v1; no broadcast, no proving
+
+WALLET7-plant-chunk-07
+cargo exit=101 (expected 101)
+running 1 test
+
+thread 'submission::tests::wallet7_transaction_count_and_plan' (PID) panicked at src/submission.rs:809:9:
+assertion `left == right` failed
+  left: 70
+ right: 15
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test submission::tests::wallet7_transaction_count_and_plan ... FAILED
+
+failures:
+
+failures:
+    submission::tests::wallet7_transaction_count_and_plan
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+WALLET7-plant-wire-08
+cargo exit=101 (expected 101)
+running 1 test
+
+thread 'submission::tests::wallet7_wire_limit_and_explicit_refusal' (PID) panicked at src/submission.rs:924:76:
+called `Result::unwrap()` on an `Err` value: TransactionV1TooLarge
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test submission::tests::wallet7_wire_limit_and_explicit_refusal ... FAILED
+
+failures:
+
+failures:
+    submission::tests::wallet7_wire_limit_and_explicit_refusal
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+WALLET7-plant-approval-09
+cargo exit=101 (expected 101)
+running 1 test
+
+thread 'submission::tests::wallet7_one_user_signature_whole_payment' (PID) panicked at src/submission.rs:873:9:
+assertion `left == right` failed: only OPEN may carry a user signature
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test submission::tests::wallet7_one_user_signature_whole_payment ... FAILED
+
+failures:
+
+failures:
+    submission::tests::wallet7_one_user_signature_whole_payment
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

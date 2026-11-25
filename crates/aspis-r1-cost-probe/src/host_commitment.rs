@@ -1,6 +1,6 @@
 //! UNPROVED COST PROBE. Isolated packed commitments and native encoder.
 use alloc::vec::Vec;
-use aspis_core::{HashFn,field::{WideExact as E,M31,QM31},r0::{domain::{self,FibreIndex,Point},fold,merkle,wire::FibreOpening,opening::LANES,heap::filled,CodeField,Error,Message,FIBRE_COUNT,WORD_LEN}};
+use aspis_core::{Digest32,field::{WideExact as E,M31,QM31},r0::{domain::{self,FibreIndex,Point},fold,merkle,wire::FibreOpening,opening::LANES,heap::filled,CodeField,Error,Message,FIBRE_COUNT,WORD_LEN}};
 /// Natural-product evaluation tree. Coordinates are always in F.
 pub struct EncodingDomain {
     xy: Vec<Point<M31>>,
@@ -103,8 +103,9 @@ impl Drop for PrivateSalts {
     }
 }
 impl Commitment {
-    pub fn new_salted(
-        hash: HashFn,
+    /// pv-hashfn: the hash is a `Digest32` value (was the pointer `HashFn`).
+    pub fn new_salted<H: Digest32>(
+        hash: H,
         domain: &EncodingDomain,
         time: CommitmentTime,
         messages: &[Message<E>],
@@ -113,8 +114,8 @@ impl Commitment {
     ) -> Result<Self, Error> {
         Self::build(hash, domain, time, messages, variant, Some(salts))
     }
-    fn build(
-        hash: HashFn,
+    fn build<H: Digest32>(
+        hash: H,
         domain: &EncodingDomain,
         time: CommitmentTime,
         messages: &[Message<E>],
@@ -155,8 +156,8 @@ impl Commitment {
             lanes,
             messages: saved,
             words,
-            tree: crate::multiproof::BinaryTree::new(aspis_core::digest::LegacyHashFn(hash), leaves)
-                .ok_or(Error::WrongLength)?,
+            // pv-r3a: `some_or` is `Option::ok_or` as an explicit match.
+            tree: crate::prover::some_or(crate::multiproof::BinaryTree::new(hash, leaves), Error::WrongLength)?,
             private_salts,
         })
     }
@@ -386,19 +387,19 @@ fn leaf_bytes(words: &[Word], lanes: &[usize], u: usize) -> ([u8; 480], usize) {
     }
     (bytes, at)
 }
-fn salted_leaves(hash: HashFn, tag: u8, lanes: &[usize], words: &[Word], salts: &PrivateSalts, leaves: &mut [[u8; 32]]) {
+fn salted_leaves<H: Digest32>(hash: H, tag: u8, lanes: &[usize], words: &[Word], salts: &PrivateSalts, leaves: &mut [[u8; 32]]) {
     let mut u = 0;
     while u < leaves.len() {
         let (bytes, at) = leaf_bytes(words, lanes, u);
-        leaves[u] = aspis_core::state_only_private_merkle::private_leaf_hash(hash, tag, &bytes[..at], salts.get(u));
+        leaves[u] = aspis_core::state_only_private_merkle::private_leaf_hash_with_digest(hash, tag, &bytes[..at], salts.get(u));
         u += 1;
     }
 }
-fn plain_leaves(hash: HashFn, tag: u8, lanes: &[usize], words: &[Word], leaves: &mut [[u8; 32]]) {
+fn plain_leaves<H: Digest32>(hash: H, tag: u8, lanes: &[usize], words: &[Word], leaves: &mut [[u8; 32]]) {
     let mut u = 0;
     while u < leaves.len() {
         let (bytes, at) = leaf_bytes(words, lanes, u);
-        leaves[u] = merkle::leaf(hash, tag, &bytes[..at]);
+        leaves[u] = merkle::leaf_with_digest(hash, tag, &bytes[..at]);
         u += 1;
     }
 }
@@ -428,6 +429,7 @@ fn opening_values(c: &Commitment, at: usize, mut values: [[E; 29]; 4], j: usize)
 #[cfg(test)]
 mod lane_b_equivalence {
     use super::*;
+    use aspis_core::HashFn;
     use aspis_core::field::CM31;
 
     fn original_new() -> Result<EncodingDomain, Error> {
@@ -655,7 +657,7 @@ mod lane_b_equivalence {
         for time in [CommitmentTime::C1, CommitmentTime::C2] {
             for variant in [crate::transport::Variant::S1, crate::transport::Variant::S2, crate::transport::Variant::D] {
                 let s = salts(&mut rng);
-                let new = Commitment::build(test_hash, &domain, time, &messages, variant, Some(PrivateSalts::new(s.clone()))).unwrap();
+                let new = Commitment::build(aspis_core::digest::LegacyHashFn(test_hash), &domain, time, &messages, variant, Some(PrivateSalts::new(s.clone()))).unwrap();
                 let old = original_build(test_hash, &domain, time, &messages, variant, Some(PrivateSalts::new(s))).unwrap();
                 assert_eq!(new.root(), old.root());
                 assert_eq!(new.lanes, old.lanes);
@@ -672,7 +674,7 @@ mod lane_b_equivalence {
                     assert_eq!(new.opening_salt(fu), old.opening_salt(fu));
                 }
                 // unsalted path
-                let new = Commitment::build(test_hash, &domain, time, &messages, variant, None).unwrap();
+                let new = Commitment::build(aspis_core::digest::LegacyHashFn(test_hash), &domain, time, &messages, variant, None).unwrap();
                 let old = original_build(test_hash, &domain, time, &messages, variant, None).unwrap();
                 assert_eq!(new.root(), old.root());
                 assert_eq!(new.opening_salt(FibreIndex::new(3).unwrap()), None);
@@ -688,10 +690,10 @@ mod lane_b_equivalence {
         let v = crate::transport::Variant::S2;
         let t = CommitmentTime::C1;
         let short = &messages[..LANES - 1];
-        assert_eq!(Commitment::build(test_hash, &domain, t, short, v, None).err(),
+        assert_eq!(Commitment::build(aspis_core::digest::LegacyHashFn(test_hash), &domain, t, short, v, None).err(),
                    original_build(test_hash, &domain, t, short, v, None).err());
         let bad_salts = || Some(PrivateSalts::new(alloc::vec![[1u8; 32]; 5]));
-        assert_eq!(Commitment::build(test_hash, &domain, t, &messages, v, bad_salts()).err(),
+        assert_eq!(Commitment::build(aspis_core::digest::LegacyHashFn(test_hash), &domain, t, &messages, v, bad_salts()).err(),
                    original_build(test_hash, &domain, t, &messages, v, bad_salts()).err());
         // out-of-range limb in a base lane, in a secure lane, and in an uncommitted lane
         for (lane, row, limb) in [(3usize, 17usize, 1usize), (28, 1023, 7), (26, 0, 4), (27, 5, 3)] {
@@ -700,10 +702,144 @@ mod lane_b_equivalence {
             limbs[limb] = 1;
             m[lane][row] = E::from_limbs(limbs).unwrap();
             for time in [CommitmentTime::C1, CommitmentTime::C2] {
-                assert_eq!(Commitment::build(test_hash, &domain, time, &m, v, None).err(),
+                assert_eq!(Commitment::build(aspis_core::digest::LegacyHashFn(test_hash), &domain, time, &m, v, None).err(),
                            original_build(test_hash, &domain, time, &m, v, None).err(),
                            "lane {lane} row {row} limb {limb}");
             }
         }
     }
+}
+
+#[cfg(test)]
+mod pv_testgaps_20261115 {
+    use super::*;
+
+    use aspis_core::HashFn;
+    const LEAF_BITS:u32=18;
+    const BINARY_NODE_TAG:u8=0x12;
+    struct PinTree {levels:Vec<Vec<[u8;32]>>}
+    impl PinTree {
+pub fn new<H: Digest32>(hash: H, leaves: Vec<[u8; 32]>) -> Option<Self> {
+        if leaves.len() != 1 << LEAF_BITS {
+            return None;
+        }
+        let mut levels = Vec::with_capacity(LEAF_BITS as usize + 1);
+        levels.push(leaves);
+        for depth in 0..LEAF_BITS as usize {
+            let next = levels[depth].chunks_exact(2).map(|c| binary_parent(hash, &c[0], &c[1])).collect();
+            levels.push(next);
+        }
+        Some(Self { levels })
+    }
+}
+pub fn binary_parent<H: Digest32>(hash: H, left: &[u8; 32], right: &[u8; 32]) -> [u8; 32] {
+    hash.digest(&[&[BINARY_NODE_TAG], left, &[0xFF], right])
+}
+    struct PinCommitment {
+        time:CommitmentTime,lanes:Vec<usize>,messages:Vec<Message<E>>,
+        words:Vec<Word>,tree:PinTree,private_salts:Option<PrivateSalts>,
+    }
+    impl PinCommitment {
+pub fn new_salted(
+        hash: HashFn,
+        domain: &EncodingDomain,
+        time: CommitmentTime,
+        messages: &[Message<E>],
+        variant: crate::transport::Variant,
+        salts: PrivateSalts,
+    ) -> Result<Self, Error> {
+        Self::build(hash, domain, time, messages, variant, Some(salts))
+    }
+fn build(
+        hash: HashFn,
+        domain: &EncodingDomain,
+        time: CommitmentTime,
+        messages: &[Message<E>],
+        variant: crate::transport::Variant,
+        private_salts: Option<PrivateSalts>,
+    ) -> Result<Self, Error> {
+        if messages.len() != LANES {
+            return Err(Error::WrongLength);
+        }
+        let salts_ok = match &private_salts {
+            Some(salts) => salts.len() == FIBRE_COUNT,
+            None => true,
+        };
+        if !salts_ok {
+            return Err(Error::WrongLength);
+        }
+        let lanes = commitment_lanes(time)?;
+        let mut words = Vec::new();
+        words
+            .try_reserve_exact(lanes.len())
+            .map_err(|_| Error::Allocation)?;
+        let mut saved = Vec::new();
+        saved
+            .try_reserve_exact(lanes.len())
+            .map_err(|_| Error::Allocation)?;
+        encode_lanes(domain, messages, variant, &lanes, &mut words, &mut saved)?;
+        let mut leaves = filled(FIBRE_COUNT, [0; 32])?;
+        let tag = match time {
+            CommitmentTime::C1 => merkle::C1_TAG,
+            CommitmentTime::C2 => merkle::C2_TAG,
+        };
+        match &private_salts {
+            Some(salts) => salted_leaves_pin(hash, tag, &lanes, &words, salts, &mut leaves),
+            None => plain_leaves_pin(hash, tag, &lanes, &words, &mut leaves),
+        }
+        Ok(Self {
+            time,
+            lanes,
+            messages: saved,
+            words,
+            tree: PinTree::new(aspis_core::digest::LegacyHashFn(hash), leaves)
+                .ok_or(Error::WrongLength)?,
+            private_salts,
+        })
+    }
+}
+fn salted_leaves_pin(hash: HashFn, tag: u8, lanes: &[usize], words: &[Word], salts: &PrivateSalts, leaves: &mut [[u8; 32]]) {
+    let mut u = 0;
+    while u < leaves.len() {
+        let (bytes, at) = leaf_bytes(words, lanes, u);
+        leaves[u] = aspis_core::state_only_private_merkle::private_leaf_hash(hash, tag, &bytes[..at], salts.get(u));
+        u += 1;
+    }
+}
+fn plain_leaves_pin(hash: HashFn, tag: u8, lanes: &[usize], words: &[Word], leaves: &mut [[u8; 32]]) {
+    let mut u = 0;
+    while u < leaves.len() {
+        let (bytes, at) = leaf_bytes(words, lanes, u);
+        leaves[u] = merkle::leaf(hash, tag, &bytes[..at]);
+        u += 1;
+    }
+}
+    fn h(parts:&[&[u8]])->[u8;32] {
+        use sha2::{Digest,Sha256};let mut s=Sha256::new();for p in parts {s.update(p);}s.finalize().into()
+    }
+    #[test]
+    fn new_salted_old_body_and_old_tree() {
+        let domain=EncodingDomain::new().unwrap();
+        let mut seed=0x7467_1515u64;
+        let mut messages=alloc::vec![[E::ZERO;1024];LANES];
+        // Deterministic canonical base values in all lanes (also valid secure values).
+        for m in &mut messages {for v in m {seed=seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);*v=E::from_m31(M31((seed%u64::from(aspis_core::field::P)) as u32));}}
+        for time in [CommitmentTime::C1,CommitmentTime::C2] {
+            for n in [0,1,LANES-1,LANES,LANES+1] {
+                let mut m=messages.clone();m.resize(n,[E::ZERO;1024]);
+                for salts_len in [0,1,FIBRE_COUNT-1,FIBRE_COUNT,FIBRE_COUNT+1] {
+                    // One valid pair per time; every other pair exits before encoding.
+                    let salts=alloc::vec![[0xa5;32];salts_len];
+                    let a=Commitment::new_salted(aspis_core::digest::LegacyHashFn(h),&domain,time,&m,crate::transport::Variant::S2,PrivateSalts::new(salts.clone()));
+                    let b=PinCommitment::new_salted(h,&domain,time,&m,crate::transport::Variant::S2,PrivateSalts::new(salts));
+                    assert_eq!(a.as_ref().err(),b.as_ref().err(),"messages {n} salts {salts_len} time {time:?}");
+                    if let (Ok(a),Ok(b))=(a,b) {
+                        assert_eq!(a.root(),b.tree.levels.last().unwrap()[0]);
+                        assert_eq!(a.lanes,b.lanes);assert!(a.messages==b.messages);
+                    }
+                }
+            }
+        }
+    }
+
 }

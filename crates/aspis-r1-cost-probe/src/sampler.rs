@@ -10,7 +10,7 @@ fn qm31_div_pass(mut rank: [u32; 8]) -> ([u32; 8], u32) {
     let mut j = 8usize;
     while j > 0 {
         j -= 1;
-        let dividend = (remainder << 32) | u64::from(rank[j]);
+        let dividend = (remainder << 32u32) | u64::from(rank[j]);
         rank[j] = (dividend / u64::from(P)) as u32;
         remainder = dividend % u64::from(P);
     }
@@ -348,5 +348,119 @@ mod low_digits_index_tests {
             }
             check(&block);
         }
+    }
+}
+
+/// Differential test of `qm31_div_pass` (round 2a: `remainder << 32u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/sampler.rs, lines 8-18, kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name.
+#[cfg(test)]
+mod differential_qm31_div_pass {
+    extern crate std;
+    use super::*;
+    use aspis_core::field::P;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let _hook_guard = crate::differential_hook::LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// Run both, return the common value or the common panic message (None for a value: Ok). A one-sided panic fails.
+    fn both<T: PartialEq + core::fmt::Debug>(new: impl FnOnce() -> T, old: impl FnOnce() -> T, what: &dyn core::fmt::Debug) -> Option<std::string::String> {
+        match (std::panic::catch_unwind(std::panic::AssertUnwindSafe(new)), std::panic::catch_unwind(std::panic::AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                None
+            }
+            (Err(a), Err(b)) => {
+                let (a, b) = (payload(a), payload(b));
+                assert_eq!(a, b, "{what:?}");
+                Some(a)
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[inline(never)]
+    fn frozen_qm31_div_pass(mut rank: [u32; 8]) -> ([u32; 8], u32) {
+        let mut remainder = 0u64;
+        let mut j = 8usize;
+        while j > 0 {
+            j -= 1;
+            let dividend = (remainder << 32) | u64::from(rank[j]);
+            rank[j] = (dividend / u64::from(P)) as u32;
+            remainder = dividend % u64::from(P);
+        }
+        (rank, remainder as u32)
+    }
+
+    const WORDS: [u32; 9] = [0, 1, 2, P - 1, P, P + 1, 1 << 31, u32::MAX - 1, u32::MAX];
+
+    #[test]
+    fn same_quotient_and_remainder_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a02_0000_0000_0001);
+        let (mut cases, mut equal, mut panicked) = (0usize, 0usize, 0usize);
+        quiet(|| {
+            let mut check = |rank: [u32; 8]| {
+                match both(|| qm31_div_pass(std::hint::black_box(rank)), || frozen_qm31_div_pass(std::hint::black_box(rank)), &rank) {
+                    None => equal += 1,
+                    Some(_) => panicked += 1,
+                }
+                cases += 1;
+            };
+            // every word of the array at every edge value, the other words at an edge value chosen by position
+            for position in 0..8 {
+                for &w in &WORDS {
+                    for fill in 0..WORDS.len() {
+                        let mut rank = [WORDS[fill]; 8];
+                        rank[position] = w;
+                        check(rank);
+                    }
+                }
+            }
+            // all edge words in the top two positions, the rest from the edge set by a counter
+            for hi in 0..81usize {
+                let mut rank = [0u32; 8];
+                for (k, r) in rank.iter_mut().enumerate() {
+                    *r = WORDS[(hi / 9usize.pow((k % 2) as u32) + k) % 9];
+                }
+                check(rank);
+            }
+            for _ in 0..1 << 20 {
+                let mut rank = [0u32; 8];
+                for r in &mut rank {
+                    *r = match rng.below(3) {
+                        0 => WORDS[rng.below(9) as usize],
+                        _ => rng.next() as u32,
+                    };
+                }
+                check(rank);
+            }
+        });
+        assert_eq!(cases, 8 * 9 * 9 + 81 + (1 << 20));
+        std::println!("differential_qm31_div_pass: {cases} cases (equal {equal}, both panic {panicked}), {} ms", start.elapsed().as_millis());
     }
 }

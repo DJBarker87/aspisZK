@@ -1,0 +1,279 @@
+Status: target not yet established
+Search: rg -n call_budget|max_calls|calls: u32|remaining_calls|charge_call|seed|secret|opening|fn prove|\.prove\(|prove_for_publication|fn main|install_silent_panic_hook crates/aspis-wallet/{src,examples,tests}
+crates/aspis-wallet/tests/support/mod.rs:6:pub fn redemption(value: u32, amount: u32, change_value: u32, calls: u32) -> Result<PreparedSpend, Error> {
+crates/aspis-wallet/tests/support/mod.rs:9:        let salt = aspis_statement::decode_digest_canonical(input_note.opening().salt()).unwrap();
+crates/aspis-wallet/tests/support/mod.rs:61:                salt: aspis_statement::decode_digest_canonical(change_note.opening().salt())
+crates/aspis-wallet/src/quiet.rs:8:pub fn install_silent_panic_hook() {
+crates/aspis-wallet/tests/quiet_panic.rs:6:fn main() {
+crates/aspis-wallet/tests/quiet_panic.rs:8:        aspis_wallet::install_silent_panic_hook(); // WALLET6 hook plant
+crates/aspis-wallet/tests/quiet_panic.rs:20:            prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Panic)
+crates/aspis-wallet/examples/paired.rs:68:    let mut secret = zeroize::Zeroizing::new([0; 32]);
+crates/aspis-wallet/examples/paired.rs:69:    getrandom::fill(&mut *secret).unwrap();
+crates/aspis-wallet/examples/paired.rs:71:        ed25519_dalek::SigningKey::from_bytes(&secret)
+crates/aspis-wallet/examples/paired.rs:76:    let mut seeds = zeroize::Zeroizing::new([[0; 32]; 8]);
+crates/aspis-wallet/examples/paired.rs:81:        seeds[i] = (*draw).map(|v| alphabet[(v & 63) as usize]);
+crates/aspis-wallet/examples/paired.rs:83:            Pubkey::create_with_seed(&base, core::str::from_utf8(&seeds[i]).unwrap(), &program)
+crates/aspis-wallet/examples/paired.rs:88:    b.retain(base, &secret).unwrap();
+crates/aspis-wallet/examples/paired.rs:91:// Count new durable reservations, without retaining candidate seeds or ordering.
+crates/aspis-wallet/examples/paired.rs:191:fn main() {
+crates/aspis-wallet/examples/paired.rs:192:    aspis_wallet::install_silent_panic_hook();
+crates/aspis-wallet/examples/paired.rs:435:                    let artifact = prepared.prove(&ledger, upload, &mut b).unwrap();
+crates/aspis-wallet/examples/paired.rs:457:                    let result = aspis_r1_cost_probe::RealR1_client::prove_for_publication_os(
+crates/aspis-wallet/src/spend.rs:14:    remaining_calls: u32,
+crates/aspis-wallet/src/spend.rs:15:    calls: u32,
+crates/aspis-wallet/src/spend.rs:23:        max_calls: u32,
+crates/aspis-wallet/src/spend.rs:25:        crate::validate_call_budget(max_calls)?;
+crates/aspis-wallet/src/spend.rs:42:        Self::new(request, compiled, max_calls)
+crates/aspis-wallet/src/spend.rs:49:        max_calls: u32,
+crates/aspis-wallet/src/spend.rs:51:        crate::validate_call_budget(max_calls)?;
+crates/aspis-wallet/src/spend.rs:65:        Self::new(request, compiled, max_calls)
+crates/aspis-wallet/src/spend.rs:70:        max_calls: u32,
+crates/aspis-wallet/src/spend.rs:72:        crate::validate_call_budget(max_calls)?;
+crates/aspis-wallet/src/spend.rs:76:            remaining_calls: max_calls,
+crates/aspis-wallet/src/spend.rs:93:    pub fn prove(
+crates/aspis-wallet/src/spend.rs:99:        charge_call(&mut self.remaining_calls)?;
+crates/aspis-wallet/src/spend.rs:115:        let result = RealR1_client::prove_for_publication_os(public, &self.compiled, path, keys);
+crates/aspis-wallet/src/spend.rs:129:pub fn charge_call(remaining: &mut u32) -> Result<(), Error> {
+crates/aspis-wallet/src/spend.rs:256:        assert_eq!(charge_call(&mut calls), Ok(()));
+crates/aspis-wallet/src/spend.rs:257:        assert_eq!(charge_call(&mut calls), Err(Error::ReproofLimit));
+crates/aspis-wallet/src/spend.rs:290:    pub(crate) fn redemption_budget(value: u32, amount: u32, change_value: u32, calls: u32) -> Result<PreparedSpend, Error> {
+crates/aspis-wallet/src/spend.rs:293:        let salt = aspis_statement::decode_digest_canonical(input_note.opening().salt()).unwrap();
+crates/aspis-wallet/src/spend.rs:345:                salt: aspis_statement::decode_digest_canonical(change_note.opening().salt())
+crates/aspis-wallet/src/spend.rs:391:        for _ in 0..2 { assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::Failed))); }
+crates/aspis-wallet/src/spend.rs:392:        assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::ReproofLimit)));
+crates/aspis-wallet/src/spend.rs:409:        let salt = aspis_statement::decode_digest_canonical(input_note.opening().salt()).unwrap();
+crates/aspis-wallet/src/spend.rs:461:                salt: aspis_statement::decode_digest_canonical(change_note.opening().salt())
+crates/aspis-wallet/src/spend.rs:502:            fn retain(&mut self, base: Pubkey, secret: &[u8; 32]) -> Result<(), Error> {
+crates/aspis-wallet/src/spend.rs:509:                f.write_all(secret).map_err(|_| Error::Failed)?;
+crates/aspis-wallet/src/spend.rs:516:                secret: &[u8; 32],
+crates/aspis-wallet/src/spend.rs:519:                self.retain(base, secret)?;
+crates/aspis-wallet/src/spend.rs:538:            prepared.prove(&ledger, Pubkey::new_from_array([88; 32]), &mut refusal),
+crates/aspis-wallet/src/spend.rs:544:            prepared.prove(&ledger, Pubkey::new_from_array([88; 32]), &mut refusal),
+crates/aspis-wallet/examples/devnet_a2/support.rs:108:    fn retain(&mut self, public: Pubkey, secret: &[u8; 32]) -> Result<(), Error> {
+crates/aspis-wallet/examples/devnet_a2/support.rs:109:        self.call(json!({"op":"retain","public":public.to_string(),"secret":hex(secret)}))?;
+crates/aspis-wallet/examples/devnet_a2/support.rs:114:    fn approve_payment(&mut self, request: &[u8], allowance: u64, calls: u32) -> Result<(), Error> {
+crates/aspis-wallet/examples/local_rpc.py:25:def durable(path, data, secret=False):
+crates/aspis-wallet/examples/local_rpc.py:26:    fd = os.open(path, os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600 if secret else 0o644)
+crates/aspis-wallet/examples/local_rpc.py:41:    return Keypair.from_seed(path.read_bytes())
+crates/aspis-wallet/examples/local_rpc.py:62:            # Only public transaction simulation logs; never an endpoint or secret.
+crates/aspis-wallet/examples/local_rpc.py:130:    if op=='deposited_opening':
+crates/aspis-wallet/examples/local_rpc.py:147:        data=bytes.fromhex(v['secret']); k=Keypair.from_seed(data)
+crates/aspis-wallet/src/envelope.rs:104:/// Canonical serialized HPKE viewing secret key. Its backing bytes are
+crates/aspis-wallet/src/envelope.rs:123:        let secret = <WalletKem as KemTrait>::PrivateKey::from_bytes(&self.0)
+crates/aspis-wallet/src/envelope.rs:125:        let public = WalletKem::sk_to_pk(&secret);
+crates/aspis-wallet/src/envelope.rs:145:    let (secret, public) = WalletKem::derive_keypair(ikm);
+crates/aspis-wallet/src/envelope.rs:146:    let mut secret_serialized = secret.to_bytes();
+crates/aspis-wallet/src/envelope.rs:149:    let mut secret_bytes = [0u8; 32];
+crates/aspis-wallet/src/envelope.rs:150:    secret_bytes.copy_from_slice(secret_serialized.as_slice());
+crates/aspis-wallet/src/envelope.rs:151:    secret_serialized.as_mut_slice().zeroize();
+crates/aspis-wallet/src/envelope.rs:156:        ViewingSecretKeyV1::from_bytes(secret_bytes)?,
+crates/aspis-wallet/src/envelope.rs:161:/// The note opening carried to a recipient. The `owner_key` is the public
+crates/aspis-wallet/src/envelope.rs:303:/// a decrypted opening remains view-only until this local-only check succeeds.
+crates/aspis-wallet/src/envelope.rs:304:/// The secret key is never returned or serialized.
+crates/aspis-wallet/src/envelope.rs:429:/// Encrypt one fixed-size note opening using RFC 9180 HPKE base mode.
+crates/aspis-wallet/src/envelope.rs:508:/// closed; HPKE failure is a normal negative result; successful HPKE opening is
+crates/aspis-wallet/src/envelope.rs:511:    viewing_secret: &ViewingSecretKeyV1,
+crates/aspis-wallet/src/envelope.rs:517:    let secret = <WalletKem as KemTrait>::PrivateKey::from_bytes(&viewing_secret.0)
+crates/aspis-wallet/src/envelope.rs:527:        &secret,
+crates/aspis-wallet/src/envelope.rs:598:    fn digest_bytes(seed: u32) -> [u8; 32] {
+crates/aspis-wallet/src/envelope.rs:602:                .copy_from_slice(&(seed + 17 * index as u32).to_le_bytes());
+crates/aspis-wallet/src/envelope.rs:622:        let (viewing_secret, viewing_public) = derive_viewing_keypair_v1(&[0x42; 32]).unwrap();
+crates/aspis-wallet/src/envelope.rs:628:        (viewing_secret, viewing_public, note, context)
+crates/aspis-wallet/src/envelope.rs:633:        let (secret, public, note, context) = fixture();
+crates/aspis-wallet/src/envelope.rs:668:        let recovered = match scan_note_v1(&secret, &context, &payload).unwrap() {
+crates/aspis-wallet/src/envelope.rs:686:        let (secret, public, note, context) = fixture();
+crates/aspis-wallet/src/envelope.rs:690:        let (wrong_secret, _) = derive_viewing_keypair_v1(&[0x43; 32]).unwrap();
+crates/aspis-wallet/src/envelope.rs:692:            scan_note_v1(&wrong_secret, &context, &payload).unwrap(),
+crates/aspis-wallet/src/envelope.rs:728:                scan_note_v1(&secret, &wrong_context, &payload).unwrap(),
+crates/aspis-wallet/src/envelope.rs:736:            scan_note_v1(&secret, &context, &tampered).unwrap(),
+crates/aspis-wallet/src/envelope.rs:801:    fn plaintext_serializes_owner_key_never_nullifier_spending_secret() {
+crates/aspis-wallet/src/deposit.rs:1://! Status: target not yet established. K5' public opening and K6 HPKE delivery.
+crates/aspis-wallet/src/deposit.rs:30:    positive_value(note.opening.value())?;
+crates/aspis-wallet/src/deposit.rs:35:        decode_digest_canonical(note.opening.owner_key()).map_err(|_| Error::InvalidBinding)?;
+crates/aspis-wallet/src/deposit.rs:36:    let salt = decode_digest_canonical(note.opening.salt()).map_err(|_| Error::InvalidBinding)?;
+crates/aspis-wallet/src/deposit.rs:37:    let asset = M31(note.opening.asset_id());
+crates/aspis-wallet/src/deposit.rs:41:    let cm = pool_v1_note_commitment(&owner_key, note.opening.value(), asset, &salt);
+crates/aspis-wallet/src/deposit.rs:57:    let payload = seal_note(note.viewing_key, &context, note.opening)?;
+crates/aspis-wallet/src/deposit.rs:104:        amount: note.opening.value(),
+crates/aspis-wallet/src/deposit.rs:124:    fn k5_prime_k6_deposit_public_opening_and_encrypted_payload() {
+crates/aspis-wallet/src/deposit.rs:145:                    opening: n.opening(),
+crates/aspis-wallet/src/deposit.rs:156:                *n.opening().owner_key()
+crates/aspis-wallet/src/deposit.rs:158:            assert_eq!(encode_digest_canonical(&decoded.salt), *n.opening().salt());
+crates/aspis-wallet/examples/local/support.rs:110:    fn retain(&mut self, public: Pubkey, secret: &[u8; 32]) -> Result<(), Error> {
+crates/aspis-wallet/examples/local/support.rs:111:        self.call(json!({"op":"retain","public":public.to_string(),"secret":hex(secret)}))?;
+crates/aspis-wallet/examples/local/support.rs:116:    fn approve_payment(&mut self, request: &[u8], allowance: u64, calls: u32) -> Result<(), Error> {
+crates/aspis-wallet/src/pinned_conflicts.rs:10:fn k5_prime_pinned_deposit_publishes_opening() {
+crates/aspis-wallet/src/pinned_conflicts.rs:28:fn e1_double_prime_pinned_upload_requires_seed_address() {
+crates/aspis-wallet/src/pinned_conflicts.rs:30:    assert!(source.contains("Pubkey::create_with_seed(base.key, seed, program_id)"));
+crates/aspis-wallet/src/submission.rs:35:        _calls: u32,
+crates/aspis-wallet/src/submission.rs:453:            // message for unused-key inspection without inventing a payer secret.
+crates/aspis-wallet/src/submission.rs:613:            NoteOpeningV1::new(*note.opening().owner_key(), 100, 77, *note.opening().salt())
+crates/aspis-wallet/src/submission.rs:648:                opening: n,
+crates/aspis-wallet/src/submission.rs:697:                    opening: &n,
+crates/aspis-wallet/src/submission.rs:722:                    opening: &n,
+crates/aspis-wallet/src/submission.rs:765:                        opening: &n,
+crates/aspis-wallet/src/submission.rs:772:                    opening: &n,
+crates/aspis-wallet/src/submission.rs:840:                opening: &n,
+crates/aspis-wallet/examples/note_commitments.rs:17:fn main() {
+crates/aspis-wallet/examples/devnet_a2.rs:79:fn opening(n: &Value) -> NoteOpeningV1 {
+crates/aspis-wallet/examples/devnet_a2.rs:156:        durable(&self.private.join(name),serde_json::to_vec(&json!({"key":hex(&encode_digest_canonical(note.nullifier_key())),"owner":hex(note.opening().owner_key()),"salt":hex(note.opening().salt()),"value":1,"lane":lane,"index":index,"recovery":"retain: this rehearsal does not redeem keeper notes; current pin supports full redemption"})).unwrap().as_slice());
+crates/aspis-wallet/examples/devnet_a2.rs:160:fn main() {
+crates/aspis-wallet/examples/devnet_a2.rs:161:    aspis_wallet::install_silent_panic_hook();
+crates/aspis-wallet/examples/devnet_a2.rs:211:            json!({"key":hex(&encode_digest_canonical(n.nullifier_key())),"owner":hex(n.opening().owner_key()),"salt":hex(n.opening().salt()),"value":v})
+crates/aspis-wallet/examples/devnet_a2.rs:232:        let verifier_checkpoint = Pubkey::create_with_seed(&payer, "wallet2-verifier-checkpoint", &verifier).unwrap();
+crates/aspis-wallet/examples/devnet_a2.rs:256:    let cpseed = "wallet2-verifier-checkpoint";
+crates/aspis-wallet/examples/devnet_a2.rs:257:    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &verifier).unwrap();
+crates/aspis-wallet/examples/devnet_a2.rs:458:                    solana_program::system_instruction::create_account_with_seed(
+crates/aspis-wallet/examples/devnet_a2.rs:462:                        cpseed,
+crates/aspis-wallet/examples/devnet_a2.rs:486:                opening: &opening(&notes[0]),
+crates/aspis-wallet/examples/devnet_a2.rs:585:                            opening: note.opening(),
+crates/aspis-wallet/examples/devnet_a2.rs:739:        // Direct baseline: same public/witness compilation, fresh OS nonce seeds,
+crates/aspis-wallet/examples/devnet_a2.rs:744:        let artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
+crates/aspis-wallet/examples/devnet_a2.rs:748:        let recipient_opening = opening(&notes[1]);
+crates/aspis-wallet/examples/devnet_a2.rs:749:        let change_opening = opening(change);
+crates/aspis-wallet/examples/devnet_a2.rs:761:                    opening: &recipient_opening,
+crates/aspis-wallet/examples/devnet_a2.rs:766:                opening: &change_opening,
+crates/aspis-wallet/examples/devnet_a2.rs:798:    let cpseed = "wallet2-verifier-checkpoint";
+crates/aspis-wallet/examples/devnet_a2.rs:799:    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &d.verifier).unwrap();
+crates/aspis-wallet/examples/devnet_a2.rs:801:        let mut close = vec![7, cpseed.len() as u8];
+crates/aspis-wallet/examples/devnet_a2.rs:802:        close.extend_from_slice(cpseed.as_bytes());
+crates/aspis-wallet/examples/local.rs:79:fn opening(n: &Value) -> NoteOpeningV1 {
+crates/aspis-wallet/examples/local.rs:156:        durable(&self.private.join(name),serde_json::to_vec(&json!({"key":hex(&encode_digest_canonical(note.nullifier_key())),"owner":hex(note.opening().owner_key()),"salt":hex(note.opening().salt()),"value":1,"lane":lane,"index":index,"recovery":"retain: this rehearsal does not redeem keeper notes; current pin supports full redemption"})).unwrap().as_slice());
+crates/aspis-wallet/examples/local.rs:160:fn main() {
+crates/aspis-wallet/examples/local.rs:161:    aspis_wallet::install_silent_panic_hook();
+crates/aspis-wallet/examples/local.rs:211:            json!({"key":hex(&encode_digest_canonical(n.nullifier_key())),"owner":hex(n.opening().owner_key()),"salt":hex(n.opening().salt()),"value":v})
+crates/aspis-wallet/examples/local.rs:307:    let cpseed = "wallet2-verifier-checkpoint";
+crates/aspis-wallet/examples/local.rs:308:    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &verifier).unwrap();
+crates/aspis-wallet/examples/local.rs:522:                    solana_program::system_instruction::create_account_with_seed(
+crates/aspis-wallet/examples/local.rs:526:                        cpseed,
+crates/aspis-wallet/examples/local.rs:549:                opening: &opening(&notes[0]),
+crates/aspis-wallet/examples/local.rs:563:        // Resume after the finalized deposit: validate its public opening from
+crates/aspis-wallet/examples/local.rs:565:        let prior = b.call(json!({"op":"deposited_opening"})).unwrap();
+crates/aspis-wallet/examples/local.rs:679:                            opening: note.opening(),
+crates/aspis-wallet/examples/local.rs:833:        // Direct baseline: same public/witness compilation, fresh OS nonce seeds,
+crates/aspis-wallet/examples/local.rs:838:        let mut artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
+crates/aspis-wallet/examples/local.rs:842:        let recipient_opening = opening(&notes[1]);
+crates/aspis-wallet/examples/local.rs:843:        let change_opening = opening(change);
+crates/aspis-wallet/examples/local.rs:855:                    opening: &recipient_opening,
+crates/aspis-wallet/examples/local.rs:859:                    opening: &change_opening,
+crates/aspis-wallet/examples/local.rs:871:            artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
+crates/aspis-wallet/examples/local.rs:875:                session.prove(&mut b, &d, &ledger, p(UPLOAD)),
+crates/aspis-wallet/examples/local.rs:891:                    opening: &recipient_opening,
+crates/aspis-wallet/examples/local.rs:896:                opening: &change_opening,
+crates/aspis-wallet/examples/local.rs:928:    let cpseed = "wallet2-verifier-checkpoint";
+crates/aspis-wallet/examples/local.rs:929:    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &d.verifier).unwrap();
+crates/aspis-wallet/examples/local.rs:931:        let mut close = vec![7, cpseed.len() as u8];
+crates/aspis-wallet/examples/local.rs:932:        close.extend_from_slice(cpseed.as_bytes());
+crates/aspis-wallet/src/delivery.rs:15:    pub opening: &'a NoteOpeningV1,
+crates/aspis-wallet/src/delivery.rs:93:    seal_note(note.viewing_key, &context, note.opening)?
+crates/aspis-wallet/src/delivery.rs:111:        let payload = encrypt_at(Delivery { opening: note.opening(), viewing_key: &pk }, [4;32], [5;32], 40, note.commitment()).unwrap();
+crates/aspis-wallet/src/delivery.rs:114:            ScanResultV1::RecoveredView(opening) => {
+crates/aspis-wallet/src/delivery.rs:115:                assert_eq!(opening.value(), 0);
+crates/aspis-wallet/src/delivery.rs:116:                assert!(crate::envelope::note_matches_spending_key_v1(&opening, &encode_digest_canonical(note.nullifier_key())).unwrap());
+crates/aspis-wallet/src/delivery.rs:150:                opening: note.opening(),
+crates/aspis-wallet/src/delivery.rs:173:                opening: other.opening(),
+crates/aspis-wallet/src/delivery.rs:206:                opening: recipient.opening(),
+crates/aspis-wallet/src/delivery.rs:210:                opening: change.opening(),
+crates/aspis-wallet/src/upload.rs:1://! Status: target not yet established. E1'' seed/address boundary and pinned ABI.
+crates/aspis-wallet/src/upload.rs:12:fn seed_symbol(draw: u8) -> u8 {
+crates/aspis-wallet/src/upload.rs:18:/// This boundary must not log secrets or publish unused seeds.
+crates/aspis-wallet/src/upload.rs:20:    fn retain(&mut self, public: Pubkey, secret: &[u8; 32]) -> Result<(), Error>;
+crates/aspis-wallet/src/upload.rs:21:    /// On-device reservation diagnostics may inspect addresses, never seeds.
+crates/aspis-wallet/src/upload.rs:23:    fn retain_call(&mut self, public: Pubkey, secret: &[u8; 32], _keys: &[[u8; 32]; 8]) -> Result<(), Error> {
+crates/aspis-wallet/src/upload.rs:24:        self.retain(public, secret)
+crates/aspis-wallet/src/upload.rs:31:    base_secret: [u8; 32],
+crates/aspis-wallet/src/upload.rs:34:    seeds: [[u8; 32]; 8],
+crates/aspis-wallet/src/upload.rs:42:        retain.retain_call(value.base, &value.base_secret, &value.keys)?;
+crates/aspis-wallet/src/upload.rs:46:        let mut base_secret = Zeroizing::new([0; 32]);
+crates/aspis-wallet/src/upload.rs:47:        rng.fill(&mut *base_secret)?;
+crates/aspis-wallet/src/upload.rs:49:            SigningKey::from_bytes(&base_secret)
+crates/aspis-wallet/src/upload.rs:53:        let mut seeds = Zeroizing::new([[0; 32]; 8]);
+crates/aspis-wallet/src/upload.rs:59:            seeds[i] = (*draw).map(seed_symbol);
+crates/aspis-wallet/src/upload.rs:60:            let seed = core::str::from_utf8(&seeds[i]).map_err(|_| Error::Failed)?;
+crates/aspis-wallet/src/upload.rs:61:            keys[i] = Pubkey::create_with_seed(&base, seed, &program)
+crates/aspis-wallet/src/upload.rs:69:            base_secret: *base_secret,
+crates/aspis-wallet/src/upload.rs:71:            seeds: *seeds,
+crates/aspis-wallet/src/upload.rs:81:            base_secret: self.base_secret,
+crates/aspis-wallet/src/upload.rs:83:            seed: self.seeds[index],
+crates/aspis-wallet/src/upload.rs:90:/// Contains only the used seed/address, never its ordinal or unused candidates.
+crates/aspis-wallet/src/upload.rs:95:    base_secret: [u8; 32],
+crates/aspis-wallet/src/upload.rs:98:    seed: [u8; 32],
+crates/aspis-wallet/src/upload.rs:114:    pub fn seed(&self) -> &str {
+crates/aspis-wallet/src/upload.rs:115:        core::str::from_utf8(&self.seed).expect("ASCII alphabet")
+crates/aspis-wallet/src/upload.rs:117:    /// Signing is an effect boundary; never serialize the secret into a plan.
+crates/aspis-wallet/src/upload.rs:120:        SigningKey::from_bytes(&self.base_secret)
+crates/aspis-wallet/src/upload.rs:130:            solana_program::system_instruction::create_account_with_seed(
+crates/aspis-wallet/src/upload.rs:134:                self.seed(),
+crates/aspis-wallet/src/upload.rs:150:                data.extend_from_slice(&self.seed);
+crates/aspis-wallet/src/upload.rs:168:        data.extend_from_slice(&self.seed);
+crates/aspis-wallet/src/upload.rs:201:    fn e1_double_prime_seed_law_and_used_only_bytes() {
+crates/aspis-wallet/src/upload.rs:213:        let seeds = call.seeds;
+crates/aspis-wallet/src/upload.rs:220:            assert_eq!(seeds[i], [ALPHABET[i + 1]; 32]);
+crates/aspis-wallet/src/upload.rs:223:                Pubkey::create_with_seed(&base, core::str::from_utf8(&seeds[i]).unwrap(), &program)
+crates/aspis-wallet/src/upload.rs:235:            assert_eq!(&ix.data[2..34], &seeds[3]);
+crates/aspis-wallet/src/upload.rs:260:                    assert!(!bytes.windows(32).any(|w| w == seeds[i]));
+crates/aspis-wallet/src/upload.rs:271:            let symbol = seed_symbol(byte);
+crates/aspis-wallet/src/upload.rs:336:        fn retain(&mut self, base: Pubkey, secret: &[u8; 32]) -> Result<(), Error> {
+crates/aspis-wallet/src/upload.rs:343:            f.write_all(secret).map_err(|_| Error::Failed)?;
+crates/aspis-wallet/src/upload.rs:402:    fn wallet6_public_seed_buffer_wipe() {
+crates/aspis-wallet/src/upload.rs:404:        assert!(selected.seed().bytes().all(|b| ALPHABET.contains(&b)));
+crates/aspis-wallet/src/upload.rs:407:        assert_eq!(selected.seed().as_bytes(), &[0; 32]);
+crates/aspis-wallet/src/notes.rs:58:    opening: NoteOpeningV1,
+crates/aspis-wallet/src/notes.rs:65:    pub fn opening(&self) -> &NoteOpeningV1 {
+crates/aspis-wallet/src/notes.rs:66:        &self.opening
+crates/aspis-wallet/src/notes.rs:92:    let opening = NoteOpeningV1::new(
+crates/aspis-wallet/src/notes.rs:101:        opening,
+crates/aspis-wallet/src/notes.rs:188:    opening: &NoteOpeningV1,
+crates/aspis-wallet/src/notes.rs:190:    change_value(opening.value())?;
+crates/aspis-wallet/src/notes.rs:198:    encrypt_note_v1(&mut rng, recipient, context, opening)
+crates/aspis-wallet/src/notes.rs:234:            *n.opening.owner_key(),
+crates/aspis-wallet/src/notes.rs:237:        let salt = aspis_statement::decode_digest_canonical(n.opening.salt()).unwrap();
+crates/aspis-wallet/src/notes.rs:252:            assert_eq!(aspis_statement::decode_digest_canonical(note.opening.salt()).unwrap()[0], M31(start + 8));
+crates/aspis-wallet/src/notes.rs:340:        let mut payload = seal_note(&sk.public_key().unwrap(), &context, &note.opening).unwrap();
+crates/aspis-wallet/src/notes.rs:357:        self.opening.zeroize();
+crates/aspis-wallet/src/keeper.rs:22:/// user secrets or immutable public payment fields.
+crates/aspis-wallet/src/keeper.rs:81:/// Retain the returned authority/opening durably BEFORE depositing it. Exhaustion
+crates/aspis-wallet/src/keeper.rs:99:/// The operator's durable secret store must persist the full note authority
+crates/aspis-wallet/src/keeper.rs:191:            opening: note.opening(),
+crates/aspis-wallet/src/keeper.rs:244:            assert_eq!(n.opening().value(), 1);
+crates/aspis-wallet/examples/devnet_a2_rpc.py:24:def durable(path, data, secret=False):
+crates/aspis-wallet/examples/devnet_a2_rpc.py:25:    fd = os.open(path, os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600 if secret else 0o644)
+crates/aspis-wallet/examples/devnet_a2_rpc.py:42:    k = Keypair.from_seed(path.read_bytes())
+crates/aspis-wallet/examples/devnet_a2_rpc.py:119:        data=bytes.fromhex(v['secret']); k=Keypair.from_seed(data)
+crates/aspis-wallet/examples/devnet_a2_rpc.py:221:            addresses.add(str(Keypair.from_seed(path.read_bytes()).pubkey()))
+crates/aspis-wallet/src/lib.rs:3://! and seed-derived uploads; release gates remain explicit.
+crates/aspis-wallet/src/lib.rs:9:pub use quiet::install_silent_panic_hook;
+crates/aspis-wallet/src/lib.rs:64:pub(crate) fn validate_call_budget(calls: u32) -> Result<(), Error> {
+crates/aspis-wallet/src/session.rs:22:    remaining_calls: u32,
+crates/aspis-wallet/src/session.rs:31:        calls: u32,
+crates/aspis-wallet/src/session.rs:33:        crate::validate_call_budget(calls)?;
+crates/aspis-wallet/src/session.rs:49:    pub fn prove(
+crates/aspis-wallet/src/session.rs:63:        let artifact = self.prepared.prove(ledger, upload, rpc)?;
+crates/aspis-wallet/src/session.rs:74:        calls: u32,
+crates/aspis-wallet/src/session.rs:76:        crate::validate_call_budget(calls)?;
+crates/aspis-wallet/src/session.rs:87:            remaining_calls: calls,
+crates/aspis-wallet/src/session.rs:92:        crate::spend::charge_call(&mut self.remaining_calls)
+crates/aspis-wallet/examples/redeem.rs:79:fn opening(n: &Value) -> NoteOpeningV1 {
+crates/aspis-wallet/examples/redeem.rs:156:        durable(&self.private.join(name),serde_json::to_vec(&json!({"key":hex(&encode_digest_canonical(note.nullifier_key())),"owner":hex(note.opening().owner_key()),"salt":hex(note.opening().salt()),"value":1,"lane":lane,"index":index,"recovery":"retained authority; full redemption scheduled"})).unwrap().as_slice());
+crates/aspis-wallet/examples/redeem.rs:160:fn main() {
+crates/aspis-wallet/examples/redeem.rs:161:    aspis_wallet::install_silent_panic_hook();
+crates/aspis-wallet/examples/redeem.rs:211:            json!({"key":hex(&encode_digest_canonical(n.nullifier_key())),"owner":hex(n.opening().owner_key()),"salt":hex(n.opening().salt()),"value":v})
+crates/aspis-wallet/examples/redeem.rs:292:    let cpseed = "wallet2-verifier-checkpoint";
+crates/aspis-wallet/examples/redeem.rs:293:    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &verifier).unwrap();
+crates/aspis-wallet/examples/redeem.rs:507:                    solana_program::system_instruction::create_account_with_seed(
+crates/aspis-wallet/examples/redeem.rs:511:                        cpseed,
+crates/aspis-wallet/examples/redeem.rs:534:                opening: &opening(&notes[0]),
+crates/aspis-wallet/examples/redeem.rs:548:        // Resume after the finalized deposit: validate its public opening from
+crates/aspis-wallet/examples/redeem.rs:550:        let prior = b.call(json!({"op":"deposited_opening"})).unwrap();
+crates/aspis-wallet/examples/redeem.rs:571:        let deposit = aspis_wallet::deposit::deposit_instruction(&d, [5;32], payer, gov, source, index, index == 0, Delivery { opening: note.opening(), viewing_key: &viewing }).unwrap();
+crates/aspis-wallet/examples/redeem.rs:590:            zero = json!({"key":hex(&encode_digest_canonical(note.nullifier_key())),"owner":hex(note.opening().owner_key()),"salt":hex(note.opening().salt()),"value":0});
+crates/aspis-wallet/examples/redeem.rs:722:        // Direct baseline: same public/witness compilation, fresh OS nonce seeds,
+crates/aspis-wallet/examples/redeem.rs:727:        let artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
+crates/aspis-wallet/examples/redeem.rs:731:        let recipient_opening = opening(&notes[1]);
+crates/aspis-wallet/examples/redeem.rs:732:        let change_opening = opening(change);
+crates/aspis-wallet/examples/redeem.rs:744:                    opening: &recipient_opening,
+crates/aspis-wallet/examples/redeem.rs:749:                opening: &change_opening,
+crates/aspis-wallet/examples/redeem.rs:783:    let cpseed = "wallet2-verifier-checkpoint";
+crates/aspis-wallet/examples/redeem.rs:784:    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &d.verifier).unwrap();
+crates/aspis-wallet/examples/redeem.rs:786:        let mut close = vec![7, cpseed.len() as u8];
+crates/aspis-wallet/examples/redeem.rs:787:        close.extend_from_slice(cpseed.as_bytes());
