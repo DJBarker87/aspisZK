@@ -127,7 +127,17 @@ theorem decodes_query_protocol_iv :
     rw [transcript_enrich, FinalDecoding.message_enriched, FinalDecoding.chain_enriched,
       effectiveMessage_eq, effectiveProof_off33 D _ H _ _ n (by omega), preEq,
       chain_first33 D (AspisRows40.Protocol.protocol D).extract _ H _ _ n hi]
-    convert extended using 1 <;> rw [LiteralByteProtocol.transcript_eq]
+    have challenge : (eval H ((LiteralByteProtocol.protocol D
+        (AspisRows40.Protocol.protocol D).extract).chain H i.statement i.proof n).toProgram).2 =
+        (LiteralByteProtocol.protocol D).chal H i.statement i.proof n := by
+      change (eval H (LiteralByteSampler.samp n ((LiteralByteProtocol.protocol D
+        (AspisRows40.Protocol.protocol D).extract).transcript H i.statement i.proof n)
+          (i.proof n)).toProgram).2 =
+        (eval H (LiteralByteSampler.samp n ((LiteralByteProtocol.protocol D).transcript H
+          i.statement i.proof n) (i.proof n)).toProgram).2
+      rw [LiteralByteProtocol.transcript_eq, LiteralByteProtocol.transcript_eq]
+    rw [challenge]
+    exact extended
 
 theorem decodes_query_NodeDec_protocol_iv :
     DecodesRowsDecAt NodeDec SelectedTranscriptParams.params.iv 31 33 := by
