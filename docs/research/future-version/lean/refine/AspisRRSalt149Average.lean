@@ -76,7 +76,10 @@ theorem no_read_observable_domination {Private : Type} {n : Nat} (D : OrderedDat
       · rw [ite_eq_right good]
         have h : lazyMean (observationProgram D s m k post) (reserved D s v) (fun _ => (0:ℚ)) ≤
             lazyMean (observationProgram D s m k post) (reserved D s v)
-              (fun z => score r z.2.2.2) := FS.lazyMean_mono (fun z => nonneg r _)
+              (fun z => score r z.2.2.2) := by
+          apply FS.lazyMean_mono
+          intro z
+          exact nonneg r _
         rwa [FS.lazyMean_const] at h
     _ = _ := (lazyMean_mean (observationProgram D s m k post) (reserved D s v)
       (fun r z => score r z.2.2.2)).symm
