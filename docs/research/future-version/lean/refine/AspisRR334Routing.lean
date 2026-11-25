@@ -1,6 +1,4 @@
-import AspisRR334Tree
-import AspisRR322Ownership
-import AspisRR228Score
+import AspisRR334Source
 
 set_option autoImplicit false
 noncomputable section
@@ -53,6 +51,8 @@ theorem first_leaf_route {s n k : Nat} (c : Nat)
         (blockSeg (.sub L inp true V)) = 0) := by
   let z := submissionObservation pre L V inp true
   let i := firstIdx l.address z.1
+  change i < plenK pre at early
+  change i < v.history.log.length at prestart
   obtain ⟨fallback,pole,commit,origin,atEvent,received,logged⟩ := read
   have saved : Round49.Saved v.call.privateRun t l :=
     ⟨fallback,pole,commit,origin,List.mem_of_getElem? atEvent⟩
@@ -68,14 +68,15 @@ theorem first_leaf_route {s n k : Nat} (c : Nat)
     apply later_block_not_charged
     have mapping : ((pre.flatMap KBlk.log).zip (pre.flatMap KBlk.orig)).map entAddr =
         (pre.flatMap KBlk.log).map Prod.fst := by
-      change (((pre.flatMap KBlk.log).zip (pre.flatMap KBlk.orig)).map Prod.fst).map Prod.fst = _
-      rw [List.map_fst_zip (by rw [flat_orig_lengthK])]
+      have maps (xs : List Ent) : xs.map entAddr = (xs.map Prod.fst).map Prod.fst := by
+        simp only [List.map_map,Function.comp_def,entAddr]
+      rw [maps,List.map_fst_zip (by rw [flat_orig_lengthK])]
     rw [mapping]
     exact List.mem_map.mpr ⟨_,List.mem_of_getElem? prefixRead,rfl⟩
   obtain ⟨before,b,between,eq,lo,hi,tag⟩ := index_blockK pre i early
   have localRead : b.log[i-plenK before]? = some (l.address,answer) := by
     rw [eq,List.flatMap_append,List.flatMap_cons,List.getElem?_append_right lo,
-      List.getElem?_append_left (by omega)] at prefixRead
+      List.getElem?_append_left (by dsimp only [plenK] at lo hi; omega)] at prefixRead
     exact prefixRead
   have originAt (o : VisitTrace.Origin) (hit : b.orig[i-plenK before]? = some o) :
       z.2.2.1[i]? = some o := by
@@ -95,19 +96,22 @@ theorem first_leaf_route {s n k : Nat} (c : Nat)
     · exact Round95.firstIdx_fresh z.1 l.address
   cases b with
   | adv A =>
-    exact Or.inl (outside .adversary (by simpa only [KBlk.orig,List.getElem?_replicate,show i-plenK before < A.length by simpa only [KBlk.log] using Nat.sub_lt_left_of_lt_add lo hi] using (rfl : some VisitTrace.Origin.adversary = some .adversary)) (Or.inl rfl))
+    have bound : i-plenK before < A.length := by simpa only [KBlk.log] using Nat.sub_lt_left_of_lt_add lo hi
+    exact Or.inl (outside .adversary (by simp only [KBlk.orig,List.getElem?_replicate,if_pos bound]) (Or.inl rfl))
   | sub A x ok B =>
+    simp only [KBlk.log,List.length_append] at hi
     by_cases adv : i-plenK before < A.length
-    · exact Or.inl (outside .adversary (by simp [KBlk.orig,List.getElem?_append_left adv,List.getElem?_replicate,adv]) (Or.inl rfl))
+    · exact Or.inl (outside .adversary (by rw [KBlk.orig,List.getElem?_append_left (by simpa only [List.length_replicate] using adv),List.getElem?_replicate,if_pos adv]) (Or.inl rfl))
     · have fullSplit : blocksAt sample code nc pc D decision H C 0 Round168.Fixed.initial =
           before ++ .sub A x ok B :: (between ++ .sub L inp true V :: post) := by
         simpa only [eq,List.append_assoc,List.cons_append] using split
       have ev := blocksAt_verifiers sample code nc pc D decision H C 0 Round168.Fixed.initial
         (.sub A x ok B) (by rw [fullSplit]; exact List.mem_append_right _ List.mem_cons_self)
-      exact Or.inr (Or.inr ⟨before,between,A,B,x,ok,eq,by omega,hi,ev,selectedZero⟩)
+      exact Or.inr (Or.inr ⟨before,between,A,B,x,ok,eq,by omega,by dsimp only [i,z] at hi; omega,ev,selectedZero⟩)
   | call S CL w =>
+    simp only [KBlk.log,List.length_append] at hi
     by_cases sampler : i-plenK before < S.length
-    · exact Or.inl (outside .sampler (by simp [KBlk.orig,List.getElem?_append_left sampler,List.getElem?_replicate,sampler]) (Or.inr rfl))
+    · exact Or.inl (outside .sampler (by rw [KBlk.orig,List.getElem?_append_left (by simpa only [List.length_replicate] using sampler),List.getElem?_replicate,if_pos sampler]) (Or.inr rfl))
     · have fullSplit : blocksAt sample code nc pc D decision H C 0 Round168.Fixed.initial =
           before ++ .call S CL w :: (between ++ .sub L inp true V :: post) := by
         simpa only [eq,List.append_assoc,List.cons_append] using split
@@ -121,8 +125,7 @@ theorem first_leaf_route {s n k : Nat} (c : Nat)
       have agree := Round224.vagree_member H _
         (Round321.gameNK_vagree H sample code nc pc D decision C 0 [] [] 0 Round168.Fixed.initial []
           (by intro a value hit; cases hit)) w fullMember
-      have localCode : (eval (complete w.history.table H) (code seed w.publicInput w.history)).1
-          [i-plenK before-S.length]? = some (l.address,answer) := by
+      have localCode : (eval (complete w.history.table H) (code seed w.publicInput w.history)).1[i-plenK before-S.length]? = some (l.address,answer) := by
         rw [complete_agrees H w.history.table agree,← logEq]
         simpa only [KBlk.log,List.getElem?_append_right (by omega)] using localRead
       obtain ⟨kind,kindRead,_⟩ := classified seed w.publicInput w.history H _ _ _ localCode
