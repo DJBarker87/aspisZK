@@ -1,4 +1,5 @@
 import AspisRRKSW4Statement
+import AspisRRKSC4IV
 import InitialPublicWalkTrace
 import R1UnifiedSemanticInjection
 import R1UnifiedSemanticActualView
@@ -45,6 +46,7 @@ open AspisR1 AspisR1.TranscriptView
       (p.enc (payload j)) (p.encLen (payload j))) := by intro j _; rfl
   have hstep : ∀ j < n, s (j+1) = H (advanceA p' (absorbed j)) := by
     intro j hj
+    dsimp only [s]
     rw [UnifiedPhases.previous_state p hD H pub root payload (j+1) (by omega)]
     exact UnifiedSteps.state_step p hD H pub root payload hl he j (by omega) (by omega)
   have har : ∀ j < n, Read tr (absorbA p' (s j) (p.lbl j)
@@ -59,21 +61,23 @@ open AspisR1 AspisR1.TranscriptView
   have walk := InitialPublicWalkTrace.walk_before_next p' pub hlen htag root H tr Q
     consistent budget clean 27 n hlo (by omega) s absorbed p.lbl
     (fun j => p.enc (payload j)) (fun j => p.encLen (payload j)) hroot initRead habs hstep har hdr a ha hp
+  rw [initial_public_walk_iv] at walk
   have selected : FullPublicSelection.select p a T = some pub := by
     change FullPublicSelection.select p (absorbA p (s n) (p.lbl n)
       (p.enc (payload n)) (p.encLen (payload n))) T = _
     rw [FullPublicSelection.early p _ _ _ _ n (by omega) hlabel]
     change SemanticPublicSelection.select p T (s n) = _
     unfold SemanticPublicSelection.select
-    change (InitialPublicWalk.walk p' T 27 (s n)).map (fun r => r.1.1) = _
+    change (InitialPublicWalk.walk p T 27 (s n)).map (fun r => r.1.1) = _
     rw [walk]
     rfl
   have typedWalk := InitialWalkTrace.walk_before_next p' pub.pubBytes hlen pub.initFits root H tr Q
     consistent budget clean 27 n hlo (by omega) s absorbed p.lbl
     (fun j => p.enc (payload j)) (fun j => p.encLen (payload j)) hroot initRead habs hstep har hdr a ha hp
+  rw [initial_walk_iv] at typedWalk
   have typed : UnifiedSemanticRecovery.typed p pub.pubBytes T 27 (s n) = some (root, rs) := by
     unfold UnifiedSemanticRecovery.typed
-    change (InitialWalk.walk p' pub.pubBytes T 27 (s n)).bind _ = _
+    change (InitialWalk.walk p pub.pubBytes T 27 (s n)).bind _ = _
     rw [typedWalk]
     simp only [Option.bind_some]
     rw [RawRoundCompletion.decode_records, UnifiedSemanticRecords.records_eq]
@@ -99,9 +103,12 @@ open AspisR1 AspisR1.TranscriptView
     UnifiedSemanticContext.parse_of_checks p pub.pubBytes a T (s n) (p.lbl n) (p.enc (payload n))
       root rs (payload n) (parseAbsorb_absorbA p _ _ _ _) typed
       (by rw [length]; exact IndexedMessage.read_encoded p n (payload n))
+  have absorbParse : parseAbsorb a = some (s n, p.lbl n, p.enc (payload n)) :=
+    parseAbsorb_absorbA p _ _ _ _
   have follow := PrefixNextTrace.follows_after_prefix p' H tr Q consistent budget clean a ha
-    (by rw [parseAbsorb_absorbA p _ _ _ _]; rfl) (reads n (by omega)).2.1
+    (by rw [absorbParse]; rfl) (reads n (by omega)).2.1
     (reads n (by omega)).2.2 rs known prefixReads
+  rw [prefix_output_iv, complete_rounds_iv] at follow
   have decoded := UnifiedSemanticDecoder.decode_of_parse p pub a T ctx parse
     (by change 0 < rs.length; omega) (by change rs.length < 26; omega)
   have mapped := UnifiedSemanticDecoder.follows_map pub ctx (PrefixNextLaw.output p T rs)
