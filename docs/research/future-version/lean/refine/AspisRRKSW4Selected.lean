@@ -1,4 +1,4 @@
-import AspisRRKSH2Recovery
+import AspisRRKSW3Later
 import AspisRRKS116Recovery
 
 /-! Query-row selected-word alignment persists at every later ordered cut. -/
@@ -35,21 +35,8 @@ theorem selected_table_word_eq_cut_word_later (D : LiteralByteProtocol.Decoder) 
         (tag k.val) (width k.val) (BinMultiproof.slots 18 (index q k.val pos))
         (committedRoot p k.val)).map Prod.fst =
           AspisRR.RoundKS77.cutWord D P H p k (index q k.val pos) := by
-  obtain ⟨p,q,hp,hq,_,hr⟩ := AspisRR.RoundKSW1.query_row_recovery_and_cut_words
+  exact AspisRR.RoundKSW3.selected_table_word_eq_cut_word_later
     AspisRR.RoundKS116.recovery_at31 D P H iv Q ha budget hbad hcoll
-  refine ⟨p,q,hp,hq,?_⟩
-  intro late order k pos hpos
-  let m := fun j => (AspisRR.RoundKS95.recoverFromTable AspisRR.RoundKS23.node
-    (tableBefore emptyTable (eval H (HitMass.original D (decision separatedNode) P)).1 late)
-    (tag k.val) (width k.val) (BinMultiproof.slots 18 j) (committedRoot p k.val)).map Prod.fst
-  have hpick : packed p q k.val (index q k.val pos) = m (index q k.val pos) := by
-    apply OraclePortPackedChoiceC4.packed_agrees p q k.val m _ pos hpos
-    intro j hj
-    have hjfound := (AspisRR.RoundKSH2.recovery_later_cut AspisRR.RoundKS23.node iv Q H
-      (eval H (HitMass.original D (decision separatedNode) P)) (FS.eval_consistent H _) budget
-      _ late order _ _ _ _ _ (hr k j hj).1).resolve_right hcoll
-    simp only [m, hjfound, Option.map_some]
-  exact hpick.symm.trans (hr k pos hpos).2
 
 #print axioms selected_table_word_eq_cut_word_later
 end AspisRR.RoundKSW4
