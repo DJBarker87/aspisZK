@@ -132,3 +132,30 @@ Final headline measurement and source-closure check are still pending; use
 finish.py --label bin-resume only after DONE-bin-resume and all receipt ACKs.
 
 Final ruled continuation source walk complete: all manifest modules have accepted, committed receipts; 21/21 headlines have a measured audit; remaining rows, if any, are explicit forks;  the final repaired-source closure check and selection actions are recorded. Three codec theorem-name forks remain under U4. No unchanged successful compile or unchanged closure check was repeated. Final report and its mirror match. All host objects and keys are retained.
+
+Certificate continuation, precompile: selection 3812eb406d8 has 236 additions,
+236/236 git-blob SHA-256 matches, and 37 unchanged-source relabels. Original
+MANIFEST.tsv, ORDER.tsv and LEDGER.tsv remain byte-identical; their hashes are
+in VALIDATION-cert.json. Initial missing first-walk imports were exactly
+AspisRR149Addressing, AspisRR151Cells, AspisRR151Path. Transitive selected closure
+requires 51 additional prerequisites, enumerated with exact names, source pins,
+hashes and imports in MANIFEST-cert-prereqs.tsv. LEAD TO CONFIRM: the expected
+236-or-first-walk import condition does not hold; use the code-determined single
+selection binding for these prerequisites and continue. All 51 hashes match;
+no import is now unresolved. No compile has run in this continuation yet.
+The nine roots reach all 236 additions. Table row count is 12184 and distinct
+module count 12182 (two existing emission alternatives explain the difference).
+
+BEFORE metadata comes from packaged AXIOMS.tsv at 931f76314fe, with full
+source declaration headers from that commit. AUDIT-TARGETS.tsv is also read;
+eight of the eleven headline pairs are absent there, so AXIOMS.tsv is the
+headline authority. privacy_native_final65_distinct_conditional is declared
+in AspisPrivacyCertificate63_65r and audited via AspisPrivacyCertificate63_67z;
+both bindings are explicit. No baseline Lean job is needed or run.
+
+The extension owns OFFLOADS/codex-pv-unify-cert-20261125. Objects from the
+finished first walk enter LEAN_PATH by reference only. Target caps are 5G/6G,
+swap 0 through turn.sh, sequential, with a disk check before every target.
+Certificate targets use the packaged recipe -M5000; selected prerequisites use
+the unification -M5500 recipe. Each immutable receipt is committed before ACK.
+No source patch, new premise or new axiom has been added.
