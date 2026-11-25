@@ -12,5 +12,8 @@ Import heads were read from the pinned git sources selected by the first object,
 | x20-rr-lean | 8864 | 5934 | 0 | 0 | 0 | 0 | 0 | 0 |
 | x20-rr-ks | 8751 | 5934 | 0 | 0 | 0 | 0 | 0 | 0 |
 | x20-item-29 | 8764 | 5934 | 2 | 0 | 0 | 0 | 0 | 0 |
+| x20-rr-ksc-final | 9054 | 5934 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Flags can overlap; counts are per environment, not unique across environments. The JSON files enumerate all flagged modules and rejected copies.
+
+The `x20-rr-ksc-final` root is `AspisRRKSC5Final`; its ordered search path is the coherent replay receipt’s `p0/rr-final/objs-x20`, `p0/rr/objs-x20`, then the X20 environment roots, followed by the implicit toolchain directory, as enumerated in the JSON. Its other flag count, `package-source-unavailable`, is zero. The reconstructed `generate-final.py` inventories the host before resolving imports, using the preceding inventories’ method; it does not compile. All 206 fresh-overlay receipt source hashes match the pinned sources. This traversal has 3,120 project modules and 1,414 with duplicate candidates; the landing closure check reported 3,182 and 1,462 respectively using its own duplicate-copy traversal. The counts are not reconciled, so completeness relative to that independent check remains open.
