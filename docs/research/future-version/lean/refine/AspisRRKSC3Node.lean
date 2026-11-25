@@ -34,7 +34,7 @@ theorem NodeDecOf_pass_weightDec (node : BinMerkle32Path.Children → Bytes)
 
 theorem NodeDecOf_expectedDec (node : BinMerkle32Path.Children → Bytes)
     (D : LiteralByteProtocol.Decoder) (input : Input) (T : Table Bytes State) :
-    expW (NodeDecOf node) charge40 (HitMass.verifier D (decision separatedNode) input) T ≤ verifierCharge40 :=
+    AspisRR.RoundKS7.expW (NodeDecOf node) charge40 (HitMass.verifier D (decision separatedNode) input) T ≤ verifierCharge40 :=
   nodeC_expectedDec (AspisRR.RoundKS95.choose node) D input T
 
 theorem NodeDecOf_hit_massDec (node : BinMerkle32Path.Children → Bytes)
