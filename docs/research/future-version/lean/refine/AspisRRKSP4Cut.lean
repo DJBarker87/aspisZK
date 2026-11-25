@@ -77,9 +77,10 @@ theorem nodeC_walk_cut {O : Type} (iv : State) (Q : Nat) (H : Bytes → State)
           have nodeEq := parseNode_sound AspisRR.RoundKS23.node a cs pa
           have bn : Before v.1 b a := by
             rw [← nodeEq]
+            unfold AspisRR.RoundKS23.node
             apply AspisRR.RoundKS60.child_before_nodeC iv H v.1 Q consistent budget bad
               (cs 0) (cs 1) slot b hb
-              (by simpa only [AspisRR.RoundKS23.node] using nodeEq ▸ hr)
+              (by simpa only [AspisRR.RoundKS23.node] using (nodeEq.symm ▸ hr : Read v.1 (AspisRR.RoundKS23.node cs)))
             rw [vb, ← value]
             fin_cases slot <;> rfl
           exact before_trans v.1 bn (before a hr hv)
