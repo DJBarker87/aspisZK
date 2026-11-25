@@ -113,7 +113,7 @@ theorem campaign_known_label_position (node : NodeAddress)
     rw [← congrArg Prod.fst (run_projection H T)]
     change (s.address,s.label) ∈ (run H T).1
     rw [shared]
-    exact List.mem_append_left _ (saved_logged node w.publicInput w.history w.call.privateRun
+    exact List.mem_append_left _ (Round327.saved_logged node w.publicInput w.history w.call.privateRun
       (campaign_visit_wellformed node width head tape sample nc pc C D d H w wm).2 u s saved)
   have lLogged : (l.address,l.label) ∈ (eval H (erase T)).1 := by
     have logged := List.mem_of_getElem? read.choose_spec.choose_spec.choose_spec.choose_spec.2.2
