@@ -36,19 +36,20 @@ theorem accepted_final_shape (D : LiteralByteProtocol.Decoder) (P : Prover)
     (view (eval H (HitMass.original D (decision separatedNode) (canon P))))
   obtain ⟨_, _, _, _, checks⟩ :=
     AspisRR.RoundKS86.canonical_nodeC_checks_or_collision D P H iv Q accepted budget
-  rcases checks with bad | coll | ⟨checks⟩
-  · exact False.elim (clean bad)
-  · exact False.elim (collision coll)
-  · have format := CleanFacts.format_of_checks D i.stored H i.statement (enrich w i).proof checks
-    have late := FinalShape.latePayload_of_checks D i.stored H i.statement (enrich w i).proof checks
-    have baseLate : FinalShape.LatePayload i.proof :=
+  have checks := (checks.resolve_left clean).resolve_left collision
+  obtain ⟨checks⟩ := checks
+  have format := CleanFacts.format_of_checks D i.stored H i.statement (enrich w i).proof checks
+  have late := FinalShape.latePayload_of_checks D i.stored H i.statement (enrich w i).proof checks
+  have baseLate : FinalShape.LatePayload i.proof :=
       (FinalShape.latePayload_enrich w i.proof).mp late
-    have literal : FinalLiteral.LateLiteral i.proof := by
-      dsimp only [i, AspisR33.Run.input]
-      rw [canon_eval] at baseLate ⊢
-      exact FinalLiteral.lateLiteral_of_canon _ baseLate
-    have enrichedLiteral := FinalLiteral.lateLiteral_enrich w i.proof literal
-    exact ⟨(AspisRR.RoundKS20.accepted_guard separatedNode D (canon P) H accepted).1,
+  have literal : FinalLiteral.LateLiteral i.proof := by
+    change FinalShape.LatePayload (eval H (canon P)).2.proof at baseLate
+    rw [canon_eval] at baseLate
+    change FinalLiteral.LateLiteral (eval H (canon P)).2.proof
+    rw [canon_eval]
+    exact FinalLiteral.lateLiteral_of_canon _ baseLate
+  have enrichedLiteral := FinalLiteral.lateLiteral_enrich w i.proof literal
+  exact ⟨(AspisRR.RoundKS20.accepted_guard separatedNode D (canon P) H accepted).1,
       RWireCheckedFormat.format_of_enrich w i.proof format,
       format, late, enrichedLiteral, format.1, enrichedLiteral⟩
 
