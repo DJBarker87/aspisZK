@@ -27,4 +27,6 @@ Validation: 21 focused capped X20 attempts, 14 exit-0 current-source module comp
 
 Stopped at S3's full-campaign honest-route aggregation and freshness/reuse discharge. Next: port the honest-call/first-read/freshness arguments to the parameterized execution, bound the actual campaign route observable or prove the required fresh-event bound directly, and then compose `RR_end_NK` and the per-submission/summed freshness comparisons. No final cut-log equality is being pursued. The real program and any bit figure are out of scope.
 
+Landing check exits 0.
+
 Status: target not yet established.
