@@ -9,6 +9,7 @@ open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
+open AspisRR.Round196 AspisRR.RoundSalt17
 open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt8 AspisRR.RoundSalt11
 open AspisRR.RoundSalt131 AspisRR.RoundSalt144 AspisRR.RoundSalt145 AspisRR.RoundSalt147
 attribute [local instance] Classical.propDecidable
@@ -21,7 +22,7 @@ theorem labels_fresh_after_salts {Private : Type} {n : Nat} (D : OrderedData Pri
     (salts : Fin 262144 → State) (i : Fin 262144) :
     Round102.install (derivAddress (inventoryData D) s) v emptyTable
       (famAddr f.val pay (familySalt salts) i.val) = none := by
-  have ne (j : Coord n) : derivAddress (inventoryData D) s j ≠
+  have ne (j : RoundSalt147.Coord n) : derivAddress (inventoryData D) s j ≠
       famAddr f.val pay (familySalt salts) i.val :=
     Ne.symm (RoundSalt128.leaf_ne_derivAddress _ _ j (familyLeaf f pay salts i.val))
   exact Round102.install_outside _ _ emptyTable _ ne
