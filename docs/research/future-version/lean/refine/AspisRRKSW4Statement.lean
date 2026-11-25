@@ -64,6 +64,7 @@ theorem NodeDecOf_old : NodeDecOf BinMerkle32Path.nodeInput =
   funext a T
   simp only [NodeDecOf, decR1, hc, hf, AspisRows40.FinalStarts.decFinal,
     AspisRows40.Starts.decAspis, RecordedBinaryExperimentBin.dec]
+  rfl
 
 #print axioms NodeDecOf_old
 #print axioms DecodesRowsDecAt
