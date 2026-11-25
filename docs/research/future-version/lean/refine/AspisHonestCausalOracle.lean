@@ -46,7 +46,12 @@ theorem ordinary_trace (i : Nat) (hi : i < 40) (h0 : i ≠ 0)
   have ha : bounded HonestQueryWords.block (UnifiedSampler.absorb SelectedTranscriptParams.params
       i (LiteralTranscript.erasePrefix P) payload) = absorbed (SelectedTranscriptParams.label i) := by
     simp only [bounded, UnifiedSampler.absorb, absorbA, Addr.toBytes_ofBytes]
-    exact absorb_answer ..
+    exact absorb_answer _ _ _ _ (by
+      intro h; have hv := congrArg Fin.val h
+      change (SelectedTranscriptParams.label i).val = 255 at hv
+      rw [label_value i hi] at hv
+      norm_num at hv
+      omega)
   rw [ha]
   have hs : bounded HonestQueryWords.block (squeezeA SelectedTranscriptParams.params
       (absorbed (SelectedTranscriptParams.label i))) = 0 := by

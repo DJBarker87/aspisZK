@@ -102,22 +102,17 @@ theorem node_charge_le_label (c : BinMerkle32Path.Children) (T : Table Bytes Sta
     (h : AspisRows40.FinalStarts.decFinal (BinMerkle32Path.nodeInput c) T ≠ none) :
     c 0 ⟨31, by norm_num⟩ = 0 ∧
       charge40 (BinMerkle32Path.nodeInput c) T ≤ labelCap (c 1 ⟨0, by norm_num⟩).val := by
-  obtain ⟨h31, ha, hb⟩ := AspisRR.RoundKS5.node_class c T h
-  refine ⟨h31, ?_⟩
-  have hn : (c 1 ⟨0, by norm_num⟩).val - 160 < 40 := by omega
-  have hl : c 1 ⟨0, by norm_num⟩ = p.lbl ((c 1 ⟨0, by norm_num⟩).val - 160) := by
-    rw [lbl_eq]
-    apply Fin.ext
-    rw [label_val' _ (by omega)]
+  exfalso
+  rcases AspisRR.RoundKS5.decFinal_shape _ T h with first | shape
+  · simp [BinMerkle32Path.nodeInput] at first
+  · have sep : (BinMerkle32Path.nodeInput c).getD 33 0 = (255 : Fin 256) := by
+      simp [BinMerkle32Path.nodeInput, BinMerkle32Path.nodeBytes,
+        BinMerkle32Path.childByte, List.getD_eq_getElem?_getD]
+    unfold AspisRR.RoundKS5.RowShape at shape
+    have high := shape.2.2.2
+    rw [sep] at high
+    change (255 : Nat) ≤ 199 at high
     omega
-  have hc := node_charge_le c h31 ((c 1 ⟨0, by norm_num⟩).val - 160) (by omega) hn hl T
-  unfold labelCap
-  by_cases h191 : (c 1 ⟨0, by norm_num⟩).val = 191
-  · rw [if_pos h191]
-    exact hc.trans ((le_of_eq (by rw [show (c 1 ⟨0, by norm_num⟩).val - 160 = 31 by omega,
-      rowCap_31])))
-  · rw [if_neg h191, if_pos ⟨ha, hb⟩]
-    exact hc.trans (rowCap_le_eighth _ (by omega) hn (by omega))
 
 /-- The weight a read of a node frame adds: at most the cap of its label byte, and at most
 `capMax` only when the last byte of its left child is zero. -/

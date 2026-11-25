@@ -36,11 +36,11 @@ open AspisRR.Round201 AspisRR.Round202 AspisRR.Round204 AspisRR.Round205
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 
-/-! ### Node addresses have 65 bytes -/
+/-! ### Node addresses have 66 bytes -/
 
 theorem nodeInputsP_len (a : Nat → Bytes) (t : Table Bytes State) :
     ∀ (tree : Round176.HashTree) (s : PartialTree.Samples a t tree),
-      ∀ x ∈ nodeInputsP a t tree s, x.length = 65
+      ∀ x ∈ nodeInputsP a t tree s, x.length = 66
   | .leaf _, _, x, hx => by simp [nodeInputsP] at hx
   | .node l r, s, x, hx => by
     simp only [nodeInputsP, List.mem_append, List.mem_singleton] at hx
@@ -53,7 +53,7 @@ theorem nodeInputsP_len (a : Nat → Bytes) (t : Table Bytes State) :
       simp only [Fixed.nodeAddress, List.length_append, List.length_singleton, hl, hr]
 
 theorem stepP_len (tape : Nat → State) (K : Bytes → State) (a : Nat) :
-    ∀ e ∈ (stepP tape K a).1, e.1.length ≠ 65 := by
+    ∀ e ∈ (stepP tape K a).1, e.1.length ≠ 66 := by
   intro e he
   unfold stepP at he
   rw [sampleN_eval] at he
@@ -84,7 +84,7 @@ theorem NHm_le_one (a : Nat → Bytes) (st : Table Bytes State) (vw : List Bytes
   rwa [mean_const] at h
 
 theorem NHm_append (a : Nat → Bytes) (st : Table Bytes State) (A B : List Bytes)
-    (hB : ∀ y ∈ B, y.length ≠ 65) : NHm a st (A ++ B) = NHm a st A := by
+    (hB : ∀ y ∈ B, y.length ≠ 66) : NHm a st (A ++ B) = NHm a st A := by
   unfold NHm
   apply mean_congr
   intro s

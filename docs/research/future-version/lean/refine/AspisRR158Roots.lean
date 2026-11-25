@@ -19,7 +19,8 @@ theorem code_zero : HonestOracle.code 0 = (0:State) := by
 /-- A length and two byte facts suffice for the fixed oracle's zero branch. -/
 theorem oracle_zero (a : Bytes) (len : a.length ≠ 33)
     (b32 : a.getD 32 1 = 0) (b33 : a.getD 33 0 = 0) : HonestCausalSchedule.H a = 0 := by
-  simp only [HonestCausalSchedule.H,HonestOracle.oracle,if_neg len,b32,ite_true,b33,
+  simp only [HonestCausalSchedule.H,HonestOracle.oracle,b33,show (0:Fin 256) ≠ 255 from by decide,
+    and_false,ite_false,if_neg len,b32,ite_true,
     HonestOracle.absorbed,show (0:Fin 256) ≠ 191 from by decide,ite_false,code_zero]
 
 /-- Fixed zero-payload indexed leaves receive zero under the accepted witness oracle. -/
@@ -40,14 +41,31 @@ theorem indexed_leaf_zero (b : Leaf) (i : Nat) :
   zero_leaf (Round84.treeTag .C1) (Round157.salt b i) 480 (by omega)
 
 theorem node_zero : HonestCausalSchedule.H (Fixed.nodeAddress 0 0) = 0 := by
-  apply oracle_zero
-  · simp [Fixed.nodeAddress,bytes_length]
-  · change (bytes (0:State) ++ bytes (0:State)).getD 31 1 = 0
-    rw [List.getD_eq_getElem?_getD,List.getElem?_append_left (by rw [bytes_length]; omega)]
-    simp [bytes]
-  · change (bytes (0:State) ++ bytes (0:State)).getD 32 0 = 0
-    rw [List.getD_eq_getElem?_getD,List.getElem?_append_right (by rw [bytes_length]),bytes_length]
-    simp [bytes]
+  have hn : (Fixed.nodeAddress 0 0).length = 66 ∧
+      (Fixed.nodeAddress 0 0).getD 0 0 = 18 ∧
+      (Fixed.nodeAddress 0 0).getD 33 0 = 255 := by
+    simp [Fixed.nodeAddress, bytes, List.ofFn_succ]
+  change HonestOracle.oracle HonestQueryWords.block (Fixed.nodeAddress 0 0) = _
+  rw [HonestOracle.oracle, if_pos hn]
+  funext j
+  change (Fixed.nodeAddress 0 0).getD (1+j.val) 0 +
+    (Fixed.nodeAddress 0 0).getD (34+j.val) 0 = (0:Fin 256)
+  have hl : (Fixed.nodeAddress 0 0).getD (1+j.val) 0 = 0 := by
+    rw [show 1+j.val = j.val+1 by omega]
+    change (bytes (0:State) ++ [255] ++ bytes (0:State)).getD j.val 0 = 0
+    rw [List.append_assoc, List.getD_eq_getElem?_getD,
+      List.getElem?_append_left (by rw [bytes_length]; exact j.isLt)]
+    simp only [bytes, List.getElem?_ofFn, dif_pos j.isLt, Option.getD_some]
+    rfl
+  have hr : (Fixed.nodeAddress 0 0).getD (34+j.val) 0 = 0 := by
+    change (([18] ++ bytes (0:State) ++ [255]) ++ bytes (0:State)).getD (34+j.val) 0 = 0
+    rw [List.getD_eq_getElem?_getD, List.getElem?_append_right
+      (by simp only [List.length_append,List.length_singleton,bytes_length]; omega)]
+    simp only [List.length_append,List.length_singleton,bytes_length,Nat.reduceAdd]
+    rw [show 34+j.val-34 = j.val by omega]
+    simp only [bytes, List.getElem?_ofFn, dif_pos j.isLt, Option.getD_some]
+    rfl
+  simp only [hl,hr,add_zero]
 
 theorem indexed_zero (b : Leaf) (n i : Nat) :
     Round157.indexedValue b HonestCausalSchedule.H n i = 0 := by

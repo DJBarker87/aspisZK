@@ -62,7 +62,7 @@ theorem sampler_tree_disjoint (coins : Fin Round168.coinCount)
       ∀ entry ∈ Round168.Fixed.sampleLog (Round168.expand (Round168.decodeCoins coins)) H call,
         input ≠ entry.1 := by
   intro input hi entry he same
-  have width : input.length = 514 ∨ input.length = 65 := by
+  have width : input.length = 514 ∨ input.length = 66 := by
     rcases tree_input_frame salt a H tree input hi with leaf | node
     · have sig := frame_signature leaf
       obtain ⟨sub,_,eq⟩ := List.mem_map.mp hi

@@ -70,7 +70,7 @@ theorem round168_leaf_ne_public_root (t : Nat → State)
     intro eq
     have lengths := congrArg List.length eq
     have al := Round168.Fixed.address_length t (Round156.base 0) H j
-    have bl : b.length = 65 := by
+    have bl : b.length = 66 := by
       simp only [b,firstRootAddress,Fixed.nodeAddress,List.length_append,
         List.length_singleton,bytes_length]
     rw [al,bl] at lengths
@@ -94,7 +94,7 @@ theorem oneLeaf_product (salt : State) (score : State × State → ℚ) :
   have different (label : State) : Fixed.nodeAddress label 0 ≠ Round169.leafOne salt := by
     intro eq
     have lengths := congrArg List.length eq
-    have pl : (Fixed.nodeAddress label 0).length = 65 := by
+    have pl : (Fixed.nodeAddress label 0).length = 66 := by
       simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
     have ll : (Round169.leafOne salt).length = 514 := by
       simp only [Round169.leafOne,List.length_append,List.length_cons,List.length_nil,

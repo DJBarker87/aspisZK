@@ -34,19 +34,21 @@ theorem bytes_getElem? (l : State) (k : Nat) (hk : k < 32) :
 
 theorem nodeAddress_getD_left (l r : State) (k : Nat) (hk : k < 32) (d : AspisV8R19.DuplexFrames.Byte) :
     (AspisRR.Fixed.nodeAddress l r).getD (k + 1) d = l ⟨k, hk⟩ := by
-  simp only [AspisRR.Fixed.nodeAddress, List.getD_eq_getElem?_getD, List.nil_append,
+  simp only [AspisRR.Fixed.nodeAddress, List.append_assoc, List.getD_eq_getElem?_getD, List.nil_append,
     List.cons_append, List.getElem?_cons_succ]
   rw [List.getElem?_append_left (by rw [bytes_length]; exact hk), bytes_getElem? l k hk]
   rfl
 
 theorem nodeAddress_getD_right (l r : State) (k : Nat) (hk : k < 32) (d : AspisV8R19.DuplexFrames.Byte) :
-    (AspisRR.Fixed.nodeAddress l r).getD (33 + k) d = r ⟨k, hk⟩ := by
-  have e : 33 + k = (32 + k) + 1 := by omega
+    (AspisRR.Fixed.nodeAddress l r).getD (34 + k) d = r ⟨k, hk⟩ := by
+  have e : 34 + k = (33 + k) + 1 := by omega
   rw [e]
   simp only [AspisRR.Fixed.nodeAddress, List.getD_eq_getElem?_getD, List.nil_append,
     List.cons_append, List.getElem?_cons_succ]
-  rw [List.getElem?_append_right (by rw [bytes_length]; omega), bytes_length,
-    show 32 + k - 32 = k by omega, bytes_getElem? r k hk]
+  rw [List.getElem?_append_right (by
+    simp only [List.length_append,bytes_length,List.length_singleton]; omega)]
+  simp only [List.length_append,bytes_length,List.length_singleton,Nat.reduceAdd]
+  rw [show 33 + k - 33 = k by omega, bytes_getElem? r k hk]
   rfl
 
 theorem nodeAddress_getD_zero (l r : State) (d : AspisV8R19.DuplexFrames.Byte) :
@@ -83,13 +85,13 @@ theorem node_decodes_class (l r : State) (T : Table Bytes State)
   · exfalso
     rw [nodeAddress_getD_zero] at h0
     exact absurd h0 (by decide)
-  · have e32 : (AspisRR.Fixed.nodeAddress l r).getD 32 1 = l ⟨31, by norm_num⟩ :=
-      nodeAddress_getD_left l r 31 (by norm_num) 1
-    have e33 : (AspisRR.Fixed.nodeAddress l r).getD 33 0 = r ⟨0, by norm_num⟩ := by
-      simpa using nodeAddress_getD_right l r 0 (by norm_num) 0
-    rw [e32] at h32
-    rw [e33] at h33a h33b
-    exact ⟨h32, h33a, h33b⟩
+  · have e33 : (AspisRR.Fixed.nodeAddress l r).getD 33 0 = 255 := by
+      change (bytes l ++ [255] ++ bytes r).getD 32 0 = 255
+      rw [List.append_assoc,List.getD_eq_getElem?_getD,
+        List.getElem?_append_right (by rw [bytes_length]),bytes_length]
+      rfl
+    rw [e33] at h33b
+    norm_num at h33b
 
 /-- A node input decodes only at a table that holds a cell whose answer is `shiftS left`. -/
 theorem node_decodes_anchor (l r : State) (T : Table Bytes State)

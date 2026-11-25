@@ -33,7 +33,8 @@ theorem level_body_model_step (H : Oracle) (idx : Indices) (cur nxt : Digests)
     ∃ flow,
       aspis_r1_cost_probe.multiproof.merged_level_loop.body
         (dig H) () cur n slot
-        (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) idx nxt at_ w i index =
+        (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) idx nxt at_ w i index =
         .ok flow ∧ levelStepRelation H idx cur nxt n slot at_ w i index flow := by
   have iw : w.val < 22 := by omega
   have h1 := read_step_no_wrap i n active

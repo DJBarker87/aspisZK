@@ -24,44 +24,46 @@ theorem parent_refines_bytes (H : Oracle) (left right old : DigestBytes) :
         (AspisR1.OracleDecisionMultiTree.children (stateOf left) (stateOf right))))) := by
   simpa only [bytesOf_stateOf] using parent_refines H (stateOf left) (stateOf right) old
 
+#print axioms parent_refines_bytes
+
 theorem level_loop_unfold (H : Oracle) (idx : Indices) (cur nxt : Digests)
-    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag : Array U8 1#usize)
+    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag sep : Array U8 1#usize)
     (w i : Usize) (index : U32) :
     aspis_r1_cost_probe.multiproof.merged_level_loop
-      (dig H) () idx cur nxt n slot at_ tag w i index = (do
+      (dig H) () idx cur nxt n slot at_ tag sep w i index = (do
         let flow ← aspis_r1_cost_probe.multiproof.merged_level_loop.body
-          (dig H) () cur n slot tag idx nxt at_ w i index
+          (dig H) () cur n slot tag sep idx nxt at_ w i index
         match flow with
         | .done r => .ok r
         | .cont (is, vs, a, width, cursor, carried) =>
           aspis_r1_cost_probe.multiproof.merged_level_loop
-            (dig H) () is cur vs n slot a tag width cursor carried) := by
+            (dig H) () is cur vs n slot a tag sep width cursor carried) := by
   unfold aspis_r1_cost_probe.multiproof.merged_level_loop
   rw [loop]
   apply congrArg (fun k => Std.bind
     (aspis_r1_cost_probe.multiproof.merged_level_loop.body
-      (dig H) () cur n slot tag idx nxt at_ w i index) k)
+      (dig H) () cur n slot tag sep idx nxt at_ w i index) k)
   funext flow
   cases flow with
   | done r => rfl
   | cont s => rcases s with ⟨is, vs, a, width, cursor, carried⟩; rfl
 
 theorem level_body_finish (H : Oracle) (idx : Indices) (cur nxt : Digests)
-    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag : Array U8 1#usize)
+    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag sep : Array U8 1#usize)
     (w i : Usize) (index : U32) (finished : n.val ≤ i.val) :
     aspis_r1_cost_probe.multiproof.merged_level_loop.body
-      (dig H) () cur n slot tag idx nxt at_ w i index =
+      (dig H) () cur n slot tag sep idx nxt at_ w i index =
       .ok (.done (some (w, at_), idx, nxt)) := by
   simp [aspis_r1_cost_probe.multiproof.merged_level_loop.body,
     UScalar.lt_equiv, show ¬ i.val < n.val by omega]
 
 theorem level_loop_finish (H : Oracle) (idx : Indices) (cur nxt : Digests)
-    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag : Array U8 1#usize)
+    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag sep : Array U8 1#usize)
     (w i : Usize) (index : U32) (finished : n.val ≤ i.val) :
     aspis_r1_cost_probe.multiproof.merged_level_loop
-      (dig H) () idx cur nxt n slot at_ tag w i index =
+      (dig H) () idx cur nxt n slot at_ tag sep w i index =
       .ok (some (w, at_), idx, nxt) := by
-  rw [level_loop_unfold, level_body_finish H idx cur nxt n slot at_ tag w i index finished]
+  rw [level_loop_unfold, level_body_finish H idx cur nxt n slot at_ tag sep w i index finished]
   simp only [Bind.bind, bind_ok]
 
 /-- All writes to the live parent prefix increment width without wrapping. -/
@@ -74,7 +76,6 @@ theorem level_width_no_wrap (w : Usize) (bound : w.val < 22) :
   omega
 
 #print axioms bytesOf_stateOf
-#print axioms parent_refines_bytes
 #print axioms level_loop_unfold
 #print axioms level_body_finish
 #print axioms level_loop_finish

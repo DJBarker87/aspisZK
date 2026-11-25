@@ -37,7 +37,7 @@ theorem parent_not_leaf_or_derivation (guess : State)
     (salt : Fin Round163.N → State) (i : Fin Round163.N) :
     Fixed.nodeAddress guess 0 ≠ Round166.leafAddress salt i ∧
     Fixed.nodeAddress guess 0 ≠ Round163.address i := by
-  have length : (Fixed.nodeAddress guess 0).length = 65 := by
+  have length : (Fixed.nodeAddress guess 0).length = 66 := by
     simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
   constructor <;> intro eq <;> have lengths := congrArg List.length eq
   · rw [length,Round166.leafAddress_length] at lengths; omega
