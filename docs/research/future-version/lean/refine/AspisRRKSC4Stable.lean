@@ -34,7 +34,8 @@ attribute [local instance] Classical.propDecidable
   let top := AspisRR.RoundKS70.top path child H
   have topRead : Read v.1 top := reads top (AspisRR.RoundKS70.top_mem path child H)
   have topTarget : AspisRR.RoundKS60.nodeCTarget j frame = some (H top) := by
-    rw [AspisRR.RoundKS70.top_output]
+    change AspisRR.RoundKS60.nodeCTarget j frame = some (H (AspisRR.RoundKS70.top path child H))
+    rw [AspisRR.RoundKS70.top_output path child H]
     exact target.trans (congrArg some fold.symm)
   have topCut : Read (cut v.1 frame) top := (read_cut_iff _ _ _).mpr
     (AllAddressCollisionTrace.parsed_target_after iv AspisRR.RoundKS60.nodeCTarget H v.1 Q
