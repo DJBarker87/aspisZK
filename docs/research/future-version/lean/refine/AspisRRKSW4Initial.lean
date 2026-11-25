@@ -76,8 +76,8 @@ theorem initial_erased_decodes {M Cv : Type} {L : Nat}
         TranscriptView.liftChallenge
           (p.σ 0 (Hb (squeezeA p (Hb a))), Hb (advanceA p (Hb a)))) := by
     have hm := BackgroundOutputMap.bfollow_map
-      (fun ch => (FS.emptyPrefix pub, TranscriptView.Message.initial root,
-        TranscriptView.liftChallenge ch))
+      (fun ch => ((FS.emptyPrefix pub, TranscriptView.Message.initial root,
+        TranscriptView.liftChallenge ch) : JointTranscriptView.Output M Cv L))
       (fun x bs => (p.σ 0 (bs.headD default), x)) (traceFrom bt init) own [] T
     rw [hf] at hm
     exact hm
@@ -89,7 +89,9 @@ theorem initial_erased_decodes {M Cv : Type} {L : Nat}
     (tableBefore emptyTable tr init.toBytes) (traceFrom tr init.toBytes)
   refine ⟨_, [], _, hdu.trans (DecoderStateList.lift_of_decode _ init T own [] g hdi), ?_⟩
   rw [DecoderStateList.lifted_follow]
-  rw [← RawBoundedTrace.traceFrom_trace L tr ⟨init, can⟩]
+  have ht := RawBoundedTrace.traceFrom_trace L tr (⟨init, can⟩ : CanonicalAddressEmbedding.AddrC L)
+  change traceFrom bt init = RawBoundedTrace.trace L (traceFrom tr init.toBytes) at ht
+  rw [ht] at hfi
   exact hfi
 
 #print axioms initial_erased_decodes
