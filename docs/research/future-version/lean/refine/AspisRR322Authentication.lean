@@ -75,13 +75,13 @@ theorem leaf_path_authentication (node : NodeAddress)
   · exact Or.inr coll
 
 
-/-- The source height follows from the actual emitted model code, independently of answers. -/
+/-- The source height follows from the authored model code, independently of answers. -/
 theorem callN_heights (node : NodeAddress) (tape : Nat → State) (seed : Fin 1)
     (x : Public) (h : History) (H : Bytes → State) :
     Round89.SourceHeights (eval H (callCodeN node tape seed x h)).2.privateRun := by
   by_cases pub : Round84.SourcePublic x
   · simpa only [callCodeN,publishedCode,published_eval,codeAt,jointCode,if_pos pub,joint_eval,
-      Round163Core.publish,Round320.replay] using
+      Round163Core.publish,Round320.replay,Round89.SourceHeights,SRun.eventAt] using
       joint_heights node (Round196.saltsN tape h) (Round196.baseN h.replies.length) H x 18 rfl
   · intro done id t n e root hit
     simp [callCodeN,publishedCode,published_eval,codeAt,jointCode,pub,eval,
@@ -98,11 +98,11 @@ theorem genNK_historical_path (node : NodeAddress)
     ∃ path : Path (BinMultiproof.slots 18 l.position),
       RoundKS28.fold (childrenNode node) path (H l.address) H = l.root ∧
       RecordedInputs H (eval H (erase (genNK node tape C D d))).1 (fullTrace node H path l.address) := by
-  obtain ⟨tail,prefix⟩ := genNK_visit_shared_log node tape C D d H v member
+  obtain ⟨tail,hpref⟩ := genNK_visit_shared_log node tape C D d H v member
   have emb : ∀ q ∈ Round321.sharedLog node v.publicInput v.history v.call.privateRun,
       q ∈ (eval H (erase (genNK node tape C D d))).1 := by
     intro q hq
-    rw [← congrArg Prod.fst (run_projection H (genNK node tape C D d)),prefix]
+    rw [← congrArg Prod.fst (run_projection H (genNK node tape C D d)),hpref]
     exact List.mem_append_left _ hq
   have consistent : ∀ q ∈ Round321.sharedLog node v.publicInput v.history v.call.privateRun,
       q.2 = H q.1 := fun q hq => FS.eval_consistent H _ q (emb q hq)
