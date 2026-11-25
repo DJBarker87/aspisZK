@@ -549,3 +549,84 @@ packaged for the soundness lane's X20 environment (14bd4af052e); new immutable d
 Fo6NnPKyNY1Kp6Sv1ix8p9icRD4frwqVXkxFiXUk9Qpv; devnet run 7 passed. This is now the wallet, client and verifier source
 of record (replacing 881b95545d0 for the client and wallet). The soundness proofs about the deployed verifier's node
 calls are still owed; nothing is claimed for them yet.
+
+## 34. An observed honest spend counts as one unit of attacker work (owner, 25 November, in the privacy lead's session, relayed)
+
+Question put to the owner as one ruling for both proof lanes (privacy and redirect resistance): how should an honest
+spend that the attacker observes be counted? Option 1, as one unit of attacker work; option 2, as a separate budget.
+The privacy lead recommended option 1 and the soundness lead agreed. The owner answered "1".
+
+Decision: in the security contract's accounting, each honest spend the attacker observes counts as one unit of attacker
+work, alongside each hash query and each submitted proof. The contract itself (D4) is unchanged.
+
+Why it was asked: each observed honest spend gives the attacker a fixed charge that does not depend on the attacker's
+own work. In the one-call privacy bound that charge is 2^-108, which is 0.0039 in units of 2^-100. For redirect
+resistance there is no number yet. Without the ruling, a many-spend figure would hold only up to a bounded number of
+observed spends.
+
+Limits:
+- It is an accounting rule, not a credit. The per-call charges still have to be proved, with their numbers.
+- A charge above one unit per call fails the 100-bit line and returns to the owner.
+- No many-spend privacy theorem exists yet.
+
+## 35. The security contract stays as written, and the campaign theorem has priority (owner, 25 November, in the privacy lead's session, relayed)
+
+Put to the owner: a comparison of two contracts, contract 1 being the contract as written (D4: a submitted proof
+counts as one unit of attacker work). Owner: "contract 1 seems sensible". Then: "ok lets prioritise this canmpaign,
+give it more resources". Decision: D4 is unchanged; the campaign theorem under D4 is the first call on workers and
+on the build host. A statement under the hash-work metric may be compiled only as a separately labelled interim
+result.
+
+## 36. Bar for putting this version on main (owner, 25 November, in the privacy lead's session, relayed)
+
+Owner: "how close are we to be able to put this version to main? to do so i want everything apart from the rust to
+lean done, so happy for everything to be proved in theory". Decision: the bar for main is that the theory is
+complete at the model level; the Rust-to-Lean links may remain open and are stated as open. Model theorems are
+labelled as model theorems.
+
+## 37. Repository organisation and visibility (owner, 25 November, in the privacy lead's session, relayed)
+
+Owner: "once teh repo is reorganised so we';re all singing from the same hymnsheet you cna manke ot public again".
+To the privacy lead's recommended method (the published branches are main and one integration branch holding the
+files the research artefact needs; other branches are removed from the repository only after a complete, verified
+private archive exists; no history is rewritten and nothing is force-pushed): "go with your recommenadtion". On
+where the archive lives: "i mean cant we have a forked private repo on github and just clean up the current one".
+Decision: conditional. Visibility changes only after the integration branch holds the unified module selection, the
+leads' rebuild checks pass, and one build from a fresh clone passes. No branch is removed before the owner has seen
+the exact list.
+
+## 38. The paper's author contact line stays as written (owner, 25 November, in the privacy lead's session, relayed)
+
+To the question whether the contact address in paper/aspis-formalization/aspis-formalization.tex stays: "gmail is
+fione". Scope: that one line in that file.
+
+## 39. The self-check term must be proved zero in the model (owner, 25 November, in the privacy lead's session, relayed)
+
+Question: must the self-check term be proved zero inside the model before privacy counts as done in theory? The
+privacy lead recommended yes. Owner: "yes".
+
+## 40. One bounded investigation of the expensive public self-check (owner, 25 November, in the privacy lead's session, relayed)
+
+To the offer of one bounded investigation of whether the two cheap guards imply the expensive public self-check:
+"yes definitely worth it". Scope: the investigation only. Removing the check is not authorised by this item.
+
+## 41. Stronger model allowed for the four campaign links (owner, 25 November, in the privacy lead's session, relayed)
+
+Covered by the same answer as the method in item 37, "go with your recommenadtion": the stronger worker model may
+be used for the four links of the campaign chain.
+
+## 42. Remove the legacy prover from the live tree and rename the misnamed crate (owner, 25 November, in the soundness lead's session, relayed)
+
+Owner: "remove and rename, put it into archive if its the v5". Context: at the pinned source the earlier grinding
+prover (crates/aspis-prover: state_only_spend.rs, state_only_good_spend.rs, pow.rs) sits next to the code the wallet
+spend runs, which lives in the crate named aspis-r1-cost-probe.
+
+Not yet carried out. Facts read from the pinned source by the landing lead:
+- crates/aspis-prover holds several generations (modules named v5, v6, v7, v8, r0, r11 to r17, and the state-only
+  family). The grinding prover is the state-only line, not the modules named v5, so the condition "if its the v5"
+  is put back to the owner as a question: archive every generation that is off the spend path.
+- The crate aspis-r1-cost-probe is in the on-chain verifier's build. A rename may change the deployed verifier's
+  bytes; that is to be measured before it is scheduled.
+- It is a source change, so a new pin. Gates for the archive step: the spend path builds and its tests pass; the
+  client and on-chain emissions are byte-identical; the deployable verifier and Pool builds are byte-identical to
+  the pin record.
