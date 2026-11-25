@@ -1,0 +1,318 @@
+environment	module	headline	file	commit	sha256	header	axioms	axiom_receipt
+code	ValidJoin49ay	I3.validCov_join49_literal	evidence/pv-i3-20261118/lean/ValidJoin49ay.lean	84d7fb237ab	9ed5742d6a0e08cbc38d05a0120cf412401dbf6f275d448e545d64fb594daeeb	"theorem validCov_join49_literal {E C D : Type} [Field E]
+    (std : I2.StdRangeInclusiveContains) (contents : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
+    (optU32 : I1.StdOptionEqU32) (trailing : StdU16TrailingZerosAdopted16Nov)
+    (platform : I1.PlatformWord64)
+    (pivot : Fin 10 → Bool) (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
+    (base : Subfield QM31Exact) (rep : _root_.Equiv Q4 QM31Exact) (ext : _root_.Equiv E5 E)
+    (payment : Payment32) (compiled : I1.Compilation)
+    (queryPoint : Nat → QM31Exact × QM31Exact) (foldPoint : Nat → E × E)
+    (s : CallInputs21 C D) (store : Store)
+    (sp : DigestPublic)
+    (shape : PTOP.TraceReadsP.TerminalShape pivot g)
+    (added_public49 : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic
+      (publicOf32 payment compiled) = Aeneas.Std.Result.ok sp)
+    (added_shift49 : PublicShiftOn10_45 g.shift)
+ :
+    ValidCovTarget46 pivot g base rep ext payment compiled (indexOf47 compiled) (modelVariantOf48 payment) queryPoint foldPoint s store sp"	[propext, Classical.choice, Quot.sound, alloc.vec.Vec.reserve, core.array.Array.map, core.num.U16.count_ones, core.num.U16.trailing_zeros, core.slice.Slice.chunks, core.slice.iter.Chunks, core.ops.range.Range.contains, core.ops.range.RangeInclusive.contains, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt, core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]	code/repairs/HEADLINE-AXIOMS.tsv
+code	ComposeDegree42	I3.composeFinalV_degree42	evidence/pv-i3-20261118/lean/ComposeDegree42.lean	84d7fb237ab	9cc29fa46619e50e88a9dbc9a32096db4aab12723f0b7ec77e746dcbb52d63f8	"theorem composeFinalV_degree42 {E C D : Type} [Field E]
+    (pivot : Fin 10 → Bool) (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
+    (base : Subfield QM31Exact) (rep : _root_.Equiv Q4 QM31Exact) (ext : _root_.Equiv E5 E)
+    (queryPoint : Nat → QM31Exact × QM31Exact) (foldPoint : Nat → E × E)
+    (s : CallInputs21 C D) (store : Store) (sp : DigestPublic)
+    (platform : I1.PlatformWord64) (variant : transport.Variant)
+    (added_record : OraclePublicRecord42 g variant) :
+    ComposeFinalVDegree40 pivot g base rep ext queryPoint foldPoint s store
+      (terminal40 (terminalTransport42 base (canonicalEmbedding42 base)) sp)"	[propext, Classical.choice, Quot.sound, core.num.U16.count_ones, core.num.U16.trailing_zeros]	code/repairs/HEADLINE-AXIOMS.tsv
+code	Never38m	I3.checks_never_fire38	evidence/pv-i3-20261118/lean/Never38m.lean	84d7fb237ab	f6e9f9df3b9db1885a6b2ab4408e4144beebfd2ee73c81bbc9b45280f6071e96	"theorem checks_never_fire38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31ReturnsOld)
+    (t2 : StdMemTakeArrVecM31ReturnsOld) (t3 : StdMemTakeVecQM31ReturnsOld) (tf : StdArrayTryFromVecAdopted16Nov)
+    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
+    (trailing : StdU16TrailingZerosAdopted16Nov) (asSlice : StdVecAsSliceQM31Adopted16Nov)
+    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32)
+    (mapRowG : MapRows35) (cloneRow : StdRangeCloneUsize19) (optEq : StdOptionEqQM31)
+    {H C T2 T1 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
+    (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2) (store : StateOnlyMaskNonceStore T1)
+    (payment : Payment32) (compiled : I1.Compilation) (hcomp : CompileReturn32 payment compiled)
+    (pub : r0.Public) (hpub : pub = publicOf32 payment compiled) (variant : transport.Variant)
+    (attempt : aspis_prover.state_only_entropy.StateOnlyAttemptSecrets) (hash : H)
+    (binding : Array U8 32#usize) (ctx : aspis_core.state_only_hiding.StateOnlyHidingContext) (ns0 ns1 : T1)
+    (reserved : aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets) (material : StateOnlyMaskMaterial)
+    (noised_c1 noised_c11 : aspis_statement.state_only_trace.StateOnlyTraceFoundation) (val1 : AppliedStateOnlyMasks)
+    (val2 : Array U16 64#usize) (val3 : alloc.vec.Vec aspis_core.field.QM31) (val4 g h1p : Array aspis_core.field.QM31 1024#usize)
+    (hres : aspis_prover.state_only_entropy.StateOnlyAttemptSecrets.reserve_and_build_pool_v1_pair_forest_mask_material_v1_with_digest
+      dg store attempt hash binding ctx ns0 = ok (core.result.Result.Ok (reserved, material), ns1))
+    (hcl : aspis_statement.state_only_trace.StateOnlyTraceFoundation.Insts.CoreCloneClone.clone compiled.semantic_c1 = ok noised_c1)
+    (happ : apply_pool_v1_pair_forest_mask_material_v1 noised_c1 material = ok (core.result.Result.Ok val1, noised_c11))
+    (hmask : aspis_statement.pool_v1.pair_forest_hiding.pool_v1_pair_forest_copy_active_row_masks_v1
+      = ok (core.result.Result.Ok val2))
+    (hd : aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets.derive_pool_v1_pair_forest_zero_factor_d_with_digest dg reserved hash ctx
+      = ok (core.result.Result.Ok val3))
+    (htf : Array.Insts.CoreConvertTryFromVecVec.try_from alloc.alloc.Global 1024#usize val3 = ok (core.result.Result.Ok val4))
+    (hg : core.array.from_fn 1024#usize
+      (prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st) val1.g = ok g)
+    (hh : core.array.from_fn 1024#usize
+      (prover.prove_masked_with_attempt.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st) val1.h1_padding = ok h1p) :
+    -- (C1) padding site
+    (alloc.vec.Vec.len val1.g = 1024#usize ∧ alloc.vec.Vec.len val1.h1_padding = 1024#usize ∧
+      prover.count_inactive_balanced (Array.to_slice noised_c11.c1) val2 = ok 16#usize ∧
+      prover.count_inactive_balanced (Array.to_slice val1.mask_only_c1) val2 = ok 10#usize ∧
+      prover.inactive_sum_k (Array.to_slice val4) val2 = ok aspis_core.field.QM31.ZERO ∧
+      prover.inactive_sum_k (Array.to_slice g) val2 = ok aspis_core.field.QM31.ZERO ∧
+      prover.inactive_sum_k (Array.to_slice h1p) val2 = ok aspis_core.field.QM31.ZERO) ∧
+    -- (C2) helper public site
+    (∀ c1 : Array (alloc.vec.Vec aspis_core.field.M31) 26#usize,
+      core.array.from_fn 26#usize
+        (host_semantic.build_with_material.closure.Insts.CoreOpsFunctionFnMutTupleUsizeVecM31 dg
+          (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (noised_c11, val1.mask_only_c1) = ok c1 →
+      host_semantic.noncanonical_inputs c1 val4 g = ok false) ∧
+    -- (C3) padding application, helper length, helper sum (in `build_with_helper_mode`)
+    (∀ (lam chi : aspis_core.field.QM31), CanonQM31 lam → CanonQM31 chi →
+      ∀ (hv : alloc.vec.Vec aspis_core.field.QM31),
+      (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg
+        (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)).call_once
+        (compiled, pub) (lam, chi) = ok (core.result.Result.Ok hv) →
+      ∀ (s4 : Slice aspis_core.field.QM31) (back : Slice aspis_core.field.QM31 → alloc.vec.Vec aspis_core.field.QM31),
+      lift (alloc.vec.Vec.deref_mut hv) = ok (s4, back) →
+      ∀ (s6 : Slice aspis_core.field.QM31) (r7 : core.result.Result Unit StateOnlyMaskBuildError),
+      apply_pool_v1_pair_forest_h1_padding_mask_v1 s4 (Array.to_slice h1p) = ok (r7, s6) →
+      ∀ (s7 : Slice aspis_core.field.QM31), alloc.vec.Vec.as_slice alloc.alloc.Global (back s6) = ok s7 →
+      ∀ (r9 : core.result.Result (Array aspis_core.field.QM31 1024#usize) core.array.TryFromSliceError),
+      core.array.TryFromSharedArraySlice.try_from 1024#usize s7 = ok r9 →
+      r7 = core.result.Result.Ok () ∧
+      ∃ a : Array aspis_core.field.QM31 1024#usize, r9 = core.result.Result.Ok a ∧
+        ∀ (o : Option aspis_core.field.QM31) (b : Bool),
+          aspis_statement.state_only_semantic.state_only_copy_helper_sum (Array.to_slice a) = ok o →
+          core.cmp.PartialEq.ne.trait_default
+            (core.option.Option.Insts.CoreCmpPartialEqOption aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31) o
+            (some aspis_core.field.QM31.ZERO) = ok b → b = false) ∧
+    -- (C4) from the `Ok` return of `build_with_material`
+    (∀ (sp : SemanticPublic), r0.Public.semantic pub = ok sp →
+      ∀ (built : host_semantic.BuiltSemantics H) (commitments be' : prover.Backend H),
+      host_semantic.build_with_material dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) pub compiled
+        noised_c11 val1.mask_only_c1 val4 g h1p commitments hash variant = ok (core.result.Result.Ok built, be') →
+      (∀ (v1 : alloc.vec.Vec aspis_core.field.QM31), Array.index_usize built.columns 26#usize = ok v1 →
+        ∀ (o : Option aspis_core.field.QM31) (b : Bool),
+          aspis_statement.state_only_semantic.state_only_copy_helper_sum (alloc.vec.Vec.deref v1) = ok o →
+          prover.is_some_zero o = ok b → b = true) ∧
+      ∃ (dc : Array aspis_core.field.QM31 1024#usize) (total q0 q1 q2 q3 s1 s2 : aspis_core.field.QM31)
+      (tr : r1_wire.SemanticTranscript H) (out : alloc.vec.Vec U8),
+      host_semantic.rows_mask_sum built.columns = ok total ∧
+      transport.Variant.coefficients aspis_core.field.QM31.Insts.CoreMarkerCopy variant val4 = ok dc ∧
+      host_semantic.side_fold dc 0#usize = ok q0 ∧ aspis_core.field.QM31.mul_m31 q0 512#u32 = ok q1 ∧
+      aspis_core.field.QM31.add total q1 = ok s1 ∧ host_semantic.side_fold dc 1#usize = ok q2 ∧
+      aspis_core.field.QM31.mul_m31 q2 512#u32 = ok q3 ∧ aspis_core.field.QM31.add s1 q3 = ok s2 ∧
+      (∀ base : Nat → QM31Exact,
+        (∑ a ∈ Finset.range 512, (actualTerminalPolynomial sp built.columns built.challenges (selectorLine
+          (suffixBase base 0#u32 (U32.wrapping_sub 9#u32 0#u32) (I2.usizen9 a) (U32.wrapping_sub 9#u32 0#u32).val)
+          (0#u32).val)).eval 0) +
+        ∑ a ∈ Finset.range 512, (actualTerminalPolynomial sp built.columns built.challenges (selectorLine
+          (suffixBase base 0#u32 (U32.wrapping_sub 9#u32 0#u32) (I2.usizen9 a) (U32.wrapping_sub 9#u32 0#u32).val)
+          (0#u32).val)).eval 1 = 0) ∧
+      ((∀ x, Relation.ReflTransGen (Step34 dg (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+          (tr, out, (built.columns, pub, built.challenges, built.challenges.eta, dc),
+            Array.repeat 10#usize aspis_core.field.QM31.ZERO, s2, 0#u32) x →
+          NoFireAt34_r35 dg (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) built.columns pub built.challenges built.challenges.eta dc x) ∧
+        ∃ (pF : Array aspis_core.field.QM31 10#usize) (rF : aspis_core.field.QM31)
+          (tF : r1_wire.SemanticTranscript H) (oF : alloc.vec.Vec U8),
+          host_sumcheck.prove_sumcheck dg
+            (host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutTupleShared6ArrayQM3110ResultQM31Error dg
+              (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+            tr out s2 (built.columns, pub, built.challenges, built.challenges.eta, dc) = ok (.Ok (pF, rF), tF, oF) ∧
+          (∀ q ∈ pF.val, CanonQM31 q) ∧ CanonQM31 rF ∧
+          ∃ base : Nat → QM31Exact,
+            (∀ i, i < 10 → (selectorLine base 9 i).eval (absQM31 pF[9]!) = absQM31 pF[i]!) ∧
+            absQM31 rF = (roundOracleTerm(sp, built.columns, built.challenges, built.challenges.eta, dc, base, 9#u32)).eval
+              (absQM31 pF[9]!)))"	[propext, Classical.choice, Quot.sound, zeroize.Zeroizing, alloc.collections.TryReserveError, core.mem.take, zeroize.Zeroizing.new, Array.Insts.CoreConvertTryFromVecVec.try_from, Array.Insts.ZeroizeZeroize.zeroize, alloc.vec.Vec.as_slice, alloc.vec.Vec.dedup, alloc.vec.Vec.reserve, alloc.vec.Vec.try_reserve_exact, core.array.Array.map, core.num.U16.count_ones, core.num.U16.trailing_zeros, core.result.Result.unwrap_or_else, core.slice.Slice.chunks, core.slice.Slice.sort_unstable, core.slice.iter.Chunks, zeroize.Zeroize.Blanket.zeroize, core.ops.range.Range.contains, core.ops.range.RangeInclusive.contains, zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref, zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref, zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize, alloc.vec.Vec.Insts.CoreDefaultDefault.default, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt, core.ops.range.Range.Insts.CoreCloneClone.clone, core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]	code/repairs/HEADLINE-AXIOMS.tsv
+code	Reach38k	I3.entry_sumcheck_corollary38	evidence/pv-i3-20261118/lean/Reach38k.lean	84d7fb237ab	66c3046a751823f3369aa2af850a17bf60c059295b590118cf440d41d9f1a725	"theorem entry_sumcheck_corollary38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecReserveContents)
+    (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
+    (trailing : StdU16TrailingZerosAdopted16Nov) (asSlice : StdVecAsSliceQM31Adopted16Nov)
+    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32)
+    (mapRowG : MapRows35) (cloneRow : StdRangeCloneUsize19)
+    {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
+    (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
+    (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
+    (hspend : SpendInputPair28 pub compiled)
+    (sp : SemanticPublic) (hsp : r0.Public.semantic pub = ok sp)
+    (noised_c1 noised : aspis_statement.state_only_trace.StateOnlyTraceFoundation)
+    (material : StateOnlyMaskMaterial) (applied : AppliedStateOnlyMasks)
+    (d g h1p : Array aspis_core.field.QM31 1024#usize) (built : host_semantic.BuiltSemantics H) (commitments be' : prover.Backend H)
+    (hcl : aspis_statement.state_only_trace.StateOnlyTraceFoundation.Insts.CoreCloneClone.clone compiled.semantic_c1 = ok noised_c1)
+    (hap : apply_pool_v1_pair_forest_mask_material_v1 noised_c1 material = ok (core.result.Result.Ok applied, noised))
+    (hpad : ∀ r, r < 1024 → CanonQM31 h1p.val[r]!)
+    (hbm : host_semantic.build_with_material dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) pub compiled
+      noised applied.mask_only_c1 d g h1p commitments hash variant = ok (core.result.Result.Ok built, be')) :
+    ∃ (dc : Array aspis_core.field.QM31 1024#usize) (total q0 q1 q2 q3 s1 s2 : aspis_core.field.QM31)
+      (tr : r1_wire.SemanticTranscript H) (out : alloc.vec.Vec U8),
+      host_semantic.rows_mask_sum built.columns = ok total ∧
+      transport.Variant.coefficients aspis_core.field.QM31.Insts.CoreMarkerCopy variant d = ok dc ∧
+      host_semantic.side_fold dc 0#usize = ok q0 ∧ aspis_core.field.QM31.mul_m31 q0 512#u32 = ok q1 ∧
+      aspis_core.field.QM31.add total q1 = ok s1 ∧ host_semantic.side_fold dc 1#usize = ok q2 ∧
+      aspis_core.field.QM31.mul_m31 q2 512#u32 = ok q3 ∧ aspis_core.field.QM31.add s1 q3 = ok s2 ∧
+      (∀ base : Nat → QM31Exact,
+        (∑ a ∈ Finset.range 512, (actualTerminalPolynomial sp built.columns built.challenges (selectorLine
+          (suffixBase base 0#u32 (U32.wrapping_sub 9#u32 0#u32) (I2.usizen9 a) (U32.wrapping_sub 9#u32 0#u32).val)
+          (0#u32).val)).eval 0) +
+        ∑ a ∈ Finset.range 512, (actualTerminalPolynomial sp built.columns built.challenges (selectorLine
+          (suffixBase base 0#u32 (U32.wrapping_sub 9#u32 0#u32) (I2.usizen9 a) (U32.wrapping_sub 9#u32 0#u32).val)
+          (0#u32).val)).eval 1 = 0) ∧
+      ((∀ x, Relation.ReflTransGen (Step34 dg (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+          (tr, out, (built.columns, pub, built.challenges, built.challenges.eta, dc),
+            Array.repeat 10#usize aspis_core.field.QM31.ZERO, s2, 0#u32) x →
+          NoFireAt34_r35 dg (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) built.columns pub built.challenges built.challenges.eta dc x) ∧
+        ∃ (pF : Array aspis_core.field.QM31 10#usize) (rF : aspis_core.field.QM31)
+          (tF : r1_wire.SemanticTranscript H) (oF : alloc.vec.Vec U8),
+          host_sumcheck.prove_sumcheck dg
+            (host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutTupleShared6ArrayQM3110ResultQM31Error dg
+              (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+            tr out s2 (built.columns, pub, built.challenges, built.challenges.eta, dc) = ok (.Ok (pF, rF), tF, oF) ∧
+          (∀ q ∈ pF.val, CanonQM31 q) ∧ CanonQM31 rF ∧
+          ∃ base : Nat → QM31Exact,
+            (∀ i, i < 10 → (selectorLine base 9 i).eval (absQM31 pF[9]!) = absQM31 pF[i]!) ∧
+            absQM31 rF = (roundOracleTerm(sp, built.columns, built.challenges, built.challenges.eta, dc, base, 9#u32)).eval
+              (absQM31 pF[9]!))"	[propext, Classical.choice, Quot.sound, alloc.collections.TryReserveError, core.mem.take, alloc.vec.Vec.as_slice, alloc.vec.Vec.dedup, alloc.vec.Vec.reserve, alloc.vec.Vec.try_reserve_exact, core.array.Array.map, core.num.U16.count_ones, core.num.U16.trailing_zeros, core.result.Result.unwrap_or_else, core.slice.Slice.chunks, core.slice.Slice.sort_unstable, core.slice.iter.Chunks, core.ops.range.Range.contains, core.ops.range.RangeInclusive.contains, alloc.vec.Vec.Insts.CoreDefaultDefault.default, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt, core.ops.range.Range.Insts.CoreCloneClone.clone, core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]	code/repairs/HEADLINE-AXIOMS.tsv
+code	CompilerRowBindEntry32b	I3.bind_entry32	evidence/pv-i3-20261118/lean/CompilerRowBindEntry32b.lean	84d7fb237ab	4387ed397100f19158e2f39feeb59ba8a927b0b9ad40ad1d1ad46417df07f91d	"theorem bind_entry32 (payment : Payment32) (compiled : I1.Compilation) (directory : std.path.PathBuf)
+    (keys : Array (Array Std.U8 32#usize) 8#usize) (v : RealR1_client.publication.Publication)
+    (h : publication_binding.prove_payment_for_publication_os payment compiled directory keys
+      = ok (core.result.Result.Ok v)) :
+    RealR1_client.publication.prove_for_publication_os (publicOf32 payment compiled) compiled directory keys
+        = ok (core.result.Result.Ok v) ∧
+    AttemptRan28 prover.HostSha256.Insts.Aspis_coreDigestDigest32
+      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      (aspis_prover.state_only_entropy.NonceLedger.Insts.Aspis_proverState_only_hidingStateOnlyMaskNonceStore
+        aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind)
+      (publicOf32 payment compiled) compiled transport.Variant.S2 ()"	[propext, Classical.choice, Quot.sound, aspis_prover.host_hashv, prover.r1p_verdict_or_reject, zeroize.Zeroizing, alloc.collections.TryReserveError, core.mem.take, getrandom_1.error.Error, std.fs.File, std.path.Path, std.path.PathBuf, zeroize.Zeroizing.new, Array.Insts.CoreConvertTryFromVecVec.try_from, Array.Insts.ZeroizeZeroize.zeroize, BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from, Pair.Insts.CoreCmpPartialEqPair.ne, Slice.Insts.CoreCmpPartialEqArray.eq, Slice.Insts.CoreCmpPartialEqArray.ne, alloc.vec.Vec.as_slice, alloc.vec.Vec.dedup, alloc.vec.Vec.into_boxed_slice, alloc.vec.Vec.reserve, alloc.vec.Vec.try_reserve_exact, core.array.Array.map, core.io.error.Error, core.num.U16.count_ones, core.num.U16.trailing_zeros, core.num.U32.reverse_bits, core.option.Option.as_ref, core.result.Result.unwrap_or_else, core.slice.Slice.sort_unstable, zeroize.Zeroize.Blanket.zeroize, aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.create, aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.directory_status, aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.into_fs, zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut, zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref, zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref, zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut, zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize, alloc.vec.Vec.Insts.CoreDefaultDefault.default, aspis_prover.state_only_entropy.OsEntropy.Insts.Aspis_proverState_only_entropyEntropySource.fill, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.already_exists, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.create_dir_all, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.create_new, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.error_kind, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.is_dir, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.not_a_directory, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.sync_dir, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.sync_file, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.write_all, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, std.path.PathBuf.Insts.CoreConvertAsRefPath.as_ref, core.io.error.ErrorKind.Insts.CoreCloneClone.clone, core.iter.traits.iterator.Iterator.any.default, core.ops.range.Range.Insts.CoreCloneClone.clone]	code/repairs/HEADLINE-AXIOMS.tsv
+code	ModelJoin39a	I3.hpre_join39	evidence/pv-i3-20261118/lean/ModelJoin39a.lean	84d7fb237ab	7db2cf14f2bb3b6faaa9b85f74d25a3ad632ff049899caca58cca44da2ff6cc9	"theorem hpre_join39 {F : Type} [Field F] (base : Subfield F)
+    (embedding : Embedding39 F base) (platform : I1.PlatformWord64)
+    (payment : Payment32) (compiled : I1.Compilation)
+    (hcompile : CompileReturn32 payment compiled) :
+    preOf39 embedding compiled ∈ typedColumns base"	[propext, Classical.choice, Quot.sound, core.array.Array.map, core.slice.Slice.chunks, core.slice.iter.Chunks, core.ops.range.Range.contains, core.ops.range.RangeInclusive.contains, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt, core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]	code/repairs/HEADLINE-AXIOMS.tsv
+compose	ComposeFinalWr	PTOP.ComposeReplayX.compose_finalW	lean/ComposeFinalWr.lean	47a33a7680e	1b9e3f39f56abd14592c42b4505f0efd2b25698c7ef446b0c975cfa2f61e8a66	"theorem compose_finalW {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+    (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+    (words : CanonicalWords18 base) (ext : E5 ≃ₑ E)
+    (tower : TowerBasis base) (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F)
+    (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool)
+    (data : Nat → AttemptData) (publicInput : AspisRR.Public) (history : AspisRR.History)
+    (domain queryPoint : Nat → F × F) (foldPoint : Nat → E × E) (earlyGuard : List Q4 → Bool)
+    (traceGuard guard4 : PublicChallenges7 → Bool)
+    -- (X) public-record shape of g (linking lane): the actual L52e is built from these
+    (terminalShape : TraceReadsP.TerminalShape pivot g)
+    (Code : Finset (Fin 10 → Bool)) (hfacts : FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+    (store : Store) (sigma : ↥(sourceShared35 T52e store) → State)
+    {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+    -- (I) input validity of the public input
+    (guard : sourcePublicCheck publicInput = true)
+    -- (X) public-record transcriptions of g
+    (w26 : ∀ x, g.w 26 x = 0)
+    -- (X) the base-valued trace (witness) columns
+    (hpre : pre ∈ typedColumns base)
+    -- (X) fixed-domain statements (linking lane), stage-free
+    (geometry : GeoPoint52 g base queryPoint) (chart : ChartPoint52 domain queryPoint)
+    -- (X) prover-correctness statements
+    (degree : ∀ c, specPassT pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint T52e store c)
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) →
+      terminalDegree terminal (issued42 g R52e ext queryPoint foldPoint T52e store c))
+    (valid : PTOP.ComposeFinalW.validCov pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint T52e store)
+      (CovPrefix37 T52e store) (fun tc => ¬ poleTC45 T52e store R52e pre index variant tc)
+      (W42 pivot g R52e ext pre index variant queryPoint foldPoint T52e store))
+    (epsChk : ℚ)
+    (hChk : ∀ j : Fin 8, mass (uniform : JointTape22 (TCs42 T52e store) (JIndex33 (guarded33 T52e store) → State)
+        (TRIndex33 (guarded33 T52e store) → State) → ℚ) (fun x => CheckedCut45 T52e store sigma j.val x) ≤ epsChk)
+    (observe : Observation31 (Pi × List (Bytes × State)) → Prop) :
+    let v"	[propext,Classical.choice,Quot.sound]	compose/U-HEADLINE-AXIOMS.json
+compose	ComposeReplayXvr	PTOP.ComposeReplayX.compose_finalX	lean/ComposeReplayXvr.lean	47a33a7680e	1467f6b537c365bd5d2ecca81cde87950d9bd533ed443b415c604b621495bcbb	"theorem compose_finalX {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+    (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+    (words : CanonicalWords18 base) (ext : E5 ≃ₑ E)
+    (tower : TowerBasis base) (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F)
+    (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool)
+    (data : Nat → AttemptData) (publicInput : AspisRR.Public) (history : AspisRR.History)
+    (domain queryPoint : Nat → F × F) (foldPoint : Nat → E × E) (earlyGuard : List Q4 → Bool)
+    (traceGuard guard4 : PublicChallenges7 → Bool)
+    -- (X) public-record shape of g (linking lane): the actual L52e is built from these
+    (terminalShape : TraceReadsP.TerminalShape pivot g)
+    (Code : Finset (Fin 10 → Bool)) (hfacts : FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+    (store : Store) (sigma : ↥(sourceShared35 T52e store) → State)
+    {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+    -- (I) input validity of the public input
+    (guard : sourcePublicCheck publicInput = true)
+    -- (X) public-record transcriptions of g
+    (w26 : ∀ x, g.w 26 x = 0)
+    -- (X) the base-valued trace (witness) columns
+    (hpre : pre ∈ typedColumns base)
+    -- (X) fixed-domain statements (linking lane), stage-free
+    (geometry : GeoPoint52 g base queryPoint) (chart : ChartPoint52 domain queryPoint)
+    -- (X) prover-correctness statements
+    (degree : ∀ c, specPassT pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint T52e store c)
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) →
+      terminalDegree terminal (issued42 g R52e ext queryPoint foldPoint T52e store c))
+    (valid : CausalWitness20V.validClear pivot base (ConcreteSources.aSource base 10)
+      (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal
+      (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+      (issued42 g R52e ext queryPoint foldPoint T52e store)
+      (fun tc => ¬ poleV T52e store R52e pre index variant tc)
+      (W42 pivot g R52e ext pre index variant queryPoint foldPoint T52e store))
+    (epsChk : ℚ)
+    (hChk : ∀ j : Fin 8, mass (uniform : JointTape22 (TCs42 T52e store) (JIndex33 (guarded33 T52e store) → State)
+        (TRIndex33 (guarded33 T52e store) → State) → ℚ) (fun x => CheckedCut45 T52e store sigma j.val x) ≤ epsChk)
+    (observe : Observation31 (Pi × List (Bytes × State)) → Prop) :
+    let v"	[propext,Classical.choice,Quot.sound]	compose/U-HEADLINE-AXIOMS.json
+compose	ComposeStop46P	PTOP.ComposeStop46P.total_numeric46	lean/ComposeStop46P.lean	47a33a7680e	ca842b6bfe5d4c6ab0c8bb31cc445dd681cdf93d81903d2e09856bfbc445e967	"theorem total_numeric46 :
+    (1 : ℚ) / 2^109 ≤ 8 * (((4096 * fibre45 : ℕ) : ℚ) / (256^32 : ℕ)) ∧
+    8 * (((4096 * fibre45 : ℕ) : ℚ) / (256^32 : ℕ)) ≤ 1 / 2^109 + 1 / 2^137"	[propext,Classical.choice,Quot.sound]	compose/U-HEADLINE-AXIOMS.json
+compose	ComposeInterface21P	PVSim.Causal.class_count21	lean/ComposeInterface21P.lean	47a33a7680e	0ea1fd90be1de82972e26a05848aad6ad1fc9c06aadc981dcb7f98f996b0616c	"theorem class_count21 : Fintype.card Refusal21 = 9 ∧ Fintype.card Terminal21 = 20 ∧
+    Fintype.card PathClass21 = 30"	[propext,Classical.choice,Quot.sound]	compose/U-HEADLINE-AXIOMS.json
+compose	ComposeWidths35P	PTOP.ComposeWidths35P.different_kinds35	lean/ComposeWidths35P.lean	47a33a7680e	0378d4b6834df8016fc26e49f567e56641ff168de65b0012b2aae925b81b3059	"theorem different_kinds35 (P : Nat) (publicWidth : P % 4 = 0)
+    (k l : Kind35) (a b : Bytes) (ha : Shape35 P k a) (hb : Shape35 P l b)
+    (different : k ≠ l) : a ≠ b"	[propext,Classical.choice,Quot.sound]	compose/U-HEADLINE-AXIOMS.json
+compose	ComposeReplayXuo	PTOP.ComposeReplayX.replayLogX_member	lean/ComposeReplayXuo.lean	47a33a7680e	56a3aa455e832819a3ba82a3a01a45c23ae34a6deeec969a5bbb4e7c5f798c2e	"theorem replayLogX_member {C D : Type} {s : CallInputs21 C D} {store : Store}
+    {sigma : ↥(sourceShared35 s store) → State}
+    (t : Fin 8 → Slice38 s store) (G : Glob38 s store sigma (rhoT38 s store t))
+    (k : Nat) (st : Store)
+    (reached : Reached35 (sourceHash35 s store (cut38 store) (replay38 s store G.g) sigma) s 8 0 store k st)
+    (pub : Publication) (q : Stage27 (sourceHash35 s store (cut38 store) (replay38 s store G.g) sigma)
+      (attemptInput27 (sourceHash35 s store (cut38 store) (replay38 s store G.g) sigma) s k st)
+      (attemptData7 (backbone21 s).data k st) pub) :
+    let H"	[propext,Classical.choice,Quot.sound]	compose/U-HEADLINE-AXIOMS.json
+compose	FieldInstanceW	FieldInstanceW.instW	lean/FieldInstanceW.lean	47a33a7680e	775eb72ea60ca20a78668935e58f89698299d4000c319ad0988bfd8429312d21	def instW (pivot : Fin 10 → Bool) (hpi : pivot ∈ R0P.copyInactiveRows.image TraceModelP.physicalRow)	[propext,Classical.choice,Quot.sound]	compose/U-HEADLINE-AXIOMS.json
+spec	PivotInstanceTop	PTOP.SpecAttemptPivot.top_code_pivot	lean/PivotInstanceTop.lean	9c0df5bf43e	35f1bf50d261ed6fb403201c22a4d0c891ac779fa958ab25f5d90a5696c2877c	"theorem top_code_pivot {pv : Fin 10 → Bool} {Iss Code : Finset (Fin 10 → Bool)}
+    (facts : DomainInactiveFacts pv Iss Code)
+    (aSource : A →+ Columns F 10) (bSource : B →+ Columns F 10)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → Ch → F)
+    (issued : C → Public F E Ch 10 m nq) (hI : ∀ i, (issued i).inactive = Iss) :
+    (∀ i, ¬ PTOP.SpecAttempt.geo (issued i) ∧
+      (geo (allTrue : Fin 10 → Bool) (issued i) ↔ geoRest (issued i))) ∧
+    Set.range (PTOP.LateRowsPivot.balancedAt (F"	[propext, Classical.choice, Quot.sound]	evidence/pv-ptheory-20261118/pivot/AXIOMS-PIVOT2.txt
+spec	SearchRankIsLinearRank	PTOP.SearchRank.searchColumns_rank_eq	lean/SearchRankIsLinearRank.lean	9c0df5bf43e	25ea70d30a0721380b99be1bdbe343b7a39ffb6f4ff00bb7a40e98b6222f1545	"theorem searchColumns_rank_eq (cols : List (Fin rows → k)) :
+    (searchColumns cols).rank = finrank k (Submodule.span k {v | v ∈ cols})"	[propext, Classical.choice, Quot.sound]	evidence/pv-ptheory-20261118/pivot/AXIOMS-PIVOT4.txt
+spec	GuardChartPivot	PTOP.GuardChartPivot.chart_rank	lean/GuardChartPivot.lean	9c0df5bf43e	b6752eaf381a0d8e2229efb488d0307951a2c8c4bdad75992c8cff66147384d9	"theorem chart_rank [Fintype C] (S : Finset R) (d : R) (hd : d ∈ S) (raw : R → C → K) :
+    Module.finrank K (LinearMap.range (functionals S raw)) = (chartMatrix raw S d).rank"	[propext, Classical.choice, Quot.sound]	evidence/pv-ptheory-20261118/pivot/AXIOMS-PIVOT3.txt
+spec	GuardChartPivot	PTOP.GuardChartPivot.support_transpose	lean/GuardChartPivot.lean	9c0df5bf43e	b6752eaf381a0d8e2229efb488d0307951a2c8c4bdad75992c8cff66147384d9	"theorem support_transpose (I S : Finset R) (hS : S ⊆ I) (raw : R → C → K) (m : R → K)
+    (hm0 : ∀ r ∈ I, r ∉ S → m r = 0) (hsum : ∑ r ∈ S, m r = 0) (c : C → K) (k : C) :
+    ∑ r ∈ I, raw r k * m r = ∑ r ∈ S, (raw r k - c k) * m r"	[propext, Classical.choice, Quot.sound]	evidence/pv-ptheory-20261118/pivot/AXIOMS-PIVOT3.txt
+spec	GuardChartSubblock	PTOP.GuardChartPivot.subblock_surjective	lean/GuardChartSubblock.lean	9c0df5bf43e	c69731d5c474ad4ff9ab4218d05287c04025ba32e2a48441566e6167b200826d	"theorem subblock_surjective [Fintype C] (S : Finset R) (d : R) (hd : d ∈ S) (Rs : Finset R)
+    (hR : Rs ⊆ S.erase d) (raw : R → C → K)
+    (hrank : (shiftMatrix raw Rs d).rank = Fintype.card C) :
+    (chartMatrix raw S d).rank = Fintype.card C ∧ Function.Surjective (functionals S raw)"	[propext, Classical.choice, Quot.sound]	evidence/pv-ptheory-20261118/pivot/AXIOMS-PIVOT4.txt
+spec	GuardChartSubblock	PTOP.GuardChartPivot.G4aAt_full_carrier_surjective	lean/GuardChartSubblock.lean	9c0df5bf43e	c69731d5c474ad4ff9ab4218d05287c04025ba32e2a48441566e6167b200826d	"theorem G4aAt_full_carrier_surjective (g : GuardMatrices f K E) (pivotRow : Fin 1024)
+    (raw : Fin 1024 → Fin 94 → K) (hE : PaddingEntriesAreChart g pivotRow raw)
+    (hI : PaddingRowsInjective g) (I : Finset (Fin 1024)) (hpivot : pivotRow ∈ I)
+    (hrows : ∀ j, g.paddingRows j ∈ I) (h : G4aAt pivotRow g) :
+    Function.Surjective (functionals I raw)"	[propext, Classical.choice, Quot.sound]	evidence/pv-ptheory-20261118/pivot/AXIOMS-PIVOT4.txt
+spec	EarlyTraceGuard	PTOP.GuardChartPivot.early_guard_of_full_guard	lean/EarlyTraceGuard.lean	9c0df5bf43e	a2fd69747f033cd29b7e8e3deced1d997540248f212e4a3a7773d02aae49ae8f	"theorem early_guard_of_full_guard {N n : ℕ} (h : n ≤ N) {S S' A A' : Finset R} (hS : S ⊆ S')
+    (hA : A ⊆ A') (hdisj : Disjoint S' A') (raw : R → Fin N → K)
+    (hfull : EarlyTraceGuard N le_rfl S S' A A' raw) : EarlyTraceGuard n h S S' A A' raw"	[propext, Classical.choice, Quot.sound]	evidence/pv-ptheory-20261118/pivot/AXIOMS-PIVOT4.txt
+spec	LaneAcceptEquality	PTOP.GuardChartPivot.lane_accept_iff_rank_eq	lean/LaneAcceptEquality.lean	9c0df5bf43e	64dd1bb5bc52bd06a67f8d1452a8c7bdd2541d3c494c1541b0ee2a5a455a7d9c	"theorem lane_accept_iff_rank_eq {n : ℕ} {S S' A A' : Finset R} (hS : S ⊆ S') (hA : A ⊆ A')
+    (hdisj : Disjoint S' A') (raw : R → Fin n → K) :
+    (n ≤ Module.finrank K (LinearMap.range (functionalsF S A raw)) ∨
+      Module.finrank K (LinearMap.range (functionalsF S A raw)) =
+        Module.finrank K (LinearMap.range (functionalsF S' A' raw))) ↔
+    Module.finrank K (LinearMap.range (functionalsF S A raw)) =
+      Module.finrank K (LinearMap.range (functionalsF S' A' raw))"	[propext, Classical.choice, Quot.sound]	evidence/pv-ptheory-20261118/pivot/AXIOMS-PIVOT4.txt
