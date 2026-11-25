@@ -9,6 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortBatchDraft
+open OraclePortAllSelectedRecoveryC6
 open AspisOneTx AspisR33 AspisR33.Run
 open AspisRR.Round226 AspisRR.Round228 AspisRR.Round320 AspisRR.Round322
 open AspisRR.Round324 AspisRR.Round325
@@ -61,8 +62,9 @@ theorem indexed_terminal_replay (node : NodeAddress) {n k : Nat} (tape : Nat →
     apply FS.eval_consistent H (erase (genNK node tape C D d)) av
     rw [← congrArg Prod.fst (run_projection H (genNK node tape C D d)),
       (blocks_run node tape C D d H).1,split]
-    simp only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc]
-    exact List.mem_append_left _ (show av ∈ pre.flatMap KBlk.log ++ (L ++ V) from hav)
+    change av ∈ pre.flatMap KBlk.log ++ L ++ V at hav
+    simpa only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc] using
+      (List.mem_append_left (post.flatMap KBlk.log) hav)
   have replay : eval (Semantics.oracle z) (HitMass.verifier D d inp) = (V,true) := by
     calc
       _ = eval H (HitMass.verifier D d inp) := by
@@ -74,14 +76,17 @@ theorem indexed_terminal_replay (node : NodeAddress) {n k : Nat} (tape : Nat →
         rw [List.map_append]
         exact List.mem_append_right _ ha
       _ = _ := actual
-  simpa only [Semantics.terminal,AspisRR.experiment,eval_bind,eval,List.nil_append,
-    z,submissionObservation,replay] using And.intro rfl (rfl : (true:Bool) = true)
+  have inputEq : z.2.1.1.forgery = inp := rfl
+  change (Semantics.terminal D d z).1 = V ∧ (Semantics.terminal D d z).2.2 = true
+  simp only [Semantics.terminal,AspisRR.experiment,eval_bind,eval,List.nil_append,
+    List.append_nil,inputEq,replay]
 
 /-- The node-parametric semantic recovery step needed before a scalar residual
 estimate: each authenticated leaf is historically known or a terminal preimage.
 Acceptance and the replay acceptance are local event antecedents. -/
 theorem information_or_terminal (node : NodeAddress) (D : LiteralByteProtocol.Decoder)
-    (z : Round56.Observation) (p : Parsed) (q : Fin 22 → Fin 262144)
+    (z : Round56.Observation) (H : Bytes → State)
+    (consistent : ∀ av ∈ z.1, av.2 = H av.1) (p : Parsed) (q : Fin 22 → Fin 262144)
     (kind k : Nat) (v : Invocation SRun) (id : CommitmentId) (t : Tree)
     (event pos : Nat) (l : Leaf)
     (candidate : Semantics.Candidate node D z p q kind k v)
@@ -110,7 +115,8 @@ theorem information_or_terminal (node : NodeAddress) (D : LiteralByteProtocol.De
     have mem := reads (leaf p kind pos) List.mem_cons_self
     have logged := List.mem_of_getElem? read.choose_spec.choose_spec.choose_spec.choose_spec.2.2
     have label : Semantics.oracle z l.address = l.label :=
-      OracleProgramReplay.oracleOf_pair _ _ _ logged
+      (OracleProgramReplay.oracleOf_eq H z.1 consistent l.address
+        (List.mem_map.mpr ⟨(l.address,l.label),logged,rfl⟩)).trans (consistent _ logged).symm
     rw [address] at label
     simpa only [Semantics.terminal,AspisRR.experiment,HitMass.original_eval,
       eval_bind,eval,List.nil_append,label] using mem
