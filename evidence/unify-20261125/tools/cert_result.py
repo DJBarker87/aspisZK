@@ -10,6 +10,7 @@ diff=table('HEADLINE-DIFF-cert.tsv');after=table('HEADLINES-AFTER-cert.tsv');mea
 comparison=f'headline statements changed: {headers}; headline axiom lists changed: {axioms}' if measured==11 else f'headline statement/axiom comparison: UNMEASURED {11-measured}/11; source headers changed: {headers}; measured axiom changes: {axioms}'
 new_forks=len(failed & {r['module'] for r in modules+prereqs})
 headline=f'certificate layer: {c} compiled / {f} failed / {b} blocked of 236; forks found: {new_forks} new (3 inherited); {comparison}'
+headline+='; axiom rendering changes: '+str(sum(r['axiom_rendering_changed']=='true' for r in diff))+' (whitespace only)'
 resource=json.loads((e/'RESOURCE-cert.json').read_text());validation=json.loads((e/'VALIDATION-cert.json').read_text());closure=table('CLOSURE-cert.tsv')[0]
 for name,key in [('MANIFEST.tsv','first_manifest_sha256'),('ORDER.tsv','first_order_sha256'),('LEDGER.tsv','first_ledger_sha256')]:assert hashlib.sha256((e/name).read_bytes()).hexdigest()==validation[key],name
 complete=c==236 and all(r['module'] in accepted for r in prereqs) and measured==11

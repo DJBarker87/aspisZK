@@ -358,3 +358,13 @@ via cert_audit_repair.sh. Use unique cert-audit-option-* receipts, unchanged
 5G/6G -M5000 caps, and collect with DONE-cert-audit-repair. These are changed
 sources; no project module is rebuilt. Preserve all ten original diagnostics.
 The correction is outside the checked certificate root dependency closure.
+
+The actual correction was staged by cert_audit_stage.py from a committed git
+archive under the lane's audit-fix-repo. AUDIT-REPAIRS-cert.tsv pins all ten
+old/new hashes; staging checked both before replacing the active wrappers.
+INITIAL_SOURCE_REVISION retains the controller's original source stamp, while
+SOURCE_REVISION records the audit correction for its new receipts. The focused
+and joint correction receipts both passed; no per-root source was recompiled
+once accepted. RECIPE-CHECK-cert.json retains the original 3573-source export
+receipt and adds the ten-wrapper git-object delta check. Imports and declared
+statements are unchanged, so the certificate-root closure check is reused.

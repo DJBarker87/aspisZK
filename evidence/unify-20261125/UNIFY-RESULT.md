@@ -1,4 +1,4 @@
-certificate layer: 6 compiled / 0 failed / 230 blocked of 236; forks found: 0 new (3 inherited); headline statement/axiom comparison: UNMEASURED 11/11; source headers changed: 0; measured axiom changes: 0
+certificate layer: 236 compiled / 0 failed / 0 blocked of 236; forks found: 0 new (3 inherited); headline statements changed: 0; headline axiom lists changed: 0; axiom rendering changes: 11 (whitespace only)
 
 unified build: 3286 modules, 3286 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: 0; headline axiom lists changed: 0
 
@@ -573,80 +573,155 @@ Retained lane: OFFLOADS/codex-pv-unify-20261125, reached as BUILD_USER@BUILD_HOS
 
 ## CERTIFICATE LAYER
 
-certificate layer: 6 compiled / 0 failed / 230 blocked of 236; forks found: 0 new (3 inherited); headline statement/axiom comparison: UNMEASURED 11/11; source headers changed: 0; measured axiom changes: 0
+certificate layer: 236 compiled / 0 failed / 0 blocked of 236; forks found: 0 new (3 inherited); headline statements changed: 0; headline axiom lists changed: 0; axiom rendering changes: 11 (whitespace only)
 
-Tool record, nothing proved. This is a resource-paused continuation, not a
-completed certificate recompile. The 3286 accepted first-walk modules, manifest,
-order and ledger are unchanged. Their objects are used by reference; none was
-recompiled. Every new accepted receipt was committed before ACK.
+Tool record, nothing proved. The certificate walk and all eleven headline audits are complete. The 3286 accepted first-walk modules, manifest, order and ledger remain
+byte-identical. Their compiled objects were reused by reference. Every new
+accepted receipt was committed before ACK; no accepted compile was repeated.
 
 Selection 3812eb406d8 was read from git objects, without checkout or merge.
-The table has 12182 distinct module names across 12184 rows (two existing
-emission alternatives). All 236 added privacy-only blob hashes match their
-commit:source_path bindings at 931f76314fe. The 37 relabelled rows retain their
-previous source bytes. MANIFEST-cert.tsv and ORDER-cert.tsv are the extension.
+It contains 12182 distinct module names across 12184 rows (two pre-existing
+emission alternatives). All 236 new privacy-only blobs match their selected
+commit:path SHA-256 at 931f76314fe. The 37 relabelled rows keep the same source.
+MANIFEST-cert.tsv and ORDER-cert.tsv extend the original walk.
 
-LEAD TO CONFIRM: the promised import condition does not hold. Initial imports
-outside the extension and first walk are exactly AspisRR149Addressing,
-AspisRR151Cells and AspisRR151Path. Their selected transitive closure needs 51
-additional prerequisites (37 shared, 14 sound-only), all pinned and hash-matched
-in MANIFEST-cert-prereqs.tsv. IMPORTS-cert.tsv records every edge. Every import
-is now resolved to an extension source, selected prerequisite, accepted
-first-walk object, or pinned library. All 236 additions are root-reachable.
-SELECTION-UPDATES-cert.tsv proposes the 14 transitive sound-only-to-shared
-relabels, with unchanged path/commit/hash, for the selection owner. No binding
-was replaced by a privacy copy and no shared source was patched.
+Initial imports outside the 236 and first walk were AspisRR149Addressing,
+AspisRR151Cells and AspisRR151Path. Their closure requires 51 additional
+selected prerequisites (37 shared, 14 sound-only), pinned and hash-matched in
+MANIFEST-cert-prereqs.tsv. The lead explicitly confirmed these soundness
+bindings on 25 November; no privacy copy replaces them. Every import resolves
+to an extension module, selected prerequisite, accepted first-walk module or
+pinned library. All 236 additions are root-reachable. Keep the 14 proposed
+sound-only-to-shared relabels in SELECTION-UPDATES-cert.tsv for the selection
+owner; those administrative changes retain their path, commit and hash.
 
-UNIFY-DIFF-cert.tsv compares the seven additional shared differences:
-AspisRR142Modes, AspisRR145Coupling, AspisRR146Core, AspisRR148OffAlias,
-AspisRR149Graphs, AspisRR150Path, AspisRR151Path. All seven differ only in imports;
-nonimport code and theorem headers match. Earlier comparisons remain in
-UNIFY-DIFF.tsv. No new compiler fork has been observed in the accepted prefix;
-the remaining modules have not been tested. The three inherited codec forks
-remain under U4. No proof repair, added premise, named draft row or axiom was
-introduced in this continuation.
+The seven further byte differences (AspisRR142Modes, AspisRR145Coupling,
+AspisRR146Core, AspisRR148OffAlias, AspisRR149Graphs, AspisRR150Path,
+AspisRR151Path) are import-only with identical nonimport code and theorem
+headers, recorded in UNIFY-DIFF-cert.tsv. Earlier comparisons remain in
+UNIFY-DIFF.tsv. No shared source was patched. The three inherited duplicate
+codec-name forks remain under U4. No certificate proof repair, added premise,
+named draft row or axiom was introduced.
 
-HEADLINES-BEFORE-cert.tsv contains all eleven full source declaration headers
-and the packaged AXIOMS.tsv record at 931f76314fe. Each packaged list is
-propext, Classical.choice, Quot.sound. AUDIT-TARGETS.tsv was also read; eight
-headline pairs are absent from that wider inventory, so AXIOMS.tsv supplies
-their explicit packaged audit record. The conditional native headline is
-declared in AspisPrivacyCertificate63_65r and audited through
-AspisPrivacyCertificate63_67z; both bindings are recorded.
+HEADLINES-BEFORE-cert.tsv holds the eleven complete source declaration headers
+and packaged AXIOMS.tsv records at 931f76314fe. AUDIT-TARGETS.tsv was also read;
+eight headline pairs are absent from that wider inventory, so their explicit
+packaged AXIOMS.tsv entries supply BEFORE. Each packaged axiom list is
+propext, Classical.choice, Quot.sound. HEADLINES-AFTER-cert.tsv records actual
+#check and #print axioms output from accepted unified audit receipts, with a
+HEADLINE-DIFF-cert.tsv row per headline. Full statement text is in those tables.
+The conditional native headline is declared in AspisPrivacyCertificate63_65r;
+its audit root is AspisPrivacyCertificate63_67z.
 
-HEADLINES-AFTER-cert.tsv and HEADLINE-DIFF-cert.tsv have one row per headline.
-Every source header is unchanged. All eleven unified #check/axiom measurements
-are explicitly UNMEASURED because the resource pause prevents their roots from
-being built. They are never counted as unchanged axiom lists. Their committed
-joint and per-root audit sources are ready for the remaining walk.
-
-| Headline | Declaring file | BEFORE commit | AFTER measurement |
+| Headline | Declaring file | AFTER status | Axioms |
 |---|---|---|---|
-| privacy_final62 | `lean/AspisPrivacyCertificate62w22.lean` | `931f76314fe` | UNMEASURED |
-| privacy_final62_distinct | `lean/AspisPrivacyCertificate62w24.lean` | `931f76314fe` | UNMEASURED |
-| b1_finite62 | `lean/AspisPrivacyCertificate62t1.lean` | `931f76314fe` | UNMEASURED |
-| lawFinite62 | `lean/AspisPrivacyCertificate62t2.lean` | `931f76314fe` | UNMEASURED |
-| extended_approxW62 | `lean/AspisPrivacyCertificate62j.lean` | `931f76314fe` | UNMEASURED |
-| wholeCallCover62 | `lean/AspisPrivacyCertificate62q1.lean` | `931f76314fe` | UNMEASURED |
-| classMap_count62 | `lean/AspisPrivacyCertificate62u0.lean` | `931f76314fe` | UNMEASURED |
-| privacy_final58 | `lean/AspisPrivacyCertificate58eP.lean` | `931f76314fe` | UNMEASURED |
-| privacy_native_final65_distinct_conditional | `lean/AspisPrivacyCertificate63_65r.lean` | `931f76314fe` | UNMEASURED |
-| common_inventory_impossible66 | `lean/AspisPrivacyCertificate63_66l.lean` | `931f76314fe` | UNMEASURED |
-| wallet_numeric_charged67 | `lean/AspisPrivacyCertificate63_67v.lean` | `931f76314fe` | UNMEASURED |
+| privacy_final62 | `lean/AspisPrivacyCertificate62w22.lean` | measured | [propext, Classical.choice, Quot.sound] |
+| privacy_final62_distinct | `lean/AspisPrivacyCertificate62w24.lean` | measured | [propext, Classical.choice, Quot.sound] |
+| b1_finite62 | `lean/AspisPrivacyCertificate62t1.lean` | measured | [propext, Classical.choice, Quot.sound] |
+| lawFinite62 | `lean/AspisPrivacyCertificate62t2.lean` | measured | [propext, Classical.choice, Quot.sound] |
+| extended_approxW62 | `lean/AspisPrivacyCertificate62j.lean` | measured | [propext, Classical.choice, Quot.sound] |
+| wholeCallCover62 | `lean/AspisPrivacyCertificate62q1.lean` | measured | [propext, Classical.choice, Quot.sound] |
+| classMap_count62 | `lean/AspisPrivacyCertificate62u0.lean` | measured | [propext, Classical.choice, Quot.sound] |
+| privacy_final58 | `lean/AspisPrivacyCertificate58eP.lean` | measured | [propext, Classical.choice, Quot.sound] |
+| privacy_native_final65_distinct_conditional | `lean/AspisPrivacyCertificate63_65r.lean` | measured | [propext,  Classical.choice,  Quot.sound] |
+| common_inventory_impossible66 | `lean/AspisPrivacyCertificate63_66l.lean` | measured | [propext,  Classical.choice,  Quot.sound] |
+| wallet_numeric_charged67 | `lean/AspisPrivacyCertificate63_67v.lean` | measured | [propext, Classical.choice, Quot.sound] |
 
-ROOTS.tsv retains its original rows and adds the eleven certificate headline
-rows (nine roots), also isolated in ROOTS-cert.tsv. Every root uses the manifest
-mapping to one logical source root. Ordered LEAN_PATH is: certificate objects;
-first-walk objects by reference; Cli, batteries, Qq, aesop, proofwidgets,
-importGraph, LeanSearchClient, plausible, mathlib package objects; x20 Aeneas
-objects. BUILD.md gives the exact ordered paths, root list and reconstruction
-commands. stage_all.py exported all 3573 sources from the recording git snapshot
-and checked their hashes, without running Lean or exporting project objects.
-The fresh recipe includes both headline audits; it was not executed in this
-pass because first-walk accepted compiles must not repeat.
+Source statement differences: 0. Measured axiom-list differences: 0. Axiom rendering differences: 11.
 
-The mandated checker ran once on the nine certificate roots at source snapshot
-`a8818a56a02f48174279a2597396dbcf222b35a2`. Its three summary lines are:
+PTOP.AspisPrivacyCertificate62.privacy_final62:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.privacy_final62_distinct:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.b1_finite62:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.lawFinite62:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.extended_approxW62:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.wholeCallCover62:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.classMap_count62:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate58eP.privacy_final58:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.privacy_native_final65_distinct_conditional:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.common_inventory_impossible66:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+PTOP.AspisPrivacyCertificate62.wallet_numeric_charged67:
+
+```text
+axiom rendering only (names and order unchanged)
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+ROOTS.tsv retains its original prefix and adds eleven certificate headline
+rows (nine roots); ROOTS-cert.tsv isolates them. BUILD.md supplies the roots,
+source staging and exact ordered LEAN_PATH: certificate objects; first-walk
+objects by reference; Cli, batteries, Qq, aesop, proofwidgets, importGraph,
+LeanSearchClient, plausible, mathlib package objects; x20 Aeneas objects.
+Library/toolchain pins are unchanged. The source-only reconstruction export
+checked all 3573 selected hashes and includes both audit roots. It contains
+zero project objects. Its complete fresh-build recipe was supplied without
+replaying the 3286 accepted first-walk compiles.
+
+The mandated source checker ran once on the nine certificate roots at
+`a8818a56a02f48174279a2597396dbcf222b35a2`. Its three summary lines were:
 
 ```text
 commit a8818a56a02f48174279a2597396dbcf222b35a2: roots 9, closure modules found 2306
@@ -655,44 +730,41 @@ AMBIGUOUS (more than one copy): 1438
 ```
 
 Checker exit 3, wall 55.219 s, peak RSS 145792 KiB, swap 0.
-CLOSURE.tsv preserves the first-walk row and adds this certificate row;
-CLOSURE-cert.tsv isolates it. The exit reflects repository-wide alternative
-copies; MISSING is zero. SELECTED-CLOSURE-cert.tsv records the unique source
-mapping per certificate root. Subsequent evidence-only commits do not change
-the checked Lean sources, so the unchanged checker is not repeated.
+CLOSURE.tsv retains the first-walk row and adds this extension; CLOSURE-cert.tsv
+isolates it. Exit 3 reports repository-wide alternative copies. MISSING is 0;
+SELECTED-CLOSURE-cert.tsv records the runner's unique selected source graph.
+No root or dependency source changed after that check, so it was not repeated.
+Only audit wrappers outside the checked root closure were corrected.
 
-| New target | Exit | Wall s | Peak RSS KiB | Swap |
+Selected prerequisites: 51 compiled / 0 failed / 0 blocked of 51.
+Certificate targets use the packaged -M5000 recipe; selected prerequisites
+use -M5500. Each passed turn.sh in its own MemoryHigh=5G, MemoryMax=6G,
+MemorySwapMax=0 scope, one target at a time. LEDGER-cert.tsv records exact
+normalized commands, source revisions/hashes, exits, wall, RSS and swap.
+Accepted source/audit targets: 289; target wall sum 1081.68 s; peak target RSS 4717112 KiB; swap 0.
+
+| Controller | Exit | Wall s | Peak RSS KiB | Swap |
 |---|---:|---:|---:|---:|
-| AspisPrivacyInstance48P | 0 | 3.26 | 4353944 | 0 |
-| AspisPrivacyCertificate56aP | 0 | 3.57 | 4308260 | 0 |
-| AspisPrivacyCertificate62aa | 0 | 1.19 | 1632016 | 0 |
-| AspisPrivacyCertificate62ac | 0 | 1.07 | 1176864 | 0 |
-| AspisPrivacyCertificate62h0 | 0 | 1.73 | 3184336 | 0 |
-| ComposeReplayXvs | 0 | 2.35 | 4369920 | 0 |
-| AspisRR128HiddenHistoryTransport | 0 | 1.31 | 1740176 | 0 |
+| cert-controller | 1 | 140.66 | 4369920 | 0 |
+| cert-resume1-controller | 0 | 3200.82 | 4717112 | 0 |
 
-Selected prerequisites: 1 compiled / 0 failed / 50 resource-blocked of 51.
-Certificate calls use the packaged -M5000 recipe; selected prerequisites use
-the unification -M5500 recipe. Each passes turn.sh in a separate MemoryHigh=5G,
-MemoryMax=6G, MemorySwapMax=0 scope, one target at a time. LEDGER-cert.tsv holds
-the exact normalized command, source revision/hash and resource receipt.
-The controller's 1G/2G scope exited 1 after 140.66 s, peak RSS 4369920 KiB, swap 0, because its next runner failed the disk preflight. Short capped
-status/transfer calls did not capture individual wall/RSS; that limitation is
-explicit in RESOURCE-cert.json and is not inferred as a compile receipt.
+The initial controller paused at U5's disk guard before cert-0008 invoked Lean;
+that was no compiler failure or memory kill. The lead restored capacity by
+hard-linking identical snapshot sources, with nothing deleted. Resume preflight
+reported 73467796 KiB free, above the unchanged 65011712 KiB floor. The resumed
+controller reused all seven accepted receipts/objects and scheduled only
+unattempted modules. No host file was deleted and no cap or threshold changed.
+Final free space: 74700451840 bytes.
+Short capped status/transfer calls did not capture individual wall/RSS;
+that historical metadata limitation is retained in RESOURCE-cert.json.
 
-LEAD RESOURCE ACTION NEEDED: U5 requires pausing below 65011712 KiB free.
-Before submission free space was 65910404 KiB; at the pause 64943000 KiB; latest recorded 64942764 KiB. The guard returned 94 before Lean was invoked for
-AspisPrivacyCertificate62ab (cert-0008); this is not a compiler failure or a
-memory kill. No target may run until the floor is restored. No host file or
-object was deleted, no cap or disk threshold was lowered, and no accepted
-compile was repeated. Capacity must be supplied under the binding disk rule.
+The first joint and nine per-root audit wrappers failed only on an unsupported
+pp.width option. FAILURES-cert.tsv retains their exact diagnostics; the raw
+outputs remain on the host. The option was removed from all ten wrappers and
+the generator. A smallest per-root audit then passed before the corrected joint
+audit. No successful project compile was repeated; these changed audit sources
+are the only Lean edits in this continuation. All eleven final measurements
+come from the accepted corrected joint audit.
 
-All sources, objects and raw receipts remain retained in
-OFFLOADS/codex-pv-unify-cert-20261125. The original controller and collector are
-stopped. After the lead resolves capacity, commit/deploy the current
-cert_launch.sh, select a fresh CERT_ROUND and unique launcher log, and resume
-the retained controller/collector. Its seven accepted objects are reused;
-AspisPrivacyCertificate62ab has no Lean receipt and is the next unattempted
-module. Finish the remaining 230 certificate modules and 50 prerequisites,
-then measure all eleven headlines and update this section. Do not repeat the
-completed source check unless Lean sources change.
+All sources, compiled objects and raw host receipts remain retained in
+OFFLOADS/codex-pv-unify-cert-20261125. The detached walk is DONE-cert and all receipt ACKs are complete.

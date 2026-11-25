@@ -237,3 +237,20 @@ The checked root/dependency closure is unchanged by these wrapper-only edits.
 A shared-host 8/8 admission saturation delayed ACK collection once; read-only
 inspection isolated an already successful receipt, and slots later cleared
 without any cap change, rerun, or replacement controller.
+
+Final certificate completion: all 236 certificate modules and all 51 selected
+soundness prerequisites have accepted hash-matched receipts, with zero source
+failures/blocked modules and zero new forks. All first-walk manifest/order/ledger
+bytes remain unchanged. Corrected audit receipts cert-audit-option-focused and
+cert-audit-option-joint passed in unchanged 5G/6G swap-0 scopes. The latter
+measures all eleven headlines: zero full source-header changes, zero axiom-name
+or order changes, eleven explicit whitespace-only axiom rendering differences.
+The original ten unsupported-option audit failures remain recorded separately.
+Only audit wrappers changed, outside the checked root/dependency source graph;
+CLOSURE-cert.tsv (MISSING 0, AMBIGUOUS 1438, exit 3) is reused without replay.
+The final controller resource row and metadata receipt are in LEDGER-cert.tsv:
+controller exit 0, 3200.82 s, peak RSS 4717112 KiB, swap 0. Final disk was
+74700451840 bytes free; 289 extension/audit objects retained. The 14 proposed
+selection relabels remain for the selection owner. No push, deletion, new
+premise, proof repair, memory retry, or first-walk replay occurred. The report
+and lead mirror are refreshed from the consolidated tables before final commit.

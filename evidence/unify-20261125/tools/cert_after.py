@@ -18,6 +18,7 @@ for r in before:
  changes=[]
  if h!=r['header']:changes.append('header\n'+''.join(difflib.unified_diff(r['header'].splitlines(True),h.splitlines(True),fromfile='BEFORE',tofile='AFTER')))
  if measured and names(r['axioms'])!=names(printed):changes.append('axioms\n'+r['axioms']+' -> '+printed)
+ if measured and names(r['axioms'])==names(printed) and r['axioms']!=printed:changes.append('axiom rendering only (names and order unchanged)\n'+r['axioms']+' -> '+printed)
  diffs.append(dict(headline=n,source_sha256_changed=str(r['sha256']!=q['sha256']).lower(),header_changed=str(r['header']!=h).lower(),axiom_list_changed=str(names(r['axioms'])!=names(printed)).lower() if measured else 'UNMEASURED',axiom_rendering_changed=str(r['axioms']!=printed).lower() if measured else 'UNMEASURED',diff='\n'.join(changes),status=status))
 for name,data in [('HEADLINES-AFTER-cert.tsv',rows),('HEADLINE-DIFF-cert.tsv',diffs)]:
  with (e/name).open('w') as f:
