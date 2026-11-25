@@ -8,7 +8,7 @@
 set -euo pipefail
 B="$(cd "$1" && pwd)"; O="$2"; [ ! -e "$O" ] || { echo "output directory must not exist"; exit 2; }
 cp -a "$B/.lake/build/lib/lean" "$O"; O="$(cd "$O" && pwd)"
-LEAN="$HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean"; [ -x "$LEAN" ]
+LEAN="${TOOLCHAIN_ROOT:?set TOOLCHAIN_ROOT to the directory holding bin/lean of the pinned release}/bin/lean"; [ -x "$LEAN" ]
 PK=""; for p in "$B"/.lake/packages/*/.lake/build/lib/lean; do PK="$PK:$p"; done
 cd "$B"
 for m in Aeneas/Data/Discriminant Aeneas/Data Aeneas; do
