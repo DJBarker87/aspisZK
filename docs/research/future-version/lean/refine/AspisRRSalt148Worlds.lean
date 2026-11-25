@@ -6,15 +6,16 @@ namespace AspisRR.RoundSalt148
 open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
 open AspisRR.RoundSalt2 AspisRR.RoundSalt17 AspisRR.RoundSalt144
 open AspisRR.RoundSalt145 AspisRR.RoundSalt147
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 
-def saltPairGood {n : Nat} (v : Values n) (j : Coord n) (r : State) : Prop :=
+def saltPairGood {n : Nat} (v : Values n) (j : RoundSalt147.Coord n) (r : State) : Prop :=
   Function.Injective v ∧ Function.Injective (Function.update v j r)
 
-private theorem update_exchange {n : Nat} (v : Values n) (j : Coord n) (r : State) :
+private theorem update_exchange {n : Nat} (v : Values n) (j : RoundSalt147.Coord n) (r : State) :
     Function.update (Function.update v j r) j (v j) = v := by
   funext l
   by_cases h : l = j
@@ -22,7 +23,7 @@ private theorem update_exchange {n : Nat} (v : Values n) (j : Coord n) (r : Stat
   · simp only [Function.update_of_ne h]
 
 /-- Both salt-collision complements are preserved by the coordinate exchange. -/
-theorem salt_pair_good_exchange {n : Nat} (v : Values n) (j : Coord n) (r : State) :
+theorem salt_pair_good_exchange {n : Nat} (v : Values n) (j : RoundSalt147.Coord n) (r : State) :
     saltPairGood (Function.update v j r) j (v j) ↔ saltPairGood v j r := by
   simp only [saltPairGood, update_exchange, and_comm]
 
