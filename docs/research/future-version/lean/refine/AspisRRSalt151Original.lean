@@ -95,6 +95,7 @@ theorem original_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData P
         rw [observed_salt_at D s hs] at he
         exact he
       simp only [ind,ite_eq_left win,ite_eq_left hs,ite_eq_left hp,ite_eq_left hit]
+      exact le_refl _
     · simp only [ind,ite_eq_right win]
       split <;> (try split) <;> (try split) <;> norm_num
   have good : installedMean (inventoryData D) p
@@ -109,7 +110,7 @@ theorem original_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData P
       installedMean (inventoryData D) p
         (fun s v r c z => ind (E s c z ∧ ¬ excluded s v (coordinate m k f i) r c)) +
         seedTwo n + saltTwo n + entropyTerm n := by
-    simpa only [p,E,mean_const,originalCandidateMass,seedTwo,saltTwo,
+    simpa only [p,E,AspisV8R19.OracleResampling.mean_const,originalCandidateMass,seedTwo,saltTwo,
       RoundSalt131.derivation_count,entropyTerm] using accounted
   linarith
 
