@@ -68,6 +68,7 @@ theorem campaign_recordedFails (node : NodeAddress)
       (RoundKS2.pre D (RoundKS14.decision verifyNode) A i [] []) H ha
     unfold recordedFails nodeFailsAt
     rw [hw]
+    rfl
   · simp [recordedFails,nodeFailsAt,view,ha]
 
 /-- Terminal failures reach the campaign union, including failures with reused roots. -/
