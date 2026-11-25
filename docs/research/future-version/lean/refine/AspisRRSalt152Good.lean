@@ -35,7 +35,8 @@ private theorem good_local_domination {Private : Type} {n : Nat} (D : OrderedDat
           if openingData shown m k f i z.2 ∧
               candidateHit parsedCandidates (v (coordinate m k f i)) z.2.2.2 then 1 else 0
         else 0 else 0) := by
-  rw [Round179.cached_program_law,Round179.cached_program_law]
+  conv_lhs => rw [Round179.cached_program_law]
+  conv_rhs => rw [Round179.cached_program_law]
   apply OracleProgramLawExt.lazyMean_le_of_eval
   intro H
   rw [Round179.cached_program_eval,Round179.cached_program_eval]
@@ -73,10 +74,10 @@ theorem terminal_good_bound {Private : Type} {n : Nat} (D : OrderedData Private)
       66/(2:ℚ)^256 + (8*n:Nat)*(Z:ℚ)/((2:ℚ)^256-1) + 2*Z/(2:ℚ)^256 := by
   have h := mean_mono (fun s => mean_mono (fun v => mean_mono
     (fun r => mean_mono (fun c => good_local_domination D shown s v r c m k f i post dec))))
-  have local : terminalGoodMass D shown m k f i post dec ≤
+  have dominated : terminalGoodMass D shown m k f i post dec ≤
       goodCandidateMass D shown m k f i post parsedCandidates := by
     simpa only [terminalGoodMass,installedMean,goodCandidateMass,reserved,mean_const] using h
-  exact local.trans (good_candidate_bound D shown factors m k f i post parsedCandidates base Z budget)
+  exact dominated.trans (good_candidate_bound D shown factors m k f i post parsedCandidates base Z budget)
 
 #print axioms terminal_good_bound
 end AspisRR.RoundSalt152
