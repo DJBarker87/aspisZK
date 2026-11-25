@@ -45,6 +45,30 @@ theorem selected_payload_swap {Private : Type} {n : Nat} (D : OrderedData Privat
         trace_payload, selectedPayload]
     · simp only [h0, h1, ite_false, familyAt, trace_payload, selectedPayload]
 
+private theorem replace_roots (b : Built) (f : Fin 3) (t : FamilyTrace)
+    (root : t.tree.2 = (familyAt b f).tree.2) :
+    rootsOf (replaceFamily b f t) = rootsOf b := by
+  by_cases h0 : f = 0
+  · subst f
+    simpa only [familyAt, replaceFamily, rootsOf, ite_true] using
+      congrArg (fun x => [x,b.second.tree.2,b.folded.tree.2] ++ b.received) root
+  · by_cases h1 : f = 1
+    · subst f
+      simpa only [familyAt, replaceFamily, rootsOf,
+        show (1 : Fin 3) ≠ 0 from by decide, ite_false, ite_true] using
+        congrArg (fun x => [b.first.tree.2,x,b.folded.tree.2] ++ b.received) root
+    · simpa only [familyAt, replaceFamily, rootsOf, h0, h1, ite_false] using
+        congrArg (fun x => [b.first.tree.2,b.second.tree.2,x] ++ b.received) root
+
+private theorem selected_trace_root (f : Fin 3) (pay : Nat → Bytes)
+    (v : Fin 262144 → State) (i : Fin 262144) (r : State) (H : Bytes → State)
+    (old : Function.Injective v) (fresh : Function.Injective (Function.update v i r)) :
+    (installedTrace f pay (Function.update v i r)
+      (H ∘ Equiv.swap (familyLeaf f pay v i.val).address
+        (familyLeaf f pay (Function.update v i r) i.val).address)).tree.2 =
+      (installedTrace f pay v H).tree.2 := by
+  exact congrArg Prod.fst (family_replay_swap f pay v i r [] (by simp) old fresh H)
+
 /-- All roots and received squeezes used to select openings are unchanged. -/
 theorem roots_swap {Private : Type} {n : Nat} (D : OrderedData Private)
     (v : Values n) (m : Fin n) (k : Fin 8) (f : Fin 3) (i : Fin 262144)
@@ -55,22 +79,11 @@ theorem roots_swap {Private : Type} {n : Nat} (D : OrderedData Private)
   have localNew : Function.Injective (Function.update (saltsAt v m k f) i r) := by
     rw [← salts_update_same]
     exact salts_injective _ fresh m k f
-  have eq := family_replay_swap f (selectedPayload D v m k f H) (saltsAt v m k f)
-    i r [] (by simp) (salts_injective v old m k f) localNew H
-  have root := congrArg Prod.fst eq
-  change (installedTrace f _ _ _).tree.2 = (installedTrace f _ _ _).tree.2 at root
+  have root := selected_trace_root f (selectedPayload D v m k f H) (saltsAt v m k f)
+    i r H (salts_injective v old m k f) localNew
   have family := congrArg (fun t : FamilyTrace => t.tree.2) (built_family D v m k f H)
-  rw [built_swap D v m k f i r H old fresh]
-  by_cases h0 : f = 0
-  · subst f
-    simp only [familyAt, ite_true] at family ⊢
-    simp only [rootsOf, root, ← family]
-  · by_cases h1 : f = 1
-    · subst f
-      simp only [show (1 : Fin 3) ≠ 0 from by decide, familyAt, ite_false, ite_true] at family ⊢
-      simp only [rootsOf, root, ← family]
-    · simp only [h0, h1, familyAt, ite_false] at family ⊢
-      simp only [rootsOf, root, ← family]
+  exact (congrArg rootsOf (built_swap D v m k f i r H old fresh)).trans
+    (replace_roots _ f _ (root.trans family.symm))
 
 /-- The precise published-opening event is preserved; no rejected attempt is
 required to hide a coordinate that it never publishes. -/
