@@ -89,7 +89,7 @@ theorem campaign_entries (node : NodeAddress) {n k : Nat} (tape : Nat → State)
   · rw [campaign_entry_blocks node tape C D d fallback H i hi,entries_get_view]
     simp only [List.flatMap_nil,List.nil_append]
     change _ = (blockBoundary (blocks node tape C D d H) i).map id
-    rw [Option.map_id]
+    simp only [Option.map_id,id_eq]
   · rw [List.getElem?_eq_none (by omega),List.getElem?_eq_none]
     simp only [List.length_map,entries_length,hk]
     omega
