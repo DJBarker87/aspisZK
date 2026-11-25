@@ -1,6 +1,6 @@
 # RR-KSC round 2: nodeC campaign transport
 
-Proved: d0 read budgets; conditional d1 pointwise transport, d2 counting bound, and d3 D4 with the displayed coefficients. Open: d4 ask/honest split and discharge of lane (c)'s single-pass target. Obligation advanced: the D4 campaign theorem. These are model theorems, not implementation refinement or a contract figure.
+Proved: d0 read budgets; conditional d1 pointwise transport, d2 counting bound, d3 D4 with the displayed coefficients, and d4 the ask/honest split. Open: lane (c)'s single-pass target, RR-LEAN's concrete origin correspondence, and a bound on its honest-read route mass. Obligation advanced: the D4 campaign theorem. These are model theorems, not implementation refinement or a contract figure.
 
 Recovery after restart: the retained Level, Budget, Reads and CampaignBudget sources match the build host sources and have clean exit-0 receipts. No surviving lane job was found. Their unchanged compiles were reused. Statement attempt `rr-ksc-statement-1` exited 1 during name resolution and is unfinished; it is not counted as compiled. Earlier elaboration attempts were replaced by the successful sources listed in the receipts.
 
@@ -50,9 +50,9 @@ theorem pre_budget_nodeC (D : LiteralByteProtocol.Decoder) (A : Adv) (k Q i : Na
       (eval H (pre D (decision separatedNode) A i [] [])).1.length ≤ Q + k * 1111
 ```
 
-The supporting declarations are `level_conservation_node`, `level_node`, `levels_node` in `AspisRRKSC2Level.lean`, `inPlace_bound_node`, `tail_bound_node`, `merged_bound_node` in `AspisRRKSC2Budget.lean`, and `merged_node_budget`, `mergedAll_node_budget`, `decision_node_budget` in `AspisRRKSC2Reads.lean`. They have no additional hypotheses beyond the explicit positive-capacity, nonempty-live-list, and valid-kind premises in those statements. Each new theorem's axioms are exactly `propext`, `Classical.choice`, and `Quot.sound`.
+The supporting declarations are `level_conservation_node`, `level_node`, `levels_node` in `AspisRRKSC2Level.lean`, `inPlace_bound_node`, `tail_bound_node`, `merged_bound_node` in `AspisRRKSC2Budget.lean`, and `merged_node_budget`, `mergedAll_node_budget`, `decision_node_budget` in `AspisRRKSC2Reads.lean`. They have no additional hypotheses beyond the explicit positive-capacity, nonempty-live-list, and valid-kind premises in those statements. Each d0 theorem's axioms are exactly `propext`, `Classical.choice`, and `Quot.sound`.
 
-For d1 the old `campMass` uses the old recorded extractor. The authorised definition change is to introduce a separate nodeC campaign win mass using `RoundKS83.failureObservable` on `RoundKS79.wordsFromRun RoundKS23.node`. No equality to old `campMass` is claimed. The forthcoming campaign bound is CONDITIONAL on the exact `SinglePassNodeC` target discharged by lane (c). Its body agrees with lane (c)'s fetched `AspisRRKSP2Statement.lean`.
+For d1 the old `campMass` uses the old recorded extractor. The authorised definition change introduces a separate nodeC campaign win mass using `RoundKS83.failureObservable` on `RoundKS79.wordsFromRun RoundKS23.node`. No equality to old `campMass` is claimed. The campaign bound is CONDITIONAL on the exact `SinglePassNodeC` target discharged by lane (c). Its body agrees with lane (c)'s fetched `AspisRRKSP2Statement.lean`.
 
 Relative to the old `0.03 Q + 0.152 k + 0.1` model bound, the separate nodeC targeted-collision term `6 N^2/2^256` is additional. The later ask/honest form also needs an origin correspondence and honest-read route mass. Those are not discharged by the round 1 arbitrary-tag accounting theorem.
 
@@ -84,6 +84,20 @@ All entries below are in units of 2^-100. The ask term uses the exact closed for
 At the largest tabulated budget the new individual collision contribution is about 7.96e-23 units of 2^-100; it is charged separately, however small. The numeric table is a calculation from proved rational bounds; the general coefficient and D4 inequalities are Lean theorems.
 
 The recovered failed Statement attempt was repaired by opening the classifier namespace. Words and Pointwise elaboration failures were corrected before their successful focused attempts. A D4 attempt requested an unavailable round 9 object; the final source instead uses the already imported generic numeric bound and does not rebuild that dependency. Only exit-0 entries for the exact final source count as compiled. The landing check exits 0.
+
+## Ask/honest split
+
+`OriginProgram` has distinct `ask` and `honest` read constructors. `eraseOrigin` maps both to the same oracle read, and `recordOrigin` records their Boolean origins without extra reads. `erase_markOrigin` proves every arbitrary oracle program can be embedded, and `erase_bindOrigin` preserves composition. Thus this interface does not restrict query bytes, query schedules, or submitted inputs. It needs no proposition asserting an arbitrary tag list matches the trace.
+
+`campOrigins_projection` proves the recorded campaign has exactly the log and run list of `camp D (decision separatedNode) (eraseAdv A)`. `segmentAsks` counts only the recorded ask constructors. `segmentRoute` sums the exact decoded first-read weights at honest constructors in the adversary's segments, updating the table after every read and verifier segment. The verifier contribution is kept separately and bounded by round 15's proved nodeC pass weight. The round 1 `split_weight` theorem feeds `campOrigins_weight` directly.
+
+`nodeC_hit_mass_split` is unconditional apart from its allowed ask-count budget: hit mass is at most `Z*capMax + k*verifierCharge40 + routeMass D A k`. This is stronger than the requested hit-mass interface with an additional collision term. `campaign_split_nodeC` adds both collision masses at N = Q+(k+1)*1111 and k/2^126. Here Q bounds all reads in the adversary's segments, including embedded honest-call reads; it occurs only in the collision terms. Z bounds only ask constructors. The only protocol hypothesis is `SinglePassNodeC`. The two other premises are total-read and ask-count budgets, not restrictions on submissions or query contents.
+
+This completes the generic d4 split form. It does not certify the origins of RR-LEAN's actual `prodNK` execution: that lane must build the origin-marked execution with its ask and honest-call positions and prove the erasure correspondence, then bound the exact honest-read route mass. No numerical value for that route mass is assumed here. The d3 table applies to the all-adversary-read count Q; it is not a numerical bound in Z alone.
+
+All final new theorems have axiom sets contained in `{propext, Classical.choice, Quot.sound}`. The origin erasure/recording helpers use strict subsets. Failed elaborations are retained only as failed receipts and establish no theorem. Each final source has its own focused successful receipt. No unchanged successful compile was repeated. No background lane job remains.
+
+Stopped after the generic conditional campaign split. Next deliverable for composition: lane (c)'s proof of `SinglePassNodeC`, plus RR-LEAN's origin-marked execution and honest-route bound. The deployed-verifier refinement remains paused. The real program and any bit figure remain out of scope. The landing check exits 0. Status: target not yet established.
 
 ## Full statements
 
@@ -374,3 +388,248 @@ theorem campaign_D4_nodeC (single : SinglePassNodeC)
     nodeCampaignWin D A k ≤ ((Q:ℚ)+(k:ℚ))/(2:ℚ)^100
 ```
 
+`lean/refine/AspisRRKSC2Origins.lean:18`:
+
+```lean
+def eraseOrigin {O : Type} : OriginProgram O → Program Bytes State O
+  | .done o => .done o
+  | .ask a next => .ask a (fun v => eraseOrigin (next v))
+  | .honest a next => .ask a (fun v => eraseOrigin (next v))
+
+def markOrigin {O : Type} (ask : Bool) : Program Bytes State O → OriginProgram O
+  | .done o => .done o
+  | .ask a next => if ask then .ask a (fun v => markOrigin ask (next v))
+      else .honest a (fun v => markOrigin ask (next v))
+
+def bindOrigin {O R : Type} (p : OriginProgram O) (next : O → OriginProgram R) : OriginProgram R
+```
+
+`lean/refine/AspisRRKSC2Origins.lean:23`:
+
+```lean
+def markOrigin {O : Type} (ask : Bool) : Program Bytes State O → OriginProgram O
+  | .done o => .done o
+  | .ask a next => if ask then .ask a (fun v => markOrigin ask (next v))
+      else .honest a (fun v => markOrigin ask (next v))
+
+def bindOrigin {O R : Type} (p : OriginProgram O) (next : O → OriginProgram R) : OriginProgram R
+```
+
+`lean/refine/AspisRRKSC2Origins.lean:28`:
+
+```lean
+def bindOrigin {O R : Type} (p : OriginProgram O) (next : O → OriginProgram R) : OriginProgram R
+```
+
+`lean/refine/AspisRRKSC2Origins.lean:34`:
+
+```lean
+theorem erase_markOrigin {O : Type} (ask : Bool) (p : Program Bytes State O) :
+    eraseOrigin (markOrigin ask p) = p
+```
+
+`lean/refine/AspisRRKSC2Origins.lean:42`:
+
+```lean
+theorem erase_bindOrigin {O R : Type} (p : OriginProgram O) (next : O → OriginProgram R) :
+    eraseOrigin (bindOrigin p next) = bind (eraseOrigin p) (fun o => eraseOrigin (next o))
+```
+
+`lean/refine/AspisRRKSC2Origins.lean:49`:
+
+```lean
+def originEval {O : Type} (H : Bytes → State) : OriginProgram O → List Tagged × O
+  | .done o => ([],o)
+  | .ask a next => let rest
+```
+
+`lean/refine/AspisRRKSC2Origins.lean:55`:
+
+```lean
+def recordOrigin {O : Type} : OriginProgram O → Program Bytes State (O × List Tagged)
+  | .done o => .done (o,[])
+  | .ask a next => .ask a (fun v => bind (recordOrigin (next v))
+      (fun rest => .done (rest.1,(true,(a,v))::rest.2)))
+  | .honest a next => .ask a (fun v => bind (recordOrigin (next v))
+      (fun rest => .done (rest.1,(false,(a,v))::rest.2)))
+
+theorem eraseOrigin_eval {O : Type} (H : Bytes → State) (p : OriginProgram O) :
+    eval H (eraseOrigin p) = ((originEval H p).1.map Prod.snd,(originEval H p).2)
+```
+
+`lean/refine/AspisRRKSC2Origins.lean:62`:
+
+```lean
+theorem eraseOrigin_eval {O : Type} (H : Bytes → State) (p : OriginProgram O) :
+    eval H (eraseOrigin p) = ((originEval H p).1.map Prod.snd,(originEval H p).2)
+```
+
+`lean/refine/AspisRRKSC2Origins.lean:69`:
+
+```lean
+theorem recordOrigin_eval {O : Type} (H : Bytes → State) (p : OriginProgram O) :
+    eval H (recordOrigin p) =
+      ((originEval H p).1.map Prod.snd,((originEval H p).2,(originEval H p).1))
+```
+
+`lean/refine/AspisRRKSC2OriginCampaign.lean:15`:
+
+```lean
+abbrev OriginAdv
+```
+
+`lean/refine/AspisRRKSC2OriginCampaign.lean:16`:
+
+```lean
+abbrev eraseAdv (A : OriginAdv) : Adv
+```
+
+`lean/refine/AspisRRKSC2OriginCampaign.lean:17`:
+
+```lean
+abbrev Segments
+```
+
+`lean/refine/AspisRRKSC2OriginCampaign.lean:19`:
+
+```lean
+def segmentAsks : Segments → Nat
+  | [] => 0
+  | (xs,_)::rest => askCount xs + segmentAsks rest
+
+/-- Exact chronological first-read weight of the honest-origin adversary segments. -/
+def segmentRoute : Table Bytes State → Segments → ℚ
+  | _, [] => 0
+  | T, (xs,vtr)::rest => routeWeight T xs +
+      segmentRoute (applyTrace (applyTrace T (xs.map Prod.snd)) vtr) rest
+
+/-- Recording separates the adversary's origin tags from each actual verifier segment. -/
+def campOrigins (D : LiteralByteProtocol.Decoder) (A : OriginAdv) :
+    Nat → List (Bytes × State) → List (Input × Bool) →
+      Program Bytes State (List RunView × Segments)
+  | 0, _, _ => .done ([],[])
+  | n+1, L, h =>
+      bind (recordOrigin (A L h)) fun rp =>
+        bind (OracleProgramRecording.record (HitMass.verifier D (decision separatedNode) rp.1)) fun rv =>
+          bind (campOrigins D A n (L ++ (rp.2.map Prod.snd ++ rv.1)) (h ++ [(rp.1,rv.2)])) fun rest =>
+            .done ((L ++ (rp.2.map Prod.snd ++ rv.1),(rp.1,rv.2))::rest.1,
+              (rp.2,rv.1)::rest.2)
+
+theorem campOrigins_projection (D : LiteralByteProtocol.Decoder) (A : OriginAdv)
+    (H : Bytes → State) : ∀ n L h,
+    ((eval H (campOrigins D A n L h)).1,(eval H (campOrigins D A n L h)).2.1) =
+      eval H (camp D (decision separatedNode) (eraseAdv A) n L h)
+```
+
+`lean/refine/AspisRRKSC2OriginCampaign.lean:24`:
+
+```lean
+def segmentRoute : Table Bytes State → Segments → ℚ
+  | _, [] => 0
+  | T, (xs,vtr)::rest => routeWeight T xs +
+      segmentRoute (applyTrace (applyTrace T (xs.map Prod.snd)) vtr) rest
+
+/-- Recording separates the adversary's origin tags from each actual verifier segment. -/
+def campOrigins (D : LiteralByteProtocol.Decoder) (A : OriginAdv) :
+    Nat → List (Bytes × State) → List (Input × Bool) →
+      Program Bytes State (List RunView × Segments)
+  | 0, _, _ => .done ([],[])
+  | n+1, L, h =>
+      bind (recordOrigin (A L h)) fun rp =>
+        bind (OracleProgramRecording.record (HitMass.verifier D (decision separatedNode) rp.1)) fun rv =>
+          bind (campOrigins D A n (L ++ (rp.2.map Prod.snd ++ rv.1)) (h ++ [(rp.1,rv.2)])) fun rest =>
+            .done ((L ++ (rp.2.map Prod.snd ++ rv.1),(rp.1,rv.2))::rest.1,
+              (rp.2,rv.1)::rest.2)
+
+theorem campOrigins_projection (D : LiteralByteProtocol.Decoder) (A : OriginAdv)
+    (H : Bytes → State) : ∀ n L h,
+    ((eval H (campOrigins D A n L h)).1,(eval H (campOrigins D A n L h)).2.1) =
+      eval H (camp D (decision separatedNode) (eraseAdv A) n L h)
+```
+
+`lean/refine/AspisRRKSC2OriginCampaign.lean:30`:
+
+```lean
+def campOrigins (D : LiteralByteProtocol.Decoder) (A : OriginAdv) :
+    Nat → List (Bytes × State) → List (Input × Bool) →
+      Program Bytes State (List RunView × Segments)
+  | 0, _, _ => .done ([],[])
+  | n+1, L, h =>
+      bind (recordOrigin (A L h)) fun rp =>
+        bind (OracleProgramRecording.record (HitMass.verifier D (decision separatedNode) rp.1)) fun rv =>
+          bind (campOrigins D A n (L ++ (rp.2.map Prod.snd ++ rv.1)) (h ++ [(rp.1,rv.2)])) fun rest =>
+            .done ((L ++ (rp.2.map Prod.snd ++ rv.1),(rp.1,rv.2))::rest.1,
+              (rp.2,rv.1)::rest.2)
+
+theorem campOrigins_projection (D : LiteralByteProtocol.Decoder) (A : OriginAdv)
+    (H : Bytes → State) : ∀ n L h,
+    ((eval H (campOrigins D A n L h)).1,(eval H (campOrigins D A n L h)).2.1) =
+      eval H (camp D (decision separatedNode) (eraseAdv A) n L h)
+```
+
+`lean/refine/AspisRRKSC2OriginCampaign.lean:41`:
+
+```lean
+theorem campOrigins_projection (D : LiteralByteProtocol.Decoder) (A : OriginAdv)
+    (H : Bytes → State) : ∀ n L h,
+    ((eval H (campOrigins D A n L h)).1,(eval H (campOrigins D A n L h)).2.1) =
+      eval H (camp D (decision separatedNode) (eraseAdv A) n L h)
+```
+
+`lean/refine/AspisRRKSC2OriginCampaign.lean:60`:
+
+```lean
+theorem campOrigins_weight (D : LiteralByteProtocol.Decoder) (A : OriginAdv)
+    (H : Bytes → State) : ∀ n L h (T : Table Bytes State),
+    decoderFirstWeight AspisRows40.FinalStarts.decFinal charge40 T
+      (eval H (campOrigins D A n L h)).1 ≤
+        (segmentAsks (eval H (campOrigins D A n L h)).2.2 : ℚ)*capMax +
+        (n:ℚ)*verifierCharge40 + segmentRoute T (eval H (campOrigins D A n L h)).2.2
+```
+
+`lean/refine/AspisRRKSC2Split.lean:15`:
+
+```lean
+def routeMass (D : LiteralByteProtocol.Decoder) (A : OriginAdv) (k : Nat) : ℚ
+```
+
+`lean/refine/AspisRRKSC2Split.lean:19`:
+
+```lean
+theorem nodeC_hit_mass_split (D : LiteralByteProtocol.Decoder) (A : OriginAdv) (k Z : Nat)
+    (askBudget : ∀ H : Bytes → State,
+      segmentAsks (eval H (campOrigins D A k [] [])).2.2 ≤ Z) :
+    lazyMean (camp D (decision separatedNode) (eraseAdv A) k [] []) emptyTable
+      (fun v => indicator (classifierEvent v.1)) ≤
+      (Z:ℚ)*capMax + (k:ℚ)*verifierCharge40 + routeMass D A k
+```
+
+`lean/refine/AspisRRKSC2Split.lean:65`:
+
+```lean
+theorem campaign_split_nodeC (single : SinglePassNodeC)
+    (D : LiteralByteProtocol.Decoder) (A : OriginAdv) (k Q Z : Nat)
+    (readBudget : ∀ H : Bytes → State,
+      advReads D (decision separatedNode) (eraseAdv A) H k [] [] ≤ Q)
+    (askBudget : ∀ H : Bytes → State,
+      segmentAsks (eval H (campOrigins D A k [] [])).2.2 ≤ Z) :
+    nodeCampaignWin D (eraseAdv A) k ≤
+      (Z:ℚ)*capMax + (k:ℚ)*verifierCharge40 + routeMass D A k +
+      (6 * ((Q+(k+1)*1111:Nat):ℚ)^2/(2:ℚ)^256 +
+        BinCombinedMerkleCollision.kappa (Q+(k+1)*1111)) + (k:ℚ)/(2:ℚ)^126
+```
+
+The exact named hypothesis, aligned verbatim with lane (c), is:
+
+```lean
+def SinglePassNodeC : Prop :=
+  ∀ (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat),
+    firstReads emptyTable (eval H (HitMass.original D (decision separatedNode) (canon P))).1 ≤ Q →
+    let run := eval H (HitMass.original D (decision separatedNode) (canon P))
+    let w := AspisRR.RoundKS79.wordsFromRun AspisRR.RoundKS23.node D (view run)
+    AspisRR.RoundKS83.failureObservable (input (canon P) H).statement w run.2.2 ≤
+      indicator (hitsBad (AllAddressCollision.bad iv AspisRR.RoundKS60.nodeCTarget Q) emptyTable run.1) +
+      indicator (BinCombinedMerkleCollision.Coll iv Q run) +
+      indicator (hitsChain3 AspisRows40.FinalStarts.decFinal (classifier40 AspisOneTx.decodePairS) emptyTable run.1) +
+      1/(2:ℚ)^126
+```
