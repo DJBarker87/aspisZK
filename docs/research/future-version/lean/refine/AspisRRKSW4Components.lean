@@ -3,6 +3,7 @@ import AspisRRKSW3Syntax
 import AspisRRKS115Commit
 import RWireConstructedWords
 import LiteralTableChoiceRun
+import LiteralWordAgreement
 
 /-! Full word components restored by the nodeC chooser through row 31. -/
 set_option autoImplicit false
@@ -128,6 +129,35 @@ attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
     funext q
     rw [mapEq 30 hn30 3 v30.1 target30 0x72 128 (MerkleIndexGeometry.foldedIndex q).val]
 
+theorem nodeC_restore_through31 (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (H : Bytes → State) (iv : State) (Q : Nat)
+    (accepted : (eval H (HitMass.original D (decision separatedNode) (canon P))).2.2 = true)
+    (budget : firstReads emptyTable (eval H (HitMass.original D (decision separatedNode) (canon P))).1 ≤ Q)
+    (clean : ¬ hitsBad (AllAddressCollision.bad iv AspisRR.RoundKS60.nodeCTarget Q) emptyTable
+      (eval H (HitMass.original D (decision separatedNode) (canon P))).1)
+    (collision : ¬ BinCombinedMerkleCollision.Coll iv Q
+      (eval H (HitMass.original D (decision separatedNode) (canon P)))) (n : Nat) (bound : n ≤ 31) :
+    let run := eval H (HitMass.original D (decision separatedNode) (canon P))
+    let i := input (canon P) H
+    let a := RawCutWordsFromView.frameFromView D (view run) n
+    let W := AspisRR.RoundKS79.wordsFromRun AspisRR.RoundKS23.node D (view run)
+    let T := (LiteralByteProtocol.protocol D).transcript H i.statement i.proof n
+    RawLiteralDecoderDensity.restore
+      (AspisRR.RoundKS95.choose AspisRR.RoundKS23.node a (tableBefore emptyTable run.1 a))
+      (LiteralTranscript.erasePrefix T, LiteralTranscript.erase (i.proof n),
+        (LiteralByteProtocol.protocol D).chal H i.statement i.proof n) =
+      (enrichPrefix W T, enrichMessage W (i.proof n),
+        (LiteralByteProtocol.protocol D).chal H i.statement i.proof n) := by
+  have hc := nodeC_components_through31 D P H iv Q accepted budget clean collision n bound
+  dsimp only at hc ⊢
+  unfold RawLiteralDecoderDensity.restore
+  dsimp only
+  rw [LiteralTranscript.erasePrefix_round, FS2.transcript_round]
+  exact LiteralWordAgreement.actual_output D H _ _ _ _ n
+    (fun j hj => AspisRR.RoundKS20.canonical_valid separatedNode D P H accepted j (by omega))
+    hc.1 hc.2.1 hc.2.2
+
+#print axioms nodeC_restore_through31
 #print axioms nodeC_components_through31
 end AspisRR.RoundKSW4
 end
