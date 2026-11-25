@@ -76,13 +76,14 @@ theorem accepted_final_choose (D : LiteralByteProtocol.Decoder) (P : Prover) (H 
   obtain ⟨valid,r0,w0,b2,w2,r2,b30,w30,v30,h0,h2,h30,hp2,hp30⟩ := shape.2.1
   let i := input (canon P) H
   let pf := effectiveProof D i.stored H i.statement i.proof
-  have e0 : pf 0 = .initial r0 w0 := by rw [effectiveProof_off33 D _ H _ _ 0 (by omega)]; exact h0
-  have e2 : pf 2 = .c2 b2 w2 := by rw [effectiveProof_off33 D _ H _ _ 2 (by omega)]; exact h2
-  have e30 : pf 30 = .second b30 w30 := by rw [effectiveProof_off33 D _ H _ _ 30 (by omega)]; exact h30
+  have e0 : pf 0 = .initial r0 w0 := by dsimp only [pf]; rw [effectiveProof_off33 D _ H _ _ 0 (by omega)]; exact h0
+  have e2 : pf 2 = .c2 b2 w2 := by dsimp only [pf]; rw [effectiveProof_off33 D _ H _ _ 2 (by omega)]; exact h2
+  have e30 : pf 30 = .second b30 w30 := by dsimp only [pf]; rw [effectiveProof_off33 D _ H _ _ 30 (by omega)]; exact h30
   let tr := (eval H (HitMass.original D (decision separatedNode) (canon P))).1
   let f := AspisRR.RoundKS115.frame D (canon P) H
   have frameEq (j : Nat) (hj : j < 33) :
       f j = RawCutWordsFromView.frame D H i.statement pf j := by
+    dsimp only [f]
     rw [← effective_frame_early D (canon P) H j hj,
       WordRun.frameFromView_eq40 D (canon P) H j (by omega)]
   have pred0 : AspisRR.RoundKS60.nodeCTarget 2 (f 0) = some r0 := by
@@ -129,12 +130,6 @@ theorem accepted_final_choose (D : LiteralByteProtocol.Decoder) (P : Prover) (H 
       congrArg (fun x => x.getD default) pred30
   change AspisRR.RoundKS95.words _ _ _ _ _ _ _ = _
   unfold AspisRR.RoundKS95.words AspisRR.RoundKS79.wordsFromRun AspisRR.RoundKS79.cutMap
-  change CanonicalCutEnrichedTranscript.wordsFromMaps _ _ _ =
-    CanonicalCutEnrichedTranscript.wordsFromMaps
-      (fun x => (_ : Option BinMerkleLeafRecovery.LeafData).map Prod.fst)
-      (fun x => (_ : Option BinMerkleLeafRecovery.LeafData).map Prod.fst)
-      (fun x => (_ : Option BinMerkleLeafRecovery.LeafData).map Prod.fst)
-  dsimp only
   change CanonicalCutEnrichedTranscript.wordsFromMaps _ _ _ =
     CanonicalCutEnrichedTranscript.wordsFromMaps
       (fun x => (BinMerkleLeafRecovery.recover _ _ (BinMultiproof.slots 18 x.val)
