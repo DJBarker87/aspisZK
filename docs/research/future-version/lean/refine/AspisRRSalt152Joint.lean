@@ -1,4 +1,4 @@
-import AspisRRSalt152Mass
+import AspisRRSalt152Fields
 
 set_option autoImplicit false
 noncomputable section
@@ -51,7 +51,14 @@ theorem joint_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
     selected (eval H (jointEnd D s m post dec)).2 k =
       (eval H (endObservation D s m k post dec)).2 := by
   simp only [jointEnd,selected,eval_bind,collect_at,eval]
-  simp only [endObservation,eval_bind,Round87.capture_eval,eval]
+  apply Prod.ext
+  · have old := end_diagnostic_fields D s m 0 H post dec
+    have current := end_diagnostic_fields D s m k H post dec
+    apply Prod.ext
+    · exact (congrArg Prod.fst current).symm
+    · exact (congrArg Prod.snd old).trans (congrArg Prod.snd current).symm
+  · exact (end_prefix_at D s m 0 H post dec).1.trans
+      (end_prefix_at D s m k H post dec).1.symm
 
 #print axioms joint_selected_at
 end AspisRR.RoundSalt152
