@@ -105,6 +105,8 @@ Observation attempt 1 hit the kernel memory guard while projecting the concrete 
 
 All launches checked HOLD and used one capped slot at a time. MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. Maximum recorded peak RSS was 7,168,560 KiB on the failed observation attempt; swap was 0 throughout. Existing dependency objects were reused by reference, with the lane overlay before the read-only main RR overlay and X20 roots. All started jobs completed. Mac free space was checked before every commit and the merge operation.
 
+landing check exits 0.
+
 ## Exact public statements
 
 All statements are in AspisRR.RoundSalt150, with the namespace opens in their source files. Full definitions and proof bodies are in the new sources. No additional probability or view-independence proposition is hidden in the helper definitions.
