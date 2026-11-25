@@ -6,7 +6,7 @@ Obligation: this model work advances the final-row decoding component of the D4 
 
 ## Interface and dependency reuse
 
-Read the round-2 record first; no earlier recovery or frame-membership theorem was replayed. Round-3 record did not yet exist. Fetched RR-KSW three times, at five-minute intervals; the shared `AspisRRKSW3Statement.lean` was present on the third fetch. Merged that interface from RR-KSW and imported it unchanged. No local replacement interface was defined. Its two definitions are `AspisRR.RoundKSW3.DecodesRowsNodeCAt` and `SinglePassNodeCAt`. The imported RR-KSW statement modules were compiled into this lane's own overlay. Earlier dependency objects were reused by reference.
+Read the round-2 record first; no earlier recovery or frame-membership theorem was replayed. Round-3 record did not yet exist. Fetched RR-KSW three times; the shared `AspisRRKSW3Statement.lean` was present on the third fetch. Merged that interface from RR-KSW and imported it unchanged. No local replacement interface was defined. Its two definitions are `AspisRR.RoundKSW3.DecodesRowsNodeCAt` and `SinglePassNodeCAt`. The imported RR-KSW statement modules were compiled into this lane's own overlay. Earlier dependency objects were reused by reference.
 
 Merged the available main-lane accepted-read dependencies and `origin/future-version` was already included. Round 2's `AspisRRKSH2Recovery.recovery_at_31` remains conditional on `AspisRR.RoundKS114.CommitBeforeQuery`; this round neither re-proves it nor assumes it for the results below. `RecoveryAt31` is not needed for the syntax, dispatch, restoration or final-row chronology established here. It has not been removed from an established decoding theorem, because that theorem remains open.
 
@@ -39,7 +39,7 @@ Here i and w are exactly the canonical input and nodeC run words in DecodesRowsN
 
 ## Validation and scope
 
-`RR-KSH-ROUND3-RECEIPTS.json` records every focused compile attempted this round, including the three failed local drafts and their changed-source replacements. Each final source has an exit-0 X20 compile and its own axiom audit; all final theorems use only propext, Classical.choice and Quot.sound. Each compile used the 8 GiB cgroup cap with no swap; no limits were raised. No unchanged compile or full manifest was repeated. No background build remains.
+`RR-KSH-ROUND3-RECEIPTS.json` records every focused compile attempted this round, including the three failed local drafts and their changed-source replacements. Each final source has an exit-0 X20 compile and its own axiom audit; all final theorems use only propext, Classical.choice and Quot.sound. Each compile used the 8 GiB cgroup cap with no swap; no limits were raised. No unchanged compile or full manifest was repeated. No background build remains. Landing check exits 0.
 
 These model statements concern the item-29 emission recorded at 6e52deafce8, from source c88da9f6fbd, with lexical call-graph evidence c00a8de6d66. This is not a pin of record; fixtures and devnet deployment remain outstanding. Measured P is 1520 for transfer and 1524 for withdrawal. The real program and any bit figure are out of scope.
 
