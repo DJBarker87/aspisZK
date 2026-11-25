@@ -102,3 +102,22 @@ rebuilt or reused for compilation. The driver is `deps_query.sh before` or
 turn.sh. `deps_query.py collect` turns their portable results into consolidated
 CODEC-DEPENDENCIES.tsv and per-root CODEC-IMPORTS.tsv. These are dependency
 queries, not module compiles, and do not consume the host-compile budget.
+
+The codec follow-up now has complete compiler dependency data for the historical
+six roots and all unified roots. CODEC-IMPORTS.tsv records the two code roots
+and seven composition roots that jointly reach both selected codec modules.
+No intermediate edge on those paths is private/unexported. The .olean reader
+also inspected both selected codec modules: all three duplicate public theorem
+names have matching type, levels and theorem-group metadata. Its 314 available
+project direct-import lists match the CLI results exactly, recorded in
+CODEC-OBJECT-CHECK.tsv. Neither codec module drops out; their overlap is retained
+as the requested fork and no declaration is renamed. Raw output stays on the
+host or in temporary local files. These inspections do not elaborate a blocked
+root and do not imply that a blocked headline has an AFTER axiom result.
+
+Use `tools/stop_collector.py` for a graceful collection barrier. It waits for
+both Python process and launchd PID disappearance, then unregisters only the
+idle service. Leave its stop sentinel until deliberately resuming via
+`tools/stop_collector.py --clear`. A fixed short delay and a narrow pgrep pattern
+are insufficient: an in-flight SSH request may outlast the delay. This corrects
+the earlier stop-check procedure; the source-walk controller itself is unchanged.
