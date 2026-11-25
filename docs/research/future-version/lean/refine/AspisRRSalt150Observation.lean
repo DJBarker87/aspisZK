@@ -16,6 +16,25 @@ def cutView (base : Input) (q : Nat) (z : View Bytes State Input) : View Bytes S
 def cutObservation (base : Input) (q : Nat) (d : Observation) : Observation :=
   (d.1,d.2.1,cutView base q d.2.2)
 
+private def observe (build : Program Bytes State Built)
+    (trace : Program Bytes State CallTrace) (plain : Program Bytes State RoundSalt143.Exit)
+    (publish : View Bytes State RoundSalt143.Exit → Reply)
+    (post : Reply → Program Bytes State Input) : Program Bytes State Observation :=
+  bind build fun b =>
+  bind (Round87.capture trace) fun c =>
+  bind (Round87.capture plain) fun p =>
+  bind (Round87.capture (post (publish p))) fun z =>
+  .done (b,c.2.exit,z)
+
+private theorem observe_before_read (build : Program Bytes State Built)
+    (trace : Program Bytes State CallTrace) (plain : Program Bytes State RoundSalt143.Exit)
+    (publish : View Bytes State RoundSalt143.Exit → Reply)
+    (post : Reply → Program Bytes State Input) (base : Input) (q : Nat) (H : Bytes → State) :
+    (eval H (observe build trace plain publish (fun r => beforeRead base q (post r)))).2 =
+      cutObservation base q (eval H (observe build trace plain publish post)).2 := by
+  simp only [observe, eval_bind, Round87.capture_eval, eval,
+    before_read_eval, cutObservation, cutView]
+
 /-- The event diagnostics are unchanged by cutting the adversary program.
 The resulting read log contains just the preceding adversary reads, and its
 output is the next unasked input. This is an equality on every complete oracle. -/
@@ -25,8 +44,9 @@ theorem observation_before_read {Private : Type} {n : Nat} (D : OrderedData Priv
     (eval H (observationProgram D s m k
       (fun reply => beforeRead base q (post reply)))).2 =
       cutObservation base q (eval H (observationProgram D s m k post)).2 := by
-  simp only [observationProgram, eval_bind, Round87.capture_eval, eval,
-    before_read_eval, cutObservation, cutView]
+  exact observe_before_read (forcedBuild D m.val (tapeOf s m.val) k.val)
+    (enrichedCall D m.val (tapeOf s m.val)) (call D m.val (tapeOf s m.val))
+    (reply D m.val (tapeOf s m.val)) post base q H
 
 #print axioms observation_before_read
 end AspisRR.RoundSalt150
