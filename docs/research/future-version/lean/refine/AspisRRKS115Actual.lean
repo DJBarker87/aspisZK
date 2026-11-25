@@ -41,10 +41,12 @@ theorem accepted_messages (D : LiteralByteProtocol.Decoder) (P : Prover)
   · subst row
     obtain ⟨root, c, atZero, _⟩ := zero
     have msg := congrArg Prod.fst (Option.some.inj (atRow.symm.trans atZero))
+    change LiteralTranscript.erase ((input P H).proof 0) = .initial root at msg
     rw [msg]
     trivial
-  · obtain ⟨b, c, atPositive, _⟩ := rows row bound hr
+  · obtain ⟨b, c, atPositive, _⟩ := rows row (by omega) bound
     have msg := congrArg Prod.fst (Option.some.inj (atRow.symm.trans atPositive))
+    change LiteralTranscript.erase ((input P H).proof row) = .payload b at msg
     rw [msg]
     cases row with
     | zero => contradiction
@@ -77,6 +79,7 @@ theorem actual_row_exit (D : LiteralByteProtocol.Decoder) (P : Prover)
       ((input P H).proof row)).toProgram).2.2 = H b at exits
   obtain ⟨a, mid, b, first, links, reads, output⟩ := exits
   have entry : frame D P H row = a := by
+    unfold frame
     rw [AspisRR.RoundKS71R33.frame_eq40 separatedNode D P H row (by omega)]
     change (firstCell (LiteralByteSampler.samp row (rowPrefix D P H row)
       ((input P H).proof row))).getD [] = a
