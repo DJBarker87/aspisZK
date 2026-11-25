@@ -28,6 +28,7 @@ open AspisOneTx AspisR33 AspisR33.Run AspisRR.RoundKS14
   dsimp only
   by_cases hz : j = 0
   · subst j
+    simp only [UnifiedRun.message, UnifiedRun.transcript]
     rw [UnifiedSampler.row_zero, DuplexSamplers.initial_eval,
       UnifiedSteps.initial_address p hD H pub root payload hl he]
     simp only [Read, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
@@ -39,6 +40,11 @@ open AspisOneTx AspisR33 AspisR33.Run AspisRR.RoundKS14
     simp only [Read, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
       true_or, or_true, eq_self, and_self]
 
+def ordinaryPayload (pf : LiteralByteProtocol.Proof) : Nat → LiteralTranscript.BytesMessage :=
+  UnifiedPayloadZero.payload ⟨PublicInitFrame.emptyRecord,
+    by norm_num [PublicInitFrame.emptyRecord, SelectedTranscriptParams.D]⟩
+    (fun j => LiteralLegacyRun.bytesOf (pf j))
+
 attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
 
  theorem actual_ordinary_reads (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
@@ -49,7 +55,7 @@ attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
     let p := SelectedTranscriptParams.params
     let hD : 5 ≤ p.D := by norm_num [p, SelectedTranscriptParams.params, SelectedTranscriptParams.D]
     let root := LiteralLegacyRun.root i.proof
-    let payload := fun j => LiteralLegacyRun.bytesOf (i.proof j)
+    let payload := ordinaryPayload i.proof
     Read run.1 (PublicInitFrame.addr i.statement.pubBytes i.statement.initFits root).toBytes ∧
       ∀ j, j < 26 →
       let a := UnifiedSteps.address p hD Hb i.statement root payload j
@@ -79,11 +85,7 @@ attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
     obtain ⟨q, hq, eq⟩ := List.mem_map.mp mem
     exact List.mem_map.mpr ⟨q, hq, congrArg Addr.toBytes eq⟩
   have hl : p.lbl 0 = 160 := rfl
-  have he : p.enc (LiteralLegacyRun.bytesOf (i.proof 0)) = PublicInitFrame.emptyRecord := by
-    have v := valid 0 (by omega)
-    cases hp : i.proof 0 <;> simp only [hp, LiteralTranscript.valid] at v
-    · rfl
-    all_goals contradiction
+  have he : p.enc (ordinaryPayload i.proof 0) = PublicInitFrame.emptyRecord := rfl
   constructor
   · apply liftRead 0 (by omega)
     change Read (eval Hb (DuplexSamplers.initial p
@@ -93,10 +95,14 @@ attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
     exact List.mem_cons_self ..
   · intro j hj
     have r := ordinary_sampler_reads p hD Hb i.statement (LiteralLegacyRun.root i.proof)
-      (fun j => LiteralLegacyRun.bytesOf (i.proof j)) hl he j hj
+      (ordinaryPayload i.proof) hl he j hj
     have eq := UnifiedProtocol.chain_eq p hD (fun _ _ => (none : Option Unit)) Hb i.statement
       (LiteralLegacyRun.proof i.proof) j
     change LiteralLegacyRun.legacyProtocol.chain Hb i.statement (LiteralLegacyRun.proof i.proof) j = _ at eq
+    dsimp only at r
+    unfold ordinaryPayload at r
+    rw [UnifiedPayloadZero.transcript_eq, UnifiedPayloadZero.message_eq] at r
+    dsimp only [LiteralLegacyRun.proof] at eq
     rw [← eq] at r
     exact ⟨liftRead j (by omega) _ r.1, liftRead j (by omega) _ r.2.1,
       liftRead j (by omega) _ r.2.2⟩
