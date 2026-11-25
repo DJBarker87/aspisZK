@@ -63,7 +63,7 @@ while todo:
     if n in cone:continue
     cone.add(n);todo+=list(rev[n])
 part={r['module']:r for r in csv.DictReader((E/'G-PARTITION.tsv').open(),delimiter='\t')};measured=set().union(*plans.values())
-new=cone-measured; targets=(closure_changed|new)&branchgraph.keys()
+new=cone-measured; unverified={r['module'] for r in rows if r['accepted status']!='compiled'}; targets=(closure_changed|new|unverified)&branchgraph.keys()
 targets={n for n in targets if part.get(n,{}).get('owner') not in ['fund','privacy','soundness (inferred)']}
 summary={'rows':len(rows),'equal':sum(r['equal']=='yes' for r in rows),'not_equal':sum(r['equal']=='no' for r in rows),'imports_not_equal':sum(r['imports equal']=='no' for r in rows),'closure_changed':sorted(closure_changed),'reverse_cone':len(cone),'focused_targets':sorted(targets),'new_since_partition':sorted(cone-part.keys()),'revision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()}
 (O/'EVIDENCE-SUMMARY.json').write_text(json.dumps(summary,indent=2)+'\n')

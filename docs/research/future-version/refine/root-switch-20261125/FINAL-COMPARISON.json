@@ -1,0 +1,35 @@
+{
+  "attempt": "root-switch-source-final-1795641481",
+  "revision": "b731a3c63bdb91cdeb05ecde8899ad7307774e68",
+  "sha256": "adbb98bd68de9b7939614ba376f94978645f599dd26c3b7b0bd8b639643d8ea0",
+  "exit": 0,
+  "character_for_character": {
+    "single_pass_final": true,
+    "campaign_D4_final": true,
+    "campaign_bound_final": true,
+    "campaign_count_final": true,
+    "campaign_split_final": true
+  },
+  "checks": {
+    "single_pass_final": "AspisRR.RoundKSC5.single_pass_final : AspisRR.RoundKSW4.SinglePassDecAt AspisRR.RoundKSW4.NodeDec AspisRR.RoundKSC5.iv0\n",
+    "campaign_D4_final": "AspisRR.RoundKSC5.campaign_D4_final (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKS2.Adv) (k Q : ℕ)\n  (hk1 : 1 ≤ k)\n  (hadv :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode) A H k [] [] ≤ Q) :\n  AspisRR.RoundKSC2.nodeCampaignWin D A k ≤ (↑Q + ↑k) / 2 ^ 100\n",
+    "campaign_bound_final": "AspisRR.RoundKSC5.campaign_bound_final (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKS2.Adv) (k Q : ℕ)\n  (hQ : Q ≤ 2 ^ 100) (hk : k ≤ 2 ^ 100)\n  (hadv :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode) A H k [] [] ≤ Q) :\n  AspisRR.RoundKSC2.nodeCampaignWin D A k ≤ (3 / 100 * ↑Q + 152 / 1000 * ↑k + 1 / 10) / 2 ^ 100\n",
+    "campaign_count_final": "AspisRR.RoundKSC5.campaign_count_final (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKS2.Adv) (k Q : ℕ)\n  (hadv :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode) A H k [] [] ≤ Q) :\n  AspisRR.RoundKSC2.nodeCampaignWin D A k ≤\n    6 * ↑(Q + (k + 1) * 1111) ^ 2 / 2 ^ 256 + AspisR1.BinCombinedMerkleCollision.kappa (Q + (k + 1) * 1111) +\n          ↑Q * AspisPerStep.RowStarts.capMax +\n        ↑k * AspisRowStarts40.verifierCharge40 +\n      ↑k / 2 ^ 126\n",
+    "campaign_split_final": "AspisRR.RoundKSC5.campaign_split_final (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKSC2.OriginAdv)\n  (k Q Z : ℕ)\n  (readBudget :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode)\n          (AspisRR.RoundKSC2.eraseAdv A) H k [] [] ≤\n        Q)\n  (askBudget :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKSC2.segmentAsks\n          (AspisV8R19.MemoizedProgramLaw.eval H (AspisRR.RoundKSC2.campOrigins D A k [] [])).2.2 ≤\n        Z) :\n  AspisRR.RoundKSC2.nodeCampaignWin D (AspisRR.RoundKSC2.eraseAdv A) k ≤\n    ↑Z * AspisPerStep.RowStarts.capMax + ↑k * AspisRowStarts40.verifierCharge40 +\n          AspisRR.RoundKSC3.routeMassDec AspisRR.RoundKSW4.NodeDec D A k +\n        (6 * ↑(Q + (k + 1) * 1111) ^ 2 / 2 ^ 256 + AspisR1.BinCombinedMerkleCollision.kappa (Q + (k + 1) * 1111)) +\n      ↑k / 2 ^ 126\n"
+  },
+  "landed_checks": {
+    "single_pass_final": "AspisRR.RoundKSC5.single_pass_final : AspisRR.RoundKSW4.SinglePassDecAt AspisRR.RoundKSW4.NodeDec AspisRR.RoundKSC5.iv0\n",
+    "campaign_D4_final": "AspisRR.RoundKSC5.campaign_D4_final (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKS2.Adv) (k Q : ℕ)\n  (hk1 : 1 ≤ k)\n  (hadv :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode) A H k [] [] ≤ Q) :\n  AspisRR.RoundKSC2.nodeCampaignWin D A k ≤ (↑Q + ↑k) / 2 ^ 100\n",
+    "campaign_bound_final": "AspisRR.RoundKSC5.campaign_bound_final (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKS2.Adv) (k Q : ℕ)\n  (hQ : Q ≤ 2 ^ 100) (hk : k ≤ 2 ^ 100)\n  (hadv :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode) A H k [] [] ≤ Q) :\n  AspisRR.RoundKSC2.nodeCampaignWin D A k ≤ (3 / 100 * ↑Q + 152 / 1000 * ↑k + 1 / 10) / 2 ^ 100\n",
+    "campaign_count_final": "AspisRR.RoundKSC5.campaign_count_final (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKS2.Adv) (k Q : ℕ)\n  (hadv :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode) A H k [] [] ≤ Q) :\n  AspisRR.RoundKSC2.nodeCampaignWin D A k ≤\n    6 * ↑(Q + (k + 1) * 1111) ^ 2 / 2 ^ 256 + AspisR1.BinCombinedMerkleCollision.kappa (Q + (k + 1) * 1111) +\n          ↑Q * AspisPerStep.RowStarts.capMax +\n        ↑k * AspisRowStarts40.verifierCharge40 +\n      ↑k / 2 ^ 126\n",
+    "campaign_split_final": "AspisRR.RoundKSC5.campaign_split_final (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKSC2.OriginAdv)\n  (k Q Z : ℕ)\n  (readBudget :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode)\n          (AspisRR.RoundKSC2.eraseAdv A) H k [] [] ≤\n        Q)\n  (askBudget :\n    ∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),\n      AspisRR.RoundKSC2.segmentAsks\n          (AspisV8R19.MemoizedProgramLaw.eval H (AspisRR.RoundKSC2.campOrigins D A k [] [])).2.2 ≤\n        Z) :\n  AspisRR.RoundKSC2.nodeCampaignWin D (AspisRR.RoundKSC2.eraseAdv A) k ≤\n    ↑Z * AspisPerStep.RowStarts.capMax + ↑k * AspisRowStarts40.verifierCharge40 +\n          AspisRR.RoundKSC3.routeMassDec AspisRR.RoundKSW4.NodeDec D A k +\n        (6 * ↑(Q + (k + 1) * 1111) ^ 2 / 2 ^ 256 + AspisR1.BinCombinedMerkleCollision.kappa (Q + (k + 1) * 1111)) +\n      ↑k / 2 ^ 126\n"
+  },
+  "axioms": [
+    "'AspisRR.RoundKSC5.single_pass_final' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AspisRR.RoundKSC5.campaign_D4_final' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AspisRR.RoundKSC5.campaign_bound_final' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AspisRR.RoundKSC5.campaign_count_final' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'AspisRR.RoundKSC5.campaign_split_final' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "axioms_equal": true
+}
