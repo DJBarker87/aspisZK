@@ -1,15 +1,16 @@
 import AspisRRKSC3Domain
-import AspisRRKSC2OriginCampaign
+import AspisRRKSC2Split
 
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.RoundKSC3
-open FS FS2
+open FS FS2 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw
 open AspisR1 DecodedFirstReadUnionBound OraclePortStoredExperimentC4
 open AspisRR.RoundKSC1 AspisRR.RoundKSC2 AspisCharge40
+attribute [local instance] Classical.propDecidable
 
 def routeWeightDec (dec : AspisRows40.Starts.BDec) : Table Bytes State → List Tagged → ℚ
   | _, [] => 0
