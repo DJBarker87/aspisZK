@@ -15,7 +15,8 @@ def write(name,rows,fields):
   w=csv.DictWriter(f,fields,delimiter='\t',lineterminator='\n');w.writeheader();w.writerows(rows)
 def sha(s): return hashlib.sha256(s.encode()).hexdigest()
 sel=table(pathlib.Path('artefact/selection/SELECTION.tsv').read_text()); selection={r['module']:r for r in sel if r['rule']!='emission'}
-man={env:table(show(c,f'evidence/repro-20261124/{env}/MANIFEST.tsv')) for env,c in [('code',CODE),('compose',COMPOSE)]}
+def manifests():
+ return {env:table(show(c,f'evidence/repro-20261124/{env}/MANIFEST.tsv')) for env,c in [('code',CODE),('compose',COMPOSE)]}
 # Strip nested comments, preserving positions and strings for source extraction.
 def clean(s):
  out=list(s);depth=0;i=0;string=False
@@ -66,6 +67,7 @@ if sys.argv[1]=='before':
   rows.append(dict(**r,sha256=sha(s),header=header(s,r['headline'].split('.')[-1]),axioms=a,axiom_receipt=receipt))
  write('HEADLINES-BEFORE.tsv',rows,list(rows[0]));write('ROOTS.tsv',roots,list(roots[0]));print('baseline headlines',len(rows))
 elif sys.argv[1]=='diff':
+ man=manifests()
  # Code headline import closure is the six-root manifest; composition uses recorded constant use.
  code_modules={r['module'] for r in man['code']}
  used={r['module'] for r in table(show(COMPOSE,'evidence/repro-20261124/compose/CONSTANT-USE.tsv')) if int(r['reachable_constants'])>0}

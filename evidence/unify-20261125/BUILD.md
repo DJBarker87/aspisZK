@@ -1,14 +1,14 @@
 Tool record, nothing proved. Unified privacy source rebuild, ordered roots in ROOTS.tsv.
 
-Selection: artefact/selection/SELECTION.tsv at base 22aa5236f4d. MANIFEST.tsv records the union import closure selected from git objects, with checked SHA-256 values; project source is materialised at its original selected source_path in this commit. The staging script creates exactly one module-relative file in an empty src directory. No previous project object is used. The normalized PIN3 union ProverAspis emission is the code manifest's committed source. No emitted Lean is edited.
+Selection: artefact/selection/SELECTION.tsv at base 22aa5236f4d. MANIFEST.tsv records the union import closure selected from git objects, with checked SHA-256 values; project source is materialised at its original selected source_path in this commit. The staging script reads all selected sources from the requested git snapshot, checks their selection (or accepted repair) hashes, and creates exactly one module-relative file in an empty src directory. The original source commits are provenance, not a runtime requirement. Initial source recovery alone can opt into --initial-origin-fallback --materialise; a final committed rebuild does not use that option. No previous project object is used. The normalized PIN3 union ProverAspis emission is the code manifest's committed source. No emitted Lean is edited.
 
 Staging, from the repository root:
 
 ```
-python3 evidence/unify-20261125/tools/stage.py --materialise --stage EMPTY_DIRECTORY
+python3 evidence/unify-20261125/tools/stage.py --revision COMMIT --stage EMPTY_DIRECTORY
 ```
 
-Copy src, MANIFEST.tsv, ORDER.tsv, ROOTS.tsv, tools, and lean/Unify{Probe,HeadlineAudit}.lean (the latter into src) to BUILD_USER@BUILD_HOST in the fresh lane codex-pv-unify-20261125, relative to OFFLOADS. Record the committed source revision in SOURCE_REVISION. Launch tools/launch.sh detached with nohup; retain all raw output and timing on the host. Collect with tools/collect.py BUILD_USER@BUILD_HOST, which commits each receipt before acknowledging it. All tools used in the pass are committed here. Runner patterns: composition repair_target.sh at 47a33a7680e, code sequential receipt/ack runner at 84d7fb237ab.
+The stager also copies the committed tools and audit sources and writes SOURCE_REVISION. Copy the staged directory contents to BUILD_USER@BUILD_HOST in the fresh lane codex-pv-unify-20261125, relative to OFFLOADS. Record the committed source revision in SOURCE_REVISION. Launch tools/launch.sh detached with nohup; retain all raw output and timing on the host. Collect with tools/collect.py BUILD_USER@BUILD_HOST, which commits each receipt before acknowledging it. All tools used in the pass are committed here. Runner patterns: composition repair_target.sh at 47a33a7680e, code sequential receipt/ack runner at 84d7fb237ab.
 
 W = OFFLOADS/codex-pv-unify-20261125. LIB_ROOT = OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean, used only for lake, Mathlib and package objects. Aeneas source = OFFLOADS/future-version-20261111/x20/aeneas-lib; AENEAS_OBJECTS = OFFLOADS/future-version-20261111/x20/aeneas-objs. Mathlib revision 9d581dfff2e41de989072ea63abf3daf69311520; toolchain leanprover/lean4:v4.36.0-rc2. The ordered LEAN_PATH follows composition with the Aeneas entry replaced:
 
