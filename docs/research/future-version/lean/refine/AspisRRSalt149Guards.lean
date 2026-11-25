@@ -18,7 +18,7 @@ attribute [local instance] Classical.propDecidable
 def openingSafe {Private : Type} {n : Nat} (D : OrderedData Private)
     (shown : ShowPlan) (s : Fin (8*n) → NZ) (v : Values n)
     (m : Fin n) (k : Fin 8) (f : Fin 3) (i : Fin 262144) (H : Bytes → State) : Prop :=
-  (eval (installed D s v H) (enrichedCall D m.val (tapeOf s m.val))).2.exit =
+  (eval (RoundSalt147.installed D s v H) (enrichedCall D m.val (tapeOf s m.val))).2.exit =
     .accepted k.val →
     ∀ j ∈ shown m.val k.val (rootsOf (builtAt D v m k H)) f, j ≠ i
 
@@ -37,10 +37,13 @@ theorem selected_payload_swap {Private : Type} {n : Nat} (D : OrderedData Privat
   unfold selectedPayload
   rw [built_swap D v m k f i r H old fresh]
   by_cases h0 : f = 0
-  · simp only [h0, ite_true, familyAt, trace_payload]
+  · subst f
+    simp only [ite_true, familyAt, trace_payload, selectedPayload]
   · by_cases h1 : f = 1
-    · simp only [h0, h1, ite_false, ite_true, familyAt, trace_payload]
-    · simp only [h0, h1, ite_false, familyAt, trace_payload]
+    · subst f
+      simp only [show (1 : Fin 3) ≠ 0 from by decide, ite_false, ite_true, familyAt,
+        trace_payload, selectedPayload]
+    · simp only [h0, h1, ite_false, familyAt, trace_payload, selectedPayload]
 
 /-- All roots and received squeezes used to select openings are unchanged. -/
 theorem roots_swap {Private : Type} {n : Nat} (D : OrderedData Private)
@@ -59,10 +62,12 @@ theorem roots_swap {Private : Type} {n : Nat} (D : OrderedData Private)
   have family := congrArg (fun t : FamilyTrace => t.tree.2) (built_family D v m k f H)
   rw [built_swap D v m k f i r H old fresh]
   by_cases h0 : f = 0
-  · simp only [h0, familyAt, ite_true] at family ⊢
+  · subst f
+    simp only [familyAt, ite_true] at family ⊢
     simp only [rootsOf, root, ← family]
   · by_cases h1 : f = 1
-    · simp only [h0, h1, familyAt, ite_false, ite_true] at family ⊢
+    · subst f
+      simp only [show (1 : Fin 3) ≠ 0 from by decide, familyAt, ite_false, ite_true] at family ⊢
       simp only [rootsOf, root, ← family]
     · simp only [h0, h1, familyAt, ite_false] at family ⊢
       simp only [rootsOf, root, ← family]
