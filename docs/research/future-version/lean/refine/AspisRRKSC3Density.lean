@@ -83,9 +83,6 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
     rw [prefix_round]; exact hround
   by_cases h33 : n = 33
   · subst h33
-    have hread : ∀ Pm : ErasedPrefix × ErasedMessage, (fun Pm : ErasedPrefix × ErasedMessage => read33 decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2)) Pm = read33 decodePair
-        (restorePrefix (choose a T Pm.1 Pm.2) Pm.1)
-        (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2) := fun _ => rfl
     have hpt : ∀ ch : LiteralTranscript.Challenge,
         indicator (classifier40 decodePair
           (restore (choose a T) (P, m, ch)).1
@@ -101,7 +98,7 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
       cases v with
       | ordinary x =>
         dsimp only
-        rw [finalEvent_iff33 decodePair _ _ _ hround', hread]
+        rw [finalEvent_iff33 decodePair _ _ _ hround']
         dsimp only
         generalize read33 decodePair (restorePrefix (choose a T P m) P)
           (message (choose a T P m) P.round m) = r
@@ -114,9 +111,6 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
       (AspisRows40.Protocol.final_sigma_rho 33 (by omega))
     simpa [finalCap] using h
   · have h34 : 34 ≤ n := by omega
-    have hread : ∀ Pm : ErasedPrefix × ErasedMessage, (fun Pm : ErasedPrefix × ErasedMessage => readR decodePair (restorePrefix (choose a T Pm.1 Pm.2) Pm.1) (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2)) Pm = readR decodePair
-        (restorePrefix (choose a T Pm.1 Pm.2) Pm.1)
-        (message (choose a T Pm.1 Pm.2) Pm.1.round Pm.2) := fun _ => rfl
     have hpt : ∀ ch : LiteralTranscript.Challenge,
         indicator (classifier40 decodePair
           (restore (choose a T) (P, m, ch)).1
@@ -132,7 +126,7 @@ theorem fin_leDec (choose : RawLiteralDecoderDensity.WordChoice) (decodePair : C
       cases v with
       | ordinary x =>
         dsimp only
-        rw [finalEvent_iffR decodePair _ _ _ n hround' h34 hhi, hread]
+        rw [finalEvent_iffR decodePair _ _ _ n hround' h34 hhi]
         dsimp only
         generalize readR decodePair (restorePrefix (choose a T P m) P)
           (message (choose a T P m) P.round m) = r
