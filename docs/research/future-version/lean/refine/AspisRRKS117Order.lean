@@ -65,6 +65,7 @@ theorem accepted_payloads (D : LiteralByteProtocol.Decoder) (P : Prover) (H : By
     | initial r =>
       have hn : n = 32 := by omega
       subst n
+      rw [eq] at valid
       cases valid
     | payload b => exact ⟨b, rfl⟩
   · exact FinalShape.effective_latePayload D _ H _ _ (accepted_late_payload D P H ha)
