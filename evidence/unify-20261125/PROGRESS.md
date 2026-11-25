@@ -82,9 +82,21 @@ u1-resume is DONE and fully acknowledged. Its immutable internal summary is
 accepted one-off. The effective current ledger has 2464 compiled, zero current
 failures, and 822 missing dependants. Four independent code headline audits
 passed; HEADLINES-AFTER now measures 12/21 with zero complete source-header,
-source-hash, axiom-list or rendering differences. Source headers include the
+source-hash or axiom-list differences; four code axiom outputs have rendering-only differences. Source headers include the
 four metadata corrections. Controller and metadata resource rows are committed
 in LEDGER.tsv. Next launch exactly one fresh bin-resume continuation from the
 retained sources/objects, collecting with DONE-bin-resume; never restart
 u1-resume and never repeat an accepted target. The 822 missing modules consume
 no exploratory budget when they use unchanged selected source. Budget 17/400.
+
+Correction to the first-continuation checkpoint: the four newly measured code
+axiom lists have different whitespace/line wrapping from BEFORE. Names and
+order are identical, so axiom-list changes remain zero. The four literal
+rendering diffs are retained in HEADLINE-DIFF.tsv and the mirrored report.
+The earlier prose claim of zero rendering differences was incorrect and is
+corrected here; no raw result was discarded and no Lean audit was repeated.
+bin-resume is now active in the existing lane, collecting with DONE-bin-resume.
+Its purpose is the 822 still-missing Bin dependants. Never relaunch u1-resume or
+start another controller while bin-resume is active. The final helper must use
+--label bin-resume after completion. u1-resume metrics: wall 6054 s, peak
+5633740 KiB, swap 0; retained object count 2474, free bytes 81975615488.

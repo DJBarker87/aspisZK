@@ -213,3 +213,14 @@ HEADER-CORRECTIONS.tsv retains the four historical metadata corrections; both
 BEFORE and AFTER now contain complete source headers. correct_headers.py reads
 only pinned git objects. Reprocessing existing successful #check/#print output
 requires no Lean rerun. No Lean source changed for this parser correction.
+
+
+The first retained-object continuation u1-resume is finished. Its internal
+summary predates the accepted manual Bin replacement: 2463 compiled / 1 failed /
+822 blocked. The effective ledger is 2464 compiled with no current failure.
+u1-resume controller resources are recorded (6054 s, RSS 5633740 KiB, swap 0).
+The actual second continuation is bin-resume, launched from the same committed
+staged sources/objects, with collector marker DONE-bin-resume. It never repeats
+an accepted compile. Finalize with finish.py --label bin-resume after its DONE
+marker and all ACKs. Twelve headline audits are currently measured; four code
+axiom lists have whitespace-only rendering diffs, kept explicitly in the report.
