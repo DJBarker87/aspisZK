@@ -42,12 +42,12 @@ theorem sampler_exit {M Cv : Type} {L : Nat} (p : Params M Cv L)
       let begin := PublicInitFrame.row0 p hD (H init.toBytes)
       let advance := advanceA p (H begin.toBytes)
       refine ⟨init.toBytes, [begin.toBytes], advance.toBytes, rfl, ?_, ?_, ?_⟩
-      · exact ⟨⟨4, AspisRR.RoundKS112.absorb_target p _ 160 _ hD⟩,
+      · exact ⟨⟨4, AspisRR.RoundKS112.absorb_target p _ 160 PublicInitFrame.emptyRecord hD⟩,
           ⟨⟨4, AspisRR.RoundKS112.advance_target p _⟩, trivial⟩⟩
       · rw [mapped_eval, DuplexSamplers.initial_eval]
         intro x hx
         simp only [mapView, List.map_cons, List.map_nil, List.mem_cons,
-          List.not_mem_nil, or_false, List.append_cons, List.nil_append] at hx ⊢
+          List.not_mem_nil, or_false, List.cons_append, List.nil_append] at hx ⊢
         rcases hx with rfl | rfl | rfl <;> simp [init, begin, advance]
       · rw [mapped_eval, DuplexSamplers.initial_eval]
         rfl
@@ -61,7 +61,7 @@ theorem sampler_exit {M Cv : Type} {L : Nat} (p : Params M Cv L)
       · have hi : i = 25 := by omega
         subst i
         rw [UnifiedSampler.row_reseed]
-        let r := OpeningReseedFrame.addr P.statement.tag
+        let r : Addr L := OpeningReseedFrame.addr P.statement.tag
           (by have := P.statement.initFits; omega) (H advance.toBytes)
         refine ⟨a.toBytes, [advance.toBytes], r.toBytes, rfl, ?_, ?_, ?_⟩
         · exact ⟨⟨4, AspisRR.RoundKS112.advance_target p _⟩,
@@ -69,7 +69,7 @@ theorem sampler_exit {M Cv : Type} {L : Nat} (p : Params M Cv L)
         · rw [mapped_eval, DuplexSamplers.reseeded_eval]
           intro x hx
           simp only [mapView, List.map_cons, List.map_nil, List.mem_cons,
-            List.not_mem_nil, or_false, List.append_cons, List.nil_append] at hx ⊢
+            List.not_mem_nil, or_false, List.cons_append, List.nil_append] at hx ⊢
           rcases hx with rfl | rfl | rfl <;> simp [a, advance, r]
         · rw [mapped_eval, DuplexSamplers.reseeded_eval]
           rfl
