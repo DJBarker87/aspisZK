@@ -36,11 +36,14 @@ private theorem nodeC_targets_ne (z : Fin 256) (neq : (18 : Fin 256) ≠ z)
     rw [BinRawByteCollisionTargets.pred_tail]
     exact BinRawByteCollisionTargets.trailing_frame _ _
   fin_cases j
-  · simpa only [BinRawByteCollisionTargets.pred_child,children 0] using
-      (Option.noConfusion : (none : Option State) ≠ some (fun _ => z))
-  · simpa only [BinRawByteCollisionTargets.pred_child,children 1] using
-      (Option.noConfusion : (none : Option State) ≠ some (fun _ => z))
-  · rw [trailing]
+  · change BinRawByteCollisionTargets.child 0 _ ≠ _
+    rw [children 0]
+    simp
+  · change BinRawByteCollisionTargets.child 1 _ ≠ _
+    rw [children 1]
+    simp
+  · change BinRawByteCollisionTargets.pred 2 _ ≠ _
+    rw [trailing]
     intro eq
     exact neqRight (congrFun (Option.some.inj eq) 0)
   · simp [BinRawByteCollisionTargets.pred_middle,BinRawByteCollisionTargets.fixed,nodeC_length]
@@ -68,7 +71,11 @@ theorem retained_collision_left_order_obstruction :
   let H : Bytes → State := fun a => if a = [1] then right else if a = parent then value else left
   have parent_length : parent.length = 66 := nodeC_length _ _ _
   have parent_ne_short : parent ≠ [1] := by intro eq; have := congrArg List.length eq; simp at this; omega
-  have parent_ne_nil : parent ≠ [] := by intro eq; have := congrArg List.length eq; simp at this; omega
+  have parent_ne_nil : parent ≠ [] := by
+    intro eq
+    have lengths := congrArg List.length eq
+    change parent.length = 0 at lengths
+    omega
   have vals (a b : Fin 256) (ne : a ≠ b) : (fun _ : Fin 32 => a) ≠ (fun _ => b) :=
     fun eq => ne (congrFun eq 0)
   have targets (z : Fin 256) (nz : (18 : Fin 256) ≠ z) (nr : (2 : Fin 256) ≠ z)
@@ -90,7 +97,7 @@ theorem retained_collision_left_order_obstruction :
     · intro b; simp [emptyTable]
     · intro j b known
       rcases known with rfl | no
-      · rw [short1]; exact Option.noConfusion
+      · rw [short1]; exact (by intro h; cases h)
       · simp [emptyTable] at no
   have bad1 : ¬ AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 3 parent
       (put emptyTable [1] right) value := by
@@ -99,14 +106,14 @@ theorem retained_collision_left_order_obstruction :
       simp only [put,emptyTable]
       split
       · exact fun eq => vals 2 3 (by decide) (Option.some.inj eq)
-      · exact Option.noConfusion
+      · exact (by intro h; cases h)
     · intro j b known
       rcases known with rfl | no
       · exact targets 3 (by decide) (by decide) j
       · have eq : b = [1] := by simpa only [put,emptyTable,ite_not,ne_eq,
           ite_eq_right_iff,Option.some_ne_none,imp_false,not_not] using no
         subst b
-        rw [short1]; exact Option.noConfusion
+        rw [short1]; exact (by intro h; cases h)
   have bad2 : ¬ AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 3 []
       (put (put emptyTable [1] right) parent value) left := by
     apply no_bad _ _ _ (vals 1 0 (by decide))
@@ -116,20 +123,20 @@ theorem retained_collision_left_order_obstruction :
       · exact fun eq => vals 3 1 (by decide) (Option.some.inj eq)
       · split
         · exact fun eq => vals 2 1 (by decide) (Option.some.inj eq)
-        · exact Option.noConfusion
+        · exact (by intro h; cases h)
     · intro j b known
       rcases known with rfl | no
-      · rw [short0]; exact Option.noConfusion
+      · rw [short0]; exact (by intro h; cases h)
       · by_cases eq : b = parent
         · subst b; exact targets 1 (by decide) (by decide) j
         · have old : (put emptyTable [1] right) b ≠ none := by simpa only [put,if_neg eq] using no
           have eq : b = [1] := by simpa only [put,emptyTable,ite_not,ne_eq,
             ite_eq_right_iff,Option.some_ne_none,imp_false,not_not] using old
           subst b
-          rw [short1]; exact Option.noConfusion
+          rw [short1]; exact (by intro h; cases h)
   refine ⟨H,iv,left,right,value,log,rfl,?_,?_,?_,?_,?_,?_,?_⟩
   · intro av mem
-    simp only [log,List.mem_cons,List.mem_singleton] at mem
+    simp only [log,List.mem_cons,List.not_mem_nil,or_false] at mem
     rcases mem with rfl | rfl | rfl <;> simp [H,parent_ne_short,parent_ne_nil,Ne.symm parent_ne_nil]
   · exact (AspisRec40.CallBudget.firstReads_le_length _ _).trans (by simp [log])
   · simpa only [BinCombinedMerkleCollision.Coll,BinRawByteCollisionTargets.event,log,
@@ -138,8 +145,10 @@ theorem retained_collision_left_order_obstruction :
   · exact List.mem_map.mpr ⟨([],left),by simp [log],rfl⟩
   · exact List.mem_map.mpr ⟨(parent,value),by simp [log],rfl⟩
   · simp [H,Ne.symm parent_ne_nil]
-  · change ¬ firstIdx [] log < firstIdx parent log
-    simp [firstIdx,log,parent_ne_short,parent_ne_nil,Ne.symm parent_ne_nil]
+  · intro before
+    have order := before.2
+    change firstIdx [] log < firstIdx parent log at order
+    simp [firstIdx,log,parent_ne_short,parent_ne_nil,Ne.symm parent_ne_nil] at order
 
 #print axioms retained_collision_left_order_obstruction
 end AspisRR.Round333
