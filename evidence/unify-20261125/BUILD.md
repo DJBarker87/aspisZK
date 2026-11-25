@@ -121,3 +121,15 @@ idle service. Leave its stop sentinel until deliberately resuming via
 `tools/stop_collector.py --clear`. A fixed short delay and a narrow pgrep pattern
 are insufficient: an in-flight SSH request may outlast the delay. This corrects
 the earlier stop-check procedure; the source-walk controller itself is unchanged.
+
+Unattempted targets now use the old code runner's `-M5500`, inside the unchanged
+MemoryHigh 5G / MemoryMax 6G / MemorySwapMax 0 scope. This corrects a pass-local
+runner mismatch rather than changing any selected source. Accepted compiles
+are not repeated. The two already-failed identical sources remain blocked
+pending an explicit matched-runner ruling: ProverAspis.Funs and shared
+R1Line18Geometry. The latter failed at storedLine18_child_slot, line 85 (kernel
+memory limit); its old code receipt repair001236 accepted identical bytes at
+-M5500. The reserved geometry-runner-match-1 and emission-runner-match-1 labels
+require the explicit approval environment flag and exact source hashes; neither
+controller schedules them. Both ordinary labels are refused after the recorded
+initial failures. No shared or emitted source is edited. No systemd cap changes.

@@ -14,9 +14,13 @@ for pkg in Cli batteries Qq aesop proofwidgets importGraph LeanSearchClient plau
  LEAN_PATH="$LEAN_PATH:$LIB_ROOT/.lake/packages/$pkg/.lake/build/lib/lean"
 done
 export LEAN_PATH="$LEAN_PATH:$AENEAS_OBJECTS"
-cap=6; high=5; mem=5000
+cap=6; high=5; mem=5500
 # This label is reserved for a lead-authorized correction to the old code runner.
 # It is NEVER scheduled by either source-walk controller.
+if [ "$attempt" = geometry-runner-match-1 ]; then
+ [ "$module" = R1Line18Geometry ] && [ "${LEAN_MATCH_CODE_RUNNER:-}" = approved ] || exit 95
+ [ "$(sha256sum "$W/src/$rel.lean" | cut -d ' ' -f1)" = aea9a5746cc57820484e64b515704e18c0f882cf1e37cc8fb2201c5ac45c5bbd ] || exit 95
+fi
 if [ "$attempt" = emission-runner-match-1 ]; then
  [ "$module" = ProverAspis.Funs ] && [ "${LEAN_MATCH_CODE_RUNNER:-}" = approved ] || exit 95
  [ "$(sha256sum "$W/src/$rel.lean" | cut -d ' ' -f1)" = 8787368c7877d03142d600f16c17811a06a3c399948a3da0b3396c41e23e03ad ] || exit 95
@@ -24,6 +28,11 @@ if [ "$attempt" = emission-runner-match-1 ]; then
 fi
 # The previous code rebuild records the named one-off exception for this module.
 if [ "$module" = BinHonestStartFrames ]; then cap=8; high=7; mem=7000; fi
+# Do not let a future controller accidentally retry either unchanged failure.
+case "$module" in
+ ProverAspis.Funs) [ ! -e "$W/receipts/closure-00175/result.json" ] || [ "$attempt" = emission-runner-match-1 ] || exit 95;;
+ R1Line18Geometry) [ ! -e "$W/receipts/closure-00402/result.json" ] || [ "$attempt" = geometry-runner-match-1 ] || exit 95;;
+esac
 export STREAMB_CAP_G="$cap"
 "$HOME/streamb-slots/turn.sh" > "$receipt/admission" 2>&1
 extra=()
