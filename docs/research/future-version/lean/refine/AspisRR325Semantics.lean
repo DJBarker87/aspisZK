@@ -175,7 +175,9 @@ theorem events_old (D : LiteralByteProtocol.Decoder) (z : Observation) :
     (TerminalArm Fixed.nodeAddress D AspisR33.dV_aspisR33 z ↔ Round164.TerminalArm D z) := by
   have offsets (v : Invocation SRun) (i : Nat) :
       readOffset Fixed.nodeAddress v i = Round56.readOffset v i := by
-    simp only [readOffset, Round56.readOffset, Round320.eventReads_old]
+    have he : Round320.eventReads Fixed.nodeAddress v.publicInput =
+        PVSim.Round23.eventReads v.publicInput := funext (Round320.eventReads_old v.publicInput)
+    simp only [readOffset, Round56.readOffset, he]
   simp only [Owned, Reuse, Outside2, MissingLabelSHA, TerminalArm, Semantic, Candidate,
     Instance, OwnedAt, Covered, Available, Visible, ReuseAt, OutsideAt2, LeafRead,
     MissingAt, PreimageAt, KnownLabel, terminal,
@@ -185,7 +187,7 @@ theorem events_old (D : LiteralByteProtocol.Decoder) (z : Observation) :
     Round56.ReuseAt, Round80.OutsideAt2, Round56.LeafRead, Round56.MissingAt,
     Round64.PreimageAt, Round64.UnseenPreimage, Round59.KnownLabel, Round64.terminal,
     Round321.drawn_old, Round321.opened_old, Round321.trace_old,
-    Round321.receivedAt_old, offsets, SuppliedLabel]
+    Round321.receivedAt_old, offsets, SuppliedLabel, Round56.SuppliedLabel]
 
 #print axioms events_old
 end AspisRR.Round325.Semantics
