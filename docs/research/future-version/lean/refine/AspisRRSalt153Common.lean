@@ -7,6 +7,7 @@ open AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt143
+open OraclePortStoredExperimentC4 AspisRR.RoundSalt145
 open AspisRR.RoundSalt146 AspisRR.RoundSalt149 AspisRR.RoundSalt152
 
 abbrev CommonObservation := (Fin 8 → Observation) × Run
