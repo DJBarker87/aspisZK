@@ -50,12 +50,12 @@ def PublishFactors {Private : Type} (D : OrderedData Private) (shown : ShowPlan)
 formation factors through that input and the preceding roots/received squeezes,
 exactly as enforced by OrderedData.pay's executable argument type. -/
 def payloadReplay {Private : Type} (D : OrderedData Private)
-    (m k f : Nat) (prefix : List State) : Nat → Bytes :=
-  D.pay m k (D.privateInput m k) f prefix
+    (m k f : Nat) (receivedPrefix : List State) : Nat → Bytes :=
+  D.pay m k (D.privateInput m k) f receivedPrefix
 
 theorem payload_factorisation {Private : Type} (D : OrderedData Private)
-    (m k f : Nat) (prefix : List State) :
-    D.pay m k (D.privateInput m k) f prefix = payloadReplay D m k f prefix := rfl
+    (m k f : Nat) (receivedPrefix : List State) :
+    D.pay m k (D.privateInput m k) f receivedPrefix = payloadReplay D m k f receivedPrefix := rfl
 
 /-- Conditional factorisation of the executed publication, on its original
 callback domain. The structural premise is an instance obligation. -/
