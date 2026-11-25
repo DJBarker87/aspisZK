@@ -19,7 +19,7 @@ theorem indexed_ids (node : NodeAddress) (σ : Leaf → Nat → State) (b : Leaf
   | zero =>
     have eq := List.mem_singleton.mp mem
     subst e
-    simpa only [Round95.eventIds,List.mem_singleton,indexedLeaf,Round89.uniformLeaf] using carried
+    simpa only [Round95.eventIds,List.mem_singleton,Round163Core.indexedLeaf,Round89.uniformLeaf] using carried
   | succ n ih =>
     rcases List.mem_append.mp mem with child | last
     · rcases List.mem_append.mp child with left | right
@@ -27,7 +27,7 @@ theorem indexed_ids (node : NodeAddress) (σ : Leaf → Nat → State) (b : Leaf
       · exact ih (2*i+1) (off+Round89.cellCount n) right
     · have eq := List.mem_singleton.mp last
       subst e
-      simpa only [Round95.eventIds,List.mem_singleton,indexedLeaf,Round89.uniformLeaf] using carried
+      simpa only [Round95.eventIds,List.mem_singleton,Round163Core.indexedLeaf,Round89.uniformLeaf] using carried
 
 theorem joint_ids (node : NodeAddress) (σ : Leaf → Nat → State) (b : Leaf) (H : Bytes → State) (n : Nat) (x : Public)
     (id : CommitmentId) (carried : Round95.Carries ((jointRun node σ) b n H x) id) :
@@ -43,20 +43,28 @@ theorem joint_ids (node : NodeAddress) (σ : Leaf → Nat → State) (b : Leaf) 
     simp [Round95.eventIds] at carried
 
 
+/-- Publication preserves the event inventory. Keep the height symbolic here. -/
+theorem published_ids (node : NodeAddress) (σ : Leaf → Nat → State) (base : Leaf) (n : Nat)
+    (seed : Fin 1) (x : Public) (h : History) (H : Bytes → State) (id : CommitmentId)
+    (carried : Round95.Carries (eval H (publishedCodeAt node σ base n seed x h)).2.privateRun id) :
+    id = base.instanceId := by
+  simp only [published_eval,Round163Core.publish] at carried
+  have old := (Round163.carries_result _ _ id).mp carried
+  by_cases pub : Round84.SourcePublic x
+  · simp only [codeAt,jointCode,if_pos pub,joint_eval,Round320.replay] at old
+    exact joint_ids node σ base H n x id old
+  · obtain ⟨e,mem,hit⟩ := old
+    simp [codeAt,jointCode,pub,eval,Round320.replay] at mem
+
 /-- Every carried instance of the actual call is allocated by its history length. -/
 theorem callN_ids (node : NodeAddress) (tape : Nat → State) (seed : Fin 1)
     (x : Public) (h : History) (H : Bytes → State) (id : CommitmentId)
     (carried : Round95.Carries (eval H (callCodeN node tape seed x h)).2.privateRun id) :
     id.attempt = h.replies.length := by
-  by_cases pub : Round84.SourcePublic x
-  · simp only [callCodeN,publishedCode,published_eval,codeAt,jointCode,if_pos pub,joint_eval,
-      Round163Core.publish,Round320.replay] at carried
-    have same := joint_ids node (Round196.saltsN tape h) (Round196.baseN h.replies.length) H 18 x id carried
-    rw [same]
-    rfl
-  · obtain ⟨e,mem,hit⟩ := carried
-    simp [callCodeN,publishedCode,published_eval,codeAt,jointCode,pub,eval,
-      Round163Core.publish,Round320.replay] at mem
+  have same := published_ids node (Round196.saltsN tape h) (Round196.baseN h.replies.length)
+    18 seed x h H id carried
+  rw [same]
+  rfl
 
 /-- Structural visit-count invariant, proved below and never assumed by an endpoint. -/
 def Counted {Tape O : Type} (H : Bytes → State) : Nat → Trace Tape O → Prop
@@ -104,10 +112,11 @@ theorem gameNK_counted {Seed Tape : Type} (H : Bytes → State)
   | call f ih =>
     apply counted_lift
     rw [track_eval]
-    apply counted_invoke H j (code (pc j)) _ _ hlen
-    intro reply hh hlen'
-    apply ih reply (j+1) _ _ q ⟨hh.table,hh.log,hh.replies ++ [reply]⟩ acc
-    simp only [List.length_append,List.length_singleton,hlen']
+    refine counted_invoke H j (code (pc j)) _ _ ?_ _ ?_
+    · exact hlen
+    · intro reply hh hlen'
+      apply ih reply (j+1) _ _ q ⟨hh.table,hh.log,hh.replies ++ [reply]⟩ acc
+      simp only [List.length_append,List.length_singleton,hlen']
   | submit P f ih =>
     apply counted_subRun H j P h q hlen
     intro inp hh qq hlen'
@@ -168,6 +177,7 @@ theorem item29_genNK_honest_runs {n k : Nat} (tape : Nat → State) (C : CampNK 
 
 #print axioms indexed_ids
 #print axioms joint_ids
+#print axioms published_ids
 #print axioms callN_ids
 #print axioms counted_lift
 #print axioms counted_invoke
