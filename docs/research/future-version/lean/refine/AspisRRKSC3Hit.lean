@@ -31,7 +31,7 @@ theorem nodeC_expectedDec (choose : RawLiteralDecoderDensity.WordChoice)
 
 theorem camp_hit_mass_expectDec (choose : RawLiteralDecoderDensity.WordChoice) (d : Decision) (D : LiteralByteProtocol.Decoder) (A : Adv) (k Q : Nat) (P : ℚ)
     (hP : ∀ (D : LiteralByteProtocol.Decoder) (input : Input) (T : Table Bytes State),
-      expW AspisRows40.FinalStarts.decFinal AspisCharge40.charge40
+      expW (decoderOf choose) AspisCharge40.charge40
         (AspisR33.HitMass.verifier D d input) T ≤ P)
     (hadv : ∀ H : Bytes → State, advReads D d A H k [] [] ≤ Q) :
     lazyMean (camp D d A k [] []) emptyTable
@@ -63,7 +63,13 @@ theorem camp_hit_mass_expectDec (choose : RawLiteralDecoderDensity.WordChoice) (
     intro H
     simp only [eval_bind, eval, List.append_nil]
     exact weight_domain _ (decoder_domain choose) _ _ _
-  have h3 := campP_expected d D A P hP k [] [] emptyTable
+  have legacy : ∀ (D : LiteralByteProtocol.Decoder) (input : Input) (T : Table Bytes State),
+      expW AspisRows40.FinalStarts.decFinal charge40 (HitMass.verifier D d input) T ≤ P := by
+    intro D input T
+    have hp := hP D input T
+    unfold expW at hp ⊢
+    simpa only [weight_domain _ (decoder_domain choose)] using hp
+  have h3 := campP_expected d D A P legacy k [] [] emptyTable
   unfold expWc at h3
   have h4 : lazyMean (campP D d A k [] []) emptyTable
       (fun v => dfw emptyTable v.1) =
@@ -102,7 +108,7 @@ theorem nodeC_hit_massDec (choose : RawLiteralDecoderDensity.WordChoice) (D : Li
       (fun v => indicator (hitsChain3 (decoderOf choose)
         (classifier40 AspisOneTx.decodePairS) emptyTable v.1)) ≤
       (Q : ℚ) * capMax + (k : ℚ) * AspisRowStarts40.verifierCharge40 :=
-  camp_hit_mass_expectDec choose _ D A k Q _ AspisRR.RoundKS16.nodeC_expected hadv
+  camp_hit_mass_expectDec choose _ D A k Q _ (nodeC_expectedDec choose) hadv
 
 #print axioms nodeC_hit_massDec
 #print axioms camp_hit_mass_expectDec
