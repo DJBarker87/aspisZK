@@ -16,6 +16,7 @@ theorem tree_log_length (node : NodeAddress) (addr : Nat → Bytes) (H : Bytes �
   | succ n ih =>
     simp only [program, eval_bind, eval, List.length_append, List.length_cons,
       List.length_nil, ih, cellCount]
+    omega
 
 theorem opening_slot_bound (n i : Nat) (bound : i < 2^n) :
     (openingSlots n i).1 < cellCount n := by
@@ -23,11 +24,11 @@ theorem opening_slot_bound (n i : Nat) (bound : i < 2^n) :
   | zero => simp only [openingSlots, cellCount]; omega
   | succ n ih =>
     by_cases left : i < 2^n
-    · simpa only [openingSlots, if_pos left, cellCount] using
+    · simpa only [openingSlots, ite_eq_left left, cellCount] using
         (show (openingSlots n i).1 < cellCount n + cellCount n + 1 from by
           have h := ih i left; omega)
     · have right : i - 2^n < 2^n := by rw [pow_succ] at bound; omega
-      simp only [openingSlots, if_neg left, cellCount]
+      simp only [openingSlots, ite_eq_right left, cellCount]
       have h := ih (i-2^n) right
       omega
 
@@ -46,8 +47,8 @@ theorem opening_slot_read (node : NodeAddress) (addr : Nat → Bytes)
     by_cases left : i < 2^n
     · have slot := opening_slot_bound n i left
       have index : 2^n*(2*base)+i = 2^(n+1)*base+i := by rw [pow_succ]; ring
-      simp only [program, eval_bind, eval, openingSlots, if_pos left,
-        List.getElem?_append, tree_log_length, if_pos slot]
+      simp only [program, eval_bind, eval, openingSlots, ite_eq_left left,
+        List.getElem?_append, tree_log_length, ite_eq_left slot]
       simpa only [index] using ih (2*base) i left
     · have right : i - 2^n < 2^n := by rw [pow_succ] at bound; omega
       have slot := opening_slot_bound n (i-2^n) right
@@ -55,10 +56,10 @@ theorem opening_slot_read (node : NodeAddress) (addr : Nat → Bytes)
         have le : 2^n ≤ i := by omega
         rw [pow_succ]
         nlinarith [Nat.sub_add_cancel le]
-      simp only [program, eval_bind, eval, openingSlots, if_neg left,
+      simp only [program, eval_bind, eval, openingSlots, ite_eq_right left,
         List.getElem?_append, tree_log_length]
-      rw [if_neg (by omega : ¬ cellCount n + (openingSlots n (i-2^n)).1 < cellCount n)]
-      simp only [Nat.add_sub_cancel_left, if_pos slot]
+      rw [ite_eq_right (by omega : ¬ cellCount n + (openingSlots n (i-2^n)).1 < cellCount n)]
+      simp only [Nat.add_sub_cancel_left, ite_eq_left slot]
       simpa only [index] using ih (2*base+1) (i-2^n) right
 
 /-- A returned family with its exact retained tree log has the same label in
