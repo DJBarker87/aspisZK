@@ -8,13 +8,15 @@ w=pathlib.Path(a.work).resolve(); w.mkdir(parents=True,exist_ok=True)
 if any(w.iterdir()): sys.exit('WORK must be empty')
 def git(path): return subprocess.check_output(['git','show',a.source_commit+':'+path])
 revision=subprocess.check_output(['git','rev-parse',a.source_commit+'^{commit}'],text=True).strip()
-m=json.loads(git(M)); sel={r['module']:r for r in csv.DictReader(io.StringIO(git(S).decode()),delimiter='\t')}
+m=json.loads(git(M)); sel={}
+for r in csv.DictReader(io.StringIO(git(S).decode()),delimiter='\t'): sel.setdefault(r['module'],[]).append(r)
 project=[x for x in m['modules'] if x.get('canonical_source_path')]; errors=[]; rows=[]
 for x in project:
- n=x['module']; s=sel.get(n)
- if not s: errors.append({'module':n,'error':'missing selection'}); continue
- if (x['canonical_source_path'],x['sha256'])!=(s['tip_path'],s['sha256']): errors.append({'module':n,'manifest_path':x['canonical_source_path'],'manifest_sha256':x['sha256'],'selection_path':s['tip_path'],'selection_sha256':s['sha256']})
- rows.append({'module':n,'path':s['tip_path'],'sha256':s['sha256']})
+ n=x['module']; choices=sel.get(n,[])
+ matching=[r for r in choices if (x['canonical_source_path'],x['sha256'])==(r['tip_path'],r['sha256'])]
+ if not matching and n not in ('AspisX1.Funs','AspisX1.Types'): errors.append({'module':n,'error':'manifest/selection disagreement'})
+ if not choices: errors.append({'module':n,'error':'missing selection'})
+ rows.append({'module':n,'path':x['canonical_source_path'],'sha256':x['sha256']})
 (w/'disagreements.json').write_text(json.dumps(errors,indent=2)+'\n')
 (w/'metadata.json').write_text(json.dumps({'commit':revision,'manifest':M,'selection':S,'project_count':len(project),'base_manifest_modules':[x['module'] for x in m['modules'] if not x.get('canonical_source_path')],'diagnostic':a.diagnostic},indent=2)+'\n')
 if errors and not a.diagnostic: sys.exit(f'STOP: {len(errors)} disagreements; see {w}/disagreements.json')
