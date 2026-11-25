@@ -66,10 +66,10 @@ theorem recordedWords_old (r : RawCutProverCompiler.RunView) :
     recordedWords Fixed.nodeAddress r = RawCutWordsFromRunExecutableBin.wordsFromRun r := by
   unfold recordedWords RawCutWordsFromRunExecutableBin.wordsFromRun
   rw [RawCutRecordedWordsExecutableBin.wordsFromRecordedCutsExec_eq_wordsFromRawCuts]
-  simp only [RoundKS79.cutMap, childrenNode_old, RoundKS62.nodes_old,
-    BinCanonicalCutWords.wordsFromRawCuts, BinCanonicalCutWords.rawC1Map,
-    BinCanonicalCutWords.rawC2Map, BinCanonicalCutWords.rawFoldedMap,
-    BinRawByteCutStability.recoverAt]
+  unfold BinCanonicalCutWords.wordsFromRawCuts BinCanonicalCutWords.rawC1Map
+    BinCanonicalCutWords.rawC2Map BinCanonicalCutWords.rawFoldedMap
+    BinRawByteCutStability.recoverAt RoundKS79.cutMap
+  simp only [childrenNode_old, RoundKS62.nodes_old]
 
 theorem extract_old (r : Run) (coins : HonestIdeal.Coins) :
     extract Fixed.nodeAddress r coins =
@@ -89,6 +89,7 @@ theorem WinRR_old (r : Run) (coins : HonestIdeal.Coins) :
 theorem weakMass_old (P : Program Bytes State (Outcome × Bool)) :
     weakMass Fixed.nodeAddress P = AspisRR.weakMass P := by
   simp only [weakMass, AspisRR.weakMass, WinRR_old]
+  rfl
 
 theorem terminalMass_old (D : LiteralByteProtocol.Decoder) (G : Trace SRun Outcome) :
     terminalMass Fixed.nodeAddress D AspisR33.dV_aspisR33 G =
@@ -116,6 +117,7 @@ theorem recordedWords_eq (node : NodeAddress) (D : LiteralByteProtocol.Decoder)
   simp only [RawCutWordsFromView.frameFromView] at h0 h2 h30
   unfold recordedWords RoundKS79.wordsFromRun
   rw [h0,h2,h30]
+  rfl
 
 #print axioms recordedWords_old
 #print axioms extract_old
