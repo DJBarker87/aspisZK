@@ -72,7 +72,9 @@ theorem leaf_before_bound {Private : Type} {n : Nat} (D : OrderedData Private)
           (cutObservation base q.val z.2)) using 1
       apply FS.lazyMean_congr
       intro z
-      split_ifs <;> rfl
+      exact congrArg
+        (fun decision : Decidable (leafBefore D shown s v m k f i r base Z z.2) =>
+          @ite ℚ _ decision 1 0) (Subsingleton.elim _ _)
     · simp only [ite_eq_right good, Finset.sum_const_zero, le_refl]
   calc
     _ ≤ mean (fun v : Values n => mean (fun r : State =>
