@@ -68,14 +68,12 @@ theorem selected_inventory_available {n k : Nat} (tape : Nat → State)
   refine ⟨p,q,kind,owner,v,id,t,d,i,f,candidate,built,coverage,cap,cut,address,len,earliest,program,?_⟩
   rcases cases with completed | ⟨prestart,verifiers⟩
   · exact completed
-  · have member := campaign_submission_call_member item29Node tape sample nc pc C D _ H
-      pre post L V inp true split v (List.mem_of_getElem? candidate.2.2.2.1)
-    apply Round330.completed_at_cut H _ [] [] i f cut v member
-    have decomposition := campaign_visit_decomposition _ sample (callCodeN item29Node tape)
-      (callN_provider item29Node tape) nc pc D _ C H v member
-    have length := congrArg List.length decomposition
-    simp only [List.length_append] at length
-    omega
+  · obtain ⟨event,l,read,lowner,lroot,position,laddress,before,between,L',V',inp',ok',bs,lo,hi,verifier,zero⟩ := verifiers 0
+    exfalso
+    apply residual.2.2.2.2.1
+    refine ⟨p,q,kind,owner,v,id,t,candidate,built,0,(by omega),?_⟩
+    change Semantics.OutsideAt2 item29Node (submissionObservation pre L V inp true) v id t (leaf p kind 0)
+    done
 
 #print axioms selected_inventory_available
 end AspisRR.Round335
