@@ -88,13 +88,11 @@ theorem parsed_prefix_scanner (node : Round320.NodeAddress) (D : LiteralByteProt
     rw [buildAddress]
     rfl
   have encoding : le32 2048 = RawTranscriptFrameBytes.lengthBytes 2048 := by rfl
-  have frameOld : Round84.Frame x .opening (buildAddress H x c pay 64) := by
-    rw [absorb,payEq]
-    simpa only [framed,rawLen,encoding] using
-      Round87.opening_framed x (buildState H x c pay 63) 31 2048 _ rfl rawLen
   have frame : Round321.Frame node x .opening (buildAddress H x c pay 64) := by
-    cases frameOld with
-    | opening state row n payload shape width => exact .opening state row n payload shape width
+    rw [absorb,payEq]
+    have framedSource := Round321.Frame.opening (node := node) (x := x)
+      (buildState H x c pay 63) 31 2048 (slice p.wire 8007 2048) rfl rawLen
+    simpa only [Fixed.openingAbsorbAddress,rawLen,← encoding,framed] using framedSource
   refine ⟨x,buildAddress H x c pay 64,.opening,
     (fun n => buildState H x c pay (64+n)),frame,(by intro h; cases h),phase 0 (by omega),?_,operand,?_⟩
   · intro n hn

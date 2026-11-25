@@ -1,4 +1,4 @@
-import AspisRR327Scanner
+import AspisRR327Prefix
 
 set_option autoImplicit false
 noncomputable section
