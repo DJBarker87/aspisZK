@@ -36,12 +36,10 @@ private theorem nodeC_targets_ne (z : Fin 256) (neq : (18 : Fin 256) ≠ z)
     rw [BinRawByteCollisionTargets.pred_tail]
     exact BinRawByteCollisionTargets.trailing_frame _ _
   fin_cases j
-  · change BinRawByteCollisionTargets.child 0 _ ≠ _
-    rw [children 0]
-    simp
-  · change BinRawByteCollisionTargets.child 1 _ ≠ _
-    rw [children 1]
-    simp
+  · simpa only [BinRawByteCollisionTargets.pred_child,children 0] using
+      (show (none : Option State) ≠ some (fun _ => z) by simp)
+  · simpa only [BinRawByteCollisionTargets.pred_child,children 1] using
+      (show (none : Option State) ≠ some (fun _ => z) by simp)
   · change BinRawByteCollisionTargets.pred 2 _ ≠ _
     rw [trailing]
     intro eq
@@ -129,7 +127,7 @@ theorem retained_collision_left_order_obstruction :
       · rw [short0]; exact (by intro h; cases h)
       · by_cases eq : b = parent
         · subst b; exact targets 1 (by decide) (by decide) j
-        · have old : (put emptyTable [1] right) b ≠ none := by simpa only [put,if_neg eq] using no
+        · have old : (put emptyTable [1] right) b ≠ none := by simpa only [put,ite_eq_right eq] using no
           have eq : b = [1] := by simpa only [put,emptyTable,ite_not,ne_eq,
             ite_eq_right_iff,Option.some_ne_none,imp_false,not_not] using old
           subst b
@@ -148,7 +146,7 @@ theorem retained_collision_left_order_obstruction :
   · intro before
     have order := before.2
     change firstIdx [] log < firstIdx parent log at order
-    simp [firstIdx,log,parent_ne_short,parent_ne_nil,Ne.symm parent_ne_nil] at order
+    simp [firstIdx,log,parent_ne_nil,Ne.symm parent_ne_short] at order
 
 #print axioms retained_collision_left_order_obstruction
 end AspisRR.Round333
