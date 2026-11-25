@@ -45,4 +45,6 @@ Validation: 15 focused capped X20 attempts, six clean exit-0 current-source modu
 
 Stopped after T1's exact-once accounting and unconditional fallback, T2's fallback campaign composition, and the T4 inventory. Next: discharge the honest-tree route with a valid campaign-wide inertness/exception argument or port the honest tree to the separated grammar with its required execution proofs; obtain a <=1 per-call coefficient, then complete the decision-parametric freshness comparisons and terminal consumer. The real program and any bit figure are out of scope.
 
+landing check exits 0.
+
 Status: target not yet established.
