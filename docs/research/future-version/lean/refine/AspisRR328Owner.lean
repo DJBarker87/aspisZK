@@ -1,4 +1,5 @@
 import AspisRR328Positions
+import AspisRR322Ownership
 
 set_option autoImplicit false
 noncomputable section
@@ -46,7 +47,8 @@ theorem indexed_residual_owner_visibility (node : NodeAddress)
       m.instanceId = id ∧ m.position = index q kind pos.val := by
   let calls := (run H (genNK node tape C D (RoundKS14.decision (childrenNode node)))).2.2.2
   have callSplit : calls = pre.flatMap KBlk.vis ++ post.flatMap KBlk.vis := by
-    rw [(blocks_run node tape C D _ H).2.1,split]
+    dsimp only [calls]
+    rw [(blocks_run node tape C D (RoundKS14.decision (childrenNode node)) H).2.1,split]
     simp only [List.flatMap_append,List.flatMap_cons,KBlk.vis,List.nil_append]
   have extend {a : Nat} {w : Invocation SRun} (hit : (pre.flatMap KBlk.vis)[a]? = some w) :
       calls[a]? = some w := by
