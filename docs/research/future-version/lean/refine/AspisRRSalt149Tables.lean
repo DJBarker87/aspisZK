@@ -70,6 +70,7 @@ theorem installed_leaf_swap {Private : Type} {n : Nat} (D : OrderedData Private)
   have tableAt :=  congrFun table x
   simp only [RoundSalt147.installed, complete, Function.comp_apply]
   rw [← tableAt]
+  rfl
 
 #print axioms install_none_transfer
 #print axioms resolved_law
