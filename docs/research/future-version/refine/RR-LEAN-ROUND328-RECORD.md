@@ -52,4 +52,6 @@ Validation. 19 focused capped X20 attempts are recorded in `RR-LEAN-ROUND276-REC
 
 A5 was performed last, compile-free, in `RR-LEAN-ROUND328-SCOPE.md`. Its first line records the missing terminal theorem. The delivered node-parametric/item-29 frontier is audited separately; no previous-format-free statement-closure certificate is claimed for an absent theorem, and no previous-format-free import-cone claim is made.
 
+landing check exits 0.
+
 Status: target not yet established.
