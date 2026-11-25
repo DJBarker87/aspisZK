@@ -161,3 +161,20 @@ resources include its child targets and therefore overlap target metrics;
 report controller wall separately from the sum of target wall times. The
 controller's initial source revision comes from its first immutable receipt;
 per-target source and runner revisions remain individually pinned in LEDGER.
+
+The original source walk has completed: 1,084 compiled, 3 failed, 2,199 blocked,
+zero pending. Its full union audit is blocked. All currently available headline
+audits (the eight specification declarations in six modules) are complete.
+No continuation controller or unchanged retry was launched. The three failure
+findings are in FORKS.tsv and FAILURES.tsv; the third is the ordinary
+TraceReadDecomposeP.semanticPublic constructor missing the three added shared
+R0P.Public data fields. Its importer uses its definitions, so an import drop
+cannot eliminate the failure. No definition body or shared source is edited.
+
+After recording final metadata and the single final source closure check,
+`tools/snapshot_result.py --revision COMMIT --metadata PORTABLE_FINAL_JSON
+--final --mirror REPORT_PATH` writes the final available-work report. It
+requires zero pending targets and MISSING 0, checks that Lean source has not
+changed since the closure audit, and leaves unavailable headline results
+explicitly unmeasured. The final report is a failed/blocked rebuild record,
+not a completed comparison of the code and composition headlines.
