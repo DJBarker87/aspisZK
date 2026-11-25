@@ -76,7 +76,9 @@ theorem selected_residual_candidate {s n k : Nat} (node : NodeAddress)
     simpa only [HitMass.original_eval] using congrArg (fun r => r.2.1) replayed
   obtain ⟨p',q,data,parsed',query,matching⟩ := decision_receiptAligned (childrenNode node) D P J
     (by rw [replayed])
-  have same : p' = p := Option.some.inj ((by simpa only [inputEq] using (parsedS _ _ p' parsed').1).symm.trans parsed)
+  have parsedInput : parseSummed inp.stored = some p' := by
+    simpa only [inputEq] using (parsedS _ _ p' parsed').1
+  have same : p' = p := Option.some.inj (parsedInput.symm.trans parsed)
   subst p'
   refine ⟨fresh,p,q,kind,owner,v,parsed,?_,bound,atOwner,owns⟩
   unfold reached40 at query
@@ -85,7 +87,10 @@ theorem selected_residual_candidate {s n k : Nat} (node : NodeAddress)
 
 /-- The candidate's parser and query vector are those of the same replayed
 prefix prover, with no exchange of experiment laws. -/
-theorem selected_candidate_prefix (node : NodeAddress) {s n k : Nat} (tape : Nat → State)
+theorem selected_candidate_prefix (node : NodeAddress) {s n k : Nat}
+    (sample : Nat → Fin s → Program Bytes State Public)
+    (code : Fin s → Public → History → Program Bytes State (JointCall SRun))
+    (nc pc : Nat → Fin s)
     (C : CampNK n k) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (pre post : List KBlk) (L V : List (Bytes × State)) (inp : Input)
     (split : blocksAt sample code nc pc D (RoundKS14.decision (childrenNode node)) H C 0 Round168.Fixed.initial =
@@ -130,14 +135,14 @@ theorem selected_query_reads (node : NodeAddress) {s n k : Nat} (sample : Nat �
       (actualQueryInput D (Semantics.oracle (submissionObservation pre L V inp true)) inp d.val) := by
   obtain ⟨P,replayed,inputEq,parsed,query⟩ :=
     selected_candidate_prefix node sample code nc pc C D H pre post L V inp split p q kind index v candidate
-  obtain ⟨c,word,b,initial,payload,recorded⟩ := parsed_prefix D
+  obtain ⟨c,word,b,initial,payload,recorded⟩ := Round327.parsed_prefix D
     (RoundKS14.decision (childrenNode node)) P
     (Semantics.oracle (submissionObservation pre L V inp true)) p parsed
   intro d
   have queryRead := Round98.query_squeeze_read D
     (Semantics.oracle (submissionObservation pre L V inp true)) (input P (Semantics.oracle (submissionObservation pre L V inp true))).statement
     (input P (Semantics.oracle (submissionObservation pre L V inp true))).proof (b 31) (payload 31 (by omega) (by omega)) d.val d.isLt
-  have mem := row_inclusion D (RoundKS14.decision (childrenNode node)) P
+  have mem := Round327.row_inclusion D (RoundKS14.decision (childrenNode node)) P
     (Semantics.oracle (submissionObservation pre L V inp true)) 31 (by omega) _ queryRead
   rw [replayed] at mem
   have payloadEq : queryPayload (input P (Semantics.oracle (submissionObservation pre L V inp true))).proof = b 31 := by
