@@ -22,15 +22,15 @@ theorem step_save (node : NodeAddress) (x : Public) (s : Acc) (e : Event) (l : L
       l.saved ∈ s.tr ∨ ∃ m, e = .save m ∧ m.saved = l.saved := by
   cases e with
   | save m =>
-    simp only [Round320.eventStep node,List.mem_append,List.mem_singleton]
+    simp only [Round320.eventStep,List.mem_append,List.mem_singleton]
     intro h
     rcases h with h | h
     · exact Or.inl h
     · exact Or.inr ⟨m,rfl,h.symm⟩
   | opening m =>
     cases hit : s.table m.address with
-    | none => simp [Round320.eventStep node,hit,readOne,Leaf.saved,Leaf.install]
-    | some v => simp [Round320.eventStep node,hit,Round69.read_save]
+    | none => simp [Round320.eventStep,hit,readOne,Leaf.saved,Leaf.install]
+    | some v => simp [Round320.eventStep,hit,Round69.read_save]
   | «prefix» a d b =>
     intro h
     exact Or.inl ((Round69.reads_save _ _ l).mp h)
