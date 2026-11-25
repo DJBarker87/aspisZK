@@ -44,8 +44,21 @@ def collect(paths):
     for d in graph.get(m,{}).get('imports',[]):
      n=d['module']
      if n not in chains:chains[n]=chains[m]+[n];todo.append(n)
+   for target in targets:
+    for parent,child in zip(chains.get(target,[]),chains.get(target,[])[1:]):
+     edge=next(i for i in graph[parent]['imports'] if i['module']==child)
+     assert edge['isExported'] or parent==r['module'],('nonexported edge on codec chain',parent,child)
    rows.append(dict(environment=('code-before' if mode=='before' else 'unified-'+r['environment']),root=r['module'],headline=r['headline'],complete='true',public_codec=str(targets[0] in chains).lower(),r1_codec=str(targets[1] in chains).lower(),both=str(all(m in chains for m in targets)).lower(),public_chain=' -> '.join(chains.get(targets[0],[])),r1_chain=' -> '.join(chains.get(targets[1],[])),missing_objects='',method='Lean --deps --deps-json compiler import parser; source hashes checked'))
  write(E/'CODEC-IMPORTS.tsv',rows,list(rows[0]))
+ if any(r['environment'].startswith('unified-') and r['both']=='true' for r in rows):
+  manifest={r['module']:r for r in table(E/'MANIFEST.tsv')};forks=table(E/'FORKS.tsv')
+  texts={m:subprocess.check_output(['git','show','HEAD:'+manifest[m]['source_path']],text=True) for m in targets}
+  for leaf in ['u64_emit_eq_index_encode','encode_toPublic_eq_wire_encode','toPublic_wireOK']:
+   status='FORK; duplicate public theorem jointly reachable by compiler --deps; LEAD TO CONFIRM; no rename'
+   name='AspisR1.PublicCodecAgreement.'+leaf
+   if not any(x['module']==targets[0] and x['declaration']==name and x['status']==status for x in forks):
+    forks.append(dict(module=targets[0],environment='unified compiler dependencies',declaration=name,privacy_text=targets[0]+'\n'+texts[targets[0]],selected_text=targets[1]+'\n'+texts[targets[1]],status=status))
+  write(E/'FORKS.tsv',forks,['module','environment','declaration','privacy_text','selected_text','status'])
  print(json.dumps(dict(roots=len(rows),both=sum(r['both']=='true' for r in rows),unexported_project_edges=sum(not i['isExported'] and i['module'] in graph for graph in graphs.values() for r in graph.values() for i in r['imports']))))
 p=argparse.ArgumentParser();p.add_argument('action',choices=['run','receipt','collect']);p.add_argument('args',nargs='+');a=p.parse_args()
 if a.action=='run':run(a.args[0])

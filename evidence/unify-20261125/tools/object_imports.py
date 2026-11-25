@@ -31,7 +31,15 @@ def collect(output):
  for r in roots:
   chains,missing=walk(r['module'])
   rows.append(dict(environment=r['environment'],root=r['module'],headline=r['headline'],complete=str(not missing).lower(),public_codec=str(targets[0] in chains).lower(),r1_codec=str(targets[1] in chains).lower(),both=str(all(m in chains for m in targets)).lower(),public_chain=' -> '.join(chains.get(targets[0],[])),r1_chain=' -> '.join(chains.get(targets[1],[])),missing_objects=','.join(sorted(missing)),method='Lean.readModuleData .olean imports'))
- write(E/'CODEC-IMPORTS.tsv',rows,list(rows[0]))
+ if (E/'CODEC-DEPENDENCIES.tsv').exists():
+  selected={r['module']:json.loads(r['imports']) for r in table(E/'CODEC-DEPENDENCIES.tsv') if r['environment']=='selected'}
+  comparisons=[]
+  for m,o in objects.items():
+   if o.get('available'):
+    parser=[i['module'] for i in selected[m]]
+    comparisons.append(dict(module=m,sha256=manifest[m]['sha256'],object_imports=','.join(o['imports']),compiler_imports=','.join(parser),same_imports=str(o['imports']==parser).lower()))
+  write(E/'CODEC-OBJECT-CHECK.tsv',comparisons,['module','sha256','object_imports','compiler_imports','same_imports'])
+ else:write(E/'CODEC-IMPORTS.tsv',rows,list(rows[0]))
  declaration_rows=[]
  for m in targets:
   o=objects.get(m,{})
