@@ -3,6 +3,8 @@ import AspisR33CleanFactsCore
 
 /-! Source-format prerequisites derived on the actual accepted nodeC run. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency true
+set_option backward.isDefEq.respectTransparency.types true
 noncomputable section
 namespace AspisRR.RoundKSP3
 open FS FS2 FS2.Duplex R0C.V3
@@ -16,7 +18,8 @@ open AspisOneTx AspisR33 AspisR33.Run AspisRR.RoundKS14
 open AspisCharge40
 attribute [local instance] Classical.propDecidable
 
-attribute [local irreducible] transcriptR33 HitMass.original
+attribute [local irreducible] RWireCheckedFormat.Format FinalShape.LatePayload
+  transcriptR33 HitMass.original
   AspisRR.RoundKS79.wordsFromRun AspisRR.RoundKS14.decision
 
 theorem accepted_clean_shapes (D : LiteralByteProtocol.Decoder) (P : Prover)
@@ -50,7 +53,7 @@ theorem accepted_clean_shapes (D : LiteralByteProtocol.Decoder) (P : Prover)
   have tag := (AspisRR.RoundKS20.accepted_guard separatedNode D (canon P) H ha).1
   change (transcriptR33 (pr D) (input (canon P) H).stored H
     (input (canon P) H).statement (input (canon P) H).proof 40).statement.tag = 2 at tag
-  rw [transcript_statement] at tag
+  rw [AspisR33.transcript_statement] at tag
   exact ⟨fmt0, fmt, tag, late0, late⟩
 
 #print axioms accepted_clean_shapes
