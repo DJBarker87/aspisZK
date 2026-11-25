@@ -10,6 +10,8 @@ open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt143
 open OraclePortStoredExperimentC4 AspisRR.RoundSalt145
 open AspisRR.RoundSalt146 AspisRR.RoundSalt149 AspisRR.RoundSalt152
 
+attribute [local irreducible] localEnd endObservation observationProgram call enrichedCall
+
 abbrev CommonObservation := (Fin 8 → Observation) × Run
 
 def selected (e : CommonObservation) (k : Fin 8) : Observation × Run := (e.1 k,e.2)
