@@ -71,7 +71,7 @@ theorem leaf_step_bound {Private : Type} {n : Nat} (D : OrderedData Private)
       · simp only [saltTest, if_pos b]; split <;> norm_num
     · rw [if_neg hit]
       unfold dataScore saltTest
-      split <;> split <;> split <;> norm_num
+      split <;> (try split) <;> (try split) <;> norm_num
   calc
     _ ≤ mean (fun v : Values n => mean (fun r : State =>
         if saltPairGood v (coordinate m k f i) r then
