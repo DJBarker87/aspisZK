@@ -88,7 +88,7 @@ theorem submission_shared_prefix (node : NodeAddress) {n k : Nat} (tape : Nat �
     rw [whole,suffix,logs] at actual
     simp only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc] at actual
     refine ⟨between.flatMap KBlk.log ++ L ++ V,?_⟩
-    apply List.append_cancel_right (b := post.flatMap KBlk.log)
+    apply List.append_cancel_right (cs := post.flatMap KBlk.log)
     simpa only [Round321.sharedLog,List.append_assoc] using actual
 
 /-- Every authenticated commit of a retained call supplies the existing LeafRead
@@ -109,6 +109,7 @@ theorem submission_leaf_read (node : NodeAddress) {n k : Nat} (tape : Nat → St
   obtain ⟨tail,logPrefix⟩ := submission_shared_prefix node tape C D d H pre post L V inp ok split v member
   refine ⟨fallback,pole,commit,origin,atEvent,received,?_⟩
   change (submissionObservation pre L V inp ok).1[Semantics.readOffset node v event]? = _
+  change (Round321.sharedLog node v.publicInput v.history v.call.privateRun)[Semantics.readOffset node v event]? = _ at coordinate
   rw [logPrefix,List.getElem?_append_left (List.getElem?_eq_some_iff.mp coordinate).1]
   exact coordinate
 
