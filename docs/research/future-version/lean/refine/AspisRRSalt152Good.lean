@@ -58,7 +58,7 @@ private theorem good_local_domination {Private : Type} {n : Nat} (D : OrderedDat
     unfold candidateEvent at hit
     rw [observed_salt_at D s hs] at hit
     simp only [ind,ite_eq_left win,ite_eq_left hs,ite_eq_left hp,ite_eq_left hit]
-    exact le_refl _
+    exact (le_refl (1 : ℚ))
   · simp only [ind,ite_eq_right win]
     split <;> (try split) <;> (try split) <;> norm_num
 
