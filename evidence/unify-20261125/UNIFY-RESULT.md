@@ -1,8 +1,8 @@
-unified build: 3286 modules, 2752 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
+unified build: 3286 modules, 2950 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
 
-Tool record, nothing proved. Continuation in progress: 534 project modules pending; 12/21 headline measurements available.
+Tool record, nothing proved. Continuation in progress: 336 project modules pending; 12/21 headline measurements available.
 
-Source snapshot (consolidated evidence is in the recording commit): `135ed284aa01fcf1331fcc89b49c3c509ece0290`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
+Source snapshot (consolidated evidence is in the recording commit): `d66d8486818f5e9219270a034085283334813363`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
 
 Forks retained for the selection owner (three codec theorem pairs remain forks under U4 even though the pinned importer accepts matching type/levels/group metadata). Full static differences and both source texts remain in UNIFY-DIFF.tsv and FORKS.tsv. Compiler dependency chains for every historical and unified root are in CODEC-IMPORTS.tsv; actual codec object metadata is in CODEC-DECLARATIONS.tsv.
 
@@ -232,60 +232,60 @@ Final statuses for the 54 static candidate modules, without separate candidate c
 
 | Module | Outcome | Repairs | Failed dependants | Uncompiled dependants |
 |---|---|---|---|---|
-| AspisFormal.CircleFibreRoots | pending dependant outcome | TraceReadDecomposeP | - | 534 |
-| AspisRowStarts | pending dependant outcome | - | - | 534 |
-| AspisRowStarts40 | pending dependant outcome | - | - | 534 |
-| AspisRows40FinalStarts | pending dependant outcome | - | - | 534 |
-| AspisRows40Starts | pending dependant outcome | - | - | 534 |
-| BinHonestQueryBudget | pending dependant outcome | - | - | 534 |
-| D0InstanceAdmission | pending dependant outcome | - | - | 534 |
-| D0ScheduleAdmission | pending dependant outcome | - | - | 534 |
-| Frozen2StartChargeCompletion | pending dependant outcome | - | - | 534 |
-| Frozen2StartChargePrefix | pending dependant outcome | - | - | 534 |
-| OracleDecisionPrereqStarts | pending dependant outcome | - | - | 534 |
-| OraclePortActualAcceptanceC6 | pending dependant outcome | - | - | 534 |
-| OraclePortCandidateChecksC4 | pending dependant outcome | - | - | 534 |
-| OraclePortDataChoiceDraft | pending dependant outcome | - | - | 534 |
-| OraclePortExperiment | pending dependant outcome | - | - | 534 |
-| OraclePortFrozen2Reached | pending dependant outcome | - | - | 534 |
-| OraclePortFrozen2Roots | pending dependant outcome | - | - | 534 |
-| OraclePortFrozenOrderChecks | pending dependant outcome | - | - | 534 |
-| OraclePortFrozenOrderDecision | pending dependant outcome | - | - | 534 |
-| OraclePortReachedRootsC6 | pending dependant outcome | - | - | 534 |
-| OraclePortReachedRunC6 | pending dependant outcome | - | - | 534 |
-| OraclePortRuntimeBindingC7 | pending dependant outcome | - | - | 534 |
-| OraclePortSelectedConsumerC6 | pending dependant outcome | - | - | 534 |
-| OraclePortShortCircuitDecision | pending dependant outcome | - | - | 534 |
-| OraclePortStoredAdmissionC4 | pending dependant outcome | - | - | 534 |
-| OraclePortStoredProjectionC4 | pending dependant outcome | - | - | 534 |
-| OraclePortStoredReductionC7 | pending dependant outcome | - | - | 534 |
-| PublicCodecAgreement | pending dependant outcome | - | - | 534 |
-| PublicOptionShape | pending dependant outcome | - | - | 534 |
+| AspisFormal.CircleFibreRoots | pending dependant outcome | TraceReadDecomposeP | - | 336 |
+| AspisRowStarts | pending dependant outcome | - | - | 336 |
+| AspisRowStarts40 | pending dependant outcome | - | - | 336 |
+| AspisRows40FinalStarts | pending dependant outcome | - | - | 336 |
+| AspisRows40Starts | pending dependant outcome | - | - | 336 |
+| BinHonestQueryBudget | pending dependant outcome | - | - | 336 |
+| D0InstanceAdmission | pending dependant outcome | - | - | 336 |
+| D0ScheduleAdmission | pending dependant outcome | - | - | 336 |
+| Frozen2StartChargeCompletion | pending dependant outcome | - | - | 336 |
+| Frozen2StartChargePrefix | pending dependant outcome | - | - | 336 |
+| OracleDecisionPrereqStarts | pending dependant outcome | - | - | 336 |
+| OraclePortActualAcceptanceC6 | pending dependant outcome | - | - | 336 |
+| OraclePortCandidateChecksC4 | pending dependant outcome | - | - | 336 |
+| OraclePortDataChoiceDraft | pending dependant outcome | - | - | 336 |
+| OraclePortExperiment | pending dependant outcome | - | - | 336 |
+| OraclePortFrozen2Reached | pending dependant outcome | - | - | 336 |
+| OraclePortFrozen2Roots | pending dependant outcome | - | - | 336 |
+| OraclePortFrozenOrderChecks | pending dependant outcome | - | - | 336 |
+| OraclePortFrozenOrderDecision | pending dependant outcome | - | - | 336 |
+| OraclePortReachedRootsC6 | pending dependant outcome | - | - | 336 |
+| OraclePortReachedRunC6 | pending dependant outcome | - | - | 336 |
+| OraclePortRuntimeBindingC7 | pending dependant outcome | - | - | 336 |
+| OraclePortSelectedConsumerC6 | pending dependant outcome | - | - | 336 |
+| OraclePortShortCircuitDecision | pending dependant outcome | - | - | 336 |
+| OraclePortStoredAdmissionC4 | pending dependant outcome | - | - | 336 |
+| OraclePortStoredProjectionC4 | pending dependant outcome | - | - | 336 |
+| OraclePortStoredReductionC7 | pending dependant outcome | - | - | 336 |
+| PublicCodecAgreement | pending dependant outcome | - | - | 336 |
+| PublicOptionShape | pending dependant outcome | - | - | 336 |
 | PublicRawAmountGuardAgreement | dropped from unified closure; no compile required | - | - | 0 |
-| PublicRawCore | pending dependant outcome | - | - | 534 |
+| PublicRawCore | pending dependant outcome | - | - | 336 |
 | PublicRawCoreAgreement | dropped from unified closure; no compile required | - | - | 0 |
-| R0P.CircleSampler | pending dependant outcome | - | - | 534 |
-| R0P.Core | pending dependant outcome | TraceReadDecomposeP | - | 534 |
-| R15WriterModel | pending dependant outcome | - | - | 534 |
-| R16CanonReduction | pending dependant outcome | - | - | 534 |
-| R16DecisionErasure | pending dependant outcome | - | - | 534 |
-| R19BudgetOriginalReads | pending dependant outcome | - | - | 534 |
-| R1PublicByteCodec | pending dependant outcome | - | - | 534 |
-| R1PublicByteCodecLaws | pending dependant outcome | - | - | 534 |
-| R1PublicCodecAgreement | pending dependant outcome | - | - | 534 |
+| R0P.CircleSampler | pending dependant outcome | - | - | 336 |
+| R0P.Core | pending dependant outcome | TraceReadDecomposeP | - | 336 |
+| R15WriterModel | pending dependant outcome | - | - | 336 |
+| R16CanonReduction | pending dependant outcome | - | - | 336 |
+| R16DecisionErasure | pending dependant outcome | - | - | 336 |
+| R19BudgetOriginalReads | pending dependant outcome | - | - | 336 |
+| R1PublicByteCodec | pending dependant outcome | - | - | 336 |
+| R1PublicByteCodecLaws | pending dependant outcome | - | - | 336 |
+| R1PublicCodecAgreement | pending dependant outcome | - | - | 336 |
 | R1PublicSourceBoundary | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRaw | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRawMap | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRawSuccess | dropped from unified closure; no compile required | - | - | 0 |
-| R1SelectedTranscriptParams | pending dependant outcome | - | - | 534 |
-| R1SemanticPublicByteBinding | pending dependant outcome | - | - | 534 |
-| R1SemanticPublicCodecComplete | pending dependant outcome | - | - | 534 |
-| R1SemanticPublicWire | pending dependant outcome | - | - | 534 |
-| R1SemanticPublicWireInjective | pending dependant outcome | - | - | 534 |
-| R1SemanticPublicWireRoundTrip | pending dependant outcome | - | - | 534 |
-| R1SemanticPublicWireSound | pending dependant outcome | - | - | 534 |
-| R1SpendDataMap | pending dependant outcome | - | - | 534 |
-| R1VerifierCallBudget | pending dependant outcome | - | - | 534 |
+| R1SelectedTranscriptParams | pending dependant outcome | - | - | 336 |
+| R1SemanticPublicByteBinding | pending dependant outcome | - | - | 336 |
+| R1SemanticPublicCodecComplete | pending dependant outcome | - | - | 336 |
+| R1SemanticPublicWire | pending dependant outcome | - | - | 336 |
+| R1SemanticPublicWireInjective | pending dependant outcome | - | - | 336 |
+| R1SemanticPublicWireRoundTrip | pending dependant outcome | - | - | 336 |
+| R1SemanticPublicWireSound | pending dependant outcome | - | - | 336 |
+| R1SpendDataMap | pending dependant outcome | - | - | 336 |
+| R1VerifierCallBudget | pending dependant outcome | - | - | 336 |
 
 SELECTION-UPDATES.tsv contains 84 landing actions: every accepted repaired/extended source with path, commit and SHA-256; every retained fork; and every dropped unified-closure row. A drop is from this privacy closure; global retention is LEAD TO CONFIRM. The selection owner should apply replacement rows and adjudicate fork rows, rather than silently replacing shared source. DecoderQueryAccounting and AeneasFromResidualCompat both drop out. None of the four extra query-accounting declarations is used (RESTRICTIONS.tsv), so no replacement wrapper or shim is added.
 
@@ -484,7 +484,7 @@ AMBIGUOUS (more than one copy): 1441
 ```
 Exit 3; wall 43.885 s; RSS 168816 KiB; swap 0. Repository-wide alternative source copies produce the reported ambiguity; the runner uses only the hash-checked single-source overlay. Exact diagnostics and checker hash: CLOSURE.tsv.
 
-Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 8557.921 s. Exploratory budget 17/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
+Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 9598.641 s. Exploratory budget 17/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
 
 Controller controller-final: exit 0, wall 7950.0 s, RSS 6559040 KiB, swap 0.
 

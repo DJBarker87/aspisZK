@@ -122,3 +122,11 @@ git commit: an inspected read-only status call took 3.680 s with the default
 scan and 1.208 s with that display option. Explicit staged paths, commit hooks,
 durability, source pins and commit-before-ACK ordering are unchanged. No Lean
 source or runner setting changed; the existing bin-resume walk continues.
+
+Next recovery checkpoint: 2950 project modules accepted, 0 current failures,
+336 pending. All newly compiled sources remain unchanged; no new proof repair
+or exploratory call (17/400 used). Latest free-space inspection reported
+73272709120 bytes, above the runner's 62 GiB pause line. The existing bin-resume
+controller is retained and the collector resumes after this evidence commit.
+Final headline measurement and source-closure check are still pending; use
+finish.py --label bin-resume only after DONE-bin-resume and all receipt ACKs.
