@@ -31,19 +31,20 @@ def family (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
   bind (readList (famInputs P m s k f)) fun salts =>
   retainTree salts pay (program nodeC (famAddr f.val pay (fun i => salts[i]?.getD 0)) 18 0)
 
+def projectFamilyView (v : View Bytes State FamilyTrace) : View Bytes State State :=
+  (v.1,v.2.tree.2)
+
 private theorem derive_tree_projection (H : Bytes → State)
     (derive : Program Bytes State (List State)) (pay : Nat → Bytes)
     (build : List State → Program Bytes State State) :
-    ((eval H (bind derive (fun salts => retainTree salts pay (build salts)))).1,
-      (eval H (bind derive (fun salts => retainTree salts pay (build salts)))).2.tree.2) =
+    projectFamilyView (eval H (bind derive (fun salts => retainTree salts pay (build salts)))) =
       eval H (bind derive build) := by
-  simp only [eval_bind, retainTree_eval]
+  simp only [projectFamilyView, eval_bind, retainTree_eval]
 
 /-- Projection preserves the entire ordered read history, not just the root. -/
 theorem family_projection (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
     (f : Fin 3) (pay : Nat → Bytes) (H : Bytes → State) :
-    ((eval H (family P m s k f pay)).1,
-      (eval H (family P m s k f pay)).2.tree.2) =
+    projectFamilyView (eval H (family P m s k f pay)) =
       eval H (orderedFamily P m s k f pay) :=
   derive_tree_projection H (readList (famInputs P m s k f)) pay
     (fun salts => program nodeC (famAddr f.val pay (fun i => salts[i]?.getD 0)) 18 0)
