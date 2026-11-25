@@ -100,3 +100,16 @@ Its purpose is the 822 still-missing Bin dependants. Never relaunch u1-resume or
 start another controller while bin-resume is active. The final helper must use
 --label bin-resume after completion. u1-resume metrics: wall 6054 s, peak
 5633740 KiB, swap 0; retained object count 2474, free bytes 81975615488.
+
+Restart recovery, 25 November: read the binding rules, report, LEDGER.tsv and
+FAILURES.tsv before resuming. The durable pre-restart ledger contained 2530
+accepted project modules and 756 pending, with 17/400 exploratory calls used.
+Host inspection found bin-resume still alive at its ACK barrier, with a
+successful bin-resume-01841 OraclePortRouteIndexC4 receipt waiting. Committed
+that receipt before ACK; resumed the existing collector, without relaunching
+the controller or repeating any accepted target. Initial recovery free space
+was 80737681408 bytes. The interruption adds no compile failure. At this
+checkpoint 2538 project modules are compiled, none currently failed or blocked,
+and 748 remain pending. The committed ledger remains authoritative as the walk
+advances. Finish with finish.py --label bin-resume after DONE-bin-resume and
+all receipt ACKs. No new proof repair or exploratory compile in this recovery.
