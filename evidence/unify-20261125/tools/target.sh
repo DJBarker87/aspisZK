@@ -7,7 +7,7 @@ module=$1; attempt=$2
 rel=${module//.//}; receipt="$W/receipts/$attempt"
 [ ! -e "$receipt/result.json" ] || exit 97
 mkdir -p "$receipt" "$(dirname "$W/objects/$rel.olean")"
-[ "$(df -Pk "$W" | awk 'NR==2 {print $4}')" -ge 39845888 ] || exit 94
+[ "$(df -Pk "$W" | awk 'NR==2 {print $4}')" -ge 65011712 ] || exit 94
 export PATH="$HOME/.elan/bin:$PATH" ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0-rc2
 LEAN_PATH="$W/objects"
 for pkg in Cli batteries Qq aesop proofwidgets importGraph LeanSearchClient plausible mathlib; do
@@ -27,8 +27,15 @@ if [ "$attempt" = emission-runner-match-1 ]; then
  [ "$(sha256sum "$W/src/$rel.lean" | cut -d ' ' -f1)" = 8787368c7877d03142d600f16c17811a06a3c399948a3da0b3396c41e23e03ad ] || exit 95
  mem=5500
 fi
-# The previous code rebuild records the named one-off exception for this module.
-if [ "$module" = BinHonestStartFrames ]; then cap=8; high=7; mem=7000; fi
+# U1: selected x6 bytes first use 5G/6G -M5500; only a recorded memory failure
+# authorizes the named one-off 7G/8G attempt, never a third attempt.
+if [ "$attempt" = bin-start-frames-oneoff-1 ]; then
+ [ "$module" = BinHonestStartFrames ] && [ "${BIN_START_ONEOFF:-}" = approved ] || exit 95
+ cap=8; high=7; mem=7000
+fi
+# Forbid repeating any accepted source or any unapproved identical failure.
+python3 "$W/tools/target_guard.py" "$module" "$attempt"
+
 # Do not let a future controller accidentally retry either unchanged failure.
 case "$module" in
  ProverAspis.Funs) [ ! -e "$W/receipts/closure-00175/result.json" ] || [ "$attempt" = emission-runner-match-1 ] || exit 95;;
