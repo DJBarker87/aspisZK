@@ -79,7 +79,7 @@ theorem other_family_prefix_avoids {n : Nat} (v : Values n)
 private theorem transcript_avoids (p : Program State State Unit) (H : Bytes → State)
     (l : Leaf) : ∀ av ∈ (eval H (receivedTranscript p)).1, av.1 ≠ l.address := by
   induction p with
-  | done u => simp only [receivedTranscript, eval, List.not_mem_nil, forall_const]
+  | done u => simp only [receivedTranscript, eval, List.not_mem_nil, false_implies, implies_true]
   | ask st next ih =>
     intro av mem
     simp only [receivedTranscript, eval, eval_bind, List.append_nil,
