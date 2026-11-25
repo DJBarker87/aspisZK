@@ -34,15 +34,24 @@ abbrev JointObservation := (Fin 8 → Built) × ((Exit × View Bytes State Input
 def selected (e : JointObservation) (k : Fin 8) : Observation × Run :=
   ((e.1 k,e.2.1),e.2.2)
 
+private def joined (p : Program Bytes State (Observation × Run))
+    (ps : Fin 8 → Program Bytes State Built) : Program Bytes State JointObservation :=
+  bind p fun e => bind (collect ps) fun bs => .done (bs,e.1.2,e.2)
+
+private theorem joined_at (p : Program Bytes State (Observation × Run))
+    (ps : Fin 8 → Program Bytes State Built) (H : Bytes → State) :
+    (eval H (joined p ps)).2 =
+      ((fun k => (eval H (ps k)).2),(eval H p).2.1.2,(eval H p).2.2) := by
+  simp only [joined,eval_bind,collect_at,eval]
+
 /-- A common oracle experiment for all selected coordinates of ONE call.
 The actual END prefix executes once; the eight diagnostics follow it. -/
 def jointEnd {Private : Type} {n : Nat} (D : OrderedData Private)
     (s : Fin (8*n) → NZ) (m : Fin n)
     (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
     Program Bytes State JointObservation :=
-  bind (endObservation D s m 0 post dec) fun e =>
-  bind (collect (fun k : Fin 8 => forcedBuild D m.val (tapeOf s m.val) k.val)) fun bs =>
-  .done (bs,e.1.2,e.2)
+  joined (endObservation D s m 0 post dec)
+    (fun k : Fin 8 => forcedBuild D m.val (tapeOf s m.val) k.val)
 
 /-- Every diagnostic marginal on this single shared oracle is the local END
 diagnostic, for every completion. No independence of the marginals is claimed. -/
@@ -51,7 +60,8 @@ theorem joint_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
     (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
     selected (eval H (jointEnd D s m post dec)).2 k =
       (eval H (endObservation D s m k post dec)).2 := by
-  simp only [jointEnd,selected,eval_bind,collect_at,eval]
+  rw [jointEnd,joined_at]
+  dsimp only [selected]
   apply Prod.ext
   · have old := end_diagnostic_fields D s m 0 H post dec
     have current := end_diagnostic_fields D s m k H post dec
