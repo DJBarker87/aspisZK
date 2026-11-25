@@ -132,8 +132,10 @@ theorem cached_tree_prefix (iv : State) (Q : Nat) (H : Bytes → State)
   obtain ⟨answer,first⟩ := Round95.firstIdx_read log l.address (List.mem_map.mpr ⟨_,leafRead,rfl⟩)
   have label : answer = l.label :=
     (consistent _ (List.mem_of_getElem? first)).trans (consistent _ leafRead).symm
-  rw [whole,List.getElem?_append_left earlier] at first
-  exact ⟨earlier,by simpa only [label] using List.mem_of_getElem? first⟩
+  have lookup := congrArg (fun xs : List (Bytes × State) => xs[firstIdx l.address log]?) whole
+  rw [List.getElem?_append_left earlier] at lookup
+  have localRead := lookup.symm.trans first
+  exact ⟨earlier,by simpa only [label] using List.mem_of_getElem? localRead⟩
 
 #print axioms tree_recorded
 #print axioms item29_children_before
