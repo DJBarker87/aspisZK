@@ -4,7 +4,7 @@ import AspisRRKSH3Order
 import AspisRRKS117Order
 import AspisRRKS116Recovery
 
-/-! Complete final-frame word choice, conditional only on the named query exit link. -/
+/-! Complete final-frame word choice using the proved query exit link. -/
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true

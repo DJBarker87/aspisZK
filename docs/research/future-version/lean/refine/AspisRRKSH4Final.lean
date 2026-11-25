@@ -5,7 +5,7 @@ import AspisRRKSH3Order
 import AspisRRKS117Order
 import AspisRRKS116Recovery
 
-/-! Complete final-frame word choice, conditional only on the named query exit link. -/
+/-! Complete final-frame word choice using the proved query exit link. -/
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
@@ -58,7 +58,9 @@ theorem accepted_final_restoration (D : LiteralByteProtocol.Decoder) (P : Prover
     ⟨shape.2.1.1,late⟩ w n (by omega)
   have hround : (LiteralTranscript.erasePrefix
       (transcriptR33 (pr D) i.stored H i.statement i.proof n)).round = n := by
-    rw [LiteralTranscript.erasePrefix_round, transcript_length]
+    rw [LiteralTranscript.erasePrefix_round]
+    change (transcriptR33 (pr D) i.stored H i.statement i.proof n).rounds.length = n
+    exact transcript_length _ _ _ _ _ _
   obtain ⟨b,hm⟩ := FinalLiteral.effective_lateLiteral D i.stored H i.statement i.proof late n hlo hhi
   have hm' : effectiveMessage D i.stored H i.statement i.proof n = .payload b := by
     rw [effectiveMessage_eq]; exact hm
@@ -74,6 +76,7 @@ theorem accepted_final_restoration (D : LiteralByteProtocol.Decoder) (P : Prover
   simp only [LiteralTranscript.erase, LiteralDecoderEnrichment.message,
     if_neg (show n ≠ 2 by omega), if_neg (show n ≠ 30 by omega),
     CanonicalCutEnrichedTranscript.enrichMessage]
+  rfl
 
 theorem accepted_NodeDec_dispatch (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat)
     (accepted : (eval H (HitMass.original D (decision separatedNode) (canon P))).2.2 = true)
