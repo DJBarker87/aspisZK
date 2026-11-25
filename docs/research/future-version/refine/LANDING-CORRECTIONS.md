@@ -13,3 +13,12 @@ So the n honest calls of RR_end_NK are n honest proofs of one and the same fixed
 Corrected label: "RR_end_NK: extraction failure with n honest proofs of one FIXED public statement (model fixture, fresh salts per call); honest statements are not arbitrary and not attacker-influenced. Partial, fixture scope, not a redirect-resistance result. Target not yet established."
 
 What the model does not contain: honest proofs of different statements; repeated honest proofs of one note against different lane snapshots; any attacker influence on the honest public inputs. The security contract counts each observed honest spend as one unit of attacker work (owner-decisions item 34); the proved model does not yet contain attacker-influenced honest proofs. The obligation (honest statements arbitrary per call and attacker-influenced, including repeated calls on one note with different public inputs) is with the soundness lead for both the redirect-resistance and the salt lanes. The campaign theorem campaign_D4_final has no honest calls and is not affected.
+
+### Qualifiers to the entry above (soundness lead's scoping report, 25 November 2026; the first one checked by the landing lead against the source)
+
+- The fixed honest statement is not a spend. `Round155.fixedPublic` is the EMPTY public byte string with tag 2 (`⟨[], _, 2⟩`, lean/refine/AspisRR155Witness.lean:14). It identifies no note, owner, anchor, lane or variant. The honest-call fixture is a constructed tree and transcript chain; it is not a theorem that an honest client produced an accepting proof of a spend.
+- The endpoint theorem uses the node-parameterised model (`Round320.genNK`, lean/refine/AspisRR320Model.lean), which installs the same sampler.
+
+Wording to use: "RR_end_NK: extraction failure with n honest calls of the model's prover recipe at one fixed EMPTY public input (a transcript fixture, not a spend), fresh random seeds per call. Partial, fixture scope, not a redirect-resistance result. Target not yet established."
+
+For the same reason the salt lane's results are to be described as: partial; a model with honest data fixed in advance and no binding of the published statement to it; end theorem open.
