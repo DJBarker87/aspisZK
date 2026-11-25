@@ -57,8 +57,12 @@ theorem selected_submission_reused_iff {Seed : Type} (node : NodeAddress)
     Round325.reused node T coins (submissionObservation pre L V inp ok) ↔
       Round329.entryReused node coins (submissionObservation pre L V inp ok) := by
   intro T
+  have identity : Round321.own node T
+      ((submissionObservation pre L V inp ok).1,(submissionObservation pre L V inp ok).2.1) =
+      Round329.entryRoots node (submissionObservation pre L V inp ok) :=
+    selected_submission_own node sample code nc pc D decision fallback C H pre post L V inp ok split
   unfold Round325.reused Round329.entryReused RootSplit.ReusedAccept RootSplit.Reused
-  rw [selected_submission_own node sample code nc pc D decision fallback C H pre post L V inp ok split]
+  rw [identity]
 
 /-- A new statement cannot take the inside-owning-call branch with the
 canonical producer receipts. The conclusion is the existing full-log event;
