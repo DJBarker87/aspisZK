@@ -34,7 +34,7 @@ private theorem renamed_answers (v w : View Bytes State State) (e : Bytes → By
     w.2 = v.2 ∧ w.1.map Prod.snd = v.1.map Prod.snd := by
   rw [h]
   simp only [List.map_map, Function.comp_def]
-  exact ⟨rfl,rfl⟩
+  exact ⟨True.intro,rfl⟩
 
 /-- A1 implies equality of the actual root and every selected opening.
 The unshown condition is on honest publication, not on adversary queries. -/
@@ -62,7 +62,7 @@ theorem family_replay_swap (f : Fin 3) (pay : Nat → Bytes)
   · exact inv.1
   · exact inv.2
   · intro i hi
-    simp only [installedTrace, List.getElem?_ofFn, dite_eq_left i.isLt, Option.getD_some,
+    simp only [installedTrace, famAddr, List.getElem?_ofFn, dite_eq_left i.isLt, Option.getD_some,
       Function.update_of_ne (unshown i hi)]
 
 /-- The public family data here is extracted from the actual installed run. -/
