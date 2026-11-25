@@ -8,6 +8,6 @@ for p in sorted((w/'receipts').glob('*/result.json')):
  if r['exit']:
   text=(p.parent/'output').read_text(errors='replace')
   text=text.replace(str(w),'$W').replace(str(pathlib.Path.home()),'$BUILD_HOME')
-  r['diagnostic']='\n'.join(line for line in text.splitlines() if 'error' in line.lower() or line.startswith('  '))[:12000]
+  r['diagnostic']='\n'.join(line for line in text.splitlines() if any(word in line.lower() for word in ['error','exception','killed','abort']) or line.startswith('  '))[:12000]
  pending.append(r)
 print(json.dumps(dict(pending=pending,done=(w/'DONE').exists(),summary=json.loads((w/'SUMMARY.json').read_text()) if (w/'SUMMARY.json').exists() else None)))
