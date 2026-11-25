@@ -36,9 +36,9 @@ theorem genNK_visit_structured (node : NodeAddress)
     (D : LiteralByteProtocol.Decoder) (d : Decision) (H : Bytes → State)
     (v : Invocation SRun) (member : v ∈ (run H (genNK node tape C D d)).2.2.2) :
     Round68.RunSavesStructured v.call.privateRun := by
-  obtain ⟨seed,code⟩ := genNK_visit_code node tape C D d H v member
+  obtain ⟨seed,code⟩ := Round321.genNK_visit_code node tape C D d H v member
   have structured := (callN_classified node width head tape).1.1.2 seed v.publicInput v.history H
-  rw [complete_agrees H v.history.table (genNK_visit_agree node tape C D d H v member)] at structured
+  rw [complete_agrees H v.history.table (Round321.genNK_visit_agree node tape C D d H v member)] at structured
   rwa [code]
 
 /-- Equal known labels identify the owning leaf's position, using exactly the
@@ -77,11 +77,11 @@ theorem known_label_position (node : NodeAddress)
       (genNK_visit_wellformed node width head tape C D d H w wm).2 u s saved)
   have lLogged : (l.address,l.label) ∈ (eval H (erase T)).1 := by
     have logged := List.mem_of_getElem? read.choose_spec.choose_spec.choose_spec.choose_spec.2.2
-    have prefix : (eval H (erase T)).1 = z.1 ++ post.flatMap KBlk.log := by
+    have prefixLog : (eval H (erase T)).1 = z.1 ++ post.flatMap KBlk.log := by
       rw [← congrArg Prod.fst (run_projection H T),(blocks_run node tape C D d H).1,split]
       simp only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc]
       rfl
-    rw [prefix]
+    rw [prefixLog]
     exact List.mem_append_left _ logged
   have consistent : ∀ av ∈ (eval H (erase T)).1, av.2 = H av.1 := FS.eval_consistent H _
   have sValue : s.label = H s.address := consistent _ sLogged
