@@ -43,7 +43,7 @@ def exampleCore (base : Input) : OrderedData Unit :=
     publish := fun _ _ _ => base }
 
 def exampleData (base : Input) : OrderedData Unit :=
-  {exampleCore base with publish := fun m s v =>
+  {(exampleCore base) with publish := fun m s v =>
     exampleG base m (replayFromView (exampleCore base) exampleShown m s v)}
 
 private theorem example_execution (base : Input) (m : Nat) (s : CallSeeds) :
