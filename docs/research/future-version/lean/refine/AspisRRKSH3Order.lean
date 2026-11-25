@@ -22,6 +22,9 @@ theorem original_prefix_split (node : Node) (D : LiteralByteProtocol.Decoder)
     (eval H (Decision.verifier D (input P H).stored
       (decision node (input P H).stored) (input P H).statement (input P H).proof)).1 = _
   rw [Decision.verifier, eval_bind]
+  unfold WordRun.Run40 FinalRun.proverPrefix FinalBridgeStatement.rawTrace40 Starts.verifier
+  dsimp only
+  rw [eval_bind]
   simp only [eval, List.append_nil]
   exact ⟨_, (List.append_assoc ..).symm⟩
 
@@ -32,11 +35,11 @@ theorem prefix_state_before (iv : State) (H : Bytes → State)
     (clean : ¬ hitsBad (AllAddressCollision.bad iv AspisRR.RoundKS60.nodeCTarget Q)
       emptyTable tr)
     (a b : Bytes) (ha : Read tr a) (hb : Read tr b)
-    (prefix : b.take 32 = bytes (H a)) : Before tr a b := by
+    (hpref : b.take 32 = bytes (H a)) : Before tr a b := by
   apply AllAddressCollisionTrace.parsed_target_after iv AspisRR.RoundKS60.nodeCTarget
     H tr Q consistent budget clean 4 a b ha hb
   change BinRawByteCollisionTargets.fixed 0 b = some (H a)
-  exact BinRawByteCollisionTargets.prefix_of_take b (H a) prefix
+  exact BinRawByteCollisionTargets.prefix_of_take b (H a) hpref
 
 theorem final_adjacent (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State) (iv : State) (Q : Nat)
@@ -54,6 +57,8 @@ theorem final_adjacent (D : LiteralByteProtocol.Decoder) (P : Prover)
   have liftRead (a : Bytes) (h : Read (WordRun.Run40 D P H).1 a) :
       Read (eval H (HitMass.original D (decision separatedNode) P)).1 a := by
     rw [split]
+    unfold Read at *
+    rw [List.map_append]
     exact List.mem_append_left _ h
   have readHere := liftRead _ (WordRun.frame_read40 D P H n (by omega))
   have readNext := liftRead _ (WordRun.frame_read40 D P H (n+1) hhi)
@@ -61,13 +66,13 @@ theorem final_adjacent (D : LiteralByteProtocol.Decoder) (P : Prover)
     (i := n) (by omega) (by omega) (by omega) (by omega) here)
   have step1 := prefix_state_before iv H _ Q (FS.eval_consistent H _) budget clean
     _ _ readHere readAdv (toBytes_advanceA SelectedTranscriptParams.params _)
-  have prefix := AspisRec40.FinalWords.next_prefix D H
+  have hpref := AspisRec40.FinalWords.next_prefix D H
     (WordRun.Run40 D P H).2.1.1 (WordRun.Run40 D P H).2.1.2
     (j := n+1) (by omega) next
   rw [AspisRec40.FinalWords.next_state D H _ _
-    (i := n) (by omega) (by omega) (by omega) here] at prefix
+    (i := n) (by omega) (by omega) (by omega) here] at hpref
   have step2 := prefix_state_before iv H _ Q (FS.eval_consistent H _) budget clean
-    _ _ readAdv readNext prefix
+    _ _ readAdv readNext hpref
   exact before_trans _ step1 step2
 
 theorem accepted_final_order (D : LiteralByteProtocol.Decoder) (P : Prover)
@@ -93,15 +98,9 @@ theorem accepted_final_order (D : LiteralByteProtocol.Decoder) (P : Prover)
           (input (canon P) H).proof j) = .payload b
       rw [effectiveProof_off33 D _ H _ _ j (by omega)]
       exact AspisRec40.FinalWords.payload_of_valid (by omega) _ (shape.2.1.1 j early)
-    · have messages := accepted_final_messages D P H iv Q accepted budget clean collision
-      dsimp only at messages
-      obtain ⟨b, hb⟩ := messages j (by omega) hj40
-      dsimp only [OraclePortStoredExperimentC4.enrich] at hb
-      rw [FinalDecoding.message_enriched] at hb
-      cases hm : effectiveMessage D (input (canon P) H).stored H
-          (input (canon P) H).statement (input (canon P) H).proof j <;>
-        simp only [hm, CanonicalCutEnrichedTranscript.enrichMessage] at hb
-      exact ⟨_, rfl⟩
+    · have lateBase : FinalShape.LatePayload (input (canon P) H).proof :=
+        (FinalShape.latePayload_enrich _ _).mp shape.2.2.2.1
+      exact FinalShape.effective_latePayload D _ H _ _ lateBase j (by omega) hj40
   intro lo hi hlo hlt hhi
   induction hi with
   | zero => omega
