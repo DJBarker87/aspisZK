@@ -1,4 +1,5 @@
 import AspisRRKSC4Reads
+import AspisRRKSW3Syntax
 
 /-! Erased decoding at the actual pre-first-read table for ordinary nodeC rows. -/
 set_option autoImplicit false
