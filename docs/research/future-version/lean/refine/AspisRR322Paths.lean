@@ -78,7 +78,8 @@ theorem build_path (node : NodeAddress) (H : Bytes → State) (x : Public) (h : 
     have hash : H (childrenNode node (![a.root,b.root] : Children)) = value := received.symm
     have recorded : (childrenNode node (![a.root,b.root] : Children),
         H (childrenNode node (![a.root,b.root] : Children))) ∈ Round321.sharedLog node x h r := by
-      simpa only [childrenNode,← received] using logged
+      change (node a.root b.root,H (node a.root b.root)) ∈ _
+      simpa only [← received] using logged
     have extend (s : Fin 2) (child : TreeBuild n)
         (childRoot : child.root = (![a.root,b.root] : Children) s)
         (result : ∃ slots : List (Fin 2), slots.length = n ∧
