@@ -185,10 +185,12 @@ theorem replay_from_view_actual {Private : Type} (D : OrderedData Private) (show
 ```lean
 theorem payload_factorisation {Private : Type} (D : OrderedData Private)
     (m k f : Nat) (receivedPrefix : List State) :
-    D.pay m k (D.privateInput m k) f receivedPrefix = payloadReplay D m k f receivedPrefix := rfl
+    D.pay m k (D.privateInput m k) f receivedPrefix = payloadReplay D m k f receivedPrefix
+```
 
-/-- Conditional factorisation of the executed publication, on its original
-callback domain. The structural premise is an instance obligation. -/
+`AspisRRSalt146Factor.lean:62`
+
+```lean
 theorem publication_factorisation {Private : Type} (D : OrderedData Private)
     (shown : ShowPlan) (factors : PublishFactors D shown) :
     ∃ g : Nat → Option AttemptReplay → Input, ∀ m s H,
