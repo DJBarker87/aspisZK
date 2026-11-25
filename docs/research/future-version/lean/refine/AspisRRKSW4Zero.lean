@@ -55,6 +55,19 @@ private theorem valid_zero_initial (m : LiteralTranscript.Message)
   rw [ProgramSamplerMap.toProgram_fromProgram, eval_rename, DuplexSamplers.initial_eval]
   rfl
 
+theorem initial_root (pub : LiteralTranscript.Public) (root : State) :
+    RawCutWordsFromView.rootFrom 8
+      (PublicInitFrame.addr pub.pubBytes pub.initFits root).toBytes = root := by
+  unfold RawCutWordsFromView.rootFrom
+  rw [RawByteCollisionTargets.pred_tail]
+  have e := RawByteCollisionTargets.trailing_frame (PublicInitFrame.pre pub.pubBytes) root
+  change RawByteCollisionTargets.trailing
+    (PublicInitFrame.addr pub.pubBytes pub.initFits root).toBytes = some root at e
+  rw [e]
+  rfl
+
+attribute [local irreducible] HitMass.original AspisRR.RoundKS14.decision
+
  theorem decodes_row_zero : ∀ iv, DecodesRowsDecAt NodeDec iv 0 1 := by
   intro iv D P H Q
   dsimp only
@@ -76,15 +89,13 @@ private theorem valid_zero_initial (m : LiteralTranscript.Message)
     rw [FinalDecoding.chain_enriched] at hfirst
     exact Option.some.inj (hfirst.symm.trans first)
   subst raw
-  have frame : RawCutWordsFromView.frameFromView D (view run) 0 = init.toBytes :=
-    AspisRR.RoundKS108.actual_frame_eq_decoder_view D C H 0 (by omega) _ first
-  have root_eq : RawCutWordsFromView.rootFrom 8 init.toBytes = root := by
-    unfold RawCutWordsFromView.rootFrom
-    rw [RawByteCollisionTargets.pred_tail]
-    have e := RawByteCollisionTargets.trailing_frame (PublicInitFrame.pre i.statement.pubBytes) root
-    change RawByteCollisionTargets.trailing init.toBytes = some root at e
-    rw [e]
+  have frame : RawCutWordsFromView.frameFromView D (view run) 0 = init.toBytes := by
+    rw [AspisRR.RoundKS71R33.frame_eq40 separatedNode D C H 0 (by omega)]
+    change (firstCell (chainR33 (pr D) i.stored H i.statement i.proof 0)).getD [] = init.toBytes
+    rw [first]
     rfl
+  have root_eq : RawCutWordsFromView.rootFrom 8 init.toBytes = root :=
+    initial_root i.statement root
   have hwords := choose_initial_c1 AspisRR.RoundKS23.node D H run iv Q
     (FS.eval_consistent H _) budget hcoll (view run) rfl i.statement init.toBytes root frame root_eq
   have ev := chain_zero_eval D i.stored H i.statement i.proof root word hzero
@@ -122,6 +133,7 @@ private theorem valid_zero_initial (m : LiteralTranscript.Message)
   rw [FinalDecoding.chain_enriched, ev]
   exact hf
 
+#print axioms initial_root
 #print axioms chain_zero
 #print axioms chain_zero_eval
 #print axioms decodes_row_zero
