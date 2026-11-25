@@ -113,11 +113,14 @@ def nodeCRecoverLog (log : Log) (tag : BinMerkle32Path.Byte) (width : Nat)
     commit j frameRead target
   have repr := (AspisRR.RoundKS97.recovery_or_collision AspisRR.RoundKS23.node iv Q H v
     consistent budget late tag width slots root).resolve_right collision
+  change AspisRR.RoundKS95.recoverFromTable AspisRR.RoundKS23.node
+    (tableBefore emptyTable v.1 late) tag width slots root =
+      nodeCRecoverLog (BinRawByteCutRecovery.cut v.1 late) tag width slots root at repr
   rw [repr, stable]
   cases full : nodeCRecoverLog v.1 tag width slots root with
   | none =>
     cases lateFound : nodeCRecoverLog (BinRawByteCutRecovery.cut v.1 late) tag width slots root with
-    | none => exact lateFound
+    | none => rfl
     | some data =>
       have hf := (AspisRR.RoundKS98.recovery_later AspisRR.RoundKS23.node iv Q H v consistent budget
         (BinRawByteCutRecovery.cut v.1 late) v.1 (fun _ h => List.mem_of_mem_take h) (fun _ h => h)
