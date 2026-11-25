@@ -21,7 +21,7 @@ accepts exactly a compositional encoding whose option shape is canonical. -/
 
 /-- Every public value and byte list is covered. The live checked wire parser
 accepts exactly a compositional encoding whose option shape is canonical. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicCodecAgreement	code	encode_none_iff	"theorem encode_none_iff (pub : PublicByteCodec.BasePublic) :
     PublicByteCodec.encode pub = none ↔ ¬ pub.nextPairIndex < 2 ^ 64 := by
   unfold PublicByteCodec.encode
@@ -48,7 +48,7 @@ PublicCodecAgreement	code	encode_none_iff	"theorem encode_none_iff (pub : Public
   next hi =>
     exact ⟨fun _ => hi, fun _ => rfl⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicCodecAgreement	code	toPublic_wireOK	"import R1PublicByteCodec
 import R1PublicIndexListCodec
 import R1SemanticPublicWire
@@ -269,7 +269,7 @@ end AspisR1.PublicCodecAgreement
   · refine ⟨c.nextPairIndex.isLt, c.pool.property, c.deploymentDomain.property, ?_⟩
     exact AspisR1.PublicByteCodec.all_map_val c.destination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicCodecAgreement	code	zero_withdrawal_checked_reject	"theorem zero_withdrawal_checked_reject (c : SemanticPublicWire.Common) :
     SemanticPublicWire.parsePublic (SemanticPublicWire.encode (.withdrawal c 0)) = none ∧
       PublicByteCodec.decode (SemanticPublicWire.encode (.withdrawal c 0)) = none := by
@@ -313,7 +313,7 @@ end AspisR1.PublicCodecAgreement
 #print axioms zero_withdrawal_checked_reject
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	bindingLengths	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -406,7 +406,7 @@ end AspisR1.PublicOptionShape
   pub.pool.length = 32 ∧ pub.deploymentDomain.length = 32 ∧
     ∀ d, pub.destination = some d → d.length = 32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	bindingLengthsCheck	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -501,7 +501,7 @@ end AspisR1.PublicOptionShape
      | none => true
      | some d => d.length == 32)
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	bindingLengthsCheck_eq_true_iff	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -594,7 +594,7 @@ end AspisR1.PublicOptionShape
     bindingLengthsCheck pub = true ↔ bindingLengths pub := by
   cases hd : pub.destination <;> simp [bindingLengthsCheck, bindingLengths, hd, and_assoc]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	canonical	"def canonical (pub : Public K) : Prop :=
   match pub.variant with
   | .privateTransfer => pub.recipient.isSome = true ∧ pub.withdrawalAmount = none
@@ -608,7 +608,7 @@ PublicOptionShape	code	canonical	"def canonical (pub : Public K) : Prop :=
   | .withdrawal => pub.recipient.isNone = true ∧ pub.withdrawalAmount.isSome = true ∧
       pub.withdrawalAmount ≠ some 0 ∧ pub.destination.isSome = true ∧ bindingLengths pub
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	canonical_bindingLengths	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -706,7 +706,7 @@ end AspisR1.PublicOptionShape
 
 /-- PIN2: the updated-record lemmas keep the binding suffix of `pub`; the
 transfer form clears the destination, the withdrawal form takes a new one. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	check	"def check (pub : Public K) : Bool :=
   match pub.variant with
   | .privateTransfer => pub.recipient.isSome && pub.withdrawalAmount.isNone
@@ -720,7 +720,7 @@ PublicOptionShape	code	check	"def check (pub : Public K) : Bool :=
   | .withdrawal => pub.recipient.isNone && pub.withdrawalAmount.isSome &&
       pub.withdrawalAmount != some 0 && pub.destination.isSome && bindingLengthsCheck pub
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	private_transfer_destination	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -817,7 +817,7 @@ end AspisR1.PublicOptionShape
   exact hcanonical.2.2.1
 
 /-- PIN2: a canonical withdrawal carries a 32-byte destination. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	private_transfer_updated_canonical	"theorem private_transfer_updated_canonical (pub : Public K) (recipient : Digest K) :
     canonical {
       variant := .privateTransfer
@@ -854,7 +854,7 @@ PublicOptionShape	code	private_transfer_updated_canonical	"theorem private_trans
     } := by
   simp [canonical, bindingLengths, hpool, hdomain]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	withdrawal_destination	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -953,7 +953,7 @@ end AspisR1.PublicOptionShape
   exact ⟨d, h, hlen d h⟩
 
 /-- PIN2: every canonical record has 32-byte pool and deployment-domain fields. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	code	withdrawal_updated_canonical	"theorem withdrawal_updated_canonical (pub : Public K) (amount : K) (hamount : amount ≠ 0) :
     canonical {
       variant := .withdrawal
@@ -1009,7 +1009,7 @@ end AspisR1.PublicOptionShape
 #print axioms withdrawal_updated_canonical
 
 end AspisR1.PublicOptionShape
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawAmountGuardAgreement	code	decoded_of_guarded_core_success	"theorem decoded_of_guarded_core_success (p : PublicRawCore.Public)
     (bytes : PublicSourceRaw.Bytes)
     (hs : PublicRawCore.serialize p = some bytes)
@@ -1134,7 +1134,7 @@ def serialize (p : Public) : Option Bytes :=
 
 end AspisR1.PublicRawCore
 "	"abbrev Bytes32 := {b : Bytes // b.length = 32}
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawCore	code	Common	"structure Common where
   anchor : Digest
   nullifier : Digest
@@ -1158,7 +1158,7 @@ PublicRawCore	code	Common	"structure Common where
   deploymentDomain : Bytes32
   destination : Option Bytes32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawCore	code	afterBytes	"def afterBytes (c : Common) : Bytes :=
   indexBytes c.nextPairIndex ++ encodeWords (afterWords c)
 
@@ -1167,7 +1167,7 @@ PublicRawCore	code	afterBytes	"def afterBytes (c : Common) : Bytes :=
   indexBytes c.nextPairIndex ++ encodeWords (afterWords c) ++ bindingBytes c
 
 /-- Total literal encoding; serialize adds the field-canonicality guard. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawCore	code	bindingBytes	"import Std
 
 /-! Pure raw public serialization shared as identical source text by separate
@@ -1266,7 +1266,7 @@ end AspisR1.PublicRawCore
     | none => [0]
     | some d => 1 :: d.val
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawCoreAgreement	code	fromCoreCommon	"def fromCoreCommon (c : PublicRawCore.Common) : Common :=
   { anchor := c.anchor, nullifier := c.nullifier, assetId := c.assetId,
     change := c.change, nextPairIndex := c.nextPairIndex,
@@ -1330,7 +1330,7 @@ R0P.Core	code	Public	"structure Public (K : Type) where
   destination : Option (List (Fin 256))
 
 /-- A residual family: a literal port of one source function. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=TraceReadDecomposeP; failed=
+"	STATIC CANDIDATE; needed a repair; repairs=TraceReadDecomposeP; failed=
 R1PublicByteCodec	code	Bytes32	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -1528,7 +1528,7 @@ end AspisR1.PublicByteCodec
 "	"abbrev Bytes32 := { bytes : Bytes // bytes.length = 32 }
 
 /-- PIN2: the records the encoder accepts: a u64 index and 32-byte binding fields. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	Fields	"abbrev Fields :=
   Variant × Digest M31Exact × Digest M31Exact × M31Exact ×
     Option (Digest M31Exact) × Digest M31Exact × Option M31Exact × U64 ×
@@ -1539,7 +1539,7 @@ R1PublicByteCodec	code	Fields	"abbrev Fields :=
     Option (Digest M31Exact) × Digest M31Exact × Option M31Exact × U64 ×
     Frontier × Digest M31Exact × Frontier × Bytes32 × Bytes32 × Option Bytes32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	WireOK	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -1742,12 +1742,12 @@ instance (pub : BasePublic) : Decidable (WireOK pub) := by
   unfold WireOK
   infer_instance
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	WirePublic	"abbrev WirePublic := { pub : BasePublic // pub.nextPairIndex < 2^64 }
 
 "	"abbrev WirePublic := { pub : BasePublic // WireOK pub }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	all_map_val	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -1950,7 +1950,7 @@ end AspisR1.PublicByteCodec
 
 -- Exactly the R0P.Public declaration order, with the Nat index bounded to u64
 -- and (PIN2) the binding byte fields carrying their 32-byte lengths.
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	bytes32Codec	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -2149,7 +2149,7 @@ end AspisR1.PublicByteCodec
   PrefixCodec.fixed 32 Subtype.val decodeBytes32
 
 /-- PIN2: the destination with its length proof. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	decodeBytes32	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -2347,7 +2347,7 @@ end AspisR1.PublicByteCodec
 "	"def decodeBytes32 (bytes : Bytes) : Option Bytes32 :=
   if h : bytes.length = 32 then some ⟨bytes, h⟩ else none
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	destOf	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -2546,7 +2546,7 @@ end AspisR1.PublicByteCodec
   | none, _ => none
   | some x, h => some ⟨x, by simpa using h⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	destOf_map_val	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -2744,14 +2744,14 @@ end AspisR1.PublicByteCodec
 "	"theorem destOf_map_val (d : Option Bytes32) (h) : destOf (d.map Subtype.val) h = d := by
   cases d <;> rfl
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	encode	"def encode (pub : BasePublic) : Option Bytes :=
   if h : pub.nextPairIndex < 2^64 then some (publicCodec.emit ⟨pub, h⟩) else none
 
 "	"def encode (pub : BasePublic) : Option Bytes :=
   if h : WireOK pub then some (publicCodec.emit ⟨pub, h⟩) else none
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	fieldsCodec	"def fieldsCodec : PrefixCodec Fields :=
   PrefixCodec.pair variantCodec <|
   PrefixCodec.pair digestCodec <|
@@ -2779,7 +2779,7 @@ R1PublicByteCodec	code	fieldsCodec	"def fieldsCodec : PrefixCodec Fields :=
   PrefixCodec.pair bytes32Codec <|
   PrefixCodec.pair bytes32Codec (PrefixCodec.option bytes32Codec)
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	fromFields	"def fromFields : Fields → WirePublic
   | ⟨variant, anchor, nullifier, assetId, recipient, change, amount,
       index, frontier, root, next⟩ =>
@@ -2800,7 +2800,7 @@ R1PublicByteCodec	code	fromFields	"def fromFields : Fields → WirePublic
           destination := destination.map Subtype.val },
         ⟨index.isLt, pool.property, domain.property, all_map_val destination⟩⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	map_val_destOf	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -2998,7 +2998,7 @@ end AspisR1.PublicByteCodec
 "	"theorem map_val_destOf (d : Option Bytes) (h) : (destOf d h).map Subtype.val = d := by
   cases d <;> rfl
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	publicFieldsEquiv	"def publicFieldsEquiv : WirePublic ≃ Fields where
   toFun := toFields
   invFun := fromFields
@@ -3022,7 +3022,7 @@ R1PublicByteCodec	code	publicFieldsEquiv	"def publicFieldsEquiv : WirePublic ≃
       pool, domain, destination⟩
     cases destination <;> rfl
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	code	toFields	"def toFields (p : WirePublic) : Fields :=
   ⟨p.val.variant, p.val.anchor, p.val.nullifier, p.val.assetId,
     p.val.recipient, p.val.change, p.val.withdrawalAmount,
@@ -3036,7 +3036,7 @@ R1PublicByteCodec	code	toFields	"def toFields (p : WirePublic) : Fields :=
     p.val.nextRoot, p.val.nextFrontier, ⟨p.val.pool, p.property.2.1⟩,
     ⟨p.val.deploymentDomain, p.property.2.2.1⟩, destOf p.val.destination p.property.2.2.2⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	code	bytes32_lawful	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -3487,7 +3487,7 @@ end AspisR1.PublicByteCodec
   PrefixCodec.fixed_lawful 32 Subtype.val decodeBytes32
     (fun b => b.property) decodeBytes32_encode bytes32_of_decode
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	code	bytes32_of_decode	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -3943,7 +3943,7 @@ end AspisR1.PublicByteCodec
     rfl
   next => contradiction
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	code	decodeBytes32_encode	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -4393,7 +4393,7 @@ end AspisR1.PublicByteCodec
 "	"theorem decodeBytes32_encode (b : Bytes32) : decodeBytes32 b.val = some b := by
   simp [decodeBytes32, b.property]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	code	encode_success_wireOK	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -4847,7 +4847,7 @@ end AspisR1.PublicByteCodec
   · assumption
   · simp at h
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	code	encode_unique	"theorem encode_unique (bytes : Bytes) (p q : BasePublic)
     (hp : encode p = some bytes) (hq : encode q = some bytes) : p = q := by
   have h1 := (parseRaw_eq_some_iff bytes p).mpr hp
@@ -4903,7 +4903,7 @@ end AspisR1.PublicByteCodec
 #print axioms decode_zero_withdrawal
 #print axioms encode_unique
 end AspisR1.PublicByteCodec
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	code	wireOK_of_canonical	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -5358,7 +5358,7 @@ end AspisR1.PublicByteCodec
   | none => rfl
   | some d => simp [hdest d hd]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	code	encode_toPublic_eq_wire_encode	"theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
     AspisR1.PublicByteCodec.encode (AspisR1.SemanticPublicWire.toPublic w) =
       some (AspisR1.SemanticPublicWire.encode w) := by
@@ -5464,7 +5464,7 @@ end AspisR1.PublicCodecAgreement
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	code	toPublic_wireOK	"import R1PublicByteCodec
 import R1PublicIndexListCodec
 import R1SemanticPublicWire
@@ -5588,7 +5588,7 @@ end AspisR1.PublicCodecAgreement
   · refine ⟨c.nextPairIndex.isLt, c.pool.property, c.deploymentDomain.property, ?_⟩
     exact AspisR1.PublicByteCodec.all_map_val c.destination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicSourceBoundary	code	decode_of_source_success	"theorem decode_of_source_success (sourceReturns : Source → Bytes → Prop)
     (project : Source → Public)
     (hrefine : SourceSerializerRefines sourceReturns project)
@@ -6374,7 +6374,7 @@ end AspisR1.SemanticPublicByteBinding
 #print axioms bytes_unique
 #print axioms parsed_length
 end AspisR1.SemanticPublicByteBinding
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicCodecComplete	code	parsed_init_fits	"theorem parsed_init_fits (bytes : List Byte) (pub : R0P.Public M31)
     (h : parsePublic bytes = some pub) : 75 + bytes.length ≤ 1530 := by
   have hb := parsed_length_bound bytes pub h
@@ -6385,7 +6385,7 @@ R1SemanticPublicCodecComplete	code	parsed_init_fits	"theorem parsed_init_fits (b
   have hb := parsed_length_bound bytes pub h
   omega
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicCodecComplete	code	parsed_init_frame_length	"theorem parsed_init_frame_length (bytes : List Byte) (pub : R0P.Public M31)
     (h : parsePublic bytes = some pub) (c1 : AspisV8R19.SourceDuplexStep.State) :
     (PublicInitFrame.frame bytes c1).length =
@@ -6414,7 +6414,7 @@ end AspisR1.SemanticPublicCodecComplete
 #print axioms parsed_init_fits
 #print axioms parsed_init_frame_length
 end AspisR1.SemanticPublicCodecComplete
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicCodecComplete	code	parsed_length_bound	"theorem parsed_length_bound (bytes : List Byte) (pub : R0P.Public M31)
     (h : parsePublic bytes = some pub) : bytes.length ≤ 1455 := by
   rw [SemanticPublicByteBinding.parsed_length bytes pub h]
@@ -6425,7 +6425,7 @@ R1SemanticPublicCodecComplete	code	parsed_length_bound	"theorem parsed_length_bo
   rw [SemanticPublicByteBinding.parsed_length bytes pub h]
   split <;> omega
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	Bytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -6561,7 +6561,7 @@ theorem toPublic_index_bound (wire : Wire) :
 end AspisR1.SemanticPublicWire
 "	"abbrev Bytes32 := { bytes : List Byte // bytes.length = 32 }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	Common	"structure Common where
   anchor : Digest
   nullifier : Digest
@@ -6585,7 +6585,7 @@ R1SemanticPublicWire	code	Common	"structure Common where
   deploymentDomain : Bytes32
   destination : Option Bytes32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	afterBytes	"def afterBytes (c : Common) : List Byte :=
   PublicIndexListCodec.encode c.nextPairIndex ++
     PublicFieldBlockCodec.encodeFrontier c.snapshotFrontier ++
@@ -6599,7 +6599,7 @@ R1SemanticPublicWire	code	afterBytes	"def afterBytes (c : Common) : List Byte :=
     PublicFieldBlockCodec.encodeFrontier c.nextFrontier ++
     bindingBytes c
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	bindingBytes	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -6736,7 +6736,7 @@ end AspisR1.SemanticPublicWire
 "	"def bindingBytes (c : Common) : List Byte :=
   encodeBytes32 c.pool ++ encodeBytes32 c.deploymentDomain ++ encodeDestination c.destination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	decodeAfter	"def decodeAfter (anchor nullifier : Digest) (assetId : M31) (change : Digest)
     (bytes : List Byte) : Option Common := do
   let (index, rest) ← readIndex bytes
@@ -6761,7 +6761,7 @@ R1SemanticPublicWire	code	decodeAfter	"def decodeAfter (anchor nullifier : Diges
       pool, domain, destination⟩
   else none
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	decodeBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -6898,7 +6898,7 @@ end AspisR1.SemanticPublicWire
 "	"def decodeBytes32 (bytes : List Byte) : Option Bytes32 :=
   if h : bytes.length = 32 then some ⟨bytes, h⟩ else none
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	decodeBytes32_encodeBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -7036,7 +7036,7 @@ end AspisR1.SemanticPublicWire
     decodeBytes32 (encodeBytes32 b) = some b := by
   simp [decodeBytes32, encodeBytes32, b.property]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	encodeBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -7172,7 +7172,7 @@ theorem toPublic_index_bound (wire : Wire) :
 end AspisR1.SemanticPublicWire
 "	"def encodeBytes32 (b : Bytes32) : List Byte := b.val
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	encodeBytes32_length	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -7308,7 +7308,7 @@ theorem toPublic_index_bound (wire : Wire) :
 end AspisR1.SemanticPublicWire
 "	"theorem encodeBytes32_length (b : Bytes32) : (encodeBytes32 b).length = 32 := b.property
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	encodeBytes32_of_decodeBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -7451,7 +7451,7 @@ end AspisR1.SemanticPublicWire
     rfl
   next => contradiction
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	encodeDestination	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -7590,7 +7590,7 @@ end AspisR1.SemanticPublicWire
   | some d => 1 :: encodeBytes32 d
 
 /-- The PIN2 binding suffix. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	readBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -7727,7 +7727,7 @@ end AspisR1.SemanticPublicWire
 "	"def readBytes32 := PublicByteCursor.read 32 decodeBytes32
 
 /-- `has_destination` must be 0 (absent) or 1 (32 bytes follow). -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	readDestination	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -7870,7 +7870,7 @@ end AspisR1.SemanticPublicWire
 
 /-- Read the common suffix, including the PIN2 binding fields, and reject
 trailing bytes. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	toPublic	"def toPublic : Wire → R0P.Public M31
   | .transfer c recipient =>
       ⟨.privateTransfer, c.anchor, c.nullifier, c.assetId, some recipient,
@@ -7889,7 +7889,7 @@ R1SemanticPublicWire	code	toPublic	"def toPublic : Wire → R0P.Public M31
         c.change, some amount, c.nextPairIndex.val, c.snapshotFrontier, c.nextRoot, c.nextFrontier,
         c.pool.val, c.deploymentDomain.val, c.destination.map Subtype.val⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	toPublic_binding	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -8037,7 +8037,7 @@ end AspisR1.SemanticPublicWire
 #print axioms toPublic_index_bound
 #print axioms toPublic_binding
 end AspisR1.SemanticPublicWire
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	code	toPublic_index_bound	"theorem toPublic_index_bound (wire : Wire) :
     (toPublic wire).nextPairIndex < 2^64 := by
   cases wire with
@@ -8054,7 +8054,7 @@ end AspisR1.SemanticPublicWire
   | withdrawal c amount => exact c.nextPairIndex.isLt
 
 /-- PIN2: the parsed binding fields are the wire carrier's bytes. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireInjective	code	common_eq_of_public	"import R1SemanticPublicWire
 
 /-! Injectivity of the semantic carrier-to-model projection.  This is a
@@ -8196,7 +8196,7 @@ end AspisR1.SemanticPublicWireInjective
   subst e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11
   rfl
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	code	afterBytes_length	"private theorem afterBytes_length (c : Common) :
     (SemanticPublicWire.afterBytes c).length = 1320 := by
   simp [SemanticPublicWire.afterBytes, PublicIndexListCodec.encode_length8,
@@ -8215,7 +8215,7 @@ R1SemanticPublicWireRoundTrip	code	afterBytes_length	"private theorem afterBytes
 
 /-- PIN2: the old section-9 lengths (1455 transfer, 1427 withdrawal) plus the
 64-byte pool/domain suffix and the destination field (1 or 33 bytes). -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	code	encodeDestination_length	"import R1SemanticPublicWire
 
 /-! Round trips for the mathematical section-9 wire model. These facts do not
@@ -8351,7 +8351,7 @@ end AspisR1.SemanticPublicWireRoundTrip
   | none => rfl
   | some b => simp [SemanticPublicWire.encodeDestination, SemanticPublicWire.encodeBytes32_length]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	code	encode_length	"theorem encode_length (wire : Wire) :
     (encode wire).length =
       match wire with
@@ -8383,7 +8383,7 @@ R1SemanticPublicWireRoundTrip	code	encode_length	"theorem encode_length (wire : 
       omega
 
 /-- PIN2: canonical lengths, 1520 bytes for a transfer and 1524 for a withdrawal. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	code	encode_length_canonical	"import R1SemanticPublicWire
 
 /-! Round trips for the mathematical section-9 wire model. These facts do not
@@ -8530,7 +8530,7 @@ end AspisR1.SemanticPublicWireRoundTrip
       | none => simp [toPublic, hc] at hd
       | some b => simp [hc, encodeDestination_length]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	code	parsePublic_encode	"theorem parsePublic_encode (wire : Wire)
     (hcanonical : PublicOptionShape.canonical (toPublic wire)) :
     SemanticPublicWire.parsePublic (encode wire) = some (toPublic wire) := by
@@ -8556,7 +8556,7 @@ end AspisR1.SemanticPublicWireRoundTrip
 #print axioms AspisR1.SemanticPublicWireRoundTrip.encode_length
 #print axioms AspisR1.SemanticPublicWireRoundTrip.encode_length_canonical
 #print axioms AspisR1.SemanticPublicWireRoundTrip.parsePublic_encode
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	code	readBytes32_append	"import R1SemanticPublicWire
 
 /-! Round trips for the mathematical section-9 wire model. These facts do not
@@ -8692,7 +8692,7 @@ end AspisR1.SemanticPublicWireRoundTrip
     SemanticPublicWire.encodeBytes32_length
     SemanticPublicWire.decodeBytes32_encodeBytes32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	code	readDestination_append	"import R1SemanticPublicWire
 
 /-! Round trips for the mathematical section-9 wire model. These facts do not
@@ -8829,7 +8829,7 @@ end AspisR1.SemanticPublicWireRoundTrip
       simp [SemanticPublicWire.encodeDestination, SemanticPublicWire.readDestination,
         SemanticPublicWire.readBytes32, readBytes32_append]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireSound	code	readDestination_sound	"import R1SemanticPublicWire
 
 /-! A successful mathematical wire decode reconstructs the exact input list.
@@ -9142,7 +9142,7 @@ end AspisR1.SemanticPublicWireSound
               rfl
         · simp [readDestination, h0, h1] at h
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SpendDataMap	code	mapPublic	"def mapPublic (f : K → L) (p : Public K) : Public L :=
   { variant := p.variant
     anchor := digest f p.anchor
@@ -9173,7 +9173,7 @@ R1SpendDataMap	code	mapPublic	"def mapPublic (f : K → L) (p : Public K) : Publ
     destination := p.destination }
 
 /-- Binding bytes are carried unchanged by every scalar map. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SpendDataMap	code	mapPublic_binding	"import R1SpendRelation
 
 /-! Explicit coordinate maps for spend data. These definitions work for an
@@ -9251,7 +9251,7 @@ end AspisR1.SpendDataMap
 
 #print axioms mapPublic_binding
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisFormal.CircleFibreRoots	compose	P	"abbrev P : ℕ := 2 ^ 31 - 1
 
 /-- `P` is the Mersenne prime M31, so `ZMod P` is a field. -/
@@ -9264,7 +9264,7 @@ instance : Fact (Nat.Prime P) := ⟨by norm_num⟩
 instance : Fact (Nat.Prime P) := ⟨lucas_lehmer_sufficiency 31 (by norm_num) (by norm_num)⟩
 
 /-- `2 ≠ 0` in `𝔽ₚ` (`P` is an odd prime). -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=TraceReadDecomposeP; failed=
+"	STATIC CANDIDATE; needed a repair; repairs=TraceReadDecomposeP; failed=
 AspisRowStarts	compose	ite_le	"private theorem ite_le {c : Prop} {d : Decidable c} (x y : ℚ) (hx : x ≤ y) (hy : 0 ≤ y) :
     @ite ℚ c d x 0 ≤ y := by
   split_ifs
@@ -9498,7 +9498,7 @@ theorem verifierCharge_eq :
 #print axioms verifierCharge_eq
 end AspisPerStep.RowStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRowStarts	compose	row_weight	"theorem row_weight (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (pub : LiteralTranscript.Public) (pf : RawCutProverCompiler.Proof)
     (n : Nat) (hn : n < 33) (T : Table Bytes State) :
@@ -9737,7 +9737,7 @@ theorem verifierCharge_eq :
 #print axioms verifierCharge_eq
 end AspisPerStep.RowStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRowStarts	compose	rows_weight	"theorem rows_weight (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (pub : LiteralTranscript.Public) (pf : RawCutProverCompiler.Proof)
     (ns : List Nat) (hns : ∀ n ∈ ns, n < 33) (T : Table Bytes State) :
@@ -9981,7 +9981,7 @@ theorem verifierCharge_eq :
 #print axioms verifierCharge_eq
 end AspisPerStep.RowStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRowStarts	compose	sampler_weight	"theorem sampler_weight (H : Addr L → State) (n : Nat) (hn : n < 33)
     (P : UnifiedSampler.Prefix SelectedTranscriptParams.Message LiteralTranscript.E L)
     (m : TranscriptView.Message SelectedTranscriptParams.Message)
@@ -10272,7 +10272,7 @@ theorem verifierCharge_eq :
 #print axioms verifierCharge_eq
 end AspisPerStep.RowStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRowStarts	compose	verifierCharge_eq	"theorem verifierCharge_eq :
     verifierCharge = ((List.range 33).map classCap).sum + capMax := by
   unfold verifierCharge rowCharge
@@ -10296,7 +10296,7 @@ end
 #print axioms verifierCharge_eq
 end AspisPerStep.RowStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRowStarts	compose	verifier_weight	"theorem verifier_weight (D : LiteralByteProtocol.Decoder)
     (d : RawCutTranscriptRun.ErasedPrefix → RawCutTranscriptRun.ErasedMessage → Bool)
     (H : Bytes → State) (pub : LiteralTranscript.Public)
@@ -10533,7 +10533,7 @@ theorem verifierCharge_eq :
 #print axioms verifierCharge_eq
 end AspisPerStep.RowStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRowStarts	compose	weight_le_zero_of_count	"private theorem weight_le_zero_of_count (T : Table Bytes State) (tr : List (Bytes × State))
     (h : decoderFirstReads dec T tr = 0) : decoderFirstWeight dec wt T tr ≤ 0 := by
   have := decoderFirstWeight_le_count_mul dec wt capMax wt_le_capMax T tr
@@ -10768,7 +10768,7 @@ theorem verifierCharge_eq :
 #print axioms verifierCharge_eq
 end AspisPerStep.RowStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRowStarts40	compose	<commands>	"import AspisCharge40
 import AspisRowStarts
 import AspisRows40Starts
@@ -11333,7 +11333,7 @@ theorem verifierCharge40_eq :
 #print axioms verifierCharge40_eq
 end AspisRowStarts40
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRows40FinalStarts	compose	<commands>	"import AspisRows40Starts
 import AspisRows40FinalByte
 
@@ -11560,7 +11560,7 @@ theorem row33_one (H : Addr BinHonestStartFrames.L → State)
 
 end AspisRows40.FinalStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 AspisRows40Starts	compose	<commands>	"import BinHonestQueryBudget
 import AspisWeightedFirstRead
 import AspisRows40Protocol
@@ -12234,7 +12234,7 @@ theorem verifier_starts (fin : Nat → BDec) (D : LiteralByteProtocol.Decoder)
 
 end AspisRows40.Starts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 BinHonestQueryBudget	compose	recorded_starts	"theorem recorded_starts (D : LiteralByteProtocol.Decoder)
     (d : RawCutTranscriptRun.ErasedPrefix → RawCutTranscriptRun.ErasedMessage → Bool)
     (P : Prover) (Q : Nat) (hq : DecoderQueryAccounting.AdversaryQueries P Q)
@@ -12377,7 +12377,7 @@ theorem verifier_starts (D : LiteralByteProtocol.Decoder)
 #print axioms verifier_starts
 end AspisR1.BinHonestQueryBudget
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 BinHonestQueryBudget	compose	verifier_starts	"theorem verifier_starts (D : LiteralByteProtocol.Decoder)
     (d : RawCutTranscriptRun.ErasedPrefix → RawCutTranscriptRun.ErasedMessage → Bool)
     (H : Bytes → State) (pub : LiteralTranscript.Public)
@@ -12404,7 +12404,7 @@ BinHonestQueryBudget	compose	verifier_starts	"theorem verifier_starts (D : Liter
 #print axioms verifier_starts
 end AspisR1.BinHonestQueryBudget
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 D0InstanceAdmission	compose	fields_to_instance	"theorem fields_to_instance (D : LiteralByteProtocol.Decoder)
     (d : ErasedPrefix → ErasedMessage → Bool) (P : Prover) (H : Bytes → State)
     (i : SourceInputs)
@@ -12488,7 +12488,7 @@ theorem valid_payload_injective (row : Nat) (h0 : row ≠ 0)
 #print axioms valid_payload_injective
 end AspisR1.D0InstanceAdmission
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 D0InstanceAdmission	compose	valid_payload_injective	"theorem valid_payload_injective (row : Nat) (h0 : row ≠ 0)
     (h2 : row ≠ 2) (h30 : row ≠ 30)
     (a b : LiteralTranscript.Message)
@@ -12518,7 +12518,7 @@ R16 once the two compiled constructors have been identified. -/
 #print axioms valid_payload_injective
 end AspisR1.D0InstanceAdmission
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 D0ScheduleAdmission	compose	accepted_canon_prover_valid	"theorem accepted_canon_prover_valid (D : LiteralByteProtocol.Decoder)
     (core : ErasedPrefix → ErasedMessage → Bool) (P : Prover) (H : Bytes → State)
     (accepted : FS2.accepts (eval H (original D (withSchedule core) P))) :
@@ -12628,7 +12628,7 @@ theorem enrich_valid (w : CanonicalCutEnrichedTranscript.Words)
 #print axioms enrich_valid
 end AspisR1.D0ScheduleAdmission
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 D0ScheduleAdmission	compose	arbitrary_prover_reduction	"theorem arbitrary_prover_reduction (D : LiteralByteProtocol.Decoder)
     (core : ErasedPrefix → ErasedMessage → Bool) (P : Prover) (Q : Nat)
     (budget : DecoderQueryAccounting.AdversaryQueries P Q) :
@@ -12748,7 +12748,7 @@ theorem enrich_valid (w : CanonicalCutEnrichedTranscript.Words)
 #print axioms enrich_valid
 end AspisR1.D0ScheduleAdmission
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 D0ScheduleAdmission	compose	enrich_valid	"theorem enrich_valid (w : CanonicalCutEnrichedTranscript.Words)
     (i : Nat) (m : LiteralTranscript.Message) (h : LiteralTranscript.valid i m) :
     LiteralTranscript.valid i (CanonicalCutEnrichedTranscript.enrichMessage w m) := by
@@ -12793,7 +12793,7 @@ D0ScheduleAdmission	compose	enrich_valid	"theorem enrich_valid (w : CanonicalCut
 #print axioms enrich_valid
 end AspisR1.D0ScheduleAdmission
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargeCompletion	compose	hit_in_prefix	"theorem hit_in_prefix (D : LiteralByteProtocol.Decoder)
     (P : OraclePortStoredExperimentC4.Prover) (H : Bytes → State)
     (hdec : Decodes D H (eval H (charged D P)))
@@ -12911,7 +12911,7 @@ attribute [local irreducible] LiteralByteProtocol.protocol Frozen2StartChargePre
 #print axioms protocol_rounds
 end AspisR1.Frozen2StartChargeCompletion
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargeCompletion	compose	prefix_chain_read	"theorem prefix_chain_read (D : LiteralByteProtocol.Decoder)
     (P : OraclePortStoredExperimentC4.Prover) (H : Bytes → State)
     (n : Nat) (a : Bytes) (hn : n < 33)
@@ -13011,7 +13011,7 @@ attribute [local irreducible] LiteralByteProtocol.protocol Frozen2StartChargePre
 #print axioms protocol_rounds
 end AspisR1.Frozen2StartChargeCompletion
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargeCompletion	compose	protocol_rounds	"theorem protocol_rounds (D : LiteralByteProtocol.Decoder) :
     (LiteralByteProtocol.protocol D).r = 33 := rfl
 
@@ -13033,7 +13033,7 @@ attribute [local irreducible] LiteralByteProtocol.protocol Frozen2StartChargePre
 #print axioms protocol_rounds
 end AspisR1.Frozen2StartChargeCompletion
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargePrefix	compose	chronological_prefix	"theorem chronological_prefix (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
     ∃ tail, (eval H (projected D P)).1 = (eval H (charged D P)).1 ++ tail := by
   rw [projected_eval,OraclePortStoredReductionC7.annotated_selected,fibre_prover]
@@ -13142,7 +13142,7 @@ def recovered (D : LiteralByteProtocol.Decoder) (P : Prover)
 #print axioms starts
 end AspisR1.Frozen2StartChargePrefix
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargePrefix	compose	first_start_before_terminal	"theorem first_start_before_terminal (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State) (a : Bytes) (ha : Read (eval H (charged D P)).1 a) :
     firstIdx a (eval H (projected D P)).1 = firstIdx a (eval H (charged D P)).1 := by
@@ -13244,7 +13244,7 @@ def recovered (D : LiteralByteProtocol.Decoder) (P : Prover)
 #print axioms starts
 end AspisR1.Frozen2StartChargePrefix
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargePrefix	compose	recovered	"def recovered (D : LiteralByteProtocol.Decoder) (P : Prover)
     (run : RawCutProverCompiler.RunView) : RawCutProverCompiler.RunView :=
   eval (OracleProgramReplay.oracleOf run.1) (charged D P)
@@ -13260,7 +13260,7 @@ Frozen2StartChargePrefix	compose	recovered	"def recovered (D : LiteralByteProtoc
 #print axioms starts
 end AspisR1.Frozen2StartChargePrefix
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargePrefix	compose	recovered_eval	"theorem recovered_eval (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
     recovered D P (eval H (projected D P)) = eval H (charged D P) := by
   apply OracleProgramReplay.eval_oracleOf H _ _ (FS.eval_consistent H _)
@@ -13375,7 +13375,7 @@ def recovered (D : LiteralByteProtocol.Decoder) (P : Prover)
 #print axioms starts
 end AspisR1.Frozen2StartChargePrefix
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargePrefix	compose	same_transcript	"theorem same_transcript (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
     (eval H (projected D P)).2.1 = (eval H (charged D P)).2.1 := by
   rw [projected_eval,OraclePortStoredReductionC7.annotated_selected,fibre_prover]
@@ -13485,7 +13485,7 @@ def recovered (D : LiteralByteProtocol.Decoder) (P : Prover)
 #print axioms starts
 end AspisR1.Frozen2StartChargePrefix
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargePrefix	compose	transcript_start_prover_or_followed	"theorem transcript_start_prover_or_followed (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State) (n : Nat) (hn : n < 33) (a : Bytes)
     (ha : firstCell ((LiteralByteProtocol.protocol D).chain H
@@ -13602,7 +13602,7 @@ def recovered (D : LiteralByteProtocol.Decoder) (P : Prover)
 #print axioms starts
 end AspisR1.Frozen2StartChargePrefix
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 Frozen2StartChargePrefix	compose	transcript_start_read	"theorem transcript_start_read (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State) (n : Nat) (hn : n < 33) (a : Bytes)
     (ha : firstCell ((LiteralByteProtocol.protocol D).chain H
@@ -13715,7 +13715,7 @@ def recovered (D : LiteralByteProtocol.Decoder) (P : Prover)
 #print axioms starts
 end AspisR1.Frozen2StartChargePrefix
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OracleDecisionPrereqStarts	compose	arbitrary_frame_can_start	"theorem arbitrary_frame_can_start (pub : LiteralTranscript.Public) (root : State)
     (hlen : pub.pubBytes.length < 2^32) (htag : pub.tag = 2) (H : Bytes → State) :
     decoderFirstReads RecordedBinaryExperimentBin.dec emptyTable
@@ -13757,7 +13757,7 @@ end
 #print axioms arbitrary_frame_can_start
 end AspisR1.OracleDecisionPrereqStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OracleDecisionPrereqStarts	compose	leaf_not_initial	"theorem leaf_not_initial (tag : BinMerkle32Path.Byte) (packed salt : Bytes) :
     ¬ BinInitialQueryAccounting.CanonicalInitial (BinMerkle32Leaf.leafInput tag packed salt) := by
   apply not_initial_of_head
@@ -13894,7 +13894,7 @@ theorem arbitrary_frame_can_start (pub : LiteralTranscript.Public) (root : State
 #print axioms arbitrary_frame_can_start
 end AspisR1.OracleDecisionPrereqStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OracleDecisionPrereqStarts	compose	node_not_initial	"theorem node_not_initial (children : BinMerkle32Path.Children) :
     ¬ BinInitialQueryAccounting.CanonicalInitial (BinMerkle32Path.nodeInput children) := by
   apply not_initial_of_head
@@ -14034,7 +14034,7 @@ theorem arbitrary_frame_can_start (pub : LiteralTranscript.Public) (root : State
 #print axioms arbitrary_frame_can_start
 end AspisR1.OracleDecisionPrereqStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OracleDecisionPrereqStarts	compose	not_initial_of_head	"theorem not_initial_of_head (a : Bytes) (hhead : a.head? ≠ some (85 : AspisV8R19.DuplexFrames.Byte)) :
     ¬ BinInitialQueryAccounting.CanonicalInitial a := by
   rintro ⟨pub, root, _, _, he⟩
@@ -14175,7 +14175,7 @@ theorem arbitrary_frame_can_start (pub : LiteralTranscript.Public) (root : State
 #print axioms arbitrary_frame_can_start
 end AspisR1.OracleDecisionPrereqStarts
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortActualAcceptanceC6	compose	accepted_checks	"theorem accepted_checks (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (Q : Nat) (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q)
     (accepted : (run D P H).2.2 = true)
@@ -14246,7 +14246,7 @@ theorem middle_root (frame : Bytes) (root : State)
 #print axioms middle_root
 end AspisR1.OraclePortActualAcceptanceC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortActualAcceptanceC6	compose	maps_eq_builder	"theorem maps_eq_builder (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (p : Parsed) (targets : ∀ k : Fin 3, BinRawByteCollisionTargets.pred (selectors k)
       (frames D P H k) = some (committedRoot p k.val)) :
@@ -14313,7 +14313,7 @@ theorem middle_root (frame : Bytes) (root : State)
 #print axioms middle_root
 end AspisR1.OraclePortActualAcceptanceC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortActualAcceptanceC6	compose	middle_root	"theorem middle_root (frame : Bytes) (root : State)
     (read : BinRawByteCollisionTargets.pred 3 frame = some root) :
     RawCutWordsFromView.rootFrom 9 frame = root := by
@@ -14336,7 +14336,7 @@ OraclePortActualAcceptanceC6	compose	middle_root	"theorem middle_root (frame : B
 #print axioms middle_root
 end AspisR1.OraclePortActualAcceptanceC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortCandidateChecksC4	compose	accepted_checks	"theorem accepted_checks (stored : Bytes) (tr : ErasedPrefix) (m : ErasedMessage)
     (H : Bytes → State) (ha : (eval H (decision stored tr m)).2 = true) :
     ∃ p q, OraclePortStoredParserC4.parseReached stored tr = some p ∧
@@ -14376,7 +14376,7 @@ theorem restore_late (w : CanonicalCutEnrichedTranscript.Words) (row : Nat)
 #print axioms restore_late
 end AspisR1.OraclePortCandidateChecksC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortCandidateChecksC4	compose	candidate_checks	"theorem candidate_checks (p : Parsed) (q : Fin 22 → Fin 262144) (tr : ErasedPrefix)
     (i : SourceInputs) (fields : D0InstanceAdmission.Fields tr i)
     (query : queries tr = some q)
@@ -14426,7 +14426,7 @@ theorem restore_late (w : CanonicalCutEnrichedTranscript.Words) (row : Nat)
 #print axioms restore_late
 end AspisR1.OraclePortCandidateChecksC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortCandidateChecksC4	compose	restore_late	"theorem restore_late (w : CanonicalCutEnrichedTranscript.Words) (row : Nat)
     (h0 : row ≠ 0) (h2 : row ≠ 2) (h30 : row ≠ 30)
     (m : LiteralTranscript.Message) (valid : LiteralTranscript.valid row m) :
@@ -14444,7 +14444,7 @@ OraclePortCandidateChecksC4	compose	restore_late	"theorem restore_late (w : Cano
 #print axioms restore_late
 end AspisR1.OraclePortCandidateChecksC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortDataChoiceDraft	compose	accepted_data_unique	"theorem accepted_data_unique (rs : LiteralAcceptanceTerminal.TranscriptRounds)
     (i j : SourceInputs) (hi : D0TypedChecks.verify rs i = true)
     (hj : D0TypedChecks.verify rs j = true) : i.data = j.data := by
@@ -14466,7 +14466,7 @@ prevents normalization of the concrete tower inside instance-field unification. 
 #print axioms accepted_data_unique
 end AspisR1.OraclePortDataChoiceDraft
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortDataChoiceDraft	compose	compiled_fields_ignore_data	"theorem compiled_fields_ignore_data (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State) (i : SourceInputs)
     (data : MatchingSupport.Data LiteralTranscript.E) :
@@ -14517,7 +14517,7 @@ theorem accepted_data_unique (rs : LiteralAcceptanceTerminal.TranscriptRounds)
 #print axioms accepted_data_unique
 end AspisR1.OraclePortDataChoiceDraft
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortDataChoiceDraft	compose	fields_allow_rejected_data	"theorem fields_allow_rejected_data (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State) (i : SourceInputs)
     (hi : OraclePortAdmission.InstanceFields D d P H i)
@@ -14572,7 +14572,7 @@ theorem accepted_data_unique (rs : LiteralAcceptanceTerminal.TranscriptRounds)
 #print axioms accepted_data_unique
 end AspisR1.OraclePortDataChoiceDraft
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortDataChoiceDraft	compose	r16_allows_bad_writer	"theorem r16_allows_bad_writer (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State) (i : SourceInputs)
     (hi : OraclePortAdmission.InstanceFields D d P H i)
@@ -14630,7 +14630,7 @@ theorem accepted_data_unique (rs : LiteralAcceptanceTerminal.TranscriptRounds)
 #print axioms accepted_data_unique
 end AspisR1.OraclePortDataChoiceDraft
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortDataChoiceDraft	compose	r16_does_not_determine_typed_acceptance	"theorem r16_does_not_determine_typed_acceptance (D : LiteralByteProtocol.Decoder)
     (d : Decision) (P : Prover) (H : Bytes → State) (i : SourceInputs)
     (hi : OraclePortAdmission.InstanceFields D d P H i) :
@@ -14698,7 +14698,7 @@ theorem accepted_data_unique (rs : LiteralAcceptanceTerminal.TranscriptRounds)
 #print axioms accepted_data_unique
 end AspisR1.OraclePortDataChoiceDraft
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortExperiment	compose	log_length	"theorem log_length (D : LiteralByteProtocol.Decoder) (dO : Decision)
     (hB : Budget dO) (P : Prover) (Q : Nat)
     (hq : DecoderQueryAccounting.AdversaryQueries P Q) (H : Bytes → State) :
@@ -14729,7 +14729,7 @@ end
 #print axioms log_length
 end AspisR1.OraclePortExperiment
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortExperiment	compose	pure_original	"theorem pure_original (D : LiteralByteProtocol.Decoder)
     (d : ErasedPrefix → ErasedMessage → Bool) (P : Prover) :
     original D (pure d) P = RecordedBinaryExperimentBin.original D d P :=
@@ -14810,7 +14810,7 @@ theorem log_length (D : LiteralByteProtocol.Decoder) (dO : Decision)
 #print axioms log_length
 end AspisR1.OraclePortExperiment
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortExperiment	compose	pure_recorded	"theorem pure_recorded (D : LiteralByteProtocol.Decoder)
     (d : ErasedPrefix → ErasedMessage → Bool) (P : Prover) :
     recorded D (pure d) P = RecordedBinaryExperimentBin.recorded D d P :=
@@ -14892,7 +14892,7 @@ theorem log_length (D : LiteralByteProtocol.Decoder) (dO : Decision)
 #print axioms log_length
 end AspisR1.OraclePortExperiment
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	accepted	"theorem accepted (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (ha : (run D P H).2.2 = true) :
     (eval H (decision (input P H).stored (reached D P H) (terminal P H))).2 = true := by
@@ -14939,7 +14939,7 @@ abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	consistent	"theorem consistent (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
     ∀ a ∈ (run D P H).1, a.2 = H a.1 := FS.eval_consistent H _
 
@@ -14978,7 +14978,7 @@ abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	decision	"abbrev decision := OraclePortFrozen2.dV_frozen2
 "	"import OraclePortFrozenOrderChecks
 import OraclePortFrozen2Checkpoint
@@ -15015,7 +15015,7 @@ abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	decision_read	"theorem decision_read (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (a : Bytes) (read : Read (eval H (decision (input P H).stored
       (reached D P H) (terminal P H))).1 a) : Read (run D P H).1 a := by
@@ -15064,7 +15064,7 @@ abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	distinct_bound	"theorem distinct_bound (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (Q : Nat) (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q) :
     firstReads emptyTable (run D P H).1 ≤ Q+1161 := by
@@ -15110,7 +15110,7 @@ abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	frame_read	"theorem frame_read (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (row : Nat) (bound : row < 33) :
     Read (run D P H).1 (RawCutWordsFromView.frameFromView D (view (run D P H)) row) := by
@@ -15166,7 +15166,7 @@ abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	run	"abbrev run (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :=
   eval H (original D decision P)
 
@@ -15205,7 +15205,7 @@ abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	slots_read	"theorem slots_read (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (ha : (run D P H).2.2 = true) (p : Parsed) (q : Fin 22 → Fin 262144)
     (parsed : OraclePortStoredParserC4.parseReached (input P H).stored (reached D P H) = some p)
@@ -15258,7 +15258,7 @@ abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Reached	compose	terminal	"abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((input P H).proof 33)
 "	"abbrev terminal (P : Prover) (H : Bytes → State) := LiteralTranscript.erase ((input P H).proof 33)
 
@@ -15271,7 +15271,7 @@ OraclePortFrozen2Reached	compose	terminal	"abbrev terminal (P : Prover) (H : Byt
 
 end AspisR1.OraclePortFrozen2Reached
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Roots	compose	erased_index	"theorem erased_index (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (row : Nat) (bound : row < 33) : ∃ c,
       (reached D P H).rounds[row]? = some (LiteralTranscript.erase ((input P H).proof row),c) := by
@@ -15298,7 +15298,7 @@ actual sampler frames. No external frame/root identity remains. -/
 #print axioms erased_index
 end AspisR1.OraclePortFrozen2Roots
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Roots	compose	frames	"def frames (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) (k : Fin 3) : Bytes :=
   RawCutWordsFromView.frameFromView D (view (run D P H)) (frameRow k)
 "	"import OraclePortFrozen2Reached
@@ -15335,7 +15335,7 @@ theorem erased_index (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes �
 #print axioms erased_index
 end AspisR1.OraclePortFrozen2Roots
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozen2Roots	compose	targets	"theorem targets (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (ha : (run D P H).2.2 = true) (p : Parsed) (q : Fin 22 → Fin 262144)
     (parsed : OraclePortStoredParserC4.parseReached (input P H).stored (reached D P H) = some p)
@@ -15448,7 +15448,7 @@ theorem erased_index (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes �
 #print axioms erased_index
 end AspisR1.OraclePortFrozen2Roots
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozenOrderChecks	compose	accepted_checks	"theorem accepted_checks (H : Bytes → State) (stored : Bytes)
     (tr : RawCutTranscriptRun.ErasedPrefix) (m : RawCutTranscriptRun.ErasedMessage)
     (p : Parsed) (q : Fin 22 → Fin 262144)
@@ -15583,7 +15583,7 @@ def maps (log : List (Bytes × State)) (frames : Fin 3 → Bytes) (p : Parsed) :
 #print axioms index_query
 end AspisR1.OraclePortFrozenOrderChecks
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozenOrderChecks	compose	maps	"def maps (log : List (Bytes × State)) (frames : Fin 3 → Bytes) (p : Parsed) :
     CanonicalCutEnrichedTranscript.Words :=
   CanonicalCutEnrichedTranscript.wordsFromMaps
@@ -15605,7 +15605,7 @@ no whole-map equality and no semantic C2-word equality is assumed. -/
 #print axioms index_query
 end AspisR1.OraclePortFrozenOrderChecks
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozenOrderDecision	compose	accepted	"theorem accepted (stored : Bytes) (tr : ErasedPrefix) (m : ErasedMessage)
     (H : Bytes → State) (ha : (eval H (dV_frozen stored tr m)).2 = true) :
     OraclePortAdmission.Guard tr ∧ ∃ p q,
@@ -15645,7 +15645,7 @@ end
 #print axioms accepted
 end AspisR1.OraclePortFrozenOrder
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortFrozenOrderDecision	compose	admitted	"theorem admitted (stored : Bytes) :
     OraclePortAdmission.admit (dV_frozen stored) = dV_frozen stored := by
   funext tr m
@@ -15702,7 +15702,7 @@ theorem accepted (stored : Bytes) (tr : ErasedPrefix) (m : ErasedMessage)
 #print axioms accepted
 end AspisR1.OraclePortFrozenOrder
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortReachedRootsC6	compose	erased_index	"theorem erased_index (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (row : Nat) (bound : row < 33) : ∃ c,
       (reached D P H).rounds[row]? = some (LiteralTranscript.erase ((input P H).proof row),c) := by
@@ -15729,7 +15729,7 @@ actual sampler frames. No external frame/root identity remains. -/
 #print axioms erased_index
 end AspisR1.OraclePortReachedRootsC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortReachedRootsC6	compose	targets	"theorem targets (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (ha : (run D P H).2.2 = true) (p : Parsed) (q : Fin 22 → Fin 262144)
     (parsed : OraclePortStoredParserC4.parseReached (input P H).stored (reached D P H) = some p)
@@ -15843,7 +15843,7 @@ theorem erased_index (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes �
 #print axioms erased_index
 end AspisR1.OraclePortReachedRootsC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortReachedRunC6	compose	distinct_bound	"theorem distinct_bound (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (Q : Nat) (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q) :
     firstReads emptyTable (run D P H).1 ≤ Q+1161 := by
@@ -15871,7 +15871,7 @@ OraclePortReachedRunC6	compose	distinct_bound	"theorem distinct_bound (D : Liter
 #print axioms distinct_bound
 end AspisR1.OraclePortReachedRunC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortReachedRunC6	compose	frame_read	"theorem frame_read (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
     (row : Nat) (bound : row < 33) :
     Read (run D P H).1 (RawCutWordsFromView.frameFromView D (view (run D P H)) row) := by
@@ -15977,7 +15977,7 @@ theorem distinct_bound (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes
 #print axioms distinct_bound
 end AspisR1.OraclePortReachedRunC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortRuntimeBindingC7	compose	ExecutionJoin	"def ExecutionJoin (D : LiteralByteProtocol.Decoder) (rust : Verifier) : Prop :=
   ∀ i : Input, rust i = verifier D dV i
 
@@ -16040,7 +16040,7 @@ theorem failure_nonnegative (run : RawCutProverCompiler.RunView) : 0 ≤ failure
 #print axioms failure_nonnegative
 end AspisR1.OraclePortRuntimeBindingC7
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortRuntimeBindingC7	compose	annotatedWith_eq	"theorem annotatedWith_eq (D : LiteralByteProtocol.Decoder) (rust : Verifier)
     (join : ExecutionJoin D rust) (P : Prover) :
     annotatedWith D rust P = annotated D dV P := by
@@ -16109,7 +16109,7 @@ theorem failure_nonnegative (run : RawCutProverCompiler.RunView) : 0 ≤ failure
 #print axioms failure_nonnegative
 end AspisR1.OraclePortRuntimeBindingC7
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortRuntimeBindingC7	compose	failure_nonnegative	"theorem failure_nonnegative (run : RawCutProverCompiler.RunView) : 0 ≤ failureMass run := by
   unfold failureMass
   have h := mean_mono (fun coins : GSConcreteByteDecoderBank.RawCoins =>
@@ -16126,7 +16126,7 @@ OraclePortRuntimeBindingC7	compose	failure_nonnegative	"theorem failure_nonnegat
 #print axioms failure_nonnegative
 end AspisR1.OraclePortRuntimeBindingC7
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortRuntimeBindingC7	compose	transport	"theorem transport (D : LiteralByteProtocol.Decoder) (rust : Verifier) (P : Prover)
     (runtime : Runtime) (join : ExecutionJoin D rust)
     (binding : StoredCarrierBinding D rust P runtime) :
@@ -16213,7 +16213,7 @@ theorem failure_nonnegative (run : RawCutProverCompiler.RunView) : 0 ≤ failure
 #print axioms failure_nonnegative
 end AspisR1.OraclePortRuntimeBindingC7
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortSelectedConsumerC6	compose	ofLiteral	"def ofLiteral {pub : LiteralTranscript.Public} {rs : TranscriptRounds}
     (c : LiteralAcceptanceTerminal.Checks pub rs)
     (closed : HchecksAccumulator.ClosedSum LiteralOpeningView.eK c.data c.queries
@@ -16262,7 +16262,7 @@ end
 #print axioms ofLiteral
 end AspisR1.OraclePortSelectedConsumerC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortSelectedConsumerC6	compose	toLiteral	"def toLiteral {pub : LiteralTranscript.Public} {rs : TranscriptRounds}
     (c : Checks pub rs) : LiteralAcceptanceTerminal.Checks pub rs :=
   Classical.choice (toLiteral_nonempty c)
@@ -16363,7 +16363,7 @@ def ofLiteral {pub : LiteralTranscript.Public} {rs : TranscriptRounds}
 #print axioms ofLiteral
 end AspisR1.OraclePortSelectedConsumerC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortSelectedConsumerC6	compose	toLiteral_nonempty	"theorem toLiteral_nonempty {pub : LiteralTranscript.Public} {rs : TranscriptRounds}
     (c : Checks pub rs) : Nonempty (LiteralAcceptanceTerminal.Checks pub rs) := by
   obtain ⟨pairing,closed⟩ := (backend_iff _ _ _).1 c.backend
@@ -16482,7 +16482,7 @@ def ofLiteral {pub : LiteralTranscript.Public} {rs : TranscriptRounds}
 #print axioms ofLiteral
 end AspisR1.OraclePortSelectedConsumerC6
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortShortCircuitDecision	compose	decision_accepted_eq	"theorem decision_accepted_eq (stored : Bytes) (tr : ErasedPrefix) (m : ErasedMessage)
     (H : Bytes → State) (ha : (eval H (outerDecision stored tr m)).2 = true) :
     eval H (outerDecision stored tr m) = eval H (dV stored tr m) := by
@@ -16555,7 +16555,7 @@ def outerDecision : Decision := fun stored tr _ =>
 #print axioms eager_slots
 end AspisR1.OraclePortShortCircuit
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortShortCircuitDecision	compose	decision_prefix	"theorem decision_prefix (stored : Bytes) (tr : ErasedPrefix) (m : ErasedMessage)
     (H : Bytes → State) :
     (eval H (outerDecision stored tr m)).1 <+: (eval H (dV stored tr m)).1 := by
@@ -16624,7 +16624,7 @@ def outerDecision : Decision := fun stored tr _ =>
 #print axioms eager_slots
 end AspisR1.OraclePortShortCircuit
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortShortCircuitDecision	compose	decision_verdict	"theorem decision_verdict (stored : Bytes) (tr : ErasedPrefix) (m : ErasedMessage)
     (H : Bytes → State) :
     (eval H (outerDecision stored tr m)).2 = (eval H (dV stored tr m)).2 := by
@@ -16692,7 +16692,7 @@ def outerDecision : Decision := fun stored tr _ =>
 #print axioms eager_slots
 end AspisR1.OraclePortShortCircuit
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortShortCircuitDecision	compose	outerDecision	"def outerDecision : Decision := fun stored tr _ =>
   if OraclePortAdmission.Guard tr then
     match OraclePortStoredParserC4.parseReached stored tr, queries tr with
@@ -16720,7 +16720,7 @@ OraclePortShortCircuitDecision	compose	outerDecision	"def outerDecision : Decisi
 #print axioms eager_slots
 end AspisR1.OraclePortShortCircuit
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortShortCircuitDecision	compose	outer_budget	"theorem outer_budget : Budget outerDecision := by
   intro stored H tr m
   exact (decision_prefix stored tr m H).length_le.trans
@@ -16781,7 +16781,7 @@ def outerDecision : Decision := fun stored tr _ =>
 #print axioms eager_slots
 end AspisR1.OraclePortShortCircuit
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredAdmissionC4	compose	accepted_guard	"theorem accepted_guard (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State)
     (ha : (eval H (original D (admitted d) P)).2.2 = true) :
@@ -16893,7 +16893,7 @@ theorem fields_to_instance (D : LiteralByteProtocol.Decoder) (d : Decision)
 #print axioms fields_to_instance
 end AspisR1.OraclePortStoredAdmissionC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredAdmissionC4	compose	accepted_instance	"theorem accepted_instance (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State)
     (ha : (eval H (original D (admitted d) (canon P))).2.2 = true) :
@@ -17035,7 +17035,7 @@ theorem fields_to_instance (D : LiteralByteProtocol.Decoder) (d : Decision)
 #print axioms fields_to_instance
 end AspisR1.OraclePortStoredAdmissionC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredAdmissionC4	compose	admitted	"def admitted (d : Decision) : Decision := fun stored => OraclePortAdmission.admit (d stored)
 "	"import OraclePortStoredExperimentC4
 import AspisLib_Guard
@@ -17137,7 +17137,7 @@ theorem fields_to_instance (D : LiteralByteProtocol.Decoder) (d : Decision)
 #print axioms fields_to_instance
 end AspisR1.OraclePortStoredAdmissionC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredAdmissionC4	compose	fields_to_instance	"theorem fields_to_instance (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State) (i : SourceInputs)
     (fields : D0InstanceAdmission.Fields (LiteralTranscript.erasePrefix
@@ -17197,7 +17197,7 @@ OraclePortStoredAdmissionC4	compose	fields_to_instance	"theorem fields_to_instan
 #print axioms fields_to_instance
 end AspisR1.OraclePortStoredAdmissionC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredProjectionC4	compose	frame_eq	"theorem frame_eq (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State) (n : Nat) (hn : n ≤ 33) :
     RawCutWordsFromView.frameFromView D (view (eval H (original D d P))) n =
@@ -17242,7 +17242,7 @@ theorem project_eval (P : Prover) (H : Bytes → State) :
 #print axioms project_eval
 end AspisR1.OraclePortStoredProjectionC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredProjectionC4	compose	original_view	"theorem original_view (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State) :
     OraclePortStoredExperimentC4.view (eval H (original D d P)) =
@@ -17278,7 +17278,7 @@ theorem project_eval (P : Prover) (H : Bytes → State) :
 #print axioms project_eval
 end AspisR1.OraclePortStoredProjectionC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredProjectionC4	compose	project_eval	"theorem project_eval (P : Prover) (H : Bytes → State) :
     eval H (project P) = ((eval H P).1,((eval H P).2.statement,(eval H P).2.proof)) := by
   simp only [project,eval_bind,eval,List.append_nil]
@@ -17293,7 +17293,7 @@ OraclePortStoredProjectionC4	compose	project_eval	"theorem project_eval (P : Pro
 #print axioms project_eval
 end AspisR1.OraclePortStoredProjectionC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredProjectionC4	compose	recorded_view	"theorem recorded_view (D : LiteralByteProtocol.Decoder) (d : Decision)
     (build : RawCutProverCompiler.RunView → CanonicalCutEnrichedTranscript.Words)
     (P : Prover) (H : Bytes → State) :
@@ -17340,7 +17340,7 @@ theorem project_eval (P : Prover) (H : Bytes → State) :
 #print axioms project_eval
 end AspisR1.OraclePortStoredProjectionC4
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredReductionC7	compose	annotated_fixed	"theorem annotated_fixed (D : LiteralByteProtocol.Decoder) (d : Decision)
     (s : Bytes) (P : Prover) (H : Bytes → State) :
     view (eval H (annotated D d (canon (fixStored s P)))) =
@@ -17393,7 +17393,7 @@ theorem pairProver_eval (s : Bytes) (P : Prover) (H : Bytes → State) :
 #print axioms pairProver_eval
 end AspisR1.OraclePortStoredReductionC7
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredReductionC7	compose	annotated_selected	"theorem annotated_selected (D : LiteralByteProtocol.Decoder) (d : Decision)
     (P : Prover) (H : Bytes → State) :
     view (eval H (annotated D d (canon P))) =
@@ -17464,7 +17464,7 @@ theorem pairProver_eval (s : Bytes) (P : Prover) (H : Bytes → State) :
 #print axioms pairProver_eval
 end AspisR1.OraclePortStoredReductionC7
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredReductionC7	compose	original_fixed	"theorem original_fixed (D : LiteralByteProtocol.Decoder) (d : Decision)
     (s : Bytes) (P : Prover) (H : Bytes → State) :
     view (eval H (original D d (canon (fixStored s P)))) =
@@ -17515,7 +17515,7 @@ theorem pairProver_eval (s : Bytes) (P : Prover) (H : Bytes → State) :
 #print axioms pairProver_eval
 end AspisR1.OraclePortStoredReductionC7
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 OraclePortStoredReductionC7	compose	pairProver_eval	"theorem pairProver_eval (s : Bytes) (P : Prover) (H : Bytes → State) :
     eval H (pairProver s P) =
       ((eval H P).1,((eval H P).2.statement,R16CanonReduction.proof (eval H P).2.proof)) := by
@@ -17535,7 +17535,7 @@ OraclePortStoredReductionC7	compose	pairProver_eval	"theorem pairProver_eval (s 
 #print axioms pairProver_eval
 end AspisR1.OraclePortStoredReductionC7
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicCodecAgreement	compose	encode_exists_iff	"theorem encode_exists_iff (pub : PublicByteCodec.BasePublic) :
     (∃ bytes, PublicByteCodec.encode pub = some bytes) ↔ pub.nextPairIndex < 2 ^ 64 := by
   constructor
@@ -17558,7 +17558,7 @@ accepts exactly a compositional encoding whose option shape is canonical. -/
 
 /-- Every public value and byte list is covered. The live checked wire parser
 accepts exactly a compositional encoding whose option shape is canonical. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicCodecAgreement	compose	encode_none_iff	"theorem encode_none_iff (pub : PublicByteCodec.BasePublic) :
     PublicByteCodec.encode pub = none ↔ ¬ pub.nextPairIndex < 2 ^ 64 := by
   unfold PublicByteCodec.encode
@@ -17585,7 +17585,7 @@ PublicCodecAgreement	compose	encode_none_iff	"theorem encode_none_iff (pub : Pub
   next hi =>
     exact ⟨fun _ => hi, fun _ => rfl⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicCodecAgreement	compose	toPublic_wireOK	"import R1PublicByteCodec
 import R1PublicIndexListCodec
 import R1SemanticPublicWire
@@ -17806,7 +17806,7 @@ end AspisR1.PublicCodecAgreement
   · refine ⟨c.nextPairIndex.isLt, c.pool.property, c.deploymentDomain.property, ?_⟩
     exact AspisR1.PublicByteCodec.all_map_val c.destination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicCodecAgreement	compose	zero_withdrawal_checked_reject	"theorem zero_withdrawal_checked_reject (c : SemanticPublicWire.Common) :
     SemanticPublicWire.parsePublic (SemanticPublicWire.encode (.withdrawal c 0)) = none ∧
       PublicByteCodec.decode (SemanticPublicWire.encode (.withdrawal c 0)) = none := by
@@ -17850,7 +17850,7 @@ end AspisR1.PublicCodecAgreement
 #print axioms zero_withdrawal_checked_reject
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	bindingLengths	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -17943,7 +17943,7 @@ end AspisR1.PublicOptionShape
   pub.pool.length = 32 ∧ pub.deploymentDomain.length = 32 ∧
     ∀ d, pub.destination = some d → d.length = 32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	bindingLengthsCheck	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -18038,7 +18038,7 @@ end AspisR1.PublicOptionShape
      | none => true
      | some d => d.length == 32)
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	bindingLengthsCheck_eq_true_iff	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -18131,7 +18131,7 @@ end AspisR1.PublicOptionShape
     bindingLengthsCheck pub = true ↔ bindingLengths pub := by
   cases hd : pub.destination <;> simp [bindingLengthsCheck, bindingLengths, hd, and_assoc]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	canonical	"def canonical (pub : Public K) : Prop :=
   match pub.variant with
   | .privateTransfer => pub.recipient.isSome = true ∧ pub.withdrawalAmount = none
@@ -18145,7 +18145,7 @@ PublicOptionShape	compose	canonical	"def canonical (pub : Public K) : Prop :=
   | .withdrawal => pub.recipient.isNone = true ∧ pub.withdrawalAmount.isSome = true ∧
       pub.withdrawalAmount ≠ some 0 ∧ pub.destination.isSome = true ∧ bindingLengths pub
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	canonical_bindingLengths	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -18243,7 +18243,7 @@ end AspisR1.PublicOptionShape
 
 /-- PIN2: the updated-record lemmas keep the binding suffix of `pub`; the
 transfer form clears the destination, the withdrawal form takes a new one. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	check	"def check (pub : Public K) : Bool :=
   match pub.variant with
   | .privateTransfer => pub.recipient.isSome && pub.withdrawalAmount.isNone
@@ -18257,7 +18257,7 @@ PublicOptionShape	compose	check	"def check (pub : Public K) : Bool :=
   | .withdrawal => pub.recipient.isNone && pub.withdrawalAmount.isSome &&
       pub.withdrawalAmount != some 0 && pub.destination.isSome && bindingLengthsCheck pub
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	private_transfer_destination	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -18354,7 +18354,7 @@ end AspisR1.PublicOptionShape
   exact hcanonical.2.2.1
 
 /-- PIN2: a canonical withdrawal carries a 32-byte destination. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	private_transfer_updated_canonical	"theorem private_transfer_updated_canonical (pub : Public K) (recipient : Digest K) :
     canonical {
       variant := .privateTransfer
@@ -18391,7 +18391,7 @@ PublicOptionShape	compose	private_transfer_updated_canonical	"theorem private_tr
     } := by
   simp [canonical, bindingLengths, hpool, hdomain]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	withdrawal_destination	"import R0P.Core
 
 /-! A small executable predicate for the option/variant shape represented by
@@ -18490,7 +18490,7 @@ end AspisR1.PublicOptionShape
   exact ⟨d, h, hlen d h⟩
 
 /-- PIN2: every canonical record has 32-byte pool and deployment-domain fields. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicOptionShape	compose	withdrawal_updated_canonical	"theorem withdrawal_updated_canonical (pub : Public K) (amount : K) (hamount : amount ≠ 0) :
     canonical {
       variant := .withdrawal
@@ -18546,7 +18546,7 @@ end AspisR1.PublicOptionShape
 #print axioms withdrawal_updated_canonical
 
 end AspisR1.PublicOptionShape
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawAmountGuardAgreement	compose	decoded_of_guarded_core_success	"theorem decoded_of_guarded_core_success (p : PublicRawCore.Public)
     (bytes : PublicSourceRaw.Bytes)
     (hs : PublicRawCore.serialize p = some bytes)
@@ -18671,7 +18671,7 @@ def serialize (p : Public) : Option Bytes :=
 
 end AspisR1.PublicRawCore
 "	"abbrev Bytes32 := {b : Bytes // b.length = 32}
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawCore	compose	Common	"structure Common where
   anchor : Digest
   nullifier : Digest
@@ -18695,7 +18695,7 @@ PublicRawCore	compose	Common	"structure Common where
   deploymentDomain : Bytes32
   destination : Option Bytes32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawCore	compose	afterBytes	"def afterBytes (c : Common) : Bytes :=
   indexBytes c.nextPairIndex ++ encodeWords (afterWords c)
 
@@ -18704,7 +18704,7 @@ PublicRawCore	compose	afterBytes	"def afterBytes (c : Common) : Bytes :=
   indexBytes c.nextPairIndex ++ encodeWords (afterWords c) ++ bindingBytes c
 
 /-- Total literal encoding; serialize adds the field-canonicality guard. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawCore	compose	bindingBytes	"import Std
 
 /-! Pure raw public serialization shared as identical source text by separate
@@ -18803,7 +18803,7 @@ end AspisR1.PublicRawCore
     | none => [0]
     | some d => 1 :: d.val
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 PublicRawCoreAgreement	compose	fromCoreCommon	"def fromCoreCommon (c : PublicRawCore.Common) : Common :=
   { anchor := c.anchor, nullifier := c.nullifier, assetId := c.assetId,
     change := c.change, nextPairIndex := c.nextPairIndex,
@@ -18848,7 +18848,7 @@ R0P.CircleSampler	compose	embedCirclePoint	"def embedCirclePoint (z : Point Circ
 
 #print axioms embedCirclePoint
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R0P.Core	compose	Public	"structure Public (K : Type) where
   variant : Variant
   anchor : Digest K
@@ -18884,7 +18884,7 @@ R0P.Core	compose	Public	"structure Public (K : Type) where
   destination : Option (List (Fin 256))
 
 /-- A residual family: a literal port of one source function. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=TraceReadDecomposeP; failed=
+"	STATIC CANDIDATE; needed a repair; repairs=TraceReadDecomposeP; failed=
 R15WriterModel	compose	acceptance_alone_obstruction	"theorem acceptance_alone_obstruction
     (D : LiteralByteProtocol.Decoder) (d : ErasedPrefix → ErasedMessage → Bool)
     (P : Prover) (H : Bytes → State) (data : MatchingSupport.Data E)
@@ -19000,7 +19000,7 @@ end GenericCountermodel
 #print axioms mismatched_no_match
 end AspisR1.R15WriterModel
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R15WriterModel	compose	mismatched_no_match	"theorem mismatched_no_match (data : MatchingSupport.Data K) (i : Fin 262144) :
     ¬ MatchingSupport.match0 (mismatched data) i := by
   exact not_eq_add_one
@@ -19027,7 +19027,7 @@ end GenericCountermodel
 #print axioms mismatched_no_match
 end AspisR1.R15WriterModel
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R16CanonReduction	compose	no_total_valid_lift	"theorem no_total_valid_lift (root : State) :
     ¬ ∃ lift : LiteralProtocol.Proof → LiteralProtocol.Proof,
       (∀ pf i, LiteralTranscript.erase (lift pf i) = LiteralTranscript.erase (pf i)) ∧
@@ -19065,7 +19065,7 @@ end
 #print axioms no_total_valid_lift
 end AspisR1.R16CanonReduction
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R16CanonReduction	compose	original_canon	"theorem original_canon (D : LiteralByteProtocol.Decoder)
     (d : ErasedPrefix → ErasedMessage → Bool) (P : Prover) (H : Bytes → State) :
     eval H (original D d (canon P)) =
@@ -19205,7 +19205,7 @@ theorem no_total_valid_lift (root : State) :
 #print axioms no_total_valid_lift
 end AspisR1.R16CanonReduction
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R16DecisionErasure	compose	acceptance_retag	"theorem acceptance_retag (D : LiteralByteProtocol.Decoder)
     (d : ErasedPrefix → ErasedMessage → Bool) (H : Bytes → State)
     (pub : LiteralTranscript.Public) (pf : LiteralProtocol.Proof) :
@@ -19244,7 +19244,7 @@ no SourceInputs can meet R16, even after binary compiler enrichment. -/
 #print axioms acceptance_retag
 end AspisR1.R16DecisionErasure
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R16DecisionErasure	compose	accepted_without_instance	"theorem accepted_without_instance (D : LiteralByteProtocol.Decoder)
     (d : ErasedPrefix → ErasedMessage → Bool) (H : Bytes → State)
     (pub : LiteralTranscript.Public) (pf : LiteralProtocol.Proof)
@@ -19394,7 +19394,7 @@ theorem acceptance_retag (D : LiteralByteProtocol.Decoder)
 #print axioms acceptance_retag
 end AspisR1.R16DecisionErasure
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R19BudgetOriginalReads	compose	original_reads	"theorem original_reads (D : LiteralByteProtocol.Decoder)
     (d : ErasedPrefix → ErasedMessage → Bool) (P : Prover) (Q : Nat)
     (hqueries : DecoderQueryAccounting.AdversaryQueries P Q) (H : Bytes → State) :
@@ -19485,7 +19485,7 @@ theorem prefix_queries {I A : Type} [DecidableEq I] (T : Table I A)
 #print axioms prefix_queries
 end AspisR1.R19BudgetOriginalReads
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R19BudgetOriginalReads	compose	prefix_queries	"theorem prefix_queries {I A : Type} [DecidableEq I] (T : Table I A)
     (pre post : List (I × A)) :
     firstReads T (pre ++ post) ≤ pre.length +
@@ -19517,7 +19517,7 @@ R19BudgetOriginalReads	compose	prefix_queries	"theorem prefix_queries {I A : Typ
 #print axioms prefix_queries
 end AspisR1.R19BudgetOriginalReads
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	Bytes32	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -19715,7 +19715,7 @@ end AspisR1.PublicByteCodec
 "	"abbrev Bytes32 := { bytes : Bytes // bytes.length = 32 }
 
 /-- PIN2: the records the encoder accepts: a u64 index and 32-byte binding fields. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	Fields	"abbrev Fields :=
   Variant × Digest M31Exact × Digest M31Exact × M31Exact ×
     Option (Digest M31Exact) × Digest M31Exact × Option M31Exact × U64 ×
@@ -19726,7 +19726,7 @@ R1PublicByteCodec	compose	Fields	"abbrev Fields :=
     Option (Digest M31Exact) × Digest M31Exact × Option M31Exact × U64 ×
     Frontier × Digest M31Exact × Frontier × Bytes32 × Bytes32 × Option Bytes32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	WireOK	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -19929,12 +19929,12 @@ instance (pub : BasePublic) : Decidable (WireOK pub) := by
   unfold WireOK
   infer_instance
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	WirePublic	"abbrev WirePublic := { pub : BasePublic // pub.nextPairIndex < 2^64 }
 
 "	"abbrev WirePublic := { pub : BasePublic // WireOK pub }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	all_map_val	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -20137,7 +20137,7 @@ end AspisR1.PublicByteCodec
 
 -- Exactly the R0P.Public declaration order, with the Nat index bounded to u64
 -- and (PIN2) the binding byte fields carrying their 32-byte lengths.
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	bytes32Codec	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -20336,7 +20336,7 @@ end AspisR1.PublicByteCodec
   PrefixCodec.fixed 32 Subtype.val decodeBytes32
 
 /-- PIN2: the destination with its length proof. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	decodeBytes32	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -20534,7 +20534,7 @@ end AspisR1.PublicByteCodec
 "	"def decodeBytes32 (bytes : Bytes) : Option Bytes32 :=
   if h : bytes.length = 32 then some ⟨bytes, h⟩ else none
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	destOf	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -20733,7 +20733,7 @@ end AspisR1.PublicByteCodec
   | none, _ => none
   | some x, h => some ⟨x, by simpa using h⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	destOf_map_val	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -20931,14 +20931,14 @@ end AspisR1.PublicByteCodec
 "	"theorem destOf_map_val (d : Option Bytes32) (h) : destOf (d.map Subtype.val) h = d := by
   cases d <;> rfl
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	encode	"def encode (pub : BasePublic) : Option Bytes :=
   if h : pub.nextPairIndex < 2^64 then some (publicCodec.emit ⟨pub, h⟩) else none
 
 "	"def encode (pub : BasePublic) : Option Bytes :=
   if h : WireOK pub then some (publicCodec.emit ⟨pub, h⟩) else none
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	fieldsCodec	"def fieldsCodec : PrefixCodec Fields :=
   PrefixCodec.pair variantCodec <|
   PrefixCodec.pair digestCodec <|
@@ -20966,7 +20966,7 @@ R1PublicByteCodec	compose	fieldsCodec	"def fieldsCodec : PrefixCodec Fields :=
   PrefixCodec.pair bytes32Codec <|
   PrefixCodec.pair bytes32Codec (PrefixCodec.option bytes32Codec)
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	fromFields	"def fromFields : Fields → WirePublic
   | ⟨variant, anchor, nullifier, assetId, recipient, change, amount,
       index, frontier, root, next⟩ =>
@@ -20987,7 +20987,7 @@ R1PublicByteCodec	compose	fromFields	"def fromFields : Fields → WirePublic
           destination := destination.map Subtype.val },
         ⟨index.isLt, pool.property, domain.property, all_map_val destination⟩⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	map_val_destOf	"import R1ExactLeafFieldCodec
 import R1FixedWidthDecoder
 import PublicOptionShape
@@ -21185,7 +21185,7 @@ end AspisR1.PublicByteCodec
 "	"theorem map_val_destOf (d : Option Bytes) (h) : (destOf d h).map Subtype.val = d := by
   cases d <;> rfl
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	publicFieldsEquiv	"def publicFieldsEquiv : WirePublic ≃ Fields where
   toFun := toFields
   invFun := fromFields
@@ -21209,7 +21209,7 @@ R1PublicByteCodec	compose	publicFieldsEquiv	"def publicFieldsEquiv : WirePublic 
       pool, domain, destination⟩
     cases destination <;> rfl
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodec	compose	toFields	"def toFields (p : WirePublic) : Fields :=
   ⟨p.val.variant, p.val.anchor, p.val.nullifier, p.val.assetId,
     p.val.recipient, p.val.change, p.val.withdrawalAmount,
@@ -21223,7 +21223,7 @@ R1PublicByteCodec	compose	toFields	"def toFields (p : WirePublic) : Fields :=
     p.val.nextRoot, p.val.nextFrontier, ⟨p.val.pool, p.property.2.1⟩,
     ⟨p.val.deploymentDomain, p.property.2.2.1⟩, destOf p.val.destination p.property.2.2.2⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	compose	bytes32_lawful	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -21674,7 +21674,7 @@ end AspisR1.PublicByteCodec
   PrefixCodec.fixed_lawful 32 Subtype.val decodeBytes32
     (fun b => b.property) decodeBytes32_encode bytes32_of_decode
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	compose	bytes32_of_decode	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -22130,7 +22130,7 @@ end AspisR1.PublicByteCodec
     rfl
   next => contradiction
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	compose	decodeBytes32_encode	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -22580,7 +22580,7 @@ end AspisR1.PublicByteCodec
 "	"theorem decodeBytes32_encode (b : Bytes32) : decodeBytes32 b.val = some b := by
   simp [decodeBytes32, b.property]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	compose	encode_success_wireOK	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -23034,7 +23034,7 @@ end AspisR1.PublicByteCodec
   · assumption
   · simp at h
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	compose	encode_unique	"theorem encode_unique (bytes : Bytes) (p q : BasePublic)
     (hp : encode p = some bytes) (hq : encode q = some bytes) : p = q := by
   have h1 := (parseRaw_eq_some_iff bytes p).mpr hp
@@ -23090,7 +23090,7 @@ end AspisR1.PublicByteCodec
 #print axioms decode_zero_withdrawal
 #print axioms encode_unique
 end AspisR1.PublicByteCodec
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicByteCodecLaws	compose	wireOK_of_canonical	"import R1PublicByteCodec
 
 set_option autoImplicit false
@@ -23545,7 +23545,7 @@ end AspisR1.PublicByteCodec
   | none => rfl
   | some d => simp [hdest d hd]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	decode_eq_parsePublic	"theorem decode_eq_parsePublic (bytes : PublicByteCodec.Bytes) :
     PublicByteCodec.decode bytes = SemanticPublicWire.parsePublic bytes := by
   apply Option.ext
@@ -23662,7 +23662,7 @@ theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	encode_eq_some_iff_parsePublic	"theorem encode_eq_some_iff_parsePublic (pub : PublicByteCodec.BasePublic)
     (bytes : PublicByteCodec.Bytes) (hc : PublicOptionShape.canonical pub) :
     PublicByteCodec.encode pub = some bytes ↔
@@ -23780,7 +23780,7 @@ theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	encode_exists_iff	"theorem encode_exists_iff (pub : PublicByteCodec.BasePublic) :
     (∃ bytes, PublicByteCodec.encode pub = some bytes) ↔ pub.nextPairIndex < 2 ^ 64 := by
   constructor
@@ -23900,7 +23900,7 @@ theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	encode_none_iff	"theorem encode_none_iff (pub : PublicByteCodec.BasePublic) :
     PublicByteCodec.encode pub = none ↔ ¬ pub.nextPairIndex < 2 ^ 64 := by
   unfold PublicByteCodec.encode
@@ -24022,7 +24022,7 @@ theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	encode_toPublic_eq_wire_encode	"theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
     AspisR1.PublicByteCodec.encode (AspisR1.SemanticPublicWire.toPublic w) =
       some (AspisR1.SemanticPublicWire.encode w) := by
@@ -24127,7 +24127,7 @@ them. The wire carrier's total encoder has a smaller input type. -/
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	parsePublic_eq_some_iff	"theorem parsePublic_eq_some_iff (bytes : PublicByteCodec.Bytes)
     (pub : PublicByteCodec.BasePublic) :
     SemanticPublicWire.parsePublic bytes = some pub ↔
@@ -24256,7 +24256,7 @@ theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	parsePublic_of_decode	"theorem parsePublic_of_decode (bytes : PublicByteCodec.Bytes)
     (pub : PublicByteCodec.BasePublic)
     (h : PublicByteCodec.decode bytes = some pub) :
@@ -24373,7 +24373,7 @@ theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	toPublic_wireOK	"import R1PublicByteCodec
 import R1PublicIndexListCodec
 import R1SemanticPublicWire
@@ -24594,7 +24594,7 @@ end AspisR1.PublicCodecAgreement
   · refine ⟨c.nextPairIndex.isLt, c.pool.property, c.deploymentDomain.property, ?_⟩
     exact AspisR1.PublicByteCodec.all_map_val c.destination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	zero_withdrawal_checked_reject	"theorem zero_withdrawal_checked_reject (c : SemanticPublicWire.Common) :
     SemanticPublicWire.parsePublic (SemanticPublicWire.encode (.withdrawal c 0)) = none ∧
       PublicByteCodec.decode (SemanticPublicWire.encode (.withdrawal c 0)) = none := by
@@ -24724,7 +24724,7 @@ theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicCodecAgreement	compose	zero_withdrawal_raw_decode	"theorem zero_withdrawal_raw_decode (c : SemanticPublicWire.Common) :
     SemanticPublicWire.decode (SemanticPublicWire.encode (.withdrawal c 0)) =
       some (.withdrawal c 0) :=
@@ -24838,7 +24838,7 @@ theorem encode_toPublic_eq_wire_encode (w : AspisR1.SemanticPublicWire.Wire) :
 #print axioms encode_toPublic_eq_wire_encode
 
 end AspisR1.PublicCodecAgreement
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1PublicSourceBoundary	compose	decode_of_source_success	"theorem decode_of_source_success (sourceReturns : Source → Bytes → Prop)
     (project : Source → Public)
     (hrefine : SourceSerializerRefines sourceReturns project)
@@ -25782,7 +25782,7 @@ theorem publicStatement_initFits (bytes : List SemanticPublicWire.Byte)
 
 end AspisR1.SelectedTranscriptParams
 end
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicByteBinding	compose	parsed_length	"theorem parsed_length (bytes : List Byte) (pub : R0P.Public M31)
     (h : parsePublic bytes = some pub) :
     bytes.length = if pub.variant = .privateTransfer then 1455 else 1427 := by
@@ -25810,7 +25810,7 @@ end AspisR1.SemanticPublicByteBinding
 #print axioms bytes_unique
 #print axioms parsed_length
 end AspisR1.SemanticPublicByteBinding
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicCodecComplete	compose	parsed_init_fits	"theorem parsed_init_fits (bytes : List Byte) (pub : R0P.Public M31)
     (h : parsePublic bytes = some pub) : 75 + bytes.length ≤ 1530 := by
   have hb := parsed_length_bound bytes pub h
@@ -25821,7 +25821,7 @@ R1SemanticPublicCodecComplete	compose	parsed_init_fits	"theorem parsed_init_fits
   have hb := parsed_length_bound bytes pub h
   omega
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicCodecComplete	compose	parsed_init_frame_length	"theorem parsed_init_frame_length (bytes : List Byte) (pub : R0P.Public M31)
     (h : parsePublic bytes = some pub) (c1 : AspisV8R19.SourceDuplexStep.State) :
     (PublicInitFrame.frame bytes c1).length =
@@ -25850,7 +25850,7 @@ end AspisR1.SemanticPublicCodecComplete
 #print axioms parsed_init_fits
 #print axioms parsed_init_frame_length
 end AspisR1.SemanticPublicCodecComplete
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicCodecComplete	compose	parsed_length_bound	"theorem parsed_length_bound (bytes : List Byte) (pub : R0P.Public M31)
     (h : parsePublic bytes = some pub) : bytes.length ≤ 1455 := by
   rw [SemanticPublicByteBinding.parsed_length bytes pub h]
@@ -25861,7 +25861,7 @@ R1SemanticPublicCodecComplete	compose	parsed_length_bound	"theorem parsed_length
   rw [SemanticPublicByteBinding.parsed_length bytes pub h]
   split <;> omega
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	Bytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -25997,7 +25997,7 @@ theorem toPublic_index_bound (wire : Wire) :
 end AspisR1.SemanticPublicWire
 "	"abbrev Bytes32 := { bytes : List Byte // bytes.length = 32 }
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	Common	"structure Common where
   anchor : Digest
   nullifier : Digest
@@ -26021,7 +26021,7 @@ R1SemanticPublicWire	compose	Common	"structure Common where
   deploymentDomain : Bytes32
   destination : Option Bytes32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	afterBytes	"def afterBytes (c : Common) : List Byte :=
   PublicIndexListCodec.encode c.nextPairIndex ++
     PublicFieldBlockCodec.encodeFrontier c.snapshotFrontier ++
@@ -26035,7 +26035,7 @@ R1SemanticPublicWire	compose	afterBytes	"def afterBytes (c : Common) : List Byte
     PublicFieldBlockCodec.encodeFrontier c.nextFrontier ++
     bindingBytes c
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	bindingBytes	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -26172,7 +26172,7 @@ end AspisR1.SemanticPublicWire
 "	"def bindingBytes (c : Common) : List Byte :=
   encodeBytes32 c.pool ++ encodeBytes32 c.deploymentDomain ++ encodeDestination c.destination
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	decodeAfter	"def decodeAfter (anchor nullifier : Digest) (assetId : M31) (change : Digest)
     (bytes : List Byte) : Option Common := do
   let (index, rest) ← readIndex bytes
@@ -26197,7 +26197,7 @@ R1SemanticPublicWire	compose	decodeAfter	"def decodeAfter (anchor nullifier : Di
       pool, domain, destination⟩
   else none
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	decodeBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -26334,7 +26334,7 @@ end AspisR1.SemanticPublicWire
 "	"def decodeBytes32 (bytes : List Byte) : Option Bytes32 :=
   if h : bytes.length = 32 then some ⟨bytes, h⟩ else none
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	decodeBytes32_encodeBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -26472,7 +26472,7 @@ end AspisR1.SemanticPublicWire
     decodeBytes32 (encodeBytes32 b) = some b := by
   simp [decodeBytes32, encodeBytes32, b.property]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	encodeBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -26608,7 +26608,7 @@ theorem toPublic_index_bound (wire : Wire) :
 end AspisR1.SemanticPublicWire
 "	"def encodeBytes32 (b : Bytes32) : List Byte := b.val
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	encodeBytes32_length	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -26744,7 +26744,7 @@ theorem toPublic_index_bound (wire : Wire) :
 end AspisR1.SemanticPublicWire
 "	"theorem encodeBytes32_length (b : Bytes32) : (encodeBytes32 b).length = 32 := b.property
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	encodeBytes32_of_decodeBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -26887,7 +26887,7 @@ end AspisR1.SemanticPublicWire
     rfl
   next => contradiction
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	encodeDestination	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -27026,7 +27026,7 @@ end AspisR1.SemanticPublicWire
   | some d => 1 :: encodeBytes32 d
 
 /-- The PIN2 binding suffix. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	readBytes32	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -27163,7 +27163,7 @@ end AspisR1.SemanticPublicWire
 "	"def readBytes32 := PublicByteCursor.read 32 decodeBytes32
 
 /-- `has_destination` must be 0 (absent) or 1 (32 bytes follow). -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	readDestination	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -27306,7 +27306,7 @@ end AspisR1.SemanticPublicWire
 
 /-- Read the common suffix, including the PIN2 binding fields, and reject
 trailing bytes. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	toPublic	"def toPublic : Wire → R0P.Public M31
   | .transfer c recipient =>
       ⟨.privateTransfer, c.anchor, c.nullifier, c.assetId, some recipient,
@@ -27325,7 +27325,7 @@ R1SemanticPublicWire	compose	toPublic	"def toPublic : Wire → R0P.Public M31
         c.change, some amount, c.nextPairIndex.val, c.snapshotFrontier, c.nextRoot, c.nextFrontier,
         c.pool.val, c.deploymentDomain.val, c.destination.map Subtype.val⟩
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	toPublic_binding	"import R1PublicFieldBlockCodec
 import R1PublicIndexListCodec
 import R1PublicByteCursor
@@ -27473,7 +27473,7 @@ end AspisR1.SemanticPublicWire
 #print axioms toPublic_index_bound
 #print axioms toPublic_binding
 end AspisR1.SemanticPublicWire
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWire	compose	toPublic_index_bound	"theorem toPublic_index_bound (wire : Wire) :
     (toPublic wire).nextPairIndex < 2^64 := by
   cases wire with
@@ -27490,7 +27490,7 @@ end AspisR1.SemanticPublicWire
   | withdrawal c amount => exact c.nextPairIndex.isLt
 
 /-- PIN2: the parsed binding fields are the wire carrier's bytes. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireInjective	compose	common_eq_of_public	"import R1SemanticPublicWire
 
 /-! Injectivity of the semantic carrier-to-model projection.  This is a
@@ -27632,7 +27632,7 @@ end AspisR1.SemanticPublicWireInjective
   subst e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11
   rfl
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	compose	afterBytes_length	"private theorem afterBytes_length (c : Common) :
     (SemanticPublicWire.afterBytes c).length = 1320 := by
   simp [SemanticPublicWire.afterBytes, PublicIndexListCodec.encode_length8,
@@ -27651,7 +27651,7 @@ R1SemanticPublicWireRoundTrip	compose	afterBytes_length	"private theorem afterBy
 
 /-- PIN2: the old section-9 lengths (1455 transfer, 1427 withdrawal) plus the
 64-byte pool/domain suffix and the destination field (1 or 33 bytes). -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	compose	encodeDestination_length	"import R1SemanticPublicWire
 
 /-! Round trips for the mathematical section-9 wire model. These facts do not
@@ -27787,7 +27787,7 @@ end AspisR1.SemanticPublicWireRoundTrip
   | none => rfl
   | some b => simp [SemanticPublicWire.encodeDestination, SemanticPublicWire.encodeBytes32_length]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	compose	encode_length	"theorem encode_length (wire : Wire) :
     (encode wire).length =
       match wire with
@@ -27819,7 +27819,7 @@ R1SemanticPublicWireRoundTrip	compose	encode_length	"theorem encode_length (wire
       omega
 
 /-- PIN2: canonical lengths, 1520 bytes for a transfer and 1524 for a withdrawal. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	compose	encode_length_canonical	"import R1SemanticPublicWire
 
 /-! Round trips for the mathematical section-9 wire model. These facts do not
@@ -27966,7 +27966,7 @@ end AspisR1.SemanticPublicWireRoundTrip
       | none => simp [toPublic, hc] at hd
       | some b => simp [hc, encodeDestination_length]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	compose	parsePublic_encode	"theorem parsePublic_encode (wire : Wire)
     (hcanonical : PublicOptionShape.canonical (toPublic wire)) :
     SemanticPublicWire.parsePublic (encode wire) = some (toPublic wire) := by
@@ -27992,7 +27992,7 @@ end AspisR1.SemanticPublicWireRoundTrip
 #print axioms AspisR1.SemanticPublicWireRoundTrip.encode_length
 #print axioms AspisR1.SemanticPublicWireRoundTrip.encode_length_canonical
 #print axioms AspisR1.SemanticPublicWireRoundTrip.parsePublic_encode
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	compose	readBytes32_append	"import R1SemanticPublicWire
 
 /-! Round trips for the mathematical section-9 wire model. These facts do not
@@ -28128,7 +28128,7 @@ end AspisR1.SemanticPublicWireRoundTrip
     SemanticPublicWire.encodeBytes32_length
     SemanticPublicWire.decodeBytes32_encodeBytes32
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireRoundTrip	compose	readDestination_append	"import R1SemanticPublicWire
 
 /-! Round trips for the mathematical section-9 wire model. These facts do not
@@ -28265,7 +28265,7 @@ end AspisR1.SemanticPublicWireRoundTrip
       simp [SemanticPublicWire.encodeDestination, SemanticPublicWire.readDestination,
         SemanticPublicWire.readBytes32, readBytes32_append]
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SemanticPublicWireSound	compose	readDestination_sound	"import R1SemanticPublicWire
 
 /-! A successful mathematical wire decode reconstructs the exact input list.
@@ -28578,7 +28578,7 @@ end AspisR1.SemanticPublicWireSound
               rfl
         · simp [readDestination, h0, h1] at h
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SpendDataMap	compose	mapPublic	"def mapPublic (f : K → L) (p : Public K) : Public L :=
   { variant := p.variant
     anchor := digest f p.anchor
@@ -28609,7 +28609,7 @@ R1SpendDataMap	compose	mapPublic	"def mapPublic (f : K → L) (p : Public K) : P
     destination := p.destination }
 
 /-- Binding bytes are carried unchanged by every scalar map. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1SpendDataMap	compose	mapPublic_binding	"import R1SpendRelation
 
 /-! Explicit coordinate maps for spend data. These definitions work for an
@@ -28687,7 +28687,7 @@ end AspisR1.SpendDataMap
 
 #print axioms mapPublic_binding
 
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	distinctFirstReads_of_totalCalls	"theorem distinctFirstReads_of_totalCalls {Pf : Type}
     (v : AspisV8R19.MemoizedProgramLaw.View Bytes Digest (Pf × Bool))
     (Q : Nat) (h : v.1.length ≤ Q) : FS2.distinctFirstReads v ≤ Q :=
@@ -28719,7 +28719,7 @@ end AspisR1.VerifierCallBudget
 #print axioms distinctFirstReads_of_totalCalls
 
 end AspisR1.VerifierCallBudget
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	immutablePdaBudget	"import FS2.Statement
 import AspisV8R19.DuplexFrames
 
@@ -28819,7 +28819,7 @@ theorem distinctFirstReads_of_totalCalls {Pf : Type}
 
 end AspisR1.VerifierCallBudget
 "	"def immutablePdaBudget : Nat := 7
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	pdaSearchBudget	"def pdaSearchBudget : Nat := 7
 "	"import FS2.Statement
 import AspisV8R19.DuplexFrames
@@ -28923,7 +28923,7 @@ theorem distinctFirstReads_of_totalCalls {Pf : Type}
 #print axioms distinctFirstReads_of_totalCalls
 
 end AspisR1.VerifierCallBudget
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	pdaTrialBudget	"def pdaTrialBudget : Nat := 255
 "	"import FS2.Statement
 import AspisV8R19.DuplexFrames
@@ -29027,13 +29027,13 @@ theorem distinctFirstReads_of_totalCalls {Pf : Type}
 #print axioms distinctFirstReads_of_totalCalls
 
 end AspisR1.VerifierCallBudget
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	stage2Budget	"def stage2Budget : Nat := stage2CoreBudget + pdaSearchBudget * pdaTrialBudget
 "	"def stage2Budget : Nat := stage2CoreBudget + immutablePdaBudget
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	stage2Budget_value	"theorem stage2Budget_value : stage2Budget = 2250 := rfl
 "	"theorem stage2Budget_value : stage2Budget = 472 := rfl
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	stage2V1Budget	"import FS2.Statement
 import AspisV8R19.DuplexFrames
 
@@ -29133,7 +29133,7 @@ theorem distinctFirstReads_of_totalCalls {Pf : Type}
 
 end AspisR1.VerifierCallBudget
 "	"def stage2V1Budget : Nat := stage2CoreBudget + v1PdaBudget
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	stage2V1Budget_value	"import FS2.Statement
 import AspisV8R19.DuplexFrames
 
@@ -29233,7 +29233,7 @@ theorem distinctFirstReads_of_totalCalls {Pf : Type}
 
 end AspisR1.VerifierCallBudget
 "	"theorem stage2V1Budget_value : stage2V1Budget = 470 := rfl
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	v1PdaBudget	"import FS2.Statement
 import AspisV8R19.DuplexFrames
 
@@ -29333,7 +29333,7 @@ theorem distinctFirstReads_of_totalCalls {Pf : Type}
 
 end AspisR1.VerifierCallBudget
 "	"def v1PdaBudget : Nat := 5
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 R1VerifierCallBudget	compose	verifierBudget_value	"theorem verifierBudget_value : verifierBudget = 2250 := rfl
 
 /-- OPEN integration obligation, parameterized by the actual source/runtime
@@ -29342,7 +29342,7 @@ relation. There is deliberately no proof or axiom asserting this obligation. -/
 
 /-- OPEN integration obligation, parameterized by the actual source/runtime
 relation. There is deliberately no proof or axiom asserting this obligation. -/
-"	STATIC CANDIDATE; pending dependant outcome; repairs=; failed=
+"	STATIC CANDIDATE; compiled and every dependant compiled unchanged; repairs=; failed=
 ProverAspis.Funs	unified	<module compile>	Historical code receipt repair000004: unchanged source SHA-256 8787368c7877d03142d600f16c17811a06a3c399948a3da0b3396c41e23e03ad; exit 0; 84.25 s; RSS 5931396 KiB; swap 0; source b0da88d6564; systemd MemoryHigh 5G MemoryMax 6G MemorySwapMax 0; Lean -M5500.	"Unified receipt closure-00175: exit 134; 129.95 s; RSS 5122680 KiB; swap 0; source 533c07869744b2f231c3d92ab6533228c2d4d2e1; same source SHA-256; turn.sh; systemd-run --user --scope MemoryHigh=5G MemoryMax=6G MemorySwapMax=0 lake env env LEAN_PATH=$LEAN_PATH lean --root=$W/src -j1 -M5000 -DElab.async=false -o $W/objects/ProverAspis/Funs.olean $W/src/ProverAspis/Funs.lean
 libc++abi: terminating due to uncaught exception of type lean::memory_exception: excessive memory consumption detected at 'interpreter' (potential solution: increase memory consumption threshold)"	RESOLVED by U1 matched runner
 PublicCodecAgreement	unified compiler dependencies	AspisR1.PublicCodecAgreement.u64_emit_eq_index_encode	"PublicCodecAgreement
