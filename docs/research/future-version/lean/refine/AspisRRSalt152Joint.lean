@@ -62,14 +62,18 @@ theorem joint_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
       (eval H (endObservation D s m k post dec)).2 := by
   rw [jointEnd,joined_at]
   dsimp only [selected]
+  have old := end_diagnostic_fields D s m 0 H post dec
+  have current := end_diagnostic_fields D s m k H post dec
+  have runs := (end_prefix_at D s m 0 H post dec).1.trans
+    (end_prefix_at D s m k H post dec).1.symm
+  generalize h0 : eval H (endObservation D s m 0 post dec) = e0 at old runs ⊢
+  generalize hk : eval H (endObservation D s m k post dec) = ek at current runs ⊢
+  generalize hb : eval H (forcedBuild D m.val (tapeOf s m.val) k.val) = b at current ⊢
   apply Prod.ext
-  · have old := end_diagnostic_fields D s m 0 H post dec
-    have current := end_diagnostic_fields D s m k H post dec
-    apply Prod.ext
+  · apply Prod.ext
     · exact (congrArg Prod.fst current).symm
     · exact (congrArg Prod.snd old).trans (congrArg Prod.snd current).symm
-  · exact (end_prefix_at D s m 0 H post dec).1.trans
-      (end_prefix_at D s m k H post dec).1.symm
+  · exact runs
 
 #print axioms joint_selected_at
 end AspisRR.RoundSalt152
