@@ -17,7 +17,8 @@ pending=set(manifest)-compiled-failed-blocked
 forks=table('FORKS.tsv');groups=collections.defaultdict(set)
 for r in forks:groups[r['module']].add(r['declaration'])
 peak=max(int(r['peak_rss_kib']) for r in ledger);swap=sum(int(r['swap']) for r in ledger);wall=sum(float(r['wall_seconds']) for r in ledger)
-exploratory=1+sum(r['target']=='UnifyObjectImports' for r in ledger)
+exploratory=1+sum(r['target']=='UnifyObjectImports' or r['target']=='UnifyHeadlineAudit' or r['target'].startswith('UnifyAudit_') for r in ledger)
+measured=sum(r.get('status')=='measured' for r in table('HEADLINES-AFTER.tsv'))
 project_peak=max([int(r['peak_rss_kib']) for r in ledger if r['target'] in manifest]+[0])
 s=f'''unified build: {len(manifest)} modules, {len(compiled)} compiled, {len(failed)} failed, {len(blocked)} blocked; forks: {len(groups)}; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
 
@@ -52,6 +53,8 @@ Continuation: the retained lane is OFFLOADS/codex-pv-unify-20261125. Check for a
 
 Remaining steps: finish the closure walk; process permitted privacy-only repairs and actual shared/changed-declaration forks without repeating unchanged failures; audit each independently available headline even if another is blocked; write AFTER and comparison tables; run the mandated closure-check.py on the final commit for every root; finish the final result and mirror it. No real lead ruling is currently required. A failed module does not end independent work. No push, stash, history rewrite, wallet cleanup, upstream rebuild or unrelated worktree edit has occurred.
 '''
+s=s.replace('The headline AFTER audit has not run.',f'Headline AFTER currently measures {measured}/21 declarations; all other rows remain explicitly unmeasured.')
+s=s.replace('AFTER remains pending;',f'AFTER currently measures {measured}/21 declarations; remaining audits are pending;')
 assert not any(x in s for x in ['/'+ 'home/','/'+ 'Users/'])
 (E/'UNIFY-RESULT.md').write_text(s)
 if a.mirror:pathlib.Path(a.mirror).write_text(s)

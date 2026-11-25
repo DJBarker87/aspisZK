@@ -22,7 +22,7 @@ for r in before:
  s=output.read_text()
  matches=list(re.finditer(r"(?m)^'"+re.escape(n)+r"'\s+depends on axioms:\s*(\[[^\]]*\])",s));assert len(matches)==1,(n,len(matches))
  match=matches[0];printed=match[1]
- prefix=s[:match.start()];starts=list(re.finditer(r'(?m)^'+re.escape(n)+r'(?=\s|:)',prefix));assert starts,n
+ prefix=s[:match.start()];starts=list(re.finditer(r'(?m)^'+re.escape(n)+r'(?=\s|:|\.\{)',prefix));assert starts,n
  check=prefix[starts[-1].start():].strip()
  rejected=re.search(r'NO_REJECTED_ROW\s+'+re.escape(n)+r'\s+(\d+)',s);assert rejected,'rejected-row closure audit missing '+n
  h=header(text,n.split('.')[-1]);row=dict(environment=r['environment'],module=module,headline=n,file=source,commit=revision,sha256=sha(text),header=h,axioms=printed,check_output=check,audit_run=receipts[audit]['run'],constant_closure_size=rejected[1],rejected_row='absent',status='measured')
