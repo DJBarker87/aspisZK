@@ -224,3 +224,68 @@ staged sources/objects, with collector marker DONE-bin-resume. It never repeats
 an accepted compile. Finalize with finish.py --label bin-resume after its DONE
 marker and all ACKs. Twelve headline audits are currently measured; four code
 axiom lists have whitespace-only rendering diffs, kept explicitly in the report.
+
+## CERTIFICATE LAYER
+
+The continuation selects the 236 additions in selection commit 3812eb406d8
+from git objects, with 236/236 blob hashes matched. The selection has 12182
+distinct module names and 12184 rows (two existing emission alternatives).
+MANIFEST-cert.tsv is an extension; MANIFEST.tsv and ORDER.tsv retain the first
+walk byte for byte. ORDER-cert.tsv includes the 236 and 51 extra selected
+prerequisites, with a role on every row. MANIFEST-cert-prereqs.tsv lists those
+51 exact bindings (37 shared and 14 sound-only). LEAD TO CONFIRM: the promised
+236-or-first-walk import condition does not hold. The code-determined selection
+binding is used for every additional prerequisite; no import is unresolved.
+
+The packaged BEFORE record is HEADLINES-BEFORE-cert.tsv: full source headers
+and the packaged AXIOMS.tsv at 931f76314fe. The headline declaration
+privacy_native_final65_distinct_conditional lives in AspisPrivacyCertificate63_65r
+and is audited through AspisPrivacyCertificate63_67z. The seven additional
+shared differences are import-only, with identical nonimport code and theorem
+headers (UNIFY-DIFF-cert.tsv). No shared source is patched.
+
+The retained continuation uses the following ordered LEAN_PATH:
+
+```
+$W/objects
+$BASE_OBJECTS
+$LIB_ROOT/.lake/packages/Cli/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/batteries/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/Qq/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/aesop/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/proofwidgets/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/importGraph/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/plausible/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/mathlib/.lake/build/lib/lean
+$AENEAS_OBJECTS
+```
+
+W = OFFLOADS/codex-pv-unify-cert-20261125. BASE_OBJECTS =
+OFFLOADS/codex-pv-unify-20261125/objects. Library/toolchain pins are unchanged
+from the first walk. No object is copied, and none of the 3286 first-walk
+modules is scheduled. cert_submit.py transfers a git archive of committed
+sources and tools, maps one source per module in the new lane, and launches
+cert_launch.sh detached. Its controller and each target pass turn.sh in their
+own scopes: controller 1G/2G, Lean 5G/6G, MemorySwapMax=0. Before every target
+require at least 65011712 KiB free. No host deletion is permitted.
+
+```
+python3 evidence/unify-20261125/tools/cert_prepare.py --revision COMMIT --stage EMPTY_DIRECTORY
+python3 evidence/unify-20261125/tools/cert_submit.py BUILD_USER@BUILD_HOST
+python3 evidence/unify-20261125/tools/cert_collect.py BUILD_USER@BUILD_HOST
+```
+
+cert_submit.py uses the current committed snapshot; --stage is an optional
+local inspectable git-object-only export, not an object-cache export. Do not
+submit twice to the same lane or relaunch a live controller. The certificate
+recipe of record uses -j1 -M5000 -DElab.async=false; its additional selected
+prerequisites use the unification -M5500 setting. Every call has a 600-second
+review timeout and an immutable LEDGER-cert.tsv row committed before ACK.
+An error blocks only dependants. An unchanged failed source is never retried.
+The joint UnifyCertificateAudit checks all eleven headlines and prints axioms;
+per-root audit sources allow later independent steps after a fork.
+
+For a complete fresh build, use stage_all.py and full_controller.py described
+below; they include the certificate roots and their 51 prerequisites. The
+retained continuation above is the actual command sequence of this pass.
