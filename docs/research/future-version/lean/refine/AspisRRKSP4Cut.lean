@@ -3,6 +3,8 @@ import AspisRRKS99Decoder
 
 /-! Whole-path stability at a nodeC commitment cut. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency true
+set_option backward.isDefEq.respectTransparency.types true
 noncomputable section
 namespace AspisRR.RoundKSP4
 open FS FS2 FS2.Duplex AspisV8PairedCommitment
@@ -12,6 +14,7 @@ open AspisV8R19.AdaptiveFirstReadLaw
 open AspisR1 AspisR1.BinMerkle32Path AspisR1.BinMerkleRecordedLog
 open AspisRR.RoundKS62
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] AspisRR.RoundKS23.node
 
 private theorem entry_in_cut (H : Bytes → State) (tr : Log) (frame a : Bytes)
     (consistent : ∀ q ∈ tr, q.2 = H q.1) (d : State)
@@ -56,12 +59,12 @@ theorem nodeC_walk_cut {O : Type} (iv : State) (Q : Nat) (H : Bytes → State)
       | none => simp [BinMerkleTable.walk, hw, hl] at found
       | some cs =>
         have value : cs slot = d := by simpa [BinMerkleTable.walk, hw, hl] using found
-        obtain ⟨a,ha,pa⟩ := mem_nodes.mp (BinMerkleTable.lookup_mem hl)
+        obtain ⟨a,ha,pa⟩ := AspisRR.RoundKS62.mem_nodes.mp (BinMerkleTable.lookup_mem hl)
         have hr : Read v.1 a := List.mem_map.mpr ⟨(a,parent),ha,rfl⟩
         have hv : H a = parent := (consistent _ ha).symm
         have haCut := entry_in_cut H v.1 frame a consistent parent (before a hr hv) hv
         obtain ⟨cs',hc'⟩ := BinMerkleTable.lookup_exists
-          (mem_nodes.mpr ⟨a,haCut,pa⟩ : (cs,parent) ∈ nodes AspisRR.RoundKS23.node
+          (AspisRR.RoundKS62.mem_nodes.mpr ⟨a,haCut,pa⟩ : (cs,parent) ∈ nodes AspisRR.RoundKS23.node
             (BinRawByteCutRecovery.cut v.1 frame))
         have hlater := (AspisRR.RoundKS98.node_lookup_later AspisRR.RoundKS23.node iv Q H v
           consistent budget _ v.1 (fun _ h => List.mem_of_mem_take h) (fun _ h => h)
