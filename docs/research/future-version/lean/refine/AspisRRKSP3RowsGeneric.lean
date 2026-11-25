@@ -3,6 +3,8 @@ import AspisR33CleanTagVerifier
 
 /-! Symbolic shape and tag transport before instantiating the actual run. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency true
+set_option backward.isDefEq.respectTransparency.types true
 noncomputable section
 namespace AspisRR.RoundKSP3
 open FS FS2 FS2.Duplex R0C.V3
@@ -16,17 +18,16 @@ open AspisOneTx AspisR33 AspisR33.Run
 open AspisCharge40
 attribute [local instance] Classical.propDecidable
 
-attribute [local irreducible] transcriptR33
+attribute [local irreducible] transcriptR33 RWireCheckedFormat.Format FinalShape.LatePayload
 
 theorem transcript_guard_tag (D : LiteralByteProtocol.Decoder) (s : Bytes)
     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
     (guard : OraclePortAdmission.Guard (AspisOneTx.take33
       (LiteralTranscript.erasePrefix (transcriptR33 (pr D) s H pub pf 40)))) :
     pub.tag = 2 := by
-  have tag := guard.1
-  change (LiteralTranscript.erasePrefix (transcriptR33 (pr D) s H pub pf 40)).statement.tag = 2 at tag
-  rw [CleanFacts.erased_transcript_tag] at tag
-  exact tag
+  exact (CleanFacts.erased_transcript_tag (pr D) s H pub pf 40).symm.trans guard.1
+
+#print axioms transcript_guard_tag
 
 theorem enriched_shapes_of_checks (D : LiteralByteProtocol.Decoder) (s : Bytes)
     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
@@ -42,7 +43,6 @@ theorem enriched_shapes_of_checks (D : LiteralByteProtocol.Decoder) (s : Bytes)
   exact ⟨RWireCheckedFormat.format_of_enrich w pf fmt, fmt, tag,
     (FinalShape.latePayload_enrich w pf).mp late, late⟩
 
-#print axioms transcript_guard_tag
 #print axioms enriched_shapes_of_checks
 end AspisRR.RoundKSP3
 end
