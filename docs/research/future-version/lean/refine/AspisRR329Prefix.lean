@@ -19,57 +19,57 @@ open AspisRR.Round323 AspisRR.Round324 AspisRR.Round325 AspisRR.Round326
 
 open AspisRR.Round327
 
-/-- A family already read at a submission prefix has its earliest full-run
-cut within that prefix. The full-run origin and actual beforeCalls are kept. -/
+/-- A family already read at a submission priorLog has its earliest full-run
+cut within that priorLog. The full-run origin and actual beforeCalls are kept. -/
 theorem earliest_in_prefix {O Block : Type} [Nonempty Block]
     (H : Bytes → State) (T : Trace SRun O) (address : Block → Bytes)
-    (prefix tail : List (Bytes × State)) (whole : (run H T).1 = prefix ++ tail)
-    (recorded : ∀ b, Read prefix (address b)) :
+    (priorLog tail : List (Bytes × State)) (whole : (run H T).1 = priorLog ++ tail)
+    (recorded : ∀ b, Read priorLog (address b)) :
     ∃ (d : Block) (j : Nat) (f : Round72.QueryCut),
       (Round72.cuts H T [] [])[j]? = some f ∧
       f.address = address d ∧ f.beforeLog.length = j ∧
       (run H T).2.2.1[j]? = some f.origin ∧
-      (∀ b i, i < j → ∀ value, prefix[i]? ≠ some (address b,value)) ∧
+      (∀ b i, i < j → ∀ value, priorLog[i]? ≠ some (address b,value)) ∧
       (eval H (Round105.prefixProgram j T [] [])).2 = some (Round105.prefixOfCut f) ∧
-      (∃ later, prefix = f.beforeLog ++ (f.address,f.answer)::later) := by
+      (∃ later, priorLog = f.beforeLog ++ (f.address,f.answer)::later) := by
   have globalRead (b : Block) : Read (run H T).1 (address b) := by
     obtain ⟨av,mem,addr⟩ := List.mem_map.mp (recorded b)
     rw [whole]
     exact List.mem_map.mpr ⟨av,List.mem_append_left _ mem,addr⟩
   obtain ⟨d,j,f,atCut,addr,answer,len,origin,earliest,program,cutLog,calls⟩ :=
     earliest_cut H T address globalRead
-  have localToGlobal (i : Nat) (av : Bytes × State) (hit : prefix[i]? = some av) :
+  have localToGlobal (i : Nat) (av : Bytes × State) (hit : priorLog[i]? = some av) :
       (run H T).1[i]? = some av := by
     rw [whole,List.getElem?_append_left (List.getElem?_eq_some_iff.mp hit).1]
     exact hit
-  obtain ⟨value,localRead⟩ := Round95.firstIdx_read prefix (address d) (recorded d)
-  have jBound : j < prefix.length := by
-    have le : j ≤ firstIdx (address d) prefix := by
+  obtain ⟨value,localRead⟩ := Round95.firstIdx_read priorLog (address d) (recorded d)
+  have jBound : j < priorLog.length := by
+    have le : j ≤ firstIdx (address d) priorLog := by
       by_contra no
       exact earliest d _ (by omega) value (localToGlobal _ _ localRead)
     have lt := (List.getElem?_eq_some_iff.mp localRead).1
     omega
-  have localHit : prefix[j]? = some (f.address,f.answer) := by
+  have localHit : priorLog[j]? = some (f.address,f.answer) := by
     have hit := (Round73.indexed_cut H T [] [] j f atCut).2.2.1
     rw [whole,List.getElem?_append_left jBound] at hit
     exact hit
-  have before : prefix.take j = f.beforeLog := by
+  have before : priorLog.take j = f.beforeLog := by
     obtain ⟨after,split⟩ := cutLog
     have eq := congrArg (List.take j) (whole.symm.trans split)
     simpa only [List.take_append,Nat.sub_eq_zero_of_le (Nat.le_of_lt jBound),
       List.take_zero,List.append_nil,← len,List.take_length,Nat.sub_self] using eq
-  refine ⟨d,j,f,atCut,addr,len,origin,?_,program,⟨prefix.drop (j+1),?_⟩⟩
+  refine ⟨d,j,f,atCut,addr,len,origin,?_,program,⟨priorLog.drop (j+1),?_⟩⟩
   · intro b i hi value hit
     exact earliest b i hi value (localToGlobal i _ hit)
   · have drop := List.drop_eq_getElem_cons jBound
-    have val : prefix[j] = (f.address,f.answer) := by
+    have val : priorLog[j] = (f.address,f.answer) := by
       exact Option.some.inj ((List.getElem?_eq_getElem jBound).symm.trans localHit)
-    have split := List.take_append_drop j prefix
+    have split := List.take_append_drop j priorLog
     rw [drop,val,before] at split
     exact split.symm
 
-/-- Acceptance supplies all eight real query reads on the selected prefix.
-The node and decision are the same as in that prefix experiment. -/
+/-- Acceptance supplies all eight real query reads on the selected priorLog.
+The node and decision are the same as in that priorLog experiment. -/
 theorem indexed_query_reads (node : NodeAddress) {n k : Nat} (tape : Nat → State)
     (C : CampNK n k) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (pre post : List KBlk) (L V : List (Bytes × State)) (inp : Input)
@@ -86,8 +86,8 @@ theorem indexed_query_reads (node : NodeAddress) {n k : Nat} (tape : Nat → Sta
     (Semantics.oracle (submissionObservation pre L V inp true)) p parsed
   intro d
   have queryRead := Round98.query_squeeze_read D
-    (Semantics.oracle (submissionObservation pre L V inp true)) (input P _).statement
-    (input P _).proof (b 31) (payload 31 (by omega) (by omega)) d.val d.isLt
+    (Semantics.oracle (submissionObservation pre L V inp true)) (input P (Semantics.oracle (submissionObservation pre L V inp true))).statement
+    (input P (Semantics.oracle (submissionObservation pre L V inp true))).proof (b 31) (payload 31 (by omega) (by omega)) d.val d.isLt
   have mem := row_inclusion D (RoundKS14.decision (childrenNode node)) P
     (Semantics.oracle (submissionObservation pre L V inp true)) 31 (by omega) _ queryRead
   rw [replayed] at mem
@@ -98,7 +98,7 @@ theorem indexed_query_reads (node : NodeAddress) {n k : Nat} (tape : Nat → Sta
   simp only [actualQueryInput,payloadEq]
 
 /-- The earliest selected read is a real full-genNK cut. Its origin is not
-filtered and all eight challenge addresses are absent from the strict prefix.
+filtered and all eight challenge addresses are absent from the strict priorLog.
 No owner or inventory availability is asserted here. -/
 theorem indexed_earliest_cut (node : NodeAddress) {n k : Nat} (tape : Nat → State)
     (C : CampNK n k) (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
