@@ -58,7 +58,7 @@ theorem visible_save (node : NodeAddress) (v : Invocation SRun) (l : Leaf)
     ∃ t m, Round49.Saved v.call.privateRun t m ∧
       m.instanceId = l.instanceId ∧ m.position = l.position ∧ m.label = l.label := by
   have hit := visible.2.2
-  change l.saved ∈ (Round320.rawExecute node v.publicInput v.history v.call.privateRun).tr at hit
+  change l.saved ∈ (Round321.rawExecute node v.publicInput v.history v.call.privateRun).tr at hit
   rcases events_save node v.publicInput ⟨v.history.table,[],[],[],false⟩ _ l hit with h | ⟨m,mem,eq⟩
   · cases h
   obtain ⟨t,saved⟩ := Round68.erased_save _ structured m mem

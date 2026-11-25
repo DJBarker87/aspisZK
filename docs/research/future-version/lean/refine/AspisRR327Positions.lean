@@ -77,7 +77,6 @@ theorem known_label_position (node : NodeAddress)
       (genNK_visit_wellformed node width head tape C D d H w wm).2 u s saved)
   have lLogged : (l.address,l.label) ∈ (eval H (erase T)).1 := by
     have logged := List.mem_of_getElem? read.choose_spec.choose_spec.choose_spec.choose_spec.2.2
-    obtain ⟨P,actual⟩ := submission_prefix_prover node tape C D d H pre post L V inp ok split
     have prefix : (eval H (erase T)).1 = z.1 ++ post.flatMap KBlk.log := by
       rw [← congrArg Prod.fst (run_projection H T),(blocks_run node tape C D d H).1,split]
       simp only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc]
