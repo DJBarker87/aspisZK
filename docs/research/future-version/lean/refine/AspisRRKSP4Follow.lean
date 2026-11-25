@@ -9,7 +9,7 @@ set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 noncomputable section
 namespace AspisRR.RoundKSP4
-open FS FS2 FS2.Duplex AspisV8PairedCommitment
+open FS FS2 FS2.Duplex R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw
@@ -44,7 +44,6 @@ theorem original_split_r1 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : By
       OraclePortStoredProjectionC4.project_eval]
     rfl
   refine ⟨tail7 ++ tail40, ?_⟩
-  change (eval H (HitMass.original D (decision separatedNode) P)).1 = _
   rw [ht40]
   change (WordRun.Run40 D P H).1 ++ tail40 = _
   rw [ht7, short, List.append_assoc]
@@ -75,7 +74,7 @@ theorem decodes_query_protocol_iv :
   obtain ⟨tail,split⟩ := original_split_r1 D (canon P) H
   change run.1 = short ++ tail at split
   have read : Read short a := by
-    have rawRead := LiteralByteProtocol.firstCell_mem H
+    have rawRead := AspisRR.RoundKS71R33.firstCell_mem40 H
       ((LiteralByteProtocol.protocol D).chain H i.statement i.proof n) a firstOld
     have vr := FS2.verifier_reads (LiteralByteProtocol.protocol D) (fun _ _ => true) H
       i.statement i.proof n hi a rawRead
@@ -111,7 +110,7 @@ theorem decodes_query_protocol_iv :
   obtain ⟨own,pend,g,hd,follow⟩ := RWireRawLiteralDecoderRestore.decodes_and_follows D
     (fun _ _ => true) H i.statement i.proof format.1 (eval H (canon P)).1
     (FS.eval_consistent H _) Q qshort cshort n hi a firstOld
-    (AspisRR.RoundKS95.choose AspisRR.RoundKS23.node) w (by rw [words]; exact ⟨rfl,fun _ => rfl,fun _ => rfl⟩)
+    (AspisRR.RoundKS95.choose AspisRR.RoundKS23.node) w (by dsimp only; rw [words]; exact ⟨rfl,fun _ => rfl,fun _ => rfl⟩)
   have pub := RWireRawFullPublicSelection.at_first_cell D (fun _ _ => true) H i.statement i.proof
     format.1 tag (eval H (canon P)).1 (FS.eval_consistent H _) Q qshort cshort n hi a firstOld
   refine ⟨own,pend,g,?_,?_⟩
