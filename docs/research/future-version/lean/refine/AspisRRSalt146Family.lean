@@ -17,11 +17,19 @@ structure FamilyTrace where
   payload : Nat → Bytes
   tree : View Bytes State State
 
+def retainTree (salts : List State) (pay : Nat → Bytes)
+    (tree : Program Bytes State State) : Program Bytes State FamilyTrace :=
+  bind (Round87.capture tree) fun v => .done ⟨salts,pay,v⟩
+
+private theorem retainTree_eval (H : Bytes → State) (salts : List State)
+    (pay : Nat → Bytes) (tree : Program Bytes State State) :
+    eval H (retainTree salts pay tree) = ((eval H tree).1, ⟨salts,pay,eval H tree⟩) := by
+  simp only [retainTree, eval_bind, Round87.capture_eval, eval, List.append_nil]
+
 def family (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
     (f : Fin 3) (pay : Nat → Bytes) : Program Bytes State FamilyTrace :=
   bind (readList (famInputs P m s k f)) fun salts =>
-  bind (Round87.capture (program nodeC (famAddr f.val pay (fun i => salts[i]?.getD 0)) 18 0))
-    fun tree => .done ⟨salts,pay,tree⟩
+  retainTree salts pay (program nodeC (famAddr f.val pay (fun i => salts[i]?.getD 0)) 18 0)
 
 /-- Projection preserves the entire ordered read history, not just the root. -/
 theorem family_projection (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
@@ -29,8 +37,7 @@ theorem family_projection (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
     ((eval H (family P m s k f pay)).1,
       (eval H (family P m s k f pay)).2.tree.2) =
       eval H (orderedFamily P m s k f pay) := by
-  simp only [family, orderedFamily, eval_bind, Round87.capture_eval, eval,
-    List.append_nil]
+  simp only [family, orderedFamily, eval_bind, retainTree_eval]
 
 /-- Postorder positions of a leaf and its sibling subtree roots, bottom up.
 These are read positions in the retained tree, never additional oracle reads. -/
@@ -85,10 +92,12 @@ theorem family_retains_actual (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
     · simp only [familySalt, List.getElem?_ofFn, dite_eq_left hi, Option.getD_some]
     · simp only [familySalt, List.getElem?_ofFn, dite_eq_right hi, Option.getD_none]
   change (eval K _).2 = _
-  simp only [family, eval_bind, Round87.capture_eval, eval, vals, lookup]
-  unfold installedTrace
-  congr 1
-  exact tree_eval_installed P m s k f salts H (familyLeaf f pay salts) 18 0
+  simp only [family, eval_bind, retainTree_eval, readList_eval, vals, lookup]
+  have ht := tree_eval_installed P m s k f salts H (familyLeaf f pay salts) 18 0
+  rw [family_leaf_address] at ht
+  change FamilyTrace.mk _ _ (eval K _) = _
+  rw [ht]
+  rfl
 
 #print axioms family_projection
 #print axioms family_retains_actual
