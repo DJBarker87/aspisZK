@@ -10,7 +10,7 @@ open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 OraclePortCompactDraft
 open AspisRR.Round226 AspisRR.Round228 AspisRR.Round318 AspisRR.Round320
-open AspisRR.Round324 AspisRR.Round331
+open AspisRR.Round324 AspisRR.Round326 AspisRR.Round331
 attribute [local instance] Classical.propDecidable
 
 /-- The selected source prefix is a prover under the actual campaign oracle.
@@ -42,30 +42,35 @@ theorem selected_prefix_prover {Seed : Type}
   simpa only [P,AspisR33.HitMass.original_eval,eval_bind,present,Option.getD,eval,
     List.append_nil,submissionObservation] using same.symm
 
+/-- The unrestricted Decision interface includes a decision accepting every input. -/
+theorem always_accepts (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (P : Prover) :
+    (eval H (AspisR33.HitMass.original D (fun _ _ _ => .done true) P)).2.2 = true := by
+  rw [AspisR33.HitMass.original_eval]
+  change (eval H (AspisR33.Decision.verifier D (AspisR33.Run.input P H).stored
+    (fun _ _ => .done true) (AspisR33.Run.input P H).statement
+      (AspisR33.Run.input P H).proof)).2 = true
+  rw [AspisR33.Decision.verifier_eval]
+  rfl
+
 /-- Acceptance for an arbitrary Decision does not supply the canonical-prefix
 parser receipt. This is a local interface counterexample, not a counterexample
 to the selected residual event or to the KS decision. -/
 theorem arbitrary_decision_parser_obstruction (D : LiteralByteProtocol.Decoder)
     (H : Bytes → State) (x : Public) (stored : Bytes) :
-    let inp : Input := ⟨x,(fun _ => .payload ⟨[],by simp⟩),stored⟩
-    let P : Prover := .done inp
-    (eval H (AspisR33.HitMass.original D (fun _ _ _ => .done true) P)).2.2 = true ∧
-      ∀ p : Parsed, AspisOneTx.parseReachedS (AspisR33.Run.input P H).stored
-        (AspisR33.Run.reached40 D P H) ≠ some p := by
-  intro inp P
-  constructor
-  · rw [AspisR33.HitMass.original_eval]
-    change (eval H (AspisR33.Decision.verifier D inp.stored (fun _ _ => .done true)
-      inp.statement inp.proof)).2 = true
-    rw [AspisR33.Decision.verifier_eval]
-    rfl
-  · intro p parsed
-    obtain ⟨root,word,b,initial,_,_⟩ := AspisRR.Round327.parsed_prefix D
-      (fun _ _ _ => .done true) P H p parsed
-    change LiteralTranscript.Message.payload ⟨[],by simp⟩ = .initial root word at initial
-    cases initial
+    ∃ inp : Input, inp.statement = x ∧ inp.stored = stored ∧
+      (eval H (AspisR33.HitMass.original D (fun _ _ _ => .done true) (.done inp))).2.2 = true ∧
+      ∀ p : Parsed, AspisOneTx.parseReachedS inp.stored
+        (AspisR33.Run.reached40 D (.done inp) H) ≠ some p := by
+  let inp : Input := ⟨x,(fun _ => .payload ⟨[],by simp⟩),stored⟩
+  refine ⟨inp,rfl,rfl,always_accepts D H (.done inp),?_⟩
+  intro p parsed
+  obtain ⟨root,word,b,initial,_,_⟩ := AspisRR.Round327.parsed_prefix D
+    (fun _ _ _ => .done true) (.done inp) H p parsed
+  change LiteralTranscript.Message.payload ⟨[],by simp⟩ = .initial root word at initial
+  cases initial
 
 #print axioms selected_prefix_prover
+#print axioms always_accepts
 #print axioms arbitrary_decision_parser_obstruction
 end AspisRR.Round333
 end
