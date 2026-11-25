@@ -63,7 +63,7 @@ theorem submission_collision_full (node : NodeAddress) {n k : Nat} (tape : Nat ‚
   rw [‚Üê congrArg Prod.fst (run_projection H (genNK node tape C D d)),
     (blocks_run node tape C D d H).1,split]
   simpa only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc] using
-    (R0C.V3.TraceAppend.hitsBad_of_prefix _ emptyTable
+    (TraceAppend.hitsBad_of_prefix _ emptyTable
       (pre.flatMap KBlk.log ++ L ++ V) (post.flatMap KBlk.log) hit)
 
 /-- The raw-reuse alternative is discharged at each actual accepted submission,
