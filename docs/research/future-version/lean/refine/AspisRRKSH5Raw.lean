@@ -66,7 +66,14 @@ theorem raw_final_follow (node : BinMerkle32Path.Children → Bytes)
   obtain ⟨g',decoded',followed'⟩ := AspisRR.RoundKSH4.fin_retarget_follow
     node n a _ _ own pend g _ decoded fullFollow
   refine ⟨own,pend,g',decoded',?_⟩
-  simpa only [AspisRR.RoundKSH4.eraseOutput, erasePrefix_enrich, erase_enrichMessage] using followed'
+  change bfollow g' _ own pend _ = some (RawLiteralDecoderDensity.restore _
+    (LiteralTranscript.erasePrefix (enrichPrefix _
+      (transcriptR33 (pr D) (input P H).stored H (input P H).statement (input P H).proof n)),
+      LiteralTranscript.erase (enrichMessage _
+        (effectiveMessage D (input P H).stored H (input P H).statement (input P H).proof n)),
+      (eval H (chainR33 (pr D) (input P H).stored H (input P H).statement
+        (input P H).proof n).toProgram).2)) at followed'
+  simpa only [erasePrefix_enrich, erase_enrichMessage] using followed'
 
 #print axioms raw_final_follow
 end AspisRR.RoundKSH5
