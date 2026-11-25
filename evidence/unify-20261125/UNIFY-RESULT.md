@@ -770,3 +770,38 @@ come from the accepted corrected joint audit.
 
 All sources, compiled objects and raw host receipts remain retained in
 OFFLOADS/codex-pv-unify-cert-20261125. The detached walk is DONE-cert and all receipt ACKs are complete.
+
+## FRESH-CLONE PREPARATION
+
+Preflight found / missing / different: 3,573 / 0 / 0; non-selected landing-tree input files: 14; tested runner commit: e8c613c20c0.
+
+The plain-tree source check covered 3,286 main modules, 51 certificate
+prerequisites and 236 certificate modules. The tree was assembled in scratch
+space from committed source objects using tip paths from the selection table at
+49c0432bbb5; no Git repository was present in that tree. Separate deliberate
+missing-file and changed-file checks each stopped with exit 1 and the requested
+module, tip_path, expected and found columns. The source order has 3,573 unique
+entries, no import-order violations and no missing root. Duplicate selection
+module names are resolved by the manifest source path and hash; ambiguous
+matching paths stop the run. The non-selected landing-tree input inventory is
+FRESH-READS.tsv. External runtime tools and library objects are described in
+BUILD.md. The complete plain-tree build, headline audits and library hash check
+have not run; no Lean compilation was performed in this preparation job.
+
+Cli imports: no module in the three manifests directly imports `Cli` or a
+`Cli.*` module. This is a manifest import-field scan, not a statement about
+transitive library dependencies.
+
+The closure checker on the source snapshot used for the runner gave exit 3:
+
+```
+commit HEAD: roots 28, closure modules found 3612
+MISSING from the commit: 0
+AMBIGUOUS (more than one copy): 1441
+```
+
+The checker scans repository copies; the tree runner selects one hash-checked
+source per manifest module. The source snapshot checked was e8c613c20c0; the
+subsequent changes record the recipe and this report only. The historical
+headline roots and path orders remain in BUILD.md and the existing closure
+records. No headline result was remeasured in this job.
