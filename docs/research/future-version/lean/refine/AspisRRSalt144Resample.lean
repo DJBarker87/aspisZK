@@ -37,8 +37,8 @@ theorem exchange_law {A : Type} [Fintype A] [Nonempty A] {N : Nat}
   have h := mean_equiv e (fun x => score x.1 x.2)
   change mean (fun x : (Fin N → A) × A =>
     score (Function.update x.1 i x.2) (x.1 i)) = mean (fun x : (Fin N → A) × A => score x.1 x.2) at h
-  rw [mean_prod, mean_prod] at h
-  exact h
+  exact (mean_prod (fun (v : Fin N → A) (r : A) =>
+    score (Function.update v i r) (v i))).symm.trans (h.trans (mean_prod score))
 
 /-- Both seed and salt collisions are counted before any good-branch conditioning. -/
 def coinCollision {n : Nat} (seeds : Fin (8*n) → NZ)
