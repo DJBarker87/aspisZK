@@ -20,4 +20,6 @@ W4 was performed last, compile-free, in `RR-LEAN-ROUND323-SCOPE.md`. RR_end_NK a
 
 Stopped within W2 after the node- and decision-parametric indexed entry/prefix correspondence. Next: prove the requested per-submission freshness/extractor and non-reuse equivalence at that prefix, then its selectedFreshScore sum; compose the seed-averaged campaign bound with the W1 and W2 joins for W3. The real program and any bit figure are out of scope.
 
+landing check exits 0.
+
 Status: target not yet established.
