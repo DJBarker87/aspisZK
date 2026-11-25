@@ -29,8 +29,9 @@ open AspisOneTx AspisR33 AspisR33.Run AspisRR.RoundKS14
   by_cases hz : j = 0
   · subst j
     simp only [UnifiedRun.message, UnifiedRun.transcript]
-    rw [UnifiedSampler.row_zero, DuplexSamplers.initial_eval,
-      UnifiedSteps.initial_address p hD H pub root payload hl he]
+    rw [UnifiedSampler.row_zero, DuplexSamplers.initial_eval]
+    dsimp only [FS.emptyPrefix]
+    rw [UnifiedSteps.initial_address p hD H pub root payload hl he]
     simp only [Read, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
       true_or, or_true, eq_self, and_self]
   · have message : UnifiedRun.message root payload j = .payload (payload j) := by
