@@ -1,4 +1,4 @@
-import AspisRRSalt147Retry
+import AspisRRSalt147Observed
 import AspisRRSalt127Coupling
 
 set_option autoImplicit false
@@ -53,14 +53,16 @@ theorem after_call_no_read_swap {Private : Type} {n : Nat} (D : OrderedData Priv
     (r : State) (H : Bytes → State) (post : Reply → Program Bytes State Input)
     (old : Function.Injective v)
     (fresh : Function.Injective (Function.update v (coordinate m k f i) r))
-    (unshown : ∀ j ∈ shown m.val k.val (rootsOf (builtAt D v m k H)) f, j ≠ i)
+    (unshown : (eval (installed D s v H) (enrichedCall D m.val (tapeOf s m.val))).2.exit =
+      .accepted k.val →
+      ∀ j ∈ shown m.val k.val (rootsOf (builtAt D v m k H)) f, j ≠ i)
     (unread : ¬ readsThree D s v m k f i r H (afterCall D s v m H post)) :
     afterCall D s v m H post =
       afterCall D s (Function.update v (coordinate m k f i) r) m
         (H ∘ leafSwap D v m k f i r H) post := by
   have replyEq : executedReply D s (Function.update v (coordinate m k f i) r) m
       (H ∘ leafSwap D v m k f i r H) = executedReply D s v m H :=
-    actual_corrected_call_reply_swap D shown factors s distinct v m k f i r H old fresh unshown
+    observed_corrected_call_reply_swap D shown factors s distinct v m k f i r H old fresh unshown
   let pr := post (executedReply D s v m H)
   have d := fun h => unread (Or.inl h)
   have a := fun h => unread (Or.inr (Or.inl h))
@@ -83,7 +85,9 @@ theorem queried_or_actual_view_equal {Private : Type} {n : Nat} (D : OrderedData
     (r : State) (H : Bytes → State) (post : Reply → Program Bytes State Input)
     (old : Function.Injective v)
     (fresh : Function.Injective (Function.update v (coordinate m k f i) r))
-    (unshown : ∀ j ∈ shown m.val k.val (rootsOf (builtAt D v m k H)) f, j ≠ i) :
+    (unshown : (eval (installed D s v H) (enrichedCall D m.val (tapeOf s m.val))).2.exit =
+      .accepted k.val →
+      ∀ j ∈ shown m.val k.val (rootsOf (builtAt D v m k H)) f, j ≠ i) :
     readsThree D s v m k f i r H (afterCall D s v m H post) ∨
       afterCall D s v m H post =
         afterCall D s (Function.update v (coordinate m k f i) r) m
