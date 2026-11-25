@@ -195,3 +195,20 @@ the reserved same-systemd-cap matched-runner attempts and for extending the
 ordinary TraceReadDecomposeP semanticPublic constructor. No source repair or
 landing selection update is authored. The build and all objects are retained;
 there is no automatic continuation controller or cleanup to launch.
+
+
+U1–U6 supersede the earlier pending-ruling paragraphs. The only first-time
+setting for selected project targets is -M5500 inside 5G/6G, swap 0. U1 grants
+one matched-runner attempt for each of ProverAspis.Funs and R1Line18Geometry,
+using the reserved labels already recorded. Their earlier failed receipts are
+retained. The selected x6 BinHonestStartFrames bytes first use this same setting;
+only a recorded memory failure permits bin-start-frames-oneoff-1 at 7G/8G,
+-M7000 once. target_guard.py refuses all accepted identical bytes and every
+other unchanged failure. target.sh checks at least 62 GiB free before every
+module, including emission, exceeding U5's batch cadence. No host files are
+deleted. rulings.sh compiles the changed U2 fixture first, then each U1 target,
+with a receipt/commit/ACK barrier after each. After DONE-rulings, launch the
+retained-object resume controller and its collector under a fresh label.
+The U2 fixture adds pool := List.replicate 32 0, deploymentDomain :=
+List.replicate 32 0, and destination := none; its exact before/after text is in
+UNIFY-REPAIRS.tsv. It adds no premise and changes no theorem statement.
