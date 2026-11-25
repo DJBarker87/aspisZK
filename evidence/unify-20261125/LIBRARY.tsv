@@ -1,0 +1,16 @@
+kind	path	sha256	baseline_path	baseline_sha256	diff
+source	x20/aeneas-lib/Aeneas/Data/Discriminant.lean	59d2ad965bd685feb177bfd52f241e1f85b45fc423d2c3a1b3c7d907e05fce28	x3/aeneas-src/backends/lean/Aeneas/Data/Discriminant.lean	8143d882076f297f21ac20049ae9b37cd512e6260e71ff3d22ec85cc198a15cb	"--- x3/Aeneas/Data/Discriminant.lean
++++ x20/Aeneas/Data/Discriminant.lean
+@@ -130,7 +130,7 @@
+   -- Generate the syntax for the instance
+   let binders := binders.extract 0 indVal.numParams
+   let args := header.argNames.map mkIdent
+-  let instStx ← `(@[expose] public instance $binders:bracketedBinder* :
++  let instStx ← `(@[expose] public instance $(mkIdent (Name.mkStr declName ""instDiscriminant"")):ident $binders:bracketedBinder* :
+       Aeneas.Std.Discriminant ($header.targetType) ($ty) where
+       read_discriminant := @$(mkIdent auxFunName):ident $args*)
+ 
+"
+object	x20/aeneas-objs/Aeneas.olean	f53aed24b6dcc594bfad64b88fa447f552f2c652633ba2187da4e7f2ae5a6793			
+object	x20/aeneas-objs/Aeneas/Data/Discriminant.olean	61dd8f7799526554efca0b5cbce04f343da6a2a7be34241ff6fb64fe3cce35bb			
+mathlib_manifest	x3/aeneas-src/backends/lean/lake-manifest.json	12fb593d2fe949112f0db995ea6648dd0a8521ed1951005839942ab084eb3364			Mathlib 9d581dfff2e41de989072ea63abf3daf69311520
