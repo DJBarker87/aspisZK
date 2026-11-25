@@ -18,10 +18,19 @@ open AspisRR.Round98 AspisRR.Round111
 open AspisRR.Round110 (recorded_le)
 attribute [local irreducible] buildState
 
+/-- Prefix producer chain using the supplied node grammar throughout. -/
+def ChainInside (node : Round320.NodeAddress) (H : Bytes → State)
+    (log : List (Bytes × State)) (address : Bytes) (d : Nat)
+    (S : Finset (Fin 262144)) : Prop :=
+  ∃ (x : Public) (a : Bytes) (k : Round84.Kind) (states : Nat → State),
+    Round321.Frame node x k a ∧ k ≠ .advance ∧ (a,states 0) ∈ log ∧
+    (∀ n, n < d → (Fixed.advanceInput (states n),states (n+1)) ∈ log) ∧
+    address = Fixed.challengeInput (states d) ∧ ScannerInside H (states 0) S
+
 /-- At any actual challenge-read occurrence, the strict chronological prefix
 contains its full producer chain. The supplied terminal decision is arbitrary.
 Coverage is an explicit local implication, to be discharged by residual recovery. -/
-theorem parsed_prefix_scanner (D : LiteralByteProtocol.Decoder) (decision : Decision)
+theorem parsed_prefix_scanner (node : Round320.NodeAddress) (D : LiteralByteProtocol.Decoder) (decision : Decision)
     (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat)
     (p : Parsed) (q : Fin 22 → Fin 262144)
     (parsed : parseReachedS (input P H).stored (reached40 D P H) = some p)
@@ -33,7 +42,7 @@ theorem parsed_prefix_scanner (D : LiteralByteProtocol.Decoder) (decision : Deci
     (cut : (eval H (HitMass.original D decision P)).1 = pre ++
       (actualQueryInput D H (input P H) d,value)::tail) :
     ∀ S : Finset (Fin 262144), Round96.rawChoice q ⊆ S →
-      ChainInside H pre (actualQueryInput D H (input P H) d) d S := by
+      ChainInside node H pre (actualQueryInput D H (input P H) d) d S := by
   intro S covered
   obtain ⟨c,word,b,initial,payload,recorded⟩ := parsed_prefix D decision P H p parsed
   have operand : actualQueryInput D H (AspisR33.Run.input P H) d =
@@ -79,10 +88,13 @@ theorem parsed_prefix_scanner (D : LiteralByteProtocol.Decoder) (decision : Deci
     rw [buildAddress]
     rfl
   have encoding : le32 2048 = RawTranscriptFrameBytes.lengthBytes 2048 := by rfl
-  have frame : Round84.Frame x .opening (buildAddress H x c pay 64) := by
+  have frameOld : Round84.Frame x .opening (buildAddress H x c pay 64) := by
     rw [absorb,payEq]
     simpa only [framed,rawLen,encoding] using
       Round87.opening_framed x (buildState H x c pay 63) 31 2048 _ rfl rawLen
+  have frame : Round321.Frame node x .opening (buildAddress H x c pay 64) := by
+    cases frameOld with
+    | opening state row n payload shape width => exact .opening state row n payload shape width
   refine ⟨x,buildAddress H x c pay 64,.opening,
     (fun n => buildState H x c pay (64+n)),frame,(by intro h; cases h),phase 0 (by omega),?_,operand,?_⟩
   · intro n hn
