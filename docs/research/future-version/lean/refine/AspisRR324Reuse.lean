@@ -26,6 +26,7 @@ theorem submission_prefix_unique (pre post pre' post' : List KBlk)
           exact ⟨rfl,he.1.2.1⟩
       | cons b rest =>
           simp only [List.nil_append,List.cons_append,List.cons.injEq] at he
+          have hb := he.1
           subst b
           simp only [List.filter_nil,List.length_nil,fs_sub,List.length_cons] at hi
           omega
@@ -33,6 +34,7 @@ theorem submission_prefix_unique (pre post pre' post' : List KBlk)
       cases pre' with
       | nil =>
           simp only [List.nil_append,List.cons_append,List.cons.injEq] at he
+          have hb := he.1
           subst b
           simp only [List.filter_nil,List.length_nil,fs_sub,List.length_cons] at hi
           omega
@@ -80,7 +82,7 @@ theorem selectedFresh_iff_entry (pre : List KBlk) (L V : List (Bytes × State))
       freshEntry Round47.drawn rawFails (pre.flatMap KBlk.vis)
         (pre.flatMap KBlk.log ++ L ++ V,(inp,ok)) coins := by
   rw [Round306.selectedFresh_entry]
-  simp only [freshEntry,rawFails,reusedK_selected,List.append_nil]
+  simp only [freshEntry,rawFails,reusedK_selected,and_assoc]
 
 #print axioms submission_prefix_unique
 #print axioms reusedK_selected
