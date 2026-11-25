@@ -69,7 +69,8 @@ theorem first_leaf_route {s n k : Nat} (c : Nat)
     have mapping : ((pre.flatMap KBlk.log).zip (pre.flatMap KBlk.orig)).map entAddr =
         (pre.flatMap KBlk.log).map Prod.fst := by
       have maps (xs : List Ent) : xs.map entAddr = (xs.map Prod.fst).map Prod.fst := by
-        simp only [List.map_map,Function.comp_def,entAddr]
+        simp only [List.map_map,Function.comp_def]
+        rfl
       rw [maps,List.map_fst_zip (by rw [flat_orig_lengthK])]
     rw [mapping]
     exact List.mem_map.mpr ⟨_,List.mem_of_getElem? prefixRead,rfl⟩
@@ -107,7 +108,9 @@ theorem first_leaf_route {s n k : Nat} (c : Nat)
         simpa only [eq,List.append_assoc,List.cons_append] using split
       have ev := blocksAt_verifiers sample code nc pc D decision H C 0 Round168.Fixed.initial
         (.sub A x ok B) (by rw [fullSplit]; exact List.mem_append_right _ List.mem_cons_self)
-      exact Or.inr (Or.inr ⟨before,between,A,B,x,ok,eq,by omega,by dsimp only [i,z] at hi; omega,ev,selectedZero⟩)
+      have lower : plenK before + A.length ≤ i := by omega
+      have upper : i < plenK before + A.length + B.length := by omega
+      exact Or.inr (Or.inr ⟨before,between,A,B,x,ok,eq,lower,upper,ev,selectedZero⟩)
   | call S CL w =>
     simp only [KBlk.log,List.length_append] at hi
     by_cases sampler : i-plenK before < S.length
@@ -127,7 +130,9 @@ theorem first_leaf_route {s n k : Nat} (c : Nat)
           (by intro a value hit; cases hit)) w fullMember
       have localCode : (eval (complete w.history.table H) (code seed w.publicInput w.history)).1[i-plenK before-S.length]? = some (l.address,answer) := by
         rw [complete_agrees H w.history.table agree,← logEq]
-        simpa only [KBlk.log,List.getElem?_append_right (by omega)] using localRead
+        change (S ++ CL)[i-plenK before]? = some (l.address,answer) at localRead
+        rw [List.getElem?_append_right (by omega : S.length ≤ i-plenK before)] at localRead
+        exact localRead
       obtain ⟨kind,kindRead,_⟩ := classified seed w.publicInput w.history H _ _ _ localCode
       rw [complete_agrees H w.history.table agree,← callEq] at kindRead
       have leafKind : kind = .leaf := Round321.frame_kind_unique item29Node item29_node_length Round321.item29_head
