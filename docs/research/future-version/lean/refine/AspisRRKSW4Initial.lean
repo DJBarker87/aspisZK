@@ -48,6 +48,7 @@ theorem initial_erased_decodes {M Cv : Type} {L : Nat}
   have hi := liftRead init can reads.1
   let a := PublicInitFrame.row0 p hD (Hb init)
   have ca : CanonicalByteAddress.Canonical a := by
+    dsimp only [a, PublicInitFrame.row0]
     exact CanonicalByteAddress.canonical_ofBytes _ _
   have cs : CanonicalByteAddress.Canonical (squeezeA p (Hb a)) := by
     exact CanonicalByteAddress.canonical_ofBytes _ _
@@ -84,13 +85,12 @@ theorem initial_erased_decodes {M Cv : Type} {L : Nat}
       DecoderStateList.lift (UnifiedInitialDecoder.decode p hD pub) init T := by
     rw [UnifiedDecoder.decode_of_init_parse p hD pub init T root hp,
       UnifiedDecoder.component_initial]
-  have hraw := RawUnifiedDecoder.decodes_and_follows_of_legacy p hD pub ⟨init, can⟩
-    (tableBefore emptyTable tr init.toBytes) (traceFrom tr init.toBytes) _ ?_
-  · exact hraw
-  · refine ⟨_, [], _, hdu.trans (DecoderStateList.lift_of_decode _ init T own [] g hdi), ?_⟩
-    rw [DecoderStateList.lifted_follow]
-    rw [← RawBoundedTrace.traceFrom_trace L tr ⟨init, can⟩]
-    exact hfi
+  apply RawUnifiedDecoder.decodes_and_follows_of_legacy p hD pub ⟨init, can⟩
+    (tableBefore emptyTable tr init.toBytes) (traceFrom tr init.toBytes)
+  refine ⟨_, [], _, hdu.trans (DecoderStateList.lift_of_decode _ init T own [] g hdi), ?_⟩
+  rw [DecoderStateList.lifted_follow]
+  rw [← RawBoundedTrace.traceFrom_trace L tr ⟨init, can⟩]
+  exact hfi
 
 #print axioms initial_erased_decodes
 end AspisRR.RoundKSW4
