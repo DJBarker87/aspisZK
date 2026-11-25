@@ -1,0 +1,41 @@
+#!/bin/bash
+# Base library environment from public pins. usage: base.sh <empty-work-directory>
+# Run inside one memory-capped scope (MemoryHigh=7G MemoryMax=8G MemorySwapMax=0). Needs elan, git, network.
+# Output: <work>/aeneas/backends/lean with its .lake tree = BASE_ROOT, and <work>/BASE-OBJECTS.sha256.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+W="$1"; [ -d "$W" ] && [ -z "$(ls -A "$W")" ] || { echo "work directory must exist and be empty"; exit 2; }
+pin() { awk -F'\t' -v n="$1" '$1==n{print $2}' "$HERE/PINS.tsv"; }
+cd "$W"
+git init -q aeneas && cd aeneas
+git remote add origin "$(awk -F'\t' '$1=="aeneas"{print $3}' "$HERE/PINS.tsv")"
+git fetch -q --depth 1 origin "$(pin aeneas)" && git checkout -q FETCH_HEAD
+[ "$(git rev-parse HEAD)" = "$(pin aeneas)" ]
+cd backends/lean
+[ "$(cat lean-toolchain)" = "$(pin lean-toolchain)" ]
+# 1. the library sources are exactly the pinned ones
+find Aeneas AeneasMeta Aeneas.lean AeneasMeta.lean lakefile.lean lake-manifest.json lean-toolchain -type f \
+  \( -name '*.lean' -o -name '*.json' -o -name 'lean-toolchain' \) | LC_ALL=C sort | xargs sha256sum > "$W/aeneas-sources.sha256"
+diff "$W/aeneas-sources.sha256" "$HERE/AENEAS-SOURCES.sha256"
+# 2. the package revisions in the manifest are the pinned ones
+python3 - "$HERE/PINS.tsv" <<'PY'
+import json, sys, csv
+pins = {r['name']: r['revision'] for r in csv.DictReader(open(sys.argv[1]), delimiter='\t')}
+for p in json.load(open('lake-manifest.json'))['packages']:
+    assert pins[p['name']] == p['rev'], (p['name'], p['rev'])
+print('manifest revisions equal PINS.tsv')
+PY
+# 3. the one library change
+patch -s Aeneas/Data/Discriminant.lean < "$HERE/aeneas-discriminant.diff"
+sha256sum Aeneas/Data/Discriminant.lean | tee "$W/discriminant-patched.sha256"
+grep -q '^59d2ad965bd685feb177bfd52f241e1f85b45fc423d2c3a1b3c7d907e05fce28 ' "$W/discriminant-patched.sha256"
+# 4. packages at their pins; Mathlib objects from its public cache; then the Aeneas library from source
+export ELAN_TOOLCHAIN="$(pin lean-toolchain)"
+lake update --keep-toolchain 2>&1 | tail -5 || true
+git diff --quiet -- lake-manifest.json || { echo "lake-manifest.json changed"; exit 3; }
+lake exe cache get 2>&1 | tail -3
+/usr/bin/time -v -o "$W/aeneas-build.time" lake build Aeneas 2>&1 | tail -5
+# 5. object hashes, relative paths
+( find .lake/build/lib/lean .lake/packages/*/.lake/build/lib/lean -type f -name '*.olean' | LC_ALL=C sort | xargs sha256sum ) > "$W/BASE-OBJECTS.sha256"
+wc -l < "$W/BASE-OBJECTS.sha256"
+echo "base-exit=0"
