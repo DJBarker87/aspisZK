@@ -7,8 +7,16 @@ def ssh(cmd):
  return subprocess.check_output(['timeout','300','ssh','-o','ConnectTimeout=15','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=4',a.endpoint,cmd],stderr=subprocess.DEVNULL,text=True)
 def scope(command):
  return 'export W="$HOME/'+lane+'"; export STREAMB_CAP_G=2; "$HOME/streamb-slots/turn.sh" >/dev/null 2>&1; systemd-run --user --scope --quiet --expand-environment=no -p MemoryHigh=1G -p MemoryMax=2G -p MemorySwapMax=0 '+command
+def git(*args):
+ while True:
+  r=subprocess.run(['git',*args],capture_output=True,text=True)
+  if r.returncode==0:return r.stdout
+  if 'index.lock' in r.stderr:
+   time.sleep(2);continue
+  raise RuntimeError(r.stderr)
 fields=['run','target','exit','wall_seconds','peak_rss_kib','swap','source_revision','source_sha256','command']
 while True:
+ if pathlib.Path('/tmp/pv-unify-collector-stop').exists():break
  try:data=json.loads(ssh(scope('python3 "$W/tools/status.py"')))
  except (subprocess.CalledProcessError,json.JSONDecodeError):
   if a.once:raise
@@ -25,9 +33,13 @@ while True:
    for p in [path,E/'FAILURES.tsv']:
     if p.exists():
      text=p.read_text();assert all(x not in text for x in [a.endpoint,*a.endpoint.split('@'),'/'+ 'home/','/'+ 'Users/'])
-   subprocess.run(['git','add',str(E/'LEDGER.tsv')]+([str(E/'FAILURES.tsv')] if (E/'FAILURES.tsv').exists() else []),check=True,stdout=subprocess.DEVNULL)
-   subprocess.run(['git','commit','-m',f"Unify: record {r['target']} exit {r['exit']}; Tool record, nothing proved"],check=True,stdout=subprocess.DEVNULL)
+   git('add',str(E/'LEDGER.tsv'),*([str(E/'FAILURES.tsv')] if (E/'FAILURES.tsv').exists() else []))
+   git('commit','-m',f"Unify: record {r['target']} exit {r['exit']}; Tool record, nothing proved")
    print(r['run'],r['target'],r['exit'],flush=True)
+  committed=list(csv.DictReader(io.StringIO(git('show','HEAD:'+str(path))),delimiter='\t'))
+  if not any(x['run']==r['run'] for x in committed):
+   git('add',str(path))
+   git('commit','-m',f"Unify: recover {r['target']} receipt before acknowledgement; Tool record, nothing proved")
   # ACK follows a durable local commit; it is never sent for an unrecorded target.
   ssh(scope('touch "$W/receipts/'+r['run']+'/ACK"'))
  if data['done']:
