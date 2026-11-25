@@ -42,7 +42,15 @@ private theorem good_local_domination {Private : Type} {n : Nat} (D : OrderedDat
   rw [Round179.cached_program_eval,Round179.cached_program_eval]
   change ind (terminalPreimage shown m k f i
       (eval (RoundSalt147.installed D s v H) (endObservation D s m k post dec)).2 ∧
-      ¬ excluded s v (coordinate m k f i) r c) ≤ _
+      ¬ excluded s v (coordinate m k f i) r c) ≤
+    (if Function.Injective s then
+      if saltPairGood v (coordinate m k f i) r then
+        if openingData shown m k f i
+            (eval (RoundSalt147.installed D s v H) (observationProgram D s m k post)).2 ∧
+            candidateHit parsedCandidates (v (coordinate m k f i))
+              (eval (RoundSalt147.installed D s v H) (observationProgram D s m k post)).2.2.2
+          then 1 else 0
+      else 0 else 0)
   by_cases win : terminalPreimage shown m k f i
       (eval (RoundSalt147.installed D s v H) (endObservation D s m k post dec)).2 ∧
       ¬ excluded s v (coordinate m k f i) r c
