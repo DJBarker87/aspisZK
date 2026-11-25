@@ -181,3 +181,28 @@ sources (3286 first-walk + 236 certificate + 51 prerequisites) and both audit
 roots. It is a supplied reconstruction recipe, never a replay of the first
 walk in this pass. AFTER metadata records source headers but marks every
 unavailable runtime axiom/check measurement UNMEASURED, not unchanged.
+
+Independent certificate source check completed once at a8818a56a02:
+roots 9, closure modules found 2306; MISSING 0; AMBIGUOUS 1438; exit 3,
+wall 55.219 s, peak RSS 145792 KiB, swap 0. The ambiguity is repository-wide;
+the runner's source mapping is unique. CLOSURE.tsv retains its first-walk row
+and appends this extension; SELECTED-CLOSURE-cert.tsv gives each root's actual
+selected source graph. A source-only fresh reconstruction export checked all
+3573 hashes and included both audits, with zero project objects and no Lean
+execution (RECIPE-CHECK-cert.json). The original MANIFEST.tsv, ORDER.tsv and
+LEDGER.tsv remain byte-identical, and original ROOTS.tsv rows remain a prefix.
+
+Fourteen additional sound-only selection rows occur in the privacy source
+import closure; SELECTION-UPDATES-cert.tsv proposes their unchanged-source
+shared relabels for the landing lead, marked LEAD TO CONFIRM. This is not a
+reason to stop independent work. Disk remained below the binding floor on
+subsequent checks (64942092 KiB). No new Lean call was launched. Later header
+inspection shows zero source statement changes; all eleven runtime headline
+checks/axiom lists remain explicitly unmeasured. Report and lead mirror contain
+the same CERTIFICATE LAYER section. Remaining work needs host capacity under
+U5; no source/proof repair or memory-cap ruling is being requested.
+
+Operational note: the read-only closure checker and source-export validation
+were launched concurrently once; their git reads overlapped. No git writes
+or Lean jobs overlapped, and neither check was repeated. Subsequent git steps
+are serialized. This does not change the resource-pause reason.

@@ -1,5 +1,8 @@
 Tool record, nothing proved. Unified privacy rebuild from committed sources.
 
+The complete reconstruction recipe is in CERTIFICATE LAYER below (stage_all.py
+and full_controller.py). The earlier recipe records the completed first walk.
+
 The base is 22aa5236f4d on codex/pv-unify-20261125. The initial agreed selection
 is artefact/selection/SELECTION.tsv; accepted privacy-only replacements are in
 UNIFY-REPAIRS.tsv and landing actions are in SELECTION-UPDATES.tsv. MANIFEST.tsv

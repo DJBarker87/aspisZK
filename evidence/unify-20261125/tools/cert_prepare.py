@@ -79,7 +79,8 @@ if a.stage:
  rev=git('rev-parse',a.revision).decode().strip();dest=pathlib.Path(a.stage);dest.mkdir();(dest/'src').mkdir();(dest/'objects').mkdir();(dest/'receipts').mkdir();(dest/'tools').mkdir()
  for r in rows:
   b=show(rev,r['source_path']);assert sha(b)==r['sha256'];f=dest/'src'/pathlib.Path(*r['module'].split('.')).with_suffix('.lean');f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b)
- (dest/'src/UnifyCertificateAudit.lean').write_bytes(show(rev,E/'lean/UnifyCertificateAudit.lean'))
+ for f in git('ls-tree','-r','--name-only',rev,str(E/'lean')).decode().splitlines():
+  if pathlib.Path(f).name.startswith('UnifyCert') and f.endswith('.lean'):(dest/'src'/pathlib.Path(f).name).write_bytes(show(rev,f))
  for name in ['MANIFEST-cert.tsv','MANIFEST-cert-prereqs.tsv','ORDER-cert.tsv','ROOTS-cert.tsv','VALIDATION-cert.json']:(dest/name).write_bytes(show(rev,E/name))
  for name in ['cert_target.sh','cert_launch.sh','cert_controller.py','receipt.py','target_guard.py','status.py']:(dest/'tools'/name).write_bytes(show(rev,E/'tools'/name))
  (dest/'SOURCE_REVISION').write_text(rev+'\n')
