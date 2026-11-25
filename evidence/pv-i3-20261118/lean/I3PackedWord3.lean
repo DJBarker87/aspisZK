@@ -1,0 +1,49 @@
+import I3PackedU64Small
+namespace I3
+open Aeneas Aeneas.Std Result ProverAspis PVQM31
+set_option backward.isDefEq.respectTransparency false
+set_option linter.unusedSimpArgs false
+
+def packedRawWord3 (t : Nat → Nat → U64) (B : U64) : U64 :=
+  let w0 := U64.wrapping_add (t 0 3) (t 1 2)
+  let w1 := U64.wrapping_add w0 (t 2 1)
+  let w2 := U64.wrapping_add w1 (t 3 0)
+  w2
+
+theorem packedRawWord3_value (t : Nat → Nat → U64) (B : U64)
+    (hB : B.val<2^60) (hb : ∀ r l : Fin 4, (t r.val l.val).val<B.val) :
+    (packedRawWord3 t B).val=packedRawNat (fun r l => (t r l).val) B.val 3 := by
+  have h00 : (t 0 0).val<B.val := hb 0 0
+  have h01 : (t 0 1).val<B.val := hb 0 1
+  have h02 : (t 0 2).val<B.val := hb 0 2
+  have h03 : (t 0 3).val<B.val := hb 0 3
+  have h10 : (t 1 0).val<B.val := hb 1 0
+  have h11 : (t 1 1).val<B.val := hb 1 1
+  have h12 : (t 1 2).val<B.val := hb 1 2
+  have h13 : (t 1 3).val<B.val := hb 1 3
+  have h20 : (t 2 0).val<B.val := hb 2 0
+  have h21 : (t 2 1).val<B.val := hb 2 1
+  have h22 : (t 2 2).val<B.val := hb 2 2
+  have h23 : (t 2 3).val<B.val := hb 2 3
+  have h30 : (t 3 0).val<B.val := hb 3 0
+  have h31 : (t 3 1).val<B.val := hb 3 1
+  have h32 : (t 3 2).val<B.val := hb 3 2
+  have h33 : (t 3 3).val<B.val := hb 3 3
+  let w0 := U64.wrapping_add (t 0 3) (t 1 2)
+  let w1 := U64.wrapping_add w0 (t 2 1)
+  let w2 := U64.wrapping_add w1 (t 3 0)
+  have e0 : w0.val=((t 0 3).val+(t 1 2).val) := calc
+    w0.val = (t 0 3).val+(t 1 2).val := u64_wrap_add_small (t 0 3) (t 1 2) (by (try simp only []) <;> omega)
+    _ = ((t 0 3).val+(t 1 2).val) := rfl
+  have e1 : w1.val=(((t 0 3).val+(t 1 2).val)+(t 2 1).val) := calc
+    w1.val = w0.val+(t 2 1).val := u64_wrap_add_small w0 (t 2 1) (by (try simp only [e0]) <;> omega)
+    _ = (((t 0 3).val+(t 1 2).val)+(t 2 1).val) := by simp only [e0]
+  have e2 : w2.val=((((t 0 3).val+(t 1 2).val)+(t 2 1).val)+(t 3 0).val) := calc
+    w2.val = w1.val+(t 3 0).val := u64_wrap_add_small w1 (t 3 0) (by (try simp only [e1]) <;> omega)
+    _ = ((((t 0 3).val+(t 1 2).val)+(t 2 1).val)+(t 3 0).val) := by simp only [e1]
+  change w2.val=_
+  rw [e2]
+  rfl
+
+#print axioms packedRawWord3_value
+end I3

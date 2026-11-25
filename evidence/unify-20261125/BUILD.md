@@ -1,0 +1,31 @@
+Tool record, nothing proved. Unified privacy source rebuild, ordered roots in ROOTS.tsv.
+
+Selection: artefact/selection/SELECTION.tsv at base 22aa5236f4d. MANIFEST.tsv records the union import closure selected from git objects, with checked SHA-256 values; project source is materialised at its original selected source_path in this commit. The staging script creates exactly one module-relative file in an empty src directory. No previous project object is used. The normalized PIN3 union ProverAspis emission is the code manifest's committed source. No emitted Lean is edited.
+
+Staging, from the repository root:
+
+```
+python3 evidence/unify-20261125/tools/stage.py --materialise --stage EMPTY_DIRECTORY
+```
+
+Copy src, MANIFEST.tsv, ORDER.tsv, ROOTS.tsv, tools, and lean/Unify{Probe,HeadlineAudit}.lean (the latter into src) to BUILD_USER@BUILD_HOST in the fresh lane codex-pv-unify-20261125, relative to OFFLOADS. Record the committed source revision in SOURCE_REVISION. Launch tools/launch.sh detached with nohup; retain all raw output and timing on the host. Collect with tools/collect.py BUILD_USER@BUILD_HOST, which commits each receipt before acknowledging it. All tools used in the pass are committed here. Runner patterns: composition repair_target.sh at 47a33a7680e, code sequential receipt/ack runner at 84d7fb237ab.
+
+W = OFFLOADS/codex-pv-unify-20261125. LIB_ROOT = OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean, used only for lake, Mathlib and package objects. Aeneas source = OFFLOADS/future-version-20261111/x20/aeneas-lib; AENEAS_OBJECTS = OFFLOADS/future-version-20261111/x20/aeneas-objs. Mathlib revision 9d581dfff2e41de989072ea63abf3daf69311520; toolchain leanprover/lean4:v4.36.0-rc2. The ordered LEAN_PATH follows composition with the Aeneas entry replaced:
+
+```
+$W/objects
+$LIB_ROOT/.lake/packages/Cli/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/batteries/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/Qq/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/aesop/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/proofwidgets/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/importGraph/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/plausible/.lake/build/lib/lean
+$LIB_ROOT/.lake/packages/mathlib/.lake/build/lib/lean
+$AENEAS_OBJECTS
+```
+
+First Lean call: UnifyProbe (two imports, Aeneas and Mathlib). All Lean calls use lake env lean on the host through turn.sh, one module at a time, systemd scopes MemoryHigh 5G / MemoryMax 6G / MemorySwapMax 0, -j1 -M5000 -DElab.async=false. The one recorded BinHonestStartFrames exception from the prior code build is scheduled once at 7G/8G, -M7000, swap 0. No failed identical source is retried. CircleFibreRoots and CircleSampler retain the prior recorded recursion/heartbeat options. Each call has a 600-second review timeout. The controller uses a separate 1G/2G, swap-0 scope through turn.sh. Before each module, require 38 GiB free (30 GiB floor plus an 8 GiB reserve). Host preflight: 74,141,664 KiB free; x20 source toolchain and Aeneas.olean present. This read-only metadata check used a 1G/2G, swap-0 scope; wall/RSS not captured.
+
+Closure build calls of unchanged sources do not consume the exploratory budget of 400. No new premise, standard-library row, axiom or draft row is introduced by staging. Failed modules block only their dependants; independent modules continue. Keep all objects, sources and host receipts for continuation. Final audits and closure-check results are pending until build completion.
