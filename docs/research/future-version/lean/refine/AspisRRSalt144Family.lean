@@ -94,7 +94,13 @@ theorem installed_family_history (P : PubData) (m : Nat) (s : CallSeeds) (k : Na
     (fun i => { instanceId := ⟨0,0⟩, root := 0, position := i,
                 tag := Round84.treeTag (famT f.val), payload := pay i,
                 salt := familySalt salts i, label := 0 }) 18 0
-  exact congrArg (fun v => (List.ofFn (fun i => (addrR P m s k f i, salts i)) ++ v.1, v.2)) ht
+  have ha : (fun i => ({ instanceId := ⟨0,0⟩, root := 0, position := i,
+      tag := Round84.treeTag (famT f.val), payload := pay i,
+      salt := familySalt salts i, label := 0 } : Leaf).address) =
+      famAddr f.val pay (familySalt salts) := rfl
+  rw [ha] at ht
+  change eval K (program nodeC (famAddr f.val pay (familySalt salts)) 18 0) = _ at ht
+  rw [ht]
 
 #print axioms family_derivation_injective
 #print axioms leaf_ne_family_derivation
