@@ -79,8 +79,8 @@ theorem known_label_position (node : NodeAddress)
     have logged := List.mem_of_getElem? read.choose_spec.choose_spec.choose_spec.choose_spec.2.2
     have prefixLog : (eval H (erase T)).1 = z.1 ++ post.flatMap KBlk.log := by
       rw [← congrArg Prod.fst (run_projection H T),(blocks_run node tape C D d H).1,split]
-      simp only [List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc]
-      rfl
+      simp only [List.flatMap_append,List.flatMap_cons,KBlk.log,z,
+        submissionObservation,List.append_assoc]
     rw [prefixLog]
     exact List.mem_append_left _ logged
   have consistent : ∀ av ∈ (eval H (erase T)).1, av.2 = H av.1 := FS.eval_consistent H _
