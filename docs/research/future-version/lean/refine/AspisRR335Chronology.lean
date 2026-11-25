@@ -72,7 +72,7 @@ theorem selected_residual_root_chronology {n k : Nat} (tape : Nat → State)
   have whole : (run H T).1 = z.1 ++ post.flatMap KBlk.log := by
     rw [data.1,split]
     simp only [submissionObservation,List.flatMap_append,List.flatMap_cons,KBlk.log,List.append_assoc,z]
-  obtain ⟨d,i,f,cut,address,len,origin,earliest,program,later,prefix⟩ :=
+  obtain ⟨d,i,f,cut,address,len,origin,earliest,program,later,prefixEq⟩ :=
     Round329.earliest_in_prefix H T
       (fun d : Fin 8 => actualQueryInput D (Semantics.oracle z) inp d.val) z.1
       (post.flatMap KBlk.log) whole
