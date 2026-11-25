@@ -72,7 +72,8 @@ theorem build_leaf_alignment (node : NodeAddress)
       have htop : Round84.octet a 0 = 18 := head _ _
       rw [topEq] at htop
       have hleaf : Round84.octet l.address 0 = 16 := by
-        simp [Round84.octet,Leaf.address]
+        rw [PVSim.Round23.leaf_exact]
+        rfl
       omega
   | @node n j a b value ia ib =>
     obtain ⟨fallback,pole,commit,origin,event,received⟩ := valid.2.2.1
@@ -102,7 +103,11 @@ theorem build_leaf_alignment (node : NodeAddress)
         reads _ (List.mem_cons_of_mem _ (List.mem_append_right _ (by simp [top])))
       have topEq := inject _ _ topRead nodeRead (by
         simpa only [Round322.fold_append,RoundKS28.fold,top] using same.trans valueEq)
-      have childEq := congrFun (injective topEq) s
+      have topEq' : childrenNode node (fillChild s siblings
+          (RoundKS28.fold (childrenNode node) stem (H (BinMerkle32Leaf.leafInput tag packed salt)) H)) =
+          childrenNode node (fun i => if i = 0 then a.root else b.root) := by
+        simpa only [top,childrenNode] using topEq
+      have childEq := congrFun (injective topEq') s
       have stemReads : RecordedInputs H view.1
           (fullTrace node H stem (BinMerkle32Leaf.leafInput tag packed salt)) := by
         intro q hq
