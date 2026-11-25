@@ -106,7 +106,7 @@ theorem build_leaf_alignment (node : NodeAddress)
       have topEq' : childrenNode node (fillChild s siblings
           (RoundKS28.fold (childrenNode node) stem (H (BinMerkle32Leaf.leafInput tag packed salt)) H)) =
           childrenNode node (fun i => if i = 0 then a.root else b.root) := by
-        simpa only [top,childrenNode] using topEq
+        simpa [top,childrenNode] using topEq
       have childEq := congrFun (injective topEq') s
       have stemReads : RecordedInputs H view.1
           (fullTrace node H stem (BinMerkle32Leaf.leafInput tag packed salt)) := by
@@ -122,14 +122,14 @@ theorem build_leaf_alignment (node : NodeAddress)
           simpa [fillChild,top] using childEq
         obtain ⟨height,e,l,mem,pos,addr⟩ := ia (2*i) valid.2.2.2.1 stem stemReads childRoot
         exact ⟨by simp [height],e,l,List.mem_append_left _ mem,
-          by simpa [position,List.foldr_append] using pos,addr⟩
+          by simpa [Round51.position,List.foldr_append] using pos,addr⟩
       · subst s
         have childRoot : RoundKS28.fold (childrenNode node) stem
             (H (BinMerkle32Leaf.leafInput tag packed salt)) H = b.root := by
           simpa [fillChild,top] using childEq
         obtain ⟨height,e,l,mem,pos,addr⟩ := ib (2*i+1) valid.2.2.2.2 stem stemReads childRoot
         exact ⟨by simp [height],e,l,List.mem_append_right _ mem,
-          by simpa [position,List.foldr_append] using pos,addr⟩
+          by simpa [Round51.position,List.foldr_append] using pos,addr⟩
 
 #print axioms build_leaf_alignment
 end AspisRR.Round323
