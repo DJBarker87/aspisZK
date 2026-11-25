@@ -81,6 +81,9 @@ open AspisR1 CanonicalCutEnrichedTranscript
   have can : CanonicalByteAddress.Canonical init := CanonicalByteAddress.canonical_ofBytes _ _
   have hs : RawFullPublicSelection.select init.toBytes T = some pub := by
     unfold RawFullPublicSelection.select
+    change RawPublicSelectionLift.select SelectedTranscriptParams.L
+      (FullPublicSelection.select p)
+      (CanonicalAddressEmbedding.toBytes ⟨init, can⟩) T = some pub
     rw [RawPublicSelectionLift.of_canonical _ _ ⟨init, can⟩]
     exact FullPublicSelection.initial p pub root hlen htag _
   obtain ⟨own, pend, g, hd, hf⟩ :=
