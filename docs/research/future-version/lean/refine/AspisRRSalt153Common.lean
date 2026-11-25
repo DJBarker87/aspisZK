@@ -36,17 +36,6 @@ theorem common_marginal {Private : Type} {n : Nat} (D : OrderedData Private)
       (congrArg (fun r => ((eval H (observationProgram D s m k post)).2,r))
         (congrArg Prod.snd (Round87.capture_eval H (localEnd D s m post dec))))
 
-/-- The selected coordinate is round 152's already bounded observation.
-Both equations used below were compiled in round 152. -/
-theorem common_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
-    (s : Fin (8*n) → NZ) (m : Fin n) (k : Fin 8) (H : Bytes → State)
-    (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
-    selected (eval H (commonEnd D s m post dec)).2 k =
-      (eval H (endObservation D s m k post dec)).2 := by
-  exact (common_marginal D s m k H post dec).trans
-    (Prod.ext (end_observation_at D s m k H post dec).symm
-      (end_prefix_at D s m k H post dec).1.symm)
-
 /-- The retained Run is the original END, before any diagnostic reads. -/
 theorem common_retained_run {Private : Type} {n : Nat} (D : OrderedData Private)
     (s : Fin (8*n) → NZ) (m : Fin n) (H : Bytes → State)
@@ -55,7 +44,6 @@ theorem common_retained_run {Private : Type} {n : Nat} (D : OrderedData Private)
   exact (congrArg Prod.snd (common_marginal D s m 0 H post dec))
 
 #print axioms common_marginal
-#print axioms common_selected_at
 #print axioms common_retained_run
 end AspisRR.RoundSalt153
 end
