@@ -130,3 +130,5 @@ or exploratory call (17/400 used). Latest free-space inspection reported
 controller is retained and the collector resumes after this evidence commit.
 Final headline measurement and source-closure check are still pending; use
 finish.py --label bin-resume only after DONE-bin-resume and all receipt ACKs.
+
+Final ruled continuation source walk complete: all manifest modules have accepted, committed receipts; 21/21 headlines have a measured audit; remaining rows, if any, are explicit forks;  the final repaired-source closure check and selection actions are recorded. Three codec theorem-name forks remain under U4. No unchanged successful compile or unchanged closure check was repeated. Final report and its mirror match. All host objects and keys are retained.

@@ -1,8 +1,8 @@
-unified build: 3286 modules, 2950 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
+unified build: 3286 modules, 3286 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: 0; headline axiom lists changed: 0
 
-Tool record, nothing proved. Continuation in progress: 336 project modules pending; 12/21 headline measurements available.
+Tool record, nothing proved. Final available-work record.
 
-Source snapshot (consolidated evidence is in the recording commit): `d66d8486818f5e9219270a034085283334813363`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
+Source snapshot (consolidated evidence is in the recording commit): `c094df1fcf3c16207c0c2fca848cfbf5c65626d7`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
 
 Forks retained for the selection owner (three codec theorem pairs remain forks under U4 even though the pinned importer accepts matching type/levels/group metadata). Full static differences and both source texts remain in UNIFY-DIFF.tsv and FORKS.tsv. Compiler dependency chains for every historical and unified root are in CODEC-IMPORTS.tsv; actual codec object metadata is in CODEC-DECLARATIONS.tsv.
 
@@ -232,60 +232,60 @@ Final statuses for the 54 static candidate modules, without separate candidate c
 
 | Module | Outcome | Repairs | Failed dependants | Uncompiled dependants |
 |---|---|---|---|---|
-| AspisFormal.CircleFibreRoots | pending dependant outcome | TraceReadDecomposeP | - | 336 |
-| AspisRowStarts | pending dependant outcome | - | - | 336 |
-| AspisRowStarts40 | pending dependant outcome | - | - | 336 |
-| AspisRows40FinalStarts | pending dependant outcome | - | - | 336 |
-| AspisRows40Starts | pending dependant outcome | - | - | 336 |
-| BinHonestQueryBudget | pending dependant outcome | - | - | 336 |
-| D0InstanceAdmission | pending dependant outcome | - | - | 336 |
-| D0ScheduleAdmission | pending dependant outcome | - | - | 336 |
-| Frozen2StartChargeCompletion | pending dependant outcome | - | - | 336 |
-| Frozen2StartChargePrefix | pending dependant outcome | - | - | 336 |
-| OracleDecisionPrereqStarts | pending dependant outcome | - | - | 336 |
-| OraclePortActualAcceptanceC6 | pending dependant outcome | - | - | 336 |
-| OraclePortCandidateChecksC4 | pending dependant outcome | - | - | 336 |
-| OraclePortDataChoiceDraft | pending dependant outcome | - | - | 336 |
-| OraclePortExperiment | pending dependant outcome | - | - | 336 |
-| OraclePortFrozen2Reached | pending dependant outcome | - | - | 336 |
-| OraclePortFrozen2Roots | pending dependant outcome | - | - | 336 |
-| OraclePortFrozenOrderChecks | pending dependant outcome | - | - | 336 |
-| OraclePortFrozenOrderDecision | pending dependant outcome | - | - | 336 |
-| OraclePortReachedRootsC6 | pending dependant outcome | - | - | 336 |
-| OraclePortReachedRunC6 | pending dependant outcome | - | - | 336 |
-| OraclePortRuntimeBindingC7 | pending dependant outcome | - | - | 336 |
-| OraclePortSelectedConsumerC6 | pending dependant outcome | - | - | 336 |
-| OraclePortShortCircuitDecision | pending dependant outcome | - | - | 336 |
-| OraclePortStoredAdmissionC4 | pending dependant outcome | - | - | 336 |
-| OraclePortStoredProjectionC4 | pending dependant outcome | - | - | 336 |
-| OraclePortStoredReductionC7 | pending dependant outcome | - | - | 336 |
-| PublicCodecAgreement | pending dependant outcome | - | - | 336 |
-| PublicOptionShape | pending dependant outcome | - | - | 336 |
+| AspisFormal.CircleFibreRoots | needed a repair | TraceReadDecomposeP | - | 0 |
+| AspisRowStarts | compiled and every dependant compiled unchanged | - | - | 0 |
+| AspisRowStarts40 | compiled and every dependant compiled unchanged | - | - | 0 |
+| AspisRows40FinalStarts | compiled and every dependant compiled unchanged | - | - | 0 |
+| AspisRows40Starts | compiled and every dependant compiled unchanged | - | - | 0 |
+| BinHonestQueryBudget | compiled and every dependant compiled unchanged | - | - | 0 |
+| D0InstanceAdmission | compiled and every dependant compiled unchanged | - | - | 0 |
+| D0ScheduleAdmission | compiled and every dependant compiled unchanged | - | - | 0 |
+| Frozen2StartChargeCompletion | compiled and every dependant compiled unchanged | - | - | 0 |
+| Frozen2StartChargePrefix | compiled and every dependant compiled unchanged | - | - | 0 |
+| OracleDecisionPrereqStarts | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortActualAcceptanceC6 | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortCandidateChecksC4 | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortDataChoiceDraft | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortExperiment | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortFrozen2Reached | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortFrozen2Roots | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortFrozenOrderChecks | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortFrozenOrderDecision | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortReachedRootsC6 | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortReachedRunC6 | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortRuntimeBindingC7 | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortSelectedConsumerC6 | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortShortCircuitDecision | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortStoredAdmissionC4 | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortStoredProjectionC4 | compiled and every dependant compiled unchanged | - | - | 0 |
+| OraclePortStoredReductionC7 | compiled and every dependant compiled unchanged | - | - | 0 |
+| PublicCodecAgreement | compiled and every dependant compiled unchanged | - | - | 0 |
+| PublicOptionShape | compiled and every dependant compiled unchanged | - | - | 0 |
 | PublicRawAmountGuardAgreement | dropped from unified closure; no compile required | - | - | 0 |
-| PublicRawCore | pending dependant outcome | - | - | 336 |
+| PublicRawCore | compiled and every dependant compiled unchanged | - | - | 0 |
 | PublicRawCoreAgreement | dropped from unified closure; no compile required | - | - | 0 |
-| R0P.CircleSampler | pending dependant outcome | - | - | 336 |
-| R0P.Core | pending dependant outcome | TraceReadDecomposeP | - | 336 |
-| R15WriterModel | pending dependant outcome | - | - | 336 |
-| R16CanonReduction | pending dependant outcome | - | - | 336 |
-| R16DecisionErasure | pending dependant outcome | - | - | 336 |
-| R19BudgetOriginalReads | pending dependant outcome | - | - | 336 |
-| R1PublicByteCodec | pending dependant outcome | - | - | 336 |
-| R1PublicByteCodecLaws | pending dependant outcome | - | - | 336 |
-| R1PublicCodecAgreement | pending dependant outcome | - | - | 336 |
+| R0P.CircleSampler | compiled and every dependant compiled unchanged | - | - | 0 |
+| R0P.Core | needed a repair | TraceReadDecomposeP | - | 0 |
+| R15WriterModel | compiled and every dependant compiled unchanged | - | - | 0 |
+| R16CanonReduction | compiled and every dependant compiled unchanged | - | - | 0 |
+| R16DecisionErasure | compiled and every dependant compiled unchanged | - | - | 0 |
+| R19BudgetOriginalReads | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1PublicByteCodec | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1PublicByteCodecLaws | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1PublicCodecAgreement | compiled and every dependant compiled unchanged | - | - | 0 |
 | R1PublicSourceBoundary | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRaw | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRawMap | dropped from unified closure; no compile required | - | - | 0 |
 | R1PublicSourceRawSuccess | dropped from unified closure; no compile required | - | - | 0 |
-| R1SelectedTranscriptParams | pending dependant outcome | - | - | 336 |
-| R1SemanticPublicByteBinding | pending dependant outcome | - | - | 336 |
-| R1SemanticPublicCodecComplete | pending dependant outcome | - | - | 336 |
-| R1SemanticPublicWire | pending dependant outcome | - | - | 336 |
-| R1SemanticPublicWireInjective | pending dependant outcome | - | - | 336 |
-| R1SemanticPublicWireRoundTrip | pending dependant outcome | - | - | 336 |
-| R1SemanticPublicWireSound | pending dependant outcome | - | - | 336 |
-| R1SpendDataMap | pending dependant outcome | - | - | 336 |
-| R1VerifierCallBudget | pending dependant outcome | - | - | 336 |
+| R1SelectedTranscriptParams | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1SemanticPublicByteBinding | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1SemanticPublicCodecComplete | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1SemanticPublicWire | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1SemanticPublicWireInjective | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1SemanticPublicWireRoundTrip | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1SemanticPublicWireSound | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1SpendDataMap | compiled and every dependant compiled unchanged | - | - | 0 |
+| R1VerifierCallBudget | compiled and every dependant compiled unchanged | - | - | 0 |
 
 SELECTION-UPDATES.tsv contains 84 landing actions: every accepted repaired/extended source with path, commit and SHA-256; every retained fork; and every dropped unified-closure row. A drop is from this privacy closure; global retention is LEAD TO CONFIRM. The selection owner should apply replacement rows and adjudicate fork rows, rather than silently replacing shared source. DecoderQueryAccounting and AeneasFromResidualCompat both drop out. None of the four extra query-accounting declarations is used (RESTRICTIONS.tsv), so no replacement wrapper or shim is added.
 
@@ -295,19 +295,19 @@ Headline comparison (full literal headers, source pins, #check output and axiom 
 
 | Environment | Headline | Module | AFTER | Header changed | Axioms changed | Source changed |
 |---|---|---|---|---|---|---|
-| code | I3.validCov_join49_literal | ValidJoin49ay | unmeasured | false | unmeasured | false |
-| code | I3.composeFinalV_degree42 | ComposeDegree42 | unmeasured | false | unmeasured | false |
+| code | I3.validCov_join49_literal | ValidJoin49ay | measured | false | false | false |
+| code | I3.composeFinalV_degree42 | ComposeDegree42 | measured | false | false | false |
 | code | I3.checks_never_fire38 | Never38m | measured | false | false | false |
 | code | I3.entry_sumcheck_corollary38 | Reach38k | measured | false | false | false |
 | code | I3.bind_entry32 | CompilerRowBindEntry32b | measured | false | false | false |
 | code | I3.hpre_join39 | ModelJoin39a | measured | false | false | false |
-| compose | PTOP.ComposeReplayX.compose_finalW | ComposeFinalWr | unmeasured | false | unmeasured | false |
-| compose | PTOP.ComposeReplayX.compose_finalX | ComposeReplayXvr | unmeasured | false | unmeasured | false |
-| compose | PTOP.ComposeStop46P.total_numeric46 | ComposeStop46P | unmeasured | false | unmeasured | false |
-| compose | PVSim.Causal.class_count21 | ComposeInterface21P | unmeasured | false | unmeasured | false |
-| compose | PTOP.ComposeWidths35P.different_kinds35 | ComposeWidths35P | unmeasured | false | unmeasured | false |
-| compose | PTOP.ComposeReplayX.replayLogX_member | ComposeReplayXuo | unmeasured | false | unmeasured | false |
-| compose | FieldInstanceW.instW | FieldInstanceW | unmeasured | false | unmeasured | false |
+| compose | PTOP.ComposeReplayX.compose_finalW | ComposeFinalWr | measured | false | false | false |
+| compose | PTOP.ComposeReplayX.compose_finalX | ComposeReplayXvr | measured | false | false | false |
+| compose | PTOP.ComposeStop46P.total_numeric46 | ComposeStop46P | measured | false | false | false |
+| compose | PVSim.Causal.class_count21 | ComposeInterface21P | measured | false | false | false |
+| compose | PTOP.ComposeWidths35P.different_kinds35 | ComposeWidths35P | measured | false | false | false |
+| compose | PTOP.ComposeReplayX.replayLogX_member | ComposeReplayXuo | measured | false | false | false |
+| compose | FieldInstanceW.instW | FieldInstanceW | measured | false | false | false |
 | spec | PTOP.SpecAttemptPivot.top_code_pivot | PivotInstanceTop | measured | false | false | false |
 | spec | PTOP.SearchRank.searchColumns_rank_eq | SearchRankIsLinearRank | measured | false | false | false |
 | spec | PTOP.GuardChartPivot.chart_rank | GuardChartPivot | measured | false | false | false |
@@ -316,6 +316,39 @@ Headline comparison (full literal headers, source pins, #check output and axiom 
 | spec | PTOP.GuardChartPivot.G4aAt_full_carrier_surjective | GuardChartSubblock | measured | false | false | false |
 | spec | PTOP.GuardChartPivot.early_guard_of_full_guard | EarlyTraceGuard | measured | false | false | false |
 | spec | PTOP.GuardChartPivot.lane_accept_iff_rank_eq | LaneAcceptEquality | measured | false | false | false |
+
+I3.validCov_join49_literal
+```diff
+
+[propext, Classical.choice, Quot.sound, alloc.vec.Vec.reserve, core.array.Array.map, core.num.U16.count_ones, core.num.U16.trailing_zeros, core.slice.Slice.chunks, core.slice.iter.Chunks, core.ops.range.Range.contains, core.ops.range.RangeInclusive.contains, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt, core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any] -> [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+```
+
+I3.composeFinalV_degree42
+```diff
+
+[propext, Classical.choice, Quot.sound, core.num.U16.count_ones, core.num.U16.trailing_zeros] -> [propext,
+ Classical.choice,
+ Quot.sound,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros]
+```
 
 I3.checks_never_fire38
 ```diff
@@ -473,21 +506,65 @@ I3.hpre_join39
  core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
 ```
 
+PTOP.ComposeReplayX.compose_finalW
+```diff
+
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.ComposeReplayX.compose_finalX
+```diff
+
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.ComposeStop46P.total_numeric46
+```diff
+
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PVSim.Causal.class_count21
+```diff
+
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.ComposeWidths35P.different_kinds35
+```diff
+
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+PTOP.ComposeReplayX.replayLogX_member
+```diff
+
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
+FieldInstanceW.instW
+```diff
+
+[propext,Classical.choice,Quot.sound] -> [propext, Classical.choice, Quot.sound]
+```
+
 BEFORE/AFTER tables bind every headline to its file, commit and SHA-256. ROOTS.tsv lists all six code, seven composition and six specification declaring roots (21 headlines). BUILD.md gives the from-origin staging command, complete root list, ordered LEAN_PATH, toolchain/library pins, -M setting and every one-off. MANIFEST.tsv pins every staged project module. STAGING-CHECK.tsv records the git-only empty-directory preflight; LIBRARY.tsv pins x20 source/objects and Mathlib. Mathlib/packages and Aeneas are referenced by path; no earlier project objects are reused.
 
-Earlier source closure check (superseded by source repairs; final check pending):
+Final source closure check:
 
 ```
-commit ec3b50780c5f90fc22c318329b11aa514b6a8c3f: roots 19, closure modules found 3325
+commit 9dd62e985a88b201df6ca99fccc35e0227f33406: roots 19, closure modules found 3325
 MISSING from the commit: 0
 AMBIGUOUS (more than one copy): 1441
 ```
-Exit 3; wall 43.885 s; RSS 168816 KiB; swap 0. Repository-wide alternative source copies produce the reported ambiguity; the runner uses only the hash-checked single-source overlay. Exact diagnostics and checker hash: CLOSURE.tsv.
+Exit 3; wall 97.797 s; RSS 169680 KiB; swap 0. Repository-wide alternative source copies produce the reported ambiguity; the runner uses only the hash-checked single-source overlay. Exact diagnostics and checker hash: CLOSURE.tsv.
 
-Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 9598.641 s. Exploratory budget 17/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
+Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 10607.721 s. Exploratory budget 18/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
 
 Controller controller-final: exit 0, wall 7950.0 s, RSS 6559040 KiB, swap 0.
 
 Controller u1-resume-controller: exit 0, wall 6054.0 s, RSS 5633740 KiB, swap 0.
 
-Retained lane: OFFLOADS/codex-pv-unify-20261125, reached as BUILD_USER@BUILD_HOST. No cleanup, push, stash, history rewrite or unrelated-worktree edit. All sources, objects and raw host receipts remain retained. Continue the existing retained-object controller and collector; never launch a second controller or repeat an accepted compile.
+Controller bin-resume-controller: exit 0, wall 18817.0 s, RSS 4910712 KiB, swap 0.
+
+Retained lane: OFFLOADS/codex-pv-unify-20261125, reached as BUILD_USER@BUILD_HOST. No cleanup, push, stash, history rewrite or unrelated-worktree edit. All sources, objects and raw host receipts remain retained. All independently available work is recorded; failed and blocked targets and unmeasured headlines remain explicit.
