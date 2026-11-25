@@ -97,6 +97,7 @@ landing check exits 0.
 ## Exact public theorem statements
 
 All names below are in `AspisRR.RoundSalt146`; source namespace opens are those in the cited module. The definitions and scope limitations above are part of this record.
+
 `AspisRRSalt146Family.lean:45`
 
 ```lean
@@ -142,7 +143,11 @@ theorem family_replay_swap (f : Fin 3) (pay : Nat → Bytes)
     (oldDistinct : Function.Injective salts)
     (newDistinct : Function.Injective (Function.update salts selected replacement))
     (H : Bytes → State) :
-    let fresh
+    let fresh := Function.update salts selected replacement
+    let e := Equiv.swap (familyLeaf f pay salts selected.val).address
+      (familyLeaf f pay fresh selected.val).address
+    familyReplay f shown (installedTrace f pay fresh (H ∘ e)) =
+      familyReplay f shown (installedTrace f pay salts H)
 ```
 
 `AspisRRSalt146Replay.lean:69`
@@ -155,7 +160,15 @@ theorem installed_family_replay_swap (P : PubData) (m : Nat) (s : CallSeeds) (k 
     (oldDistinct : Function.Injective salts)
     (newDistinct : Function.Injective (Function.update salts selected replacement))
     (H : Bytes → State) :
-    let fresh
+    let fresh := Function.update salts selected replacement
+    let e := Equiv.swap (familyLeaf f pay salts selected.val).address
+      (familyLeaf f pay fresh selected.val).address
+    familyReplay f shown ((eval
+      (complete (Round102.install (addrR P m s k f) fresh emptyTable) (H ∘ e))
+      (family P m s k f pay)).2) =
+    familyReplay f shown ((eval
+      (complete (Round102.install (addrR P m s k f) salts emptyTable) H)
+      (family P m s k f pay)).2)
 ```
 
 `AspisRRSalt146Factor.lean:33`
@@ -172,12 +185,10 @@ theorem replay_from_view_actual {Private : Type} (D : OrderedData Private) (show
 ```lean
 theorem payload_factorisation {Private : Type} (D : OrderedData Private)
     (m k f : Nat) (receivedPrefix : List State) :
-    D.pay m k (D.privateInput m k) f receivedPrefix = payloadReplay D m k f receivedPrefix
-```
+    D.pay m k (D.privateInput m k) f receivedPrefix = payloadReplay D m k f receivedPrefix := rfl
 
-`AspisRRSalt146Factor.lean:62`
-
-```lean
+/-- Conditional factorisation of the executed publication, on its original
+callback domain. The structural premise is an instance obligation. -/
 theorem publication_factorisation {Private : Type} (D : OrderedData Private)
     (shown : ShowPlan) (factors : PublishFactors D shown) :
     ∃ g : Nat → Option AttemptReplay → Input, ∀ m s H,
@@ -224,7 +235,11 @@ theorem serialised_context_reply_swap (f : Fin 3) (a b : FamilyTrace)
       (contextRoots f a b cs (installedTrace f pay salts H)) f, i ≠ selected)
     (oldDistinct : Function.Injective salts)
     (newDistinct : Function.Injective (Function.update salts selected replacement)) :
-    let fresh
+    let fresh := Function.update salts selected replacement
+    let e := Equiv.swap (familyLeaf f pay salts selected.val).address
+      (familyLeaf f pay fresh selected.val).address
+    contextReply g shown m f a b cs k before after (installedTrace f pay fresh (H ∘ e)) =
+      contextReply g shown m f a b cs k before after (installedTrace f pay salts H)
 ```
 
 Status: target not yet established.
