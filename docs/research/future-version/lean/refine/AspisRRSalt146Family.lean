@@ -31,13 +31,22 @@ def family (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
   bind (readList (famInputs P m s k f)) fun salts =>
   retainTree salts pay (program nodeC (famAddr f.val pay (fun i => salts[i]?.getD 0)) 18 0)
 
+private theorem derive_tree_projection (H : Bytes → State)
+    (derive : Program Bytes State (List State)) (pay : Nat → Bytes)
+    (build : List State → Program Bytes State State) :
+    ((eval H (bind derive (fun salts => retainTree salts pay (build salts)))).1,
+      (eval H (bind derive (fun salts => retainTree salts pay (build salts)))).2.tree.2) =
+      eval H (bind derive build) := by
+  simp only [eval_bind, retainTree_eval]
+
 /-- Projection preserves the entire ordered read history, not just the root. -/
 theorem family_projection (P : PubData) (m : Nat) (s : CallSeeds) (k : Nat)
     (f : Fin 3) (pay : Nat → Bytes) (H : Bytes → State) :
     ((eval H (family P m s k f pay)).1,
       (eval H (family P m s k f pay)).2.tree.2) =
-      eval H (orderedFamily P m s k f pay) := by
-  simp only [family, orderedFamily, eval_bind, retainTree_eval]
+      eval H (orderedFamily P m s k f pay) :=
+  derive_tree_projection H (readList (famInputs P m s k f)) pay
+    (fun salts => program nodeC (famAddr f.val pay (fun i => salts[i]?.getD 0)) 18 0)
 
 /-- Postorder positions of a leaf and its sibling subtree roots, bottom up.
 These are read positions in the retained tree, never additional oracle reads. -/
