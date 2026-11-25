@@ -31,9 +31,12 @@ materialisation, including the received adaptive squeeze answers. -/
 theorem payload_prefix_actual {Private : Type} {n : Nat} (D : OrderedData Private)
     (v : Values n) (m : Fin n) (k : Fin 8) (f : Fin 3) (H : Bytes → State) :
     (eval H (payloadPrefix D v m k f)).2 = selectedPayload D v m k f H := by
-  fin_cases f <;>
-    simp only [payloadPrefix, selectedPayload, familyAt, builtAt, installedTrace,
-      eval_bind, eval, ite_true, ite_false, Fin.reduceEq]
+  by_cases h0 : f = 0
+  · simp only [payloadPrefix, selectedPayload, familyAt, builtAt, installedTrace,
+      h0, ite_true, eval]
+  · by_cases h1 : f = 1 <;>
+      simp only [payloadPrefix, selectedPayload, familyAt, builtAt, installedTrace,
+        h0, h1, ite_true, ite_false, eval_bind, eval]
 
 #print axioms payload_prefix_actual
 end AspisRR.RoundSalt148
