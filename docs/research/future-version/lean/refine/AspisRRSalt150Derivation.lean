@@ -26,7 +26,7 @@ theorem derivation_suffix {Private : Type} {n : Nat} (D : OrderedData Private)
   refine ⟨idxF c.1.val (c.2.1.val/3) c.1.isLt hk, ?_⟩
   change Round123.seedSuffix (addrR D.P c.1.val (tapeOf s c.1.val)
     (c.2.1.val/3) (fin3 c.2.1.val) c.2.2) = _
-  rw [Round123.salt_suffix, tapeOf_at s c.1.val (c.2.1.val/3) c.1.isLt hk]
+  simp only [addrR, Round123.salt_suffix, tapeOf_at s c.1.val (c.2.1.val/3) c.1.isLt hk]
 
 def derivationMass {Private : Type} {n : Nat} (D : OrderedData Private)
     (v : Values n) (m : Fin n) (k : Fin 8)
@@ -80,7 +80,9 @@ theorem derivation_read_bound {Private : Type} {n : Nat} (D : OrderedData Privat
           obtain ⟨h,hh⟩ := derivation_suffix D s j
           have covered : ∃ h q, q ∈ qs ∧ bytes (s h).1 = Round123.seedSuffix q :=
             ⟨h,q,List.mem_map.mpr ⟨(q,a),hq,rfl⟩, (hj ▸ hh).symm⟩
-          simp only [ite_eq_left ⟨hs,hit⟩, ite_eq_left covered, le_refl]
+          have trueHit : Function.Injective s ∧
+              touches (derivDanger D s) (afterCall D s v m H post).1 := ⟨hs,hit⟩
+          simp only [ite_eq_left trueHit, ite_eq_left covered, le_refl]
         · simp only [and_false, hit, ite_false]
           split <;> norm_num
       · simp only [hs, false_and, ite_false]
