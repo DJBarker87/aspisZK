@@ -57,7 +57,7 @@ theorem commit_coordinate (node : NodeAddress) (x : Public) (h : History) (r : S
       (Round320.eventReads node x)).length := by simpa only [List.length_nil, Nat.zero_add] using width
   have answer : (s.table l.address).getD fallback = l.label := by
     simpa [Round321.receivedAt,split,← len,s] using received
-  obtain ⟨tail,extension⟩ := Round321.events_log_extension node x
+  obtain ⟨tail,extension⟩ := Round321.events_log_extends node x
     (.save l :: after.flatMap SEvent.erase)
     (Round320.eventStep node x s (.query (.leaf l.tag l.payload l.salt) fallback pole commit origin))
   have logs : Round321.sharedLog node x h r =
