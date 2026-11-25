@@ -37,3 +37,5 @@ U1–U6 continuation: rulings received. U2 fixture extension is committed at 19d
 Ruled receipt fixture-extension-1: TraceReadDecomposeP, exit 0, wall 2.64 s, RSS 3393688 KiB, swap 0. The old failure remains in LEDGER.tsv. No accepted source was recompiled.
 
 Ruled receipt emission-runner-match-1: ProverAspis.Funs, exit 0, wall 73.04 s, RSS 5788484 KiB, swap 0. The old failure remains in LEDGER.tsv. No accepted source was recompiled.
+
+U1 geometry replacement passed: exit 0, wall 14.89 s, RSS 4985768 KiB, swap 0. All three ruled blockers are resolved. Existing retained-object resume label u1-resume is active; its collector uses DONE-u1-resume. Never relaunch the controller. Pending sources continue one at a time, each committed before ACK. U3 outcome and U6 selection-action tables now include the 54 static candidates, the U2 replacement, all 80 dropped closure modules and three codec-name forks. Earlier pending-ruling/final-handoff paragraphs above are historical and superseded.
