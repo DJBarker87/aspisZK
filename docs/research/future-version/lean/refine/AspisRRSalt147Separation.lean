@@ -47,7 +47,7 @@ theorem salts_update_other {n : Nat} (v : Values n) (m m' : Fin n) (k k' : Fin 8
 theorem salts_injective {n : Nat} (v : Values n) (hv : Function.Injective v)
     (m : Fin n) (k : Fin 8) (f : Fin 3) : Function.Injective (saltsAt v m k f) := by
   intro i j eq
-  have e := coordinate_injective (hv eq)
+  have e := @coordinate_injective n (m,k,f,i) (m,k,f,j) (hv eq)
   exact congrArg (fun x => x.2.2.2) e
 
 private theorem tree_fixed (H : Bytes → State) (a b : Leaf) (leaf : Nat → Leaf) :
@@ -88,7 +88,7 @@ theorem other_trace_fixed {n : Nat} (v : Values n) (m m' : Fin n) (k k' : Fin 8)
   dsimp only
   have avoid (j : Fin 262144) : coordinate m' k' f' j ≠ coordinate m k f i := by
     intro eq
-    have e := coordinate_injective eq
+    have e := @coordinate_injective n (m',k',f',j) (m,k,f,i) eq
     exact ne (congrArg (fun x => (x.1,x.2.1,x.2.2.1)) e)
   have tree := tree_fixed H
     (familyLeaf f targetPay (saltsAt v m k f) i.val)
