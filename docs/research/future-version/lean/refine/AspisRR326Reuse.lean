@@ -12,8 +12,8 @@ open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft
 open OraclePortBatchDraft OraclePortAllSelectedRecoveryC6
 open AspisOneTx AspisR33 AspisR33.Run
-open AspisRR.Round226 AspisRR.Round320 AspisRR.Round322 AspisRR.Round323
-open AspisRR.Round325 (Semantics)
+open AspisRR.Round226 AspisRR.Round318 AspisRR.Round320 AspisRR.Round322 AspisRR.Round323
+open AspisRR.Round325
 attribute [local instance] Classical.propDecidable
 
 /-- The selected node interpreter is irrelevant to the structured-save projection. -/
@@ -48,7 +48,7 @@ theorem accepted_candidate_linkage (node : NodeAddress)
     (p : Parsed) (q : Fin 22 → Fin 262144) (kind j : Nat) (v : Invocation SRun)
     (id : CommitmentId) (t : Tree)
     (candidate : Semantics.Candidate node D z p q kind j v)
-    (instance : Semantics.Instance v id t (committedRoot p kind))
+    (inst : Semantics.Instance v id t (committedRoot p kind))
     (pos : Nat) (bound : pos < 22) :
     ∃ l, Round67.HonestSave z.2.2.2 t l ∧ l.instanceId = id ∧ l.address = leaf p kind pos := by
   obtain ⟨p',q',parsed,_,paths⟩ := genNK_accepted_paths node tape C D H i inp selected accepted
@@ -58,7 +58,7 @@ theorem accepted_candidate_linkage (node : NodeAddress)
   have member := calls v (List.mem_of_getElem? candidate.2.2.2.1)
   have wf := (genNK_visit_wellformed node width head tape C D
     (RoundKS14.decision (childrenNode node)) H v member).2
-  obtain ⟨done,height,rootEvent,marker⟩ := instance
+  obtain ⟨done,height,rootEvent,marker⟩ := inst
   obtain ⟨b,eventEq,rootEq,valid,_⟩ := wf.2.2 done id t height rootEvent _ marker
   obtain ⟨tail,shared⟩ := genNK_visit_shared_log node tape C D
     (RoundKS14.decision (childrenNode node)) H v member
@@ -108,9 +108,9 @@ theorem accepted_reuse_charged (node : NodeAddress)
       (eval H (erase (genNK node tape C D (RoundKS14.decision (childrenNode node)))))
   · exact Or.inr collision
   left
-  obtain ⟨p,q,kind,j,v,id,t,candidate,instance,pos,bound,other⟩ := reuse
+  obtain ⟨p,q,kind,j,v,id,t,candidate,inst,pos,bound,other⟩ := reuse
   obtain ⟨l,save,owner,address⟩ := accepted_candidate_linkage node width head injective tape C D H iv Q
-    budget i inp selected accepted z inputEq calls collision p q kind j v id t candidate instance pos bound
+    budget i inp selected accepted z inputEq calls collision p q kind j v id t candidate inst pos bound
   obtain ⟨j,w,event,u,m,atCall,read,different,same,_⟩ := other
   refine ⟨t,u,l,m,save,leafRead_save node z j w event u m atCall read,?_,address.trans same.symm⟩
   intro eq
