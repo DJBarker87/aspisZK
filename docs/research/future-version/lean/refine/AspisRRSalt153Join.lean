@@ -24,28 +24,28 @@ theorem collect_at {A : Type} (r : Nat) (p : Fin r → Program Bytes State A)
     funext j
     exact Fin.cases rfl (fun _ => rfl) j
 
-def joined {A B : Type} {r : Nat} (prefix : Program Bytes State B)
+def joined {A B : Type} {r : Nat} (head : Program Bytes State B)
     (diagnostics : Fin r → Program Bytes State A) :
     Program Bytes State ((Fin r → A) × B) :=
-  bind prefix fun b => bind (collect diagnostics) fun a => .done (a,b)
+  bind head fun b => bind (collect diagnostics) fun a => .done (a,b)
 
-theorem joined_at {A B : Type} {r : Nat} (prefix : Program Bytes State B)
+theorem joined_at {A B : Type} {r : Nat} (head : Program Bytes State B)
     (diagnostics : Fin r → Program Bytes State A) (H : Bytes → State) :
-    (eval H (joined prefix diagnostics)).2 =
-      ((fun k => (eval H (diagnostics k)).2),(eval H prefix).2) := by
+    (eval H (joined head diagnostics)).2 =
+      ((fun k => (eval H (diagnostics k)).2),(eval H head).2) := by
   simp only [joined,eval_bind,collect_at,eval]
 
-theorem selected_core {A B : Type} {r : Nat} (prefix : Program Bytes State B)
+theorem selected_core {A B : Type} {r : Nat} (head : Program Bytes State B)
     (diagnostics : Fin r → Program Bytes State A) (k : Fin r) (H : Bytes → State) :
-    ((eval H (joined prefix diagnostics)).2.1 k,
-      (eval H (joined prefix diagnostics)).2.2) =
-    ((eval H (diagnostics k)).2,(eval H prefix).2) := by
+    ((eval H (joined head diagnostics)).2.1 k,
+      (eval H (joined head diagnostics)).2.2) =
+    ((eval H (diagnostics k)).2,(eval H head).2) := by
   rw [joined_at]
 
-theorem joined_log {A B : Type} {r : Nat} (prefix : Program Bytes State B)
+theorem joined_log {A B : Type} {r : Nat} (head : Program Bytes State B)
     (diagnostics : Fin r → Program Bytes State A) (H : Bytes → State) :
-    (eval H (joined prefix diagnostics)).1 =
-      (eval H prefix).1 ++ (eval H (collect diagnostics)).1 := by
+    (eval H (joined head diagnostics)).1 =
+      (eval H head).1 ++ (eval H (collect diagnostics)).1 := by
   simp only [joined,eval_bind,eval,List.append_nil]
 
 #print axioms collect_at
