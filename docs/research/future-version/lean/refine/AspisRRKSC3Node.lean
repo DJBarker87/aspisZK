@@ -4,11 +4,11 @@ import AspisRRKSC3Split
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.RoundKSC3
-open FS FS2 R0C.V3
+open FS FS2 R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.CausalFirstHitUnionBound
-open AspisR1 OraclePortStoredExperimentC4
+open AspisR1 DecodedFirstReadUnionBound OraclePortStoredExperimentC4 OraclePortStoredAdmissionC4
 open AspisPerStep.WeightedFirstRead AspisPerStep.RowStarts
 open AspisCharge40 AspisRowStarts40 AspisR33
 open AspisRR.RoundKS2 AspisRR.RoundKS4 AspisRR.RoundKS14
