@@ -186,3 +186,22 @@ used a 1G/2G swap-0 scope and reported 74,141,664 KiB free, but did not capture
 wall time or peak RSS. Library inspection and every Lean target have captured
 resource receipts. Target commands in LEDGER.tsv are normalized; target.sh
 records the complete systemd, timing and timeout wrapper.
+
+
+Actual Bin one-off: u1-resume-01700 failed at reject_row_zero, kernel memory
+limit under 5G/6G -M5500 (8.63 s, RSS 5633740 KiB, swap 0). At a finished-target
+receipt barrier, with automatic collection stopped, invoke once on the host:
+
+```
+BIN_START_ONEOFF=approved bash "$W/tools/target.sh" BinHonestStartFrames bin-start-frames-oneoff-1
+```
+
+Its 7G/8G -M7000 receipt passed (9.59 s, RSS 5957128 KiB, swap 0), then was
+committed before ACK. No source edit or third attempt. The current u1-resume
+controller retains its prior failed in-memory state. Finish that independent
+walk and its audits, record its resources with resume_metadata.py, then launch
+one fresh retained-object continuation (bin-resume). This consumes the accepted
+Bin object and compiles only still-missing dependants; collect with
+DONE-bin-resume. Use finish.py --label bin-resume only after that walk is done.
+Do not launch while another controller is active. pulse.py reads the current
+local ledger/manifest counts without modifying evidence or compiling anything.
