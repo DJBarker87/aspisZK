@@ -1,10 +1,12 @@
-unified build: 3286 modules, 1711 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
+unified build: 3286 modules, 2001 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
 
-Tool record, nothing proved. Continuation in progress: 1575 project modules pending; 8/21 headline measurements available.
+Tool record, nothing proved. Continuation in progress: 1285 project modules pending; 8/21 headline measurements available.
 
-Source/evidence snapshot: `b79d9f9657c0f571714ecf968504ff2043f8b5df`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
+Source snapshot (consolidated evidence is in the recording commit): `cdc74331c47ad0761edf4833670bcaec52b19879`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
 
 Forks retained for the selection owner (three codec theorem pairs remain forks under U4 even though the pinned importer accepts matching type/levels/group metadata). Full static differences and both source texts remain in UNIFY-DIFF.tsv and FORKS.tsv. Compiler dependency chains for every historical and unified root are in CODEC-IMPORTS.tsv; actual codec object metadata is in CODEC-DECLARATIONS.tsv.
+
+The two privacy manifests yield 163 differing comparisons over 141 distinct shared modules, one more than the brief's 140. Counts: 74 DECLARATION DIFFERENCE, 2 comment or option only, 47 import-only, 40 proof-only. Every comparison is retained. STATIC-NOTES.md explains the code/composition source bindings. This is a static source comparison, distinct from an observed compile failure.
 
 Fork 1: `PublicCodecAgreement`, `AspisR1.PublicCodecAgreement.u64_emit_eq_index_encode`. FORK; duplicate public theorem jointly reachable by compiler --deps; LEAD TO CONFIRM; no rename
 
@@ -228,7 +230,7 @@ Final statuses for the 54 static candidate modules, without separate candidate c
 
 | Module | Outcome | Repairs | Failed dependants | Uncompiled dependants |
 |---|---|---|---|---|
-| AspisFormal.CircleFibreRoots | pending dependant outcome | TraceReadDecomposeP | - | 823 |
+| AspisFormal.CircleFibreRoots | pending dependant outcome | TraceReadDecomposeP | - | 822 |
 | AspisRowStarts | pending dependant outcome | - | - | 609 |
 | AspisRowStarts40 | pending dependant outcome | - | - | 605 |
 | AspisRows40FinalStarts | pending dependant outcome | - | - | 703 |
@@ -261,7 +263,7 @@ Final statuses for the 54 static candidate modules, without separate candidate c
 | PublicRawCore | pending dependant outcome | - | - | 822 |
 | PublicRawCoreAgreement | dropped from unified closure; no compile required | - | - | 0 |
 | R0P.CircleSampler | pending dependant outcome | - | - | 822 |
-| R0P.Core | pending dependant outcome | TraceReadDecomposeP | - | 823 |
+| R0P.Core | pending dependant outcome | TraceReadDecomposeP | - | 822 |
 | R15WriterModel | pending dependant outcome | - | - | 783 |
 | R16CanonReduction | pending dependant outcome | - | - | 780 |
 | R16DecisionErasure | pending dependant outcome | - | - | 781 |
@@ -324,7 +326,7 @@ AMBIGUOUS (more than one copy): 1441
 ```
 Exit 3; wall 43.885 s; RSS 168816 KiB; swap 0. Repository-wide alternative source copies produce the reported ambiguity; the runner uses only the hash-checked single-source overlay. Exact diagnostics and checker hash: CLOSURE.tsv.
 
-Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 5926.931 s. Exploratory budget 13/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
+Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 6564.671 s. Exploratory budget 13/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
 
 Controller controller-final: exit 0, wall 7950.0 s, RSS 6559040 KiB, swap 0.
 

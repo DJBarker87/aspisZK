@@ -17,7 +17,7 @@ repairs=table('UNIFY-REPAIRS.tsv');static=table('STATIC-STATUS.tsv');updates=tab
 headers=sum(r['header_changed']=='true' for r in diffs);axioms=sum(r['axiom_list_changed']=='true' for r in diffs)
 first=f"unified build: {len(manifest)} modules, {counts['compiled']} compiled, {counts['failed']} failed, {counts['blocked']} blocked; forks: {len(forks)}; headline statements changed: {headers if measured==21 else 'UNMEASURED'}; headline axiom lists changed: {axioms if measured==21 else 'UNMEASURED'}"
 parts=[first,'Tool record, nothing proved. '+('Final available-work record.' if a.final else f'Continuation in progress: {pending} project modules pending; {measured}/21 headline measurements available.')]
-parts.append(f'Source/evidence snapshot: `{rev}`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.')
+parts.append(f'Source snapshot (consolidated evidence is in the recording commit): `{rev}`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.')
 parts.append('Forks retained for the selection owner (three codec theorem pairs remain forks under U4 even though the pinned importer accepts matching type/levels/group metadata). Full static differences and both source texts remain in UNIFY-DIFF.tsv and FORKS.tsv. Compiler dependency chains for every historical and unified root are in CODEC-IMPORTS.tsv; actual codec object metadata is in CODEC-DECLARATIONS.tsv.')
 def declaration_text(text,name):
  leaf=name.split('.')[-1]
@@ -26,6 +26,8 @@ def declaration_text(text,name):
  if len(found)!=1:return text
  i,h=found[0];end=hits[i+1].start() if i+1<len(hits) else len(text)
  return text.splitlines()[0]+'\n'+text[h.start():end].strip()
+static_diffs=table('UNIFY-DIFF.tsv');classes=collections.Counter(r['classification'] for r in static_diffs)
+parts.append('The two privacy manifests yield '+str(len(static_diffs))+' differing comparisons over '+str(len({r['module'] for r in static_diffs}))+" distinct shared modules, one more than the brief's 140. Counts: "+', '.join(str(v)+' '+k for k,v in sorted(classes.items()))+'. Every comparison is retained. STATIC-NOTES.md explains the code/composition source bindings. This is a static source comparison, distinct from an observed compile failure.')
 for i,r in enumerate(forks,1):
  r=r.copy()
  if 'duplicate public theorem' in r['status']:
