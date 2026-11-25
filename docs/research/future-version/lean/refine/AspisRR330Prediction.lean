@@ -67,8 +67,10 @@ theorem genNK_root_producer_before_cut (node : NodeAddress) {n k : Nat}
   obtain ⟨value,first⟩ := Round95.firstIdx_read (run H T).1 producer
     (List.mem_map.mpr ⟨_,fullRead,rfl⟩)
   have same : value = root := (consistent _ (List.mem_of_getElem? first)).trans (consistent _ fullRead).symm
-  rw [split,List.getElem?_append_left (by omega : firstIdx producer (run H T).1 < f.beforeLog.length)] at first
-  exact ⟨producer,received,before,by simpa only [same] using List.mem_of_getElem? first⟩
+  have lookup := congrArg (fun xs : List (Bytes × State) => xs[firstIdx producer (run H T).1]?) split
+  rw [List.getElem?_append_left (by omega : firstIdx producer (run H T).1 < f.beforeLog.length)] at lookup
+  have localRead := lookup.symm.trans first
+  exact ⟨producer,received,before,by simpa only [same] using List.mem_of_getElem? localRead⟩
 
 /-- In case (c), a root target from before the cut cannot be a fresh later
 root definition outside Coll: an actual owning producer address was already
@@ -96,9 +98,13 @@ theorem genNK_prestart_root_cached (node : NodeAddress) {n k : Nat}
   have consistent := FS.eval_consistent H (erase (genNK node tape C D decision))
   rw [← congrArg Prod.fst (run_projection H (genNK node tape C D decision))] at consistent
   have same : value = root := (consistent _ (List.mem_of_getElem? first)).trans (consistent _ full).symm
-  rw [genNK_visit_decomposition node tape C D decision H v member,List.append_assoc,
-    List.getElem?_append_left (by omega : firstIdx producer (run H (genNK node tape C D decision)).1 < v.history.log.length)] at first
-  exact ⟨producer,received,by simpa only [same] using List.mem_of_getElem? first⟩
+  have lookup := congrArg (fun xs : List (Bytes × State) =>
+    xs[firstIdx producer (run H (genNK node tape C D decision)).1]?)
+    (genNK_visit_decomposition node tape C D decision H v member)
+  rw [List.append_assoc,List.getElem?_append_left
+    (by omega : firstIdx producer (run H (genNK node tape C D decision)).1 < v.history.log.length)] at lookup
+  have localRead := lookup.symm.trans first
+  exact ⟨producer,received,by simpa only [same] using List.mem_of_getElem? localRead⟩
 
 #print axioms genNK_root_producer_before_cut
 #print axioms genNK_prestart_root_cached
