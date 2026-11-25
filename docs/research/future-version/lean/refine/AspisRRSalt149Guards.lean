@@ -60,6 +60,10 @@ private theorem replace_roots (b : Built) (f : Fin 3) (t : FamilyTrace)
     · simpa only [familyAt, replaceFamily, rootsOf, h0, h1, ite_false] using
         congrArg (fun x => [b.first.tree.2,b.second.tree.2,x] ++ b.received) root
 
+private theorem replay_root (f : Fin 3) (xs : List (Fin 262144)) (t u : FamilyTrace)
+    (eq : familyReplay f xs t = familyReplay f xs u) : t.tree.2 = u.tree.2 :=
+  congrArg Prod.fst eq
+
 private theorem selected_trace_root (f : Fin 3) (pay : Nat → Bytes)
     (v : Fin 262144 → State) (i : Fin 262144) (r : State) (H : Bytes → State)
     (old : Function.Injective v) (fresh : Function.Injective (Function.update v i r)) :
@@ -67,7 +71,7 @@ private theorem selected_trace_root (f : Fin 3) (pay : Nat → Bytes)
       (H ∘ Equiv.swap (familyLeaf f pay v i.val).address
         (familyLeaf f pay (Function.update v i r) i.val).address)).tree.2 =
       (installedTrace f pay v H).tree.2 := by
-  exact congrArg Prod.fst (family_replay_swap f pay v i r [] (by simp) old fresh H)
+  exact replay_root f [] _ _ (family_replay_swap f pay v i r [] (by simp) old fresh H)
 
 /-- All roots and received squeezes used to select openings are unchanged. -/
 theorem roots_swap {Private : Type} {n : Nat} (D : OrderedData Private)
