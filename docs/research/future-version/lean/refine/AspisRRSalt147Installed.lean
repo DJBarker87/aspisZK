@@ -80,10 +80,11 @@ theorem global_family {Private : Type} {n : Nat} (D : OrderedData Private)
   have tree := tree_eval_congr H K (familyLeaf f pay (saltsAt v m k f))
     (fun i => by
       simp only [K, installed, complete, Round102.install_outside _ _ _ _
-        (fun j => Ne.symm (RoundSalt128.leaf_ne_derivAddress _ _ j _))])
+        (fun j => Ne.symm (RoundSalt128.leaf_ne_derivAddress _ _ j _)),
+        emptyTable, Option.getD_none])
     (fun l r => by
       simp only [K, installed, complete, Round102.install_outside _ _ _ _
-        (fun j => Ne.symm (node_ne_global _ _ j l r))]) 18 0
+        (fun j => Ne.symm (node_ne_global _ _ j l r)), emptyTable, Option.getD_none]) 18 0
   rw [family_leaf_address] at tree
   change (eval K _).2 = _
   simp only [family, eval_bind, readList_eval, vals, lookup, retainTree,
