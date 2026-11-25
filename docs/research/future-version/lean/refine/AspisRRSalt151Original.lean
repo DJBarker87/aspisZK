@@ -18,6 +18,16 @@ attribute [local irreducible] mean
 
 open AspisRR.RoundSalt150
 
+private theorem cached_le {O : Type} (p : Program Bytes State O)
+    (t : Table Bytes State) (f g : View Bytes State O → ℚ)
+    (bound : ∀ H, f (eval (complete t H) p) ≤ g (eval (complete t H) p)) :
+    lazyMean p t f ≤ lazyMean p t g := by
+  rw [Round179.cached_program_law p t f, Round179.cached_program_law p t g]
+  apply OracleProgramLawExt.lazyMean_le_of_eval
+  intro H
+  rw [Round179.cached_program_eval]
+  exact bound H
+
 def candidateEvent {n W : Nat} (shown : ShowPlan)
     (m : Fin n) (k : Fin 8) (f : Fin 3) (i : Fin 262144)
     (candidates : View Bytes State Input → Fin W → Bytes) (d : Observation) : Prop :=
@@ -57,10 +67,8 @@ theorem original_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData P
             if openingData shown m k f i z.2 ∧
                 candidateHit candidates (v (coordinate m k f i)) z.2.2.2 then (1:ℚ) else 0
           else 0 else 0) := by
-    rw [Round179.cached_program_law, Round179.cached_program_law]
-    apply OracleProgramLawExt.lazyMean_le_of_eval
+    apply cached_le (p s c) (reserved D s v)
     intro H
-    rw [Round179.cached_program_eval]
     by_cases win : E s c (eval (RoundSalt147.installed D s v H) (p s c)) ∧
         ¬ excluded s v (coordinate m k f i) r c
     · have hs : Function.Injective s := by
@@ -87,14 +95,14 @@ theorem original_candidate_bound {Private : Type} {n W : Nat} (D : OrderedData P
     unfold installedMean
     have b := mean_mono (fun s => mean_mono (fun v => mean_mono
       (fun r => mean_mono (localBound s v r))))
-    simpa only [p, mean_const] using b
+    simpa only [p, mean_const, goodCandidateMass, reserved] using b
   have bound := good_candidate_bound D shown factors m k f i post candidates base Z budget
-  change originalCandidateMass D shown m k f i post candidates ≤ _ at accounted
-  simp only [seedTwo,saltTwo,RoundSalt131.derivation_count,entropyTerm] at ⊢
   dsimp only [p,E] at accounted
   simp only [mean_const] at accounted
-  unfold seedTwo saltTwo entropyTerm at bound
-  linarith
+  change originalCandidateMass D shown m k f i post candidates ≤ _ at accounted
+  have finish := accounted.trans (add_le_add_right
+    (add_le_add_right (add_le_add_right (good.trans bound) _) _) _)
+  simpa only [seedTwo,saltTwo,RoundSalt131.derivation_count,entropyTerm] using finish
 
 #print axioms original_candidate_bound
 end AspisRR.RoundSalt151
