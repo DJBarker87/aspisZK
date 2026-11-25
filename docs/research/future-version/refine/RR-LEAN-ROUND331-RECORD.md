@@ -26,6 +26,6 @@ Validation. Ten focused capped X20 attempts are appended to RR-LEAN-ROUND276-REC
 
 D5 was performed last, compile-free, in RR-LEAN-ROUND331-SCOPE.md. The absent item-29 terminal theorem cannot receive a statement-closure certificate. Node-parametric residual definitions remain unchanged for the salt lane; all new boundary and local binding statements retain arbitrary node/decision parameters where applicable. No previous-format-free import-cone claim is made.
 
-Landing validation pending.
+landing check exits 0.
 
 Status: target not yet established.
