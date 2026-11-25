@@ -10,6 +10,7 @@ open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.Round320 AspisRR.Round321
 open Round50 (TreeBuild)
+open OraclePortStoredExperimentC4
 attribute [local instance] Classical.propDecidable
 
 /-- Commit validity uses the same parameterised replay as the call. -/
