@@ -66,7 +66,7 @@ open AspisR1 AspisR1.TranscriptView
     change FullPublicSelection.select p (absorbA p (s n) (p.lbl n)
       (p.enc (payload n)) (p.encLen (payload n))) T = _
     rw [FullPublicSelection.early p _ _ _ _ n (by omega) hlabel]
-    change SemanticPublicSelection.select p T (s n) = _
+    rw [EarlyPublicSelection.ordinary_absorb]
     unfold SemanticPublicSelection.select
     change (InitialPublicWalk.walk p T 27 (s n)).map (fun r => r.1.1) = _
     rw [walk]
