@@ -24,6 +24,9 @@ for row in csv.DictReader(table.open(), delimiter='\t'):
     elif source.startswith('remove:'):
         text = current.decode(); declaration = source.split(':')[1]
         start = text.index('theorem ' + declaration)
+        doc = text.rfind('/--', 0, start)
+        if doc >= 0 and text[doc:start].count('-/') == 1 and not text[doc:start].split('-/', 1)[1].strip():
+            start = doc
         end = text.index('\n#print axioms ' + declaration, start)
         stop = text.index('\n', end + 1)
         result = (text[:start] + text[stop + 1:]).encode()

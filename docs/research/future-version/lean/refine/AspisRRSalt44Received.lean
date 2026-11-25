@@ -11,6 +11,5 @@ open PVSim.Round23 PVSim.Round23.Provenance OraclePortStoredExperimentC4
 open AspisRR.Round196 AspisRR.RoundSalt3 AspisRR.RoundSalt8 AspisRR.RoundSalt11
 open AspisRR.RoundSalt35 AspisRR.RoundSalt39 AspisRR.RoundSalt43
 
-/-- A projected stage supplies its leaf's oracle label at a campaign visit. -/
 end AspisRR.RoundSalt44
 end
