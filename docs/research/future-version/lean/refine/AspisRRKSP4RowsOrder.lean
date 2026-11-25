@@ -35,15 +35,21 @@ theorem row31_before32 (D : LiteralByteProtocol.Decoder) (P : Prover)
       rw [chain_first33 D (AspisRows40.Protocol.protocol D).extract _ H _ _ 31 (by omega)]
       change ProgramSamplerMap.map Addr.toBytes (LiteralTranscript.samp 31 _ _) = _
       unfold LiteralTranscript.samp
-      rw [msg]
+      change ProgramSamplerMap.map Addr.toBytes (UnifiedSampler.samp _ _ 31
+        (LiteralTranscript.erasePrefix ((LiteralByteProtocol.protocol D
+          (AspisRows40.Protocol.protocol D).extract).transcript H (input P H).statement
+            (input P H).proof 31)) (LiteralTranscript.erase ((input P H).proof 31))) = _
+      rw [msg, LiteralByteProtocol.transcript_eq]
+      simp only [rowPrefix, LiteralByteProtocol.transcript_eq]
     have first : frame D P H 31 = (UnifiedSampler.absorb SelectedTranscriptParams.params 31
         (LiteralTranscript.erasePrefix (rowPrefix D P H 31)) m).toBytes := by
       unfold frame
       rw [AspisRR.RoundKS71R33.frame_eq40 separatedNode D P H 31 (by omega)]
       unfold RawCutWordsFromView.frame
-      change (firstCell (chainR33 (pr D) (input P H).stored H (input P H).statement
-        (input P H).proof 31)).getD [] = _
-      rw [sampler, UnifiedSampler.row_query]
+      change (firstCell (ProgramSamplerMap.map Addr.toBytes (LiteralTranscript.samp 31
+        (rowPrefix D P H 31) ((input P H).proof 31)))).getD [] = _
+      unfold LiteralTranscript.samp
+      rw [msg, UnifiedSampler.row_query]
       rfl
     have next := AspisRR.RoundKS115.actual_entry_target D P H ha 32 (by omega) (by omega)
     have state : UnifiedSampler.stateOf SelectedTranscriptParams.params

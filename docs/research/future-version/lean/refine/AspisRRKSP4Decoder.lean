@@ -19,6 +19,7 @@ theorem NodeDecOf_old : NodeDecOf BinMerkle32Path.nodeInput =
   funext a T
   simp only [NodeDecOf, decR1, hc, hf, AspisRows40.FinalStarts.decFinal,
     AspisRows40.Starts.decAspis, RecordedBinaryExperimentBin.dec]
+  rfl
 
 theorem NodeDecOf_of_low (node : BinMerkle32Path.Children → Bytes)
     (a : Bytes) (T : Table Bytes State) (low : AspisRows40.Starts.finalRow a = none) :
