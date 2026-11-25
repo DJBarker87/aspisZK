@@ -1,0 +1,2 @@
+run	target	exit	wall_seconds	peak_rss_kib	swap	source_revision	source_sha256	command
+closure-00000	UnifyProbe	134	9.17	6559040	0	a275db30fc00f9ece262dca43bc43026eccb7e5b	4e4fb4c4dab84308499db31e63173edcee202192d158dac5d2e3c125d3bb3544	turn.sh; systemd-run --user --scope MemoryHigh=5G MemoryMax=6G MemorySwapMax=0 lake env env LEAN_PATH=$LEAN_PATH lean --root=$W/src -j1 -M5000 -DElab.async=false
