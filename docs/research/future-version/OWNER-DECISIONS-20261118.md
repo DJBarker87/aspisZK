@@ -657,3 +657,21 @@ change to the file of an adopted row (SdkAddressDerivation): sha256 before
 5baa1a370f7e1fcae75f6c7b063098ff03108d186c45e09dc362eb3b34360a79, after
 4cdfd297663274429c6ed6b658dfa8631800ee7f970f2004ed3d59e6960ea893. Coupled updates owed: the row of this module in the soundness
 manifest x21-fund, the selection row, and one recompile of the module.
+
+## 44, measured (landing lead, 25 November; no decision required)
+
+The measured build of item 44 was run on the build host at the pinned source (record:
+evidence/rename-measure-20261125/MEASURE.md). Control, unmodified source: the deployable verifier's sha256 is
+97faf0cda9c7b798db862ba6226a677ab253c607e988f7f77d83fdc37ecc5678, the recorded one. Three rename variants, each a
+full offline locked build under the recorded caps: package name only (79,601 differing bytes, executable code
+included); package name and directory (104 bytes smaller); the full rename including the program package and the
+crate paths in source (same bytes as the previous variant). None leaves the verifier's bytes unchanged.
+
+By the owner's condition the rename therefore waits for the next pin move that changes the verifier.
+
+A second cost, read from the committed emissions and not part of the owner's condition: in the on-chain verifier's
+Lean emission the crate name is the namespace prefix of the emitted declarations (2,656 occurrences outside comments
+in AspisX1/Funs.lean and 163 in Types.lean at the item-29 emission), so a rename also renames the declarations that
+the verifier refinement proofs cite (555 Lean files under lean/ name the crate, by the soundness lead's text count).
+In the client emission the name occurs only in comments. The leads recommend that a rename, if still wanted, is done
+together with a re-extraction that is happening anyway.
