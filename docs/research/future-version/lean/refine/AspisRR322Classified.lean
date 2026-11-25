@@ -31,7 +31,7 @@ theorem joint_log_chained (node : NodeAddress)
       intro eq
       have len := congrArg List.length eq
       change (bytes s ++ [1]).length =
-        ([16,treeTag .C1] ++ List.replicate 480 0 ++ bytes (σ base i)).length at len
+        ([16,Round84.treeTag .C1] ++ List.replicate 480 0 ++ bytes (σ base i)).length at len
       simp only [List.length_append,List.length_cons,List.length_nil,List.length_replicate,bytes_length] at len
       omega
     simp only [List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at mem
