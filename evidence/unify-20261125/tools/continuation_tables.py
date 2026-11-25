@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Consolidate ruled repairs, static candidate outcomes and landing actions."""
-import collections,csv,hashlib,pathlib,subprocess
+import collections,csv,hashlib,io,pathlib,subprocess
 e=pathlib.Path('evidence/unify-20261125')
 def read(name):return list(csv.DictReader((e/name).open(),delimiter='\t'))
 def write(name,rows,fields):
@@ -42,7 +42,14 @@ updates=[]
 for r in repairs:
  if r.get('status')=='compiled':
   m=r['module'];updates.append(dict(module=m,source_path=manifest[m]['source_path'],commit=r['commit'],sha256=r['new_sha256'],action='replace',reason=r['kind'],declaration='-'))
-for r in read('DROPPED.tsv'):
+pool={}
+for name in ['MANIFEST.tsv','DROPPED.tsv']:
+ text=subprocess.check_output(['git','show','a0c636c2ff1:'+str(e/name)],text=True)
+ for r in csv.DictReader(io.StringIO(text),delimiter='\t'):pool[r['module']]=r
+fields=['module','rule','source_path','commit','sha256','reason']
+dropped=[{k:r.get(k,'not reached by selected union import closure' if k=='reason' else '') for k in fields} for m,r in sorted(pool.items()) if m not in manifest]
+write('DROPPED.tsv',dropped,fields)
+for r in dropped:
  updates.append({k:r[k] for k in ['module','source_path','commit','sha256']}|dict(action='drop from unified privacy closure',reason=r['reason']+'; selection owner to confirm global retention',declaration='-'))
 for r in forks:
  if r['status'].startswith('FORK;'):
