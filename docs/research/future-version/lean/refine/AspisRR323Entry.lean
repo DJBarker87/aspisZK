@@ -13,7 +13,7 @@ open OraclePortStoredExperimentC4
 attribute [local instance] Classical.propDecidable
 
 open AspisRR.Round228
-open AspisRR.RoundKSC2
+open AspisR33 AspisRR.RoundKSC2
 theorem gameNKAt_subs_prefix {Seed : Type}
     (sample : Nat → Seed → Program Bytes State Public)
     (code : Seed → Public → History → Program Bytes State (JointCall SRun))
@@ -84,7 +84,7 @@ theorem countedSegmentAt_submission {Seed : Type}
 
 theorem campOriginsAt_projection (D : LiteralByteProtocol.Decoder) (d : Decision) (A : RoundKSC2.OriginAdv)
     (H : Bytes → State) : ∀ n L h,
-    ((eval H (Round317.campOriginsAt D A n L h)).1,(eval H (Round317.campOriginsAt D A n L h)).2.1) =
+    ((eval H (Round317.campOriginsAt D d A n L h)).1,(eval H (Round317.campOriginsAt D d A n L h)).2.1) =
       eval H (RoundKS2.camp D d (RoundKSC2.eraseAdv A) n L h) := by
   intro n
   induction n with
@@ -115,7 +115,8 @@ theorem campaign_entry_prefix (node : NodeAddress) {n k : Nat} (tape : Nat → S
         Round155.tape Round155.tape D d C 0 Round168.Fixed.initial j)).2 = some inp ∧
       L = (eval H (countedSegmentAt (Round196.sampleN tape) (callCodeN node tape)
         Round155.tape Round155.tape D d C 0 Round168.Fixed.initial j)).1 ++
-        (eval H (HitMass.verifier D d inp)).1 := by
+        (eval H (HitMass.verifier D d inp)).1 ∧
+      verdict = (eval H (HitMass.verifier D d inp)).2 := by
   obtain ⟨inp,hi,hc⟩ := Round320.campaign_marked_boundaryAt node tape C D d fallback H j hj
   have projection := congrArg Prod.snd (campOriginsAt_projection D d
     (originProdNK node tape C D d fallback) H k [] [])
@@ -131,7 +132,7 @@ theorem campaign_entry_prefix (node : NodeAddress) {n k : Nat} (tape : Nat → S
   obtain ⟨pre,rest,hp,hs⟩ := countedSegmentAt_submission (Round196.sampleN tape)
     (callCodeN node tape) Round155.tape Round155.tape D d C 0 [] [] 0
     Round168.Fixed.initial [] j H inp hi
-  refine ⟨_,inp,_,tail,hc,?_,?_,hi,rfl⟩
+  refine ⟨_,inp,_,tail,hc,?_,?_,hi,rfl,rfl⟩
   · change (run H (gameNKAt (Round196.sampleN tape) (callCodeN node tape)
       Round155.tape Round155.tape D d C 0 [] [] 0 Round168.Fixed.initial [])).1 = _
     simpa only [List.append_assoc] using ht
