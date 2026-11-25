@@ -106,7 +106,7 @@ theorem campaign_known_label_position (node : NodeAddress)
   obtain ⟨a,w,m,bound,hit,visible,mi,ml⟩ := known
   have wm : w ∈ (run H T).2.2.2 := campaign_submission_call_member node tape sample nc pc C D d H
     pre post L V inp ok split w (List.mem_of_getElem? hit)
-  obtain ⟨u,s,saved,si,sp,sl⟩ := visible_save node w m
+  obtain ⟨u,s,saved,si,sp,sl⟩ := Round327.visible_save node w m
     ((campaign_structured node width head tape sample nc pc C D d H w wm)) visible
   obtain ⟨tail,shared⟩ := campaign_visit_shared_log node tape sample nc pc C D d H w wm
   have sLogged : (s.address,s.label) ∈ (eval H (erase T)).1 := by
