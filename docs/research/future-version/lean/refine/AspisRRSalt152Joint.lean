@@ -62,22 +62,11 @@ def jointEnd {Private : Type} {n : Nat} (D : OrderedData Private)
   joined (endObservation D s m 0 post dec)
     (fun k : Fin 8 => forcedBuild D m.val (tapeOf s m.val) k.val)
 
-/-- Every diagnostic marginal on this single shared oracle is the local END
-diagnostic, for every completion. No independence of the marginals is claimed. -/
-theorem joint_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
-    (s : Fin (8*n) → NZ) (m : Fin n) (k : Fin 8) (H : Bytes → State)
-    (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
-    selected (eval H (jointEnd D s m post dec)).2 k =
-      (eval H (endObservation D s m k post dec)).2 := by
-  rw [jointEnd]
-  exact selected_core (endObservation D s m 0 post dec)
-    (endObservation D s m k post dec)
-    (fun j => forcedBuild D m.val (tapeOf s m.val) j.val) k H
-    (congrArg Prod.fst (end_diagnostic_fields D s m k H post dec))
-    ((congrArg Prod.snd (end_diagnostic_fields D s m 0 H post dec)).trans
-      (congrArg Prod.snd (end_diagnostic_fields D s m k H post dec)).symm)
-    ((end_prefix_at D s m 0 H post dec).1.trans (end_prefix_at D s m k H post dec).1.symm)
-
-#print axioms joint_selected_at
+/-- The generic join and selection facts above are kernel checked. The
+specialisation equating every selected diagnostic with endObservation remains
+open; no coordinate-union probability bound is asserted in this module. -/
+#print axioms collect_at
+#print axioms joined_at
+#print axioms selected_core
 end AspisRR.RoundSalt152
 end
