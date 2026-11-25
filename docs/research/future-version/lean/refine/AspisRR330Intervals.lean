@@ -36,11 +36,11 @@ theorem cut_calls_finished {O : Type} (H : Bytes → State) (T : Trace SRun O)
       cases eq
       exact Or.inl prior
     | succ i =>
-      rcases ih (H a) _ calls i cut prior with initial | ⟨member,completed⟩
+      rcases ih (H a) _ calls i cut with initial | ⟨member,completed⟩
       · exact Or.inl initial
       · exact Or.inr ⟨member,by change (run H (next (H a))).1.length+1 ≤ i+1+v.after.length; omega⟩
   | visit x h c next ih =>
-    rcases ih log _ i cut prior with initial | ⟨member,completed⟩
+    rcases ih log _ i cut with initial | ⟨member,completed⟩
     · rcases List.mem_append.mp initial with initial | current
       · exact Or.inl initial
       · have eq := List.mem_singleton.mp current
