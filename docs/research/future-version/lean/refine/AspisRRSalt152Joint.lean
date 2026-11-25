@@ -62,7 +62,7 @@ def jointEnd {Private : Type} {n : Nat} (D : OrderedData Private)
   joined (endObservation D s m 0 post dec)
     (fun k : Fin 8 => forcedBuild D m.val (tapeOf s m.val) k.val)
 
-/-- The generic join and selection facts above are kernel checked. The
+/- The generic join and selection facts above are kernel checked. The
 specialisation equating every selected diagnostic with endObservation remains
 open; no coordinate-union probability bound is asserted in this module. -/
 #print axioms collect_at
