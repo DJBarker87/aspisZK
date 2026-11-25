@@ -36,3 +36,5 @@ Validation. 17 focused capped X20 host attempts, below the 40-compile budget. Se
 Stopped at H1's earlier-verifier-to-charged-event closure after the three approaches. H2, H3, the five terminal consumers and a format check were not started. RR_end_NK remains the existing terminal extraction-failure bound, not a proved terminal-arm residual estimate.
 
 Status: target not yet established.
+
+landing check exits 0.
