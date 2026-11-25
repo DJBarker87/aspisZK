@@ -26,6 +26,7 @@ attribute [local instance] Classical.propDecidable
       (tableBefore emptyTable v.1 late) tag width slots root =
     recover (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node (cut v.1 early))
       (leaves tag width (cut v.1 early)) slots root := by
+  unfold AspisRR.RoundKS95.recoverFromTable
   rw [(AspisRR.RoundKS97.recovery_or_collision AspisRR.RoundKS23.node iv Q H v
     consistent budget late tag width slots root).resolve_right collision]
   have stable := nodeC_recover_stable iv H v Q consistent budget clean collision
