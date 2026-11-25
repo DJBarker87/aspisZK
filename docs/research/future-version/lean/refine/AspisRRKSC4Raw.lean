@@ -38,7 +38,10 @@ open AspisR1 AspisR1.TranscriptView
   let Hb : Addr L → State := fun a => H a.toBytes
   let bt := RawBoundedTrace.trace L tr
   let a := UnifiedSteps.address p hD Hb pub root payload n
-  have can : CanonicalByteAddress.Canonical a := CanonicalByteAddress.canonical_ofBytes _ _
+  have canAbs (j : Nat) : CanonicalByteAddress.Canonical (UnifiedSteps.address p hD Hb pub root payload j) := by
+    dsimp only [UnifiedSteps.address, absorbA]
+    exact CanonicalByteAddress.canonical_ofBytes _ _
+  have can : CanonicalByteAddress.Canonical a := canAbs n
   have liftRead (b : Addr L) (hc : CanonicalByteAddress.Canonical b)
       (hr : Read tr b.toBytes) : Read bt b := (RawBoundedCollision.read_trace L tr b).mpr ⟨hc, hr⟩
   have binit := liftRead _ (CanonicalByteAddress.canonical_ofBytes _ _) initRead
@@ -47,7 +50,7 @@ open AspisR1 AspisR1.TranscriptView
       Read bt b ∧ Read bt (squeezeA p (Hb b)) ∧ Read bt (advanceA p (Hb b)) := by
     intro j hj
     have hr := reads j hj
-    exact ⟨liftRead _ (CanonicalByteAddress.canonical_ofBytes _ _) hr.1,
+    exact ⟨liftRead _ (canAbs j) hr.1,
       liftRead _ (CanonicalByteAddress.canonical_ofBytes _ _) hr.2.1,
       liftRead _ (CanonicalByteAddress.canonical_ofBytes _ _) hr.2.2⟩
   have bounded := ordinary_bounded_completion p hD iv pub hlen htag root payload hl he Hb bt Q
