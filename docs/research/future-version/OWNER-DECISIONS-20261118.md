@@ -684,3 +684,22 @@ list". Decision: batched insertion of output notes is recorded as entry 1 of FUT
 next to this record). It is not designed and not scheduled, and no pin is affected. The same file lists, as
 undecided, sixteen lanes and the wallet-side steps against lane staleness, and the deferred items of this record
 (43 second stage, 44).
+
+## 47. The early-proving wallet flow and the first archive stage go into ONE pin move at the next extraction (owner, 25 November, in the landing lead's session)
+
+Earlier the same day the owner had said "yes to early wallet flow" (privacy lead's session, relayed), the second half
+of item 28. Question then put by the landing lead: move the wallet pin now for the early-proving flow, or keep the
+flow on its branch and make one pin move at the next extraction together with the first stage of the legacy prover
+archive (item 43)? Recommendation: one pin move. Owner: "bundle".
+
+Decision: no pin move now. The early-proving flow stays on codex/wallet-early-20261125 and the archive's first stage
+on codex/prover-archive-20261125. Both are adopted in one pin move at the next extraction, when the client and
+on-chain emissions are measured against the pin.
+
+State of the two at this decision:
+- Early proving: one file changed (crates/aspis-wallet/src/session.rs); spend.rs, keeper.rs, ledger.rs and upload.rs
+  have the pin's sha256; eight tests pass, five with the real prover; two devnet runs completed (after approval the
+  first transaction went out in about 3.4 s against 83 to 91 s in the present flow); the privacy lead has read the
+  code and accepts it. Not measured: the emission after the change; the browser build.
+- Archive, first stage: 18 files moved byte-identical; the deployable verifier built from that tree is the recorded
+  one, byte for byte; Cargo.lock unchanged. Not measured: the emissions.

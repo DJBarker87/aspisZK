@@ -36,3 +36,7 @@ aspis-r1-cost-probe to aspis-r1 and the verifier program package to aspis-r1-ver
 ## 6. Legacy prover archive, second stage (owner-decisions item 43)
 
 The v5 family, the old release tooling (xtask) and the earlier verifier program: blocked on crate-private items and on Cargo.lock entries that the live programs use; waits for a verifier-changing pin move. The recovery commands stay buildable in either layout.
+
+## 7. One pin move at the next extraction (owner-decisions item 47)
+
+The early-proving wallet flow (codex/wallet-early-20261125) and the first stage of the legacy prover archive (codex/prover-archive-20261125) are adopted together at the next extraction, with the client and on-chain emissions measured against the pin. Entry 4 (scrubbing the finished proof on cancel) goes in at the same time.
