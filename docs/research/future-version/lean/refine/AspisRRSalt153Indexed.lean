@@ -1,5 +1,6 @@
 import AspisRRSalt153Executed
 import AspisRRSalt47Build
+import AspisRR325Semantics
 
 set_option autoImplicit false
 noncomputable section
@@ -45,10 +46,10 @@ theorem executed_indexed_exclusion {Private : Type} {n : Nat} (D : OrderedData P
     (entered : (k.val,t) ∈ (eval H (enrichedCall D m.val (tapeOf s m.val))).2.attempts)
     (completed : t.built = some b)
     (witness : (event,l) ∈ (indexedStage m.val k.val f H b).leaves ∧
-      ¬ Round59.KnownLabel calls l.instanceId l.label) :
+      ¬ Round325.Semantics.KnownLabel nodeC calls l.instanceId l.label) :
     (event,l) ∈ (indexedStage m.val k.val f H
       (eval H (forcedBuild D m.val (tapeOf s m.val) k.val)).2).leaves ∧
-      ¬ Round59.KnownLabel calls l.instanceId l.label := by
+      ¬ Round325.Semantics.KnownLabel nodeC calls l.instanceId l.label := by
   have eq := executed_completed_diagnostic D m.val (tapeOf s m.val) k.val H t b entered completed
   exact ⟨eq ▸ witness.1,witness.2⟩
 
