@@ -30,9 +30,11 @@ theorem exchange_law {A : Type} [Fintype A] [Nonempty A] {N : Nat}
     (i : Fin N) (score : (Fin N → A) → A → ℚ) :
     mean (fun v => mean (fun r => score (Function.update v i r) (v i))) =
       mean (fun v => mean (fun r => score v r)) := by
-  let e := Equiv.ofInvolutive (exchange (A := A) i) (exchange_involutive i)
+  let e : ((Fin N → A) × A) ≃ ((Fin N → A) × A) :=
+    { toFun := exchange i, invFun := exchange i,
+      left_inv := exchange_involutive i, right_inv := exchange_involutive i }
   have h := mean_equiv e (fun x => score x.1 x.2)
-  simpa only [e, Equiv.ofInvolutive_apply, exchange, mean_prod] using h
+  simpa only [e, exchange, mean_prod] using h
 
 /-- Both seed and salt collisions are counted before any good-branch conditioning. -/
 def coinCollision {n : Nat} (seeds : Fin (8*n) → NZ)
@@ -92,10 +94,19 @@ theorem two_world_exclusion_with_entropy (n : Nat)
         ((coinCollision seeds values ∨ coinCollision seeds (Function.update values i r)) ∨
           RoundSalt143.entropyFailure n coins))))) ≤
       2 * combinedCollisionTerm n + RoundSalt143.entropyTerm n := by
+  have step (s : Fin (8*n) → NZ)
+      (v : Fin (Fintype.card (DerivIndex n)) → State) (r : State) :
+      mean (fun coins : RoundSalt143.EntropyCoins n => RoundSalt143.ind
+        ((coinCollision s v ∨ coinCollision s (Function.update v i r)) ∨
+          RoundSalt143.entropyFailure n coins)) ≤
+        RoundSalt143.ind (coinCollision s v ∨ coinCollision s (Function.update v i r)) +
+          RoundSalt143.entropyTerm n := by
+    exact (RoundSalt143.event_with_entropy n
+      (fun _ => coinCollision s v ∨ coinCollision s (Function.update v i r))).trans_eq
+        (congrArg (fun x => x + RoundSalt143.entropyTerm n) (mean_const _))
   have h := mean_mono (fun s : Fin (8*n) → NZ => mean_mono
     (fun v : Fin (Fintype.card (DerivIndex n)) → State => mean_mono
-    (fun r : State => RoundSalt143.event_with_entropy n
-      (fun _ => coinCollision s v ∨ coinCollision s (Function.update v i r)))))
+    (fun r : State => step s v r)))
   simp only [mean_const, FS.mean_add] at h
   exact h.trans (add_le_add_right (two_world_collision_bound n i) _)
 
