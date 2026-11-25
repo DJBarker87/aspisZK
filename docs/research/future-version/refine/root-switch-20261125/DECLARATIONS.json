@@ -1,0 +1,2976 @@
+[
+  {
+    "class": "ADDED-EMISSION-RESTATED",
+    "name": "AspisX1.Funs.aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP",
+    "sets": "S1",
+    "before": "[absent]",
+    "after": "def aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP : Std.U8",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop [inadvertent restage, detected by hash audit]",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      }
+    ]
+  },
+  {
+    "class": "ADDED-LAYOUT-ARITHMETIC",
+    "name": "AspisRRKS6Node.classCap_rawRow_absorb_sep",
+    "sets": "S1,S2,S3",
+    "before": "[absent]",
+    "after": "theorem classCap_rawRow_absorb_sep {M Cv : Type} {L : Nat} (params : Params M Cv L)\n    (pub : UnifiedSampler.Public L) (st : State) (payload : Bytes) (hd : payload.length ≤ params.D) :\n    AspisPerStep.RowCharge.classCap\n      (AspisPerStep.RowCharge.rawRow pub (absorbA params st 255 payload hd).toBytes) = 0",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "nodeInput_nodeOf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_class_slot",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "absorb_eq_node",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_decodes_of_row_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "rawRow_absorb_exact",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      }
+    ]
+  },
+  {
+    "class": "ADDED-LAYOUT-ARITHMETIC",
+    "name": "AspisRRKS6Node.rawRow_absorb_exact",
+    "sets": "S1,S2,S3",
+    "before": "[absent]",
+    "after": "theorem rawRow_absorb_exact {M Cv : Type} {L : Nat} (params : Params M Cv L)\n    (pub : UnifiedSampler.Public L) (st : State)\n    (label : AspisV8R19.DuplexFrames.Byte) (payload : Bytes) (hd : payload.length ≤ params.D) :\n    AspisPerStep.RowCharge.rawRow pub (absorbA params st label payload hd).toBytes =\n      UnifiedLabels.row label",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "nodeInput_nodeOf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_class_slot",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "absorb_eq_node",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_decodes_of_row_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "rawRow_absorb_exact",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelBody.level_body_finish",
+    "sets": "S1,S2,S3",
+    "before": "theorem level_body_finish (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag : Array U8 1#usize)\n    (w i : Usize) (index : U32) (finished : n.val ≤ i.val) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop.body\n      (dig H) () cur n slot tag idx nxt at_ w i index =\n      .ok (.done (some (w, at_), idx, nxt))",
+    "after": "theorem level_body_finish (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag sep : Array U8 1#usize)\n    (w i : Usize) (index : U32) (finished : n.val ≤ i.val) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop.body\n      (dig H) () cur n slot tag sep idx nxt at_ w i index =\n      .ok (.done (some (w, at_), idx, nxt))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "parent_refines_bytes",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "parent_refines_bytes",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_loop_unfold",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_body_finish",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_loop_finish",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelBody.level_loop_finish",
+    "sets": "S1,S2,S3",
+    "before": "theorem level_loop_finish (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag : Array U8 1#usize)\n    (w i : Usize) (index : U32) (finished : n.val ≤ i.val) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop\n      (dig H) () idx cur nxt n slot at_ tag w i index =\n      .ok (some (w, at_), idx, nxt)",
+    "after": "theorem level_loop_finish (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag sep : Array U8 1#usize)\n    (w i : Usize) (index : U32) (finished : n.val ≤ i.val) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop\n      (dig H) () idx cur nxt n slot at_ tag sep w i index =\n      .ok (some (w, at_), idx, nxt)",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "parent_refines_bytes",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "parent_refines_bytes",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_loop_unfold",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_body_finish",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_loop_finish",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelBody.level_loop_unfold",
+    "sets": "S1,S2,S3",
+    "before": "theorem level_loop_unfold (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag : Array U8 1#usize)\n    (w i : Usize) (index : U32) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop\n      (dig H) () idx cur nxt n slot at_ tag w i index = (do\n        let flow ← aspis_r1_cost_probe.multiproof.merged_level_loop.body\n          (dig H) () cur n slot tag idx nxt at_ w i index\n        match flow with\n        | .done r => .ok r\n        | .cont (is, vs, a, width, cursor, carried) =>\n          aspis_r1_cost_probe.multiproof.merged_level_loop\n            (dig H) () is cur vs n slot a tag width cursor carried)",
+    "after": "theorem level_loop_unfold (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (tag sep : Array U8 1#usize)\n    (w i : Usize) (index : U32) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop\n      (dig H) () idx cur nxt n slot at_ tag sep w i index = (do\n        let flow ← aspis_r1_cost_probe.multiproof.merged_level_loop.body\n          (dig H) () cur n slot tag sep idx nxt at_ w i index\n        match flow with\n        | .done r => .ok r\n        | .cont (is, vs, a, width, cursor, carried) =>\n          aspis_r1_cost_probe.multiproof.merged_level_loop\n            (dig H) () is cur vs n slot a tag sep width cursor carried)",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "parent_refines_bytes",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "parent_refines_bytes",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_loop_unfold",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_body_finish",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_loop_finish",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelBoundary.merged_level_loop_start",
+    "sets": "S1,S2,S3",
+    "before": "theorem merged_level_loop_start (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) :\n    aspis_r1_cost_probe.multiproof.merged_level (dig H) () idx cur nxt n slot at_ =\n    aspis_r1_cost_probe.multiproof.merged_level_loop (dig H) () idx cur nxt n slot at_\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) 0#usize 0#usize\n      (if 0 < n.val then idx.val[0]! else 0#u32)",
+    "after": "theorem merged_level_loop_start (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) :\n    aspis_r1_cost_probe.multiproof.merged_level (dig H) () idx cur nxt n slot at_ =\n    aspis_r1_cost_probe.multiproof.merged_level_loop (dig H) () idx cur nxt n slot at_\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) 0#usize 0#usize\n      (if 0 < n.val then idx.val[0]! else 0#u32)",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBoundary",
+        "declaration": "merged_level_loop_start",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBoundary.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelLoop.level_loop_model",
+    "sets": "S1,S2,S3",
+    "before": "theorem level_loop_model (fuel : Nat) (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ w i : Usize) (index : U32)\n    (width : w.val ≤ i.val) (inputBound : i.val ≤ n.val) (bound : n.val ≤ 22)\n    (enoughFuel : n.val-i.val ≤ fuel) (cursor : at_.val ≤ slot.val.length)\n    (ordered : ((pendingLive idx cur n.val i.val index).map Prod.fst).Pairwise (· < ·)) :\n    match (eval H (runLevel fuel (pendingLive idx cur n.val i.val index)\n        ((slot.val.map byteOf).drop at_.val))).2 with\n    | none => ∃ idx' nxt', aspis_r1_cost_probe.multiproof.merged_level_loop\n        (dig H) () idx cur nxt n slot at_\n        (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) w i index =\n        .ok (none,idx',nxt')\n    | some (out,remaining) => ∃ idx' nxt' w' at',\n        aspis_r1_cost_probe.multiproof.merged_level_loop\n          (dig H) () idx cur nxt n slot at_\n          (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) w i index =\n          .ok (some (w',at'),idx',nxt') ∧\n        livePrefix idx' nxt' w'.val = livePrefix idx nxt w.val ++ out ∧\n        w'.val = w.val+out.length ∧ w'.val ≤ 22 ∧ at'.val ≤ slot.val.length ∧\n        remaining = (slot.val.map byteOf).drop at'.val",
+    "after": "theorem level_loop_model (fuel : Nat) (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ w i : Usize) (index : U32)\n    (width : w.val ≤ i.val) (inputBound : i.val ≤ n.val) (bound : n.val ≤ 22)\n    (enoughFuel : n.val-i.val ≤ fuel) (cursor : at_.val ≤ slot.val.length)\n    (ordered : ((pendingLive idx cur n.val i.val index).map Prod.fst).Pairwise (· < ·)) :\n    match (eval H (runLevel fuel (pendingLive idx cur n.val i.val index)\n        ((slot.val.map byteOf).drop at_.val))).2 with\n    | none => ∃ idx' nxt', aspis_r1_cost_probe.multiproof.merged_level_loop\n        (dig H) () idx cur nxt n slot at_\n        (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) w i index =\n        .ok (none,idx',nxt')\n    | some (out,remaining) => ∃ idx' nxt' w' at',\n        aspis_r1_cost_probe.multiproof.merged_level_loop\n          (dig H) () idx cur nxt n slot at_\n          (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) w i index =\n          .ok (some (w',at'),idx',nxt') ∧\n        livePrefix idx' nxt' w'.val = livePrefix idx nxt w.val ++ out ∧\n        w'.val = w.val+out.length ∧ w'.val ≤ 22 ∧ at'.val ≤ slot.val.length ∧\n        remaining = (slot.val.map byteOf).drop at'.val",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelLoop",
+        "declaration": "level_loop_model",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelLoop.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelStep.level_body_paired",
+    "sets": "S1,S2,S3",
+    "before": "theorem level_body_paired (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (w i : Usize) (index : U32)\n    (width : w.val ≤ i.val) (bound : n.val ≤ 22) (active : i.val+1 < n.val)\n    (sibling : idx.val[i.val+1]! = index ^^^ 1#u32) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop.body\n      (dig H) () cur n slot\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) idx nxt at_ w i index =\n      .ok (.cont (putIndex idx w.val (U32.wrapping_shr index 1#u32),\n        putDigest nxt w.val (parentDigest H cur.val[i.val]! cur.val[i.val+1]!),\n        at_, Usize.wrapping_add w 1#usize, Usize.wrapping_add i 2#usize,\n        if i.val+2 < n.val then idx.val[i.val+2]! else 0#u32))",
+    "after": "theorem level_body_paired (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (w i : Usize) (index : U32)\n    (width : w.val ≤ i.val) (bound : n.val ≤ 22) (active : i.val+1 < n.val)\n    (sibling : idx.val[i.val+1]! = index ^^^ 1#u32) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop.body\n      (dig H) () cur n slot\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) idx nxt at_ w i index =\n      .ok (.cont (putIndex idx w.val (U32.wrapping_shr index 1#u32),\n        putDigest nxt w.val (parentDigest H cur.val[i.val]! cur.val[i.val+1]!),\n        at_, Usize.wrapping_add w 1#usize, Usize.wrapping_add i 2#usize,\n        if i.val+2 < n.val then idx.val[i.val+2]! else 0#u32))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "level_body_paired",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "nodeSlices",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "level_body_unpaired",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelStep.level_body_unpaired",
+    "sets": "S1,S2,S3",
+    "before": "theorem level_body_unpaired (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (w i : Usize) (index : U32)\n    (width : w.val ≤ i.val) (bound : n.val ≤ 22) (active : i.val < n.val)\n    (unpaired : i.val+1 < n.val → idx.val[i.val+1]! ≠ index ^^^ 1#u32) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop.body\n      (dig H) () cur n slot\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) idx nxt at_ w i index =\n      if at_.val+32 ≤ slot.val.length then\n        .ok (.cont (putIndex idx w.val (U32.wrapping_shr index 1#u32),\n          putDigest nxt w.val (if index &&& 1#u32 = 0#u32 then\n            hashSlices H (Array.to_slice cur.val[i.val]!) (siblingSlice slot at_.val)\n            else hashSlices H (siblingSlice slot at_.val) (Array.to_slice cur.val[i.val]!)),\n          Usize.wrapping_add at_ 32#usize, Usize.wrapping_add w 1#usize,\n          Usize.wrapping_add i 1#usize,\n          if i.val+1 < n.val then idx.val[i.val+1]! else 0#u32))\n      else .ok (.done (none, idx, nxt))",
+    "after": "theorem level_body_unpaired (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ : Usize) (w i : Usize) (index : U32)\n    (width : w.val ≤ i.val) (bound : n.val ≤ 22) (active : i.val < n.val)\n    (unpaired : i.val+1 < n.val → idx.val[i.val+1]! ≠ index ^^^ 1#u32) :\n    aspis_r1_cost_probe.multiproof.merged_level_loop.body\n      (dig H) () cur n slot\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) idx nxt at_ w i index =\n      if at_.val+32 ≤ slot.val.length then\n        .ok (.cont (putIndex idx w.val (U32.wrapping_shr index 1#u32),\n          putDigest nxt w.val (if index &&& 1#u32 = 0#u32 then\n            hashSlices H (Array.to_slice cur.val[i.val]!) (siblingSlice slot at_.val)\n            else hashSlices H (siblingSlice slot at_.val) (Array.to_slice cur.val[i.val]!)),\n          Usize.wrapping_add at_ 32#usize, Usize.wrapping_add w 1#usize,\n          Usize.wrapping_add i 1#usize,\n          if i.val+1 < n.val then idx.val[i.val+1]! else 0#u32))\n      else .ok (.done (none, idx, nxt))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "level_body_paired",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "nodeSlices",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "level_body_unpaired",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelTransition.level_body_model_step",
+    "sets": "S1,S2,S3",
+    "before": "theorem level_body_model_step (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ w i : Usize) (index : U32)\n    (width : w.val ≤ i.val) (bound : n.val ≤ 22) (active : i.val < n.val)\n    (cursor : at_.val ≤ slot.val.length)\n    (ordered : ((pendingLive idx cur n.val i.val index).map Prod.fst).Pairwise (· < ·)) :\n    ∃ flow,\n      aspis_r1_cost_probe.multiproof.merged_level_loop.body\n        (dig H) () cur n slot\n        (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) idx nxt at_ w i index =\n        .ok flow ∧ levelStepRelation H idx cur nxt n slot at_ w i index flow",
+    "after": "theorem level_body_model_step (H : Oracle) (idx : Indices) (cur nxt : Digests)\n    (n : Usize) (slot : Slice U8) (at_ w i : Usize) (index : U32)\n    (width : w.val ≤ i.val) (bound : n.val ≤ 22) (active : i.val < n.val)\n    (cursor : at_.val ≤ slot.val.length)\n    (ordered : ((pendingLive idx cur n.val i.val index).map Prod.fst).Pairwise (· < ·)) :\n    ∃ flow,\n      aspis_r1_cost_probe.multiproof.merged_level_loop.body\n        (dig H) () cur n slot\n        (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])\n      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) idx nxt at_ w i index =\n        .ok flow ∧ levelStepRelation H idx cur nxt n slot at_ w i index flow",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelTransition",
+        "declaration": "level_body_model_step",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelTransition.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisRRKS6Node.node_eq_absorb",
+    "sets": "S1,S2,S3",
+    "before": "theorem node_eq_absorb (c : BinMerkle32Path.Children) (h : c 0 ⟨31, by norm_num⟩ = 0) :\n    BinMerkle32Path.nodeInput c =\n      bytes (stateOfBytes (BinMerkle32Path.nodeInput c)) ++ [0, c 1 ⟨0, by norm_num⟩] ++\n        (BinMerkle32Path.nodeInput c).drop 34 ∧\n    ((BinMerkle32Path.nodeInput c).drop 34).length = 31",
+    "after": "theorem node_eq_absorb (c : BinMerkle32Path.Children) (h : c 0 ⟨31, by norm_num⟩ = 0) :\n    BinMerkle32Path.nodeInput c =\n      bytes (stateOfBytes (BinMerkle32Path.nodeInput c)) ++ [0, (255 : Fin 256)] ++\n        (BinMerkle32Path.nodeInput c).drop 34 ∧\n    ((BinMerkle32Path.nodeInput c).drop 34).length = 32",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "nodeInput_nodeOf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_class_slot",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "absorb_eq_node",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_decodes_of_row_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "rawRow_absorb_exact",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisX1.Funs.aspis_r1_cost_probe.multiproof.merged_level_loop.body",
+    "sets": "S1",
+    "before": "def aspis_r1_cost_probe.multiproof.merged_level_loop.body\n  {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)\n  (hash : H) (cur : Array (Array Std.U8 32#usize) 22#usize) (n : Std.Usize)\n  (slot : Slice Std.U8) (tag : Array Std.U8 1#usize)\n  (idx : Array Std.U32 22#usize) (nxt : Array (Array Std.U8 32#usize) 22#usize)\n  («at» : Std.Usize) (w : Std.Usize) (i : Std.Usize) (index : Std.U32) :\n  Result (ControlFlow ((Array Std.U32 22#usize) × (Array (Array Std.U8\n    32#usize) 22#usize) × Std.Usize × Std.Usize × Std.Usize × Std.U32)\n    ((Option (Std.Usize × Std.Usize)) × (Array Std.U32 22#usize) × (Array\n    (Array Std.U8 32#usize) 22#usize)))",
+    "after": "def aspis_r1_cost_probe.multiproof.merged_level_loop.body\n  {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)\n  (hash : H) (cur : Array (Array Std.U8 32#usize) 22#usize) (n : Std.Usize)\n  (slot : Slice Std.U8) (tag : Array Std.U8 1#usize)\n  (sep : Array Std.U8 1#usize) (idx : Array Std.U32 22#usize)\n  (nxt : Array (Array Std.U8 32#usize) 22#usize) («at» : Std.Usize)\n  (w : Std.Usize) (i : Std.Usize) (index : Std.U32) :\n  Result (ControlFlow ((Array Std.U32 22#usize) × (Array (Array Std.U8\n    32#usize) 22#usize) × Std.Usize × Std.Usize × Std.Usize × Std.U32)\n    ((Option (Std.Usize × Std.Usize)) × (Array Std.U32 22#usize) × (Array\n    (Array Std.U8 32#usize) 22#usize)))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop [inadvertent restage, detected by hash audit]",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-SWITCH",
+    "name": "AspisX1.Funs.aspis_r1_cost_probe.multiproof.merged_level_loop",
+    "sets": "S1",
+    "before": "def aspis_r1_cost_probe.multiproof.merged_level_loop\n  {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)\n  (hash : H) (idx : Array Std.U32 22#usize)\n  (cur : Array (Array Std.U8 32#usize) 22#usize)\n  (nxt : Array (Array Std.U8 32#usize) 22#usize) (n : Std.Usize)\n  (slot : Slice Std.U8) («at» : Std.Usize) (tag : Array Std.U8 1#usize)\n  (w : Std.Usize) (i : Std.Usize) (index : Std.U32) :\n  Result ((Option (Std.Usize × Std.Usize)) × (Array Std.U32 22#usize) ×\n    (Array (Array Std.U8 32#usize) 22#usize))",
+    "after": "def aspis_r1_cost_probe.multiproof.merged_level_loop\n  {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)\n  (hash : H) (idx : Array Std.U32 22#usize)\n  (cur : Array (Array Std.U8 32#usize) 22#usize)\n  (nxt : Array (Array Std.U8 32#usize) 22#usize) (n : Std.Usize)\n  (slot : Slice Std.U8) («at» : Std.Usize) (tag : Array Std.U8 1#usize)\n  (sep : Array Std.U8 1#usize) (w : Std.Usize) (i : Std.Usize)\n  (index : Std.U32) :\n  Result ((Option (Std.Usize × Std.Usize)) × (Array Std.U32 22#usize) ×\n    (Array (Array Std.U8 32#usize) 22#usize))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop [inadvertent restage, detected by hash audit]",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      }
+    ]
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS5Leaf.node_class",
+    "sets": "S1,S2,S3",
+    "before": "theorem node_class (c : BinMerkle32Path.Children) (T : Table Bytes State)\n    (h : AspisRows40.FinalStarts.decFinal (BinMerkle32Path.nodeInput c) T ≠ none) :\n    c 0 ⟨31, by norm_num⟩ = 0 ∧ 161 ≤ (c 1 ⟨0, by norm_num⟩).val ∧\n      (c 1 ⟨0, by norm_num⟩).val ≤ 199",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS5Leaf",
+        "declaration": "node_class",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS5Leaf.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS5Leaf",
+        "declaration": "node_class",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS5Leaf.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "d2650942c2089f8078174401048dfc48dec686cc"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS60Codec.old_child_target_rejects_nodeC",
+    "sets": "S1,S2",
+    "before": "theorem old_child_target_rejects_nodeC (j : Fin 2) (l r : State) :\n    BinRawByteCollisionTargets.child j (nodeC 0xFF l r) = none",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS60Codec",
+        "declaration": "old_parser_rejects_nodeC",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS60Codec.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS60Codec",
+        "declaration": "old_child_target_rejects_nodeC",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS60Codec.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "40d06b075f66e614468d51c6ff5f58544ae9139a"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS60Codec.old_parser_rejects_nodeC",
+    "sets": "S1,S2",
+    "before": "theorem old_parser_rejects_nodeC (l r : State) :\n    BinMerkleNodeCodec.parse (nodeC 0xFF l r) = none",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS60Codec",
+        "declaration": "old_parser_rejects_nodeC",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS60Codec.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS60Codec",
+        "declaration": "old_child_target_rejects_nodeC",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS60Codec.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "40d06b075f66e614468d51c6ff5f58544ae9139a"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS6Node.absorb_eq_node",
+    "sets": "S1,S2,S3",
+    "before": "theorem absorb_eq_node (s : State) (l : AspisV8R19.DuplexFrames.Byte) (d : Bytes)\n    (hd : d.length = 31) (h0 : s ⟨0, by norm_num⟩ = 0x12) :\n    ∃ c : BinMerkle32Path.Children, c 0 ⟨31, by norm_num⟩ = 0 ∧ c 1 ⟨0, by norm_num⟩ = l ∧\n      BinMerkle32Path.nodeInput c = bytes s ++ [0, l] ++ d",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "nodeInput_nodeOf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_class_slot",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "absorb_eq_node",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_decodes_of_row_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "rawRow_absorb_exact",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "f0dd23b785ecdd61346c2aabad38afe580281afa"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS6Node.nodeInput_nodeOf",
+    "sets": "S1,S2,S3",
+    "before": "theorem nodeInput_nodeOf (b : Bytes) (hl : b.length = 65) (h0 : b.getD 0 0 = 0x12) :\n    BinMerkle32Path.nodeInput (nodeOf b) = b",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "nodeInput_nodeOf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_class_slot",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "absorb_eq_node",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_decodes_of_row_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "rawRow_absorb_exact",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "f0dd23b785ecdd61346c2aabad38afe580281afa"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS6Node.node_class_slot",
+    "sets": "S1,S2,S3",
+    "before": "theorem node_class_slot (slot : Fin 2) (sib : BinMerkle32Path.Children)\n    (cur : BinMerkle32Path.Digest) (T : Table Bytes State)\n    (h : AspisRows40.FinalStarts.decFinal\n      (BinMerkle32Path.nodeInput (BinMerkle32Path.fillChild slot sib cur)) T ≠ none) :\n    (slot = 0 ∧ cur ⟨31, by norm_num⟩ = 0 ∧ 161 ≤ (sib 1 ⟨0, by norm_num⟩).val ∧\n        (sib 1 ⟨0, by norm_num⟩).val ≤ 199) ∨\n    (slot = 1 ∧ sib 0 ⟨31, by norm_num⟩ = 0 ∧ 161 ≤ (cur ⟨0, by norm_num⟩).val ∧\n        (cur ⟨0, by norm_num⟩).val ≤ 199)",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "nodeInput_nodeOf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_class_slot",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "absorb_eq_node",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_decodes_of_row_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "rawRow_absorb_exact",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "f0dd23b785ecdd61346c2aabad38afe580281afa"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS6Node.node_decodes_of_row_frame",
+    "sets": "S1,S2,S3",
+    "before": "theorem node_decodes_of_row_frame (s : State) (n : Nat) (h1 : 1 ≤ n) (h31 : n ≤ 31)\n    (h26 : n ≠ 26) (d : Bytes) (hd : d.length ≤ p.D) (T : Table Bytes State)\n    (h0 : s ⟨0, by norm_num⟩ = 0x12)\n    (h : AspisRows40.FinalStarts.decFinal (absorbA p s (p.lbl n) d hd).toBytes T ≠ none)\n    (d' : Bytes) (hd' : d'.length = 31) :\n    ∃ c : BinMerkle32Path.Children, c 0 ⟨31, by norm_num⟩ = 0 ∧\n      c 1 ⟨0, by norm_num⟩ = p.lbl n ∧\n      AspisRows40.FinalStarts.decFinal (BinMerkle32Path.nodeInput c) T ≠ none",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "nodeInput_nodeOf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_class_slot",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "absorb_eq_node",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_decodes_of_row_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "node_eq_absorb",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "rawRow_absorb_exact",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRRKS6Node",
+        "declaration": "classCap_rawRow_absorb_sep",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRRKS6Node.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "f0dd23b785ecdd61346c2aabad38afe580281afa"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "BinSharedGrammarBridge.node_eq",
+    "sets": "S1,S2,S3",
+    "before": "theorem node_eq (cs : Children) : nodeInput cs = AspisR1.SharedBinaryRecordGrammar.nodeInput cs",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_uint8_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "shared_node_length",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "shared_node_ne_leaf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "37cccb97b2eae608bc3890682a4af8af806d65d9"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "BinSharedGrammarBridge.node_uint8_eq",
+    "sets": "S1,S2,S3",
+    "before": "theorem node_uint8_eq (cs : Children) :\n    (nodeInput cs).map (fun b => b.val.toUInt8) =\n      AspisR1.SharedBinaryRecordGrammar.nodeInput (fun j i => (cs j i).val.toUInt8)",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_uint8_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "shared_node_length",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "shared_node_ne_leaf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "37cccb97b2eae608bc3890682a4af8af806d65d9"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "BinSharedGrammarBridge.shared_node_length",
+    "sets": "S1,S2,S3",
+    "before": "theorem shared_node_length (cs : Children) : (AspisR1.SharedBinaryRecordGrammar.nodeInput cs).length = 65",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_uint8_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "shared_node_length",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "shared_node_ne_leaf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "37cccb97b2eae608bc3890682a4af8af806d65d9"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "BinSharedGrammarBridge.shared_node_ne_leaf",
+    "sets": "S1,S2,S3",
+    "before": "theorem shared_node_ne_leaf (cs : Children) (tag : Byte) (packed salt : List Byte) :\n    AspisR1.SharedBinaryRecordGrammar.nodeInput cs ≠ AspisR1.SharedBinaryRecordGrammar.leafInput tag packed salt",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "node_uint8_eq",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "shared_node_length",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinSharedGrammarBridge",
+        "declaration": "shared_node_ne_leaf",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/BinSharedGrammarBridge.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "37cccb97b2eae608bc3890682a4af8af806d65d9"
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisMerkleNodes.nodeBytes_children",
+    "sets": "S1,S2,S3",
+    "before": "theorem nodeBytes_children (left right : State) :\n    nodeBytes (children left right) = bytes left ++ bytes right",
+    "after": "theorem nodeBytes_children (left right : State) :\n    nodeBytes (children left right) = bytes left ++ [0xFF] ++ bytes right",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "nodeBytes_children",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parentParts",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR177Campaign.address_width",
+    "sets": "S1,S2,S3",
+    "before": "theorem address_width (leafAddress : Nat → Bytes) (width : ∀ i, (leafAddress i).length = 514)\n    (H : Bytes → State) (tree : Round176.HashTree) :\n    (tree.address leafAddress H).length = 514 ∨ (tree.address leafAddress H).length = 65",
+    "after": "theorem address_width (leafAddress : Nat → Bytes) (width : ∀ i, (leafAddress i).length = 514)\n    (H : Bytes → State) (tree : Round176.HashTree) :\n    (tree.address leafAddress H).length = 514 ∨ (tree.address leafAddress H).length = 66",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR177Campaign",
+        "declaration": "address_width",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR177Campaign.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR177Campaign",
+        "declaration": "cell_address_width",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR177Campaign.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR177Campaign",
+        "declaration": "issued_cell_sample",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRR177Campaign.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR177Campaign.cell_address_width",
+    "sets": "S1,S2,S3",
+    "before": "theorem cell_address_width (tape : Nat → State) (H : Bytes → State)\n    (a : Fin 2) (i : Tree.Cell fullTree) :\n    (cellAddress tape H a i).length = 514 ∨ (cellAddress tape H a i).length = 65",
+    "after": "theorem cell_address_width (tape : Nat → State) (H : Bytes → State)\n    (a : Fin 2) (i : Tree.Cell fullTree) :\n    (cellAddress tape H a i).length = 514 ∨ (cellAddress tape H a i).length = 66",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR177Campaign",
+        "declaration": "address_width",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR177Campaign.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR177Campaign",
+        "declaration": "cell_address_width",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR177Campaign.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR177Campaign",
+        "declaration": "issued_cell_sample",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRR177Campaign.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR203Split.nodeAddress_length",
+    "sets": "S1,S2,S3",
+    "before": "theorem nodeAddress_length (l r : State) : (Fixed.nodeAddress l r).length = 65",
+    "after": "theorem nodeAddress_length (l r : State) : (Fixed.nodeAddress l r).length = 66",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR203Split",
+        "declaration": "nodeAddress_length",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR203Split.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR206AliasG.alias_facts",
+    "sets": "S1,S2,S3",
+    "before": "theorem alias_facts (hg : GoodTape n (tapeOf τ)) (inj : Function.Injective (tauEquiv n τ).2)\n    (lb : Fin n → Fin 262142 → State) :\n    TT.leaves.Nodup ∧\n    (∀ p ∈ TT.leaves, ∀ q ∈ TT.leaves, aOf C τ H m lb p = aOf C τ H m lb q → p = q) ∧\n    (∀ p ∈ TT.leaves, (aOf C τ H m lb p).length ≠ 65) ∧\n    (TT.leaves.filter (fun p => (stagedTau τ (labsOf lb) (aOf C τ H m lb p)).isNone)).length ≤ 2 ∧\n    (TT.leaves.filter (fun p => (stagedTau τ (labsOf lb) (aOf C τ H m lb p)).isSome)).length ≤\n      262142",
+    "after": "theorem alias_facts (hg : GoodTape n (tapeOf τ)) (inj : Function.Injective (tauEquiv n τ).2)\n    (lb : Fin n → Fin 262142 → State) :\n    TT.leaves.Nodup ∧\n    (∀ p ∈ TT.leaves, ∀ q ∈ TT.leaves, aOf C τ H m lb p = aOf C τ H m lb q → p = q) ∧\n    (∀ p ∈ TT.leaves, (aOf C τ H m lb p).length ≠ 66) ∧\n    (TT.leaves.filter (fun p => (stagedTau τ (labsOf lb) (aOf C τ H m lb p)).isNone)).length ≤ 2 ∧\n    (TT.leaves.filter (fun p => (stagedTau τ (labsOf lb) (aOf C τ H m lb p)).isSome)).length ≤\n      262142",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR206AliasG",
+        "declaration": "alias_facts",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206AliasG.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR206AliasL.alias_bad",
+    "sets": "S1,S2,S3",
+    "before": "theorem alias_bad (tree : Round176.HashTree) (hnd : tree.leaves.Nodup)\n    (hinj : ∀ p ∈ tree.leaves, ∀ q ∈ tree.leaves, a p = a q → p = q)\n    (hlen : ∀ p ∈ tree.leaves, (a p).length ≠ 65) (s : PartialTree.Samples a st tree)\n    (h : ∃ (L1 : List (Bytes × State)) (e : Bytes × State) (L2 : List (Bytes × State)),\n      PartialTree.log a st tree s = L1 ++ e :: L2 ∧ e.1 ∈ L1.map Prod.fst) :\n    ¬ (vi a st tree).Nodup ∨ Bad a st tree s",
+    "after": "theorem alias_bad (tree : Round176.HashTree) (hnd : tree.leaves.Nodup)\n    (hinj : ∀ p ∈ tree.leaves, ∀ q ∈ tree.leaves, a p = a q → p = q)\n    (hlen : ∀ p ∈ tree.leaves, (a p).length ≠ 66) (s : PartialTree.Samples a st tree)\n    (h : ∃ (L1 : List (Bytes × State)) (e : Bytes × State) (L2 : List (Bytes × State)),\n      PartialTree.log a st tree s = L1 ++ e :: L2 ∧ e.1 ∈ L1.map Prod.fst) :\n    ¬ (vi a st tree).Nodup ∨ Bad a st tree s",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR206AliasL",
+        "declaration": "dup_vall",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206AliasL.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR206AliasL",
+        "declaration": "alias_bad",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206AliasL.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR206AliasL.dup_vall",
+    "sets": "S1,S2,S3",
+    "before": "theorem dup_vall : ∀ (tree : Round176.HashTree),\n    tree.leaves.Nodup → (∀ p ∈ tree.leaves, ∀ q ∈ tree.leaves, a p = a q → p = q) →\n    (∀ p ∈ tree.leaves, (a p).length ≠ 65) →\n    ∀ s : PartialTree.Samples a st tree,\n      ¬ ((PartialTree.log a st tree s).map Prod.fst).Nodup → ¬ (vall a st tree s).Nodup",
+    "after": "theorem dup_vall : ∀ (tree : Round176.HashTree),\n    tree.leaves.Nodup → (∀ p ∈ tree.leaves, ∀ q ∈ tree.leaves, a p = a q → p = q) →\n    (∀ p ∈ tree.leaves, (a p).length ≠ 66) →\n    ∀ s : PartialTree.Samples a st tree,\n      ¬ ((PartialTree.log a st tree s).map Prod.fst).Nodup → ¬ (vall a st tree s).Nodup",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR206AliasL",
+        "declaration": "dup_vall",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206AliasL.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR206AliasL",
+        "declaration": "alias_bad",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206AliasL.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR206Node.NHm_append",
+    "sets": "S1,S2,S3",
+    "before": "theorem NHm_append (a : Nat → Bytes) (st : Table Bytes State) (A B : List Bytes)\n    (hB : ∀ y ∈ B, y.length ≠ 65) : NHm a st (A ++ B) = NHm a st A",
+    "after": "theorem NHm_append (a : Nat → Bytes) (st : Table Bytes State) (A B : List Bytes)\n    (hB : ∀ y ∈ B, y.length ≠ 66) : NHm a st (A ++ B) = NHm a st A",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "nodeInputsP_len",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "stepP_len",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "NHm_append",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR206Node.nodeInputsP_len",
+    "sets": "S1,S2,S3",
+    "before": "theorem nodeInputsP_len (a : Nat → Bytes) (t : Table Bytes State) :\n    ∀ (tree : Round176.HashTree) (s : PartialTree.Samples a t tree),\n      ∀ x ∈ nodeInputsP a t tree s, x.length = 65",
+    "after": "theorem nodeInputsP_len (a : Nat → Bytes) (t : Table Bytes State) :\n    ∀ (tree : Round176.HashTree) (s : PartialTree.Samples a t tree),\n      ∀ x ∈ nodeInputsP a t tree s, x.length = 66",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "nodeInputsP_len",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "stepP_len",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "NHm_append",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR206Node.stepP_len",
+    "sets": "S1,S2,S3",
+    "before": "theorem stepP_len (tape : Nat → State) (K : Bytes → State) (a : Nat) :\n    ∀ e ∈ (stepP tape K a).1, e.1.length ≠ 65",
+    "after": "theorem stepP_len (tape : Nat → State) (K : Bytes → State) (a : Nat) :\n    ∀ e ∈ (stepP tape K a).1, e.1.length ≠ 66",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "nodeInputsP_len",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "stepP_len",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR206Node",
+        "declaration": "NHm_append",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR206Node.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR209Post.indexedLog_length",
+    "sets": "S1,S2,S3",
+    "before": "theorem indexedLog_length (σ : Leaf → Nat → State) (b : Leaf) (K : Bytes → State) :\n    ∀ (n i : Nat), ∀ e ∈ Round163Core.indexedLog σ b K n i, e.1.length = 514 ∨ e.1.length = 65",
+    "after": "theorem indexedLog_length (σ : Leaf → Nat → State) (b : Leaf) (K : Bytes → State) :\n    ∀ (n i : Nat), ∀ e ∈ Round163Core.indexedLog σ b K n i, e.1.length = 514 ∨ e.1.length = 66",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR209Post",
+        "declaration": "indexedLog_length",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR209Post.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR211Inv.tree_log_len_staged",
+    "sets": "S1,S2,S3",
+    "before": "theorem tree_log_len_staged {n : Nat} (x : XN n TT)\n    (inj : Function.Injective (tauEquiv n (tauX x)).2) (c : Fin n) (a : Nat → Bytes)\n    (ha : ∀ i (hi : i < KL), a i = LA (x.2.1 (c, ⟨i, hi⟩)))\n    (e : Bytes × State)\n    (he : e ∈ PartialTree.log a (stagedTau (tauX x) x.2.2.1) TT\n      (projS a (stagedTau (tauX x) x.2.2.1) TT (x.2.2.2 c))) :\n    e.1.length = 514 ∨ e.1.length = 65",
+    "after": "theorem tree_log_len_staged {n : Nat} (x : XN n TT)\n    (inj : Function.Injective (tauEquiv n (tauX x)).2) (c : Fin n) (a : Nat → Bytes)\n    (ha : ∀ i (hi : i < KL), a i = LA (x.2.1 (c, ⟨i, hi⟩)))\n    (e : Bytes × State)\n    (he : e ∈ PartialTree.log a (stagedTau (tauX x) x.2.2.1) TT\n      (projS a (stagedTau (tauX x) x.2.2.1) TT (x.2.2.2 c))) :\n    e.1.length = 514 ∨ e.1.length = 66",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR211Inv",
+        "declaration": "tree_log_len_staged",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR211Inv.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "AspisRR216Node.nodeAddress_getD_right",
+    "sets": "S1,S2",
+    "before": "theorem nodeAddress_getD_right (l r : State) (k : Nat) (hk : k < 32) (d : AspisV8R19.DuplexFrames.Byte) :\n    (AspisRR.Fixed.nodeAddress l r).getD (33 + k) d = r ⟨k, hk⟩",
+    "after": "theorem nodeAddress_getD_right (l r : State) (k : Nat) (hk : k < 32) (d : AspisV8R19.DuplexFrames.Byte) :\n    (AspisRR.Fixed.nodeAddress l r).getD (34 + k) d = r ⟨k, hk⟩",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisRR216Node",
+        "declaration": "nodeAddress_getD_left",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRR216Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR216Node",
+        "declaration": "nodeAddress_getD_right",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisRR216Node.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisRR216Node",
+        "declaration": "node_decodes_class",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/AspisRR216Node.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "BinGrammar.nodeInput_slices",
+    "sets": "S1,S2,S3",
+    "before": "theorem nodeInput_slices (cs : Children) :\n    nodeInput cs = (0x12 : Byte) :: (List.ofFn (cs 0) ++ List.ofFn (cs 1))",
+    "after": "theorem nodeInput_slices (cs : Children) :\n    nodeInput cs = (0x12 : Byte) :: (List.ofFn (cs 0) ++ [0xFF] ++ List.ofFn (cs 1))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "BinGrammar",
+        "declaration": "nodeInput_slices",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/BinGrammar.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinGrammar",
+        "declaration": "node_ne_length",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/BinGrammar.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinGrammar",
+        "declaration": "nodeInput_slices",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/BinGrammar.patch"
+      }
+    ]
+  },
+  {
+    "class": "OLD-STATEMENT-RESTATED",
+    "name": "BinGrammar.node_ne_length",
+    "sets": "S1,S2,S3",
+    "before": "theorem node_ne_length (cs : Children) (record : List Byte)\n    (hlen : record.length ≠ 65) : nodeInput cs ≠ record",
+    "after": "theorem node_ne_length (cs : Children) (record : List Byte)\n    (hlen : record.length ≠ 66) : nodeInput cs ≠ record",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "BinGrammar",
+        "declaration": "nodeInput_slices",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/BinGrammar.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinGrammar",
+        "declaration": "node_ne_length",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/BinGrammar.patch"
+      },
+      {
+        "set": "S1",
+        "module": "BinGrammar",
+        "declaration": "nodeInput_slices",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/BinGrammar.patch"
+      }
+    ]
+  },
+  {
+    "class": "ROOT-LAYOUT-SWITCH",
+    "name": "BinMerkle32Path.childByte",
+    "sets": "S1,S2,S3",
+    "before": "def childByte (children : Children) (i : Fin 64) : Byte",
+    "after": "def childByte (children : Children) (i : Fin 65) : Byte",
+    "patch_rows": []
+  },
+  {
+    "class": "ROOT-LAYOUT-SWITCH",
+    "name": "BinMerkle32Path.childByte_operand",
+    "sets": "S1,S2,S3",
+    "before": "[absent]",
+    "after": "theorem childByte_operand (children : Children) (child : Fin 2) (byte : Fin 32) :\n    childByte children ⟨child.val * 33 + byte.val, by omega⟩ = children child byte",
+    "patch_rows": []
+  },
+  {
+    "class": "ROOT-LAYOUT-SWITCH",
+    "name": "BinMerkle32Path.nodeInput_length",
+    "sets": "S1,S2,S3",
+    "before": "theorem nodeInput_length (children : Children) : (nodeInput children).length = 65",
+    "after": "theorem nodeInput_length (children : Children) : (nodeInput children).length = 66",
+    "patch_rows": []
+  },
+  {
+    "class": "WITNESS-DIAGNOSTIC",
+    "name": "E-WitnessAudit.node_sum_left_injective",
+    "sets": "S1",
+    "before": "[absent: diagnostic addition]",
+    "after": "theorem node_sum_left_injective (right : State) :\n    Function.Injective (fun left : State => fun j => left j + right j)",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "E-WitnessAudit",
+        "declaration": "direct oracle checks; node_sum_left_injective; node_sum_right_injective",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/E-WitnessAudit.patch"
+      }
+    ]
+  },
+  {
+    "class": "WITNESS-DIAGNOSTIC",
+    "name": "E-WitnessAudit.node_sum_right_injective",
+    "sets": "S1",
+    "before": "[absent: diagnostic addition]",
+    "after": "theorem node_sum_right_injective (left : State) :\n    Function.Injective (fun right : State => fun j => left j + right j)",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "E-WitnessAudit",
+        "declaration": "direct oracle checks; node_sum_left_injective; node_sum_right_injective",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/E-WitnessAudit.patch"
+      }
+    ]
+  },
+  {
+    "class": "WITNESS-DIAGNOSTIC-HISTORICAL",
+    "name": "WitnessCollision.node_is_absorb",
+    "sets": "S1",
+    "before": "[absent: diagnostic addition]",
+    "after": "theorem node_is_absorb : AspisRR.Fixed.nodeAddress 0 0 =\n    absorb (bytes prefixState) 255 (bytes (0 : State))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v1",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      },
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v2",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      },
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v3",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      }
+    ]
+  },
+  {
+    "class": "WITNESS-DIAGNOSTIC-HISTORICAL",
+    "name": "WitnessCollision.node_forced_answer",
+    "sets": "S1",
+    "before": "[absent: diagnostic addition]",
+    "after": "theorem node_forced_answer :\n    HonestCausalSchedule.H (AspisRR.Fixed.nodeAddress 0 0) = HonestOracle.code 255",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v1",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      },
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v2",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      },
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v3",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      }
+    ]
+  },
+  {
+    "class": "WITNESS-DIAGNOSTIC-HISTORICAL",
+    "name": "WitnessCollision.node_nonzero",
+    "sets": "S1",
+    "before": "[absent: diagnostic addition]",
+    "after": "theorem node_nonzero : HonestCausalSchedule.H (AspisRR.Fixed.nodeAddress 0 0) ≠ 0",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v1",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      },
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v2",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      },
+      {
+        "set": "S1",
+        "module": "WitnessCollision",
+        "declaration": "diagnostic v3",
+        "class": "WITNESS-DIAGNOSTIC",
+        "patch file": "patches/WitnessCollision.patch"
+      }
+    ]
+  },
+  {
+    "class": "WITNESS-REDESIGN",
+    "name": "AspisHonestOracle.absorb_answer",
+    "sets": "S1",
+    "before": "theorem absorb_answer (blocks : Fin 8 → State) (st : State) (label : Fin 256) (payload : Bytes) :\n    oracle blocks (absorb (bytes st) label payload) = absorbed label",
+    "after": "theorem absorb_answer (blocks : Fin 8 → State) (st : State) (label : Fin 256) (payload : Bytes)\n    (hlabel : label ≠ 255) :\n    oracle blocks (absorb (bytes st) label payload) = absorbed label",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisHonestOracle",
+        "declaration": "absorb_answer",
+        "class": "WITNESS-REDESIGN",
+        "patch file": "patches/AspisHonestOracle.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisHonestOracle",
+        "declaration": "absorb_answer",
+        "class": "WITNESS-REDESIGN",
+        "patch file": "patches/AspisHonestOracle.patch"
+      }
+    ]
+  },
+  {
+    "class": "WITNESS-REDESIGN",
+    "name": "AspisHonestOracle.oracle",
+    "sets": "S1",
+    "before": "def oracle (blocks : Fin 8 → State) (a : Bytes) : State :=\n  if a.length = 33 then\n    if h : 240 ≤ (a.getD 0 0).val ∧ (a.getD 0 0).val < 248 then\n      if a.getD 32 0 = 1 then blocks ⟨(a.getD 0 0).val-240, by omega⟩\n      else if a.getD 32 0 = 2 then code ⟨(a.getD 0 0).val+1, by omega⟩ else 0\n    else 0\n  else if a.getD 32 1 = 0 then absorbed (a.getD 33 0) else 0",
+    "after": "def oracle (blocks : Fin 8 → State) (a : Bytes) : State :=\n  if a.length = 66 ∧ a.getD 0 0 = 18 ∧ a.getD 33 0 = 255 then\n    fun j => a.getD (1+j.val) 0 + a.getD (34+j.val) 0\n  else if a.length = 33 then\n    if h : 240 ≤ (a.getD 0 0).val ∧ (a.getD 0 0).val < 248 then\n      if a.getD 32 0 = 1 then blocks ⟨(a.getD 0 0).val-240, by omega⟩\n      else if a.getD 32 0 = 2 then code ⟨(a.getD 0 0).val+1, by omega⟩ else 0\n    else 0\n  else if a.getD 32 1 = 0 then absorbed (a.getD 33 0) else 0",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisHonestOracle",
+        "declaration": "absorb_answer",
+        "class": "WITNESS-REDESIGN",
+        "patch file": "patches/AspisHonestOracle.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisHonestOracle",
+        "declaration": "absorb_answer",
+        "class": "WITNESS-REDESIGN",
+        "patch file": "patches/AspisHonestOracle.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleLevelStep.nodeSlices",
+    "sets": "S1,S2,S3",
+    "before": "def nodeSlices (left right : Slice U8) : Parts :=\n  Array.to_slice (Array.make 3#usize [\n    Array.to_slice (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]),\n    left, right])",
+    "after": "def nodeSlices (left right : Slice U8) : Parts :=\n  Array.to_slice (Array.make 4#usize [\n    Array.to_slice (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]),\n    left, Array.to_slice (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]), right])",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "level_body_paired",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "nodeSlices",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelStep",
+        "declaration": "level_body_unpaired",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelStep.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisMerkleNodes.parentParts",
+    "sets": "S1,S2,S3",
+    "before": "def parentParts (left right : DigestBytes) : Parts :=\n  Aeneas.Std.Array.to_slice (Aeneas.Std.Array.make 3#usize [\n    Aeneas.Std.Array.to_slice (Aeneas.Std.Array.make 1#usize [\n      aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]),\n    Aeneas.Std.Array.to_slice left, Aeneas.Std.Array.to_slice right])",
+    "after": "def parentParts (left right : DigestBytes) : Parts :=\n  Aeneas.Std.Array.to_slice (Aeneas.Std.Array.make 4#usize [\n    Aeneas.Std.Array.to_slice (Aeneas.Std.Array.make 1#usize [\n      aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]),\n    Aeneas.Std.Array.to_slice left,\n    Aeneas.Std.Array.to_slice (Aeneas.Std.Array.make 1#usize [\n      aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]),\n    Aeneas.Std.Array.to_slice right])",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "nodeBytes_children",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parentParts",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      }
+    ]
+  },
+  {
+    "class": "ROOT-LAYOUT-SWITCH",
+    "name": "AspisRR84SourceWidths.Signature",
+    "sets": "S1,S2,S3",
+    "before": "def Signature (k : Kind) (a : Bytes) : Prop :=\n  match k with\n  | .leaf => octet a 0 = 16 ∧ a.length % 32 = 2\n  | .node => octet a 0 = 18 ∧ a.length = 65\n  | .initial => octet a 0 = 85 ∧ octet a 13 = 82 ∧ octet a 32 = 84 ∧ 75 ≤ a.length\n  | .reseed => octet a 0 = 85 ∧ a.length = 62\n  | .semantic => octet a 32 = 0 ∧ a.length % 32 = 7\n  | .opening => octet a 32 = 0 ∧ a.length % 32 = 6\n  | .squeeze => octet a 32 = 1 ∧ a.length = 33\n  | .advance => octet a 32 = 2 ∧ a.length = 33\n  | .tagged => octet a 0 = 97 ∧ 2 < octet a 32 ∧ 33 < a.length\n  | .publicDigest => (octet a 0 = 0 ∨ octet a 0 = 1) ∧ a.length % 4 = 0\n  | .binding => octet a 0 = 85 ∧ octet a 13 = 51 ∧ a.length % 4 = 0",
+    "after": "def Signature (k : Kind) (a : Bytes) : Prop :=\n  match k with\n  | .leaf => octet a 0 = 16 ∧ a.length % 32 = 2\n  | .node => octet a 0 = 18 ∧ a.length = 66\n  | .initial => octet a 0 = 85 ∧ octet a 13 = 82 ∧ octet a 32 = 84 ∧ 75 ≤ a.length\n  | .reseed => octet a 0 = 85 ∧ a.length = 62\n  | .semantic => octet a 32 = 0 ∧ a.length % 32 = 7\n  | .opening => octet a 32 = 0 ∧ a.length % 32 = 6\n  | .squeeze => octet a 32 = 1 ∧ a.length = 33\n  | .advance => octet a 32 = 2 ∧ a.length = 33\n  | .tagged => octet a 0 = 97 ∧ 2 < octet a 32 ∧ 33 < a.length\n  | .publicDigest => (octet a 0 = 0 ∨ octet a 0 = 1) ∧ a.length % 4 = 0\n  | .binding => octet a 0 = 85 ∧ octet a 13 = 51 ∧ a.length % 4 = 0",
+    "patch_rows": []
+  },
+  {
+    "class": "ROOT-LAYOUT-SWITCH",
+    "name": "AspisRRObligationConcreteGrammar.nodeAddress",
+    "sets": "S1,S2,S3",
+    "before": "def nodeAddress (left right : State) : Bytes := [0x12] ++ bytes left ++ bytes right",
+    "after": "def nodeAddress (left right : State) : Bytes := [0x12] ++ bytes left ++ [0xFF] ++ bytes right",
+    "patch_rows": []
+  },
+  {
+    "class": "EMISSION-RESTATED",
+    "name": "AspisX1.Funs.aspis_r1_cost_probe.multiproof.merged_level",
+    "sets": "S1",
+    "before": "def aspis_r1_cost_probe.multiproof.merged_level\n  {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)\n  (hash : H) (idx : Array Std.U32 22#usize)\n  (cur : Array (Array Std.U8 32#usize) 22#usize)\n  (nxt : Array (Array Std.U8 32#usize) 22#usize) (n : Std.Usize)\n  (slot : Slice Std.U8) («at» : Std.Usize) :\n  Result ((Option (Std.Usize × Std.Usize)) × (Array Std.U32 22#usize) ×\n    (Array (Array Std.U8 32#usize) 22#usize))\n  := do\n  let index ← if n > 0#usize\n                then Array.index_usize idx 0#usize\n                else ok 0#u32\n  aspis_r1_cost_probe.multiproof.merged_level_loop aspis_coredigestDigest32Inst\n    hash idx cur nxt n slot «at»\n    (Array.make 1#usize [ aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG ])\n    0#usize 0#usize index",
+    "after": "def aspis_r1_cost_probe.multiproof.merged_level\n  {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)\n  (hash : H) (idx : Array Std.U32 22#usize)\n  (cur : Array (Array Std.U8 32#usize) 22#usize)\n  (nxt : Array (Array Std.U8 32#usize) 22#usize) (n : Std.Usize)\n  (slot : Slice Std.U8) («at» : Std.Usize) :\n  Result ((Option (Std.Usize × Std.Usize)) × (Array Std.U32 22#usize) ×\n    (Array (Array Std.U8 32#usize) 22#usize))\n  := do\n  let index ← if n > 0#usize\n                then Array.index_usize idx 0#usize\n                else ok 0#u32\n  aspis_r1_cost_probe.multiproof.merged_level_loop aspis_coredigestDigest32Inst\n    hash idx cur nxt n slot «at»\n    (Array.make 1#usize [ aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG ])\n    (Array.make 1#usize [ aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP ])\n    0#usize 0#usize index",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop [inadvertent restage, detected by hash audit]",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisX1.Funs",
+        "declaration": "aspis_r1_cost_probe.multiproof.merged_level_loop",
+        "class": "EMISSION-SWITCH",
+        "patch file": "patches/AspisX1.Funs.patch"
+      }
+    ]
+  },
+  {
+    "class": "ROOT-LAYOUT-SWITCH",
+    "name": "BinMerkleNodeCodec.readChildren",
+    "sets": "S1,S2,S3",
+    "before": "def readChildren (input : List Byte) : Children :=\n  fun child byte => (input[1 + child.val * 32 + byte.val]?).getD 0",
+    "after": "def readChildren (input : List Byte) : Children :=\n  fun child byte => (input[1 + child.val * 33 + byte.val]?).getD 0",
+    "patch_rows": []
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRR317Mismatch.replay_node_prefix_mismatch",
+    "sets": "S2",
+    "before": "theorem replay_node_prefix_mismatch :\n    let H := AspisRefine.HonestCausalSchedule.H\n    let old := AspisRR.Fixed.nodeAddress 0 0\n    let sep := AspisRR.RoundKS9.nodeC 0xFF (0 : State) 0\n    let p : OriginProgram State := .ask old (fun v => .done v)\n    originEval H (replayOrigin [(sep,H sep)] p) ≠\n      originEval H (replayOrigin [(old,H old)] p)",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRR317Mismatch",
+        "declaration": "replay_node_prefix_mismatch",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRR317Mismatch.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "3cc3494a7c51a14101861109300d8df16ffc2bce"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS110Fixture.honest_oracle_node_mismatch",
+    "sets": "S2",
+    "before": "theorem honest_oracle_node_mismatch :\n    HonestCausalSchedule.H (AspisRR.RoundKS9.nodeC 0xFF (0 : State) 0) ≠\n      HonestCausalSchedule.H (AspisRR.Fixed.nodeAddress 0 0)",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRKS110Fixture",
+        "declaration": "separated_zero_answer",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS110Fixture.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRKS110Fixture",
+        "declaration": "honest_oracle_node_mismatch",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS110Fixture.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "54047264ce5432c7b83b536d3f74bf3f99f041b9"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS110Fixture.separated_zero_answer",
+    "sets": "S2",
+    "before": "theorem separated_zero_answer :\n    HonestCausalSchedule.H (AspisRR.RoundKS9.nodeC 0xFF (0 : State) 0) =\n      HonestOracle.code 0xFF",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRKS110Fixture",
+        "declaration": "separated_zero_answer",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS110Fixture.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRKS110Fixture",
+        "declaration": "honest_oracle_node_mismatch",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS110Fixture.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "54047264ce5432c7b83b536d3f74bf3f99f041b9"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS6Witness.node_class_inhabited",
+    "sets": "S2",
+    "before": "theorem node_class_inhabited :\n    ∃ (T : Table Bytes State) (c : BinMerkle32Path.Children),\n      c 0 ⟨31, by norm_num⟩ = 0 ∧ (c 1 ⟨0, by norm_num⟩).val = 161 ∧\n        AspisRows40.FinalStarts.decFinal (BinMerkle32Path.nodeInput c) T ≠ none",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "witnessChildren",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "witnessChildren_spec",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "node_class_inhabited",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "f0dd23b785ecdd61346c2aabad38afe580281afa"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS6Witness.witnessChildren",
+    "sets": "S2",
+    "before": "def witnessChildren : BinMerkle32Path.Children",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "witnessChildren",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "witnessChildren_spec",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "node_class_inhabited",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "f0dd23b785ecdd61346c2aabad38afe580281afa"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS6Witness.witnessChildren_spec",
+    "sets": "S2",
+    "before": "theorem witnessChildren_spec :\n    witnessChildren 0 ⟨31, by norm_num⟩ = 0 ∧ witnessChildren 1 ⟨0, by norm_num⟩ = p.lbl 1 ∧\n      BinMerkle32Path.nodeInput witnessChildren = bytes x1 ++ [0, p.lbl 1] ++ d1",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "witnessChildren",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "witnessChildren_spec",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRKS6Witness",
+        "declaration": "node_class_inhabited",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRKS6Witness.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "f0dd23b785ecdd61346c2aabad38afe580281afa"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt11Node.nodeInputsPT_eq_map",
+    "sets": "S3",
+    "before": "theorem nodeInputsPT_eq_map (τ : Fin 256) (a : Nat → Bytes) (t : Table Bytes State) :\n    ∀ (tree : Round176.HashTree) (s : PartialTree.Samples a t tree),\n      nodeInputsPT τ a t tree s = (nodeInputsP a t tree s).map (swapHead τ)",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt11Node",
+        "declaration": "nodeInputsPT_eq_map",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt11Node.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt11Node",
+        "declaration": "nodeHit_partialT",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/E-S3-AspisRRSalt11Node.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt11Node",
+        "declaration": "nodeInputsPT_eq_map",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt11Node.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt11Node",
+        "declaration": "nodeHit_partialT",
+        "class": "LAYOUT-ARITHMETIC",
+        "patch file": "patches/E-S3-AspisRRSalt11Node.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "903bc93e981535168a253e78b78f7f40e2fc2044"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt11TreeT.logT_default",
+    "sets": "S2,S3",
+    "before": "theorem logT_default (a : Nat → Bytes) (t : Table Bytes State) (tree : Round176.HashTree)\n    (s : PartialTree.Samples a t tree) :\n    logT 0x12 a t tree s = PartialTree.log a t tree s",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRSalt11TreeT",
+        "declaration": "programT_default;logT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRSalt11TreeT.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt11TreeT",
+        "declaration": "programT_default;logT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt11TreeT.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt11TreeT",
+        "declaration": "programT_default;logT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt11TreeT.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "903bc93e981535168a253e78b78f7f40e2fc2044"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt11TreeT.programT_default",
+    "sets": "S2,S3",
+    "before": "theorem programT_default (leafAddress : Nat → Bytes) (tree : Round176.HashTree) :\n    programT 0x12 leafAddress tree = Round176.HashTree.program leafAddress tree",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRSalt11TreeT",
+        "declaration": "programT_default;logT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRSalt11TreeT.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt11TreeT",
+        "declaration": "programT_default;logT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt11TreeT.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt11TreeT",
+        "declaration": "programT_default;logT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt11TreeT.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "903bc93e981535168a253e78b78f7f40e2fc2044"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt34Tree.build_default",
+    "sets": "S3",
+    "before": "theorem build_default (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (root : State) (n i off : Nat) :\n    build 0x12 σ base K root n i off = indexedBuild σ base K root n i off",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "3611a2a88ad2cc42d6c18bd853242424c19b56bf"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt34Tree.events_default",
+    "sets": "S3",
+    "before": "theorem events_default (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (root : State) (n i off : Nat) :\n    events 0x12 .C1 σ base K root n i off = indexedEvents σ base K root n i off",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "3611a2a88ad2cc42d6c18bd853242424c19b56bf"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt34Tree.program_default",
+    "sets": "S3",
+    "before": "theorem program_default (σ : Leaf → Nat → State) (base : Leaf) (n i : Nat) :\n    program 0x12 σ base n i = indexedProgram σ base n i",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "3611a2a88ad2cc42d6c18bd853242424c19b56bf"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt34Tree.run_default",
+    "sets": "S3",
+    "before": "theorem run_default (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (n : Nat) :\n    run 0x12 .C1 .C1 σ base K n = indexedRun σ base K n",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "3611a2a88ad2cc42d6c18bd853242424c19b56bf"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt34Tree.value_default",
+    "sets": "S3",
+    "before": "theorem value_default (σ : Leaf → Nat → State) (base : Leaf) (K : Bytes → State) (n i : Nat) :\n    value 0x12 σ base K n i = indexedValue σ base K n i",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt34Tree.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt34Tree",
+        "declaration": "value_default;program_default;build_default;events_default;run_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt34Tree.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "3611a2a88ad2cc42d6c18bd853242424c19b56bf"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt35Events.default_reads",
+    "sets": "S3",
+    "before": "theorem default_reads (x : Public) (e : TreeEvent) (old : SEvent)\n    (h : e.toDefault = some old) : e.reads = allReads x old.erase",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt35Events",
+        "declaration": "default_reads",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt35Events.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt35Events",
+        "declaration": "default_reads",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt35Events.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt35Events",
+        "declaration": "default_reads",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt35Events.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt35Events",
+        "declaration": "default_reads",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt35Events.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "6b531328aa5b8678d3e52bd3c829c4c308a3b586"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt44Projection.projected_reads",
+    "sets": "S3",
+    "before": "theorem projected_reads (x : Public) (es : List TreeEvent)\n    (projectable : ∀ e ∈ es, ∃ old, e.toDefault = some old) :\n    allReads x ((es.filterMap TreeEvent.toDefault).flatMap SEvent.erase) =\n      es.flatMap TreeEvent.reads",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt44Projection",
+        "declaration": "projected_reads;projected_stage_consistent",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt44Projection.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt44Projection",
+        "declaration": "projected_reads;projected_stage_consistent",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt44Projection.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt44Projection",
+        "declaration": "projected_reads;projected_stage_consistent",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt44Projection.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt44Projection",
+        "declaration": "projected_reads;projected_stage_consistent",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt44Projection.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "d73ba94ffc2b1a2eb8ab5b703df5ad944f933340"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt44Projection.projected_stage_consistent",
+    "sets": "S3",
+    "before": "theorem projected_stage_consistent (D : R3Data) (tape : RTape) (h : History)\n    (m : Nat) (y : Yc) (c : State) (id : CommitmentId) (root : State)\n    (K : Bytes → State) (n i off : Nat) (x : Public) (r : SRun)\n    (projectable : ∀ e ∈ treeEvents D.tag (famT (stageFamily y)) id\n      (stageLeaf D tape h m y c id root K) K n i off,\n      ∃ old, e.toDefault = some old)\n    (events : r.events = (treeEvents D.tag (famT (stageFamily y)) id\n      (stageLeaf D tape h m y c id root K) K n i off).filterMap TreeEvent.toDefault) :\n    ∀ av ∈ allReads x r.erase.events, av.2 = K av.1",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt44Projection",
+        "declaration": "projected_reads;projected_stage_consistent",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt44Projection.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt44Projection",
+        "declaration": "projected_reads;projected_stage_consistent",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt44Projection.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt44Projection",
+        "declaration": "projected_reads;projected_stage_consistent",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt44Projection.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt44Projection",
+        "declaration": "projected_reads;projected_stage_consistent",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt44Projection.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "d73ba94ffc2b1a2eb8ab5b703df5ad944f933340"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt45Reads.default_tree_reads",
+    "sets": "S3",
+    "before": "theorem default_tree_reads (family : Tree) (id : CommitmentId)\n    (leaf : Nat → Leaf) (K : Bytes → State) (n i off : Nat) (x : Public) :\n    allReads x ((treeEvents 0x12 family id leaf K n i off).filterMap\n      TreeEvent.toDefault |>.flatMap SEvent.erase) =\n      (treeEvents 0x12 family id leaf K n i off).flatMap TreeEvent.reads",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt45Reads",
+        "declaration": "default_tree_reads",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt45Reads.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt45Reads",
+        "declaration": "default_tree_reads",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt45Reads.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt45Reads",
+        "declaration": "default_tree_reads",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt45Reads.patch"
+      },
+      {
+        "set": "S2",
+        "module": "AspisRRSalt45Reads",
+        "declaration": "default_tree_reads",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/F-S2-AspisRRSalt45Reads.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "af371bc8b2e8c9f53b47caa1c6bcbfb569e6c232"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt68Terminal.terminal_old",
+    "sets": "S3",
+    "before": "theorem terminal_old : terminal (nodeAddrT 0x12) = AspisR33.dV_aspisR33",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt68Terminal",
+        "declaration": "terminal_old",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt68Terminal.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt68Terminal",
+        "declaration": "terminal_old",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt68Terminal.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "e44fbbb627719f61d1ad9026f347f56ccdd4b41a"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt68Visit.old_installed",
+    "sets": "S3",
+    "before": "theorem old_installed {n : Nat} (D : R3Data) (tape : RTape) (C : CampN n)\n    (dec : LiteralByteProtocol.Decoder) :\n    genI (nodeAddrT 0x12) D tape C dec = genR3I (nodeAddrT 0x12) D tape C dec",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S3",
+        "module": "AspisRRSalt68Visit",
+        "declaration": "old_installed",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt68Visit.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt68Visit",
+        "declaration": "old_installed",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt68Visit.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "e44fbbb627719f61d1ad9026f347f56ccdd4b41a"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt9Trees.famLogT_default",
+    "sets": "S2,S3",
+    "before": "theorem famLogT_default (f : Nat) (pay : Nat → Bytes) (σ : Nat → State) (K : Bytes → State) :\n    ∀ n i, famLogT 0x12 f pay σ K n i = famLog f pay σ K n i",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRSalt9Trees.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt9Trees.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt9Trees.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "c7198a92811bd25bdde09e0357d8c4abf9f42d4a"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt9Trees.famValueT_default",
+    "sets": "S2,S3",
+    "before": "theorem famValueT_default (f : Nat) (pay : Nat → Bytes) (σ : Nat → State) (K : Bytes → State) :\n    ∀ n i, famValueT 0x12 f pay σ K n i = famValue f pay σ K n i",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRSalt9Trees.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt9Trees.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt9Trees.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "c7198a92811bd25bdde09e0357d8c4abf9f42d4a"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt9Trees.nodeAddrT_default",
+    "sets": "S2,S3",
+    "before": "theorem nodeAddrT_default (l r : State) : nodeAddrT 0x12 l r = Fixed.nodeAddress l r",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRSalt9Trees.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt9Trees.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt9Trees.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "c7198a92811bd25bdde09e0357d8c4abf9f42d4a"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt9Trees.treeLogT_default",
+    "sets": "S2,S3",
+    "before": "theorem treeLogT_default (h : S.nodeTag = 0x12) (t : S.Tape) (H : Bytes → State)\n    (m k f : Nat) : S.treeLogT t H m k f = S.toCampaignShape3.treeLog t H m k f",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "set": "S2",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S2-AspisRRSalt9Trees.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt9Trees.patch"
+      },
+      {
+        "set": "S3",
+        "module": "AspisRRSalt9Trees",
+        "declaration": "nodeAddrT_default;famValueT_default;famLogT_default;treeLogT_default",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/E-S3-AspisRRSalt9Trees.patch"
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "c7198a92811bd25bdde09e0357d8c4abf9f42d4a"
+  },
+  {
+    "class": "EMISSION-RESTATED-SAME-PRINTED-HEAD",
+    "name": "AspisMerkleNodes.parent_frame",
+    "sets": "S1",
+    "before": "theorem parent_frame (left right : State) :\n    flatten (parentParts (bytesOf left) (bytesOf right)) =\n      nodeInput (children left right)",
+    "after": "theorem parent_frame (left right : State) :\n    flatten (parentParts (bytesOf left) (bytesOf right)) =\n      nodeInput (children left right)",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "nodeBytes_children",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parentParts",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED-SAME-PRINTED-HEAD",
+    "name": "AspisMerkleNodes.parent_refines",
+    "sets": "S1",
+    "before": "theorem parent_refines (H : Oracle) (left right : State) (old : DigestBytes) :\n    (dig H).digest_into () (parentParts (bytesOf left) (bytesOf right)) old =\n      .ok (bytesOf (H (nodeInput (children left right))))",
+    "after": "theorem parent_refines (H : Oracle) (left right : State) (old : DigestBytes) :\n    (dig H).digest_into () (parentParts (bytesOf left) (bytesOf right)) old =\n      .ok (bytesOf (H (nodeInput (children left right))))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "nodeBytes_children",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parentParts",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED-SAME-PRINTED-HEAD",
+    "name": "AspisMerkleNodes.parent_deployed_refines",
+    "sets": "S1",
+    "before": "theorem parent_deployed_refines (H : Oracle)\n    (runtime : AspisContracts.RuntimeSha256Value.digest H)\n    (left right : State) (old : DigestBytes) :\n    SolanaDigest.Insts.Aspis_coreDigestDigest32.digest_into ()\n      (parentParts (bytesOf left) (bytesOf right)) old =\n      .ok (bytesOf (H (nodeInput (children left right))))",
+    "after": "theorem parent_deployed_refines (H : Oracle)\n    (runtime : AspisContracts.RuntimeSha256Value.digest H)\n    (left right : State) (old : DigestBytes) :\n    SolanaDigest.Insts.Aspis_coreDigestDigest32.digest_into ()\n      (parentParts (bytesOf left) (bytesOf right)) old =\n      .ok (bytesOf (H (nodeInput (children left right))))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "nodeBytes_children",
+        "class": "OLD-STATEMENT-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parentParts",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_frame",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleNodes",
+        "declaration": "parent_deployed_refines",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleNodes.patch"
+      }
+    ]
+  },
+  {
+    "class": "EMISSION-RESTATED-SAME-PRINTED-HEAD",
+    "name": "AspisMerkleLevelBody.parent_refines_bytes",
+    "sets": "S1",
+    "before": "theorem parent_refines_bytes (H : Oracle) (left right old : DigestBytes) :\n    (dig H).digest_into () (parentParts left right) old =\n      .ok (bytesOf (H (AspisR1.BinMerkle32Path.nodeInput\n        (AspisR1.OracleDecisionMultiTree.children (stateOf left) (stateOf right)))))",
+    "after": "theorem parent_refines_bytes (H : Oracle) (left right old : DigestBytes) :\n    (dig H).digest_into () (parentParts left right) old =\n      .ok (bytesOf (H (AspisR1.BinMerkle32Path.nodeInput\n        (AspisR1.OracleDecisionMultiTree.children (stateOf left) (stateOf right)))))",
+    "patch_rows": [
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "parent_refines_bytes",
+        "class": "LEGACY-REMOVED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "parent_refines_bytes",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_loop_unfold",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_body_finish",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      },
+      {
+        "set": "S1",
+        "module": "AspisMerkleLevelBody",
+        "declaration": "level_loop_finish",
+        "class": "EMISSION-RESTATED",
+        "patch file": "patches/AspisMerkleLevelBody.patch"
+      }
+    ]
+  },
+  {
+    "class": "LEGACY-DEPENDENT-REMOVAL",
+    "name": "AspisRRSalt44Received.projected_visit_received",
+    "sets": "branch",
+    "before": "theorem projected_visit_received {Tape Seed : Type}\n    (sample : Nat → Seed → Program Bytes State Public)\n    (code : Seed → Public → History → Program Bytes State (JointCall Tape))\n    (nc pc : Nat → Seed) (adv : Adversary) (dec : LiteralByteProtocol.Decoder)\n    (H : Bytes → State) (v : Invocation Tape)\n    (hv : v ∈ (run H (VisitTrace.experiment dec AspisR33.dV_aspisR33\n      (VisitTrace.game sample code nc pc adv 0 [] [] 0 Round168.Fixed.initial))).2.2.2)\n    (D : R3Data) (tape : RTape) (m : Nat) (y : Yc) (c : State)\n    (id : CommitmentId) (root : State) (x : Public) (r : SRun) (n i off j k : Nat)\n    (projectable : ∀ e ∈ treeEvents D.tag (famT (stageFamily y)) id\n      (stageLeaf D tape v.history m y c id root H) H n i off,\n      ∃ old, e.toDefault = some old)\n    (events : r.events = (treeEvents D.tag (famT (stageFamily y)) id\n      (stageLeaf D tape v.history m y c id root H) H n i off).filterMap TreeEvent.toDefault) :\n    let l := stageLeaf D tape v.history m y c id root H k\n    Round50.receivedAt x v.history r j l.address (H l.address) = l.label",
+    "after": "[removed]",
+    "patch_rows": [],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "d73ba94ffc2b1a2eb8ab5b703df5ad944f933340"
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRSalt94Terminal.missingLabel_old",
+    "sets": "S3",
+    "before": "theorem missingLabel_old (D : LiteralByteProtocol.Decoder) (z : Round56.Observation) :     missingLabel (nodeAddrT 0x12) D z ↔ Round64.MissingLabelSHA2 D z",
+    "after": "[removed]",
+    "patch_rows": [
+      {
+        "module": "AspisRRSalt94Terminal",
+        "declaration": "missingLabel_old",
+        "class": "LEGACY-REMOVED",
+        "lines changed": "7",
+        "statement changed": "yes",
+        "old statement head": "theorem missingLabel_old (D : LiteralByteProtocol.Decoder) (z : Round56.Observation) :     missingLabel (nodeAddrT 0x12) D z ↔ Round64.MissingLabelSHA2 D z",
+        "new statement head": "[removed]",
+        "set": "S3",
+        "patch file": "patches/F-S3-AspisRRSalt94Terminal.patch",
+        "operation provenance": ""
+      }
+    ],
+    "last_containing_commit": "0cd1979c508325a085920011a4bc39b3455a7072",
+    "last_source_commit": "a0e61e987b828eeb8111988c28020d5ec3890731"
+  }
+]
