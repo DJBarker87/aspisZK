@@ -69,7 +69,7 @@ theorem submission_shared_prefix (node : NodeAddress) {n k : Nat} (tape : Nat �
   | call S CL w =>
     have eq : v = w := List.mem_singleton.mp vmem
     subst w
-    obtain ⟨before,between,preEq⟩ := List.mem_split bmem
+    obtain ⟨before,between,preEq⟩ := List.append_of_mem bmem
     have fullSplit : blocks node tape C D d H = before ++ KBlk.call S CL v ::
         (between ++ KBlk.sub L inp ok V :: post) := by
       simpa only [preEq,List.append_assoc,List.cons_append] using split
@@ -106,10 +106,10 @@ theorem submission_leaf_read (node : NodeAddress) {n k : Nat} (tape : Nat → St
     Semantics.LeafRead node (submissionObservation pre L V inp ok) v event t l := by
   have coordinate := commit_coordinate node v.publicInput v.history v.call.privateRun
     event t l fallback pole commit origin atEvent received
-  obtain ⟨tail,prefix⟩ := submission_shared_prefix node tape C D d H pre post L V inp ok split v member
+  obtain ⟨tail,logPrefix⟩ := submission_shared_prefix node tape C D d H pre post L V inp ok split v member
   refine ⟨fallback,pole,commit,origin,atEvent,received,?_⟩
   change (submissionObservation pre L V inp ok).1[Semantics.readOffset node v event]? = _
-  rw [prefix,List.getElem?_append_left (List.getElem?_eq_some_iff.mp coordinate).1]
+  rw [logPrefix,List.getElem?_append_left (List.getElem?_eq_some_iff.mp coordinate).1]
   exact coordinate
 
 #print axioms blocksAt_call_after
