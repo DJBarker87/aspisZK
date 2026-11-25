@@ -206,3 +206,12 @@ Operational note: the read-only closure checker and source-export validation
 were launched concurrently once; their git reads overlapped. No git writes
 or Lean jobs overlapped, and neither check was repeated. Subsequent git steps
 are serialized. This does not change the resource-pause reason.
+
+Lead continuation, 25 November: U5 capacity restored by lead-side hard-linking;
+read-only preflight reports 73467796 KiB free (floor 65011712 KiB), with no live
+certificate controller. The lead confirms compiling all 51 additional selected
+soundness prerequisites exactly as MANIFEST-cert-prereqs.tsv pins them; no
+privacy source substitution. Keep the 14 proposed relabels for the selection
+owner in SELECTION-UPDATES-cert.tsv. Resume with CERT_ROUND=cert-resume1,
+retaining seven accepted objects/receipts and the unattempted cert-0008 target.
+The completed first-walk and source-closure checks must not repeat unchanged.
