@@ -13,6 +13,7 @@ open Round50 (TreeBuild)
 open OraclePortStoredExperimentC4
 attribute [local instance] Classical.propDecidable
 
+open AspisRR.ReadScope
 open Round84 (SourcePublic)
 open Round89 (cellCount)
 
@@ -127,7 +128,10 @@ theorem published_classified (node : NodeAddress)
   have wf : HonestCodeWellFormed node (publishedCode node σ base) := by
     intro seed x h H
     simp only [publishedCode,published_eval]
-    have tree := (wellformed_result node x h _ _).mpr (old.1.1.1.1 seed x h H).2
+    have tree := (wellformed_result node x h _
+      (some (Round155.proofInput x (Round163Core.rootOf σ 18
+        (eval (complete h.table H) (codeAt node σ base 18 seed x h)).2.privateRun)))).mpr
+      (old.1.1.1.1 seed x h H).2
     exact ⟨tree_implies_commit node x h _ tree,tree⟩
   refine ⟨⟨⟨⟨wf,?_⟩,?_⟩,?_⟩,published_reads_classified node width head σ base⟩
   · intro seed x h H
