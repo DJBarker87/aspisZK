@@ -27,12 +27,12 @@ theorem derivation_prefix_map {N : Nat} (derive : Fin N → Bytes)
 
 /-- Histories are joined at the view interface, without inspecting a tree. -/
 theorem history_join (old fresh tree tree' : View Bytes State State)
-    (prefix prefix' : List (Bytes × State))
+    (beforeOld beforeNew : List (Bytes × State))
     (change rename : Bytes × State → Bytes × State)
-    (ho : old = (prefix ++ tree.1, tree.2))
-    (hn : fresh = (prefix' ++ tree'.1, tree'.2))
+    (ho : old = (beforeOld ++ tree.1, tree.2))
+    (hn : fresh = (beforeNew ++ tree'.1, tree'.2))
     (ht : tree' = (tree.1.map rename, tree.2))
-    (hp : prefix.map change = prefix') (hm : tree.1.map change = tree.1.map rename) :
+    (hp : beforeOld.map change = beforeNew) (hm : tree.1.map change = tree.1.map rename) :
     fresh = (old.1.map change, old.2) := by
   rw [ho, hn, ht]
   simp only [List.map_append, hp, hm]
