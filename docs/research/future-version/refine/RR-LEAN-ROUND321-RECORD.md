@@ -46,4 +46,6 @@ V5 performed last, compile-free; `RR-LEAN-ROUND321-SCOPE.md` audits the proved c
 
 Stopped within V2 after the concrete genNK honest-visit read classifier. Next: complete the retained honest/provider/authentication joins, then V3's freshness equivalence and sum, then V4. The real program and any bit figure are out of scope.
 
+landing check exits 0.
+
 Status: target not yet established.
