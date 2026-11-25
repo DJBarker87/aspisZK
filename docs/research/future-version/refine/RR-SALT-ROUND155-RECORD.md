@@ -66,4 +66,6 @@ No Rust inspection was repeated and no new Rust-source statement is made. The ac
 
 Stopped within R1 at the actual invocation/visibility attachment. R2 dropped as unused; M3-M6 undelivered as specified above.
 
+landing check exits 0.
+
 Status: target not yet established.
