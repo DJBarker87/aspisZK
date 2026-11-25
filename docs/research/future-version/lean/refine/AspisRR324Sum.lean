@@ -26,15 +26,15 @@ theorem prefixScore_entries {Coins : Type} (roots : DrawsObserver SRun)
   induction bs generalizing pre with
   | nil => rfl
   | cons b bs ih =>
-      cases b <;> simp only [Round273.prefixScore,entries,KBlk.isSub,blockFresh,
-        Bool.false_eq_true,Bool.true_eq_true,ite_false,ite_true,Nat.zero_add,List.map_cons,List.sum_cons,ih]
+      cases b <;> simp only [Round273.prefixScore,entries,KBlk.isSub,
+        Bool.false_eq_true,ite_false,ite_true,Nat.zero_add,List.map_cons,List.sum_cons,ih] <;> rfl
 
 /-- The two projections retain every indexed entry, including duplicates. -/
 theorem zip_entry_projections (es : List (List (Invocation SRun) × RunView)) :
     (es.map Prod.fst).zip (es.map Prod.snd) = es := by
   induction es with
   | nil => rfl
-  | cons e es ih => simp only [List.map_cons,List.zip_cons_cons,ih]; rfl
+  | cons e es ih => simp only [List.map_cons,List.zip_cons_cons,ih]
 
 /-- The summed comparison is an equality for any explicit extractor event and observer. -/
 theorem blockFreshScore_campaign {Coins : Type} (roots : DrawsObserver SRun)
