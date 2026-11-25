@@ -5,7 +5,7 @@ noncomputable section
 namespace AspisRR.RoundSalt144
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
-open AspisV8PairedCommitment PVSim.Round23.Provenance
+open FS FS2 AspisV8PairedCommitment PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 variable {I A O : Type} [DecidableEq I] [Fintype A] [Nonempty A]
@@ -18,6 +18,7 @@ def rekey (e : I ≃ I) : Program I A O → Program I A O
 def rekeyView (e : I ≃ I) (v : View I A O) : View I A O :=
   (v.1.map (fun av => (e av.1,av.2)),v.2)
 
+omit [Fintype A] [Nonempty A] in
 theorem put_rekey (e : I ≃ I) (t : Table I A) (i : I) (a : A) :
     put (t ∘ e.symm) (e i) a = (put t i a) ∘ e.symm := by
   funext j
@@ -40,11 +41,9 @@ theorem lazy_rekey (e : I ≃ I) (p : Program I A O) (t : Table I A)
     simp only [rekey, lazyMean, Function.comp_apply, e.symm_apply_apply]
     cases hit : t i with
     | some a =>
-      simp only [hit]
       simpa only [rekeyView, List.map_cons] using
         ih a t (fun v => score ((e i,a)::v.1,v.2))
     | none =>
-      simp only [hit]
       apply mean_congr
       intro a
       rw [put_rekey]
@@ -63,7 +62,8 @@ theorem lazy_rekey_back (e : I ≃ I) (p : Program I A O) (t : Table I A)
     cases v with
     | mk log out =>
       simp only [rekeyView, List.map_map, Function.comp_def, e.symm_apply_apply]
-      exact congrArg (fun l => (l,out)) (List.map_id' (fun av => rfl))
+      change (log.map id,out) = (log,out)
+      rw [List.map_id]
   rw [h]
 
 theorem install_rekey {N : Nat} (e : I ≃ I) (derive : Fin N → I)
