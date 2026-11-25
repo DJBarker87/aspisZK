@@ -44,6 +44,15 @@ private theorem joined_at (p : Program Bytes State (Observation × Run))
       ((fun k => (eval H (ps k)).2),(eval H p).2.1.2,(eval H p).2.2) := by
   simp only [joined,eval_bind,collect_at,eval]
 
+private theorem selected_core (p q : Program Bytes State (Observation × Run))
+    (ps : Fin 8 → Program Bytes State Built) (k : Fin 8) (H : Bytes → State)
+    (build : (eval H q).2.1.1 = (eval H (ps k)).2)
+    (tail : (eval H p).2.1.2 = (eval H q).2.1.2)
+    (runs : (eval H p).2.2 = (eval H q).2.2) :
+    selected (eval H (joined p ps)).2 k = (eval H q).2 := by
+  rw [joined_at]
+  exact Prod.ext (Prod.ext build.symm tail) runs
+
 /-- A common oracle experiment for all selected coordinates of ONE call.
 The actual END prefix executes once; the eight diagnostics follow it. -/
 def jointEnd {Private : Type} {n : Nat} (D : OrderedData Private)
@@ -60,20 +69,13 @@ theorem joint_selected_at {Private : Type} {n : Nat} (D : OrderedData Private)
     (post : Reply → Program Bytes State Input) (dec : LiteralByteProtocol.Decoder) :
     selected (eval H (jointEnd D s m post dec)).2 k =
       (eval H (endObservation D s m k post dec)).2 := by
-  rw [jointEnd,joined_at]
-  dsimp only [selected]
-  have old := end_diagnostic_fields D s m 0 H post dec
-  have current := end_diagnostic_fields D s m k H post dec
-  have runs := (end_prefix_at D s m 0 H post dec).1.trans
-    (end_prefix_at D s m k H post dec).1.symm
-  generalize h0 : eval H (endObservation D s m 0 post dec) = e0 at old runs ⊢
-  generalize hk : eval H (endObservation D s m k post dec) = ek at current runs ⊢
-  generalize hb : eval H (forcedBuild D m.val (tapeOf s m.val) k.val) = b at current ⊢
-  apply Prod.ext
-  · apply Prod.ext
-    · exact (congrArg Prod.fst current).symm
-    · exact (congrArg Prod.snd old).trans (congrArg Prod.snd current).symm
-  · exact runs
+  exact selected_core (endObservation D s m 0 post dec)
+    (endObservation D s m k post dec)
+    (fun j => forcedBuild D m.val (tapeOf s m.val) j.val) k H
+    (congrArg Prod.fst (end_diagnostic_fields D s m k H post dec))
+    ((congrArg Prod.snd (end_diagnostic_fields D s m 0 H post dec)).trans
+      (congrArg Prod.snd (end_diagnostic_fields D s m k H post dec)).symm)
+    ((end_prefix_at D s m 0 H post dec).1.trans (end_prefix_at D s m k H post dec).1.symm)
 
 #print axioms joint_selected_at
 end AspisRR.RoundSalt152
