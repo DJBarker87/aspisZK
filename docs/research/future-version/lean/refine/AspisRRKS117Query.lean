@@ -45,8 +45,9 @@ theorem query_endpoint_before {M Cv : Type} {L : Nat} (p : Params M Cv L)
   have advanceOrder : ∀ j, j < 8 → Before tr a (advanceA p (s j)).toBytes := by
     intro j hj
     induction j with
-    | zero => exact prefix_before iv H tr Q consistent budget clean _ _ ra (reads 0 (by omega))
-        (AspisRR.RoundKS112.advance_target p (H a))
+    | zero =>
+      exact prefix_before iv H tr Q consistent budget clean _ _ ra (reads 0 (by omega))
+          (AspisRR.RoundKS112.advance_target p (H a))
     | succ j ih =>
       exact before_trans tr (ih (by omega))
         (prefix_before iv H tr Q consistent budget clean _ _ (reads j (by omega))
@@ -91,7 +92,7 @@ theorem query_before_rho (D : LiteralByteProtocol.Decoder) (P : Prover)
     have entry : frame D P H 31 = a.toBytes := by
       unfold AspisRR.RoundKS115.frame
       rw [AspisRR.RoundKS71R33.frame_eq40 separatedNode D P H 31 (by omega)]
-      change (firstCell (LiteralByteSampler.samp 31 _ _)).getD [] = _
+      change (firstCell (LiteralByteSampler.samp 31 (rowPrefix D P H 31) ((input P H).proof 31))).getD [] = _
       rw [sampler]
       rfl
     have reads := AspisRR.RoundKS114.accepted_path_and_transcript_reads D P H ha
@@ -99,7 +100,7 @@ theorem query_before_rho (D : LiteralByteProtocol.Decoder) (P : Prover)
         (eval H (HitMass.original D (decision separatedNode) P)).1
         (advanceA p (QuerySampler.state p (fun x => H x.toBytes) (H a.toBytes) j)).toBytes := by
       apply AspisRR.RoundKS71R33.chain_reads40 separatedNode D P H 31 (by omega)
-      change _ ∈ (eval H (LiteralByteSampler.samp 31 _ _).toProgram).1.map Prod.fst
+      change _ ∈ (eval H (LiteralByteSampler.samp 31 (rowPrefix D P H 31) ((input P H).proof 31)).toProgram).1.map Prod.fst
       rw [sampler, mapped_eval]
       have mem := (QuerySamplerBridge.reads_pairs p (fun x => H x.toBytes) a
         UnifiedSampler.liftQuery j hj).2
@@ -113,7 +114,9 @@ theorem query_before_rho (D : LiteralByteProtocol.Decoder) (P : Prover)
       change UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix
         ((rowPrefix D P H 31).ext ((input P H).proof 31)
           (eval H (LiteralByteSampler.samp 31 _ _).toProgram).2)) = _
-      rw [LiteralTranscript.erasePrefix_ext, UnifiedSampler.stateOf_ext, sampler, mapped_eval,
+      rw [LiteralTranscript.erasePrefix_ext, UnifiedSampler.stateOf_ext]
+      change (eval H (LiteralByteSampler.samp 31 (rowPrefix D P H 31) ((input P H).proof 31)).toProgram).2.2 = _
+      rw [sampler, mapped_eval,
         QuerySamplerBridge.output]
       rfl
     rw [entry]
