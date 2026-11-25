@@ -121,6 +121,8 @@ Files changed by class: `{"EMISSION": 2, "EMISSION-RESTATED": 4, "EMISSION-RESTA
 
 Generated declaration inventory. Input hashes: `{"F-PATCHES.tsv": "e224d202c5e891d207830e8207ae68e219b3e07fec3053f89c58166dfb461f91", "PATCHES.tsv": "1e12d763aa63cfd86956139e7d447013e11e85c7e8427a697beb269913f1bfa6", "SUMMARY-E.md": "b315a54e2d755baa55cc45fd0d02eb8667c5d95bd58c1563ba482961cd236609"}`. PATCHES.tsv/F-PATCHES.tsv identify operation history; the Complete declaration inventory determines the final before/after pairs, avoiding classification of temporarily removed then restored declarations as final removals. DECLARATIONS.json carries the patch-row provenance.
 
+Landing checks: review_landing.py returned exit 0 at `34637f9765083598db3144d8087e837eac295bcb`; no unsound constructs, raised limits, identifier hits, binary identifier hits or coauthor trailers. All 60 changed Lean hashes have exit-0 evidence entries, of which 59 are inherited scratch fingerprint evidence. The generic review did not credit environment-specific X20/X21 or bind-first entries; its heuristic does not replace this lane's stated evidence method and limits. The separate pre-push identifier check ran un-piped and returned exit 0 with zero file or commit-message hits. Manifest recomputation and git diff --check passed. CHECKS.json records these results.
+
 ## ADDED-EMISSION-RESTATED — S1 — AspisX1.Funs.aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP
 
 Before:
