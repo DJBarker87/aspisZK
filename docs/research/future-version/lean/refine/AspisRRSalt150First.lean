@@ -21,11 +21,11 @@ def hasThree (d a b : Bytes) (log : List (Bytes × State)) : Prop :=
 restricted. The next input is tested before its answer is obtained. -/
 theorem first_three (d a b : Bytes) (log : List (Bytes × State))
     (hit : hasThree d a b log) :
-    ∃ q, q < log.length ∧ ¬ hasThree d a b (log.take q) ∧
-      ((log[q]?).map Prod.fst |>.getD []) = d ∨
-    ∃ q, q < log.length ∧ ¬ hasThree d a b (log.take q) ∧
+    (∃ q, q < log.length ∧ ¬ hasThree d a b (log.take q) ∧
+      ((log[q]?).map Prod.fst |>.getD []) = d) ∨
+    (∃ q, q < log.length ∧ ¬ hasThree d a b (log.take q) ∧
       (((log[q]?).map Prod.fst |>.getD []) = a ∨
-       ((log[q]?).map Prod.fst |>.getD []) = b) := by
+       ((log[q]?).map Prod.fst |>.getD []) = b)) := by
   induction log with
   | nil => simp [hasThree] at hit
   | cons av log ih =>
