@@ -47,7 +47,7 @@ theorem accepted_clean_shapes (D : LiteralByteProtocol.Decoder) (P : Prover)
   · exact False.elim (hb h)
   obtain ⟨checks⟩ := h
   exact enriched_shapes_of_checks D _ H _ _ _ checks
-    (transcript_guard_tag D _ H _ _
+    (transcript_guard_tag D _ H _ _ 40
       (AspisRR.RoundKS20.accepted_guard separatedNode D (canon P) H ha))
 
 #print axioms accepted_clean_shapes

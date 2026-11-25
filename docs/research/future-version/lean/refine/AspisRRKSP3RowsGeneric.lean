@@ -20,12 +20,19 @@ attribute [local instance] Classical.propDecidable
 
 attribute [local irreducible] transcriptR33 RWireCheckedFormat.Format FinalShape.LatePayload
 
+theorem guard_take33_tag (tr : RawCutTranscriptRun.ErasedPrefix)
+    (guard : OraclePortAdmission.Guard (AspisOneTx.take33 tr)) : tr.statement.tag = 2 :=
+  guard.1
+
+#print axioms guard_take33_tag
+
 theorem transcript_guard_tag (D : LiteralByteProtocol.Decoder) (s : Bytes)
-    (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+    (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof) (n : Nat)
     (guard : OraclePortAdmission.Guard (AspisOneTx.take33
-      (LiteralTranscript.erasePrefix (transcriptR33 (pr D) s H pub pf 40)))) :
+      (LiteralTranscript.erasePrefix (transcriptR33 (pr D) s H pub pf n)))) :
     pub.tag = 2 := by
-  exact (CleanFacts.erased_transcript_tag (pr D) s H pub pf 40).symm.trans guard.1
+  exact (CleanFacts.erased_transcript_tag (pr D) s H pub pf n).symm.trans
+    (guard_take33_tag _ guard)
 
 #print axioms transcript_guard_tag
 
