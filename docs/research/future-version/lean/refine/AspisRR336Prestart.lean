@@ -13,6 +13,7 @@ open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4
 open AspisRR.Round226 AspisRR.Round318 AspisRR.Round320 AspisRR.Round331
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] Round196.sampleN Round196.inputsN
 
 /-- An issued owning leaf read, on a full log rather than a selected outcome.
 The offset and received answer are the existing node-parametric receipts. -/
@@ -47,13 +48,18 @@ def campaignPrestartLeafRead {s n k : Nat} (node : NodeAddress) (N : Nat)
 incoming history. This is not the history before the CALL constructor. -/
 def invocationHistory (tape : Nat → State) (H : Bytes → State) (a : Nat)
     (h : History) : History :=
-  (eval H (track (Round196.sampleN tape a 0) h)).2.2
+  Round196.stepHx (eval H (Round196.sampleN tape a 0)) h
+
+theorem tracked_history (P : Program Bytes State Public) (H : Bytes → State)
+    (h : History) :
+    (eval H (track P h)).2.2 = Round196.stepHx (eval H P) h := by
+  rw [track_eval]
+  rfl
 
 theorem invocationHistory_eq (tape : Nat → State) (H : Bytes → State) (a : Nat)
     (h : History) :
-    invocationHistory tape H a h = Round196.stepHx (eval H (Round196.sampleN tape a 0)) h := by
-  rw [invocationHistory,track_eval]
-  rfl
+    (eval H (track (Round196.sampleN tape a 0) h)).2.2 = invocationHistory tape H a h :=
+  tracked_history (Round196.sampleN tape a 0) H h
 
 /-- Every salt derivation is already cached at the invocation-start boundary.
 No adversary read, seed disclosure or colliding seed vector is needed. -/
@@ -61,20 +67,20 @@ theorem derivation_cached_at_invocation (tape : Nat → State) (H : Bytes → St
     (a : Nat) (h : History) (p : Fin 262144) :
     (invocationHistory tape H a h).table (Round196.deriveN tape a p.val) =
       some (H (Round196.deriveN tape a p.val)) := by
-  rw [invocationHistory_eq]
+  unfold invocationHistory
   have mem := RoundSalt7.addr_mem_N tape H a p.val p.isLt
   have keys : Round196.deriveN tape a p.val ∈
       (eval H (Round196.sampleN tape a 0)).1.map Prod.fst :=
     List.mem_map.mpr ⟨_,mem,rfl⟩
   exact (Round196.foldl_put_val H _ h.table
-    (FS.eval_consistent H _) _).trans (if_pos keys)
+    (FS.eval_consistent H _) _).trans (ite_eq_left keys)
 
 /-- The salt consumed by the honest code is that cached sampler answer. -/
 theorem salt_drawn_at_invocation (tape : Nat → State) (H : Bytes → State)
     (a : Nat) (h : History) (p : Fin 262144) :
     Round196.saltsN tape (invocationHistory tape H a h) (Round196.baseN a) p.val =
       H (Round196.deriveN tape a p.val) := by
-  rw [invocationHistory_eq]
+  unfold invocationHistory
   exact RoundSalt7.salt_stop_N tape H a h p.val p.isLt
 
 /-- The first derivation is strictly before invocation start, even from the
@@ -87,10 +93,10 @@ theorem derivation_before_invocation (tape : Nat → State) (H : Bytes → State
   have mem := RoundSalt7.addr_mem_N tape H a 0 (by omega)
   have member : (Round196.deriveN tape a 0,H (Round196.deriveN tape a 0)) ∈
       (invocationHistory tape H a h).log := by
-    rw [invocationHistory_eq]
+    unfold invocationHistory
     exact List.mem_append_right _ mem
-  obtain ⟨j,at⟩ := List.getElem?_of_mem member
-  exact ⟨j,List.getElem?_eq_some_iff.mp at |>.1,at⟩
+  obtain ⟨j,found⟩ := List.getElem?_of_mem member
+  exact ⟨j,List.getElem?_eq_some_iff.mp found |>.1,found⟩
 
 /-- In particular, an all-origin derivation-read exception before invocation
 is certain for one call, under every oracle and every seed. -/
@@ -114,10 +120,11 @@ theorem seed_averaged_invocation_freshness_false (H : Bytes → State) :
         Round168.Fixed.initial).table (Round196.deriveN (Round196.extTape t) 0 p.val) = none)
       then (0:ℚ) else 1) = fun _ => 1 := by
     funext t
-    exact if_neg (invocation_freshness_false _ H 0 Round168.Fixed.initial)
+    exact ite_eq_right (invocation_freshness_false _ H 0 Round168.Fixed.initial)
   rw [eq]
   exact mean_const 1
 
+#print axioms tracked_history
 #print axioms invocationHistory_eq
 #print axioms derivation_cached_at_invocation
 #print axioms salt_drawn_at_invocation
