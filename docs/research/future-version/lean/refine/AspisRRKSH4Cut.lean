@@ -99,7 +99,7 @@ theorem walk_at_predicted_cut (root : State) (pinned : BeforeDigest H v.1 frame 
     cases hw : BinMerkleTable.walk (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node v.1) slots root with
     | none =>
       simp only [BinMerkleTable.walk, ih.1, hw, Option.bind_none, reduceCtorEq]
-      exact ⟨rfl, fun _ h => h.elim⟩
+      exact ⟨trivial, fun _ h => h.elim⟩
     | some parent =>
       have hp := ih.2 parent hw
       have hl := node_cut_lookup iv Q H v consistent budget collision frame parent hp
@@ -109,7 +109,7 @@ theorem walk_at_predicted_cut (root : State) (pinned : BeforeDigest H v.1 frame 
         simp only [BinMerkleTable.walk, hw, Option.bind_some] at hd
         obtain ⟨cs,hcs,he⟩ := Option.map_eq_some_iff.mp hd
         subst d
-        exact child_before_digest iv Q H v consistent budget clean frame parent hp cs hcs slot
+        exact child_before_digest iv Q H v consistent budget clean collision frame parent hp cs hcs slot
 
 omit clean
 private theorem leaf_cut_lookup (tag : BinMerkle32Path.Byte) (width : Nat) (d : State)
