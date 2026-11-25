@@ -16,6 +16,8 @@ open AspisR1
   | zero => rfl
   | succ fuel ih =>
     simp only [InitialPublicWalk.walk]
+    have pre : advPre {p with iv := iv} T s = advPre p T s := rfl
+    rw [pre]
     split <;> try rfl
     split <;> try rfl
     split <;> try rfl
@@ -29,6 +31,8 @@ open AspisR1
   | zero => rfl
   | succ fuel ih =>
     simp only [InitialWalk.walk]
+    have pre : advPre {p with iv := iv} T s = advPre p T s := rfl
+    rw [pre]
     split <;> try rfl
     split <;> try rfl
     split <;> try rfl
@@ -43,13 +47,15 @@ open AspisR1
   | cons r rs ih =>
     simp only [completeRounds]
     rw [ih]
+    rfl
 
  theorem prefix_output_iv {M Cv : Type} {L : Nat} (p : Params M Cv L) (iv : State)
     (T : Table (Addr L) State) (rs : List (Rec M)) :
     PrefixNextLaw.output {p with iv := iv} T rs = PrefixNextLaw.output p T rs := by
   funext x bs
-  unfold PrefixNextLaw.output PrefixAnswers.fromAnswers
-  rw [complete_rounds_iv]
+  dsimp only [PrefixNextLaw.output, PrefixAnswers.fromAnswers]
+  rw [complete_rounds_iv p iv T _ 0 rs]
+  rfl
 
 #print axioms initial_public_walk_iv
 #print axioms initial_walk_iv
