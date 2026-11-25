@@ -11,6 +11,7 @@ open AspisV8R19.OracleResampling
 open AspisRR.Repaired AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4
+open AspisRR.Round196
 open AspisRR.RoundSalt2 AspisRR.RoundSalt3 AspisRR.RoundSalt46 AspisRR.RoundSalt145
 attribute [local instance] Classical.propDecidable
 
