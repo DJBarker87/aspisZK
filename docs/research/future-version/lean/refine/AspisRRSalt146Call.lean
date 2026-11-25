@@ -6,6 +6,7 @@ namespace AspisRR.RoundSalt146
 open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.RoundSalt3 AspisRR.RoundSalt143 AspisRR.RoundSalt145
 
 structure CallTrace where
@@ -47,6 +48,7 @@ private theorem loop_projection (H : Bytes → State)
     intro k
     simp only [loop, orderedLoop, eval_bind, eval, projectCallView, stop, logs, verdict,
       List.append_nil]
+    rfl
   | succ r ih =>
     intro k
     have il (j) := congrArg Prod.fst (ih j)
