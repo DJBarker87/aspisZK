@@ -36,7 +36,7 @@ theorem exchange_law {A : Type} [Fintype A] [Nonempty A] {N : Nat}
       left_inv := exchange_involutive i, right_inv := exchange_involutive i }
   have h := mean_equiv e (fun x => score x.1 x.2)
   change mean (fun x : (Fin N → A) × A =>
-    score (Function.update x.1 i x.2) (x.1 i)) = mean (fun x => score x.1 x.2) at h
+    score (Function.update x.1 i x.2) (x.1 i)) = mean (fun x : (Fin N → A) × A => score x.1 x.2) at h
   rw [mean_prod, mean_prod] at h
   exact h
 
@@ -105,14 +105,23 @@ theorem two_world_exclusion_with_entropy (n : Nat)
           RoundSalt143.entropyFailure n coins)) ≤
         RoundSalt143.ind (coinCollision s v ∨ coinCollision s (Function.update v i r)) +
           RoundSalt143.entropyTerm n := by
-    simpa only [RoundSalt143.ind] using (RoundSalt143.event_with_entropy n
-      (fun _ => coinCollision s v ∨ coinCollision s (Function.update v i r))).trans_eq
-        (congrArg (fun x => x + RoundSalt143.entropyTerm n) (mean_const _))
+    have point : ∀ coins : RoundSalt143.EntropyCoins n,
+        RoundSalt143.ind ((coinCollision s v ∨ coinCollision s (Function.update v i r)) ∨
+          RoundSalt143.entropyFailure n coins) ≤
+        RoundSalt143.ind (coinCollision s v ∨ coinCollision s (Function.update v i r)) +
+          RoundSalt143.ind (RoundSalt143.entropyFailure n coins) := by
+      intro coins
+      by_cases a : coinCollision s v ∨ coinCollision s (Function.update v i r) <;>
+        by_cases b : RoundSalt143.entropyFailure n coins <;> simp [RoundSalt143.ind, a, b]
+    have h := mean_mono point
+    rw [FS.mean_add, mean_const] at h
+    exact h.trans (add_le_add le_rfl (RoundSalt143.entropy_failure_bound n))
+
   have h := mean_mono (fun s : Fin (8*n) → NZ => mean_mono
     (fun v : Fin (Fintype.card (DerivIndex n)) → State => mean_mono
     (fun r : State => step s v r)))
   simp only [mean_const, FS.mean_add] at h
-  exact h.trans (add_le_add_right (two_world_collision_bound n i) _)
+  exact h.trans (add_le_add (two_world_collision_bound n i) le_rfl)
 
 #print axioms exchange_involutive
 #print axioms exchange_law
