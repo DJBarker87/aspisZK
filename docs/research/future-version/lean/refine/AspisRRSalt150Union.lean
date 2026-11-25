@@ -67,9 +67,15 @@ theorem leaf_before_bound {Private : Type} {n : Nat} (D : OrderedData Private)
         slotMass D shown s v m k f i r post base q.val else 0 := by
     by_cases good : saltPairGood v (coordinate m k f i) r
     · simp only [ite_eq_left good, leafBeforeMass, leafBefore, slotMass]
-      exact lazy_finite_union (observationProgram D s m k post) (reserved D s v)
+      convert lazy_finite_union (observationProgram D s m k post) (reserved D s v)
         (fun q : Fin Z => fun z => leafStep D shown s v m k f i r
-          (cutObservation base q.val z.2))
+          (cutObservation base q.val z.2)) using 1
+      apply FS.lazyMean_congr
+      intro z
+      by_cases hit : ∃ q : Fin Z, leafStep D shown s v m k f i r
+          (cutObservation base q.val z.2)
+      · simp only [ite_eq_left hit]
+      · simp only [ite_eq_right hit]
     · simp only [ite_eq_right good, Finset.sum_const_zero, le_refl]
   calc
     _ ≤ mean (fun v : Values n => mean (fun r : State =>
