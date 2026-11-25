@@ -5,7 +5,7 @@ import AspisRRKSH3FinalRows
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.RoundKSH4
-open FS FS2 FS2.Duplex R0C.V3
+open FS FS2 FS2.Duplex R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw
