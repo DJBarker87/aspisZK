@@ -76,3 +76,15 @@ The original source commits/hashes and axiom lists are unchanged. Reprocessed
 the six existing audit outputs, without recompiling any Lean file. The eight
 measured headlines still have zero full-header or axiom-list differences.
 The exact-statement invariant for all twelve fixture-file theorems still passes.
+
+u1-resume is DONE and fully acknowledged. Its immutable internal summary is
+2463 compiled / 1 failed / 822 blocked; the failed Bin state predates the manual
+accepted one-off. The effective current ledger has 2464 compiled, zero current
+failures, and 822 missing dependants. Four independent code headline audits
+passed; HEADLINES-AFTER now measures 12/21 with zero complete source-header,
+source-hash, axiom-list or rendering differences. Source headers include the
+four metadata corrections. Controller and metadata resource rows are committed
+in LEDGER.tsv. Next launch exactly one fresh bin-resume continuation from the
+retained sources/objects, collecting with DONE-bin-resume; never restart
+u1-resume and never repeat an accepted target. The 822 missing modules consume
+no exploratory budget when they use unchanged selected source. Budget 17/400.

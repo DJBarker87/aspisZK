@@ -1,8 +1,8 @@
-unified build: 3286 modules, 2356 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
+unified build: 3286 modules, 2464 compiled, 0 failed, 0 blocked; forks: 3; headline statements changed: UNMEASURED; headline axiom lists changed: UNMEASURED
 
-Tool record, nothing proved. Continuation in progress: 930 project modules pending; 8/21 headline measurements available.
+Tool record, nothing proved. Continuation in progress: 822 project modules pending; 12/21 headline measurements available.
 
-Source snapshot (consolidated evidence is in the recording commit): `d648919a615831fd59fc11d0fd35110fd2d64d2d`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
+Source snapshot (consolidated evidence is in the recording commit): `4cfe42eb57a297ac4e04155b11a04a247bc33428`; branch `codex/pv-unify-20261125`. Every accepted compile has a committed LEDGER.tsv receipt before ACK. Accepted project objects are retained from this lane; no earlier project environment objects are used. All project source bytes are in this branch. No shared or emitted source is edited. No theorem statement, premise, standard-library row or axiom is added by a repair.
 
 Forks retained for the selection owner (three codec theorem pairs remain forks under U4 even though the pinned importer accepts matching type/levels/group metadata). Full static differences and both source texts remain in UNIFY-DIFF.tsv and FORKS.tsv. Compiler dependency chains for every historical and unified root are in CODEC-IMPORTS.tsv; actual codec object metadata is in CODEC-DECLARATIONS.tsv.
 
@@ -297,10 +297,10 @@ Headline comparison (full literal headers, source pins, #check output and axiom 
 |---|---|---|---|---|---|---|
 | code | I3.validCov_join49_literal | ValidJoin49ay | unmeasured | false | unmeasured | false |
 | code | I3.composeFinalV_degree42 | ComposeDegree42 | unmeasured | false | unmeasured | false |
-| code | I3.checks_never_fire38 | Never38m | unmeasured | false | unmeasured | false |
-| code | I3.entry_sumcheck_corollary38 | Reach38k | unmeasured | false | unmeasured | false |
-| code | I3.bind_entry32 | CompilerRowBindEntry32b | unmeasured | false | unmeasured | false |
-| code | I3.hpre_join39 | ModelJoin39a | unmeasured | false | unmeasured | false |
+| code | I3.checks_never_fire38 | Never38m | measured | false | false | false |
+| code | I3.entry_sumcheck_corollary38 | Reach38k | measured | false | false | false |
+| code | I3.bind_entry32 | CompilerRowBindEntry32b | measured | false | false | false |
+| code | I3.hpre_join39 | ModelJoin39a | measured | false | false | false |
 | compose | PTOP.ComposeReplayX.compose_finalW | ComposeFinalWr | unmeasured | false | unmeasured | false |
 | compose | PTOP.ComposeReplayX.compose_finalX | ComposeReplayXvr | unmeasured | false | unmeasured | false |
 | compose | PTOP.ComposeStop46P.total_numeric46 | ComposeStop46P | unmeasured | false | unmeasured | false |
@@ -317,6 +317,162 @@ Headline comparison (full literal headers, source pins, #check output and axiom 
 | spec | PTOP.GuardChartPivot.early_guard_of_full_guard | EarlyTraceGuard | measured | false | false | false |
 | spec | PTOP.GuardChartPivot.lane_accept_iff_rank_eq | LaneAcceptEquality | measured | false | false | false |
 
+I3.checks_never_fire38
+```diff
+
+[propext, Classical.choice, Quot.sound, zeroize.Zeroizing, alloc.collections.TryReserveError, core.mem.take, zeroize.Zeroizing.new, Array.Insts.CoreConvertTryFromVecVec.try_from, Array.Insts.ZeroizeZeroize.zeroize, alloc.vec.Vec.as_slice, alloc.vec.Vec.dedup, alloc.vec.Vec.reserve, alloc.vec.Vec.try_reserve_exact, core.array.Array.map, core.num.U16.count_ones, core.num.U16.trailing_zeros, core.result.Result.unwrap_or_else, core.slice.Slice.chunks, core.slice.Slice.sort_unstable, core.slice.iter.Chunks, zeroize.Zeroize.Blanket.zeroize, core.ops.range.Range.contains, core.ops.range.RangeInclusive.contains, zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref, zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref, zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize, alloc.vec.Vec.Insts.CoreDefaultDefault.default, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt, core.ops.range.Range.Insts.CoreCloneClone.clone, core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any] -> [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ zeroize.Zeroizing.new,
+ Array.Insts.CoreConvertTryFromVecVec.try_from,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.ops.range.Range.Insts.CoreCloneClone.clone,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+```
+
+I3.entry_sumcheck_corollary38
+```diff
+
+[propext, Classical.choice, Quot.sound, alloc.collections.TryReserveError, core.mem.take, alloc.vec.Vec.as_slice, alloc.vec.Vec.dedup, alloc.vec.Vec.reserve, alloc.vec.Vec.try_reserve_exact, core.array.Array.map, core.num.U16.count_ones, core.num.U16.trailing_zeros, core.result.Result.unwrap_or_else, core.slice.Slice.chunks, core.slice.Slice.sort_unstable, core.slice.iter.Chunks, core.ops.range.Range.contains, core.ops.range.RangeInclusive.contains, alloc.vec.Vec.Insts.CoreDefaultDefault.default, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt, core.ops.range.Range.Insts.CoreCloneClone.clone, core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any] -> [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.ops.range.Range.Insts.CoreCloneClone.clone,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+```
+
+I3.bind_entry32
+```diff
+
+[propext, Classical.choice, Quot.sound, aspis_prover.host_hashv, prover.r1p_verdict_or_reject, zeroize.Zeroizing, alloc.collections.TryReserveError, core.mem.take, getrandom_1.error.Error, std.fs.File, std.path.Path, std.path.PathBuf, zeroize.Zeroizing.new, Array.Insts.CoreConvertTryFromVecVec.try_from, Array.Insts.ZeroizeZeroize.zeroize, BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from, Pair.Insts.CoreCmpPartialEqPair.ne, Slice.Insts.CoreCmpPartialEqArray.eq, Slice.Insts.CoreCmpPartialEqArray.ne, alloc.vec.Vec.as_slice, alloc.vec.Vec.dedup, alloc.vec.Vec.into_boxed_slice, alloc.vec.Vec.reserve, alloc.vec.Vec.try_reserve_exact, core.array.Array.map, core.io.error.Error, core.num.U16.count_ones, core.num.U16.trailing_zeros, core.num.U32.reverse_bits, core.option.Option.as_ref, core.result.Result.unwrap_or_else, core.slice.Slice.sort_unstable, zeroize.Zeroize.Blanket.zeroize, aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.create, aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.directory_status, aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.into_fs, zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut, zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref, zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref, zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut, zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize, alloc.vec.Vec.Insts.CoreDefaultDefault.default, aspis_prover.state_only_entropy.OsEntropy.Insts.Aspis_proverState_only_entropyEntropySource.fill, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.already_exists, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.create_dir_all, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.create_new, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.error_kind, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.is_dir, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.not_a_directory, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.sync_dir, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.sync_file, aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.write_all, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, std.path.PathBuf.Insts.CoreConvertAsRefPath.as_ref, core.io.error.ErrorKind.Insts.CoreCloneClone.clone, core.iter.traits.iterator.Iterator.any.default, core.ops.range.Range.Insts.CoreCloneClone.clone] -> [propext,
+ Classical.choice,
+ Quot.sound,
+ aspis_prover.host_hashv,
+ prover.r1p_verdict_or_reject,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ getrandom_1.error.Error,
+ std.fs.File,
+ std.path.Path,
+ std.path.PathBuf,
+ zeroize.Zeroizing.new,
+ Array.Insts.CoreConvertTryFromVecVec.try_from,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ Pair.Insts.CoreCmpPartialEqPair.ne,
+ Slice.Insts.CoreCmpPartialEqArray.eq,
+ Slice.Insts.CoreCmpPartialEqArray.ne,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.io.error.Error,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.option.Option.as_ref,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.sort_unstable,
+ zeroize.Zeroize.Blanket.zeroize,
+ aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.create,
+ aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.directory_status,
+ aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.into_fs,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ aspis_prover.state_only_entropy.OsEntropy.Insts.Aspis_proverState_only_entropyEntropySource.fill,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.already_exists,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.create_dir_all,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.create_new,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.error_kind,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.is_dir,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.not_a_directory,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.sync_dir,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.sync_file,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.write_all,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ std.path.PathBuf.Insts.CoreConvertAsRefPath.as_ref,
+ core.io.error.ErrorKind.Insts.CoreCloneClone.clone,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.ops.range.Range.Insts.CoreCloneClone.clone]
+```
+
+I3.hpre_join39
+```diff
+
+[propext, Classical.choice, Quot.sound, core.array.Array.map, core.slice.Slice.chunks, core.slice.iter.Chunks, core.ops.range.Range.contains, core.ops.range.RangeInclusive.contains, core.option.Option.Insts.CoreCmpPartialEqOption.eq, core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, core.option.Option.Insts.CoreOpsTry_traitTry.branch, core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt, core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all, core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any] -> [propext,
+ Classical.choice,
+ Quot.sound,
+ core.array.Array.map,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+```
+
 BEFORE/AFTER tables bind every headline to its file, commit and SHA-256. ROOTS.tsv lists all six code, seven composition and six specification declaring roots (21 headlines). BUILD.md gives the from-origin staging command, complete root list, ordered LEAN_PATH, toolchain/library pins, -M setting and every one-off. MANIFEST.tsv pins every staged project module. STAGING-CHECK.tsv records the git-only empty-directory preflight; LIBRARY.tsv pins x20 source/objects and Mathlib. Mathlib/packages and Aeneas are referenced by path; no earlier project objects are reused.
 
 Earlier source closure check (superseded by source repairs; final check pending):
@@ -328,8 +484,10 @@ AMBIGUOUS (more than one copy): 1441
 ```
 Exit 3; wall 43.885 s; RSS 168816 KiB; swap 0. Repository-wide alternative source copies produce the reported ambiguity; the runner uses only the hash-checked single-source overlay. Exact diagnostics and checker hash: CLOSURE.tsv.
 
-Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 7425.381 s. Exploratory budget 13/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
+Resources: target peak RSS 6559040 KiB; swap 0; sum of target wall times 7750.831 s. Exploratory budget 17/400; unchanged-source closure builds are excluded. Controller wall overlaps child target work and is not added to the target sum. Normalized target commands, exit codes, wall times, RSS, swap, source revisions and source hashes are in LEDGER.tsv; target.sh supplies the complete timeout/timing wrapper. Raw logs/timings stay on the host. The initial read-only host path/disk preflight did not capture wall time or peak RSS; all Lean target receipts capture these metrics.
 
 Controller controller-final: exit 0, wall 7950.0 s, RSS 6559040 KiB, swap 0.
+
+Controller u1-resume-controller: exit 0, wall 6054.0 s, RSS 5633740 KiB, swap 0.
 
 Retained lane: OFFLOADS/codex-pv-unify-20261125, reached as BUILD_USER@BUILD_HOST. No cleanup, push, stash, history rewrite or unrelated-worktree edit. All sources, objects and raw host receipts remain retained. Continue the existing retained-object controller and collector; never launch a second controller or repeat an accepted compile.
