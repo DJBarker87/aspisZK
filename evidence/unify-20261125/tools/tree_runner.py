@@ -103,7 +103,7 @@ def library_paths(root, base, direct, packages, output):
 
 def build_tree(root, rows, paths, output, admission, revision, toolchain_root):
     evidence = root / EVIDENCE
-    if output.exists() and (not output.is_dir() or any(p.name not in ('launcher.sh', 'tree_runner.py') or not p.is_file() for p in output.iterdir())):
+    if output.exists() and (not output.is_dir() or any(p.name not in ('launcher.sh', 'tree_launch.sh', 'tree_runner.py') or not p.is_file() for p in output.iterdir())):
         raise ValueError('output must be empty or contain only launcher.sh and tree_runner.py')
     if output.is_relative_to(root) or root.is_relative_to(output):
         raise ValueError('output and input tree must be separate')
