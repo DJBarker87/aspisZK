@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+import csv,hashlib,pathlib,subprocess
+R=pathlib.Path(__file__).resolve().parents[3];E=R/'evidence/guardcarry-20261126'
+def read(n):
+ with (E/n).open() as f:return list(csv.DictReader(f,delimiter='\t'))
+def write(n,fields,rows):
+ with (E/n).open('w') as f:
+  w=csv.writer(f,delimiter='\t',lineterminator='\n');w.writerow(fields);w.writerows(rows)
+c=read('CLOSURE.tsv'); carry=read('CARRY.tsv');status={r['module']:r['status'] for r in read('STATUS.tsv')};sel={r['module'] for r in c if r['kind']=='selected'}; by={r['module']:r for r in c};completed=[r for r in carry if status.get(r['module'])=='compiled'];pos={r['module']:i for i,r in enumerate(completed)}; missing=[]
+for r in c:
+ d=subprocess.check_output(['git','show','HEAD:'+r['path']],cwd=R) if r['kind']=='selected' else (R/r['path']).read_bytes();assert hashlib.sha256(d).hexdigest()==r['sha256'],r['module']
+ for dep in r['imports'].split(','):
+  if not dep or dep.startswith(('Mathlib.','Lean.','Init.','Aeneas.','Std.')) or dep in ('Mathlib','Lean','Init','Aeneas','Std','all'):continue
+  if dep not in by:missing.append((r['module'],dep,'missing'))
+  if r['module'] in pos and dep in pos and pos[dep]>=pos[r['module']]:missing.append((r['module'],dep,'order'))
+write('IMPORT-CHECK.tsv',['module','dependency','issue'],missing)
+write('MANIFEST-ADD-GUARD-66.tsv',['module','rule','source_path','commit','sha256','imports'],[(r['module'],'privacy-only',r['source_path'],r['source_commit'],r['sha256'],r['imports']) for r in completed])
+write('ORDER-ADD-GUARD-66.tsv',['position','module','kind'],[(i,r['module'],'privacy-only') for i,r in enumerate(completed,1)])
+print('compiled',len(completed),'of',len(carry),'selected',len(sel),'missing/order errors',len(missing),'uncompiled',len(carry)-len(completed))
