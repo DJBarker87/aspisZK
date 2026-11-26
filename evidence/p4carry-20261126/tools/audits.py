@@ -19,7 +19,7 @@ for i,r in enumerate(roots,1):
  stats=timing.read_text().strip().splitlines()[-1].split('\t') if timing.exists() and timing.stat().st_size else ['unknown']*3
  if len(stats)!=3:stats=['unknown']*3
  text=output.read_text(errors='replace');text=re.sub(r'(?m)^Running as unit:.*\n','',text);text=re.sub(r'/(?:[^\s:]+/)+[^\s:]+','[path]',text)
- ax=next((line.strip() for line in text.splitlines() if 'depends on axioms:' in line or 'does not depend on any axioms' in line),'unavailable')
+ m=re.search(r'depends on axioms:\s*\[[^]]*\]|does not depend on any axioms',text,re.S);ax=' '.join(m.group(0).split()) if m else 'unavailable'
  audit.append((n,r['declaration'],'ok' if rc==0 else 'failed',' '.join(text.split()),ax));ledger.append((source.stem,rc,*stats,revision,digest))
 for filename,header,rows in [('AUDIT-66.tsv',['module','declaration','status','check_output','axioms'],audit),('AUDIT-LEDGER.tsv',['target','exit','wall_seconds','peak_rss_kib','swap','source_revision','source_sha256'],ledger)]:
  with (J/filename).open('w',newline='') as f:
