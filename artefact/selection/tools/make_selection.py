@@ -13,25 +13,30 @@ Rules (agreed by the soundness and privacy leads, 25 November 2026):
   privacy-only module only in the privacy trees: its selected source
   library      third-party library module (Aeneas = patched x20 build, Mathlib and
                its dependencies): by reference, no source row
-  emission     prover emission modules (ProverAspis.*, AspisX1.*, AspisX2.*): kept per
-               environment as each environment's recipe pins them; not unified here
+  emission     emitted modules (ProverAspis.*, AspisX1.*, AspisX2.*): one source each since the
+               node-format switch (26 November 2026): the soundness manifests' source for AspisX1 and
+               AspisX2, the unified privacy environment's source for ProverAspis
+  A module of the unified privacy environment takes that environment's source over the older privacy
+  inputs (it is what the privacy side compiles), except where PRIVACY_PICKS names another input.
 A module with two different sources inside one rule class is written with rule
 'conflict' and every candidate, for the leads to settle.
 """
 import json, subprocess, sys, collections
 
-SOUND_REV = "cd103c48816"
+SOUND_REV = "06c7f8c01ba"
 SOUND_DIR = "docs/research/future-version/refine/manifest-soundness"
-SOUND = ["x20-item-29", "x20-rr-ks", "x20-rr-ksc-final", "x20-rr-lean", "x21-fund"]
+# 26 November 2026, after the node-format switch: the campaign closure at the new format (x22) and the fund
+# environment re-keyed to it. The x20 manifests are records of the previous format and are not selection inputs.
+SOUND = ["x21-fund-root-switch", "x22-root-switch"]
 PRIV = [("compose", "47a33a7680e44e9b84afd39bfb719e5b3e267976", "evidence/repro-20261124/compose/MANIFEST.tsv"),
         ("code", "84d7fb237ab0036c77be7162977b739f887f16fd", "evidence/repro-20261124/code/MANIFEST.tsv"),
         ("instance", "931f76314fea3b0b97c94ba1b5edb9f12b10e339", "evidence/repro-20261124/instance/MANIFEST.tsv")]
 SPEC = ("spec", "9c0df5bf43ebbc07f90574161d3aaedc554438d9", "lean/")
 # The unified privacy environment (25 November 2026): what the privacy side compiles. Its manifests are in the
 # table's own format (module, rule, source_path, commit, sha256, imports); each row's own commit is the source commit.
-UNIFY = ("unify", "6c1c460b2c7", ["evidence/unify-20261125/MANIFEST.tsv",
-                                  "evidence/unify-20261125/MANIFEST-cert-prereqs.tsv",
-                                  "evidence/unify-20261125/MANIFEST-cert.tsv"])
+UNIFY = ("unify", "06c7f8c01ba", ["evidence/unify-20261125/MANIFEST-66.tsv",
+                                  "evidence/unify-20261125/MANIFEST-cert-prereqs-66.tsv",
+                                  "evidence/unify-20261125/MANIFEST-cert-66.tsv"])
 # Privacy lead's picks for modules with two privacy sources (25 November 2026):
 # the composition environment's source.
 PRIVACY_PICKS = {m: "compose" for m in (
@@ -83,12 +88,19 @@ for path in subprocess.run(["git", "ls-tree", "-r", "--full-tree", "--name-only"
         mod = path[len(root_):-5].replace("/", ".")
         pv[mod].setdefault(hashlib.sha256(data).hexdigest(), (path, rev_[:11], env_))
 env_, rev_, paths_ = UNIFY
+unify = collections.defaultdict(dict)
 for path in paths_:
     for i, line in enumerate(show(rev_, path).splitlines()):
         if i == 0:
             continue
         c = line.split("\t")
-        pv[c[0]].setdefault(c[4], (c[2], c[3][:11], env_))
+        unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
+for m, cand in unify.items():
+    if PRIVACY_PICKS.get(m, "unify") == "unify":
+        pv[m] = dict(cand)
+    else:
+        for k, v in cand.items():
+            pv[m].setdefault(k, v)
 for m, env in PRIVACY_PICKS.items():
     pv[m] = {k: v for k, v in pv[m].items() if v[2] == env}
 
@@ -105,7 +117,7 @@ for m in sorted(set(snd) | set(pv)):
         rule, cands = "sound-only", {k: v for k, v in snd[m].items() if k}
     else:
         rule, cands = "privacy-only", pv[m]
-    if rule in ("shared", "sound-only", "privacy-only") and len(cands) != 1:
+    if rule in ("shared", "sound-only", "privacy-only", "emission") and len(cands) != 1:
         rule = "conflict" if cands else "no-source"
     count[rule] += 1
     if not cands:

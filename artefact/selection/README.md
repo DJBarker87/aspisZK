@@ -30,3 +30,19 @@ Campaign closure. The soundness input now also includes x20-rr-ksc-final-resolut
 Unified privacy environment. The three manifests of evidence/unify-20261125/ at 6c1c460b2c7 (3,573 modules: first walk 3,286, certificate prerequisites 51, certificate layer 236) are a fourth privacy input. Effect: 14 modules previously labelled sound-only are labelled shared (same soundness source), and one source changes: TraceReadDecomposeP is taken from the unified build at 19df1f91f72 (sha256 8238d2a1c9f74cb9eb01c354aab42bded3c50e3073f625797da400bda162af01) in place of a0a4e095b7e711cfc9da4f7e86a7e4044ca0deb5462685fa51e5b891a7299fc2, a fixture extension forced by a shared structure (privacy lead's ruling U2). Counts now: shared 1,656, sound-only 2,742, privacy-only 1,993. The three earlier privacy inputs stay until the 80 modules they alone reach have been reviewed.
 
 Contract comment (owner-decisions item 45). The soundness inputs are read at cd103c48816. One source changes: contracts.SdkAddressDerivation_poolFindCreate is taken at 22db05da038 (sha256 4cdfd297663274429c6ed6b658dfa8631800ee7f970f2004ed3d59e6960ea893) in place of 5baa1a370f7e1fcae75f6c7b063098ff03108d186c45e09dc362eb3b34360a79; one line of its header comment was rewritten, no declaration changed.
+
+## Regeneration after the node-format switch (26 November 2026)
+
+The table was regenerated once from the landed switch (future-version 06c7f8c01ba, merged into this line).
+Soundness rows now come from two manifests: `x22-root-switch-resolution.json` (the campaign closure at the
+item-29 node layout and verifier emission) and `x21-fund-root-switch-resolution.json` (the fund environment
+re-keyed to it). Privacy rows of the unified environment come from its three `-66` manifests. The emitted
+modules have one source each. Result: 12,318 rows, 6,384 with a source (1,656 shared, 2,723 soundness only,
+1,993 privacy only, 12 emitted), no conflict row, and every source present at its `tip_path` with the
+recorded sha256.
+
+Against the previous table: 48 modules changed source and 19 left (`REMOVED-20261126.tsv`): seven
+redirect-resistance end modules of the previous verifier format, and twelve modules about the item-29 emitted
+node functions that are outside the campaign closure. Redirect resistance and salt hiding therefore appear
+here only as sources inside the campaign closure; neither has a result of its own in this artefact.
+The three `x20` manifests remain in the tree as records of the previous-format closures.
