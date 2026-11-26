@@ -1,8 +1,10 @@
 #!/bin/bash
 set -eu
-label=${1:?}; module=${2:?}; revision=${3:?}; source=${4:?}
+label=${1:?}; module=${2:?}; revision=${3:?}; source=${4:?}; expected=${5:?}
 [[ "$label" =~ ^[a-zA-Z0-9_-]+$ && "$module" =~ ^[a-zA-Z0-9_]+$ && "$revision" =~ ^[0-9a-f]+$ && "$source" =~ ^[a-zA-Z0-9_./-]+$ ]] || exit 96
+[[ "$expected" =~ ^[0-9a-f]{64}$ ]] || exit 96
 W=$(pwd); job="$W/fixes/$label"; file="$job/tree/$source"; receipt="$job/receipt"; mkdir "$receipt"
+actual=$(sha256sum "$file" | cut -d' ' -f1); [ "$actual" = "$expected" ] || { printf '95\n' > "$receipt/exit"; exit 0; }
 [ "$(df -Pk "$W" | awk 'NR==2 {print $4}')" -ge 65011712 ] || { printf '94\n' > "$receipt/exit"; exit 0; }
 LIB="$HOME/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean"; R="$HOME/project-offloads/rootswitch"
 LEAN_PATH="$W/objects:$R/objects-emission:$R/objects:$HOME/project-offloads/codex-pv-unify-20261125/objects:$HOME/project-offloads/codex-pv-unify-cert-20261125/objects"
