@@ -123,6 +123,14 @@ for i, line in enumerate(show(rev_, "evidence/unify-20261125/DROPPED.tsv").split
     if i and c[0] in RETAINED:
         pv[c[0]][c[4]] = (c[2], c[3][:11], "retained")
 assert set(RETAINED) <= set(pv), "a retained module has no DROPPED.tsv row"
+# The last step of the one-spend privacy proof (certificates 64 to 70 and the join), carried to the current
+# format and added after all 768 modules compiled in the unified build (privacy lead, 26 November 2026).
+P4 = ("7e3b993729a", "evidence/p4carry-20261126/MANIFEST-ADD-P4-66.tsv")
+for i, line in enumerate(show(P4[0], P4[1]).splitlines()):
+    if i == 0:
+        continue
+    c = line.split("\t")
+    unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
 for m, cand in unify.items():
     if PRIVACY_PICKS.get(m, "unify") == "unify":
         pv[m] = dict(cand)
