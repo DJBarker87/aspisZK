@@ -63,7 +63,7 @@ theorem query_literal (P : LiteralTranscript.Prefix) (m : SelectedTranscriptPara
   have ha : bounded HonestQueryWords.block (UnifiedSampler.absorb SelectedTranscriptParams.params
       31 (LiteralTranscript.erasePrefix P) m) = code 240 := by
     simp only [bounded, UnifiedSampler.absorb, absorbA, Addr.toBytes_ofBytes]
-    rw [absorb_answer]
+    rw [absorb_answer _ _ _ _ (by decide)]
     rfl
   rw [ha]
   rfl

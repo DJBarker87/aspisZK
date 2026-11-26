@@ -44,7 +44,7 @@ theorem initial_bounded (blocks : Fin 8 → State)
   have ha (st : State) : bounded blocks (PublicInitFrame.row0 SelectedTranscriptParams.params
       (by norm_num [SelectedTranscriptParams.params,SelectedTranscriptParams.D]) st) = code 160 := by
     simp only [bounded, PublicInitFrame.row0, absorbA, Addr.toBytes_ofBytes]
-    rw [absorb_answer]
+    rw [absorb_answer _ _ _ _ (by decide)]
     rfl
   simp only [ha]
   have hs : bounded blocks (squeezeA SelectedTranscriptParams.params (code 160)) = 0 := by
@@ -71,7 +71,7 @@ theorem reseed_bounded (blocks : Fin 8 → State)
   have ha : bounded blocks (UnifiedSampler.absorb SelectedTranscriptParams.params 26
       P m) = code 186 := by
     simp only [bounded,UnifiedSampler.absorb,absorbA,Addr.toBytes_ofBytes]
-    rw [absorb_answer]
+    rw [absorb_answer _ _ _ _ (by decide)]
     rfl
   simp only [ha]
   have hs : bounded blocks (squeezeA SelectedTranscriptParams.params (code 186)) = 0 := by

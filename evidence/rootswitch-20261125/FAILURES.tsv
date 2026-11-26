@@ -1,0 +1,10 @@
+module	run	exit	diagnostic
+BinHonestStartFrames	walk-01700	1	"  squeezeA
+  [apply] simp [parseAbsorb, Addr.toBytes_ofBytes, squeeze, bytes_length]
+  squeezeA
+  [apply] simp [Addr.toBytes_ofBytes, squeeze, bytes_length]
+  advanceA
+  [apply] simp [parseAbsorb, Addr.toBytes_ofBytes, advance, bytes_length]
+  advanceA
+  [apply] simp [Addr.toBytes_ofBytes, advance, bytes_length]
+$W/src/BinHonestStartFrames.lean:48:8: error: (kernel) excessive memory consumption detected"

@@ -13,11 +13,6 @@ open AspisRR.Round196 AspisRR.RoundSalt3 AspisRR.RoundSalt9 AspisRR.RoundSalt11
 open AspisRR.RoundSalt39 AspisRR.RoundSalt46 AspisRR.RoundSalt50
 open AspisRR.RoundSalt61 AspisRR.RoundSalt66
 
-theorem old_installed {n : Nat} (D : R3Data) (tape : RTape) (C : CampN n)
-    (dec : LiteralByteProtocol.Decoder) :
-    genI (nodeAddrT 0x12) D tape C dec = genR3I (nodeAddrT 0x12) D tape C dec := by
-  simp only [genI, genR3I, terminal_old]
-
 theorem visit_agree {n : Nat} (node : NodeAddress) (D : R3Data) (tape : RTape)
     (C : CampN n) (dec : LiteralByteProtocol.Decoder) (K : Bytes → State)
     (v : Invocation SRun) (hv : v ∈ (run K (genI node D tape C dec)).2.2.2) :
@@ -40,7 +35,6 @@ theorem visit_stage {n : Nat} (D : R3Data) (tape : RTape)
   exact RoundSalt60.computed_root_stage D tape v.history v.history m y c id seed K 18 x
     (visit_agree nodeC D tape C dec K v hv)
 
-#print axioms old_installed
 #print axioms visit_agree
 #print axioms visit_stage
 end AspisRR.RoundSalt68

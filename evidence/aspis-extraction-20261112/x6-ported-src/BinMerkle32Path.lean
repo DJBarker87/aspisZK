@@ -2,7 +2,7 @@ import Mathlib.Data.List.OfFn
 import Lean.Elab.Tactic.Omega
 
 /-! Mirrors `Merkle32Path.lean`; see design/BIN-COMMITMENT-MODEL-20261019.md for line pins.
- Binary Merkle32 path binding.  It models literal `0x12 || children`
+ Binary Merkle32 path binding.  It models literal `0x12 || left || 0xFF || right`
 preimages only; it is not a source-execution or collision-probability result. -/
 set_option autoImplicit false
 namespace AspisR1.BinMerkle32Path
@@ -11,29 +11,38 @@ abbrev Byte := Fin 256
 abbrev Digest := Fin 32 → Byte
 abbrev Children := Fin 2 → Digest
 
-/-- The literal child-major payload byte at `2*32` positions. -/
-def childByte (children : Children) (i : Fin 64) : Byte :=
-  children ⟨i.val / 32, by omega⟩ ⟨i.val % 32, Nat.mod_lt _ (by omega)⟩
+/-- The child-major payload with its fixed separator at payload offset 32. -/
+def childByte (children : Children) (i : Fin 65) : Byte :=
+  if i.val = 32 then 0xFF else
+    children ⟨if i.val < 32 then 0 else 1, by split <;> omega⟩
+      ⟨if i.val < 32 then i.val else i.val - 33, by split <;> omega⟩
 
 def nodeBytes (children : Children) : List Byte := List.ofFn (childByte children)
 
 def nodeInput (children : Children) : List Byte := (0x12 : Byte) :: nodeBytes children
 
-theorem nodeInput_length (children : Children) : (nodeInput children).length = 65 := by
+theorem nodeInput_length (children : Children) : (nodeInput children).length = 66 := by
   unfold nodeInput nodeBytes
   rw [List.length_cons, List.length_ofFn]
 
+/-- Pure index core: each child byte skips the separator. No added premise. -/
+theorem childByte_operand (children : Children) (child : Fin 2) (byte : Fin 32) :
+    childByte children ⟨child.val * 33 + byte.val, by omega⟩ = children child byte := by
+  have ns : child.val * 33 + byte.val ≠ 32 := by omega
+  have hc : (if child.val * 33 + byte.val < 32 then 0 else 1) = child.val := by
+    split <;> omega
+  have hb : (if child.val * 33 + byte.val < 32 then child.val * 33 + byte.val
+      else child.val * 33 + byte.val - 33) = byte.val := by
+    split <;> omega
+  simp only [childByte, if_neg ns]
+  exact congrArg₂ children (Fin.ext hc) (Fin.ext hb)
+
 theorem nodeBytes_injective : Function.Injective nodeBytes := by
   intro left right h
-  apply funext
-  intro child
-  apply funext
-  intro byte
+  funext child byte
   have hb := congrFun (List.ofFn_injective h)
-    ⟨child.val * 32 + byte.val, by omega⟩
-  have hdiv : (child.val * 32 + byte.val) / 32 = child.val := by omega
-  have hmod : (child.val * 32 + byte.val) % 32 = byte.val := by omega
-  simpa [nodeBytes, childByte, hdiv, hmod] using hb
+    ⟨child.val * 33 + byte.val, by omega⟩
+  simpa only [childByte_operand] using hb
 
 theorem nodeInput_injective : Function.Injective nodeInput := by
   intro left right h

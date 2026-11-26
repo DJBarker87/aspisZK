@@ -309,31 +309,6 @@ theorem decFinal_D : AspisRows40.FinalStarts.decFinal addrD.toBytes Tb ≠ none 
   rw [AspisRows40.Starts.decAspis_of_r1 _ _ Tb dec_D]
   exact dec_D
 
-/-- The children of the witness node: `left = x1[1..31] || 0`, `right = 161 || 31 zero bytes`. -/
-def witnessChildren : BinMerkle32Path.Children :=
-  (absorb_eq_node x1 (p.lbl 1) d1 (by simp [d1]) x1_first).choose
-
-theorem witnessChildren_spec :
-    witnessChildren 0 ⟨31, by norm_num⟩ = 0 ∧ witnessChildren 1 ⟨0, by norm_num⟩ = p.lbl 1 ∧
-      BinMerkle32Path.nodeInput witnessChildren = bytes x1 ++ [0, p.lbl 1] ++ d1 :=
-  (absorb_eq_node x1 (p.lbl 1) d1 (by simp [d1]) x1_first).choose_spec
-
-/-- THE NODE CLASS IS INHABITED: a table and a verifier node input at which `decFinal` decodes.
-The input is the row-1 absorb frame of a three-cell chain; its label byte is `161`, so it decodes
-as row 1, the semantic class. -/
-theorem node_class_inhabited :
-    ∃ (T : Table Bytes State) (c : BinMerkle32Path.Children),
-      c 0 ⟨31, by norm_num⟩ = 0 ∧ (c 1 ⟨0, by norm_num⟩).val = 161 ∧
-        AspisRows40.FinalStarts.decFinal (BinMerkle32Path.nodeInput c) T ≠ none := by
-  obtain ⟨h0, h1, hn⟩ := witnessChildren_spec
-  refine ⟨Tb, witnessChildren, h0, ?_, ?_⟩
-  · rw [h1]
-    simp [p, SelectedTranscriptParams.params, SelectedTranscriptParams.label]
-  · rw [hn]
-    have e : addrD.toBytes = bytes x1 ++ [0, p.lbl 1] ++ d1 := by
-      unfold addrD; exact toBytes_absorbA_eq _ _ _ _ _
-    rw [← e]
-    exact decFinal_D
 
 #print axioms table_cells
 #print axioms find_s0
@@ -345,7 +320,6 @@ theorem node_class_inhabited :
 #print axioms component_D
 #print axioms dec_D
 #print axioms decFinal_D
-#print axioms node_class_inhabited
 
 end AspisRR.RoundKS6
 end

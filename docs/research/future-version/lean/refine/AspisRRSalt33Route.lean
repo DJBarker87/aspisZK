@@ -22,9 +22,9 @@ theorem node_tag_injective (t u : Fin 256) (l r l' r' : State)
 theorem node_nondefault (t : Fin 256) (l r l' r' : State) (h : t ≠ 0x12) :
     nodeAddrT t l r ≠ Fixed.nodeAddress l' r' := by
   intro eq
-  apply h
-  apply node_tag_injective t 0x12 l r l' r'
-  simpa only [nodeAddrT_default] using eq
+  have lengths := congrArg List.length eq
+  simp only [nodeAddrT,Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length] at lengths
+  omega
 
 /-- Even one level of the existing tree has a different oracle log at a non-default tag. -/
 theorem indexed_one_level_ne (σ : Leaf → Nat → State) (base : Leaf)

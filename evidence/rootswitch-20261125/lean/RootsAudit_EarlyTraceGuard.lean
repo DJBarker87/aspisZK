@@ -1,0 +1,4 @@
+import EarlyTraceGuard
+import Lean
+#check PTOP.GuardChartPivot.early_guard_of_full_guard
+#print axioms PTOP.GuardChartPivot.early_guard_of_full_guard

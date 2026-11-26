@@ -114,7 +114,7 @@ theorem honest_staged_publication (secret salt labels : PairTape)
     rw [same]
     exact Round102.install_at (leaf salt) (leaf_injective salt good) labels _ i
   have hp (label : State) : t (Fixed.nodeAddress label 0) = none := by
-    have plen : (Fixed.nodeAddress label 0).length = 65 := by
+    have plen : (Fixed.nodeAddress label 0).length = 66 := by
       simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
     dsimp only [t]
     rw [Round102.install_outside (leaf salt) labels _ _ (fun j => by

@@ -19,7 +19,7 @@ Only length separation and the outermost parent equation are needed. -/
 theorem staged_parent_zero (tag : Fin 256) (left right : State) :
     complete (Round174.stagedTable coins saltVector (labels tag)) (fun _ => 0)
       (Fixed.nodeAddress left right) = 0 := by
-  have plen : (Fixed.nodeAddress left right).length = 65 := by
+  have plen : (Fixed.nodeAddress left right).length = 66 := by
     simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
   have leafOut (j : Fin Round174.B) :
       Round174.hiddenAddress saltVector j ≠ Fixed.nodeAddress left right := by

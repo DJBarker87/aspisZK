@@ -34,7 +34,7 @@ theorem parent_contains (children : Children) (slot : Fin 2) :
   · refine ⟨1,?_,?_⟩
     · simp [Fixed.nodeAddress,bytes_length]
     · simp [Fixed.nodeAddress,bytes_length]
-  · refine ⟨33,?_,?_⟩
+  · refine ⟨34,?_,?_⟩
     · simp [Fixed.nodeAddress,bytes_length]
     · simp [Fixed.nodeAddress,bytes_length,List.drop_append]
 

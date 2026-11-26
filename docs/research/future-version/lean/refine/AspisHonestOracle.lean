@@ -18,7 +18,9 @@ def code (b : Fin 256) : State := fun j => if j.val = 0 then b else 0
 def absorbed (label : Fin 256) : State := code (if label = 191 then 240 else label)
 
 def oracle (blocks : Fin 8 → State) (a : Bytes) : State :=
-  if a.length = 33 then
+  if a.length = 66 ∧ a.getD 0 0 = 18 ∧ a.getD 33 0 = 255 then
+    fun j => a.getD (1+j.val) 0 + a.getD (34+j.val) 0
+  else if a.length = 33 then
     if h : 240 ≤ (a.getD 0 0).val ∧ (a.getD 0 0).val < 248 then
       if a.getD 32 0 = 1 then blocks ⟨(a.getD 0 0).val-240, by omega⟩
       else if a.getD 32 0 = 2 then code ⟨(a.getD 0 0).val+1, by omega⟩ else 0
@@ -40,12 +42,18 @@ theorem pair_tag (st : State) (tag default : Fin 256) :
   rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by rw [bytes_length]), bytes_length]
   rfl
 
-theorem absorb_answer (blocks : Fin 8 → State) (st : State) (label : Fin 256) (payload : Bytes) :
+theorem absorb_answer (blocks : Fin 8 → State) (st : State) (label : Fin 256) (payload : Bytes)
+    (hlabel : label ≠ 255) :
     oracle blocks (absorb (bytes st) label payload) = absorbed label := by
   have len : (absorb (bytes st) label payload).length ≠ 33 := by
     simp only [absorb, List.length_append, List.length_cons, List.length_nil, bytes_length]
     omega
-  rw [oracle, if_neg len]
+  have nonnode : ¬ ((absorb (bytes st) label payload).length = 66 ∧
+      (absorb (bytes st) label payload).getD 0 0 = 18 ∧
+      (absorb (bytes st) label payload).getD 33 0 = 255) := by
+    intro h
+    exact hlabel (by simpa only [absorb, absorb_getD33] using h.2.2)
+  rw [oracle, if_neg nonnode, if_neg len]
   change (if (bytes st ++ [0,label] ++ payload).getD 32 1 = 0 then
     absorbed ((bytes st ++ [0,label] ++ payload).getD 33 0) else 0) = _
   rw [absorb_getD32, if_pos rfl, absorb_getD33]
@@ -53,14 +61,14 @@ theorem absorb_answer (blocks : Fin 8 → State) (st : State) (label : Fin 256) 
 theorem ordinary_pair (blocks : Fin 8 → State) (b : Fin 256) (hb : b.val < 240) (tag : Fin 256) :
     oracle blocks (bytes (code b) ++ [tag]) = 0 := by
   simp only [oracle, List.length_append, bytes_length, List.length_singleton,
-    Nat.reduceAdd, ite_true, pair_first]
+    Nat.reduceAdd, show ¬ (33 = 66) by omega, false_and, ite_false, ite_true, pair_first]
   rw [dif_neg (by omega : ¬ (240 ≤ b.val ∧ b.val < 248))]
 
 theorem query_squeeze (blocks : Fin 8 → State) (j : Fin 8) :
     oracle blocks (squeeze (bytes (code ⟨240+j.val, by omega⟩))) = blocks j := by
   have hj := j.isLt
   simp only [squeeze, oracle, List.length_append, bytes_length, List.length_singleton,
-    Nat.reduceAdd, ite_true, pair_first]
+    Nat.reduceAdd, show ¬ (33 = 66) by omega, false_and, ite_false, ite_true, pair_first]
   rw [dif_pos (by omega : 240 ≤ 240+j.val ∧ 240+j.val < 248)]
   simp only [pair_tag, ite_true]
   apply congrArg blocks
@@ -72,7 +80,7 @@ theorem query_advance (blocks : Fin 8 → State) (j : Fin 8) :
     oracle blocks (advance (bytes (code ⟨240+j.val, by omega⟩))) = code ⟨241+j.val, by omega⟩ := by
   have hj := j.isLt
   simp only [advance, oracle, List.length_append, bytes_length, List.length_singleton,
-    Nat.reduceAdd, ite_true, pair_first]
+    Nat.reduceAdd, show ¬ (33 = 66) by omega, false_and, ite_false, ite_true, pair_first]
   rw [dif_pos (by omega : 240 ≤ 240+j.val ∧ 240+j.val < 248)]
   simp only [pair_tag]
   simp only [show (2 : Fin 256) ≠ 1 by decide, ite_false, ite_true]

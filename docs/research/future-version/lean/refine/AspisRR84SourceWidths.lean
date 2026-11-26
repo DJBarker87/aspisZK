@@ -93,7 +93,7 @@ classification premise and contains no address-disjointness assumption. -/
 def Signature (k : Kind) (a : Bytes) : Prop :=
   match k with
   | .leaf => octet a 0 = 16 ∧ a.length % 32 = 2
-  | .node => octet a 0 = 18 ∧ a.length = 65
+  | .node => octet a 0 = 18 ∧ a.length = 66
   | .initial => octet a 0 = 85 ∧ octet a 13 = 82 ∧ octet a 32 = 84 ∧ 75 ≤ a.length
   | .reseed => octet a 0 = 85 ∧ a.length = 62
   | .semantic => octet a 32 = 0 ∧ a.length % 32 = 7

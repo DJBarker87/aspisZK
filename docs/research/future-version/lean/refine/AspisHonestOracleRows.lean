@@ -50,7 +50,12 @@ theorem ordinary_row (blocks : Fin 8 → State) (i : Nat) (hi : i < 40)
   have ha : bounded blocks (UnifiedSampler.absorb SelectedTranscriptParams.params i P m) =
       absorbed (SelectedTranscriptParams.label i) := by
     simp only [bounded, UnifiedSampler.absorb, absorbA, Addr.toBytes_ofBytes]
-    exact absorb_answer blocks _ _ _
+    exact absorb_answer blocks _ _ _ (by
+      intro h; have hv := congrArg Fin.val h
+      change (SelectedTranscriptParams.label i).val = 255 at hv
+      rw [label_value i hi] at hv
+      norm_num at hv
+      omega)
   simp only [ha, ordinary_absorbed i (by omega) h31]
   have hs : bounded blocks (squeezeA SelectedTranscriptParams.params
       (code (SelectedTranscriptParams.label i))) = 0 := by
@@ -99,7 +104,7 @@ theorem row31_blocks (blocks : Fin 8 → State)
   unfold AcceptedQuery.rowBlocks
   have ha : bounded blocks (UnifiedSampler.absorb SelectedTranscriptParams.params 31 P m) = code 240 := by
     simp only [bounded, UnifiedSampler.absorb, absorbA, Addr.toBytes_ofBytes]
-    rw [absorb_answer]
+    rw [absorb_answer _ _ _ _ (by decide)]
     rfl
   rw [ha]
   exact query_blocks _ blocks

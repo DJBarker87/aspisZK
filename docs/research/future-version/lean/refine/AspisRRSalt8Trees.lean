@@ -124,7 +124,7 @@ theorem node_suffix (l r : State) :
   have hl : (bytes l).length = 32 := by simp [bytes]
   have hr : (bytes r).length = 32 := by simp [bytes]
   unfold AspisRR.Round123.seedSuffix Fixed.nodeAddress
-  have e : ([0x12] ++ bytes l ++ bytes r).length - 32 = ([0x12] ++ bytes l).length := by
+  have e : ([0x12] ++ bytes l ++ [0xFF] ++ bytes r).length - 32 = ([0x12] ++ bytes l ++ [0xFF]).length := by
     simp [hl, hr]
   rw [e, List.drop_left' rfl]
 

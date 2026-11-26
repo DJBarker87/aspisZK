@@ -114,7 +114,7 @@ theorem merkle_level_bounded (fuel : Nat) (live : Live) (nodes : Bytes) :
             bind (runLevel fuel rest ns) fun out =>
               .done (out.map fun x => ((i/2,d)::x.1,x.2))) := by
       apply bounded_ask
-      · rw [BinMerkle32Path.nodeInput_length]; exact (by decide : 65 ≤ verifierLength)
+      · rw [BinMerkle32Path.nodeInput_length]; exact (by decide : 66 ≤ verifierLength)
       · intro d
         exact bounded_bind _ _ _ (ih _ _) (fun _ => bounded_done _ _)
     cases live with

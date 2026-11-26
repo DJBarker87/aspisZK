@@ -11,7 +11,7 @@ and the root coordinate of the tree of call `j`.
   cached cell and holds every logged cell.
 * `finG_tail`: the final stage ends with the reads of the verifier on its outcome.
 * `ha_of_table`: the leaf addresses of the tree stage are the salt addresses of `x`.
-* `tree_log_len_staged`: the tree log has addresses of 514 or 65 bytes.
+* `tree_log_len_staged`: the tree log has addresses of 514 or 66 bytes.
 * `midR_ready`, `midR_ready_info`: from a start state with `k + 1` calls to come, `midR` ends in a ready
   state with `k` calls to come, whose history holds the derivation entries of its call `j`.
 * `privE_dang`: every private read of a stage from a state satisfying `StInv x` is a danger input of `x`.
@@ -113,7 +113,7 @@ theorem tree_log_len_staged {n : Nat} (x : XN n TT)
     (e : Bytes × State)
     (he : e ∈ PartialTree.log a (stagedTau (tauX x) x.2.2.1) TT
       (projS a (stagedTau (tauX x) x.2.2.1) TT (x.2.2.2 c))) :
-    e.1.length = 514 ∨ e.1.length = 65 := by
+    e.1.length = 514 ∨ e.1.length = 66 := by
   have lt : ∀ i ∈ TT.leaves, i < KL := by
     intro i hmem
     have : i ∈ List.range' (0 * 2 ^ 18) (2 ^ 18) := by

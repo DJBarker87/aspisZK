@@ -31,27 +31,12 @@ def programT (τ : Fin 256) (leafAddress : Nat → Bytes) : Round176.HashTree �
       bind (programT τ leafAddress r) fun right =>
         .ask (nodeAddrT τ left right) fun value => .done value
 
-theorem programT_default (leafAddress : Nat → Bytes) (tree : Round176.HashTree) :
-    programT 0x12 leafAddress tree = Round176.HashTree.program leafAddress tree := by
-  induction tree with
-  | leaf i => rfl
-  | node l r il ir =>
-    simp only [programT, Round176.HashTree.program, il, ir, nodeAddrT_default]
-
 /-- The log of a partial sample, with node tag `τ`. -/
 def logT (τ : Fin 256) (a : Nat → Bytes) (t : Table Bytes State) :
     (tree : Round176.HashTree) → PartialTree.Samples a t tree → List (Bytes × State)
   | .leaf i, s => [(a i, PartialTree.answer (t (a i)) s)]
   | .node l r, s => logT τ a t l s.1 ++ logT τ a t r s.2.1 ++
       [(nodeAddrT τ (PartialTree.root a t l s.1) (PartialTree.root a t r s.2.1), s.2.2)]
-
-theorem logT_default (a : Nat → Bytes) (t : Table Bytes State) (tree : Round176.HashTree)
-    (s : PartialTree.Samples a t tree) :
-    logT 0x12 a t tree s = PartialTree.log a t tree s := by
-  induction tree with
-  | leaf i => rfl
-  | node l r il ir =>
-    simp only [logT, PartialTree.log, il, ir, nodeAddrT_default]
 
 theorem product_lawT (τ : Fin 256) (a : Nat → Bytes) (installed : Table Bytes State)
     (noParents : ∀ l r, installed (nodeAddrT τ l r) = none)
@@ -202,8 +187,6 @@ theorem chain_lawHT (τ : Fin 256) (T : Round176.HashTree) (installed : Table By
       (fun v => sampHT τ T installed bad mid addr upd k (upd y (eval (complete cur H) (mid y)) v)
         (Round167.cacheWrites v.1 (Round167.cacheWrites (eval (complete cur H) (mid y)).1 cur)) fin)
 
-#print axioms programT_default
-#print axioms logT_default
 #print axioms product_lawT
 #print axioms tree_at_cacheT
 #print axioms tree_at_cache_badT
