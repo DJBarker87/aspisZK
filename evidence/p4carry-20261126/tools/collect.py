@@ -20,8 +20,8 @@ for r in rows:
  if st=='failed':
   p=W/'receipts'/(n+'.output')
   for line in p.read_text(errors='replace').splitlines():
-   if 'error:' in line:
-    error='error: '+line.split('error:',1)[1].strip(); break
+   if (m:=re.search(r'error(?:\([^)]*\))?:\s*(.*)',line)):
+    error='error: '+m.group(1).strip(); break
   if not error: error='No Lean error line; inspect retained receipt.'
   error=re.sub(r'/(?:[^\s:]+/)+[^\s:]+', '[path]', error)
  deps=','.join(d for d in r['imports'].split(',') if status.get(d) not in (None,'compiled'))
