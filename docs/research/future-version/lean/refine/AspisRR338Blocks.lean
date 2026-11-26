@@ -69,7 +69,7 @@ theorem blockProgram_campaign_log {Seed : Type}
     (nc pc : Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
     {n k : Nat} (C : CampNK n k) (H : Bytes → State) :
     (eval H (blockProgram sample code nc pc D d C 0 Round168.Fixed.initial)).1 =
-      (run H (campaign sample code nc pc D d C)).1 := by
+      (run H (gameNKAt sample code nc pc D d C 0 [] [] 0 Round168.Fixed.initial [])).1 := by
   rw [blockProgram_eval]
   exact (blocksAt_run sample code nc pc D d H C 0 Round168.Fixed.initial [] [] 0 []).1.symm
 
