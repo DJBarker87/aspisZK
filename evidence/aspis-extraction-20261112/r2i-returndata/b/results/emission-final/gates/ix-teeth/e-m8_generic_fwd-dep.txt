@@ -1,9 +1,0 @@
-rule	function	detail	status
-E3	y1_plant_lib::m8_walk	Iterator::next through a trait clause on an iterator whose Item holds a mutable borrow
-KEEP	y1_plant_lib::m8_walk	core::iter::traits::collect::{impl IntoIterator for T}::into_iter<T, &mut ?>	confirmed by Y2: IntoIterator::into_iter on IterMut is never emitted (forward iter_mut loops go straight to IteratorIterMut.next), and the write is kept in cases e01-e04, both forms (y2-libwrites/, run r7)
-# calls: 5
-# calls of inspected functions (E2 exempt: body in the LLBC): 2
-# functions inspected: 3
-# charon 0.1.315; LLBC /home/dombarker/project-offloads/future-version-20261111/r2ib/x7/bin/fv_emit_y1_teeth/e/m8_generic_fwd-dep.llbc; prefixes y1_plant; keeps 2
-# keep used: core::iter::traits::collect::{impl IntoIterator for T}::into_iter (1 calls); status: confirmed by Y2: IntoIterator::into_iter on IterMut is never emitted (forward iter_mut loops go straight to IteratorIterMut.next), and the write is kept in cases e01-e04, both forms (y2-libwrites/, run r7)
-gate (ix-E) teeth-m8_generic_fwd-dep: FAIL (1 hits)

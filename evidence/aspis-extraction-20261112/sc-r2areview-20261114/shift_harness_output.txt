@@ -1,2 +1,0 @@
-rustc -O -C overflow-checks=on shift_harness.rs: 20 differing cases, all at amount n >= 2^32 (usize: 4294967296, 4294967299), old panics, new shifts by n mod 2^32. (The printed overflow_checks= label uses debug_assertions and is not the overflow-checks setting.)
-rustc -O -C overflow-checks=off shift_harness.rs: 0 differing cases (amounts 0..199, 255, 256, 2^31, 2^32, 2^32+3, 2^32+64, usize::MAX; u8 0..=255; literal 31).

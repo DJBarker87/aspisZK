@@ -1,3 +1,0 @@
-python3
--c
-from pathlib import Path; import hashlib; w=Path.home()/"project-offloads/future-version-20261111"; print("Status: target not yet established"); pairs=[(p,n) for p,n in [("verifier","AspisVerifier"),("pool","AspisX2")]]; import json; pairs=[(p,json.load(open(w/f"x7f/bin/fv_emit_cfg_{p}.json"))["ns"]) for p in ["verifier","pool"]]; [(print(p,f,hashlib.sha256((w/f"x7f/runs/f75314f3394/{p}/aeneas/raw/{n}/{f}").read_bytes()).hexdigest()),(lambda a,b: a==b or (_ for _ in ()).throw(AssertionError(f)) )((w/f"r2i/x7/runs/f75314f3394/{p}/aeneas/raw/{n}/{f}").read_bytes(),(w/f"x7f/runs/f75314f3394/{p}/aeneas/raw/{n}/{f}").read_bytes())) for p,n in pairs for f in ["Funs.lean","Types.lean","FunsExternal_Template.lean","TypesExternal_Template.lean"]]

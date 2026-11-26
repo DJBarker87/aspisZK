@@ -1,9 +1,0 @@
-rule	function	detail	status
-E3	y1_plant_lib::m8_walk	Iterator::next through a trait clause on an iterator whose Item holds a mutable borrow
-KEEP	y1_plant_lib::m8_walk	core::iter::traits::collect::{impl IntoIterator for T}::into_iter<T, &mut ?>	evidence: Y1 reading, pending Y2
-# calls: 5
-# calls of inspected functions (E2 exempt: body in the LLBC): 2
-# functions inspected: 3
-# charon 0.1.315; LLBC /home/dombarker/project-offloads/future-version-20261111/y1/final-bin/fv_emit_y1_teeth/e/m8_generic_fwd-dep.llbc; prefixes y1_plant; keeps 2
-# keep used: core::iter::traits::collect::{impl IntoIterator for T}::into_iter (1 calls); status: evidence: Y1 reading, pending Y2
-gate (ix-E) teeth-m8_generic_fwd-dep: FAIL (provisional: 1 keeps entries pending Y2 used: core::iter::traits::collect::{impl IntoIterator for T}::into_iter) (1 hits)

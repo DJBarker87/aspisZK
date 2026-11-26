@@ -1,9 +1,0 @@
-mutant	base control	expected rule	edit applied	gate hits (rule:function:line)	result	description
-M1	c3_subslice_copy	A	yes	A:c3_subslice_copy:31 B:c3_subslice_copy:36	FIRES	backward function of index_mut bound to _, the stale array returned
-M2	c1_fwd_iter_mut	A	yes	A:c1_fwd_iter_mut_loop.body:36	FIRES	IterMut.next backward function not applied on the `some` path; the iterator state goes on (the reversed-iterator failure, well typed)
-M3	c9_use_returned_borrow	A	yes	A:c9_use_returned_borrow:38	FIRES	the backward function of a returned borrow bound to _, the stale array returned
-M4	c4_field_helper	B	yes	B:c4_field_helper:34	FIRES	updated value of a &mut field argument dropped, the stale struct returned (projection: the target is s.inner, its root s is live)
-M5	c7_field_iter_mut	B	yes	B:c7_field_iter_mut:65	FIRES	updated iterator of the loop dropped, the stale iterator given back
-M6	c7_field_iter_mut	A	yes	A:c7_field_iter_mut:67	FIRES	result of applying a backward function (the rebuilt array) dropped, the stale field kept
-M7	c1_fwd_iter_mut	A	yes	A:c1_fwd_iter_mut_loop.body:28	FIRES	the loop body does not apply its backward-function parameter on the `none` path
-M8	c3_subslice_copy	U	yes	U:c3_subslice_copy:36	FIRES (parse self-check failed)	a component of a call with no known type bound to _

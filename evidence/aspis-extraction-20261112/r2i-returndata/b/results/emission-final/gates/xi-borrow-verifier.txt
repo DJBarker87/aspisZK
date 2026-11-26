@@ -1,9 +1,0 @@
-# boundary bodies (source text; opaque in the emission): every borrow or accessor call, in order
-inside	r1_pool_adapter.write_zero_data	programs/r1-cost-probe/src/r1_pool_adapter.rs:1139	try_borrow_mut_data
-inside	r1_pool_adapter.write_lamports	programs/r1-cost-probe/src/r1_pool_adapter.rs:1148	try_borrow_mut_lamports
-class	enclosing function	site	callee	status	facts	handlers reaching it
-SHARED	aspis_r1_cost_probe_program::r1_pool_adapter::owned::snapshot	programs/r1-cost-probe/src/r1_pool_adapter_owned.rs:30	try_borrow_data	LEAF READ	-	process_r1_cost_probe_instruction
-ACCESSOR	aspis_r1_cost_probe_program::r1_pool_adapter::close_checkpoint	programs/r1-cost-probe/src/r1_pool_adapter.rs:1073	try_lamports	TO REVIEW	the function reaches a cross-program or boundary call (aspis_r1_cost_probe_program::r1_pool_adapter::write_lamports, aspis_r1_cost_probe_program::r1_pool_adapter::write_zero_data)	close_checkpoint,process_r1_cost_probe_instruction
-ACCESSOR	aspis_r1_cost_probe_program::r1_pool_adapter::close_checkpoint	programs/r1-cost-probe/src/r1_pool_adapter.rs:1075	try_lamports	TO REVIEW	the function reaches a cross-program or boundary call (aspis_r1_cost_probe_program::r1_pool_adapter::write_lamports, aspis_r1_cost_probe_program::r1_pool_adapter::write_zero_data)	close_checkpoint,process_r1_cost_probe_instruction
-# sites in the LLBC: mutable 0 (outside the boundaries 0); shared guards 1 (leaf reads 1, to review 0); accessors 2 (leaf 0, to review 2); unclassified 0; boundary-body sites from source 2
-gate (xi) borrow confinement verifier: pass (0 mutable borrows outside the boundary bodies, 0 unclassified, 3 shared and accessor sites listed, 2 to review)

@@ -1,4 +1,0 @@
-import ComposeCheckZeroNonzero
-
-#check PTOP.ComposeCheckZero.exists_nondegenerate_validCov_unbalanced
-#print axioms PTOP.ComposeCheckZero.exists_nondegenerate_validCov_unbalanced

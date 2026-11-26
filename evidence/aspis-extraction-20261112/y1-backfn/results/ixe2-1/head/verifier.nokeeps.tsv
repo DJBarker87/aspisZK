@@ -1,9 +1,0 @@
-rule	function	detail	status
-EXEMPT-SHARED	aspis_r1_cost_probe_program::r1_pool_adapter::owned::snapshot	core::cell::{impl Deref for core::cell::Ref}::deref<&mut [slice]>
-E2	aspis_r1_cost_probe::verifier::candidate::one_tx::base_lanes_tight	core::convert::{impl TryInto for T}::try_into<&mut [slice], &mut [array], core::array::TryFromSliceError> instantiated with a type that holds a mutable borrow
-# E2 calls exempt by the shared-only rule: 3
-# calls: 6107
-# calls of inspected functions (E2 exempt: body in the LLBC): 1986
-# functions inspected: 1089
-# charon 0.1.315; LLBC /home/dombarker/project-offloads/future-version-20261111/sc-x7gates/x7/runs/0e08c52c3ca/verifier/charon/out.llbc; prefixes aspis_; keeps 0
-gate (ix-E) 0e08c52c3ca-verifier-nokeeps: FAIL (1 hits)

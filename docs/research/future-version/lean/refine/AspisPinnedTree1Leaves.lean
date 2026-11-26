@@ -1,6 +1,0 @@
-import AspisPinnedTree1LeafGroup00
-import AspisPinnedTree1LeafGroup01
-import AspisPinnedTree1LeafGroup02
-import AspisPinnedTree1LeafGroup03
-import AspisPinnedTree1LeafGroup04
-import AspisPinnedTree1LeafGroup05

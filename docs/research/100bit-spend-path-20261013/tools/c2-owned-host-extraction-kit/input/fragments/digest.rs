@@ -1,1 +1,0 @@
-pub type Digest = [u8; 32];
