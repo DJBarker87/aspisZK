@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-import csv, hashlib, pathlib, re, subprocess, sys
+import csv, hashlib, pathlib, re, subprocess, sys, os
 from collections import defaultdict
-R=pathlib.Path(__file__).resolve().parents[3]; E=R/'evidence/p4carry-20261126'; rev='149c3919a0b'
+R=pathlib.Path(__file__).resolve().parents[3]; E=R/'evidence/p4carry-20261126'; preview=os.environ.get('P4_PREVIEW')=='1'; E=E/'preview' if preview else E; E.mkdir(exist_ok=True); rev='149c3919a0b'
 def git(*a): return subprocess.check_output(['git',*a],cwd=R)
 paths=git('ls-tree','-r','--name-only',rev).decode().splitlines(); by=defaultdict(list)
 for p in paths:
@@ -41,6 +41,7 @@ while todo:
  elif n in dropped and dropped[n] in candidates: p=dropped[n]
  elif len(candidates)==1: p=candidates[0]
  elif len([x for x in candidates if x.startswith('docs/research/100bit-spend-path-20261013/lean/')]) == 1: p=next(x for x in candidates if x.startswith('docs/research/100bit-spend-path-20261013/lean/'))
+ elif n in selected and candidates and len({hashlib.sha256(read(c)).digest() for c in candidates})==1: p=candidates[0]
  elif n in selected:
   selected_boundary.add((n,selected[n]['source_path'],(','.join(candidates) or '(none)'))); continue
  elif not candidates: missing.add(n); continue
@@ -71,7 +72,7 @@ write('SAME-NAME.tsv',['module','source_path','source_sha256','selected_path','s
 write('SOURCE-BOUNDARY.tsv',['module','selected_path','source_candidates'],sorted(selected_boundary))
 write('UNRESOLVED.tsv',['kind','module','candidates'],[('missing',n,'') for n in sorted(missing)]+[('ambiguous',n,','.join(p)) for n,p in sorted(ambiguous.items())])
 print('carry',len(carry),'selected in source closure',len(seen)-len(carry),'different',len(diffs),'unresolved',len(missing),len(ambiguous))
-for n in order:
+for n in ([] if preview else order):
  p,data,_=carry[n]; dest=R/p
  if dest.exists() and dest.read_bytes()!=data: raise ValueError('existing path differs: '+p)
  dest.parent.mkdir(parents=True,exist_ok=True); dest.write_bytes(data)
