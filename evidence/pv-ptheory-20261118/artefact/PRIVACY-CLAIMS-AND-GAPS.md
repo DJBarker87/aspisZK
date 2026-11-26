@@ -14,7 +14,7 @@ The first two terms are the observer's chance of guessing a hidden value by hash
 
 With epsChk at zero the bound is about 2^-108 for an observer who makes no hash queries, and it stays below (Q1 + Q2 + 1)/2^100 for every Q1 and Q2. The setting is the random-oracle model, and the observer sees everything the spend publishes.
 
-The statement is for one spend. Section 4 says where the last step of its proof stands and what has been done for many spends.
+The statement is for one spend and is the theorem `privacy_native_wallet69_charged`. Section 3 lists what it assumes, and section 4 says what has been done for many spends.
 
 ## 2. What is machine-checked
 
@@ -23,7 +23,9 @@ All of the following compile from the sources on this branch in the unified buil
 | Result | What it says | Theorem |
 |---|---|---|
 | Real against simulated output | The real spend's output is within a stated distance of a law that depends on the public statement only, for any test the observer applies | `compose_finalW` |
-| The bound on the privacy game | The bound of section 1 on the model's own probability space, given the hit bound discussed in section 4, with the arithmetic of its constants | `privacy_final62`, `privacy_final62_distinct`, `wallet_numeric_charged67` |
+| The one-spend theorem | The bound of section 1 for the model of the real prover call, under the assumptions of section 3 | `privacy_native_wallet69_charged`, `privacy_native_final69_distinct` |
+| Its three constructions | An observer's hash queries rarely land on a value the prover kept hidden: the hidden values are covered, they are stable between the two compared runs, and the simulator's output is the same at both | `cover_distinct69`, `stableGood69`, `native_cellOutputGood70`, assembled in `interface69` |
+| The bound on the privacy game | The same bound on the model's own probability space, from which the one-spend theorem is derived, with the arithmetic of its constants | `privacy_final62`, `privacy_final62_distinct`, `wallet_numeric_charged67` |
 | Self-check term | For a valid witness the prover's arithmetic self-checks never reject | `compose_finalW_self_check_zero_witness` |
 | Degenerate challenges | The chance of stopping at a degenerate challenge is at most about 2^-112 per attempt and does not depend on the witness | `total_numeric46` |
 | The prover's exits | The model has nine refusals, twenty terminal errors and one publishing exit, and its thirty kinds of hash input are pairwise distinct at their actual lengths | `class_count21`, `different_kinds35` |
@@ -32,7 +34,7 @@ All of the following compile from the sources on this branch in the unified buil
 | From the Rust client | For the Lean translation of the client's entry point on a compiled payment: the build equations hold, the sum check passes, and no checked failure site fires | `entry_sumcheck_corollary38`, `checks_never_fire38`, `bind_entry32`, `hpre_join39`, `validCov_join49_literal`, `composeFinalV_degree42` |
 | Guard conditions | The prover's two cheap guards are statements about the rank of explicit matrices | `chart_rank`, `searchColumns_rank_eq`, `lane_accept_iff_rank_eq` |
 
-The build compiles 1,989 privacy-only modules together with the soundness and fund-safety sources, one source per module, and re-derives 34 privacy headline statements with their axiom lists.
+The build compiles the privacy modules together with the soundness and fund-safety sources, one source per module, and re-derives the privacy headline statements with their axiom lists.
 
 ## 3. What the statement assumes
 
@@ -49,8 +51,6 @@ The build compiles 1,989 privacy-only modules together with the soundness and fu
 
 ## 4. What is still to do
 
-**The hit bound for the real call.** The bound of section 1 is proved from one remaining hypothesis about the real prover, that an observer's hash queries rarely land on a value the prover kept hidden. That hypothesis has been reduced to three constructions. The first is proved. For the second, the two compared runs are now proved to agree at every one of the 115 positions of the published transcript, including after rejected attempts; what remains is to assemble that into equality of the simulator's output, and then to prove the third construction, which depends on it. This work is on a development branch and is not part of this artefact, so the statement of section 1 should be read as conditional on it.
-
 **Many spends.** A wallet makes many spends, and an observer may choose which ones to provoke. The general step from one spend to many is proved: if one honest spend can be replaced by a simulated one in the middle of an arbitrary interaction, then n spends are private with a loss equal to the sum of the n individual losses plus two terms for hash values reused across spends. Showing that the Aspis prover meets that one-spend condition, with earlier spends having left state behind, is in progress. An observed honest spend counts as one unit of the observer's work.
 
 **Model and code.** The model's attempt is not yet proved equal to the Rust prover's attempt. The code-attached results of section 2 establish several of the model's premises from the translated client, and the remaining link is part of the Rust-to-Lean work that follows this release.
@@ -63,7 +63,7 @@ The theorem covers the proof and what is published with it. Each output note is 
 
 ## 6. Corrections on record
 
-Earlier statements of the bound omitted the 56/2^190 term for the wallet's real key law; it has been included since 25 November. A form of the bound published on 24 November, `(Q1 + Q2 + 1,256)/2^158 + 2^-108 + 8·epsChk + 2^-200`, is superseded by the one above; the change is in the proof and its reporting. Five modelling errors were found and repaired on 23 and 24 November: a fixed dependent row, a nonce treated as secret, prover inputs that were not linked, an abstract field in place of the real ones, and a validity condition that was false at degenerate challenges. Several proof routes were refuted along the way and their counterexamples are kept, among them `common_inventory_impossible66` in this build. Until 25 November all statements described the previous Merkle node layout; they were recompiled at the current one with no headline statement changed.
+Earlier statements of the bound omitted the 56/2^190 term for the wallet's real key law; it has been included since 25 November. A form of the bound published on 24 November, `(Q1 + Q2 + 1,256)/2^158 + 2^-108 + 8·epsChk + 2^-200`, is superseded by the one above; the change is in the proof and its reporting. Five modelling errors were found and repaired on 23 and 24 November: a fixed dependent row, a nonce treated as secret, prover inputs that were not linked, an abstract field in place of the real ones, and a validity condition that was false at degenerate challenges. Several proof routes were refuted along the way and their counterexamples are kept, among them `common_inventory_impossible66` in this build. Until 26 November the bound was conditional on a hypothesis about the real prover call; that hypothesis is now proved. Until 25 November all statements described the previous Merkle node layout; they were recompiled at the current one with no headline statement changed.
 
 ## Where this comes from
 
