@@ -13,10 +13,10 @@ LIB=H/'project-offloads/future-version-20261111/x3/aeneas-src/backends/lean'
 env=dict(os.environ,PATH=str(H/'.elan/bin')+':'+os.environ['PATH'],ELAN_TOOLCHAIN='leanprover/lean4:v4.36.0-rc2',STREAMB_CAP_G='6')
 R=H/'project-offloads/rootswitch'
 paths=[objects,H/'project-offloads/p4carry-20261126-b/objects',H/'project-offloads/epschk66-20261126/objects',R/'objects-emission',R/'objects',H/'project-offloads/codex-pv-unify-20261125/objects',H/'project-offloads/codex-pv-unify-cert-20261125/objects']
-paths += [LIB/'.lake/packages'/p/'.lake/build/lib/lean' for p in ('Cli','batteries','Qq','aesop','proofwidgets','importGraph','LeanSearchClient','plausible','mathlib')]
+paths += [q for p in ('Cli','batteries','Qq','aesop','proofwidgets','importGraph','LeanSearchClient','plausible','mathlib') if (q := LIB/'.lake/packages'/p/'.lake/build/lib/lean').is_dir()]
 paths += [H/'project-offloads/future-version-20261111/x20/aeneas-objs']
 try:
- if any(not p.is_dir() for p in paths): raise RuntimeError('object directory unavailable')
+ if any(not p.is_dir() for p in paths): raise RuntimeError('object directory unavailable: '+','.join(str(p.relative_to(H)) for p in paths if not p.is_dir()))
  if shutil.disk_usage(W).free < 62*1024**3: raise RuntimeError('free disk below 62 GiB')
  subprocess.run([str(H/'streamb-slots/turn.sh')],env=env,check=True,stdout=(receipt/'admission').open('w'),stderr=subprocess.STDOUT)
  if shutil.disk_usage(W).free < 62*1024**3: raise RuntimeError('free disk below 62 GiB after admission')
