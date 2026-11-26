@@ -42,6 +42,7 @@ while todo:
  elif len(candidates)==1: p=candidates[0]
  elif len([x for x in candidates if x.startswith('docs/research/100bit-spend-path-20261013/lean/')]) == 1: p=next(x for x in candidates if x.startswith('docs/research/100bit-spend-path-20261013/lean/'))
  elif n in selected and candidates and len({hashlib.sha256(read(c)).digest() for c in candidates})==1: p=candidates[0]
+ elif n in selected and len([c for c in candidates if c in ['docs/research/v8-full-view-zk-20260912/lean/'+n.replace('.','/')+'.lean','docs/research/v8-fs-generic-20261006/lean/'+n.replace('.','/')+'.lean','docs/research/100bit-spend-path-20261013/lean/'+n.replace('.','/')+'.lean']])==1: p=next(c for c in candidates if c in ['docs/research/v8-full-view-zk-20260912/lean/'+n.replace('.','/')+'.lean','docs/research/v8-fs-generic-20261006/lean/'+n.replace('.','/')+'.lean','docs/research/100bit-spend-path-20261013/lean/'+n.replace('.','/')+'.lean'])
  elif n in selected:
   selected_boundary.add((n,selected[n]['source_path'],(','.join(candidates) or '(none)'))); continue
  elif not candidates: missing.add(n); continue
