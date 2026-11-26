@@ -10,7 +10,7 @@ open AspisV8R19.OracleResampling
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4
-open AspisRR.Round226 AspisRR.Round228 AspisRR.Round318 AspisRR.Round320 AspisRR.Round323 AspisRR.Round324
+open AspisRR.Round226 AspisRR.Round228 AspisRR.Round318 AspisRR.Round320 AspisRR.Round323 AspisRR.Round324 AspisRR.Round331
 attribute [local instance] Classical.propDecidable
 
 /-- The actual interleaved oracle program, retaining the block boundaries as
