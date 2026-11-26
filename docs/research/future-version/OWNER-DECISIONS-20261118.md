@@ -727,3 +727,18 @@ the early-proving flow (native, measured on devnet, on its branch); a measuremen
 the browser (about 75 s per proof); a test page for whether Solflare signs a version-1 transaction, result not yet
 recorded. What does not exist: the browser page itself, the browser build of the wallet with its storage rules for
 the device ledger, and a run of the whole flow inside Solflare.
+
+## 50. Redirect resistance and salt hiding are not conditions for the first release; they are conditions for real funds (owner, 26 November, privacy lead's session, relayed; amends item 49)
+
+Owner: "is redirect resistance so important for the demo release? i feel the math on proivacy and soundness is more
+vital and would result in large egg on face if proved wron". The privacy lead recommended taking redirect resistance
+and salt hiding off the bar for main and the demo release on three conditions: (1) the claims page states explicitly
+that redirect resistance and salt hiding are not established and that the soundness theorem's attacker is not given
+honest proofs; (2) both remain conditions for use with real funds; (3) privacy for many spends stays on the bar.
+Owner: "agreed."
+
+The bar for main as it now stands: soundness (the campaign theorem), privacy for one spend, privacy for many spends,
+and a working wallet flow in Solflare that can be filmed. Later: the Rust-to-Lean link; redirect resistance and salt
+hiding, both required before real funds. The 100-bit release target of the security contract is unchanged; this item
+changes what must be finished before main, not what is claimed. Kept documents and any README on main carry
+condition (1) in plain words; the sentence is in REDIRECT-RESISTANCE-STATUS-20261126.md.
