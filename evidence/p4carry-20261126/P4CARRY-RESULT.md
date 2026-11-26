@@ -6,10 +6,10 @@ The first walk stopped in runner preflight, before admission or any Lean invocat
 
 Six audit inputs are committed at 282d55d9736. Independent audits of distinct_cached_kind68, hitBoundDistinct69, privacy_native_final69_distinct_conditional, and cover_distinct69 exited 0; AUDIT-66.tsv records their full checks and axiom lists. The wallet root compiled and its separate audit exited 0 with the same axiom list. The fifth root, native_hidden_use_pair_of_exposure69, also compiled and its independent audit exited 0 with the same axiom list. The 69aa import repair compiled. Four wallet-path dependants then compiled, and 69af compiled after an explicit import for its mass-congruence supplier, and the wallet root then compiled. All roots are listed in ROOTS.tsv. Each uses the committed module and the following object order: fresh job objects; rootswitch emission objects; rootswitch layout objects; unified base objects; unified certificate objects; available pinned package objects; pinned Aeneas objects. The host walk runs the committed tools/walk.py over CARRY.tsv using turn.sh, MemoryHigh=5G, MemoryMax=6G, MemorySwapMax=0, and a 62 GiB free-space guard.
 
-The source-closure checker for the six headline files at a511c0f9387 returned:
+The source-closure checker for the six headline files at dcc786f5522 returned:
 
 ```text
-commit a511c0f9387: roots 6, closure modules found 2686
+commit dcc786f5522: roots 6, closure modules found 2686
 MISSING from the commit: 0
 AMBIGUOUS (more than one copy): 2
 ```
