@@ -63,3 +63,13 @@ table now has 12,250 rows, 6,316 with a source (1,650 shared, 2,729 soundness on
   The other 68 modules that only the older inputs named are outside the unified privacy environment (its `DROPPED.tsv`), and 11 of
   them did not compile in one tree with the soundness sources. They are listed in `REMOVED-20261126.tsv`.
   No module of the unified privacy environment is affected.
+
+## After the unified build (26 November 2026)
+
+Two groups were compiled in the unified build as labelled trials outside the table, and joined it once every
+module of each had compiled: the twelve modules about the item-29 emitted node functions (sources as the
+previous-format manifest `x20-item-29` records them) and the 64 modules of the privacy self-check-term carry
+(`evidence/epschk66-20261126/MANIFEST-ADD-66.tsv`). The table now has 12,326 rows, 6,392 with a source
+(1,650 shared, 2,741 soundness only, 1,989 privacy only, 12 emitted). `REMOVED-20261126.tsv` lists the 75
+modules that left on this day: seven redirect-resistance end modules of the previous format and 68 privacy
+modules outside the unified environment. The build record is `artefact/build/unified/`.

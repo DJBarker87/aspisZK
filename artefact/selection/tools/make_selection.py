@@ -34,9 +34,12 @@ PRIV = [("compose", "47a33a7680e44e9b84afd39bfb719e5b3e267976", "evidence/repro-
 SPEC = ("spec", "9c0df5bf43ebbc07f90574161d3aaedc554438d9", "lean/")
 # The unified privacy environment (25 November 2026): what the privacy side compiles. Its manifests are in the
 # table's own format (module, rule, source_path, commit, sha256, imports); each row's own commit is the source commit.
-UNIFY = ("unify", "06c7f8c01ba", ["evidence/unify-20261125/MANIFEST-66.tsv",
+UNIFY = ("unify", "cd508b61930", ["evidence/unify-20261125/MANIFEST-66.tsv",
                                   "evidence/unify-20261125/MANIFEST-cert-prereqs-66.tsv",
-                                  "evidence/unify-20261125/MANIFEST-cert-66.tsv"])
+                                  "evidence/unify-20261125/MANIFEST-cert-66.tsv",
+                                  # the self-check-term carry at the new format (64 modules), added after all
+                                  # of them compiled in the unified build of 26 November 2026
+                                  "evidence/epschk66-20261126/MANIFEST-ADD-66.tsv"])
 # Privacy lead's picks for modules with two privacy sources (25 November 2026):
 # the composition environment's source.
 PRIVACY_PICKS = {m: "compose" for m in (
@@ -71,6 +74,16 @@ for name in SOUND:
             snd[e["module"]][e["sha256"]] = (e["canonical_source_path"], e["commit"], name)
         else:
             snd[e["module"]].setdefault(None, (None, None, name))
+# Twelve modules about the item-29 emitted node functions, outside the campaign closure (x22) and therefore in
+# neither manifest above; sources as the previous-format manifest x20-item-29 records them. Selected after all
+# twelve compiled in the unified build of 26 November 2026.
+ITEM29 = ("AspisRRKS10Emission", "AspisRRKS24Digest", "AspisRRKS30Dispatch", "AspisRRKS31Body", "AspisRRKS31Parts",
+          "AspisRRKS32Node", "AspisRRKS32Separation", "AspisRRKS32Width", "AspisRRKS33Operands",
+          "AspisRRKS40Terminal", "AspisRRKS41Count", "AspisRRKS42Gate")
+for e in json.loads(show(SOUND_REV, f"{SOUND_DIR}/x20-item-29-resolution.json"))["modules"]:
+    if e["module"] in ITEM29:
+        assert e["module"] not in snd
+        snd[e["module"]][e["sha256"]] = (e["canonical_source_path"], e["commit"], "x20-item-29 (item-29 emission group)")
 pv = collections.defaultdict(dict)
 for env, rev, path in PRIV:
     for i, line in enumerate(show(rev, path).splitlines()):
