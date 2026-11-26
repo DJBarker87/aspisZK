@@ -12,6 +12,7 @@ for p in [*sorted((R/'evidence/unify-20261125').glob('MANIFEST*-66.tsv')),R/'evi
   n=row['module']
   if n in selected and selected[n]['sha256']!=row['sha256']: raise ValueError('conflicting selected '+n)
   selected[n]=row
+bindings={r['module']:r['source_path'] for r in csv.DictReader((R/'evidence/p4carry-20261126/SOURCE-BINDINGS.tsv').open(),delimiter='\t')}
 dropped={r['module']:r['source_path'] for r in csv.DictReader((R/'evidence/unify-20261125/DROPPED.tsv').open(),delimiter='\t')}
 roots=['AspisPrivacyCertificate63_68an','AspisPrivacyCertificate63_69d','AspisPrivacyCertificate63_69f','AspisPrivacyCertificate63_69g','AspisPrivacyCertificate63_69lw','AspisPrivacyCertificate63_69x']
 proc=subprocess.Popen(['git','cat-file','--batch'],cwd=R,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
@@ -39,6 +40,7 @@ while todo:
  if exact in candidates: p=exact
  elif n in selected and selected[n]['source_path'] in candidates: p=selected[n]['source_path']
  elif n in dropped and dropped[n] in candidates: p=dropped[n]
+ elif n in bindings and bindings[n] in candidates: p=bindings[n]
  elif len(candidates)==1: p=candidates[0]
  elif len([x for x in candidates if x.startswith('docs/research/100bit-spend-path-20261013/lean/')]) == 1: p=next(x for x in candidates if x.startswith('docs/research/100bit-spend-path-20261013/lean/'))
  elif n in selected and candidates and len({hashlib.sha256(read(c)).digest() for c in candidates})==1: p=candidates[0]
