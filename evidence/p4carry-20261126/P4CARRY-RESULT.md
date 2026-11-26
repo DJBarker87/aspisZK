@@ -14,16 +14,16 @@ The eleven roots all have namespace PTOP.AspisPrivacyCertificate62. Their headli
 
 The object search order was the lane's shared fresh objects, rootswitch emission objects, rootswitch layout objects, unified base objects, unified certificate objects, available package objects in Cli/batteries/Qq/aesop/proofwidgets/importGraph/LeanSearchClient/plausible/mathlib order, then pinned Aeneas objects. Each walk used its own committed source tree and temporary root; the shared object directory contains the successful earlier targets. The audit used the same object order. Source hashes and revision of each actual compile are in the ledgers.
 
-Independent generic closure-check on 54d0aeb4470, with the eight headline files listed above, returned exit 3:
+Independent generic closure-check on 453a7b8327d, with the eight headline files listed above, returned exit 3:
 
 ```
-commit 54d0aeb4470: roots 8, closure modules found 3009
+commit 453a7b8327d: roots 8, closure modules found 3009
 MISSING from the commit: 0
 AMBIGUOUS (more than one copy): 2
     BinMerkle32Path x 2
     BinMerkleNodeCodec x 2
 ```
 
-The checker traverses source copies without the selected-binding rule; the unified selection fixes both duplicate bindings, and the selected-copy closure check above has no missing or ambiguous bindings. Subsequent changes to this source commit consist only of evidence and tool files. The target is not established.
+The checker traverses source copies without the selected-binding rule; the unified selection fixes both duplicate bindings, and the selected-copy closure check above has no missing or ambiguous bindings. The report-only commit following this check leaves all source and evidence bindings unchanged. The target is not established.
 
 CHAIN: DONE
