@@ -1,3 +1,6 @@
+import OraclePortStoredAcceptanceC6
+import OraclePortAdmission
+import OraclePortCompletionDraft
 import OraclePortStoredReductionC7
 
 /-! Reuse the inherited clean consumer on fixed fibres only pointwise.

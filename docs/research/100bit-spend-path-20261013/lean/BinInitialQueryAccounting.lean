@@ -1,3 +1,4 @@
+import RecordedBinaryExperimentBin
 import BinHonestQueryBudget
 import DecoderFiniteStartSupport
 

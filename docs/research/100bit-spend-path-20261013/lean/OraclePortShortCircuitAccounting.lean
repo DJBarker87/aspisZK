@@ -1,3 +1,4 @@
+import OraclePortStoredConsumerC7
 import OraclePortShortCircuitDecision
 
 /-! All-input envelopes for the outer-only repair. None identifies frozen

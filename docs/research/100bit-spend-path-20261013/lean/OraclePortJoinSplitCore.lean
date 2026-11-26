@@ -1,3 +1,4 @@
+import OraclePortStoredConsumerC7
 import OraclePortRuntimeBindingC7
 
 /-! Draft substitution interface. No frozen implementation or caller tree is
