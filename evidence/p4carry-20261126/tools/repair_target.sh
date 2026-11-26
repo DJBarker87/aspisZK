@@ -11,7 +11,7 @@ LEAN_PATH="$LEAN_PATH:$HOME/project-offloads/future-version-20261111/x20/aeneas-
 export PATH="$HOME/.elan/bin:$PATH" ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0-rc2 STREAMB_CAP_G=6
 "$HOME/streamb-slots/turn.sh" > "$receipt/admission" 2>&1
 [ "$(df -Pk "$W" | awk 'NR==2 {print $4}')" -ge 65011712 ] || { printf '94\n' > "$receipt/exit"; exit 0; }
-printf '%s\n' "$revision" > "$receipt/revision"; shasum -a 256 "$file" | cut -d' ' -f1 > "$receipt/hash"
+printf '%s\n' "$revision" > "$receipt/revision"; sha256sum "$file" | cut -d' ' -f1 > "$receipt/hash"
 cd "$LIB"; set +e
 systemd-run --user --scope --expand-environment=no -p MemoryHigh=5G -p MemoryMax=6G -p MemorySwapMax=0 /usr/bin/time -f '%e\t%M\t%W' -o "$receipt/time" timeout -k 5s 600s lake env env LEAN_PATH="$LEAN_PATH" lean --root="$(dirname "$file")" -j1 -M5000 -DElab.async=false -o "$W/objects/$module.olean" "$file" > "$receipt/output" 2>&1
 rc=$?; printf '%s\n' "$rc" > "$receipt/exit"; touch "$receipt/DONE"
