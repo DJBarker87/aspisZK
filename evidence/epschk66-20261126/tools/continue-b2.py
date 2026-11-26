@@ -5,7 +5,7 @@ w = pathlib.Path.home() / 'project-offloads/epschk66-20261126'
 receipts = w / 'receipts'
 rows = list(csv.DictReader((w / 'evidence/epschk66-20261126/CARRY.tsv').open(), delimiter='\t'))
 def success(name):
-    for p in receipts.glob(name + '*'):
+    for p in (receipts / name, receipts / (name + '-b2')):
         if (p / 'DONE').exists() and (p / 'exit').read_text().strip() == '0':
             return True
     return False
