@@ -186,12 +186,12 @@ is ready; do not rerun the unchanged canonicality manifest.
 On 2026-10-02, the read-only connectivity check
 
 ```
-ssh -o BatchMode=yes -o ConnectTimeout=5 dombarker@100.108.41.90 'printf remote-ready'
+ssh -o BatchMode=yes -o ConnectTimeout=5 BUILD_USER@BUILD_HOST 'printf remote-ready'
 ```
 
 returned exit 255 with
-`ssh: connect to host 100.108.41.90 port 22: Operation not permitted`.
-This session's permissions also designate `/Users/dominic/ZK/.git` read-only.
+`ssh: connect to host BUILD_HOST port 22: Operation not permitted`.
+This session's permissions also designate `OWNER_HOME/ZK/.git` read-only.
 No compatible local Aeneas/V7 compiled cache was found in the preceding
 local cache inspection. No cold local dependency build, new Lean replay,
 Git metadata mutation, commit, or push was attempted in this audit.

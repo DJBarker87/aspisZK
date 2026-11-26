@@ -34,7 +34,7 @@ axiom core.result.Result.map
   (core.result.Result T E) → F → Result (core.result.Result U E)
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::M31> for aspis_core::field::M31}::eq]:
-    Source: '/Users/dominic/ZK-v7-pool-tree-source/crates/aspis-core/src/field.rs', lines 19:22-19:31
+    Source: 'OWNER_HOME/ZK-v7-pool-tree-source/crates/aspis-core/src/field.rs', lines 19:22-19:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::M31, aspis_core::field::M31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -43,21 +43,21 @@ axiom aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq
   : aspis_core.field.M31 → aspis_core.field.M31 → Result Bool
 
 /-- [aspis_core::field::{aspis_core::field::M31}::ZERO]
-    Source: '/Users/dominic/ZK-v7-pool-tree-source/crates/aspis-core/src/field.rs', lines 52:4-52:23
+    Source: 'OWNER_HOME/ZK-v7-pool-tree-source/crates/aspis-core/src/field.rs', lines 52:4-52:23
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::ZERO]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::M31}::ZERO"]
 axiom aspis_core.field.M31.ZERO : Result aspis_core.field.M31
 
 /-- [aspis_statement::pool_v1::format::POOL_V1_TREE_DEPTH]
-    Source: '/Users/dominic/ZK-v7-pool-tree-source/crates/aspis-statement/src/pool_v1/format.rs', lines 28:0-28:35
+    Source: 'OWNER_HOME/ZK-v7-pool-tree-source/crates/aspis-statement/src/pool_v1/format.rs', lines 28:0-28:35
     Name pattern: [aspis_statement::pool_v1::format::POOL_V1_TREE_DEPTH]
     Visibility: public -/
 @[rust_const "aspis_statement::pool_v1::format::POOL_V1_TREE_DEPTH"]
 axiom aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH : Result Std.Usize
 
 /-- [aspis_statement::pool_v1::format::pool_v1_tree_parent]:
-    Source: '/Users/dominic/ZK-v7-pool-tree-source/crates/aspis-statement/src/pool_v1/format.rs', lines 230:0-230:67
+    Source: 'OWNER_HOME/ZK-v7-pool-tree-source/crates/aspis-statement/src/pool_v1/format.rs', lines 230:0-230:67
     Name pattern: [aspis_statement::pool_v1::format::pool_v1_tree_parent]
     Visibility: public -/
 @[rust_fun "aspis_statement::pool_v1::format::pool_v1_tree_parent"]

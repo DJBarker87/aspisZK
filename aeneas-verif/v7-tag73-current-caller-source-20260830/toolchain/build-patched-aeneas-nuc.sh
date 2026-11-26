@@ -10,8 +10,8 @@ readonly dependency_image=sha256:ef96e46342a4159b6a62663e1ff5474a5f5deaf260daf08
 readonly version_tag=d860ac47-tag73-looparity-r1
 readonly expected_binary_sha=7a6633fbb01fad506336c1a1ef54382924d261fe0bf4ac1a8c8f119e90462a4a
 
-aeneas_source=${AENEAS_SOURCE_ROOT:-/home/dombarker/project-offloads/aeneas-d860-v6-src}
-output_dir=${OUTPUT_DIR:-/home/dombarker/project-offloads/v7-tag73-current-caller-toolchain}
+aeneas_source=${AENEAS_SOURCE_ROOT:-OFFLOADS/aeneas-d860-v6-src}
+output_dir=${OUTPUT_DIR:-OFFLOADS/v7-tag73-current-caller-toolchain}
 
 test "$(hostname -s)" = nuc
 test "$(git -C "$aeneas_source" rev-parse "$aeneas_commit^{commit}")" = "$aeneas_commit"
@@ -26,12 +26,12 @@ test "$memory_high" = 6442450944
 test "$memory_max" = 8589934592
 test "$memory_swap_max" = 0
 
-build_root=$(mktemp -d /home/dombarker/project-offloads/v7-current-caller-aeneas-build.XXXXXX)
+build_root=$(mktemp -d OFFLOADS/v7-current-caller-aeneas-build.XXXXXX)
 container_name="aspis-v7-current-caller-aeneas-build-$$"
 cleanup() {
   docker rm -f "$container_name" >/dev/null 2>&1 || true
   case "$build_root" in
-    /home/dombarker/project-offloads/v7-current-caller-aeneas-build.*)
+    OFFLOADS/v7-current-caller-aeneas-build.*)
       rm -rf -- "$build_root" ;;
     *)
       echo "refusing unexpected cleanup target: $build_root" >&2 ;;

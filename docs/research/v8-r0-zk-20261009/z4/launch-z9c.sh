@@ -3,7 +3,7 @@
 # run beside this capped probe; any other non-Lean probe (cargo/rustc/release binary/z10)
 # blocks the launch; the sum of MemoryMax reservations incl. ours must stay <= 48 GiB.
 set -u
-S=/home/dombarker/project-offloads/aspis-cert-20261019
+S=OFFLOADS/aspis-cert-20261019
 MODE=$1; REV=$2
 cd $S/repo-$REV
 echo "GATE_CHECK $(date -Is)"

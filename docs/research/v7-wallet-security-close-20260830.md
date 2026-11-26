@@ -2,8 +2,8 @@
 
 ## Frozen scope
 
-- Repository: `/Users/dominic/ZK`
-- Isolated worktree: `/Users/dominic/ZK/.worktrees/ZK-v7-wallet-security-close-20260830`
+- Repository: `OWNER_HOME/ZK`
+- Isolated worktree: `OWNER_HOME/ZK/.worktrees/ZK-v7-wallet-security-close-20260830`
 - Branch: `research/v7-wallet-security-close-20260830`
 - Frozen base revision: `45145fe3494de8d6599c00fd65fa4872b44cddfd`
 - Work type: deterministic offline Rust wallet/indexer/relayer audit and tests

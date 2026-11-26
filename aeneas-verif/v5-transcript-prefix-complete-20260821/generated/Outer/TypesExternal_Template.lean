@@ -14,7 +14,7 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 
 /-- [aspis_core::transcript::Transcript]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 259:0-259:21
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 259:0-259:21
     Name pattern: [aspis_core::transcript::Transcript]
     Visibility: public -/
 @[rust_type "aspis_core::transcript::Transcript"]

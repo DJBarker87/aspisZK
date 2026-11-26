@@ -2,15 +2,15 @@
  "base_revision": "dd9e0c70a",
  "branch": "codex/z8-wide-batching-20261013",
  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
- "host": "dombarker@100.108.41.90",
- "staging": "/home/dombarker/project-offloads/aspis-z8-20261013/",
+ "host": "BUILD_USER@BUILD_HOST",
+ "staging": "OFFLOADS/aspis-z8-20261013/",
  "concurrent_aspis_scopes_at_launch": 0,
  "reserved_MemoryMax_GiB": 4,
  "commands": {
-  "cwd": "/home/dombarker/project-offloads/aspis-z8-20261013/repo",
+  "cwd": "OFFLOADS/aspis-z8-20261013/repo",
   "wrapper": "/usr/bin/time -v",
-  "preflight": "systemd-run --user --scope --unit=aspis-z8-preflight -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 python3 docs/research/v8-r0-zk-20261009/z4/run-z8.py --out /home/dombarker/project-offloads/aspis-z8-20261013/preflight-evidence --preflight",
-  "full": "systemd-run --user --scope --unit=aspis-z8-full -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 python3 docs/research/v8-r0-zk-20261009/z4/run-z8.py --out /home/dombarker/project-offloads/aspis-z8-20261013/full-evidence --vectors 5 --jobs 8"
+  "preflight": "systemd-run --user --scope --unit=aspis-z8-preflight -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 python3 docs/research/v8-r0-zk-20261009/z4/run-z8.py --out OFFLOADS/aspis-z8-20261013/preflight-evidence --preflight",
+  "full": "systemd-run --user --scope --unit=aspis-z8-full -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 python3 docs/research/v8-r0-zk-20261009/z4/run-z8.py --out OFFLOADS/aspis-z8-20261013/full-evidence --vectors 5 --jobs 8"
  },
  "runs": [
   {
@@ -26,12 +26,12 @@
     {
      "target": "compile",
      "command": [
-      "/home/dombarker/.cargo/bin/cargo",
+      "BUILD_HOME/.cargo/bin/cargo",
       "build",
       "--release",
       "--locked",
       "--manifest-path",
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/Cargo.toml",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/Cargo.toml",
       "-j2"
      ],
      "exit_status": 0,
@@ -44,7 +44,7 @@
     {
      "target": "probe-A-0",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "A",
@@ -81,12 +81,12 @@
     {
      "target": "compile",
      "command": [
-      "/home/dombarker/.cargo/bin/cargo",
+      "BUILD_HOME/.cargo/bin/cargo",
       "build",
       "--release",
       "--locked",
       "--manifest-path",
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/Cargo.toml",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/Cargo.toml",
       "-j2"
      ],
      "exit_status": 0,
@@ -99,7 +99,7 @@
     {
      "target": "probe-B-0",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "B",
@@ -116,7 +116,7 @@
     {
      "target": "probe-A-0",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "A",
@@ -133,7 +133,7 @@
     {
      "target": "probe-B-2",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "B",
@@ -150,7 +150,7 @@
     {
      "target": "probe-B-1",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "B",
@@ -167,7 +167,7 @@
     {
      "target": "probe-A-4",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "A",
@@ -184,7 +184,7 @@
     {
      "target": "probe-A-1",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "A",
@@ -201,7 +201,7 @@
     {
      "target": "probe-A-3",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "A",
@@ -218,7 +218,7 @@
     {
      "target": "probe-A-2",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "A",
@@ -235,7 +235,7 @@
     {
      "target": "probe-B-4",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "B",
@@ -252,7 +252,7 @@
     {
      "target": "probe-I-0",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "I",
@@ -269,7 +269,7 @@
     {
      "target": "probe-I-3",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "I",
@@ -286,7 +286,7 @@
     {
      "target": "probe-I-1",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "I",
@@ -303,7 +303,7 @@
     {
      "target": "probe-I-2",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "I",
@@ -320,7 +320,7 @@
     {
      "target": "probe-I-4",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "I",
@@ -337,7 +337,7 @@
     {
      "target": "probe-B-3",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "B",
@@ -354,7 +354,7 @@
     {
      "target": "probe-J-0",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "J",
@@ -371,7 +371,7 @@
     {
      "target": "probe-J-2",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "J",
@@ -388,7 +388,7 @@
     {
      "target": "probe-J-1",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "J",
@@ -405,7 +405,7 @@
     {
      "target": "probe-J-4",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "J",
@@ -422,7 +422,7 @@
     {
      "target": "probe-J-3",
      "command": [
-      "/home/dombarker/project-offloads/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
+      "OFFLOADS/aspis-z8-20261013/repo/docs/research/v8-r0-zk-20261009/z4/target/release/probe",
       "--z8",
       "--structure",
       "J",

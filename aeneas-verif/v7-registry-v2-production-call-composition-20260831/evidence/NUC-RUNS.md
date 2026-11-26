@@ -3,13 +3,13 @@
 Host workspace:
 
 ```text
-/home/dombarker/project-offloads/aspis-v7-production-call-compose-20260831.dzN7UE
+OFFLOADS/aspis-v7-production-call-compose-20260831.dzN7UE
 ```
 
 Lean dependency workspace:
 
 ```text
-/home/dombarker/project-offloads/aspis-v7-registry-v2-projection-certificate-20260831/tmp/aspis-v7-registry-v2-deployment-lean.6ESquc
+OFFLOADS/aspis-v7-registry-v2-projection-certificate-20260831/tmp/aspis-v7-registry-v2-deployment-lean.6ESquc
 ```
 
 Toolchain:

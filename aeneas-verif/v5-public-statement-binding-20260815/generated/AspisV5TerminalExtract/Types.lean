@@ -15,14 +15,14 @@ set_option maxRecDepth 2048
 namespace V5PublicStatementGenerated
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -31,7 +31,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]
@@ -40,7 +40,7 @@ structure aspis_core.field.QM31 where
   c1 : aspis_core.field.CM31
 
 /-- [aspis_statement::spend::SpendPublic]
-    Source: '/Users/dominic/ZK/crates/aspis-statement/src/spend.rs', lines 30:0-30:22
+    Source: 'OWNER_HOME/ZK/crates/aspis-statement/src/spend.rs', lines 30:0-30:22
     Name pattern: [aspis_statement::spend::SpendPublic]
     Visibility: public -/
 @[rust_type "aspis_statement::spend::SpendPublic"]
@@ -52,7 +52,7 @@ structure aspis_statement.spend.SpendPublic where
   fee : Std.U32
 
 /-- [aspis_statement::atomic_statement::AtomicPaymentStatementV4]
-    Source: '/Users/dominic/ZK/crates/aspis-statement/src/atomic_statement.rs', lines 36:0-36:35
+    Source: 'OWNER_HOME/ZK/crates/aspis-statement/src/atomic_statement.rs', lines 36:0-36:35
     Name pattern: [aspis_statement::atomic_statement::AtomicPaymentStatementV4]
     Visibility: public -/
 @[rust_type "aspis_statement::atomic_statement::AtomicPaymentStatementV4"]
@@ -64,7 +64,7 @@ structure aspis_statement.atomic_statement.AtomicPaymentStatementV4 where
   deployment_domain : Array Std.U8 32#usize
 
 /-- [aspis_statement::atomic_statement::AtomicStatementError]
-    Source: '/Users/dominic/ZK/crates/aspis-statement/src/atomic_statement.rs', lines 62:0-62:29
+    Source: 'OWNER_HOME/ZK/crates/aspis-statement/src/atomic_statement.rs', lines 62:0-62:29
     Name pattern: [aspis_statement::atomic_statement::AtomicStatementError]
     Visibility: public -/
 @[rust_type
@@ -80,7 +80,7 @@ inductive aspis_statement.atomic_statement.AtomicStatementError where
 | OutputAnchorMismatch : aspis_statement.atomic_statement.AtomicStatementError
 
 /-- [aspis_statement::state_only_terminal::StateOnlyTerminalError]
-    Source: '/Users/dominic/ZK/crates/aspis-statement/src/state_only_terminal.rs', lines 46:0-46:31
+    Source: 'OWNER_HOME/ZK/crates/aspis-statement/src/state_only_terminal.rs', lines 46:0-46:31
     Name pattern: [aspis_statement::state_only_terminal::StateOnlyTerminalError]
     Visibility: public -/
 @[rust_type
@@ -90,7 +90,7 @@ inductive aspis_statement.state_only_terminal.StateOnlyTerminalError where
   aspis_statement.state_only_terminal.StateOnlyTerminalError
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalChallenges]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 62:0-69:1
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 62:0-69:1
     Visibility: public -/
 structure v5_atomic_terminal.V5AtomicTerminalChallenges where
   lambda : aspis_core.field.QM31
@@ -101,7 +101,7 @@ structure v5_atomic_terminal.V5AtomicTerminalChallenges where
   eta : aspis_core.field.QM31
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 86:0-99:1
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 86:0-99:1
     Visibility: public -/
 inductive v5_atomic_terminal.V5AtomicTerminalError where
 | WrongContextBytes :
@@ -137,22 +137,22 @@ inductive v5_atomic_terminal.V5AtomicTerminalError where
 | MaskedMismatch : v5_atomic_terminal.V5AtomicTerminalError
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure#2]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
 @[reducible]
 def v5_atomic_terminal.decode_statement.closure_2 := Unit
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure#1]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
 @[reducible]
 def v5_atomic_terminal.decode_statement.closure_1 := Unit
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure::closure]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
 @[reducible]
 def v5_atomic_terminal.decode_statement.closure.closure := Unit
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 @[reducible]
 def v5_atomic_terminal.decode_statement.closure := Slice Std.U8
 

@@ -16,14 +16,14 @@ set_option maxRecDepth 2048
 namespace aspis_v5_prefix_program_helpers_extraction
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -32,7 +32,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]
@@ -41,7 +41,7 @@ structure aspis_core.field.QM31 where
   c1 : aspis_core.field.CM31
 
 /-- [aspis_core::state_only_hiding::StateOnlyHidingScheduleError]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_hiding.rs', lines 128:0-128:37
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_hiding.rs', lines 128:0-128:37
     Name pattern: [aspis_core::state_only_hiding::StateOnlyHidingScheduleError]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -56,7 +56,7 @@ inductive aspis_core.state_only_hiding.StateOnlyHidingScheduleError where
   aspis_core.state_only_hiding.StateOnlyHidingScheduleError
 
 /-- [aspis_core::state_only_sumcheck::StateOnlySumcheckVerification]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 57:0-57:40
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 57:0-57:40
     Name pattern: [aspis_core::state_only_sumcheck::StateOnlySumcheckVerification]
     Visibility: public -/
 @[rust_type "aspis_core::state_only_sumcheck::StateOnlySumcheckVerification"]
@@ -65,7 +65,7 @@ structure aspis_core.state_only_sumcheck.StateOnlySumcheckVerification where
   terminal_claim : aspis_core.field.QM31
 
 /-- [aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 63:0-63:37
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 63:0-63:37
     Name pattern: [aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -85,14 +85,14 @@ inductive aspis_core.state_only_sumcheck.StateOnlySumcheckVerifyError where
   aspis_core.state_only_sumcheck.StateOnlySumcheckVerifyError
 
 /-- [aspis_core::transcript::ChallengeSampleExhausted]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 227:0-227:35
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 227:0-227:35
     Name pattern: [aspis_core::transcript::ChallengeSampleExhausted]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::transcript::ChallengeSampleExhausted"]
 def aspis_core.transcript.ChallengeSampleExhausted := Unit
 
 /-- [aspis_core::statement_sumcheck::PaymentConstraintChallenges]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/statement_sumcheck.rs', lines 26:0-26:38
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/statement_sumcheck.rs', lines 26:0-26:38
     Name pattern: [aspis_core::statement_sumcheck::PaymentConstraintChallenges]
     Visibility: public -/
 @[rust_type "aspis_core::statement_sumcheck::PaymentConstraintChallenges"]
@@ -102,7 +102,7 @@ structure aspis_core.statement_sumcheck.PaymentConstraintChallenges where
   mu : aspis_core.field.QM31
 
 /-- [aspis_statement::spend::SpendPublic]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/spend.rs', lines 30:0-30:22
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/spend.rs', lines 30:0-30:22
     Name pattern: [aspis_statement::spend::SpendPublic]
     Visibility: public -/
 @[rust_type "aspis_statement::spend::SpendPublic"]
@@ -114,7 +114,7 @@ structure aspis_statement.spend.SpendPublic where
   fee : Std.U32
 
 /-- [aspis_statement::atomic_statement::AtomicPaymentStatementV4]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 36:0-36:35
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 36:0-36:35
     Name pattern: [aspis_statement::atomic_statement::AtomicPaymentStatementV4]
     Visibility: public -/
 @[rust_type "aspis_statement::atomic_statement::AtomicPaymentStatementV4"]
@@ -126,7 +126,7 @@ structure aspis_statement.atomic_statement.AtomicPaymentStatementV4 where
   deployment_domain : Array Std.U8 32#usize
 
 /-- [aspis_statement::atomic_statement::AtomicStatementError]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 62:0-62:29
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 62:0-62:29
     Name pattern: [aspis_statement::atomic_statement::AtomicStatementError]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -142,7 +142,7 @@ inductive aspis_statement.atomic_statement.AtomicStatementError where
 | OutputAnchorMismatch : aspis_statement.atomic_statement.AtomicStatementError
 
 /-- [aspis_statement::state_only_terminal::StateOnlyTerminalError]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/state_only_terminal.rs', lines 46:0-46:31
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/state_only_terminal.rs', lines 46:0-46:31
     Name pattern: [aspis_statement::state_only_terminal::StateOnlyTerminalError]
     Visibility: public -/
 @[discriminant isize, rust_type

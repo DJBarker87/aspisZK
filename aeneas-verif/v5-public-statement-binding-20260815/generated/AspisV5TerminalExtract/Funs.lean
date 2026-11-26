@@ -32,34 +32,34 @@ impl_def Slice.Insts.CoreCmpPartialEqSlice {T : Type} {U : Type}
 }
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_LANES]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 28:0-28:47
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 28:0-28:47
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_LANES : Std.Usize := 19#usize
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_POINT_COORDINATES]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 31:0-31:59
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 31:0-31:59
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_POINT_COORDINATES : Std.Usize :=
   10#usize
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_STATEMENT_OFFSET]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 36:0-36:57
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 36:0-36:57
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_STATEMENT_OFFSET : Std.Usize :=
   0#usize
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_LAMBDA_OFFSET]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 37:0-37:91
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 37:0-37:91
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_LAMBDA_OFFSET : Result Std.Usize :=
   aspis_statement.atomic_statement.ATOMIC_PAYMENT_STATEMENT_PAYLOAD_BYTES
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_CHI_OFFSET]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 38:0-38:87
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 38:0-38:87
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_CHI_OFFSET : Result Std.Usize := do
@@ -67,7 +67,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_CHI_OFFSET : Result Std.Usize := do
   i + 16#usize
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_THETA_OFFSET]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 39:0-39:86
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 39:0-39:86
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_THETA_OFFSET : Result Std.Usize := do
@@ -75,7 +75,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_THETA_OFFSET : Result Std.Usize := do
   i + 16#usize
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_ZEROCHECK_OFFSET]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 40:0-40:92
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 40:0-40:92
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_ZEROCHECK_OFFSET
@@ -84,7 +84,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_ZEROCHECK_OFFSET
   i + 16#usize
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_MU_OFFSET]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 41:0-42:84
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 41:0-42:84
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_MU_OFFSET : Result Std.Usize := do
@@ -93,7 +93,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_MU_OFFSET : Result Std.Usize := do
   i1 + i
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::V5_ATOMIC_TERMINAL_CONTEXT_BYTES]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 45:0-45:86
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 45:0-45:86
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_CONTEXT_BYTES
@@ -102,7 +102,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_CONTEXT_BYTES
   i + 16#usize
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure#2}::call_once]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
 def
   v5_atomic_terminal.decode_statement.closure_2.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError.call_once
   (c : v5_atomic_terminal.decode_statement.closure_2)
@@ -112,7 +112,7 @@ def
   ok v5_atomic_terminal.V5AtomicTerminalError.InvalidStatement
 
 /-- Trait implementation: [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure#2}]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure_2.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError
@@ -124,7 +124,7 @@ def
 }
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure#1}::call_once]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
 def
   v5_atomic_terminal.decode_statement.closure_1.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError.call_once
   (c : v5_atomic_terminal.decode_statement.closure_1)
@@ -134,7 +134,7 @@ def
   ok v5_atomic_terminal.V5AtomicTerminalError.InvalidStatement
 
 /-- Trait implementation: [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure#1}]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure_1.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError
@@ -146,7 +146,7 @@ def
 }
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure::closure}::call_once]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
 def
   v5_atomic_terminal.decode_statement.closure.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError.call_once
   (c : v5_atomic_terminal.decode_statement.closure.closure)
@@ -156,7 +156,7 @@ def
   ok v5_atomic_terminal.V5AtomicTerminalError.InvalidStatement
 
 /-- Trait implementation: [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure::closure}]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError
@@ -169,7 +169,7 @@ def
 }
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::Fn<(usize,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError>> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure<'_0>}::call]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 def
   v5_atomic_terminal.decode_statement.closure.Insts.CoreOpsFunctionFnTupleUsizeResultArrayM318V5AtomicTerminalError.call
   (c : v5_atomic_terminal.decode_statement.closure) (tupled_args : Std.Usize) :
@@ -188,7 +188,7 @@ def
     r1 ()
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 107:0-141:1 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 107:0-141:1 -/
 def v5_atomic_terminal.decode_statement
   (bytes : Slice Std.U8) :
   Result (core.result.Result
@@ -386,7 +386,7 @@ def v5_atomic_terminal.decode_statement
               residual
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnMut<(usize,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError>> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure<'_0>}::call_mut]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 def
   v5_atomic_terminal.decode_statement.closure.Insts.CoreOpsFunctionFnMutTupleUsizeResultArrayM318V5AtomicTerminalError.call_mut
   (state : v5_atomic_terminal.decode_statement.closure) (args : Std.Usize) :
@@ -400,7 +400,7 @@ def
   ok (r, state)
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(usize,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError>> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure<'_0>}::call_once]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 def
   v5_atomic_terminal.decode_statement.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeResultArrayM318V5AtomicTerminalError.call_once
   (c : v5_atomic_terminal.decode_statement.closure) (i : Std.Usize) :
@@ -413,7 +413,7 @@ def
   ok r
 
 /-- Trait implementation: [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(usize,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError>> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure<'_0>}]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeResultArrayM318V5AtomicTerminalError
@@ -425,7 +425,7 @@ def
 }
 
 /-- Trait implementation: [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnMut<(usize,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError>> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure<'_0>}]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure.Insts.CoreOpsFunctionFnMutTupleUsizeResultArrayM318V5AtomicTerminalError
@@ -439,7 +439,7 @@ def
 }
 
 /-- Trait implementation: [aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::{impl core::ops::function::Fn<(usize,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_v5_terminal_extract::v5_atomic_terminal::V5AtomicTerminalError>> for aspis_v5_terminal_extract::v5_atomic_terminal::decode_statement::closure<'_0>}]
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure.Insts.CoreOpsFunctionFnTupleUsizeResultArrayM318V5AtomicTerminalError
@@ -453,7 +453,7 @@ def
 }
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::decode_context_qm31]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 143:0-150:1 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 143:0-150:1 -/
 def v5_atomic_terminal.decode_context_qm31
   (bytes : Slice Std.U8) (offset : Std.Usize) (field : Std.Usize) :
   Result (core.result.Result aspis_core.field.QM31
@@ -468,7 +468,7 @@ def v5_atomic_terminal.decode_context_qm31
     (v5_atomic_terminal.V5AtomicTerminalError.NonCanonicalContextField field)
 
 /-- [aspis_v5_terminal_extract::v5_atomic_terminal::claim]:
-    Source: '/Users/dominic/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 247:0-252:1 -/
+    Source: 'OWNER_HOME/ZK/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 247:0-252:1 -/
 def v5_atomic_terminal.claim
   (bytes : Slice Std.U8) (point : Std.Usize) (lane : Std.Usize) :
   Result (core.result.Result aspis_core.field.QM31

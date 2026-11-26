@@ -3,7 +3,7 @@
 Source parent: `d790f6ba5`; checked source SHA-256:
 `099425e3bb37badef3a66ecbb94443d753060261b1c653b140a6a364fa1f95a6`.
 Target: `V7ProductionCallbacksR30KaratsubaCanonical.lean`.
-Host: `dombarker@100.108.41.90`; pinned Lean 4.32.0, existing compiled cache.
+Host: `BUILD_USER@BUILD_HOST`; pinned Lean 4.32.0, existing compiled cache.
 Focused wrapper: `check-r30-decoder-focused.sh d790f6ba5+karatsuba-working
 V7ProductionCallbacksR30KaratsubaCanonical` inside
 `systemd-run --user --scope -p MemoryHigh=7G -p MemoryMax=8G -p MemorySwapMax=0`.

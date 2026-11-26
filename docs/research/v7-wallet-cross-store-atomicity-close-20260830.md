@@ -2,8 +2,8 @@
 
 ## Revision and scope
 
-- Repository: `/Users/dominic/ZK`
-- Isolated worktree: `/Users/dominic/ZK/.worktrees/ZK-v7-wallet-security-close-20260830`
+- Repository: `OWNER_HOME/ZK`
+- Isolated worktree: `OWNER_HOME/ZK/.worktrees/ZK-v7-wallet-security-close-20260830`
 - Branch: `research/v7-wallet-security-close-20260830`
 - Original V7 security frozen base: `45145fe3494de8d6599c00fd65fa4872b44cddfd`
 - Atomicity milestone input commit: `a07dfcff41d40cee854f90ce36213ef9326ac658`

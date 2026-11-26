@@ -320,14 +320,14 @@ def Array.Insts.CoreConvertTryFromVecVec.try_from
     ok (.Err value)
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -336,7 +336,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]
@@ -345,7 +345,7 @@ structure aspis_core.field.QM31 where
   c1 : aspis_core.field.CM31
 
 /-- [aspis_core::circle::SecureCirclePoint]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle.rs', lines 11:0-11:28
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle.rs', lines 11:0-11:28
     Name pattern: [aspis_core::circle::SecureCirclePoint]
     Visibility: public -/
 @[rust_type "aspis_core::circle::SecureCirclePoint"]
@@ -354,7 +354,7 @@ structure aspis_core.circle.SecureCirclePoint where
   y : aspis_core.field.QM31
 
 /-- [aspis_core::circle_fri::BaseCirclePoint]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 33:0-33:26
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 33:0-33:26
     Name pattern: [aspis_core::circle_fri::BaseCirclePoint]
     Visibility: public -/
 @[rust_type "aspis_core::circle_fri::BaseCirclePoint"]
@@ -363,7 +363,7 @@ structure aspis_core.circle_fri.BaseCirclePoint where
   y : aspis_core.field.M31
 
 /-- [aspis_core::circle_fri::DerivedCircleQueryFoldInverses]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 178:0-178:41
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 178:0-178:41
     Name pattern: [aspis_core::circle_fri::DerivedCircleQueryFoldInverses]
     Visibility: public -/
 @[rust_type "aspis_core::circle_fri::DerivedCircleQueryFoldInverses"]
@@ -373,7 +373,7 @@ structure aspis_core.circle_fri.DerivedCircleQueryFoldInverses where
   final_x : alloc.vec.Vec aspis_core.field.M31
 
 /-- [aspis_core::circle_fri::FoldDenominator]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 185:0-185:24
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 185:0-185:24
     Name pattern: [aspis_core::circle_fri::FoldDenominator]
     Visibility: public -/
 @[rust_type "aspis_core::circle_fri::FoldDenominator"]
@@ -385,7 +385,7 @@ inductive aspis_core.circle_fri.FoldDenominator where
 | LineSecondFoldX : aspis_core.circle_fri.FoldDenominator
 
 /-- [aspis_core::circle_fri::CircleFriError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 194:0-194:23
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 194:0-194:23
     Name pattern: [aspis_core::circle_fri::CircleFriError]
     Visibility: public -/
 @[rust_type "aspis_core::circle_fri::CircleFriError"]
@@ -405,7 +405,7 @@ inductive aspis_core.circle_fri.CircleFriError where
 | InvalidInverseBackend : aspis_core.circle_fri.CircleFriError
 
 /-- [aspis_core::circle_fri::derive_query_fold_inverses_for_circle]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 385:0-390:59
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 385:0-390:59
     Name pattern: [aspis_core::circle_fri::derive_query_fold_inverses_for_circle]
     Visibility: public -/
 @[rust_fun "aspis_core::circle_fri::derive_query_fold_inverses_for_circle"]
@@ -417,7 +417,7 @@ axiom aspis_core.circle_fri.derive_query_fold_inverses_for_circle
     aspis_core.circle_fri.CircleFriError)
 
 /-- [aspis_core::field::PreparedQm31Multiplier]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 362:0-362:33
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 362:0-362:33
     Name pattern: [aspis_core::field::PreparedQm31Multiplier]
     Visibility: public -/
 @[rust_type "aspis_core::field::PreparedQm31Multiplier"]
@@ -425,7 +425,7 @@ structure aspis_core.field.PreparedQm31Multiplier where
   components : Array (Array aspis_core.field.M31 3#usize) 3#usize
 
 /-- [aspis_core::circle_fri::normalized_circle_to_line_arity4_prepared_polynomial_refs]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 826:0-831:9
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_fri.rs', lines 826:0-831:9
     Name pattern: [aspis_core::circle_fri::normalized_circle_to_line_arity4_prepared_polynomial_refs]
     Visibility: public -/
 @[rust_fun
@@ -438,7 +438,7 @@ axiom
     → aspis_core.field.M31 → Result aspis_core.field.QM31
 
 /-- [aspis_core::circle_hiding_prefix::PAYMENT_HIDING_QUERY_DRAW_LIMIT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_hiding_prefix.rs', lines 37:0-37:48
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_hiding_prefix.rs', lines 37:0-37:48
     Name pattern: [aspis_core::circle_hiding_prefix::PAYMENT_HIDING_QUERY_DRAW_LIMIT]
     Visibility: public -/
 @[rust_const
@@ -448,7 +448,7 @@ def aspis_core.circle_hiding_prefix.PAYMENT_HIDING_QUERY_DRAW_LIMIT :
   ok 64#usize
 
 /-- [aspis_core::circle_line_merkle::CIRCLE_LINE_TAGS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_line_merkle.rs', lines 18:0-18:57
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_line_merkle.rs', lines 18:0-18:57
     Name pattern: [aspis_core::circle_line_merkle::CIRCLE_LINE_TAGS]
     Visibility: public -/
 @[rust_const "aspis_core::circle_line_merkle::CIRCLE_LINE_TAGS"]
@@ -456,7 +456,7 @@ axiom aspis_core.circle_line_merkle.CIRCLE_LINE_TAGS
   : Result (Array Std.U8 3#usize)
 
 /-- [aspis_core::circle_line_merkle::CircleLineQueryIndices]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_line_merkle.rs', lines 102:0-102:33
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_line_merkle.rs', lines 102:0-102:33
     Name pattern: [aspis_core::circle_line_merkle::CircleLineQueryIndices]
     Visibility: public -/
 @[rust_type "aspis_core::circle_line_merkle::CircleLineQueryIndices"]
@@ -465,21 +465,21 @@ structure aspis_core.circle_line_merkle.CircleLineQueryIndices where
   later : Array (alloc.vec.Vec Std.U32) 3#usize
 
 /-- [aspis_core::circle_merkle::CIRCLE_C1_LAYER0_TAG]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_merkle.rs', lines 21:0-21:34
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_merkle.rs', lines 21:0-21:34
     Name pattern: [aspis_core::circle_merkle::CIRCLE_C1_LAYER0_TAG]
     Visibility: public -/
 @[rust_const "aspis_core::circle_merkle::CIRCLE_C1_LAYER0_TAG"]
 axiom aspis_core.circle_merkle.CIRCLE_C1_LAYER0_TAG : Result Std.U8
 
 /-- [aspis_core::circle_merkle::CIRCLE_C2_LAYER0_TAG]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_merkle.rs', lines 22:0-22:34
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_merkle.rs', lines 22:0-22:34
     Name pattern: [aspis_core::circle_merkle::CIRCLE_C2_LAYER0_TAG]
     Visibility: public -/
 @[rust_const "aspis_core::circle_merkle::CIRCLE_C2_LAYER0_TAG"]
 axiom aspis_core.circle_merkle.CIRCLE_C2_LAYER0_TAG : Result Std.U8
 
 /-- [aspis_core::circle_pcs_shape::CirclePcsShape]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 21:0-21:25
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 21:0-21:25
     Name pattern: [aspis_core::circle_pcs_shape::CirclePcsShape]
     Visibility: public -/
 @[rust_type "aspis_core::circle_pcs_shape::CirclePcsShape"]
@@ -495,7 +495,7 @@ structure aspis_core.circle_pcs_shape.CirclePcsShape where
   later_layer_tags : Array Std.U8 3#usize
 
 /-- [aspis_core::circle_pcs_shape::CirclePcsShapeError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 34:0-34:28
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 34:0-34:28
     Name pattern: [aspis_core::circle_pcs_shape::CirclePcsShapeError]
     Visibility: public -/
 @[rust_type
@@ -521,7 +521,7 @@ inductive aspis_core.circle_pcs_shape.CirclePcsShapeError where
 | DuplicateTreeTag : Std.U8 → aspis_core.circle_pcs_shape.CirclePcsShapeError
 
 /-- [aspis_core::circle_pcs_shape::CirclePcsDecodeError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 48:0-48:29
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 48:0-48:29
     Name pattern: [aspis_core::circle_pcs_shape::CirclePcsDecodeError]
     Visibility: public -/
 @[rust_type
@@ -553,7 +553,7 @@ inductive aspis_core.circle_pcs_shape.CirclePcsDecodeError where
   aspis_core.circle_pcs_shape.CirclePcsDecodeError
 
 /-- [aspis_core::circle_pcs_shape::{impl core::convert::From<aspis_core::circle_pcs_shape::CirclePcsShapeError> for aspis_core::circle_pcs_shape::CirclePcsDecodeError}::from]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 59:4-59:47
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 59:4-59:47
     Name pattern: [aspis_core::circle_pcs_shape::{core::convert::From<aspis_core::circle_pcs_shape::CirclePcsDecodeError, aspis_core::circle_pcs_shape::CirclePcsShapeError>}::from]
     Visibility: public -/
 @[rust_fun
@@ -565,7 +565,7 @@ axiom
     aspis_core.circle_pcs_shape.CirclePcsDecodeError
 
 /-- [aspis_core::circle_pcs_shape::CirclePcsPreparedClaims]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 65:0-65:34
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 65:0-65:34
     Name pattern: [aspis_core::circle_pcs_shape::CirclePcsPreparedClaims]
     Visibility: public -/
 @[rust_type "aspis_core::circle_pcs_shape::CirclePcsPreparedClaims"]
@@ -574,7 +574,7 @@ structure aspis_core.circle_pcs_shape.CirclePcsPreparedClaims where
   powers : alloc.vec.Vec aspis_core.field.QM31
 
 /-- [aspis_core::circle_pcs_shape::{aspis_core::circle_pcs_shape::CirclePcsShape}::validate]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 71:4-71:62
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 71:4-71:62
     Name pattern: [aspis_core::circle_pcs_shape::{aspis_core::circle_pcs_shape::CirclePcsShape}::validate]
     Visibility: public -/
 @[rust_fun
@@ -586,7 +586,7 @@ axiom aspis_core.circle_pcs_shape.CirclePcsShape.validate
     aspis_core.circle_pcs_shape.CirclePcsShapeError)
 
 /-- [aspis_core::circle_pcs_shape::{aspis_core::circle_pcs_shape::CirclePcsShape}::total_columns]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 137:4-137:45
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_pcs_shape.rs', lines 137:4-137:45
     Name pattern: [aspis_core::circle_pcs_shape::{aspis_core::circle_pcs_shape::CirclePcsShape}::total_columns]
     Visibility: public -/
 @[rust_fun
@@ -595,7 +595,7 @@ axiom aspis_core.circle_pcs_shape.CirclePcsShape.total_columns
   : aspis_core.circle_pcs_shape.CirclePcsShape → Result Std.Usize
 
 /-- [aspis_core::circle_query::CircleQueryLeaf]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_query.rs', lines 63:0-63:24
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_query.rs', lines 63:0-63:24
     Name pattern: [aspis_core::circle_query::CircleQueryLeaf]
     Visibility: public -/
 @[rust_type "aspis_core::circle_query::CircleQueryLeaf"]
@@ -605,7 +605,7 @@ inductive aspis_core.circle_query.CircleQueryLeaf where
 | Later : Std.U8 → aspis_core.circle_query.CircleQueryLeaf
 
 /-- [aspis_core::circle_query::CircleQueryError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_query.rs', lines 70:0-70:25
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_query.rs', lines 70:0-70:25
     Name pattern: [aspis_core::circle_query::CircleQueryError]
     Visibility: public -/
 @[rust_type "aspis_core::circle_query::CircleQueryError"]
@@ -634,7 +634,7 @@ inductive aspis_core.circle_query.CircleQueryError where
   aspis_core.circle_query.CircleQueryError
 
 /-- [aspis_core::circle_query::check_fixed_line_transition_prepared_polynomial_powers]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_query.rs', lines 575:0-582:33
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_query.rs', lines 575:0-582:33
     Name pattern: [aspis_core::circle_query::check_fixed_line_transition_prepared_polynomial_powers]
     Visibility: public -/
 @[rust_fun
@@ -648,7 +648,7 @@ axiom
     (core.result.Result Unit aspis_core.circle_query.CircleQueryError)
 
 /-- [aspis_core::circle_query::check_fixed_terminal_transition_prepared_polynomial_refs]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/circle_query.rs', lines 658:0-665:33
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/circle_query.rs', lines 658:0-665:33
     Name pattern: [aspis_core::circle_query::check_fixed_terminal_transition_prepared_polynomial_refs]
     Visibility: public -/
 @[rust_fun
@@ -662,7 +662,7 @@ axiom
     (core.result.Result Unit aspis_core.circle_query.CircleQueryError)
 
 /-- [aspis_core::field::P]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 16:0-16:16
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 16:0-16:16
     Name pattern: [aspis_core::field::P]
     Visibility: public -/
 @[rust_const "aspis_core::field::P"]
@@ -738,7 +738,7 @@ def aspis_core.field.toTransparentPrepared
   { components := value.components }
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::M31> for aspis_core::field::M31}::eq]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 19:22-19:31
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 19:22-19:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::M31, aspis_core::field::M31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -750,7 +750,7 @@ def aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq
   ok (self = other)
 
 /-- Trait implementation: [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::M31> for aspis_core::field::M31}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 19:22-19:31
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 19:22-19:31
     Name pattern: [core::cmp::PartialEq<aspis_core::field::M31, aspis_core::field::M31>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<aspis_core::field::M31, aspis_core::field::M31>"]
@@ -762,7 +762,7 @@ impl_def aspis_core.field.M31.Insts.CoreCmpPartialEqM31 : core.cmp.PartialEq
 }
 
 /-- [aspis_core::field::{aspis_core::field::M31}::ZERO]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 52:4-52:23
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 52:4-52:23
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::ZERO]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::M31}::ZERO"]
@@ -770,7 +770,7 @@ def aspis_core.field.M31.ZERO : Result aspis_core.field.M31 :=
   ok V5FriCoordinateAdapter.aspis_core.field.M31.ZERO
 
 /-- [aspis_core::field::{aspis_core::field::M31}::ONE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 53:4-53:22
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 53:4-53:22
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::ONE]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::M31}::ONE"]
@@ -778,7 +778,7 @@ def aspis_core.field.M31.ONE : Result aspis_core.field.M31 :=
   ok V5FriCoordinateAdapter.aspis_core.field.M31.ONE
 
 /-- [aspis_core::field::{aspis_core::field::M31}::add]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 56:4-56:37
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 56:4-56:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::add"]
@@ -788,7 +788,7 @@ def aspis_core.field.M31.add
   V5RelationLinkedGenerated.aspis_core.field.M31.add
 
 /-- [aspis_core::field::{aspis_core::field::M31}::sub]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 62:4-62:37
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 62:4-62:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::sub"]
@@ -798,7 +798,7 @@ def aspis_core.field.M31.sub
   V5RelationLinkedGenerated.aspis_core.field.M31.sub
 
 /-- [aspis_core::field::{aspis_core::field::M31}::neg]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 68:4-68:27
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 68:4-68:27
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::neg]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::neg"]
@@ -807,7 +807,7 @@ def aspis_core.field.M31.neg
   V5FriCoordinateAdapter.aspis_core.field.M31.neg
 
 /-- [aspis_core::field::{aspis_core::field::M31}::mul]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 77:4-77:37
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 77:4-77:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::mul"]
@@ -817,7 +817,7 @@ def aspis_core.field.M31.mul
   V5RelationLinkedGenerated.aspis_core.field.M31.mul
 
 /-- [aspis_core::field::{aspis_core::field::M31}::reduce_u64]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 95:4-95:40
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 95:4-95:40
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::reduce_u64]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::reduce_u64"]
@@ -825,7 +825,7 @@ def aspis_core.field.M31.reduce_u64 : Std.U64 → Result aspis_core.field.M31 :=
   V5RelationLinkedGenerated.aspis_core.field.M31.reduce_u64
 
 /-- [aspis_core::field::{aspis_core::field::M31}::half]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 131:4-131:28
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 131:4-131:28
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::half]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::half"]
@@ -834,7 +834,7 @@ def aspis_core.field.M31.half
   V5RelationLinkedGenerated.aspis_core.field.M31.half
 
 /-- [aspis_core::field::{aspis_core::field::M31}::inv]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 154:4-154:27
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 154:4-154:27
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::inv]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::inv"]
@@ -843,7 +843,7 @@ def aspis_core.field.M31.inv
   V5FriCoordinateAdapter.aspis_core.field.M31.inv
 
 /-- [aspis_core::field::{aspis_core::field::M31}::is_zero]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 173:4-173:32
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 173:4-173:32
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::is_zero]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::is_zero"]
@@ -851,7 +851,7 @@ def aspis_core.field.M31.is_zero : aspis_core.field.M31 → Result Bool :=
   V5FriCoordinateAdapter.aspis_core.field.M31.is_zero
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::new]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 210:4-210:38
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 210:4-210:38
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::new]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::new"]
@@ -862,7 +862,7 @@ def aspis_core.field.CM31.new
   fun a b => ok { a, b }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::from_m31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 215:4-215:35
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 215:4-215:35
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::from_m31]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::from_m31"]
@@ -881,7 +881,7 @@ def aspis_core.field.CM31.Insts.CoreCmpPartialEqCM31.eq
   else ok false
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}::eq]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -897,7 +897,7 @@ def aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq
   else ok false
 
 /-- Trait implementation: [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>"]
@@ -909,7 +909,7 @@ impl_def aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31 : core.cmp.PartialEq
 }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 368:4-368:35
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 368:4-368:35
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]
     Visibility: public -/
 @[rust_fun
@@ -922,7 +922,7 @@ def aspis_core.field.PreparedQm31Multiplier.new
       (aspis_core.field.toLinkedQM31 value))
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 380:4-380:39
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 380:4-380:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]
     Visibility: public -/
 @[rust_fun
@@ -936,7 +936,7 @@ def aspis_core.field.PreparedQm31Multiplier.mul
       (aspis_core.field.toLinkedQM31 rhs))
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 539:0-539:97
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 539:0-539:97
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -950,7 +950,7 @@ def aspis_core.field.qm31_sum_products2_prepared
       (aspis_core.field.mapLinkedArray aspis_core.field.toLinkedQM31 right))
 
 /-- [aspis_core::field::qm31_sum_products3_prepared]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 574:0-574:97
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 574:0-574:97
     Name pattern: [aspis_core::field::qm31_sum_products3_prepared]
     Visibility: public -/
 @[rust_fun "aspis_core::field::qm31_sum_products3_prepared"]
@@ -966,7 +966,7 @@ def aspis_core.field.qm31_sum_products3_prepared
         right))
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ZERO]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 715:4-715:24
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 715:4-715:24
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ZERO]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::QM31}::ZERO"]
@@ -975,7 +975,7 @@ def aspis_core.field.QM31.ZERO : Result aspis_core.field.QM31 :=
     V5RelationLinkedGenerated.aspis_core.field.QM31.ZERO)
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ONE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 725:4-725:23
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 725:4-725:23
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ONE]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::QM31}::ONE"]
@@ -984,7 +984,7 @@ def aspis_core.field.QM31.ONE : Result aspis_core.field.QM31 :=
     V5RelationLinkedGenerated.aspis_core.field.QM31.ONE)
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::from_cm31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 737:4-737:38
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 737:4-737:38
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::from_cm31]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::from_cm31"]
@@ -993,7 +993,7 @@ def aspis_core.field.QM31.from_cm31
   ok { c0 := value, c1 := { a := 0#u32, b := 0#u32 } }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::add]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 742:4-742:39
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 742:4-742:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::add"]
@@ -1005,7 +1005,7 @@ def aspis_core.field.QM31.add
       (aspis_core.field.toLinkedQM31 right))
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::sub]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 750:4-750:39
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 750:4-750:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::sub"]
@@ -1017,7 +1017,7 @@ def aspis_core.field.QM31.sub
       (aspis_core.field.toLinkedQM31 right))
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::neg]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 758:4-758:28
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 758:4-758:28
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::neg]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::neg"]
@@ -1030,7 +1030,7 @@ def aspis_core.field.QM31.neg
   ok { c0 := { a := c0a, b := c0b }, c1 := { a := c1a, b := c1b } }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::mul]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 775:4-775:39
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 775:4-775:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::mul"]
@@ -1042,7 +1042,7 @@ def aspis_core.field.QM31.mul
       (aspis_core.field.toLinkedQM31 right))
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::square]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 789:4-789:31
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 789:4-789:31
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::square]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::square"]
@@ -1053,7 +1053,7 @@ def aspis_core.field.QM31.square
       (aspis_core.field.toLinkedQM31 value))
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::is_zero]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 817:4-817:32
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 817:4-817:32
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::is_zero]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::is_zero"]
@@ -1063,7 +1063,7 @@ def aspis_core.field.QM31.is_zero
       value.c1.a = 0#u32 ∧ value.c1.b = 0#u32)
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 852:4-852:54
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 852:4-852:54
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::from_le_bytes"]
@@ -1083,7 +1083,7 @@ def aspis_core.field.QM31.from_le_bytes
   | .ok value => .ok (value.map convertQM31)
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::write_le_bytes]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 858:4-858:47
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 858:4-858:47
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::write_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::write_le_bytes"]
@@ -1100,7 +1100,7 @@ def aspis_core.field.QM31.write_le_bytes
   ok (output.setSlice! 12 c1b.val)
 
 /-- [aspis_core::field::qm31_m31_dot4_prepared_limbs_4b_bytes]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 1506:0-1509:22
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/field.rs', lines 1506:0-1509:22
     Name pattern: [aspis_core::field::qm31_m31_dot4_prepared_limbs_4b_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::qm31_m31_dot4_prepared_limbs_4b_bytes"]
@@ -1110,7 +1110,7 @@ axiom aspis_core.field.qm31_m31_dot4_prepared_limbs_4b_bytes
     (Array aspis_core.field.QM31 4#usize))
 
 /-- [aspis_core::proof::M31_CIRCLE_BASIS_DISCRIMINATOR]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/proof.rs', lines 93:0-93:51
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/proof.rs', lines 93:0-93:51
     Name pattern: [aspis_core::proof::M31_CIRCLE_BASIS_DISCRIMINATOR]
     Visibility: public -/
 @[rust_const "aspis_core::proof::M31_CIRCLE_BASIS_DISCRIMINATOR"]
@@ -1122,7 +1122,7 @@ def aspis_core.proof.M31_CIRCLE_BASIS_DISCRIMINATOR :
     99#u8, 108#u8, 101#u8, 58#u8, 118#u8, 48#u8 ])
 
 /-- [aspis_core::state_only_hiding::StateOnlyHidingScheduleError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_hiding.rs', lines 128:0-128:37
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_hiding.rs', lines 128:0-128:37
     Name pattern: [aspis_core::state_only_hiding::StateOnlyHidingScheduleError]
     Visibility: public -/
 @[rust_type
@@ -1137,7 +1137,7 @@ inductive aspis_core.state_only_hiding.StateOnlyHidingScheduleError where
   aspis_core.state_only_hiding.StateOnlyHidingScheduleError
 
 /-- [aspis_core::transcript::Transcript]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 259:0-259:21
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 259:0-259:21
     Name pattern: [aspis_core::transcript::Transcript]
     Visibility: public -/
 @[rust_type "aspis_core::transcript::Transcript"]
@@ -1255,7 +1255,7 @@ def aspis_core.transcript.prefixChallengeNonzero
   aspis_core.transcript.prefixChallengeNonzeroAux 3 transcript
 
 /-- [aspis_core::state_only_hiding::begin_state_only_masked_sumcheck]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_hiding.rs', lines 227:0-230:47
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_hiding.rs', lines 227:0-230:47
     Name pattern: [aspis_core::state_only_hiding::begin_state_only_masked_sumcheck]
     Visibility: public -/
 @[rust_fun "aspis_core::state_only_hiding::begin_state_only_masked_sumcheck"]
@@ -1287,7 +1287,7 @@ def aspis_core.state_only_hiding.begin_state_only_masked_sumcheck
       (.ChallengeSampleExhausted), transcript)
 
 /-- [aspis_core::state_only_prefix::STATE_ONLY_SPEND_QUERY_COUNT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_prefix.rs', lines 56:0-56:43
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_prefix.rs', lines 56:0-56:43
     Name pattern: [aspis_core::state_only_prefix::STATE_ONLY_SPEND_QUERY_COUNT]
     Visibility: public -/
 @[rust_const "aspis_core::state_only_prefix::STATE_ONLY_SPEND_QUERY_COUNT"]
@@ -1295,7 +1295,7 @@ axiom aspis_core.state_only_prefix.STATE_ONLY_SPEND_QUERY_COUNT
   : Result Std.U16
 
 /-- [aspis_core::state_only_private_merkle::STATE_ONLY_PRIVATE_LEAF_SALT_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_private_merkle.rs', lines 11:0-11:51
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_private_merkle.rs', lines 11:0-11:51
     Name pattern: [aspis_core::state_only_private_merkle::STATE_ONLY_PRIVATE_LEAF_SALT_BYTES]
     Visibility: public -/
 @[rust_const
@@ -1304,7 +1304,7 @@ axiom aspis_core.state_only_private_merkle.STATE_ONLY_PRIVATE_LEAF_SALT_BYTES
   : Result Std.Usize
 
 /-- [aspis_core::state_only_private_openings::StateOnlyPrivateOpeningOffsets]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_private_openings.rs', lines 36:0-36:41
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_private_openings.rs', lines 36:0-36:41
     Name pattern: [aspis_core::state_only_private_openings::StateOnlyPrivateOpeningOffsets]
     Visibility: public -/
 @[rust_type
@@ -1318,7 +1318,7 @@ structure aspis_core.state_only_private_openings.StateOnlyPrivateOpeningOffsets
   «end» : Std.Usize
 
 /-- [aspis_core::state_only_private_openings::StateOnlyPrivateOpening]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_private_openings.rs', lines 46:0-46:38
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_private_openings.rs', lines 46:0-46:38
     Name pattern: [aspis_core::state_only_private_openings::StateOnlyPrivateOpening]
     Visibility: public -/
 @[rust_type "aspis_core::state_only_private_openings::StateOnlyPrivateOpening"]
@@ -1331,7 +1331,7 @@ structure aspis_core.state_only_private_openings.StateOnlyPrivateOpening where
     aspis_core.state_only_private_openings.StateOnlyPrivateOpeningOffsets
 
 /-- [aspis_core::state_only_private_openings::{aspis_core::state_only_private_openings::StateOnlyPrivateOpening<'a>}::value]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_private_openings.rs', lines 68:4-68:59
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_private_openings.rs', lines 68:4-68:59
     Name pattern: [aspis_core::state_only_private_openings::{aspis_core::state_only_private_openings::StateOnlyPrivateOpening<'a>}::value]
     Visibility: public -/
 @[rust_fun
@@ -1342,21 +1342,21 @@ axiom aspis_core.state_only_private_openings.StateOnlyPrivateOpening.value
     → Result (Option (Slice Std.U8))
 
 /-- [aspis_core::state_only_query::STATE_ONLY_FIBER_SLOTS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_query.rs', lines 20:0-20:39
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_query.rs', lines 20:0-20:39
     Name pattern: [aspis_core::state_only_query::STATE_ONLY_FIBER_SLOTS]
     Visibility: public -/
 @[rust_const "aspis_core::state_only_query::STATE_ONLY_FIBER_SLOTS"]
 axiom aspis_core.state_only_query.STATE_ONLY_FIBER_SLOTS : Result Std.Usize
 
 /-- [aspis_core::state_only_spend_query::SPEND_C2_LEAF_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_spend_query.rs', lines 18:0-18:36
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_spend_query.rs', lines 18:0-18:36
     Name pattern: [aspis_core::state_only_spend_query::SPEND_C2_LEAF_BYTES]
     Visibility: public -/
 @[rust_const "aspis_core::state_only_spend_query::SPEND_C2_LEAF_BYTES"]
 axiom aspis_core.state_only_spend_query.SPEND_C2_LEAF_BYTES : Result Std.Usize
 
 /-- [aspis_core::state_only_sumcheck::STATE_ONLY_SUMCHECK_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 17:0-17:42
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 17:0-17:42
     Name pattern: [aspis_core::state_only_sumcheck::STATE_ONLY_SUMCHECK_BYTES]
     Visibility: public -/
 @[rust_const "aspis_core::state_only_sumcheck::STATE_ONLY_SUMCHECK_BYTES"]
@@ -1364,7 +1364,7 @@ def aspis_core.state_only_sumcheck.STATE_ONLY_SUMCHECK_BYTES : Result Std.Usize 
   ok 4480#usize
 
 /-- [aspis_core::state_only_sumcheck::StateOnlySumcheckVerification]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 57:0-57:40
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 57:0-57:40
     Name pattern: [aspis_core::state_only_sumcheck::StateOnlySumcheckVerification]
     Visibility: public -/
 @[rust_type "aspis_core::state_only_sumcheck::StateOnlySumcheckVerification"]
@@ -1373,7 +1373,7 @@ structure aspis_core.state_only_sumcheck.StateOnlySumcheckVerification where
   terminal_claim : aspis_core.field.QM31
 
 /-- [aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 63:0-63:37
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 63:0-63:37
     Name pattern: [aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError]
     Visibility: public -/
 @[rust_type
@@ -1393,7 +1393,7 @@ inductive aspis_core.state_only_sumcheck.StateOnlySumcheckVerifyError where
   aspis_core.state_only_sumcheck.StateOnlySumcheckVerifyError
 
 /-- [aspis_core::statement_sumcheck::PaymentConstraintChallenges]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/statement_sumcheck.rs', lines 26:0-26:38
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/statement_sumcheck.rs', lines 26:0-26:38
     Name pattern: [aspis_core::statement_sumcheck::PaymentConstraintChallenges]
     Visibility: public -/
 @[rust_type "aspis_core::statement_sumcheck::PaymentConstraintChallenges"]
@@ -1403,7 +1403,7 @@ structure aspis_core.statement_sumcheck.PaymentConstraintChallenges where
   mu : aspis_core.field.QM31
 
 /-- [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 80:0-82:66
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 80:0-82:66
     Name pattern: [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]
     Visibility: public -/
 @[rust_fun "aspis_core::state_only_sumcheck::begin_state_only_zerocheck"]
@@ -1481,7 +1481,7 @@ def aspis_core.state_only_sumcheck.begin_state_only_zerocheck
               mu }, transcript)
 
 /-- [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 257:0-261:72
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/state_only_sumcheck.rs', lines 257:0-261:72
     Name pattern: [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]
     Visibility: public -/
 @[rust_fun
@@ -1730,7 +1730,7 @@ def aspis_core.state_only_sumcheck.verify_state_only_sumcheck_streaming
       initialClaim
 
 /-- [aspis_core::sumcheck::SUMCHECK_COEFFICIENTS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/sumcheck.rs', lines 18:0-18:38
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/sumcheck.rs', lines 18:0-18:38
     Name pattern: [aspis_core::sumcheck::SUMCHECK_COEFFICIENTS]
     Visibility: public -/
 @[rust_const "aspis_core::sumcheck::SUMCHECK_COEFFICIENTS"]
@@ -1738,21 +1738,21 @@ def aspis_core.sumcheck.SUMCHECK_COEFFICIENTS : Result Std.Usize :=
   ok 7#usize
 
 /-- [aspis_core::transcript::label::PROFILE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 63:4-63:25
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 63:4-63:25
     Name pattern: [aspis_core::transcript::label::PROFILE]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::PROFILE"]
 def aspis_core.transcript.label.PROFILE : Result Std.U8 := ok 1#u8
 
 /-- [aspis_core::transcript::label::STATEMENT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 64:4-64:27
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 64:4-64:27
     Name pattern: [aspis_core::transcript::label::STATEMENT]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::STATEMENT"]
 def aspis_core.transcript.label.STATEMENT : Result Std.U8 := ok 2#u8
 
 /-- [aspis_core::transcript::label::GRIND_NONCE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 67:4-67:29
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 67:4-67:29
     Name pattern: [aspis_core::transcript::label::GRIND_NONCE]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::GRIND_NONCE"]
@@ -1760,42 +1760,42 @@ def aspis_core.transcript.label.GRIND_NONCE : Result Std.U8 :=
   ok 5#u8
 
 /-- [aspis_core::transcript::label::CLAIM]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 70:4-70:23
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 70:4-70:23
     Name pattern: [aspis_core::transcript::label::CLAIM]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::CLAIM"]
 def aspis_core.transcript.label.CLAIM : Result Std.U8 := ok 6#u8
 
 /-- [aspis_core::transcript::label::SECOND_PHASE_CLAIM]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 83:4-83:36
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 83:4-83:36
     Name pattern: [aspis_core::transcript::label::SECOND_PHASE_CLAIM]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::SECOND_PHASE_CLAIM"]
 def aspis_core.transcript.label.SECOND_PHASE_CLAIM : Result Std.U8 := ok 10#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_BASIS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 85:4-85:34
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 85:4-85:34
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_BASIS]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_BASIS"]
 def aspis_core.transcript.label.M31_CIRCLE_BASIS : Result Std.U8 := ok 11#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_ROUND_ROOT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 88:4-88:39
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 88:4-88:39
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_ROUND_ROOT]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_ROUND_ROOT"]
 def aspis_core.transcript.label.M31_CIRCLE_ROUND_ROOT : Result Std.U8 := ok 12#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_C2_ROOT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 91:4-91:36
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 91:4-91:36
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_C2_ROOT]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_C2_ROOT"]
 def aspis_core.transcript.label.M31_CIRCLE_C2_ROOT : Result Std.U8 := ok 13#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_STATEMENT_POINTS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 93:4-93:45
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 93:4-93:45
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_STATEMENT_POINTS]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_STATEMENT_POINTS"]
@@ -1803,7 +1803,7 @@ def aspis_core.transcript.label.M31_CIRCLE_STATEMENT_POINTS : Result Std.U8 :=
   ok 14#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_STATEMENT_EVALUATIONS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 95:4-95:50
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 95:4-95:50
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_STATEMENT_EVALUATIONS]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_STATEMENT_EVALUATIONS"]
@@ -1811,21 +1811,21 @@ def aspis_core.transcript.label.M31_CIRCLE_STATEMENT_EVALUATIONS : Result Std.U8
   ok 15#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_OOD_VALUE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 97:4-97:38
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 97:4-97:38
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_OOD_VALUE]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_OOD_VALUE"]
 def aspis_core.transcript.label.M31_CIRCLE_OOD_VALUE : Result Std.U8 := ok 16#u8
 
 /-- [aspis_core::transcript::label::M31_LINE_OOD_VALUE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 99:4-99:36
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 99:4-99:36
     Name pattern: [aspis_core::transcript::label::M31_LINE_OOD_VALUE]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_LINE_OOD_VALUE"]
 def aspis_core.transcript.label.M31_LINE_OOD_VALUE : Result Std.U8 := ok 17#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_RELATION_SUMCHECK]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 101:4-101:46
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 101:4-101:46
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_RELATION_SUMCHECK]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_RELATION_SUMCHECK"]
@@ -1833,7 +1833,7 @@ def aspis_core.transcript.label.M31_CIRCLE_RELATION_SUMCHECK : Result Std.U8 :=
   ok 18#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_FINAL_TENSOR_POLY]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 103:4-103:46
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 103:4-103:46
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_FINAL_TENSOR_POLY]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_FINAL_TENSOR_POLY"]
@@ -1841,7 +1841,7 @@ def aspis_core.transcript.label.M31_CIRCLE_FINAL_TENSOR_POLY : Result Std.U8 :=
   ok 19#u8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_FOLD_POW_NONCE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 106:4-106:43
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 106:4-106:43
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_FOLD_POW_NONCE]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_FOLD_POW_NONCE"]
@@ -1849,7 +1849,7 @@ def aspis_core.transcript.label.M31_CIRCLE_FOLD_POW_NONCE : Result Std.U8 :=
   ok 20#u8
 
 /-- [aspis_core::transcript::label::M31_PAYMENT_BATCH_POW_NONCE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 132:4-132:45
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 132:4-132:45
     Name pattern: [aspis_core::transcript::label::M31_PAYMENT_BATCH_POW_NONCE]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_PAYMENT_BATCH_POW_NONCE"]
@@ -1857,7 +1857,7 @@ def aspis_core.transcript.label.M31_PAYMENT_BATCH_POW_NONCE : Result Std.U8 :=
   ok 28#u8
 
 /-- [aspis_core::transcript::label::M31_STATE_ONLY_QUERY_CANDIDATE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 188:4-188:48
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 188:4-188:48
     Name pattern: [aspis_core::transcript::label::M31_STATE_ONLY_QUERY_CANDIDATE]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_STATE_ONLY_QUERY_CANDIDATE"]
@@ -1865,7 +1865,7 @@ def aspis_core.transcript.label.M31_STATE_ONLY_QUERY_CANDIDATE : Result Std.U8 :
   ok 44#u8
 
 /-- [aspis_core::transcript::QuerySampleError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 231:0-231:25
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 231:0-231:25
     Name pattern: [aspis_core::transcript::QuerySampleError]
     Visibility: public -/
 @[rust_type "aspis_core::transcript::QuerySampleError"]
@@ -1873,7 +1873,7 @@ abbrev aspis_core.transcript.QuerySampleError :=
   V5TranscriptPrimitivesGenerated.aspis_core.transcript.QuerySampleError
 
 /-- [aspis_core::transcript::OodSampleError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 242:0-242:23
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 242:0-242:23
     Name pattern: [aspis_core::transcript::OodSampleError]
     Visibility: public -/
 @[rust_type "aspis_core::transcript::OodSampleError"]
@@ -1882,7 +1882,7 @@ inductive aspis_core.transcript.OodSampleError where
 | SubfieldSampleExhausted : aspis_core.transcript.OodSampleError
 
 /-- [aspis_core::transcript::CirclePointSampleError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 250:0-250:31
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 250:0-250:31
     Name pattern: [aspis_core::transcript::CirclePointSampleError]
     Visibility: public -/
 @[rust_type
@@ -1892,7 +1892,7 @@ inductive aspis_core.transcript.CirclePointSampleError where
 | ParameterSampleExhausted : aspis_core.transcript.CirclePointSampleError
 
 /-- [aspis_core::transcript::{impl core::clone::Clone for aspis_core::transcript::Transcript}::clone]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 258:9-258:14
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 258:9-258:14
     Name pattern: [aspis_core::transcript::{core::clone::Clone<aspis_core::transcript::Transcript>}::clone]
     Visibility: public -/
 @[rust_fun
@@ -1902,7 +1902,7 @@ def aspis_core.transcript.Transcript.Insts.CoreCloneClone.clone
   fun transcript => ok transcript
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::new]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 265:4-265:42
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 265:4-265:42
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::new]
     Visibility: public -/
 @[rust_fun "aspis_core::transcript::{aspis_core::transcript::Transcript}::new"]
@@ -1918,7 +1918,7 @@ def aspis_core.transcript.Transcript.new
       | .div => Array.repeat 32#usize 0#u8 }
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::absorb]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 272:4-272:52
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 272:4-272:52
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::absorb]
     Visibility: public -/
 @[rust_fun
@@ -1927,7 +1927,7 @@ def aspis_core.transcript.Transcript.absorb :=
   V5TranscriptPrimitivesGenerated.aspis_core.transcript.Transcript.absorb
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 307:4-307:78
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 307:4-307:78
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]
     Visibility: public -/
 @[rust_fun
@@ -2008,7 +2008,7 @@ def aspis_core.transcript.Transcript.challenge_qm31
                     c1 := { a := limb2, b := limb3 } }, transcript4)
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_nonzero_qm31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 350:4-350:86
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 350:4-350:86
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_nonzero_qm31]
     Visibility: public -/
 @[rust_fun
@@ -2039,7 +2039,7 @@ def aspis_core.transcript.Transcript.challenge_nonzero_qm31
   aspis_core.transcript.challengeNonzeroAux 3 transcript
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_ood_qm31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 365:4-365:72
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 365:4-365:72
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_ood_qm31]
     Visibility: public -/
 @[rust_fun
@@ -2070,7 +2070,7 @@ def aspis_core.transcript.Transcript.challenge_ood_qm31
   exact aspis_core.transcript.challengeOodAux 3 transcript
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_secure_circle_point]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 382:4-384:58
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 382:4-384:58
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_secure_circle_point]
     Visibility: public -/
 @[rust_fun
@@ -2180,7 +2180,7 @@ def aspis_core.transcript.Transcript.challenge_secure_circle_point
   exact aspis_core.transcript.challengeSecureCircleAux 3 transcript
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_queries_without_replacement]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 429:4-434:55
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 429:4-434:55
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_queries_without_replacement]
     Visibility: public -/
 @[rust_fun
@@ -2189,7 +2189,7 @@ def aspis_core.transcript.Transcript.challenge_queries_without_replacement :=
   V5TranscriptPrimitivesGenerated.aspis_core.transcript.Transcript.challenge_queries_without_replacement
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::grinding_ok]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 472:4-472:59
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-core/src/transcript.rs', lines 472:4-472:59
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::grinding_ok]
     Visibility: public -/
 @[rust_fun
@@ -2216,7 +2216,7 @@ def aspis_core.circle_fri.RATE512_CIRCLE_HIGH9_WINDOW :
   ok V5FriCoordinateAdapter.aspis_core.circle_fri.RATE512_CIRCLE_HIGH9_WINDOW
 
 /-- [aspis_statement::atomic_statement::ATOMIC_PAYMENT_TREE_DEPTH]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 20:0-20:42
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 20:0-20:42
     Name pattern: [aspis_statement::atomic_statement::ATOMIC_PAYMENT_TREE_DEPTH]
     Visibility: public -/
 @[rust_const "aspis_statement::atomic_statement::ATOMIC_PAYMENT_TREE_DEPTH"]
@@ -2224,7 +2224,7 @@ def aspis_statement.atomic_statement.ATOMIC_PAYMENT_TREE_DEPTH : Result Std.Usiz
   ok 20#usize
 
 /-- [aspis_statement::atomic_statement::ATOMIC_PAYMENT_STATEMENT_VERSION]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 21:0-21:46
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 21:0-21:46
     Name pattern: [aspis_statement::atomic_statement::ATOMIC_PAYMENT_STATEMENT_VERSION]
     Visibility: public -/
 @[rust_const
@@ -2233,7 +2233,7 @@ def aspis_statement.atomic_statement.ATOMIC_PAYMENT_STATEMENT_VERSION : Result S
   ok 4#u8
 
 /-- [aspis_statement::atomic_statement::ATOMIC_PAYMENT_STATEMENT_PAYLOAD_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 22:0-22:55
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 22:0-22:55
     Name pattern: [aspis_statement::atomic_statement::ATOMIC_PAYMENT_STATEMENT_PAYLOAD_BYTES]
     Visibility: public -/
 @[rust_const
@@ -2242,7 +2242,7 @@ def aspis_statement.atomic_statement.ATOMIC_PAYMENT_STATEMENT_PAYLOAD_BYTES : Re
   ok 216#usize
 
 /-- [aspis_statement::spend::SpendPublic]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/spend.rs', lines 30:0-30:22
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/spend.rs', lines 30:0-30:22
     Name pattern: [aspis_statement::spend::SpendPublic]
     Visibility: public -/
 @[rust_type "aspis_statement::spend::SpendPublic"]
@@ -2254,7 +2254,7 @@ structure aspis_statement.spend.SpendPublic where
   fee : Std.U32
 
 /-- [aspis_statement::atomic_statement::AtomicPaymentStatementV4]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 36:0-36:35
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 36:0-36:35
     Name pattern: [aspis_statement::atomic_statement::AtomicPaymentStatementV4]
     Visibility: public -/
 @[rust_type "aspis_statement::atomic_statement::AtomicPaymentStatementV4"]
@@ -2266,7 +2266,7 @@ structure aspis_statement.atomic_statement.AtomicPaymentStatementV4 where
   deployment_domain : Array Std.U8 32#usize
 
 /-- [aspis_statement::atomic_statement::{impl core::cmp::PartialEq<aspis_statement::atomic_statement::AtomicPaymentStatementV4> for aspis_statement::atomic_statement::AtomicPaymentStatementV4}::eq]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 35:23-35:32
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 35:23-35:32
     Name pattern: [aspis_statement::atomic_statement::{core::cmp::PartialEq<aspis_statement::atomic_statement::AtomicPaymentStatementV4, aspis_statement::atomic_statement::AtomicPaymentStatementV4>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -2291,7 +2291,7 @@ def
       ok false
 
 /-- Trait implementation: [aspis_statement::atomic_statement::{impl core::cmp::PartialEq<aspis_statement::atomic_statement::AtomicPaymentStatementV4> for aspis_statement::atomic_statement::AtomicPaymentStatementV4}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 35:23-35:32
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 35:23-35:32
     Name pattern: [core::cmp::PartialEq<aspis_statement::atomic_statement::AtomicPaymentStatementV4, aspis_statement::atomic_statement::AtomicPaymentStatementV4>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<aspis_statement::atomic_statement::AtomicPaymentStatementV4, aspis_statement::atomic_statement::AtomicPaymentStatementV4>"]
@@ -2307,7 +2307,7 @@ impl_def
 }
 
 /-- [aspis_statement::atomic_statement::AtomicStatementError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 62:0-62:29
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 62:0-62:29
     Name pattern: [aspis_statement::atomic_statement::AtomicStatementError]
     Visibility: public -/
 @[rust_type
@@ -2323,7 +2323,7 @@ inductive aspis_statement.atomic_statement.AtomicStatementError where
 | OutputAnchorMismatch : aspis_statement.atomic_statement.AtomicStatementError
 
 /-- [aspis_statement::atomic_statement::decode_digest_canonical]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 81:0-81:88
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 81:0-81:88
     Name pattern: [aspis_statement::atomic_statement::decode_digest_canonical]
     Visibility: public -/
 @[rust_fun "aspis_statement::atomic_statement::decode_digest_canonical"]
@@ -2377,7 +2377,7 @@ def aspis_statement.atomic_statement.decode_digest_canonical
       aspis_statement.atomic_statement.AtomicStatementError.NonCanonicalDigest)
 
 /-- [aspis_statement::atomic_statement::decode_asset_id_canonical]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 90:0-90:81
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 90:0-90:81
     Name pattern: [aspis_statement::atomic_statement::decode_asset_id_canonical]
     Visibility: public -/
 @[rust_fun "aspis_statement::atomic_statement::decode_asset_id_canonical"]
@@ -2391,7 +2391,7 @@ def aspis_statement.atomic_statement.decode_asset_id_canonical
       aspis_statement.atomic_statement.AtomicStatementError.NonCanonicalAssetId)
 
 /-- [aspis_statement::atomic_statement::encode_atomic_payment_statement_v4]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 151:0-153:79
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 151:0-153:79
     Name pattern: [aspis_statement::atomic_statement::encode_atomic_payment_statement_v4]
     Visibility: public -/
 @[rust_fun
@@ -2441,7 +2441,7 @@ def aspis_statement.atomic_statement.encode_atomic_payment_statement_v4
       aspis_statement.atomic_statement.statementBytes_length statement⟩)
 
 /-- [aspis_statement::atomic_statement::atomic_payment_statement_digest_v4]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 175:0-178:43
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/atomic_statement.rs', lines 175:0-178:43
     Name pattern: [aspis_statement::atomic_statement::atomic_payment_statement_digest_v4]
     Visibility: public -/
 @[rust_fun
@@ -2471,7 +2471,7 @@ def aspis_statement.atomic_statement.atomic_payment_statement_digest_v4
       ok (.Ok digest)
 
 /-- [aspis_statement::state_only_terminal::StateOnlyTerminalError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/crates/aspis-statement/src/state_only_terminal.rs', lines 46:0-46:31
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/crates/aspis-statement/src/state_only_terminal.rs', lines 46:0-46:31
     Name pattern: [aspis_statement::state_only_terminal::StateOnlyTerminalError]
     Visibility: public -/
 @[rust_type
@@ -2555,28 +2555,28 @@ def verify.sbf_hashv_totalized
   | .div => Array.repeat 32#usize 0#u8
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5_ATOMIC_TERMINAL_POINT_COORDINATES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 31:0-31:59
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 31:0-31:59
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_POINT_COORDINATES : Std.Usize :=
   10#usize
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5_ATOMIC_TERMINAL_STATEMENT_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 36:0-36:57
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 36:0-36:57
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_STATEMENT_OFFSET : Std.Usize :=
   0#usize
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5_ATOMIC_TERMINAL_LAMBDA_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 37:0-37:91
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 37:0-37:91
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_LAMBDA_OFFSET : Result Std.Usize :=
   aspis_statement.atomic_statement.ATOMIC_PAYMENT_STATEMENT_PAYLOAD_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5_ATOMIC_TERMINAL_CHI_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 38:0-38:87
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 38:0-38:87
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_CHI_OFFSET : Result Std.Usize := do
@@ -2584,7 +2584,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_CHI_OFFSET : Result Std.Usize := do
   i + 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5_ATOMIC_TERMINAL_THETA_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 39:0-39:86
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 39:0-39:86
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_THETA_OFFSET : Result Std.Usize := do
@@ -2592,7 +2592,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_THETA_OFFSET : Result Std.Usize := do
   i + 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5_ATOMIC_TERMINAL_ZEROCHECK_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 40:0-40:92
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 40:0-40:92
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_ZEROCHECK_OFFSET
@@ -2601,7 +2601,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_ZEROCHECK_OFFSET
   i + 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5_ATOMIC_TERMINAL_MU_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 41:0-42:84
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 41:0-42:84
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_MU_OFFSET : Result Std.Usize := do
@@ -2610,7 +2610,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_MU_OFFSET : Result Std.Usize := do
   i1 + i
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5_ATOMIC_TERMINAL_CONTEXT_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 45:0-45:86
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 45:0-45:86
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_atomic_terminal.V5_ATOMIC_TERMINAL_CONTEXT_BYTES
@@ -2619,7 +2619,7 @@ def v5_atomic_terminal.V5_ATOMIC_TERMINAL_CONTEXT_BYTES
   i + 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalChallenges]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 62:0-69:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 62:0-69:1
     Visibility: public -/
 structure v5_atomic_terminal.V5AtomicTerminalChallenges where
   lambda : aspis_core.field.QM31
@@ -2630,7 +2630,7 @@ structure v5_atomic_terminal.V5AtomicTerminalChallenges where
   eta : aspis_core.field.QM31
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::{impl core::cmp::PartialEq<aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalChallenges> for aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalChallenges}::eq]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 61:29-61:38
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 61:29-61:38
     Visibility: public -/
 def
   v5_atomic_terminal.V5AtomicTerminalChallenges.Insts.CoreCmpPartialEqV5AtomicTerminalChallenges.eq
@@ -2672,7 +2672,7 @@ def
   else ok false
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_atomic_terminal::{impl core::cmp::PartialEq<aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalChallenges> for aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalChallenges}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 61:29-61:38 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 61:29-61:38 -/
 @[reducible]
 impl_def
   v5_atomic_terminal.V5AtomicTerminalChallenges.Insts.CoreCmpPartialEqV5AtomicTerminalChallenges
@@ -2685,7 +2685,7 @@ impl_def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::VerifiedV5AtomicTerminal]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 79:0-83:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 79:0-83:1
     Visibility: public -/
 structure v5_atomic_terminal.VerifiedV5AtomicTerminal where
   real : aspis_core.field.QM31
@@ -2693,7 +2693,7 @@ structure v5_atomic_terminal.VerifiedV5AtomicTerminal where
   masked : aspis_core.field.QM31
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 86:0-99:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 86:0-99:1
     Visibility: public -/
 inductive v5_atomic_terminal.V5AtomicTerminalError where
 | WrongContextBytes :
@@ -2729,12 +2729,12 @@ inductive v5_atomic_terminal.V5AtomicTerminalError where
 | MaskedMismatch : v5_atomic_terminal.V5AtomicTerminalError
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure#2]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
 @[reducible]
 def v5_atomic_terminal.decode_statement.closure_2 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError> for aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure#2}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
 def
   v5_atomic_terminal.decode_statement.closure_2.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError.call_once
   (c : v5_atomic_terminal.decode_statement.closure_2)
@@ -2744,7 +2744,7 @@ def
   ok v5_atomic_terminal.V5AtomicTerminalError.InvalidStatement
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError> for aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure#2}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 136:17-136:60 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure_2.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError
@@ -2756,12 +2756,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure#1]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
 @[reducible]
 def v5_atomic_terminal.decode_statement.closure_1 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError> for aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure#1}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
 def
   v5_atomic_terminal.decode_statement.closure_1.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError.call_once
   (c : v5_atomic_terminal.decode_statement.closure_1)
@@ -2771,7 +2771,7 @@ def
   ok v5_atomic_terminal.V5AtomicTerminalError.InvalidStatement
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError> for aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure#1}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 129:21-129:64 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure_1.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError
@@ -2783,12 +2783,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
 @[reducible]
 def v5_atomic_terminal.decode_statement.closure.closure := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError> for aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure::closure}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
 def
   v5_atomic_terminal.decode_statement.closure.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError.call_once
   (c : v5_atomic_terminal.decode_statement.closure.closure)
@@ -2798,7 +2798,7 @@ def
   ok v5_atomic_terminal.V5AtomicTerminalError.InvalidStatement
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError> for aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 117:21-117:64 -/
 @[reducible]
 def
   v5_atomic_terminal.decode_statement.closure.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorV5AtomicTerminalError
@@ -2811,12 +2811,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 @[reducible]
 def v5_atomic_terminal.decode_statement.closure := Slice Std.U8
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::{impl core::ops::function::Fn<(usize,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError>> for aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement::closure<'_0>}::call]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 115:17-118:5 -/
 def
   v5_atomic_terminal.decode_statement.closure.Insts.CoreOpsFunctionFnTupleUsizeResultArrayM318V5AtomicTerminalError.call
   (c : v5_atomic_terminal.decode_statement.closure) (tupled_args : Std.Usize) :
@@ -2835,7 +2835,7 @@ def
     r1 ()
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_statement]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 107:0-141:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 107:0-141:1 -/
 def v5_atomic_terminal.decode_statement
   (bytes : Slice Std.U8) :
   Result (core.result.Result
@@ -3040,7 +3040,7 @@ def v5_atomic_terminal.decode_statement
               residual
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_context_qm31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 143:0-150:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 143:0-150:1 -/
 def v5_atomic_terminal.decode_context_qm31
   (bytes : Slice Std.U8) (offset : Std.Usize) (field : Std.Usize) :
   Result (core.result.Result aspis_core.field.QM31
@@ -3055,7 +3055,7 @@ def v5_atomic_terminal.decode_context_qm31
     (v5_atomic_terminal.V5AtomicTerminalError.NonCanonicalContextField field)
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_v5_atomic_terminal_context]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 173:4-192:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 173:4-192:1
     Visibility: public -/
 @[rust_loop_body]
 def v5_atomic_terminal.decode_v5_atomic_terminal_context_loop.body
@@ -3127,7 +3127,7 @@ def v5_atomic_terminal.decode_v5_atomic_terminal_context_loop.body
       ok (done r1)
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_v5_atomic_terminal_context]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 173:4-192:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 173:4-192:1
     Visibility: public -/
 @[rust_loop]
 def v5_atomic_terminal.decode_v5_atomic_terminal_context_loop
@@ -3160,7 +3160,7 @@ def v5_atomic_terminal.decode_v5_atomic_terminal_context_loop
     (iter, back)
 
 /-- [aspis_verifier_parser_extraction::v5_atomic_terminal::decode_v5_atomic_terminal_context]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 156:0-192:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_atomic_terminal.rs', lines 156:0-192:1
     Visibility: public -/
 def v5_atomic_terminal.decode_v5_atomic_terminal_context
   (bytes : Slice Std.U8) (eta : aspis_core.field.QM31) :
@@ -3237,27 +3237,27 @@ def v5_atomic_terminal.decode_v5_atomic_terminal_context
         v5_atomic_terminal.V5AtomicTerminalError) residual
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_QUERY_COUNT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 130:0-130:46
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 130:0-130:46
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_QUERY_COUNT : Std.Usize := 18#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_CANDIDATE_C1_COLUMNS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 132:0-132:55
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 132:0-132:55
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_CANDIDATE_C1_COLUMNS : Std.Usize := 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::M31_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 134:0-134:27 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 134:0-134:27 -/
 @[global_simps, irreducible] def v5_cu_probe.M31_BYTES : Std.Usize := 4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::QM31_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 135:0-135:29 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 135:0-135:29 -/
 @[global_simps, irreducible] def v5_cu_probe.QM31_BYTES : Std.Usize := 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_CANDIDATE_C1_VALUE_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 138:0-139:74
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 138:0-139:74
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_CANDIDATE_C1_VALUE_BYTES : Result Std.Usize := do
@@ -3266,14 +3266,14 @@ def v5_cu_probe.V5_CU_PROBE_CANDIDATE_C1_VALUE_BYTES : Result Std.Usize := do
   i1 * v5_cu_probe.M31_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_C2_VALUE_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 140:0-140:66
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 140:0-140:66
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_C2_VALUE_BYTES : Result Std.Usize :=
   aspis_core.state_only_spend_query.SPEND_C2_LEAF_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_CANDIDATE_C1_RECORD_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 143:0-144:78
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 143:0-144:78
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_CANDIDATE_C1_RECORD_BYTES : Result Std.Usize := do
@@ -3283,7 +3283,7 @@ def v5_cu_probe.V5_CU_PROBE_CANDIDATE_C1_RECORD_BYTES : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_C2_RECORD_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 145:0-146:68
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 145:0-146:68
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_C2_RECORD_BYTES : Result Std.Usize := do
@@ -3293,76 +3293,76 @@ def v5_cu_probe.V5_CU_PROBE_C2_RECORD_BYTES : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_LANES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 148:0-148:49
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 148:0-148:49
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_LANES : Std.Usize := 19#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_POINTS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 149:0-149:49
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 149:0-149:49
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_POINTS : Std.Usize := 3#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_CLAIMS_PER_LANE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 150:0-150:58
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 150:0-150:58
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_CLAIMS_PER_LANE : Std.Usize := 4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_LOG_ROWS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 151:0-151:50
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 151:0-151:50
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_LOG_ROWS : Std.U32 := 10#u32
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_FOLDS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 152:0-152:48
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 152:0-152:48
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_FOLDS : Std.Usize := 4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_FINAL_VALUES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 153:0-153:55
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 153:0-153:55
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_FINAL_VALUES : Std.Usize := 4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_MAGIC]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 184:0-184:58
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 184:0-184:58
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_MAGIC : Array Std.U8 8#usize :=
   Array.make 8#usize [ 65#u8, 86#u8, 53#u8, 80#u8, 70#u8, 88#u8, 48#u8, 51#u8 ]
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_VERSION]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 185:0-185:44
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 185:0-185:44
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_VERSION : Std.U8 := 3#u8
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_HEADER_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 186:0-186:53
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 186:0-186:53
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_HEADER_BYTES : Std.Usize := 23#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_C1_ROOT_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 187:0-187:83
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 187:0-187:83
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_C1_ROOT_OFFSET : Std.Usize :=
   v5_cu_probe.V5_CU_REAL_PREFIX_HEADER_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_C2_ROOT_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 188:0-188:90
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 188:0-188:90
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_C2_ROOT_OFFSET : Result Std.Usize :=
   v5_cu_probe.V5_CU_REAL_PREFIX_C1_ROOT_OFFSET + 32#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_INITIAL_B_CLAIM_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 189:0-189:98
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 189:0-189:98
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_INITIAL_B_CLAIM_OFFSET
@@ -3371,7 +3371,7 @@ def v5_cu_probe.V5_CU_REAL_PREFIX_INITIAL_B_CLAIM_OFFSET
   i + 32#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_SUMCHECK_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 190:0-191:58
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 190:0-191:58
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_SUMCHECK_OFFSET : Result Std.Usize := do
@@ -3379,7 +3379,7 @@ def v5_cu_probe.V5_CU_REAL_PREFIX_SUMCHECK_OFFSET : Result Std.Usize := do
   i + v5_cu_probe.QM31_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_CLAIMS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 192:0-193:66
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 192:0-193:66
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_CLAIMS_OFFSET : Result Std.Usize := do
@@ -3388,7 +3388,7 @@ def v5_cu_probe.V5_CU_REAL_PREFIX_CLAIMS_OFFSET : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_TERMINAL_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 194:0-195:85
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 194:0-195:85
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_TERMINAL_OFFSET : Result Std.Usize := do
@@ -3400,7 +3400,7 @@ def v5_cu_probe.V5_CU_REAL_PREFIX_TERMINAL_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_INACTIVE_CLAIM_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 196:0-197:55
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 196:0-197:55
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_INACTIVE_CLAIM_OFFSET
@@ -3410,7 +3410,7 @@ def v5_cu_probe.V5_CU_REAL_PREFIX_INACTIVE_CLAIM_OFFSET
   i1 + i
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_RESERVED_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 198:0-199:57
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 198:0-199:57
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_RESERVED_OFFSET : Result Std.Usize := do
@@ -3418,26 +3418,26 @@ def v5_cu_probe.V5_CU_REAL_PREFIX_RESERVED_OFFSET : Result Std.Usize := do
   i + v5_cu_probe.QM31_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_PUBLIC_FS_SALT_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 200:0-200:61
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 200:0-200:61
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_PUBLIC_FS_SALT_BYTES : Std.Usize := 32#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_PUBLIC_FS_SALT_COUNT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 201:0-201:60
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 201:0-201:60
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_PUBLIC_FS_SALT_COUNT : Std.Usize := 5#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_PUBLIC_FS_SALTS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 202:0-202:94
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 202:0-202:94
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_PUBLIC_FS_SALTS_OFFSET : Result Std.Usize :=
   v5_cu_probe.V5_CU_REAL_PREFIX_RESERVED_OFFSET
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_PUBLIC_FS_SALTS_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 203:0-204:84
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 203:0-204:84
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_PUBLIC_FS_SALTS_BYTES : Result Std.Usize :=
@@ -3445,7 +3445,7 @@ def v5_cu_probe.V5_CU_REAL_PREFIX_PUBLIC_FS_SALTS_BYTES : Result Std.Usize :=
     v5_cu_probe.V5_CU_REAL_PREFIX_PUBLIC_FS_SALT_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_ZERO_RESERVE_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 205:0-206:87
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 205:0-206:87
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_ZERO_RESERVE_OFFSET : Result Std.Usize := do
@@ -3454,48 +3454,48 @@ def v5_cu_probe.V5_CU_REAL_PREFIX_ZERO_RESERVE_OFFSET : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_ACCEPTED_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 211:0-211:54 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 211:0-211:54 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_ACCEPTED_BYTES : Std.Usize := 6423#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_ZERO_TAIL_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 212:0-212:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 212:0-212:53 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_ZERO_TAIL_BYTES : Std.Usize := 400#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_C1_ROOT_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 213:0-213:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 213:0-213:57 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_C1_ROOT_OFFSET_EXACT : Std.Usize := 23#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_REAL_PREFIX_C2_ROOT_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 214:0-214:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 214:0-214:57 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_REAL_PREFIX_C2_ROOT_OFFSET_EXACT : Std.Usize := 55#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_ACCOUNT_MAGIC]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 234:0-234:60
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 234:0-234:60
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_ACCOUNT_MAGIC : Array Std.U8 8#usize :=
   Array.make 8#usize [ 65#u8, 86#u8, 53#u8, 67#u8, 85#u8, 80#u8, 48#u8, 56#u8 ]
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_GAMMA_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 235:0-235:76
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 235:0-235:76
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_GAMMA_OFFSET : Std.Usize :=
   8#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_CANDIDATE_C1_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 239:0-239:89
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 239:0-239:89
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_CANDIDATE_C1_OFFSET : Result Std.Usize :=
   v5_cu_probe.V5_CU_PROBE_GAMMA_OFFSET + v5_cu_probe.QM31_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_C2_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 240:0-241:70
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 240:0-241:70
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_C2_OFFSET : Result Std.Usize := do
@@ -3505,7 +3505,7 @@ def v5_cu_probe.V5_CU_PROBE_C2_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_SCALES_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 242:0-243:82
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 242:0-243:82
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_SCALES_OFFSET : Result Std.Usize := do
@@ -3515,7 +3515,7 @@ def v5_cu_probe.V5_CU_PROBE_RELATION_SCALES_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_POINTS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 244:0-245:82
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 244:0-245:82
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_POINTS_OFFSET : Result Std.Usize := do
@@ -3524,7 +3524,7 @@ def v5_cu_probe.V5_CU_PROBE_RELATION_POINTS_OFFSET : Result Std.Usize := do
   i1 + i
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_CLAIMS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 246:0-247:88
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 246:0-247:88
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_CLAIMS_OFFSET : Result Std.Usize := do
@@ -3536,7 +3536,7 @@ def v5_cu_probe.V5_CU_PROBE_RELATION_CLAIMS_OFFSET : Result Std.Usize := do
   i3 + i2
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_ALPHAS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 248:0-249:85
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 248:0-249:85
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_ALPHAS_OFFSET : Result Std.Usize := do
@@ -3548,7 +3548,7 @@ def v5_cu_probe.V5_CU_PROBE_RELATION_ALPHAS_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_FINAL_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 250:0-251:81
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 250:0-251:81
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_FINAL_OFFSET : Result Std.Usize := do
@@ -3557,14 +3557,14 @@ def v5_cu_probe.V5_CU_PROBE_RELATION_FINAL_OFFSET : Result Std.Usize := do
   i1 + i
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_FINAL_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 252:0-252:99
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 252:0-252:99
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_FINAL_BYTES : Result Std.Usize :=
   v5_cu_probe.V5_CU_PROBE_RELATION_FINAL_VALUES * v5_cu_probe.QM31_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_PREFIX_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 264:0-265:73
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 264:0-265:73
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_PREFIX_OFFSET : Result Std.Usize := do
@@ -3573,25 +3573,25 @@ def v5_cu_probe.V5_CU_PROBE_PREFIX_OFFSET : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::QM31_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 32:0-32:29 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 32:0-32:29 -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.QM31_BYTES : Std.Usize := 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_SUMCHECK_DEGREE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 29:0-29:46
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 29:0-29:46
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_SUMCHECK_DEGREE : Std.Usize := 27#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_ROUND_COEFFICIENTS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 30:0-30:74
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 30:0-30:74
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_ROUND_COEFFICIENTS : Result Std.Usize :=
   v5_cu_probe.wire_skeleton.V5_WIRE_SUMCHECK_DEGREE + 1#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_ROUND_MESSAGE_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 48:0-48:87
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 48:0-48:87
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_ROUND_MESSAGE_BYTES
@@ -3600,32 +3600,32 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_ROUND_MESSAGE_BYTES
   i * v5_cu_probe.wire_skeleton.QM31_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_ROUND_RECORD_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 49:0-49:74
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 49:0-49:74
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_ROUND_RECORD_BYTES : Result Std.Usize :=
   v5_cu_probe.wire_skeleton.V5_WIRE_ROUND_MESSAGE_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_HEADER_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 44:0-44:43
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 44:0-44:43
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_HEADER_BYTES : Std.Usize := 23#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_ROOT_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 45:0-45:60
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 45:0-45:60
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_ROOT_OFFSET : Std.Usize :=
   v5_cu_probe.wire_skeleton.V5_WIRE_HEADER_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::DIGEST_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 33:0-33:31 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 33:0-33:31 -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.DIGEST_BYTES : Std.Usize := 32#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_INITIAL_CLAIM_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 46:0-46:83
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 46:0-46:83
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_INITIAL_CLAIM_OFFSET
@@ -3634,7 +3634,7 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_INITIAL_CLAIM_OFFSET
     v5_cu_probe.wire_skeleton.DIGEST_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_ROUNDS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 47:0-47:83
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 47:0-47:83
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_ROUNDS_OFFSET : Result Std.Usize := do
@@ -3642,13 +3642,13 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_ROUNDS_OFFSET : Result Std.Usize := do
   i + v5_cu_probe.wire_skeleton.QM31_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_ROUNDS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 28:0-28:37
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 28:0-28:37
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_ROUNDS : Std.Usize := 10#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_OPENINGS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 50:0-51:72
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 50:0-51:72
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_OPENINGS_OFFSET : Result Std.Usize := do
@@ -3658,25 +3658,25 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_OPENINGS_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_CLAIMS_PER_LANE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 26:0-26:45
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 26:0-26:45
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_CLAIMS_PER_LANE : Std.Usize := 4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_AUX_LANES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 18:0-18:39
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 18:0-18:39
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_AUX_LANES : Std.Usize := 3#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_C1_LANES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 17:0-17:39
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 17:0-17:39
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_C1_LANES : Std.Usize := 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_LANES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 19:0-19:70
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 19:0-19:70
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_LANES : Result Std.Usize :=
@@ -3684,7 +3684,7 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_LANES : Result Std.Usize :=
     v5_cu_probe.wire_skeleton.V5_WIRE_AUX_LANES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_OPENING_CLAIMS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 27:0-27:82
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 27:0-27:82
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_OPENING_CLAIMS : Result Std.Usize := do
@@ -3692,7 +3692,7 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_OPENING_CLAIMS : Result Std.Usize := do
   i * v5_cu_probe.wire_skeleton.V5_WIRE_CLAIMS_PER_LANE
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_TERMINALS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 52:0-53:66
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 52:0-53:66
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_TERMINALS_OFFSET : Result Std.Usize := do
@@ -3702,7 +3702,7 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_TERMINALS_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_SYNTHETIC_LANES_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 54:0-54:92
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 54:0-54:92
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_SYNTHETIC_LANES_OFFSET
@@ -3712,7 +3712,7 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_SYNTHETIC_LANES_OFFSET
   i1 + i
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::wire_skeleton::V5_WIRE_PREFIX_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 55:0-56:66
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_wire_skeleton.rs', lines 55:0-56:66
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.wire_skeleton.V5_WIRE_PREFIX_BYTES : Result Std.Usize := do
@@ -3722,7 +3722,7 @@ def v5_cu_probe.wire_skeleton.V5_WIRE_PREFIX_BYTES : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_ATOMIC_TERMINAL_CONTEXT_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 266:0-267:53
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 266:0-267:53
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_ATOMIC_TERMINAL_CONTEXT_OFFSET
@@ -3732,7 +3732,7 @@ def v5_cu_probe.V5_CU_PROBE_ATOMIC_TERMINAL_CONTEXT_OFFSET
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_PRIVATE_ROOTS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 268:0-269:82
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 268:0-269:82
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_PRIVATE_ROOTS_OFFSET : Result Std.Usize := do
@@ -3741,53 +3741,53 @@ def v5_cu_probe.V5_CU_PROBE_PRIVATE_ROOTS_OFFSET : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_PREFIX_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 273:0-273:54 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 273:0-273:54 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_PREFIX_OFFSET_EXACT : Std.Usize := 11112#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_ATOMIC_TERMINAL_CONTEXT_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 274:0-274:71 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 274:0-274:71 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_ATOMIC_TERMINAL_CONTEXT_OFFSET_EXACT : Std.Usize :=
   17535#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_PRIVATE_ROOTS_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 275:0-275:61 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 275:0-275:61 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_PRIVATE_ROOTS_OFFSET_EXACT : Std.Usize :=
   17975#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_FINAL_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 276:0-276:62 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 276:0-276:62 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_FINAL_OFFSET_EXACT : Std.Usize :=
   11048#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_BATCH_NONCE_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 277:0-277:59 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 277:0-277:59 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_BATCH_NONCE_OFFSET_EXACT : Std.Usize := 11080#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_FINAL_NONCE_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 278:0-278:59 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 278:0-278:59 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_FINAL_NONCE_OFFSET_EXACT : Std.Usize := 19127#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_QUERY_SELECTOR_OFFSET_EXACT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 279:0-279:62 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 279:0-279:62 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_QUERY_SELECTOR_OFFSET_EXACT : Std.Usize :=
   19135#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_PRIVATE_ROOT_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 293:0-293:57
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 293:0-293:57
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_PRIVATE_ROOT_BYTES : Result Std.Usize :=
   32#usize * 5#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_FINAL_COEFFICIENTS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 294:0-295:70
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 294:0-295:70
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_FINAL_COEFFICIENTS_OFFSET : Result Std.Usize := do
@@ -3796,14 +3796,14 @@ def v5_cu_probe.V5_CU_PROBE_FINAL_COEFFICIENTS_OFFSET : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_FINAL_COEFFICIENTS_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 296:0-296:71
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 296:0-296:71
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_FINAL_COEFFICIENTS_BYTES : Result Std.Usize :=
   4#usize * v5_cu_probe.QM31_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_RELATION_STRESS_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 297:0-298:81
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 297:0-298:81
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_RELATION_STRESS_OFFSET : Result Std.Usize := do
@@ -3812,30 +3812,30 @@ def v5_cu_probe.V5_CU_PROBE_RELATION_STRESS_OFFSET : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_CIRCLE_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 27:0-27:54
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 27:0-27:54
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_CIRCLE_OFFSET : Std.Usize := 0#usize
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_OOD_SAMPLES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 17:0-17:52
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 17:0-17:52
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_OOD_SAMPLES : Std.Usize := 2#usize
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::CIRCLE_COORDINATES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 21:0-21:69 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 21:0-21:69 -/
 @[global_simps, irreducible]
 def v5_relation_stress.CIRCLE_COORDINATES : Result Std.Usize :=
   2#usize * v5_relation_stress.V5_RELATION_STRESS_OOD_SAMPLES
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::QM31_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 19:0-19:29 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 19:0-19:29 -/
 @[global_simps, irreducible]
 def v5_relation_stress.QM31_BYTES : Std.Usize := 16#usize
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_LINE_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 28:0-29:71
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 28:0-29:71
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_LINE_OFFSET : Result Std.Usize := do
@@ -3844,20 +3844,20 @@ def v5_relation_stress.V5_RELATION_STRESS_LINE_OFFSET : Result Std.Usize := do
   v5_relation_stress.V5_RELATION_STRESS_CIRCLE_OFFSET + i1
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_ROUNDS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 16:0-16:47
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 16:0-16:47
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_ROUNDS : Std.Usize := 4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::LINE_POINTS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 22:0-22:92 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 22:0-22:92 -/
 @[global_simps, irreducible]
 def v5_relation_stress.LINE_POINTS : Result Std.Usize := do
   let i ← v5_relation_stress.V5_RELATION_STRESS_ROUNDS - 1#usize
   i * v5_relation_stress.V5_RELATION_STRESS_OOD_SAMPLES
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_OOD_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 30:0-31:62
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 30:0-31:62
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_OOD_OFFSET : Result Std.Usize := do
@@ -3867,14 +3867,14 @@ def v5_relation_stress.V5_RELATION_STRESS_OOD_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::OOD_VALUES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 23:0-23:85 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 23:0-23:85 -/
 @[global_simps, irreducible]
 def v5_relation_stress.OOD_VALUES : Result Std.Usize :=
   v5_relation_stress.V5_RELATION_STRESS_ROUNDS *
     v5_relation_stress.V5_RELATION_STRESS_OOD_SAMPLES
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_MIX_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 32:0-33:60
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 32:0-33:60
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_MIX_OFFSET : Result Std.Usize := do
@@ -3884,13 +3884,13 @@ def v5_relation_stress.V5_RELATION_STRESS_MIX_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::OOD_MIXES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 24:0-24:36 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 24:0-24:36 -/
 @[global_simps, irreducible]
 def v5_relation_stress.OOD_MIXES : Result Std.Usize :=
   v5_relation_stress.OOD_VALUES
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_SUMCHECK_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 34:0-35:59
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 34:0-35:59
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_SUMCHECK_OFFSET
@@ -3901,14 +3901,14 @@ def v5_relation_stress.V5_RELATION_STRESS_SUMCHECK_OFFSET
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::SUMCHECK_VALUES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 25:0-25:81 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 25:0-25:81 -/
 @[global_simps, irreducible]
 def v5_relation_stress.SUMCHECK_VALUES : Result Std.Usize := do
   let i ← aspis_core.sumcheck.SUMCHECK_COEFFICIENTS
   v5_relation_stress.V5_RELATION_STRESS_ROUNDS * i
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_FINAL_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 36:0-37:70
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 36:0-37:70
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_FINAL_OFFSET : Result Std.Usize := do
@@ -3918,14 +3918,14 @@ def v5_relation_stress.V5_RELATION_STRESS_FINAL_OFFSET : Result Std.Usize := do
   i2 + i1
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_FINAL_COEFFICIENTS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 18:0-18:59
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 18:0-18:59
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_FINAL_COEFFICIENTS : Std.Usize :=
   4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_relation_stress::V5_RELATION_STRESS_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 38:0-39:89
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_relation_stress.rs', lines 38:0-39:89
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_relation_stress.V5_RELATION_STRESS_BYTES : Result Std.Usize := do
@@ -3936,7 +3936,7 @@ def v5_relation_stress.V5_RELATION_STRESS_BYTES : Result Std.Usize := do
   i1 + i
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_FINAL_NONCE_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 299:0-300:66
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 299:0-300:66
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_FINAL_NONCE_OFFSET : Result Std.Usize := do
@@ -3945,7 +3945,7 @@ def v5_cu_probe.V5_CU_PROBE_FINAL_NONCE_OFFSET : Result Std.Usize := do
   i + i1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_QUERY_SELECTOR_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 301:0-301:88
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 301:0-301:88
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_QUERY_SELECTOR_OFFSET : Result Std.Usize := do
@@ -3953,7 +3953,7 @@ def v5_cu_probe.V5_CU_PROBE_QUERY_SELECTOR_OFFSET : Result Std.Usize := do
   i + 8#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_PRIVATE_PROOF_OFFSET]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 302:0-302:90
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 302:0-302:90
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_PRIVATE_PROOF_OFFSET : Result Std.Usize := do
@@ -3961,20 +3961,20 @@ def v5_cu_probe.V5_CU_PROBE_PRIVATE_PROOF_OFFSET : Result Std.Usize := do
   i + 1#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_ACCOUNT_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 307:0-307:78
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 307:0-307:78
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_ACCOUNT_BYTES : Result Std.Usize :=
   v5_cu_probe.V5_CU_PROBE_PRIVATE_PROOF_OFFSET
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_MAX_PRIVATE_PROOF_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 318:0-318:62
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 318:0-318:62
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_MAX_PRIVATE_PROOF_BYTES : Std.Usize := 58142#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_CU_PROBE_MAX_PROOF_BODY_BYTES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 319:0-320:68
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 319:0-320:68
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_CU_PROBE_MAX_PROOF_BODY_BYTES : Result Std.Usize := do
@@ -3982,7 +3982,7 @@ def v5_cu_probe.V5_CU_PROBE_MAX_PROOF_BODY_BYTES : Result Std.Usize := do
   i + v5_cu_probe.V5_CU_PROBE_MAX_PRIVATE_PROOF_BYTES
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::private_openings::V5PrivateOpeningRoots]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_private_openings.rs', lines 34:0-38:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_private_openings.rs', lines 34:0-38:1
     Visibility: public -/
 structure v5_cu_probe.private_openings.V5PrivateOpeningRoots where
   c1 : Array Std.U8 32#usize
@@ -3990,7 +3990,7 @@ structure v5_cu_probe.private_openings.V5PrivateOpeningRoots where
   later : Array (Array Std.U8 32#usize) 3#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::ParsedProbeData]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 356:0-376:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 356:0-376:1 -/
 structure v5_cu_probe.ParsedProbeData where
   gamma : aspis_core.field.QM31
   production_c1 : Slice Std.U8
@@ -4013,7 +4013,7 @@ structure v5_cu_probe.ParsedProbeData where
   v5_private_proof : Slice Std.U8
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5WorkWireProjection]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 379:0-384:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 379:0-384:1 -/
 structure v5_cu_probe.V5WorkWireProjection where
   fold_nonces : Array Std.U64 4#usize
   batch_nonce : Std.U64
@@ -4021,7 +4021,7 @@ structure v5_cu_probe.V5WorkWireProjection where
   query_selector : Std.U8
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_work_wire_magic_is_valid]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 387:0-397:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 387:0-397:1 -/
 def v5_cu_probe.v5_work_wire_magic_is_valid
   (data : Slice Std.U8) : Result Bool := do
   let i := Slice.len data
@@ -4077,7 +4077,7 @@ def v5_cu_probe.v5_work_wire_magic_is_valid
   else ok false
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_work_wire_u64]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 400:0-411:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 400:0-411:1 -/
 def v5_cu_probe.v5_work_wire_u64
   (data : Slice Std.U8) (offset : Std.Usize) : Result Std.U64 := do
   let i ← Slice.index_usize data offset
@@ -4099,7 +4099,7 @@ def v5_cu_probe.v5_work_wire_u64
     (Array.make 8#usize [ i, i2, i4, i6, i8, i10, i12, i14 ]))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::project_v5_work_wire]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 417:0-429:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 417:0-429:1 -/
 def v5_cu_probe.project_v5_work_wire
   (data : Slice Std.U8) : Result v5_cu_probe.V5WorkWireProjection := do
   let i ←
@@ -4128,7 +4128,7 @@ def v5_cu_probe.project_v5_work_wire
     }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::parse_v5_wire_prefix]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 450:0-452:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 450:0-452:1 -/
 def v5_cu_probe.parse_v5_wire_prefix
   (data : Slice Std.U8) : Result (Slice Std.U8) := do
   core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
@@ -4139,7 +4139,7 @@ def v5_cu_probe.parse_v5_wire_prefix
     }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::real_v5_prefix_root]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1247:0-1252:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1247:0-1252:1 -/
 def v5_cu_probe.real_v5_prefix_root
   (prefix1 : Slice Std.U8) (start : Std.Usize) :
   Result (Array Std.U8 32#usize)
@@ -4154,7 +4154,7 @@ def v5_cu_probe.real_v5_prefix_root
   | core.result.Result.Err _ => fail panic
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::parse_v5_private_roots_at]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 455:0-465:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 455:0-465:1 -/
 def v5_cu_probe.parse_v5_private_roots_at
   (data : Slice Std.U8) (start : Std.Usize) :
   Result v5_cu_probe.private_openings.V5PrivateOpeningRoots
@@ -4171,7 +4171,7 @@ def v5_cu_probe.parse_v5_private_roots_at
   ok { c1 := a, c2 := a1, later := (Array.make 3#usize [ a2, a3, a4 ]) }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::parse_v5_private_roots]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 468:0-470:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 468:0-470:1 -/
 def v5_cu_probe.parse_v5_private_roots
   (data : Slice Std.U8) :
   Result v5_cu_probe.private_openings.V5PrivateOpeningRoots
@@ -4180,7 +4180,7 @@ def v5_cu_probe.parse_v5_private_roots
     v5_cu_probe.V5_CU_PROBE_PRIVATE_ROOTS_OFFSET_EXACT
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_prefix_roots_match_private]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 473:0-476:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 473:0-476:1 -/
 def v5_cu_probe.v5_prefix_roots_match_private
   (prefix1 : Slice Std.U8)
   (private_roots : v5_cu_probe.private_openings.V5PrivateOpeningRoots) :
@@ -4202,7 +4202,7 @@ def v5_cu_probe.v5_prefix_roots_match_private
   else ok false
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::parse_probe_data_with_layout]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 478:0-527:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 478:0-527:1 -/
 def v5_cu_probe.parse_probe_data_with_layout
   (data : Slice Std.U8) (production_c1_range : Option (Std.Usize × Std.Usize))
   (private_proof_offset : Std.Usize) :
@@ -4448,7 +4448,7 @@ def v5_cu_probe.parse_probe_data_with_layout
         solana_program_error.ProgramError.InvalidAccountData)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::parse_probe_data]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 531:0-539:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 531:0-539:1 -/
 def v5_cu_probe.parse_probe_data
   (data : Slice Std.U8) :
   Result (core.result.Result v5_cu_probe.ParsedProbeData
@@ -4465,7 +4465,7 @@ def v5_cu_probe.parse_probe_data
     v5_cu_probe.parse_probe_data_with_layout data none i2
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::private_openings::VerifiedV5PrivateOpenings]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_private_openings.rs', lines 73:0-79:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_private_openings.rs', lines 73:0-79:1
     Visibility: public -/
 structure v5_cu_probe.private_openings.VerifiedV5PrivateOpenings where
   c1 : aspis_core.state_only_private_openings.StateOnlyPrivateOpening
@@ -4476,7 +4476,7 @@ structure v5_cu_probe.private_openings.VerifiedV5PrivateOpenings where
   bytes_consumed : Std.Usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_private_suffix]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 578:0-593:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 578:0-593:1 -/
 def v5_cu_probe.private_openings.mapExactArray
     {A B : Type} {count : Std.Usize} (convert : A → B)
     (values : Array A count) : Array B count :=
@@ -4555,7 +4555,7 @@ def v5_cu_probe.verify_v5_private_suffix
         .ok (.Err solana_program_error.ProgramError.InvalidAccountData)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::stress_qm31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 595:0-598:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 595:0-598:1 -/
 def v5_cu_probe.stress_qm31
   (parsed : v5_cu_probe.ParsedProbeData) (offset : Std.Usize) :
   Result (core.result.Result aspis_core.field.QM31
@@ -4571,7 +4571,7 @@ def v5_cu_probe.stress_qm31
     solana_program_error.ProgramError.InvalidAccountData
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::absorb_real_v5_ood]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 600:0-612:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 600:0-612:1 -/
 def v5_cu_probe.absorb_real_v5_ood
   (transcript : aspis_core.transcript.Transcript) (label_value : Std.U8)
   (round : Std.Usize) (sample : Std.Usize) (value : aspis_core.field.QM31) :
@@ -4592,7 +4592,7 @@ def v5_cu_probe.absorb_real_v5_ood
   aspis_core.transcript.Transcript.absorb transcript label_value s2
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::absorb_real_v5_relation_sumcheck]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 614:0-623:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 614:0-623:1 -/
 def v5_cu_probe.absorb_real_v5_relation_sumcheck
   (transcript : aspis_core.transcript.Transcript) (round : Std.Usize)
   (polynomial_bytes : Slice Std.U8) :
@@ -4613,12 +4613,12 @@ def v5_cu_probe.absorb_real_v5_relation_sumcheck
   aspis_core.transcript.Transcript.absorb transcript i1 s2
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_batch_work_difficulty]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 636:0-638:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 636:0-638:1 -/
 def v5_cu_probe.v5_batch_work_difficulty : Result Std.U8 := do
   ok 37#u8
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_fold_work_difficulty]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 641:0-649:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 641:0-649:1 -/
 def v5_cu_probe.v5_fold_work_difficulty
   (round : Std.Usize) : Result (Option Std.U8) := do
   match round.val with
@@ -4629,12 +4629,12 @@ def v5_cu_probe.v5_fold_work_difficulty
   | _ => ok none
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_final_work_difficulty]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 652:0-654:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 652:0-654:1 -/
 def v5_cu_probe.v5_final_work_difficulty : Result Std.U8 := do
   ok 32#u8
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_fold_work_record]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 657:0-670:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 657:0-670:1 -/
 def v5_cu_probe.v5_fold_work_record
   (round : Std.Usize) (nonce : Std.U64) : Result (Array Std.U8 9#usize) := do
   let bytes ← lift (core.num.U64.to_le_bytes nonce)
@@ -4650,19 +4650,19 @@ def v5_cu_probe.v5_fold_work_record
   ok (Array.make 9#usize [ i, i1, i2, i3, i4, i5, i6, i7, i8 ])
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_batch_work_record]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 673:0-675:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 673:0-675:1 -/
 def v5_cu_probe.v5_batch_work_record
   (nonce : Std.U64) : Result (Array Std.U8 8#usize) := do
   ok (core.num.U64.to_le_bytes nonce)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_final_work_record]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 678:0-680:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 678:0-680:1 -/
 def v5_cu_probe.v5_final_work_record
   (nonce : Std.U64) : Result (Array Std.U8 8#usize) := do
   ok (core.num.U64.to_le_bytes nonce)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_fold_work_absorb_input]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 683:0-688:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 683:0-688:1 -/
 def v5_cu_probe.v5_fold_work_absorb_input
   (round : Std.Usize) (nonce : Std.U64) :
   Result (Std.U8 × (Array Std.U8 9#usize))
@@ -4672,7 +4672,7 @@ def v5_cu_probe.v5_fold_work_absorb_input
   ok (i, a)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_batch_work_absorb_input]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 691:0-696:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 691:0-696:1 -/
 def v5_cu_probe.v5_batch_work_absorb_input
   (nonce : Std.U64) : Result (Std.U8 × (Array Std.U8 8#usize)) := do
   let a ← v5_cu_probe.v5_batch_work_record nonce
@@ -4680,7 +4680,7 @@ def v5_cu_probe.v5_batch_work_absorb_input
   ok (i, a)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_final_work_absorb_input]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 699:0-701:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 699:0-701:1 -/
 def v5_cu_probe.v5_final_work_absorb_input
   (nonce : Std.U64) : Result (Std.U8 × (Array Std.U8 8#usize)) := do
   let a ← v5_cu_probe.v5_final_work_record nonce
@@ -4688,7 +4688,7 @@ def v5_cu_probe.v5_final_work_absorb_input
   ok (i, a)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::absorb_real_v5_fold_nonce]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 703:0-706:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 703:0-706:1 -/
 def v5_cu_probe.absorb_real_v5_fold_nonce
   (transcript : aspis_core.transcript.Transcript) (round : Std.Usize)
   (nonce : Std.U64) :
@@ -4699,7 +4699,7 @@ def v5_cu_probe.absorb_real_v5_fold_nonce
   aspis_core.transcript.Transcript.absorb transcript label s
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::absorb_real_v5_batch_nonce]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 709:0-712:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 709:0-712:1 -/
 def v5_cu_probe.absorb_real_v5_batch_nonce
   (transcript : aspis_core.transcript.Transcript) (nonce : Std.U64) :
   Result aspis_core.transcript.Transcript
@@ -4709,7 +4709,7 @@ def v5_cu_probe.absorb_real_v5_batch_nonce
   aspis_core.transcript.Transcript.absorb transcript label s
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::absorb_real_v5_final_nonce]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 715:0-718:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 715:0-718:1 -/
 def v5_cu_probe.absorb_real_v5_final_nonce
   (transcript : aspis_core.transcript.Transcript) (nonce : Std.U64) :
   Result aspis_core.transcript.Transcript
@@ -4719,7 +4719,7 @@ def v5_cu_probe.absorb_real_v5_final_nonce
   aspis_core.transcript.Transcript.absorb transcript label s
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_real_work_is_valid]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 721:0-723:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 721:0-723:1 -/
 def v5_cu_probe.v5_real_work_is_valid
   (transcript : aspis_core.transcript.Transcript) (nonce : Std.U64)
   (bits : Std.U8) :
@@ -4728,7 +4728,7 @@ def v5_cu_probe.v5_real_work_is_valid
   aspis_core.transcript.Transcript.grinding_ok transcript nonce bits
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::require_real_v5_work]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 726:0-731:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 726:0-731:1 -/
 def v5_cu_probe.require_real_v5_work
   (transcript : aspis_core.transcript.Transcript) (nonce : Std.U64)
   (bits : Std.U8) :
@@ -4742,7 +4742,7 @@ def v5_cu_probe.require_real_v5_work
       solana_program_error.ProgramError.InvalidAccountData)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::check_and_absorb_real_v5_batch_nonce]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 734:0-738:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 734:0-738:1 -/
 def v5_cu_probe.check_and_absorb_real_v5_batch_nonce
   (transcript : aspis_core.transcript.Transcript) (nonce : Std.U64) :
   Result ((core.result.Result Unit solana_program_error.ProgramError) ×
@@ -4762,7 +4762,7 @@ def v5_cu_probe.check_and_absorb_real_v5_batch_nonce
     ok (r1, transcript)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::check_and_absorb_real_v5_fold_nonce]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 741:0-750:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 741:0-750:1 -/
 def v5_cu_probe.check_and_absorb_real_v5_fold_nonce
   (transcript : aspis_core.transcript.Transcript) (round : Std.Usize)
   (nonce : Std.U64) :
@@ -4796,7 +4796,7 @@ def v5_cu_probe.check_and_absorb_real_v5_fold_nonce
     ok (r1, transcript)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::check_and_absorb_real_v5_final_nonce]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 753:0-757:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 753:0-757:1 -/
 def v5_cu_probe.check_and_absorb_real_v5_final_nonce
   (transcript : aspis_core.transcript.Transcript) (nonce : Std.U64) :
   Result ((core.result.Result Unit solana_program_error.ProgramError) ×
@@ -4816,7 +4816,7 @@ def v5_cu_probe.check_and_absorb_real_v5_final_nonce
     ok (r1, transcript)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_relation_final_zero_tail_is_valid]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 773:4-780:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 773:4-780:1 -/
 @[rust_loop_body]
 def v5_cu_probe.v5_relation_final_zero_tail_is_valid_loop.body
   (relation_final : Slice Std.U8) (offset : Std.Usize) :
@@ -4832,7 +4832,7 @@ def v5_cu_probe.v5_relation_final_zero_tail_is_valid_loop.body
   else ok (done none)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_relation_final_zero_tail_is_valid]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 773:4-780:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 773:4-780:1 -/
 @[rust_loop]
 def v5_cu_probe.v5_relation_final_zero_tail_is_valid_loop
   (relation_final : Slice Std.U8) (offset : Std.Usize) :
@@ -4844,7 +4844,7 @@ def v5_cu_probe.v5_relation_final_zero_tail_is_valid_loop
     offset
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_relation_final_zero_tail_is_valid]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 768:0-780:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 768:0-780:1 -/
 def v5_cu_probe.v5_relation_final_zero_tail_is_valid
   (relation_final : Slice Std.U8) : Result Bool := do
   let i := Slice.len relation_final
@@ -4859,7 +4859,7 @@ def v5_cu_probe.v5_relation_final_zero_tail_is_valid
     | some b => ok b
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_relation_final_zero_tail]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 760:0-765:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 760:0-765:1 -/
 def v5_cu_probe.verify_v5_relation_final_zero_tail
   (relation_final : Slice Std.U8) :
   Result (core.result.Result Unit solana_program_error.ProgramError)
@@ -4872,7 +4872,7 @@ def v5_cu_probe.verify_v5_relation_final_zero_tail
       solana_program_error.ProgramError.InvalidAccountData)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::real_v5_round_root_record]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1255:0-1265:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1255:0-1265:1 -/
 def v5_cu_probe.real_v5_round_root_record
   (layer : Std.Usize) (root : Array Std.U8 32#usize)
   (public_fs_salt : Array Std.U8 32#usize) :
@@ -4897,7 +4897,7 @@ def v5_cu_probe.real_v5_round_root_record
   ok (index_mut_back1 s5)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::real_v5_round_root_absorb_input]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1279:0-1288:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1279:0-1288:1 -/
 def v5_cu_probe.real_v5_round_root_absorb_input
   (layer : Std.Usize) (root : Array Std.U8 32#usize)
   (public_fs_salt : Array Std.U8 32#usize) :
@@ -4908,7 +4908,7 @@ def v5_cu_probe.real_v5_round_root_absorb_input
   ok (i, a)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::absorb_real_v5_round_root]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1301:0-1309:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1301:0-1309:1 -/
 def v5_cu_probe.absorb_real_v5_round_root
   (transcript : aspis_core.transcript.Transcript) (layer : Std.Usize)
   (root : Array Std.U8 32#usize) (public_fs_salt : Array Std.U8 32#usize) :
@@ -4920,7 +4920,7 @@ def v5_cu_probe.absorb_real_v5_round_root
   aspis_core.transcript.Transcript.absorb transcript label s
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_public_fs_salt]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1234:0-1244:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1234:0-1244:1 -/
 def v5_cu_probe.v5_public_fs_salt
   (prefix1 : Slice Std.U8) (section1 : Std.Usize) :
   Result (Array Std.U8 32#usize)
@@ -4938,7 +4938,7 @@ def v5_cu_probe.v5_public_fs_salt
   | core.result.Result.Err _ => fail panic
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::decode_qm31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1148:0-1158:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1148:0-1158:1 -/
 def v5_cu_probe.decode_qm31
   (bytes : Slice Std.U8) (index : Std.Usize) :
   Result (core.result.Result aspis_core.field.QM31
@@ -4974,12 +4974,12 @@ def v5_cu_probe.decode_qm31
       solana_program_error.ProgramError) residual
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#3]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 852:21-852:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 852:21-852:57 -/
 @[reducible]
 def v5_cu_probe.replay_real_v5_relation_rounds.closure_3 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#3}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 852:21-852:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 852:21-852:57 -/
 def
   v5_cu_probe.replay_real_v5_relation_rounds.closure_3.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError.call_once
   (c : v5_cu_probe.replay_real_v5_relation_rounds.closure_3)
@@ -4989,7 +4989,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#3}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 852:21-852:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 852:21-852:57 -/
 @[reducible]
 def
   v5_cu_probe.replay_real_v5_relation_rounds.closure_3.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError
@@ -5002,12 +5002,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#2]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 830:25-830:61 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 830:25-830:61 -/
 @[reducible]
 def v5_cu_probe.replay_real_v5_relation_rounds.closure_2 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#2}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 830:25-830:61 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 830:25-830:61 -/
 def
   v5_cu_probe.replay_real_v5_relation_rounds.closure_2.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError.call_once
   (c : v5_cu_probe.replay_real_v5_relation_rounds.closure_2)
@@ -5017,7 +5017,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#2}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 830:25-830:61 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 830:25-830:61 -/
 @[reducible]
 def
   v5_cu_probe.replay_real_v5_relation_rounds.closure_2.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError
@@ -5030,12 +5030,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#1]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 802:29-802:65 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 802:29-802:65 -/
 @[reducible]
 def v5_cu_probe.replay_real_v5_relation_rounds.closure_1 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::{impl core::ops::function::FnOnce<(aspis_core::transcript::OodSampleError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#1}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 802:29-802:65 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 802:29-802:65 -/
 def
   v5_cu_probe.replay_real_v5_relation_rounds.closure_1.Insts.CoreOpsFunctionFnOnceTupleOodSampleErrorProgramError.call_once
   (c : v5_cu_probe.replay_real_v5_relation_rounds.closure_1)
@@ -5045,7 +5045,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::{impl core::ops::function::FnOnce<(aspis_core::transcript::OodSampleError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure#1}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 802:29-802:65 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 802:29-802:65 -/
 @[reducible]
 def
   v5_cu_probe.replay_real_v5_relation_rounds.closure_1.Insts.CoreOpsFunctionFnOnceTupleOodSampleErrorProgramError
@@ -5057,12 +5057,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 792:29-792:65 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 792:29-792:65 -/
 @[reducible]
 def v5_cu_probe.replay_real_v5_relation_rounds.closure := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::{impl core::ops::function::FnOnce<(aspis_core::transcript::CirclePointSampleError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 792:29-792:65 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 792:29-792:65 -/
 def
   v5_cu_probe.replay_real_v5_relation_rounds.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointSampleErrorProgramError.call_once
   (c : v5_cu_probe.replay_real_v5_relation_rounds.closure)
@@ -5072,7 +5072,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::{impl core::ops::function::FnOnce<(aspis_core::transcript::CirclePointSampleError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 792:29-792:65 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 792:29-792:65 -/
 @[reducible]
 def
   v5_cu_probe.replay_real_v5_relation_rounds.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointSampleErrorProgramError
@@ -5084,7 +5084,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 787:4-864:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 787:4-864:5 -/
 @[rust_loop_body]
 def v5_cu_probe.replay_real_v5_relation_rounds_loop0_loop0.body
   (parsed : v5_cu_probe.ParsedProbeData) (q : aspis_core.field.QM31)
@@ -5565,7 +5565,7 @@ def v5_cu_probe.replay_real_v5_relation_rounds_loop0_loop0.body
         ok (done (transcript1, vpor, 0#u32))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 787:4-864:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 787:4-864:5 -/
 @[rust_loop]
 def v5_cu_probe.replay_real_v5_relation_rounds_loop0_loop0
   (parsed : v5_cu_probe.ParsedProbeData)
@@ -5584,7 +5584,7 @@ def v5_cu_probe.replay_real_v5_relation_rounds_loop0_loop0
     (iter, transcript)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 787:4-866:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 787:4-866:1 -/
 @[rust_loop_body]
 def v5_cu_probe.replay_real_v5_relation_rounds_loop0.body
   (parsed : v5_cu_probe.ParsedProbeData) (q : aspis_core.field.QM31)
@@ -5614,7 +5614,7 @@ def v5_cu_probe.replay_real_v5_relation_rounds_loop0.body
     | _ => ok (done none)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 787:4-866:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 787:4-866:1 -/
 @[rust_loop]
 def v5_cu_probe.replay_real_v5_relation_rounds_loop0
   (parsed : v5_cu_probe.ParsedProbeData)
@@ -5633,7 +5633,7 @@ def v5_cu_probe.replay_real_v5_relation_rounds_loop0
     (iter, transcript, vpor)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::replay_real_v5_relation_rounds]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 782:0-866:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 782:0-866:1 -/
 def v5_cu_probe.replay_real_v5_relation_rounds
   (transcript : aspis_core.transcript.Transcript)
   (parsed : v5_cu_probe.ParsedProbeData) :
@@ -5661,20 +5661,20 @@ def v5_cu_probe.replay_real_v5_relation_rounds
       solana_program_error.ProgramError) residual
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_query_selector_is_valid]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 954:0-956:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 954:0-956:1 -/
 def v5_cu_probe.v5_query_selector_is_valid
   (selected : Std.U8) : Result Bool := do
   ok (selected < 3#u8)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::closure#1]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 945:17-945:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 945:17-945:53 -/
 @[reducible]
 def v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript.closure_1
   :=
 Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::{impl core::ops::function::FnOnce<(alloc::vec::Vec<u32>,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::closure#1}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 945:17-945:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 945:17-945:53 -/
 def
   v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecU32ProgramError.call_once
   (c :
@@ -5685,7 +5685,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::{impl core::ops::function::FnOnce<(alloc::vec::Vec<u32>,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::closure#1}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 945:17-945:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 945:17-945:53 -/
 @[reducible]
 def
   v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecU32ProgramError
@@ -5697,14 +5697,14 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 943:17-943:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 943:17-943:53 -/
 @[reducible]
 def v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript.closure
   :=
 Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::{impl core::ops::function::FnOnce<(aspis_core::transcript::QuerySampleError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::closure}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 943:17-943:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 943:17-943:53 -/
 def
   v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript.closure.Insts.CoreOpsFunctionFnOnceTupleQuerySampleErrorProgramError.call_once
   (c :
@@ -5715,7 +5715,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::{impl core::ops::function::FnOnce<(aspis_core::transcript::QuerySampleError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 943:17-943:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 943:17-943:53 -/
 @[reducible]
 def
   v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript.closure.Insts.CoreOpsFunctionFnOnceTupleQuerySampleErrorProgramError
@@ -5727,7 +5727,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 928:4-947:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 928:4-947:1 -/
 @[rust_loop_body]
 def
   v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript_loop.body
@@ -5833,7 +5833,7 @@ def
       ok (done none)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 928:4-947:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 928:4-947:1 -/
 @[rust_loop]
 def v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript_loop
   (parsed : v5_cu_probe.ParsedProbeData)
@@ -5862,7 +5862,7 @@ def v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript_loop
     (iter, back)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_complete_queries_for_selector_from_transcript]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 917:0-947:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 917:0-947:1 -/
 def v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript
   (transcript : aspis_core.transcript.Transcript)
   (parsed : v5_cu_probe.ParsedProbeData) (selector : Std.U8) :
@@ -5905,7 +5905,7 @@ def v5_cu_probe.derive_v5_complete_queries_for_selector_from_transcript
         solana_program_error.ProgramError.InvalidAccountData)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::checked_v5_selected_good_candidate]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 958:0-971:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 958:0-971:1 -/
 def v5_cu_probe.checked_v5_selected_good_candidate
   {T : Type} {T1 : Type} {T2 : Type} (coremarkerCopyInst : core.marker.Copy T)
   (coreopsfunctionFnMutT1TupleU8ResultTProgramErrorInst :
@@ -5948,7 +5948,7 @@ def v5_cu_probe.checked_v5_selected_good_candidate
       solana_program_error.ProgramError.InvalidAccountData)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_fraction_free_update]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 963:0-969:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 963:0-969:1 -/
 def v5_cu_probe.good_gate_probe.qm31_fraction_free_update
   (prepared : Array aspis_core.field.PreparedQm31Multiplier 2#usize)
   (value : aspis_core.field.QM31) (pivot_row_value : aspis_core.field.QM31) :
@@ -5958,13 +5958,13 @@ def v5_cu_probe.good_gate_probe.qm31_fraction_free_update
     (Array.make 2#usize [ value, pivot_row_value ])
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::GOOD_B_SIZE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 25:0-25:33
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 25:0-25:33
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.GOOD_B_SIZE : Std.Usize := 4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1015:8-1017:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1015:8-1017:9 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop0.body
   (matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -5983,7 +5983,7 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop0.body
   else ok (done pivot)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1015:8-1017:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1015:8-1017:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop0
   (matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -5997,7 +5997,7 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop0
     pivot
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]: loop body 3:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1034:16-1038:17 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1034:16-1038:17 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop1_loop0.body
   (pivot_row : Array aspis_core.field.QM31 4#usize) (row : Std.Usize)
@@ -6022,7 +6022,7 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop1_loop0.body
   else ok (done matrix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]: loop 3:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1034:16-1038:17 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1034:16-1038:17 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop1_loop0
   (matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -6038,7 +6038,7 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop1_loop0
     (matrix, entry)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1029:12-1040:13 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1029:12-1040:13 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop1.body
   (column : Std.Usize) (pivot_row : Array aspis_core.field.QM31 4#usize)
@@ -6067,7 +6067,7 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop1.body
   else ok (done matrix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1029:12-1040:13 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1029:12-1040:13 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop1
   (matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -6083,7 +6083,7 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0_loop1
     (matrix, row)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1013:4-1045:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1013:4-1045:1 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0.body
   (matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -6123,7 +6123,7 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0.body
   else ok (done none)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1013:4-1045:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1013:4-1045:1 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0
   (matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -6137,7 +6137,7 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular_loop0
     (matrix, column)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::qm31_matrix_nonsingular]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1011:0-1045:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1011:0-1045:1 -/
 def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular
   (matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize) :
   Result Bool
@@ -6149,21 +6149,21 @@ def v5_cu_probe.good_gate_probe.qm31_matrix_nonsingular
   | some b => ok b
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::M31_MODULUS_U64]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 36:0-36:38 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 36:0-36:38 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.M31_MODULUS_U64 : Result Std.U64 := do
   let i ← aspis_core.field.P
   ok (UScalar.cast .U64 i)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::M31_MODULUS_SQUARED]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 37:0-37:67 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 37:0-37:67 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.M31_MODULUS_SQUARED : Result Std.U64 := do
   let i ← v5_cu_probe.good_gate_probe.M31_MODULUS_U64
   i * i
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_fraction_free_update]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 953:0-957:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 953:0-957:1 -/
 def v5_cu_probe.good_gate_probe.m31_fraction_free_update
   (value : aspis_core.field.M31) (pivot : aspis_core.field.M31)
   (leading : aspis_core.field.M31) (pivot_row_value : aspis_core.field.M31) :
@@ -6181,13 +6181,13 @@ def v5_cu_probe.good_gate_probe.m31_fraction_free_update
   aspis_core.field.M31.reduce_u64 i6
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::GOOD_A_SIZE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 24:0-24:34
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 24:0-24:34
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.GOOD_A_SIZE : Std.Usize := 12#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 979:8-981:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 979:8-981:9 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop0.body
   (matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6206,7 +6206,7 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop0.body
   else ok (done pivot)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 979:8-981:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 979:8-981:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop0
   (matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6220,7 +6220,7 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop0
     pivot
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]: loop body 3:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 995:12-1003:13 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 995:12-1003:13 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop1_loop0.body
   (pivot_value : aspis_core.field.M31)
@@ -6247,7 +6247,7 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop1_loop0.body
   else ok (done matrix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]: loop 3:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 995:12-1003:13 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 995:12-1003:13 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop1_loop0
   (matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6263,7 +6263,7 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop1_loop0
     (matrix, entry)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 991:8-1005:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 991:8-1005:9 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop1.body
   (column : Std.Usize) (pivot_value : aspis_core.field.M31)
@@ -6290,7 +6290,7 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop1.body
   else ok (done matrix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 991:8-1005:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 991:8-1005:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop1
   (matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6305,7 +6305,7 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0_loop1
     (matrix, row)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 977:4-1009:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 977:4-1009:1 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0.body
   (matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6340,7 +6340,7 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0.body
   else ok (done none)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 977:4-1009:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 977:4-1009:1 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0
   (matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6354,7 +6354,7 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular_loop0
     (matrix, column)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_matrix_nonsingular]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 975:0-1009:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 975:0-1009:1 -/
 def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular
   (matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize) :
   Result Bool
@@ -6366,14 +6366,14 @@ def v5_cu_probe.good_gate_probe.m31_matrix_nonsingular
   | some b => ok b
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::PreparedTerminalScales]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 744:0-748:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 744:0-748:1 -/
 structure v5_cu_probe.good_gate_probe.PreparedTerminalScales where
   a_p : aspis_core.field.PreparedQm31Multiplier
   a_q : aspis_core.field.PreparedQm31Multiplier
   b_p : aspis_core.field.PreparedQm31Multiplier
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_coordinates]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 195:0-197:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 195:0-197:1 -/
 def v5_cu_probe.good_gate_probe.m31_coordinates
   (value : aspis_core.field.QM31) :
   Result (Array aspis_core.field.M31 4#usize)
@@ -6381,7 +6381,7 @@ def v5_cu_probe.good_gate_probe.m31_coordinates
   ok (Array.make 4#usize [ value.c0.a, value.c0.b, value.c1.a, value.c1.b ])
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 776:8-779:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 776:8-779:9 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop0_loop0.body
   (terminal : Std.Usize) (direction : Std.Usize)
@@ -6406,7 +6406,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop0_loop0.body
   else ok (done a_matrix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 776:8-779:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 776:8-779:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop0_loop0
   (a_matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6421,7 +6421,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop0_loop0
     (a_matrix, limb)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 772:4-781:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 772:4-781:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop0.body
   (dots : Array aspis_core.field.QM31 12#usize)
@@ -6450,7 +6450,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop0.body
   else ok (done (a_matrix, scales))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 772:4-781:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 772:4-781:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop0
   (a_matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6467,7 +6467,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop0
     (a_matrix, direction)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 787:4-790:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 787:4-790:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop1.body
   (terminal : Std.Usize) (q_limbs : Array aspis_core.field.M31 4#usize)
@@ -6492,7 +6492,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop1.body
   else ok (done a_matrix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 787:4-790:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 787:4-790:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop1
   (a_matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
@@ -6507,7 +6507,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop1
     (a_matrix, limb)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]: loop body 3:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 793:4-796:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 793:4-796:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop2.body
   (dots : Array aspis_core.field.QM31 12#usize)
@@ -6530,7 +6530,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop2.body
   else ok (done b_matrix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]: loop 3:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 793:4-796:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 793:4-796:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop2
   (b_matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -6546,7 +6546,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots_loop2
     (b_matrix, direction)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_terminal_from_dots]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 763:0-797:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 763:0-797:1 -/
 def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots
   (a_matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
   (b_matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -6573,7 +6573,7 @@ def v5_cu_probe.good_gate_probe.fill_good_terminal_from_dots
   ok (a_matrix2, b_matrix1)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::prepared_terminal_scales]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 750:0-761:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 750:0-761:1 -/
 def v5_cu_probe.good_gate_probe.prepared_terminal_scales
   (a_prefix : aspis_core.field.QM31) (b_prefix : aspis_core.field.QM31)
   (last_coordinate : aspis_core.field.QM31) :
@@ -6590,12 +6590,12 @@ def v5_cu_probe.good_gate_probe.prepared_terminal_scales
   ok { a_p := pqm, a_q := pqm1, b_p := pqm2 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::KERNEL_DEGREE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 26:0-26:32 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 26:0-26:32 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.KERNEL_DEGREE : Std.Usize := 36#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 511:8-519:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 511:8-519:9 -/
 @[rust_loop_body]
 def
   v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0_loop0.body
@@ -6641,7 +6641,7 @@ def
   else ok (done (index, raw1))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 511:8-519:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 511:8-519:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0_loop0
   (natural : Array aspis_core.field.M31 48#usize)
@@ -6657,7 +6657,7 @@ def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0_loop0
     (index, raw1)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 521:8-524:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 521:8-524:9 -/
 @[rust_loop_body]
 def
   v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0_loop1.body
@@ -6681,7 +6681,7 @@ def
   else ok (done sums)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 521:8-524:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 521:8-524:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0_loop1
   (sums : Array Std.U64 4#usize) (raw1 : Array Std.U64 4#usize)
@@ -6695,7 +6695,7 @@ def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0_loop1
     (sums, limb)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 508:4-525:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 508:4-525:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0.body
   (natural : Array aspis_core.field.M31 48#usize)
@@ -6720,7 +6720,7 @@ def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0.body
   else ok (done sums)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 508:4-525:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 508:4-525:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0
   (natural : Array aspis_core.field.M31 48#usize)
@@ -6736,7 +6736,7 @@ def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_loop0
     (sums, index)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 492:0-530:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 492:0-530:1 -/
 def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block
   (natural : Array aspis_core.field.M31 48#usize) (shift : Std.Usize)
   (suffix_weights : Array aspis_core.field.QM31 64#usize)
@@ -6770,7 +6770,7 @@ def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block
   ok { c0 := c, c1 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::deployed_three_bit_prefixes]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 483:0-490:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 483:0-490:1 -/
 def v5_cu_probe.good_gate_probe.deployed_three_bit_prefixes
   (point : Array aspis_core.field.QM31 10#usize) :
   Result (aspis_core.field.QM31 × aspis_core.field.QM31)
@@ -6791,7 +6791,7 @@ def v5_cu_probe.good_gate_probe.deployed_three_bit_prefixes
   ok (a_prefix, b_prefix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::mle_six_coordinate_suffix_weights]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 448:8-454:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 448:8-454:9 -/
 @[rust_loop_body]
 def
   v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights_loop0_loop0.body
@@ -6815,7 +6815,7 @@ def
   else ok (done weights)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::mle_six_coordinate_suffix_weights]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 448:8-454:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 448:8-454:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights_loop0_loop0
   (weights : Array aspis_core.field.QM31 64#usize)
@@ -6830,7 +6830,7 @@ def v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights_loop0_loop0
     (weights, index)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::mle_six_coordinate_suffix_weights]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 445:4-457:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 445:4-457:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights_loop0.body
   (point : Array aspis_core.field.QM31 10#usize)
@@ -6852,7 +6852,7 @@ def v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights_loop0.body
   else ok (done (weights, width))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::mle_six_coordinate_suffix_weights]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 445:4-457:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 445:4-457:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights_loop0
   (point : Array aspis_core.field.QM31 10#usize)
@@ -6867,7 +6867,7 @@ def v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights_loop0
     (weights, width, coordinate)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::mle_six_coordinate_suffix_weights]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 440:0-460:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 440:0-460:1 -/
 def v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights
   (point : Array aspis_core.field.QM31 10#usize) :
   Result (Array aspis_core.field.QM31 64#usize)
@@ -6883,7 +6883,7 @@ def v5_cu_probe.good_gate_probe.mle_six_coordinate_suffix_weights
   ok weights1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_successor_terminal]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 842:4-850:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 842:4-850:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.fill_good_successor_terminal_loop.body
   (shifted_directions : Slice (Array aspis_core.field.M31 48#usize))
@@ -6904,7 +6904,7 @@ def v5_cu_probe.good_gate_probe.fill_good_successor_terminal_loop.body
   else ok (done dots)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_successor_terminal]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 842:4-850:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 842:4-850:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.fill_good_successor_terminal_loop
   (shifted_directions : Slice (Array aspis_core.field.M31 48#usize))
@@ -6919,7 +6919,7 @@ def v5_cu_probe.good_gate_probe.fill_good_successor_terminal_loop
     (dots, shift)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_successor_terminal]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 833:0-854:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 833:0-854:1 -/
 def v5_cu_probe.good_gate_probe.fill_good_successor_terminal
   (a_matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
   (b_matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -6944,7 +6944,7 @@ def v5_cu_probe.good_gate_probe.fill_good_successor_terminal
     dots1 scales 1#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_base_and_xor_terminals::XOR12_SUFFIX_MASK]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 807:4-807:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 807:4-807:57 -/
 @[global_simps, irreducible]
 def
   v5_cu_probe.good_gate_probe.fill_good_base_and_xor_terminals.XOR12_SUFFIX_MASK
@@ -6954,7 +6954,7 @@ def
   ok (i ||| i1)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block_base_xor]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 554:8-567:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 554:8-567:9 -/
 @[rust_loop_body]
 def
   v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_base_xor_loop0_loop0.body
@@ -7026,7 +7026,7 @@ def
   else ok (done (index, base_raw, xor_raw))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block_base_xor]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 554:8-567:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 554:8-567:9 -/
 @[rust_loop]
 def
   v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_base_xor_loop0_loop0
@@ -7044,7 +7044,7 @@ def
     (index, base_raw, xor_raw)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block_base_xor]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 569:8-573:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 569:8-573:9 -/
 @[rust_loop_body]
 def
   v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_base_xor_loop0_loop1.body
@@ -7075,7 +7075,7 @@ def
   else ok (done (base_sums, xor_sums))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block_base_xor]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 569:8-573:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 569:8-573:9 -/
 @[rust_loop]
 def
   v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_base_xor_loop0_loop1
@@ -7091,7 +7091,7 @@ def
     (base_sums, xor_sums, limb)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block_base_xor]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 550:4-574:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 550:4-574:5 -/
 @[rust_loop_body]
 def
   v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_base_xor_loop0.body
@@ -7119,7 +7119,7 @@ def
   else ok (done (base_sums, xor_sums))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block_base_xor]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 550:4-574:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 550:4-574:5 -/
 @[rust_loop]
 def
   v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_base_xor_loop0
@@ -7138,7 +7138,7 @@ def
     (base_sums, xor_sums, index)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_shifted_in_aligned_block_base_xor]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 536:0-585:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 536:0-585:1 -/
 def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_base_xor
   (natural : Array aspis_core.field.M31 48#usize) (shift : Std.Usize)
   (suffix_weights : Array aspis_core.field.QM31 64#usize)
@@ -7184,7 +7184,7 @@ def v5_cu_probe.good_gate_probe.evaluate_shifted_in_aligned_block_base_xor
   ok (Array.make 2#usize [ { c0 := c, c1 }, { c0 := c2, c1 := c3 } ])
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_base_and_xor_terminals]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 814:4-824:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 814:4-824:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.fill_good_base_and_xor_terminals_loop.body
   (shifted_directions : Slice (Array aspis_core.field.M31 48#usize))
@@ -7212,7 +7212,7 @@ def v5_cu_probe.good_gate_probe.fill_good_base_and_xor_terminals_loop.body
   else ok (done (base_dots, xor_dots))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_base_and_xor_terminals]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 814:4-824:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 814:4-824:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.fill_good_base_and_xor_terminals_loop
   (shifted_directions : Slice (Array aspis_core.field.M31 48#usize))
@@ -7229,7 +7229,7 @@ def v5_cu_probe.good_gate_probe.fill_good_base_and_xor_terminals_loop
     (base_dots, xor_dots, shift)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::fill_good_base_and_xor_terminals]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 799:0-831:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 799:0-831:1 -/
 def v5_cu_probe.good_gate_probe.fill_good_base_and_xor_terminals
   (a_matrix : Array (Array aspis_core.field.M31 12#usize) 12#usize)
   (b_matrix : Array (Array aspis_core.field.QM31 4#usize) 4#usize)
@@ -7258,7 +7258,7 @@ def v5_cu_probe.good_gate_probe.fill_good_base_and_xor_terminals
     xor_dots1 scales 2#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::ODD_NATURAL_TRAILING_ONES]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 62:0-64:2 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 62:0-64:2 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.ODD_NATURAL_TRAILING_ONES
   : Array Std.U8 24#usize :=
@@ -7268,12 +7268,12 @@ def v5_cu_probe.good_gate_probe.ODD_NATURAL_TRAILING_ONES
     ]
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::A_NATURAL_WIDTH]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 32:0-32:34 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 32:0-32:34 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.A_NATURAL_WIDTH : Std.Usize := 48#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::natural_mul_x_fixed_support]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 714:12-719:13 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 714:12-719:13 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support_loop0_loop0.body
   (index : Std.Usize) (trailing_ones : Std.Usize)
@@ -7297,7 +7297,7 @@ def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support_loop0_loop0.body
   else ok (done (output, scaled))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::natural_mul_x_fixed_support]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 714:12-719:13 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 714:12-719:13 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support_loop0_loop0
   (output : Array aspis_core.field.M31 48#usize) (index : Std.Usize)
@@ -7312,7 +7312,7 @@ def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support_loop0_loop0
     (output, carry, scaled)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::natural_mul_x_fixed_support]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 706:4-723:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 706:4-723:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support_loop0.body
   (input : Array aspis_core.field.M31 48#usize) (support_end : Std.Usize)
@@ -7350,7 +7350,7 @@ def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support_loop0.body
   else ok (done output)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::natural_mul_x_fixed_support]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 706:4-723:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 706:4-723:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support_loop0
   (input : Array aspis_core.field.M31 48#usize)
@@ -7365,7 +7365,7 @@ def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support_loop0
     (output, index)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::natural_mul_x_fixed_support]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 697:0-725:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 697:0-725:1 -/
 def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support
   (input : Array aspis_core.field.M31 48#usize) (shift : Std.Usize) :
   Result (Array aspis_core.field.M31 48#usize)
@@ -7385,7 +7385,7 @@ def v5_cu_probe.good_gate_probe.natural_mul_x_fixed_support
     support_end index
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::MONOMIAL_TO_NATURAL_PARITY]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 70:0-173:2 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 70:0-173:2 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.MONOMIAL_TO_NATURAL_PARITY
   : Array (Array Std.U32 24#usize) 24#usize :=
@@ -7542,7 +7542,7 @@ def v5_cu_probe.good_gate_probe.MONOMIAL_TO_NATURAL_PARITY
     ]
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::even_kernel_to_natural]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 419:12-425:13 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 419:12-425:13 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0_loop0_loop0.body
   (kernel : Array aspis_core.field.M31 37#usize)
@@ -7567,7 +7567,7 @@ def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0_loop0_loop0.body
   else ok (done raw1)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::even_kernel_to_natural]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 419:12-425:13 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 419:12-425:13 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0_loop0_loop0
   (kernel : Array aspis_core.field.M31 37#usize)
@@ -7582,7 +7582,7 @@ def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0_loop0_loop0
     (raw1, ordinary_half_degree)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::even_kernel_to_natural]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 415:8-428:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 415:8-428:9 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0_loop0.body
   (i : Std.Usize) (kernel : Array aspis_core.field.M31 37#usize)
@@ -7605,7 +7605,7 @@ def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0_loop0.body
   else ok (done outer)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::even_kernel_to_natural]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 415:8-428:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 415:8-428:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0_loop0
   (i : Std.Usize) (kernel : Array aspis_core.field.M31 37#usize)
@@ -7620,7 +7620,7 @@ def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0_loop0
     (outer, block_start)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::even_kernel_to_natural]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 412:4-431:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 412:4-431:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0.body
   (kernel : Array aspis_core.field.M31 37#usize)
@@ -7643,7 +7643,7 @@ def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0.body
   else ok (done natural)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::even_kernel_to_natural]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 412:4-431:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 412:4-431:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0
   (kernel : Array aspis_core.field.M31 37#usize)
@@ -7658,7 +7658,7 @@ def v5_cu_probe.good_gate_probe.even_kernel_to_natural_loop0
     (natural, natural_coordinate)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::even_kernel_to_natural]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 409:0-433:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 409:0-433:1 -/
 def v5_cu_probe.good_gate_probe.even_kernel_to_natural
   (kernel : Array aspis_core.field.M31 37#usize) :
   Result (Array aspis_core.field.M31 48#usize)
@@ -7669,7 +7669,7 @@ def v5_cu_probe.good_gate_probe.even_kernel_to_natural
     0#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::good_shifted_directions]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 734:4-738:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 734:4-738:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.good_shifted_directions_loop.body
   (shifted_directions : alloc.vec.Vec (Array aspis_core.field.M31 48#usize))
@@ -7689,7 +7689,7 @@ def v5_cu_probe.good_gate_probe.good_shifted_directions_loop.body
   else ok (done shifted_directions)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::good_shifted_directions]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 734:4-738:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 734:4-738:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.good_shifted_directions_loop
   (shifted_directions : alloc.vec.Vec (Array aspis_core.field.M31 48#usize))
@@ -7703,7 +7703,7 @@ def v5_cu_probe.good_gate_probe.good_shifted_directions_loop
     (shifted_directions, shifted, shift)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::good_shifted_directions]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 727:0-741:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 727:0-741:1 -/
 def v5_cu_probe.good_gate_probe.good_shifted_directions
   (kernel : Array aspis_core.field.M31 37#usize) :
   Result (alloc.vec.Vec (Array aspis_core.field.M31 48#usize))
@@ -7721,7 +7721,7 @@ def v5_cu_probe.good_gate_probe.good_shifted_directions
   ok shifted_directions2
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::B_INACTIVE_NATURAL_SUPPORT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 54:0-57:2 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 54:0-57:2 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.B_INACTIVE_NATURAL_SUPPORT
   : Array Std.U8 30#usize :=
@@ -7732,7 +7732,7 @@ def v5_cu_probe.good_gate_probe.B_INACTIVE_NATURAL_SUPPORT
     ]
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_b_inactive]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 617:4-619:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 617:4-619:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.evaluate_b_inactive_loop.body
   (natural : Array aspis_core.field.M31 48#usize)
@@ -7750,7 +7750,7 @@ def v5_cu_probe.good_gate_probe.evaluate_b_inactive_loop.body
     ok (cont (iter1, raw2))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_b_inactive]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 617:4-619:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 617:4-619:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.evaluate_b_inactive_loop
   (iter : core.slice.iter.Iter Std.U8)
@@ -7764,7 +7764,7 @@ def v5_cu_probe.good_gate_probe.evaluate_b_inactive_loop
     (iter, raw1)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::evaluate_b_inactive]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 615:0-623:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 615:0-623:1 -/
 def v5_cu_probe.good_gate_probe.evaluate_b_inactive
   (natural : Array aspis_core.field.M31 48#usize) :
   Result aspis_core.field.QM31
@@ -7782,7 +7782,7 @@ def v5_cu_probe.good_gate_probe.evaluate_b_inactive
   aspis_core.field.QM31.from_cm31 c
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::binary_successor_point]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 212:4-220:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 212:4-220:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.binary_successor_point_loop.body
   (point : Array aspis_core.field.QM31 10#usize)
@@ -7804,7 +7804,7 @@ def v5_cu_probe.good_gate_probe.binary_successor_point_loop.body
   else ok (done successor)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::binary_successor_point]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 212:4-220:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 212:4-220:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.binary_successor_point_loop
   (point : Array aspis_core.field.QM31 10#usize)
@@ -7819,7 +7819,7 @@ def v5_cu_probe.good_gate_probe.binary_successor_point_loop
     (successor, carry, coordinate)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::binary_successor_point]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 208:0-222:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 208:0-222:1 -/
 def v5_cu_probe.good_gate_probe.binary_successor_point
   (point : Array aspis_core.field.QM31 10#usize) :
   Result (Array aspis_core.field.QM31 10#usize)
@@ -7833,7 +7833,7 @@ def v5_cu_probe.good_gate_probe.binary_successor_point
     coordinate
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::good_matrices]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 861:4-864:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 861:4-864:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.good_matrices_loop.body
   (shifted_directions : alloc.vec.Vec (Array aspis_core.field.M31 48#usize))
@@ -7856,7 +7856,7 @@ def v5_cu_probe.good_gate_probe.good_matrices_loop.body
   else ok (done b_matrix)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::good_matrices]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 861:4-864:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 861:4-864:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.good_matrices_loop
   (shifted_directions : alloc.vec.Vec (Array aspis_core.field.M31 48#usize))
@@ -7871,7 +7871,7 @@ def v5_cu_probe.good_gate_probe.good_matrices_loop
     (b_matrix, direction)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::good_matrices]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 856:0-876:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 856:0-876:1 -/
 def v5_cu_probe.good_gate_probe.good_matrices
   (kernel : Array aspis_core.field.M31 37#usize)
   (point : Array aspis_core.field.QM31 10#usize) :
@@ -7899,7 +7899,7 @@ def v5_cu_probe.good_gate_probe.good_matrices
     s1 successor
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::add_base_circle_points]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 235:0-240:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 235:0-240:1 -/
 def v5_cu_probe.good_gate_probe.add_base_circle_points
   (left : aspis_core.circle_fri.BaseCirclePoint)
   (right : aspis_core.circle_fri.BaseCirclePoint) :
@@ -7914,18 +7914,18 @@ def v5_cu_probe.good_gate_probe.add_base_circle_points
   ok { x := m2, y := m5 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::C1_DOMAIN_LOG]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 29:0-29:30 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 29:0-29:30 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.C1_DOMAIN_LOG : Std.U32 := 19#u32
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::C1_QUERY_LOG]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 30:0-30:44 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 30:0-30:44 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.C1_QUERY_LOG : Result Std.U32 :=
   v5_cu_probe.good_gate_probe.C1_DOMAIN_LOG - 2#u32
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::selected_c1_fiber_point_prevalidated]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 247:0-266:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 247:0-266:1 -/
 def v5_cu_probe.good_gate_probe.selected_c1_fiber_point_prevalidated
   (fiber : Std.U32) : Result aspis_core.circle_fri.BaseCirclePoint := do
   let i ← lift (UScalar.cast .Usize fiber)
@@ -7950,7 +7950,7 @@ def v5_cu_probe.good_gate_probe.selected_c1_fiber_point_prevalidated
   else ok { x := low_x, y := low_y }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::QUERY_KERNEL_FUSED_MAX]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 38:0-39:74 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 38:0-39:74 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.QUERY_KERNEL_FUSED_MAX : Result Std.U64 := do
   let i ← v5_cu_probe.good_gate_probe.M31_MODULUS_U64
@@ -7961,7 +7961,7 @@ def v5_cu_probe.good_gate_probe.QUERY_KERNEL_FUSED_MAX : Result Std.U64 := do
   i3 + i4
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::m31_mul_add_reduced]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 200:0-204:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 200:0-204:1 -/
 def v5_cu_probe.good_gate_probe.m31_mul_add_reduced
   (product_left : aspis_core.field.M31) (product_right : aspis_core.field.M31)
   (addend : aspis_core.field.M31) :
@@ -7977,14 +7977,14 @@ def v5_cu_probe.good_gate_probe.m31_mul_add_reduced
   aspis_core.field.M31.reduce_u64 raw1
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::C1_FIBER_COUNT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 31:0-31:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 31:0-31:53 -/
 @[global_simps, irreducible]
 def v5_cu_probe.good_gate_probe.C1_FIBER_COUNT : Result Std.Usize := do
   let i ← v5_cu_probe.good_gate_probe.C1_QUERY_LOG
   1#usize <<< i
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 273:4-276:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 273:4-276:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.query_kernel_loop0.body
   (queries : Array Std.U32 18#usize) (query_ordinal : Std.Usize)
@@ -8001,7 +8001,7 @@ def v5_cu_probe.good_gate_probe.query_kernel_loop0.body
   else ok (done all_queries_in_range)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 273:4-276:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 273:4-276:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.query_kernel_loop0
   (queries : Array Std.U32 18#usize) (query_ordinal : Std.Usize)
@@ -8015,7 +8015,7 @@ def v5_cu_probe.good_gate_probe.query_kernel_loop0
     (query_ordinal, all_queries_in_range)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 296:8-307:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 296:8-307:9 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.query_kernel_loop1_loop0.body
   (constant1 : aspis_core.field.M31)
@@ -8035,7 +8035,7 @@ def v5_cu_probe.good_gate_probe.query_kernel_loop1_loop0.body
   else ok (done z_polynomial)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 296:8-307:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 296:8-307:9 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.query_kernel_loop1_loop0
   (z_polynomial : Array aspis_core.field.M31 19#usize)
@@ -8049,7 +8049,7 @@ def v5_cu_probe.good_gate_probe.query_kernel_loop1_loop0
     (z_polynomial, coefficient)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 289:4-310:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 289:4-310:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.query_kernel_loop1.body
   (queries : Array Std.U32 18#usize) (query_ordinal : Std.Usize)
@@ -8078,7 +8078,7 @@ def v5_cu_probe.good_gate_probe.query_kernel_loop1.body
   else ok (done (z_polynomial, degree))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 289:4-310:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 289:4-310:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.query_kernel_loop1
   (queries : Array Std.U32 18#usize) (query_ordinal : Std.Usize)
@@ -8092,7 +8092,7 @@ def v5_cu_probe.good_gate_probe.query_kernel_loop1
     (query_ordinal, z_polynomial, degree)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]: loop body 3:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 316:4-319:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 316:4-319:5 -/
 @[rust_loop_body]
 def v5_cu_probe.good_gate_probe.query_kernel_loop2.body
   (z_polynomial : Array aspis_core.field.M31 19#usize) (degree : Std.Usize)
@@ -8111,7 +8111,7 @@ def v5_cu_probe.good_gate_probe.query_kernel_loop2.body
   else ok (done polynomial)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]: loop 3:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 316:4-319:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 316:4-319:5 -/
 @[rust_loop]
 def v5_cu_probe.good_gate_probe.query_kernel_loop2
   (z_polynomial : Array aspis_core.field.M31 19#usize) (degree : Std.Usize)
@@ -8126,7 +8126,7 @@ def v5_cu_probe.good_gate_probe.query_kernel_loop2
     (polynomial, coefficient)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::query_kernel]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 268:0-321:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 268:0-321:1 -/
 def v5_cu_probe.good_gate_probe.query_kernel
   (queries : Array Std.U32 18#usize) :
   Result (Option (Array aspis_core.field.M31 37#usize))
@@ -8159,7 +8159,7 @@ def v5_cu_probe.good_gate_probe.query_kernel
   else ok none
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::good_gate_probe::candidate_is_good]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1137:0-1146:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_good_gate_probe.rs', lines 1137:0-1146:1
     Visibility: public -/
 def v5_cu_probe.good_gate_probe.candidate_is_good
   (point : Array aspis_core.field.QM31 10#usize)
@@ -8184,13 +8184,13 @@ def v5_cu_probe.good_gate_probe.candidate_is_good
       Bool residual
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure#1]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
 @[reducible]
 def v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure_1 :=
   Array aspis_core.field.QM31 10#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::{impl core::ops::function::FnMut<(u8, &'_ ([aspis_core::field::QM31; 4usize], [u32; 18usize])), core::result::Result<bool, solana_program_error::ProgramError>> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure#1<'_0>}::call_mut]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
 def
   v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure_1.Insts.CoreOpsFunctionFnMutPairU8SharedPairArrayQM314ArrayU3218ResultBoolProgramError.call_mut
   (c : v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure_1)
@@ -8207,7 +8207,7 @@ def
   ok (r, c)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::{impl core::ops::function::FnOnce<(u8, &'_ ([aspis_core::field::QM31; 4usize], [u32; 18usize])), core::result::Result<bool, solana_program_error::ProgramError>> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure#1<'_0>}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
 def
   v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure_1.Insts.CoreOpsFunctionFnOncePairU8SharedPairArrayQM314ArrayU3218ResultBoolProgramError.call_once
   (c : v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure_1)
@@ -8221,7 +8221,7 @@ def
   ok r
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::{impl core::ops::function::FnOnce<(u8, &'_ ([aspis_core::field::QM31; 4usize], [u32; 18usize])), core::result::Result<bool, solana_program_error::ProgramError>> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure#1<'_0>}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
 @[reducible]
 def
   v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure_1.Insts.CoreOpsFunctionFnOncePairU8SharedPairArrayQM314ArrayU3218ResultBoolProgramError
@@ -8234,7 +8234,7 @@ def
 }
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::{impl core::ops::function::FnMut<(u8, &'_ ([aspis_core::field::QM31; 4usize], [u32; 18usize])), core::result::Result<bool, solana_program_error::ProgramError>> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure#1<'_0>}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 992:8-996:9 -/
 @[reducible]
 def
   v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure_1.Insts.CoreOpsFunctionFnMutPairU8SharedPairArrayQM314ArrayU3218ResultBoolProgramError
@@ -8249,12 +8249,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
 def v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure :=
   aspis_core.transcript.Transcript × v5_cu_probe.ParsedProbeData
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::{impl core::ops::function::FnMut<(u8,), core::result::Result<([aspis_core::field::QM31; 4usize], [u32; 18usize]), solana_program_error::ProgramError>> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure<'_0, '_1, '_2>}::call_mut]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
 def
   v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure.Insts.CoreOpsFunctionFnMutTupleU8ResultPairArrayQM314ArrayU3218ProgramError.call_mut
   (c : v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure)
@@ -8271,7 +8271,7 @@ def
   ok (r, c)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::{impl core::ops::function::FnOnce<(u8,), core::result::Result<([aspis_core::field::QM31; 4usize], [u32; 18usize]), solana_program_error::ProgramError>> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure<'_0, '_1, '_2>}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
 def
   v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure.Insts.CoreOpsFunctionFnOnceTupleU8ResultPairArrayQM314ArrayU3218ProgramError.call_once
   (c : v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure)
@@ -8285,7 +8285,7 @@ def
   ok r
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::{impl core::ops::function::FnOnce<(u8,), core::result::Result<([aspis_core::field::QM31; 4usize], [u32; 18usize]), solana_program_error::ProgramError>> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure<'_0, '_1, '_2>}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
 @[reducible]
 def
   v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure.Insts.CoreOpsFunctionFnOnceTupleU8ResultPairArrayQM314ArrayU3218ProgramError
@@ -8298,7 +8298,7 @@ def
 }
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::{impl core::ops::function::FnMut<(u8,), core::result::Result<([aspis_core::field::QM31; 4usize], [u32; 18usize]), solana_program_error::ProgramError>> for aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript::closure<'_0, '_1, '_2>}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 985:8-991:9 -/
 @[reducible]
 def
   v5_cu_probe.derive_v5_selected_good_queries_from_transcript.closure.Insts.CoreOpsFunctionFnMutTupleU8ResultPairArrayQM314ArrayU3218ProgramError
@@ -8313,7 +8313,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::derive_v5_selected_good_queries_from_transcript]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 977:0-998:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 977:0-998:1 -/
 def v5_cu_probe.derive_v5_selected_good_queries_from_transcript
   (transcript : aspis_core.transcript.Transcript)
   (parsed : v5_cu_probe.ParsedProbeData)
@@ -8328,7 +8328,7 @@ def v5_cu_probe.derive_v5_selected_good_queries_from_transcript
     parsed.v5_query_selector (transcript, parsed) point
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::V5_REAL_HOST_TRANSCRIPT_DOMAIN]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1163:0-1163:77 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1163:0-1163:77 -/
 @[global_simps, irreducible]
 def v5_cu_probe.V5_REAL_HOST_TRANSCRIPT_DOMAIN : Slice Std.U8 :=
   Array.to_slice
@@ -8339,7 +8339,7 @@ def v5_cu_probe.V5_REAL_HOST_TRANSCRIPT_DOMAIN : Slice Std.U8 :=
       ])
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::VerifiedRealV5Wire]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1166:0-1175:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1166:0-1175:1 -/
 structure v5_cu_probe.VerifiedRealV5Wire where
   eta : aspis_core.field.QM31
   round_challenges : Array aspis_core.field.QM31 10#usize
@@ -8351,7 +8351,7 @@ structure v5_cu_probe.VerifiedRealV5Wire where
   inactive_claim : aspis_core.field.QM31
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::decode_prefix_qm31]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1177:0-1184:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1177:0-1184:1 -/
 def v5_cu_probe.decode_prefix_qm31
   (prefix1 : Slice Std.U8) (offset : Std.Usize) :
   Result (core.result.Result aspis_core.field.QM31
@@ -8376,7 +8376,7 @@ def v5_cu_probe.decode_prefix_qm31
       solana_program_error.ProgramError) residual
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::encode_relation_points]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1186:0-1204:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1186:0-1204:1 -/
 def v5_cu_probe.v5_xor12_point
     (point : Array aspis_core.field.QM31 10#usize) :
     Result (Array aspis_core.field.QM31 10#usize) := do
@@ -8428,7 +8428,7 @@ def v5_cu_probe.encode_relation_points
     v5_cu_probe.relationPointsBytes_length points⟩
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::real_v5_c2_root_record]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1268:0-1276:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1268:0-1276:1 -/
 def v5_cu_probe.real_v5_c2_root_record
   (root : Array Std.U8 32#usize) (public_fs_salt : Array Std.U8 32#usize) :
   Result (Array Std.U8 64#usize)
@@ -8450,7 +8450,7 @@ def v5_cu_probe.real_v5_c2_root_record
   ok (index_mut_back1 s5)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::real_v5_c2_root_absorb_input]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1291:0-1299:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1291:0-1299:1 -/
 def v5_cu_probe.real_v5_c2_root_absorb_input
   (root : Array Std.U8 32#usize) (public_fs_salt : Array Std.U8 32#usize) :
   Result (Std.U8 × (Array Std.U8 64#usize))
@@ -8460,7 +8460,7 @@ def v5_cu_probe.real_v5_c2_root_absorb_input
   ok (i, a)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::absorb_real_v5_c2_root]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1311:0-1318:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1311:0-1318:1 -/
 def v5_cu_probe.absorb_real_v5_c2_root
   (transcript : aspis_core.transcript.Transcript)
   (root : Array Std.U8 32#usize) (public_fs_salt : Array Std.U8 32#usize) :
@@ -8472,12 +8472,12 @@ def v5_cu_probe.absorb_real_v5_c2_root
   aspis_core.transcript.Transcript.absorb transcript label s
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_live_statement_digest::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1327:17-1327:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1327:17-1327:53 -/
 @[reducible]
 def v5_cu_probe.verify_live_statement_digest.closure := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_live_statement_digest::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_live_statement_digest::closure}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1327:17-1327:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1327:17-1327:53 -/
 def
   v5_cu_probe.verify_live_statement_digest.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorProgramError.call_once
   (c : v5_cu_probe.verify_live_statement_digest.closure)
@@ -8487,7 +8487,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_live_statement_digest::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_live_statement_digest::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1327:17-1327:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1327:17-1327:53 -/
 @[reducible]
 def
   v5_cu_probe.verify_live_statement_digest.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorProgramError
@@ -8499,7 +8499,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_live_statement_digest]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1321:0-1332:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1321:0-1332:1 -/
 def v5_cu_probe.verify_live_statement_digest
   (live_statement : aspis_statement.atomic_statement.AtomicPaymentStatementV4)
   (statement_digest : Array Std.U8 32#usize)
@@ -8529,7 +8529,7 @@ def v5_cu_probe.verify_live_statement_digest
       Unit (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_reserved_tail_is_zero]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1340:4-1357:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1340:4-1357:1 -/
 @[rust_loop_body]
 def v5_cu_probe.v5_reserved_tail_is_zero_loop.body
   (bytes : Slice Std.U8) (offset : Std.Usize) :
@@ -8562,7 +8562,7 @@ def v5_cu_probe.v5_reserved_tail_is_zero_loop.body
   else ok (done none)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_reserved_tail_is_zero]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1340:4-1357:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1340:4-1357:1 -/
 @[rust_loop]
 def v5_cu_probe.v5_reserved_tail_is_zero_loop
   (bytes : Slice Std.U8) (offset : Std.Usize) : Result (Option Bool) := do
@@ -8572,7 +8572,7 @@ def v5_cu_probe.v5_reserved_tail_is_zero_loop
     offset
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_reserved_tail_is_zero]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1335:0-1357:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1335:0-1357:1 -/
 def v5_cu_probe.v5_reserved_tail_is_zero
   (bytes : Slice Std.U8) : Result Bool := do
   let i := Slice.len bytes
@@ -8586,7 +8586,7 @@ def v5_cu_probe.v5_reserved_tail_is_zero
     | some b => ok b
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_reserved_tail]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1360:0-1365:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1360:0-1365:1 -/
 def v5_cu_probe.verify_v5_reserved_tail
   (bytes : Slice Std.U8) :
   Result (core.result.Result Unit solana_program_error.ProgramError)
@@ -8599,7 +8599,7 @@ def v5_cu_probe.verify_v5_reserved_tail
       solana_program_error.ProgramError.InvalidAccountData)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::v5_wire_prefix_header_is_valid]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1371:0-1396:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1371:0-1396:1 -/
 def v5_cu_probe.v5_wire_prefix_header_is_valid
   (prefix1 : Slice Std.U8) : Result Bool := do
   let i := Slice.len prefix1
@@ -8724,12 +8724,12 @@ def v5_cu_probe.v5_wire_prefix_header_is_valid
   else ok false
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#7]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1493:21-1493:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1493:21-1493:57 -/
 @[reducible]
 def v5_cu_probe.verify_v5_wire_prefix.closure_7 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#7}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1493:21-1493:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1493:21-1493:57 -/
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_7.Insts.CoreOpsFunctionFnOnceTupleV5AtomicTerminalErrorProgramError.call_once
   (c : v5_cu_probe.verify_v5_wire_prefix.closure_7)
@@ -8739,7 +8739,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_verifier_parser_extraction::v5_atomic_terminal::V5AtomicTerminalError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#7}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1493:21-1493:57 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1493:21-1493:57 -/
 @[reducible]
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_7.Insts.CoreOpsFunctionFnOnceTupleV5AtomicTerminalErrorProgramError
@@ -8751,12 +8751,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#6]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1482:17-1482:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1482:17-1482:53 -/
 @[reducible]
 def v5_cu_probe.verify_v5_wire_prefix.closure_6 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#6}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1482:17-1482:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1482:17-1482:53 -/
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_6.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError.call_once
   (c : v5_cu_probe.verify_v5_wire_prefix.closure_6)
@@ -8766,7 +8766,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#6}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1482:17-1482:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1482:17-1482:53 -/
 @[reducible]
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_6.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError
@@ -8778,12 +8778,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#5]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1474:17-1474:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1474:17-1474:53 -/
 @[reducible]
 def v5_cu_probe.verify_v5_wire_prefix.closure_5 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#5}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1474:17-1474:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1474:17-1474:53 -/
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_5.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError.call_once
   (c : v5_cu_probe.verify_v5_wire_prefix.closure_5)
@@ -8793,7 +8793,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#5}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1474:17-1474:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1474:17-1474:53 -/
 @[reducible]
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_5.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError
@@ -8805,12 +8805,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#4]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1445:13-1445:49 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1445:13-1445:49 -/
 @[reducible]
 def v5_cu_probe.verify_v5_wire_prefix.closure_4 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#4}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1445:13-1445:49 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1445:13-1445:49 -/
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_4.Insts.CoreOpsFunctionFnOnceTupleStateOnlySumcheckVerifyErrorProgramError.call_once
   (c : v5_cu_probe.verify_v5_wire_prefix.closure_4)
@@ -8820,7 +8820,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#4}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1445:13-1445:49 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1445:13-1445:49 -/
 @[reducible]
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_4.Insts.CoreOpsFunctionFnOnceTupleStateOnlySumcheckVerifyErrorProgramError
@@ -8832,12 +8832,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#3]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1439:17-1439:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1439:17-1439:53 -/
 @[reducible]
 def v5_cu_probe.verify_v5_wire_prefix.closure_3 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::state_only_hiding::StateOnlyHidingScheduleError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#3}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1439:17-1439:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1439:17-1439:53 -/
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_3.Insts.CoreOpsFunctionFnOnceTupleStateOnlyHidingScheduleErrorProgramError.call_once
   (c : v5_cu_probe.verify_v5_wire_prefix.closure_3)
@@ -8847,7 +8847,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::state_only_hiding::StateOnlyHidingScheduleError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#3}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1439:17-1439:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1439:17-1439:53 -/
 @[reducible]
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_3.Insts.CoreOpsFunctionFnOnceTupleStateOnlyHidingScheduleErrorProgramError
@@ -8859,12 +8859,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#2]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1436:17-1436:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1436:17-1436:53 -/
 @[reducible]
 def v5_cu_probe.verify_v5_wire_prefix.closure_2 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#2}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1436:17-1436:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1436:17-1436:53 -/
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_2.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError.call_once
   (c : v5_cu_probe.verify_v5_wire_prefix.closure_2)
@@ -8874,7 +8874,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#2}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1436:17-1436:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1436:17-1436:53 -/
 @[reducible]
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_2.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError
@@ -8886,12 +8886,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#1]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1433:17-1433:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1433:17-1433:53 -/
 @[reducible]
 def v5_cu_probe.verify_v5_wire_prefix.closure_1 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#1}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1433:17-1433:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1433:17-1433:53 -/
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_1.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError.call_once
   (c : v5_cu_probe.verify_v5_wire_prefix.closure_1)
@@ -8901,7 +8901,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure#1}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1433:17-1433:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1433:17-1433:53 -/
 @[reducible]
 def
   v5_cu_probe.verify_v5_wire_prefix.closure_1.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError
@@ -8913,12 +8913,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1430:17-1430:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1430:17-1430:53 -/
 @[reducible]
 def v5_cu_probe.verify_v5_wire_prefix.closure := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1430:17-1430:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1430:17-1430:53 -/
 def
   v5_cu_probe.verify_v5_wire_prefix.closure.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError.call_once
   (c : v5_cu_probe.verify_v5_wire_prefix.closure)
@@ -8928,7 +8928,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::{impl core::ops::function::FnOnce<(aspis_core::transcript::ChallengeSampleExhausted,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1430:17-1430:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1430:17-1430:53 -/
 @[reducible]
 def
   v5_cu_probe.verify_v5_wire_prefix.closure.Insts.CoreOpsFunctionFnOnceTupleChallengeSampleExhaustedProgramError
@@ -8940,7 +8940,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_v5_wire_prefix]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1399:0-1519:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 1399:0-1519:1 -/
 def v5_cu_probe.verify_v5_wire_prefix
   (parsed : v5_cu_probe.ParsedProbeData)
   (live_statement : aspis_statement.atomic_statement.AtomicPaymentStatementV4)
@@ -9652,7 +9652,7 @@ def v5_cu_probe.verify_mode9_atomic_terminal_with_prefix
       ok (.Err (v5_cu_probe.fromTerminalClosedProgramError error))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::decode_v5_fri_alphas]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2255:0-2263:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2255:0-2263:1 -/
 def v5_cu_probe.decode_v5_fri_alphas
   (parsed : v5_cu_probe.ParsedProbeData) :
   Result (core.result.Result (Array aspis_core.field.QM31 4#usize)
@@ -9675,12 +9675,12 @@ def v5_cu_probe.decode_v5_fri_alphas
         | .Ok a3 => .ok (.Ok (Array.make 4#usize [a0, a1, a2, a3]))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
 @[reducible]
 def v5_cu_probe.fri_checks.check_v5_fri_queries.closure := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::{impl core::ops::function::FnMut<(aspis_core::field::QM31,), [aspis_core::field::PreparedQm31Multiplier; 3usize]> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::closure}::call_mut]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
 def
   v5_cu_probe.fri_checks.check_v5_fri_queries.closure.Insts.CoreOpsFunctionFnMutTupleQM31ArrayPreparedQm31Multiplier3.call_mut
   (c : v5_cu_probe.fri_checks.check_v5_fri_queries.closure)
@@ -9696,7 +9696,7 @@ def
   ok (Array.make 3#usize [ pqm, pqm1, pqm2 ], c)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::{impl core::ops::function::FnOnce<(aspis_core::field::QM31,), [aspis_core::field::PreparedQm31Multiplier; 3usize]> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::closure}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
 def
   v5_cu_probe.fri_checks.check_v5_fri_queries.closure.Insts.CoreOpsFunctionFnOnceTupleQM31ArrayPreparedQm31Multiplier3.call_once
   (c : v5_cu_probe.fri_checks.check_v5_fri_queries.closure)
@@ -9709,7 +9709,7 @@ def
   ok a
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::{impl core::ops::function::FnOnce<(aspis_core::field::QM31,), [aspis_core::field::PreparedQm31Multiplier; 3usize]> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
 @[reducible]
 def
   v5_cu_probe.fri_checks.check_v5_fri_queries.closure.Insts.CoreOpsFunctionFnOnceTupleQM31ArrayPreparedQm31Multiplier3
@@ -9721,7 +9721,7 @@ def
 }
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::{impl core::ops::function::FnMut<(aspis_core::field::QM31,), [aspis_core::field::PreparedQm31Multiplier; 3usize]> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 445:34-452:5 -/
 @[reducible]
 def
   v5_cu_probe.fri_checks.check_v5_fri_queries.closure.Insts.CoreOpsFunctionFnMutTupleQM31ArrayPreparedQm31Multiplier3
@@ -9735,7 +9735,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::private_openings::V5_PRIVATE_VALUE_WIDTHS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_private_openings.rs', lines 24:0-24:94
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_private_openings.rs', lines 24:0-24:94
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.private_openings.V5_PRIVATE_VALUE_WIDTHS
@@ -9743,18 +9743,18 @@ def v5_cu_probe.private_openings.V5_PRIVATE_VALUE_WIDTHS
   Array.make 5#usize [ 256#usize, 192#usize, 64#usize, 64#usize, 64#usize ]
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 388:16-390:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 388:16-390:5 -/
 @[reducible]
 def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact.closure :=
   Slice Std.U8
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::closure#1]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 353:19-353:36 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 353:19-353:36 -/
 @[reducible]
 def v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure_1 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::{impl core::ops::function::FnOnce<(usize,), usize> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::closure#1}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 353:19-353:36 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 353:19-353:36 -/
 def
   v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeUsize.call_once
   (c : v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure_1)
@@ -9764,7 +9764,7 @@ def
   tupled_args * 4#usize
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::{impl core::ops::function::FnOnce<(usize,), usize> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::closure#1}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 353:19-353:36 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 353:19-353:36 -/
 @[reducible]
 def
   v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeUsize
@@ -9776,12 +9776,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
 @[reducible]
 def v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::{impl core::ops::function::FnMut<(&'_ [u8],), bool> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::closure}::call_mut]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
 def
   v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8Bool.call_mut
   (c : v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure)
@@ -9798,7 +9798,7 @@ def
   ok (i4 >= i5, c)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::{impl core::ops::function::FnOnce<(&'_ [u8],), bool> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::closure}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
 def
   v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Bool.call_once
   (c : v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure)
@@ -9811,7 +9811,7 @@ def
   ok b
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::{impl core::ops::function::FnOnce<(&'_ [u8],), bool> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
 @[reducible]
 def
   v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Bool
@@ -9823,7 +9823,7 @@ def
 }
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::{impl core::ops::function::FnMut<(&'_ [u8],), bool> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 350:18-352:9 -/
 @[reducible]
 def
   v5_cu_probe.fri_checks.first_noncanonical_m31_offset.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8Bool
@@ -9837,7 +9837,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::first_noncanonical_m31_offset]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 347:0-354:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 347:0-354:1 -/
 def v5_cu_probe.fri_checks.first_noncanonical_m31_offset
   (bytes : Slice Std.U8) : Result Std.Usize := do
   let ce ← core.slice.Slice.chunks_exact bytes 4#usize
@@ -9851,7 +9851,7 @@ def v5_cu_probe.fri_checks.first_noncanonical_m31_offset
     o 0#usize ()
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact::{impl core::ops::function::FnOnce<(), aspis_core::circle_pcs_shape::CirclePcsDecodeError> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact::closure<'_0>}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 388:16-390:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 388:16-390:5 -/
 def
   v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePcsDecodeError.call_once
   (c : v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact.closure)
@@ -9862,7 +9862,7 @@ def
   ok (aspis_core.circle_pcs_shape.CirclePcsDecodeError.NonCanonicalC1 i)
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact::{impl core::ops::function::FnOnce<(), aspis_core::circle_pcs_shape::CirclePcsDecodeError> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact::closure<'_0>}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 388:16-390:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 388:16-390:5 -/
 @[reducible]
 def
   v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePcsDecodeError
@@ -9874,7 +9874,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5PreparedPcsClaims]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 128:0-132:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 128:0-132:1
     Visibility: public -/
 structure v5_cu_probe.fri_checks.V5PreparedPcsClaims where
   inner : aspis_core.circle_pcs_shape.CirclePcsPreparedClaims
@@ -9882,12 +9882,12 @@ structure v5_cu_probe.fri_checks.V5PreparedPcsClaims where
   c2_multipliers : Array aspis_core.field.PreparedQm31Multiplier 3#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5_FRI_C2_COLUMNS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 42:0-42:35 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 42:0-42:35 -/
 @[global_simps, irreducible]
 def v5_cu_probe.fri_checks.V5_FRI_C2_COLUMNS : Std.Usize := 3#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 394:8-407:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 394:8-407:1 -/
 @[rust_loop_body]
 def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop0_loop0.body
   (c2_leaf : Slice Std.U8) (helper : Std.Usize)
@@ -9944,7 +9944,7 @@ def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop0_loop0.body
                          back e))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 394:8-407:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 394:8-407:1 -/
 @[rust_loop]
 def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop0_loop0
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.IterMut
@@ -9966,7 +9966,7 @@ def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop0_loop0
     (iter, back)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 393:4-407:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 393:4-407:1 -/
 @[rust_loop_body]
 def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop0.body
   (c2_leaf : Slice Std.U8) (iter : core.ops.range.Range Std.Usize)
@@ -10002,7 +10002,7 @@ def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop0.body
       ok (done (a, pending_return))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 393:4-407:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 393:4-407:1 -/
 @[rust_loop]
 def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop0
   (iter : core.ops.range.Range Std.Usize) (c2_leaf : Slice Std.U8)
@@ -10018,7 +10018,7 @@ def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop0
     (iter, helper_values)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 400:4-405:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 400:4-405:5 -/
 @[rust_loop_body]
 def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop1.body
   (a : Array aspis_core.field.PreparedQm31Multiplier 3#usize)
@@ -10055,7 +10055,7 @@ def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop1.body
                back e1))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 400:4-405:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 400:4-405:5 -/
 @[rust_loop]
 def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop1
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.IterMut
@@ -10078,7 +10078,7 @@ def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact_loop1
     (iter, back)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::gamma_combine_v5_layer0_exact]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 364:0-407:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 364:0-407:1 -/
 def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact
   (c1_leaf : Slice Std.U8) (c2_leaf : Slice Std.U8)
   (prepared : v5_cu_probe.fri_checks.V5PreparedPcsClaims) :
@@ -10147,7 +10147,7 @@ def v5_cu_probe.fri_checks.gamma_combine_v5_layer0_exact
           aspis_core.circle_pcs_shape.CirclePcsDecodeError) residual
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 87:0-96:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 87:0-96:1
     Visibility: public -/
 inductive v5_cu_probe.fri_checks.V5FriCheckError where
 | Decode :
@@ -10175,7 +10175,7 @@ inductive v5_cu_probe.fri_checks.V5FriCheckError where
   v5_cu_probe.fri_checks.V5FriCheckError
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::opening_value_for_monotone_index]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 335:4-337:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 335:4-337:5 -/
 @[rust_loop_body]
 def v5_cu_probe.fri_checks.opening_value_for_monotone_index_loop.body
   (indices : Slice Std.U32) (index : Std.U32) (ordinal : Std.Usize) :
@@ -10192,7 +10192,7 @@ def v5_cu_probe.fri_checks.opening_value_for_monotone_index_loop.body
   else ok (done ordinal)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::opening_value_for_monotone_index]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 335:4-337:5 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 335:4-337:5 -/
 @[rust_loop]
 def v5_cu_probe.fri_checks.opening_value_for_monotone_index_loop
   (indices : Slice Std.U32) (ordinal : Std.Usize) (index : Std.U32) :
@@ -10205,7 +10205,7 @@ def v5_cu_probe.fri_checks.opening_value_for_monotone_index_loop
     ordinal
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::opening_value_for_monotone_index]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 328:0-344:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 328:0-344:1 -/
 def v5_cu_probe.fri_checks.opening_value_for_monotone_index
   (opening : aspis_core.state_only_private_openings.StateOnlyPrivateOpening)
   (indices : Slice Std.U32) (ordinal : Std.Usize) (index : Std.U32)
@@ -10239,13 +10239,13 @@ def v5_cu_probe.fri_checks.opening_value_for_monotone_index
     ok (r, ordinal1)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckSink]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 117:0-121:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 117:0-121:1
     Visibility: public -/
 structure v5_cu_probe.fri_checks.V5FriCheckSink where
   folded_layer0_sum : aspis_core.field.QM31
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::{impl core::convert::From<aspis_core::circle_query::CircleQueryError> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError}::from]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 111:4-113:5
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 111:4-113:5
     Visibility: public -/
 def
   v5_cu_probe.fri_checks.V5FriCheckError.Insts.CoreConvertFromCircleQueryError.from
@@ -10255,7 +10255,7 @@ def
   ok (v5_cu_probe.fri_checks.V5FriCheckError.Query error)
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::{impl core::convert::From<aspis_core::circle_query::CircleQueryError> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 110:0-114:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 110:0-114:1 -/
 @[reducible]
 def
   v5_cu_probe.fri_checks.V5FriCheckError.Insts.CoreConvertFromCircleQueryError
@@ -10266,7 +10266,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::{impl core::convert::From<aspis_core::circle_fri::CircleFriError> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError}::from]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 105:4-107:5
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 105:4-107:5
     Visibility: public -/
 def
   v5_cu_probe.fri_checks.V5FriCheckError.Insts.CoreConvertFromCircleFriError.from
@@ -10276,7 +10276,7 @@ def
   ok (v5_cu_probe.fri_checks.V5FriCheckError.Fold error)
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::{impl core::convert::From<aspis_core::circle_fri::CircleFriError> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 104:0-108:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 104:0-108:1 -/
 @[reducible]
 def v5_cu_probe.fri_checks.V5FriCheckError.Insts.CoreConvertFromCircleFriError
   : core.convert.From v5_cu_probe.fri_checks.V5FriCheckError
@@ -10286,7 +10286,7 @@ def v5_cu_probe.fri_checks.V5FriCheckError.Insts.CoreConvertFromCircleFriError
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::{impl core::convert::From<aspis_core::circle_pcs_shape::CirclePcsDecodeError> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError}::from]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 99:4-101:5
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 99:4-101:5
     Visibility: public -/
 def
   v5_cu_probe.fri_checks.V5FriCheckError.Insts.CoreConvertFromCirclePcsDecodeError.from
@@ -10296,7 +10296,7 @@ def
   ok (v5_cu_probe.fri_checks.V5FriCheckError.Decode error)
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::{impl core::convert::From<aspis_core::circle_pcs_shape::CirclePcsDecodeError> for aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 98:0-102:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 98:0-102:1 -/
 @[reducible]
 def
   v5_cu_probe.fri_checks.V5FriCheckError.Insts.CoreConvertFromCirclePcsDecodeError
@@ -10307,13 +10307,13 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5_FRI_OPENING_POINTS]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 37:0-37:43
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 37:0-37:43
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.fri_checks.V5_FRI_OPENING_POINTS : Std.Usize := 4#usize
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5_FRI_PCS_SHAPE]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 45:0-55:2
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 45:0-55:2
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.fri_checks.V5_FRI_PCS_SHAPE
@@ -10338,7 +10338,7 @@ def v5_cu_probe.fri_checks.V5_FRI_PCS_SHAPE
     }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5_FRI_QUERY_COUNT]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 35:0-35:76
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 35:0-35:76
     Visibility: public -/
 @[global_simps, irreducible]
 def v5_cu_probe.fri_checks.V5_FRI_QUERY_COUNT : Result Std.Usize := do
@@ -10346,7 +10346,7 @@ def v5_cu_probe.fri_checks.V5_FRI_QUERY_COUNT : Result Std.Usize := do
   ok (UScalar.cast .Usize i)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries]: loop body 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 503:4-552:5
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 503:4-552:5
     Visibility: public -/
 @[rust_loop_body]
 def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0_loop0_loop0.body
@@ -10486,7 +10486,7 @@ def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0_loop0_loop0.body
       ok (done (coordinates, some r1, 0#u32))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries]: loop 2:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 503:4-552:5
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 503:4-552:5
     Visibility: public -/
 @[rust_loop]
 def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0_loop0_loop0
@@ -10513,7 +10513,7 @@ def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0_loop0_loop0
     (iter, outgoing_ordinal)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries]: loop body 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 503:4-555:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 503:4-555:1
     Visibility: public -/
 @[rust_loop_body]
 def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0_loop0.body
@@ -10556,7 +10556,7 @@ def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0_loop0.body
       | some _ => ok (done pending_return1)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries]: loop 1:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 503:4-555:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 503:4-555:1
     Visibility: public -/
 @[rust_loop]
 def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0_loop0
@@ -10581,7 +10581,7 @@ def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0_loop0
     (iter, coordinates, pending_return)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries]: loop body 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 456:4-555:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 456:4-555:1
     Visibility: public -/
 @[rust_loop_body]
 def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0.body
@@ -10750,7 +10750,7 @@ def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0.body
       ok (done (some r1))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries]: loop 0:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 456:4-555:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 456:4-555:1
     Visibility: public -/
 @[rust_loop]
 def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0
@@ -10784,7 +10784,7 @@ def v5_cu_probe.fri_checks.check_v5_fri_queries_loop0
     (iter, folded_layer0_sum, layer1_ordinal)
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::check_v5_fri_queries]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 412:0-555:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 412:0-555:1
     Visibility: public -/
 def v5_cu_probe.fri_checks.check_v5_fri_queries_inline
   (openings : v5_cu_probe.private_openings.VerifiedV5PrivateOpenings)
@@ -11091,7 +11091,7 @@ def v5_cu_probe.fri_checks.check_v5_fri_queries
       (v5_cu_probe.fri_checks.inverseToConsumer inverse))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::prepare_v5_pcs_claims]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 234:0-282:1
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_fri_checks.rs', lines 234:0-282:1
     Visibility: public -/
 def v5_cu_probe.fri_checks.toPreparedKernelCM31
     (value : aspis_core.field.CM31) :
@@ -11262,12 +11262,12 @@ def v5_cu_probe.fri_checks.prepare_v5_pcs_claims
           c2_multipliers := c2Multipliers })
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::closure#1]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2347:13-2347:49 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2347:13-2347:49 -/
 @[reducible]
 def v5_cu_probe.verify_mode9_fri_phase.closure_1 := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::{impl core::ops::function::FnOnce<(aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::closure#1}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2347:13-2347:49 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2347:13-2347:49 -/
 def
   v5_cu_probe.verify_mode9_fri_phase.closure_1.Insts.CoreOpsFunctionFnOnceTupleV5FriCheckErrorProgramError.call_once
   (c : v5_cu_probe.verify_mode9_fri_phase.closure_1)
@@ -11277,7 +11277,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::{impl core::ops::function::FnOnce<(aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::closure#1}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2347:13-2347:49 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2347:13-2347:49 -/
 @[reducible]
 def
   v5_cu_probe.verify_mode9_fri_phase.closure_1.Insts.CoreOpsFunctionFnOnceTupleV5FriCheckErrorProgramError
@@ -11288,12 +11288,12 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::closure]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2339:17-2339:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2339:17-2339:53 -/
 @[reducible]
 def v5_cu_probe.verify_mode9_fri_phase.closure := Unit
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::{impl core::ops::function::FnOnce<(aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::closure}::call_once]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2339:17-2339:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2339:17-2339:53 -/
 def
   v5_cu_probe.verify_mode9_fri_phase.closure.Insts.CoreOpsFunctionFnOnceTupleV5FriCheckErrorProgramError.call_once
   (c : v5_cu_probe.verify_mode9_fri_phase.closure)
@@ -11303,7 +11303,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::{impl core::ops::function::FnOnce<(aspis_verifier_parser_extraction::v5_cu_probe::fri_checks::V5FriCheckError,), solana_program_error::ProgramError> for aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase::closure}]
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2339:17-2339:53 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2339:17-2339:53 -/
 @[reducible]
 def
   v5_cu_probe.verify_mode9_fri_phase.closure.Insts.CoreOpsFunctionFnOnceTupleV5FriCheckErrorProgramError
@@ -11314,7 +11314,7 @@ def
 }
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_fri_phase]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2330:0-2349:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2330:0-2349:1 -/
 def v5_cu_probe.verify_mode9_fri_phase
   (parsed : v5_cu_probe.ParsedProbeData) (queries : Array Std.U32 18#usize)
   (final_polynomial : Array aspis_core.field.QM31 4#usize)
@@ -11362,7 +11362,7 @@ def v5_cu_probe.verify_mode9_fri_phase
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_relation_phase]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2352:0-2381:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2352:0-2381:1 -/
 def v5_cu_probe.relationCallerMapFixedArray
     {A B : Type} {count : Std.Usize} (convert : A → B)
     (values : Array A count) : Array B count :=
@@ -11503,7 +11503,7 @@ def v5_cu_probe.verify_mode9_relation_phase
       ok (.Err (v5_cu_probe.programErrorFromRelationCaller error))
 
 /-- [aspis_verifier_parser_extraction::v5_cu_probe::verify_mode9_composite_with_live_statement]:
-    Source: '/Users/dominic/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2384:0-2424:1 -/
+    Source: 'OWNER_HOME/ZK-merkle-radix-closure/programs/aspis-verifier/src/v5_cu_probe.rs', lines 2384:0-2424:1 -/
 def v5_cu_probe.verify_mode9_composite_with_live_statement
   (terminalBoundary :
     V5AtomicTerminalPrefixWrapperCompleteGenerated.aspis_statement.atomic_state_only_terminal.V5TerminalEvaluatorBoundary)

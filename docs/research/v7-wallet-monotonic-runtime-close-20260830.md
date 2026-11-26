@@ -2,7 +2,7 @@
 
 ## Revision, scope, and classification
 
-- Repository/worktree: `/Users/dominic/ZK-v7`
+- Repository/worktree: `OWNER_HOME/ZK-v7`
 - Branch: `research/v7-wallet-v2-activation-close-20260830`
 - Frozen base: `32002a3417f3656ba00535710ae7abe3aee26621`
 - Final audited implementation revision: `1ad7a1fe70e06d81b94af197ce6bc1c58a739ad7`

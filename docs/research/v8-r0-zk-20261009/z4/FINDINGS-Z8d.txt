@@ -193,8 +193,8 @@ All 5 CHALLENGE lines match probe-C.log.
 
 5. Runs and receipts
 --------------------
-Host dombarker@100.108.41.90, staging
-/home/dombarker/project-offloads/aspis-z8d-20261015/ (fresh; repo/ = rsync of
+Host BUILD_USER@BUILD_HOST, staging
+OFFLOADS/aspis-z8d-20261015/ (fresh; repo/ = rsync of
 Cargo.toml, crates/aspis-{core,statement,prover}, z4/ without target/ and
 run directories). Release profile opt-level=3 with overflow-checks; rustc as
 recorded in evidence-Z8d.json. The Lean workspace and its lock were not
@@ -210,15 +210,15 @@ aspis-z8d-full (MemoryMax 4 GiB) was active, with 51 GiB available. I did not
 touch the r1 job. The overlap was a short Lean check, and my reservation
 was 4 GiB.
 
-  cd /home/dombarker/project-offloads/aspis-z8d-20261015/repo
+  cd OFFLOADS/aspis-z8d-20261015/repo
   /usr/bin/time -v -o ../preflight-time.txt systemd-run --user --scope --unit=aspis-z8d-preflight \
     -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 \
     python3 docs/research/v8-r0-zk-20261009/z4/run-z8d.py \
-    --out /home/dombarker/project-offloads/aspis-z8d-20261015/preflight-evidence --preflight
+    --out OFFLOADS/aspis-z8d-20261015/preflight-evidence --preflight
   /usr/bin/time -v -o ../full-time.txt systemd-run --user --scope --unit=aspis-z8d-full \
     -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 \
     python3 docs/research/v8-r0-zk-20261009/z4/run-z8d.py \
-    --out /home/dombarker/project-offloads/aspis-z8d-20261015/full-evidence --vectors 5 --jobs 5
+    --out OFFLOADS/aspis-z8d-20261015/full-evidence --vectors 5 --jobs 5
 
  scope / target        exit  wall s     peak child RSS KiB  cgroup peak B    swap
  preflight / compile   0     54.984     545,400             889,159,680      0

@@ -156,20 +156,20 @@ carry length is fixed at 271 QM31), the beta table, and the ii' payload target.
 
 9. Runs and receipts
 --------------------
-Host dombarker@100.108.41.90, staging /home/dombarker/project-offloads/aspis-z8-20261013/
+Host BUILD_USER@BUILD_HOST, staging OFFLOADS/aspis-z8-20261013/
 (repo/ = rsync of Cargo.toml, crates/aspis-{core,statement,prover}, z4/).
 No other aspis scope active at launch; reserved MemoryMax 4 GiB.
 Release profile opt-level=3, overflow-checks; rustc 1.94.1 (e408947bf 2026-03-25).
 
-  cd /home/dombarker/project-offloads/aspis-z8-20261013/repo
+  cd OFFLOADS/aspis-z8-20261013/repo
   /usr/bin/time -v -o ../preflight-time.txt systemd-run --user --scope --unit=aspis-z8-preflight \
     -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 \
     python3 docs/research/v8-r0-zk-20261009/z4/run-z8.py \
-    --out /home/dombarker/project-offloads/aspis-z8-20261013/preflight-evidence --preflight
+    --out OFFLOADS/aspis-z8-20261013/preflight-evidence --preflight
   /usr/bin/time -v -o ../full-time.txt systemd-run --user --scope --unit=aspis-z8-full \
     -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 \
     python3 docs/research/v8-r0-zk-20261009/z4/run-z8.py \
-    --out /home/dombarker/project-offloads/aspis-z8-20261013/full-evidence --vectors 5 --jobs 8
+    --out OFFLOADS/aspis-z8-20261013/full-evidence --vectors 5 --jobs 8
 
  scope / target           exit  wall s          peak child RSS KiB   cgroup peak B    swap
  preflight / compile      0     50.943          545,628              888,578,048      0

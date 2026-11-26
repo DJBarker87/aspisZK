@@ -98,7 +98,7 @@ f006083c4392a941d4dcdb432fd62bb0b420beab2c4559b7463f7720cfe796b7  AspisFormal/As
 Task root:
 
 ```text
-/home/dombarker/project-offloads/aspis-v7-q16-delta-sparse-b3d1fd4-20260831-r1
+OFFLOADS/aspis-v7-q16-delta-sparse-b3d1fd4-20260831-r1
 ```
 
 The first run failed in 0.08s because the task artifact root shadowed the

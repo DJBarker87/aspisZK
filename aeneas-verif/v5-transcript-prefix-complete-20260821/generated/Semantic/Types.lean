@@ -17,7 +17,7 @@ set_option maxRecDepth 2048
 namespace V5SemanticUnchangedGenerated
 
 /-- [aspis_core::state_only_sumcheck::StateOnlySumcheckVerification]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 57:0-57:40
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 57:0-57:40
     Name pattern: [aspis_core::state_only_sumcheck::StateOnlySumcheckVerification]
     Visibility: public -/
 @[rust_type "aspis_core::state_only_sumcheck::StateOnlySumcheckVerification"]
@@ -26,7 +26,7 @@ structure aspis_core.state_only_sumcheck.StateOnlySumcheckVerification where
   terminal_claim : aspis_core.field.QM31
 
 /-- [aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 63:0-63:37
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 63:0-63:37
     Name pattern: [aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -46,7 +46,7 @@ inductive aspis_core.state_only_sumcheck.StateOnlySumcheckVerifyError where
   aspis_core.state_only_sumcheck.StateOnlySumcheckVerifyError
 
 /-- [aspis_core::transcript::ChallengeSampleExhausted]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 227:0-227:35
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 227:0-227:35
     Name pattern: [aspis_core::transcript::ChallengeSampleExhausted]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::transcript::ChallengeSampleExhausted"]

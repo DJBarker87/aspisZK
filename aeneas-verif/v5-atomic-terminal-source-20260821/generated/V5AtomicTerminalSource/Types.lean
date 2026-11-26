@@ -15,14 +15,14 @@ set_option maxRecDepth 2048
 namespace V5AtomicTerminalSourceGenerated
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -31,7 +31,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]
@@ -40,7 +40,7 @@ structure aspis_core.field.QM31 where
   c1 : aspis_core.field.CM31
 
 /-- [aspis_statement::state_only_terminal::StateOnlyTerminalError]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-statement/src/state_only_terminal.rs', lines 46:0-46:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-statement/src/state_only_terminal.rs', lines 46:0-46:31
     Name pattern: [aspis_statement::state_only_terminal::StateOnlyTerminalError]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -50,7 +50,7 @@ inductive aspis_statement.state_only_terminal.StateOnlyTerminalError where
   aspis_statement.state_only_terminal.StateOnlyTerminalError
 
 /-- [aspis_statement::spend::SpendPublic]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-statement/src/spend.rs', lines 30:0-30:22
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-statement/src/spend.rs', lines 30:0-30:22
     Name pattern: [aspis_statement::spend::SpendPublic]
     Visibility: public -/
 @[rust_type "aspis_statement::spend::SpendPublic"]
@@ -62,7 +62,7 @@ structure aspis_statement.spend.SpendPublic where
   fee : Std.U32
 
 /-- [aspis_statement::atomic_statement::AtomicPaymentStatementV4]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-statement/src/atomic_statement.rs', lines 36:0-36:35
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-statement/src/atomic_statement.rs', lines 36:0-36:35
     Name pattern: [aspis_statement::atomic_statement::AtomicPaymentStatementV4]
     Visibility: public -/
 @[rust_type "aspis_statement::atomic_statement::AtomicPaymentStatementV4"]

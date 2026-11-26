@@ -40,14 +40,14 @@ def core.result.Result.map_err
       ok (.Err mapped)
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 /- Normalization note: this focused caller extraction and the unchanged full
@@ -59,14 +59,14 @@ abbrev aspis_core.field.CM31 :=
   V5RelationFullGenerated.aspis_core.field.CM31
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 abbrev aspis_core.field.QM31 :=
   V5RelationFullGenerated.aspis_core.field.QM31
 
 /-- [aspis_core::circle_pcs_shape::CirclePcsPreparedClaims]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/circle_pcs_shape.rs', lines 65:0-65:34
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/circle_pcs_shape.rs', lines 65:0-65:34
     Name pattern: [aspis_core::circle_pcs_shape::CirclePcsPreparedClaims]
     Visibility: public -/
 @[rust_type "aspis_core::circle_pcs_shape::CirclePcsPreparedClaims"]
@@ -75,7 +75,7 @@ structure aspis_core.circle_pcs_shape.CirclePcsPreparedClaims where
   powers : alloc.vec.Vec aspis_core.field.QM31
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::M31> for aspis_core::field::M31}::eq]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 19:22-19:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 19:22-19:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::M31, aspis_core::field::M31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -87,7 +87,7 @@ def aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq
   ok (self = other)
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::CM31> for aspis_core::field::CM31}::eq]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 193:22-193:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 193:22-193:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::CM31, aspis_core::field::CM31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -102,7 +102,7 @@ def aspis_core.field.CM31.Insts.CoreCmpPartialEqCM31.eq
   else ok false
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}::eq]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -118,7 +118,7 @@ def aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq
   else ok false
 
 /-- Trait implementation: [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>"]
@@ -130,7 +130,7 @@ impl_def aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31 : core.cmp.PartialEq
 }
 
 /-- [aspis_core::field::PreparedQm31Multiplier]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 362:0-362:33
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 362:0-362:33
     Name pattern: [aspis_core::field::PreparedQm31Multiplier]
     Visibility: public -/
 @[rust_type "aspis_core::field::PreparedQm31Multiplier"]
@@ -138,14 +138,14 @@ structure aspis_core.field.PreparedQm31Multiplier where
   components : Array (Array aspis_core.field.M31 3#usize) 3#usize
 
 /-- [aspis_core::sumcheck::TensorWeightError]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 279:0-279:26
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 279:0-279:26
     Name pattern: [aspis_core::sumcheck::TensorWeightError]
     Visibility: public -/
 abbrev aspis_core.sumcheck.TensorWeightError :=
   V5RelationFullGenerated.aspis_core.sumcheck.TensorWeightError
 
 /-- [aspis_core::sumcheck::WeightAccumulator]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 302:0-302:28
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 302:0-302:28
     Name pattern: [aspis_core::sumcheck::WeightAccumulator]
     Visibility: public -/
 abbrev aspis_core.sumcheck.WeightAccumulator :=

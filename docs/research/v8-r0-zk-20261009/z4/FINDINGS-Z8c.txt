@@ -233,22 +233,22 @@ triples of A.
 
 9. Runs and receipts
 --------------------
-Host dombarker@100.108.41.90, staging
-/home/dombarker/project-offloads/aspis-z8c-20261015/ (fresh; repo/ = rsync of
+Host BUILD_USER@BUILD_HOST, staging
+OFFLOADS/aspis-z8c-20261015/ (fresh; repo/ = rsync of
 Cargo.toml, crates/aspis-{core,statement,prover}, z4/). No other aspis scope
 was active at launch, and the reserved MemoryMax was 4 GiB. Release profile
 opt-level=3 with overflow-checks; rustc 1.94.1 (e408947bf 2026-03-25).
 The Lean workspace and its lock were not touched.
 
-  cd /home/dombarker/project-offloads/aspis-z8c-20261015/repo
+  cd OFFLOADS/aspis-z8c-20261015/repo
   /usr/bin/time -v -o ../preflight{,2}-time.txt systemd-run --user --scope --unit=aspis-z8c-preflight{,2} \
     -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 \
     python3 docs/research/v8-r0-zk-20261009/z4/run-z8c.py \
-    --out /home/dombarker/project-offloads/aspis-z8c-20261015/preflight{,2}-evidence --preflight
+    --out OFFLOADS/aspis-z8c-20261015/preflight{,2}-evidence --preflight
   /usr/bin/time -v -o ../full-time.txt systemd-run --user --scope --unit=aspis-z8c-full \
     -p MemoryHigh=3G -p MemoryMax=4G -p MemorySwapMax=0 \
     python3 docs/research/v8-r0-zk-20261009/z4/run-z8c.py \
-    --out /home/dombarker/project-offloads/aspis-z8c-20261015/full-evidence --vectors 5 --jobs 5
+    --out OFFLOADS/aspis-z8c-20261015/full-evidence --vectors 5 --jobs 5
 
  scope / target            exit  wall s            peak child RSS KiB  cgroup peak B    swap
  preflight / compile       0     55.883            547,088             888,672,256      0

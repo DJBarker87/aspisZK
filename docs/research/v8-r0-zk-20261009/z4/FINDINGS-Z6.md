@@ -66,5 +66,5 @@ no cap raised. 204 compiled-source hashes verified. All 20 challenge records
 byte-identical to `probe-C.log`. Artifacts: `z6.rs`, `probe.rs` (`--z6`
 dispatch only), `run-z6.py`, `summarize-z6.py`, `probe-Z6.log`,
 `summary-Z6.json`, `evidence-Z6.json`, `z6-runs/`. Host copy
-`/home/dombarker/project-offloads/aspis-z6-20261011/`. No Lean run; no
+`OFFLOADS/aspis-z6-20261011/`. No Lean run; no
 production Rust changed; no binaries; no trailer.

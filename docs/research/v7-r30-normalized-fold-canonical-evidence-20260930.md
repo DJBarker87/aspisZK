@@ -1,7 +1,7 @@
 # V7 production normalized-fold canonicality
 
 Source parent: `09b1d8c90`. Focused Lean 4.32.0 checks on
-`dombarker@100.108.41.90` reused the compiled cache and invoked
+`BUILD_USER@BUILD_HOST` reused the compiled cache and invoked
 `check-r30-decoder-focused.sh` (`lake env lean -j1 -R`) inside independent scopes
 with `MemoryHigh=7G`, `MemoryMax=8G`, `MemorySwapMax=0`.
 

@@ -1,7 +1,7 @@
 # V7 packed gamma canonicality
 
 Source parent: `009fb254f`. Focused Lean 4.32.0 checks ran on
-`dombarker@100.108.41.90` with the existing R26/R29/R30 cache. Each target used
+`BUILD_USER@BUILD_HOST` with the existing R26/R29/R30 cache. Each target used
 `check-r30-decoder-focused.sh` (`lake env lean -j1 -R`) inside its own
 `systemd-run --user --scope` with `MemoryHigh=7G`, `MemoryMax=8G`,
 `MemorySwapMax=0`.

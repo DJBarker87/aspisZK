@@ -83,7 +83,7 @@ axiom core.iter.traits.iterator.Iterator.fold.default
   Self → B → F → Result B
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 368:4-368:35
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 368:4-368:35
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]
     Visibility: public -/
 @[rust_fun
@@ -92,7 +92,7 @@ axiom aspis_core.field.PreparedQm31Multiplier.new
   : aspis_core.field.QM31 → Result aspis_core.field.PreparedQm31Multiplier
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 380:4-380:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 380:4-380:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]
     Visibility: public -/
 @[rust_fun
@@ -103,21 +103,21 @@ axiom aspis_core.field.PreparedQm31Multiplier.mul
     aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ZERO]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 715:4-715:24
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 715:4-715:24
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ZERO]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::QM31}::ZERO"]
 axiom aspis_core.field.QM31.ZERO : Result aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ONE]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 725:4-725:23
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 725:4-725:23
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ONE]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::QM31}::ONE"]
 axiom aspis_core.field.QM31.ONE : Result aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::add]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 742:4-742:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 742:4-742:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::add"]
@@ -127,7 +127,7 @@ axiom aspis_core.field.QM31.add
     aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::sub]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 750:4-750:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 750:4-750:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::sub"]
@@ -137,7 +137,7 @@ axiom aspis_core.field.QM31.sub
     aspis_core.field.QM31
 
 /-- [aspis_core::state_only_hiding::STATE_ONLY_HIDING_MASK_ONLY_C1_COLUMNS]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/state_only_hiding.rs', lines 13:0-13:55
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/state_only_hiding.rs', lines 13:0-13:55
     Name pattern: [aspis_core::state_only_hiding::STATE_ONLY_HIDING_MASK_ONLY_C1_COLUMNS]
     Visibility: public -/
 @[rust_const

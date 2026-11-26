@@ -16,14 +16,14 @@ set_option maxRecDepth 2048
 namespace V5RowAccessGenerated
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -32,7 +32,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]

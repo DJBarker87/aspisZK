@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 open V5AtomicTerminalPartsGenerated
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::add]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 742:4-742:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 742:4-742:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::add"]
@@ -26,7 +26,7 @@ axiom aspis_core.field.QM31.add
     aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::mul]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 775:4-775:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 775:4-775:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::mul"]

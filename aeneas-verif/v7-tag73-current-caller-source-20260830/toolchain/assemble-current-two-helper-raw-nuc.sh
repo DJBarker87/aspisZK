@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly task=/home/dombarker/project-offloads/aspis-v7-aeneas-source-unblock-20260830
+readonly task=OFFLOADS/aspis-v7-aeneas-source-unblock-20260830
 readonly caller_source="$task/generated-current-normalized-statement-owned-twohelpers-final-r9/V7Tag73CurrentHelpersOpaque"
 readonly gamma_source="$task/raw-focused-split-r2/V7GammaSlotMajorLiteral"
 readonly dot_source="$task/raw-focused-split-r2/V7Qm31Dot3Reduced"

@@ -37,21 +37,21 @@ def MutAArray.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter
     fun iter => Array.from_slice array iter.slice)
 
 /-- [aspis_core::field::P]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 16:0-16:16
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 16:0-16:16
     Name pattern: [aspis_core::field::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_core::field::P"]
 def aspis_core.field.P : Std.U32 := 2147483647#u32
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::reduce_u64]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 28:0-28:28
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 28:0-28:28
     Name pattern: [aspis_core::field::reduce_u64] -/
 @[rust_fun "aspis_core::field::reduce_u64"]
 def aspis_core.field.reduce_u64 (x : Std.U64) : Result Std.U32 := do
@@ -69,7 +69,7 @@ def aspis_core.field.reduce_u64 (x : Std.U64) : Result Std.U32 := do
   else ok x3
 
 /-- [aspis_core::field::{aspis_core::field::M31}::add]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 56:4-56:37
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 56:4-56:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::add"]
@@ -84,7 +84,7 @@ def aspis_core.field.M31.add
   else ok s
 
 /-- [aspis_core::field::{aspis_core::field::M31}::sub]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 62:4-62:37
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 62:4-62:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::sub"]
@@ -100,7 +100,7 @@ def aspis_core.field.M31.sub
   else ok s
 
 /-- [aspis_core::field::{aspis_core::field::M31}::mul]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 77:4-77:37
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 77:4-77:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::mul"]
@@ -115,7 +115,7 @@ def aspis_core.field.M31.mul
   ok i3
 
 /-- [aspis_core::field::{aspis_core::field::M31}::reduce_u64]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 95:4-95:40
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 95:4-95:40
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::reduce_u64]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::reduce_u64"]
@@ -125,7 +125,7 @@ def aspis_core.field.M31.reduce_u64
   ok i
 
 /-- [aspis_core::field::{aspis_core::field::M31}::double]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 123:4-123:30
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 123:4-123:30
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::double]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::double"]
@@ -134,7 +134,7 @@ def aspis_core.field.M31.double
   aspis_core.field.M31.add self self
 
 /-- [aspis_core::field::{aspis_core::field::M31}::half]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 131:4-131:28
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 131:4-131:28
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::half]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::half"]
@@ -153,7 +153,7 @@ def aspis_core.field.M31.half
     ok i5
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -162,7 +162,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::add]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 220:4-220:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 220:4-220:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::add"]
@@ -175,7 +175,7 @@ def aspis_core.field.CM31.add
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::sub]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 228:4-228:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 228:4-228:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::sub"]
@@ -188,7 +188,7 @@ def aspis_core.field.CM31.sub
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::mul]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 245:4-245:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 245:4-245:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::mul"]
@@ -207,7 +207,7 @@ def aspis_core.field.CM31.mul
   ok { a := m3, b := m5 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::square]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 258:4-258:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 258:4-258:31
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::square]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::square"]
@@ -221,7 +221,7 @@ def aspis_core.field.CM31.square
   ok { a := m2, b := m4 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::double]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 274:4-274:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 274:4-274:31
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::double]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::double"]
@@ -230,7 +230,7 @@ def aspis_core.field.CM31.double
   aspis_core.field.CM31.add self self
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::half]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 279:4-279:29
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 279:4-279:29
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::half]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::half"]
@@ -241,7 +241,7 @@ def aspis_core.field.CM31.half
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]
@@ -250,7 +250,7 @@ structure aspis_core.field.QM31 where
   c1 : aspis_core.field.CM31
 
 /-- [aspis_core::field::PreparedQm31Multiplier]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 362:0-362:33
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 362:0-362:33
     Name pattern: [aspis_core::field::PreparedQm31Multiplier]
     Visibility: public -/
 @[rust_type "aspis_core::field::PreparedQm31Multiplier"]
@@ -258,14 +258,14 @@ structure aspis_core.field.PreparedQm31Multiplier where
   components : Array (Array aspis_core.field.M31 3#usize) 3#usize
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 369:22-369:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 369:22-369:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure] -/
 @[reducible, rust_type
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure"]
 def aspis_core.field.PreparedQm31Multiplier.new.closure := Unit
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{impl core::ops::function::Fn<(aspis_core::field::CM31,), [aspis_core::field::M31; 3usize]> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure}::call]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 369:22-369:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 369:22-369:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure, (aspis_core::field::CM31), [aspis_core::field::M31; 3]>}::call] -/
 @[rust_fun
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure, (aspis_core::field::CM31), [aspis_core::field::M31; 3]>}::call"]
@@ -279,7 +279,7 @@ def
   ok (Array.make 3#usize [ tupled_args.a, tupled_args.b, m ])
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 368:4-368:35
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 368:4-368:35
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]
     Visibility: public -/
 @[rust_fun
@@ -301,7 +301,7 @@ def aspis_core.field.PreparedQm31Multiplier.new
   ok { components := (Array.make 3#usize [ a, a1, a2 ]) }
 
 /-- [aspis_core::field::mul_by_r]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 706:0-706:28
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 706:0-706:28
     Name pattern: [aspis_core::field::mul_by_r] -/
 @[rust_fun "aspis_core::field::mul_by_r"]
 def aspis_core.field.mul_by_r
@@ -313,14 +313,14 @@ def aspis_core.field.mul_by_r
   ok { a := m1, b := m3 }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 381:23-381:52
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 381:23-381:52
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure] -/
 @[reducible, rust_type
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure"]
 def aspis_core.field.PreparedQm31Multiplier.mul.closure := Unit
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{impl core::ops::function::Fn<([aspis_core::field::M31; 3usize], aspis_core::field::CM31), aspis_core::field::CM31> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure}::call]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 381:23-381:52
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 381:23-381:52
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure, ([aspis_core::field::M31; 3], aspis_core::field::CM31), aspis_core::field::CM31>}::call] -/
 @[rust_fun
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure, ([aspis_core::field::M31; 3], aspis_core::field::CM31), aspis_core::field::CM31>}::call"]
@@ -345,7 +345,7 @@ def
   ok { a := m4, b := m6 }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 380:4-380:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 380:4-380:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]
     Visibility: public -/
 @[rust_fun
@@ -375,14 +375,14 @@ def aspis_core.field.PreparedQm31Multiplier.mul
   ok { c0 := c2, c1 := c4 }
 
 /-- [aspis_core::field::qm31_from_karatsuba_channel_sums::closure]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 402:22-402:42
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 402:22-402:42
     Name pattern: [aspis_core::field::qm31_from_karatsuba_channel_sums::closure] -/
 @[reducible, rust_type
   "aspis_core::field::qm31_from_karatsuba_channel_sums::closure"]
 def aspis_core.field.qm31_from_karatsuba_channel_sums.closure := Unit
 
 /-- [aspis_core::field::qm31_from_karatsuba_channel_sums::{impl core::ops::function::Fn<([u64; 3usize],), aspis_core::field::CM31> for aspis_core::field::qm31_from_karatsuba_channel_sums::closure}::call]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 402:22-402:42
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 402:22-402:42
     Name pattern: [aspis_core::field::qm31_from_karatsuba_channel_sums::{core::ops::function::Fn<aspis_core::field::qm31_from_karatsuba_channel_sums::closure, ([u64; 3]), aspis_core::field::CM31>}::call] -/
 @[rust_fun
   "aspis_core::field::qm31_from_karatsuba_channel_sums::{core::ops::function::Fn<aspis_core::field::qm31_from_karatsuba_channel_sums::closure, ([u64; 3]), aspis_core::field::CM31>}::call"]
@@ -404,7 +404,7 @@ def
   ok { a := m, b := m4 }
 
 /-- [aspis_core::field::qm31_from_karatsuba_channel_sums]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 401:0-401:64
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 401:0-401:64
     Name pattern: [aspis_core::field::qm31_from_karatsuba_channel_sums] -/
 @[rust_fun "aspis_core::field::qm31_from_karatsuba_channel_sums"]
 def aspis_core.field.qm31_from_karatsuba_channel_sums
@@ -430,7 +430,7 @@ def aspis_core.field.qm31_from_karatsuba_channel_sums
   ok { c0 := c1, c1 := c3 }
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop body 2:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 557:12-560:13
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 557:12-560:13
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -465,7 +465,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0_loop0_loop0.body
     ok (cont (iter1, a5))
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop 2:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 557:12-560:13
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 557:12-560:13
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -484,7 +484,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0_loop0_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop body 1:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 556:8-561:9
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 556:8-561:9
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -509,7 +509,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0_loop0.body
     ok (cont (iter1, sums1))
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop 1:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 556:8-561:9
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 556:8-561:9
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -527,7 +527,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop body 0:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 541:4-562:5
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 541:4-562:5
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -560,7 +560,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0.body
     ok (cont (iter1, sums1))
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop 0:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 541:4-562:5
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 541:4-562:5
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -578,7 +578,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 539:0-539:97
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 539:0-539:97
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -595,7 +595,7 @@ def aspis_core.field.qm31_sum_products2_prepared
   aspis_core.field.qm31_from_karatsuba_channel_sums sums1
 
 /-- [aspis_core::field::qm31_sum_products3_prepared]: loop body 2:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 592:12-595:13
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 592:12-595:13
     Name pattern: [aspis_core::field::qm31_sum_products3_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products3_prepared"]
@@ -630,7 +630,7 @@ def aspis_core.field.qm31_sum_products3_prepared_loop0_loop0_loop0.body
     ok (cont (iter1, a5))
 
 /-- [aspis_core::field::qm31_sum_products3_prepared]: loop 2:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 592:12-595:13
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 592:12-595:13
     Name pattern: [aspis_core::field::qm31_sum_products3_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products3_prepared"]
@@ -649,7 +649,7 @@ def aspis_core.field.qm31_sum_products3_prepared_loop0_loop0_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products3_prepared]: loop body 1:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 591:8-596:9
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 591:8-596:9
     Name pattern: [aspis_core::field::qm31_sum_products3_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products3_prepared"]
@@ -674,7 +674,7 @@ def aspis_core.field.qm31_sum_products3_prepared_loop0_loop0.body
     ok (cont (iter1, sums1))
 
 /-- [aspis_core::field::qm31_sum_products3_prepared]: loop 1:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 591:8-596:9
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 591:8-596:9
     Name pattern: [aspis_core::field::qm31_sum_products3_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products3_prepared"]
@@ -692,7 +692,7 @@ def aspis_core.field.qm31_sum_products3_prepared_loop0_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products3_prepared]: loop body 0:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 576:4-597:5
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 576:4-597:5
     Name pattern: [aspis_core::field::qm31_sum_products3_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products3_prepared"]
@@ -725,7 +725,7 @@ def aspis_core.field.qm31_sum_products3_prepared_loop0.body
     ok (cont (iter1, sums1))
 
 /-- [aspis_core::field::qm31_sum_products3_prepared]: loop 0:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 576:4-597:5
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 576:4-597:5
     Name pattern: [aspis_core::field::qm31_sum_products3_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products3_prepared"]
@@ -743,7 +743,7 @@ def aspis_core.field.qm31_sum_products3_prepared_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products3_prepared]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 574:0-574:97
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 574:0-574:97
     Name pattern: [aspis_core::field::qm31_sum_products3_prepared]
     Visibility: public -/
 @[rust_fun "aspis_core::field::qm31_sum_products3_prepared"]
@@ -760,7 +760,7 @@ def aspis_core.field.qm31_sum_products3_prepared
   aspis_core.field.qm31_from_karatsuba_channel_sums sums1
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ZERO]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 715:4-715:24
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 715:4-715:24
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ZERO]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -769,7 +769,7 @@ def aspis_core.field.QM31.ZERO : aspis_core.field.QM31 :=
   { c0 := { a := 0#u32, b := 0#u32 }, c1 := { a := 0#u32, b := 0#u32 } }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ONE]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 725:4-725:23
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 725:4-725:23
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ONE]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -778,7 +778,7 @@ def aspis_core.field.QM31.ONE : aspis_core.field.QM31 :=
   { c0 := { a := 1#u32, b := 0#u32 }, c1 := { a := 0#u32, b := 0#u32 } }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::add]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 742:4-742:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 742:4-742:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::add"]
@@ -791,7 +791,7 @@ def aspis_core.field.QM31.add
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::half]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 766:4-766:29
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 766:4-766:29
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::half]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::half"]
@@ -802,7 +802,7 @@ def aspis_core.field.QM31.half
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::mul]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 775:4-775:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 775:4-775:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::mul"]
@@ -822,7 +822,7 @@ def aspis_core.field.QM31.mul
   ok { c0 := c3, c1 := c5 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::square]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 789:4-789:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 789:4-789:31
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::square]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::square"]

@@ -9,7 +9,7 @@ fi
 readonly start=$1
 readonly end=$2
 readonly label=$3
-readonly task=/home/dombarker/project-offloads/aspis-v7-aeneas-source-unblock-20260830
+readonly task=OFFLOADS/aspis-v7-aeneas-source-unblock-20260830
 readonly aeneas="$task/aeneas-repro-r1"
 readonly source="$task/extraction/V7Tag73CurrentNormalizedHelpersOpaqueNoDedup.llbc"
 readonly input="$task/extraction/V7Tag73CurrentNormalizedPart-${label}.llbc"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-task=/home/dombarker/project-offloads/aspis-v7-aeneas-source-unblock-20260830
+task=OFFLOADS/aspis-v7-aeneas-source-unblock-20260830
 aeneas="$task/aeneas-repro-r1"
 input="$task/extraction/V7Tag73CurrentHelpersOpaque.llbc"
 output="$task/generated-current-helpersopaque-r1"

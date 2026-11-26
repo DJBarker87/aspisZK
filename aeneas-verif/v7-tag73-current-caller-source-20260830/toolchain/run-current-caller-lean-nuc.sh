@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export PATH=/home/dombarker/.elan/bin:/usr/local/bin:/usr/bin:/bin
+export PATH=BUILD_HOME/.elan/bin:/usr/local/bin:/usr/bin:/bin
 
-task=/home/dombarker/project-offloads/aspis-v7-aeneas-source-unblock-20260830
+task=OFFLOADS/aspis-v7-aeneas-source-unblock-20260830
 stage=${CURRENT_CALLER_STAGE:-$task/staged-current-helpersopaque-final-r3}
-runtime=/home/dombarker/project-offloads/v7-tag73-challenge-qm31-source-20260825-work/toolchain/aeneas-full/backends/lean
-package_cache=/home/dombarker/project-offloads/ZK-v7-one-tx-formal-consolidation-20260828/AspisFormal
-lean=/home/dombarker/.elan/toolchains/leanprover--lean4---v4.32.0/bin/lean
+runtime=OFFLOADS/v7-tag73-challenge-qm31-source-20260825-work/toolchain/aeneas-full/backends/lean
+package_cache=OFFLOADS/ZK-v7-one-tx-formal-consolidation-20260828/AspisFormal
+lean=BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.32.0/bin/lean
 evidence=${CURRENT_CALLER_EVIDENCE:-$task/logs/current-caller-lean-final-r5}
 stop_after=${STOP_AFTER:-}
 

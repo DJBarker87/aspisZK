@@ -5,7 +5,7 @@ Checked source SHA-256: `e005f4452277895bd694d1ebb9061bfcd6c681bdbbce7bb36262b66
 
 Focused target: `V7ProductionCallbacksR30DecoderCanonical.lean`, compiled with
 `lake env lean -j1` using the pinned Lean 4.32.0 backend and the existing R26/R29/R30
-compiled cache on `dombarker@100.108.41.90`.
+compiled cache on `BUILD_USER@BUILD_HOST`.
 Command wrapper: `toolchain/check-r30-decoder-focused.sh` in the source bundle.
 Scope: `run-r0681aa35d3ad4e4aa2c9373ac7821331.scope`;
 `MemoryHigh=7G`, `MemoryMax=8G`, `MemorySwapMax=0`.

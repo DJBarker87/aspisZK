@@ -18,7 +18,7 @@ set_option maxRecDepth 10000
 namespace V5FriHelperTransparent
 
 /-- [aspis_core::circle_fri::FoldDenominator]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/circle_fri.rs', lines 185:0-185:24
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/circle_fri.rs', lines 185:0-185:24
     Name pattern: [aspis_core::circle_fri::FoldDenominator]
     Visibility: public -/
 @[rust_type "aspis_core::circle_fri::FoldDenominator"]
@@ -26,7 +26,7 @@ abbrev aspis_core.circle_fri.FoldDenominator :=
   V5FriArithmeticExact.circle_fri.FoldDenominator
 
 /-- [aspis_core::circle_fri::CircleFriError]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/circle_fri.rs', lines 194:0-194:23
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/circle_fri.rs', lines 194:0-194:23
     Name pattern: [aspis_core::circle_fri::CircleFriError]
     Visibility: public -/
 @[rust_type "aspis_core::circle_fri::CircleFriError"]
@@ -34,14 +34,14 @@ abbrev aspis_core.circle_fri.CircleFriError :=
   V5FriArithmeticExact.circle_fri.CircleFriError
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := V5FriArithmeticExact.field.M31
 
 /-- [aspis_core::field::PreparedQm31Multiplier]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 362:0-362:33
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 362:0-362:33
     Name pattern: [aspis_core::field::PreparedQm31Multiplier]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::PreparedQm31Multiplier"]
@@ -49,35 +49,35 @@ def aspis_core.field.PreparedQm31Multiplier :=
   V5FriArithmeticExact.field.PreparedQm31Multiplier
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::CM31"]
 def aspis_core.field.CM31 := V5FriArithmeticExact.field.CM31
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::QM31"]
 def aspis_core.field.QM31 := V5FriArithmeticExact.field.QM31
 
 /-- [aspis_core::field::qm31_from_karatsuba_channel_sums::closure]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 402:22-402:42
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 402:22-402:42
     Name pattern: [aspis_core::field::qm31_from_karatsuba_channel_sums::closure] -/
 @[reducible, rust_type
   "aspis_core::field::qm31_from_karatsuba_channel_sums::closure"]
 def aspis_core.field.qm31_from_karatsuba_channel_sums.closure := Unit
 
 /-- [aspis_core::circle_fri::evaluate_final_line_tensor_ref::closure]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/circle_fri.rs', lines 1044:14-1044:38
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/circle_fri.rs', lines 1044:14-1044:38
     Name pattern: [aspis_core::circle_fri::evaluate_final_line_tensor_ref::closure] -/
 @[rust_type "aspis_core::circle_fri::evaluate_final_line_tensor_ref::closure"]
 def aspis_core.circle_fri.evaluate_final_line_tensor_ref.closure :=
   Std.U32 × Std.U32 × Std.U32
 
 /-- [aspis_core::circle_query::CircleQueryLeaf]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/circle_query.rs', lines 63:0-63:24
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/circle_query.rs', lines 63:0-63:24
     Name pattern: [aspis_core::circle_query::CircleQueryLeaf]
     Visibility: public -/
 @[rust_type "aspis_core::circle_query::CircleQueryLeaf"]
@@ -93,7 +93,7 @@ abbrev Later := V5FriArithmeticExact.circle_query.CircleQueryLeaf.Later
 end aspis_core.circle_query.CircleQueryLeaf
 
 /-- [aspis_core::circle_query::CircleQueryError]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/circle_query.rs', lines 70:0-70:25
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/circle_query.rs', lines 70:0-70:25
     Name pattern: [aspis_core::circle_query::CircleQueryError]
     Visibility: public -/
 @[rust_type "aspis_core::circle_query::CircleQueryError"]
@@ -121,20 +121,20 @@ abbrev Fold := V5FriArithmeticExact.circle_query.CircleQueryError.Fold
 end aspis_core.circle_query.CircleQueryError
 
 /-- [aspis_core::circle_query::decode_later_leaf::closure]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/circle_query.rs', lines 228:28-228:35
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/circle_query.rs', lines 228:28-228:35
     Name pattern: [aspis_core::circle_query::decode_later_leaf::closure] -/
 @[reducible, rust_type "aspis_core::circle_query::decode_later_leaf::closure"]
 def aspis_core.circle_query.decode_later_leaf.closure := Unit
 
 /-- [aspis_core::circle_query::decode_selected_later_slot::closure]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/circle_query.rs', lines 266:28-266:35
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/circle_query.rs', lines 266:28-266:35
     Name pattern: [aspis_core::circle_query::decode_selected_later_slot::closure] -/
 @[reducible, rust_type
   "aspis_core::circle_query::decode_selected_later_slot::closure"]
 def aspis_core.circle_query.decode_selected_later_slot.closure := Unit
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 369:22-369:39
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 369:22-369:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure] -/
 @[reducible, rust_type
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure"]

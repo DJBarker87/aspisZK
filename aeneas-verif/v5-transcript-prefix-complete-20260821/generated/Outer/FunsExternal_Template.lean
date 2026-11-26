@@ -55,7 +55,7 @@ axiom core.result.Result.map_err
   (core.result.Result T E) → O → Result (core.result.Result T F)
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}::eq]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -64,21 +64,21 @@ axiom aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq
   : aspis_core.field.QM31 → aspis_core.field.QM31 → Result Bool
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ZERO]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 715:4-715:24
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 715:4-715:24
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ZERO]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::QM31}::ZERO"]
 axiom aspis_core.field.QM31.ZERO : Result aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ONE]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 725:4-725:23
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 725:4-725:23
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ONE]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::QM31}::ONE"]
 axiom aspis_core.field.QM31.ONE : Result aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::square]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 789:4-789:31
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 789:4-789:31
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::square]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::square"]
@@ -86,7 +86,7 @@ axiom aspis_core.field.QM31.square
   : aspis_core.field.QM31 → Result aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 852:4-852:54
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 852:4-852:54
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::from_le_bytes"]
@@ -94,7 +94,7 @@ axiom aspis_core.field.QM31.from_le_bytes
   : (Slice Std.U8) → Result (Option aspis_core.field.QM31)
 
 /-- [aspis_core::proof::M31_CIRCLE_BASIS_DISCRIMINATOR]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/proof.rs', lines 93:0-93:51
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/proof.rs', lines 93:0-93:51
     Name pattern: [aspis_core::proof::M31_CIRCLE_BASIS_DISCRIMINATOR]
     Visibility: public -/
 @[rust_const "aspis_core::proof::M31_CIRCLE_BASIS_DISCRIMINATOR"]
@@ -102,7 +102,7 @@ axiom aspis_core.proof.M31_CIRCLE_BASIS_DISCRIMINATOR
   : Result (Array Std.U8 22#usize)
 
 /-- [aspis_core::state_only_hiding::begin_state_only_masked_sumcheck]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_hiding.rs', lines 227:0-230:47
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_hiding.rs', lines 227:0-230:47
     Name pattern: [aspis_core::state_only_hiding::begin_state_only_masked_sumcheck]
     Visibility: public -/
 @[rust_fun "aspis_core::state_only_hiding::begin_state_only_masked_sumcheck"]
@@ -114,7 +114,7 @@ axiom aspis_core.state_only_hiding.begin_state_only_masked_sumcheck
     aspis_core.transcript.Transcript)
 
 /-- [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 80:0-82:66
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 80:0-82:66
     Name pattern: [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]
     Visibility: public -/
 @[rust_fun "aspis_core::state_only_sumcheck::begin_state_only_zerocheck"]
@@ -126,7 +126,7 @@ axiom aspis_core.state_only_sumcheck.begin_state_only_zerocheck
     aspis_core.transcript.Transcript)
 
 /-- [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 257:0-261:72
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 257:0-261:72
     Name pattern: [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]
     Visibility: public -/
 @[rust_fun
@@ -140,49 +140,49 @@ axiom aspis_core.state_only_sumcheck.verify_state_only_sumcheck_streaming
     aspis_core.transcript.Transcript)
 
 /-- [aspis_core::transcript::label::PROFILE]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 63:4-63:25
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 63:4-63:25
     Name pattern: [aspis_core::transcript::label::PROFILE]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::PROFILE"]
 axiom aspis_core.transcript.label.PROFILE : Result Std.U8
 
 /-- [aspis_core::transcript::label::STATEMENT]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 64:4-64:27
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 64:4-64:27
     Name pattern: [aspis_core::transcript::label::STATEMENT]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::STATEMENT"]
 axiom aspis_core.transcript.label.STATEMENT : Result Std.U8
 
 /-- [aspis_core::transcript::label::CLAIM]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 70:4-70:23
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 70:4-70:23
     Name pattern: [aspis_core::transcript::label::CLAIM]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::CLAIM"]
 axiom aspis_core.transcript.label.CLAIM : Result Std.U8
 
 /-- [aspis_core::transcript::label::SECOND_PHASE_CLAIM]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 83:4-83:36
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 83:4-83:36
     Name pattern: [aspis_core::transcript::label::SECOND_PHASE_CLAIM]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::SECOND_PHASE_CLAIM"]
 axiom aspis_core.transcript.label.SECOND_PHASE_CLAIM : Result Std.U8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_BASIS]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 85:4-85:34
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 85:4-85:34
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_BASIS]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_BASIS"]
 axiom aspis_core.transcript.label.M31_CIRCLE_BASIS : Result Std.U8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_STATEMENT_POINTS]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 93:4-93:45
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 93:4-93:45
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_STATEMENT_POINTS]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_STATEMENT_POINTS"]
 axiom aspis_core.transcript.label.M31_CIRCLE_STATEMENT_POINTS : Result Std.U8
 
 /-- [aspis_core::transcript::label::M31_CIRCLE_STATEMENT_EVALUATIONS]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 95:4-95:50
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 95:4-95:50
     Name pattern: [aspis_core::transcript::label::M31_CIRCLE_STATEMENT_EVALUATIONS]
     Visibility: public -/
 @[rust_const "aspis_core::transcript::label::M31_CIRCLE_STATEMENT_EVALUATIONS"]
@@ -190,7 +190,7 @@ axiom aspis_core.transcript.label.M31_CIRCLE_STATEMENT_EVALUATIONS
   : Result Std.U8
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::new]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 265:4-265:42
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 265:4-265:42
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::new]
     Visibility: public -/
 @[rust_fun "aspis_core::transcript::{aspis_core::transcript::Transcript}::new"]
@@ -200,7 +200,7 @@ axiom aspis_core.transcript.Transcript.new
     aspis_core.transcript.Transcript
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::absorb]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 272:4-272:52
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 272:4-272:52
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::absorb]
     Visibility: public -/
 @[rust_fun
@@ -211,7 +211,7 @@ axiom aspis_core.transcript.Transcript.absorb
     aspis_core.transcript.Transcript
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 307:4-307:78
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 307:4-307:78
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]
     Visibility: public -/
 @[rust_fun
@@ -223,7 +223,7 @@ axiom aspis_core.transcript.Transcript.challenge_qm31
     aspis_core.transcript.Transcript)
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_nonzero_qm31]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 350:4-350:86
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 350:4-350:86
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_nonzero_qm31]
     Visibility: public -/
 @[rust_fun
@@ -235,7 +235,7 @@ axiom aspis_core.transcript.Transcript.challenge_nonzero_qm31
     aspis_core.transcript.Transcript)
 
 /-- [aspis_statement::atomic_statement::ATOMIC_PAYMENT_TREE_DEPTH]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 20:0-20:42
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 20:0-20:42
     Name pattern: [aspis_statement::atomic_statement::ATOMIC_PAYMENT_TREE_DEPTH]
     Visibility: public -/
 @[rust_const "aspis_statement::atomic_statement::ATOMIC_PAYMENT_TREE_DEPTH"]
@@ -243,7 +243,7 @@ axiom aspis_statement.atomic_statement.ATOMIC_PAYMENT_TREE_DEPTH
   : Result Std.Usize
 
 /-- [aspis_statement::atomic_statement::ATOMIC_PAYMENT_STATEMENT_VERSION]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 21:0-21:46
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 21:0-21:46
     Name pattern: [aspis_statement::atomic_statement::ATOMIC_PAYMENT_STATEMENT_VERSION]
     Visibility: public -/
 @[rust_const
@@ -252,7 +252,7 @@ axiom aspis_statement.atomic_statement.ATOMIC_PAYMENT_STATEMENT_VERSION
   : Result Std.U8
 
 /-- [aspis_statement::atomic_statement::ATOMIC_PAYMENT_STATEMENT_PAYLOAD_BYTES]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 22:0-22:55
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 22:0-22:55
     Name pattern: [aspis_statement::atomic_statement::ATOMIC_PAYMENT_STATEMENT_PAYLOAD_BYTES]
     Visibility: public -/
 @[rust_const
@@ -261,7 +261,7 @@ axiom aspis_statement.atomic_statement.ATOMIC_PAYMENT_STATEMENT_PAYLOAD_BYTES
   : Result Std.Usize
 
 /-- [aspis_statement::atomic_statement::{impl core::cmp::PartialEq<aspis_statement::atomic_statement::AtomicPaymentStatementV4> for aspis_statement::atomic_statement::AtomicPaymentStatementV4}::eq]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 35:23-35:32
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 35:23-35:32
     Name pattern: [aspis_statement::atomic_statement::{core::cmp::PartialEq<aspis_statement::atomic_statement::AtomicPaymentStatementV4, aspis_statement::atomic_statement::AtomicPaymentStatementV4>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -273,7 +273,7 @@ axiom
     aspis_statement.atomic_statement.AtomicPaymentStatementV4 → Result Bool
 
 /-- [aspis_statement::atomic_statement::decode_digest_canonical]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 81:0-81:88
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 81:0-81:88
     Name pattern: [aspis_statement::atomic_statement::decode_digest_canonical]
     Visibility: public -/
 @[rust_fun "aspis_statement::atomic_statement::decode_digest_canonical"]
@@ -284,7 +284,7 @@ axiom aspis_statement.atomic_statement.decode_digest_canonical
     aspis_statement.atomic_statement.AtomicStatementError)
 
 /-- [aspis_statement::atomic_statement::decode_asset_id_canonical]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 90:0-90:81
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 90:0-90:81
     Name pattern: [aspis_statement::atomic_statement::decode_asset_id_canonical]
     Visibility: public -/
 @[rust_fun "aspis_statement::atomic_statement::decode_asset_id_canonical"]
@@ -294,7 +294,7 @@ axiom aspis_statement.atomic_statement.decode_asset_id_canonical
     aspis_statement.atomic_statement.AtomicStatementError)
 
 /-- [aspis_statement::atomic_statement::encode_atomic_payment_statement_v4]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 151:0-153:79
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-statement/src/atomic_statement.rs', lines 151:0-153:79
     Name pattern: [aspis_statement::atomic_statement::encode_atomic_payment_statement_v4]
     Visibility: public -/
 @[rust_fun

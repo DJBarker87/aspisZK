@@ -21,7 +21,7 @@ noncomputable section
 namespace V5SemanticUnchangedGenerated
 
 /-- Trait implementation: [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>"]
@@ -33,7 +33,7 @@ impl_def aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31 : core.cmp.PartialEq
 }
 
 /-- Trait implementation: [aspis_core::state_only_sumcheck::{impl core::convert::From<aspis_core::transcript::ChallengeSampleExhausted> for aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError}]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 71:0-71:68
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 71:0-71:68
     Name pattern: [core::convert::From<aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError, aspis_core::transcript::ChallengeSampleExhausted>] -/
 @[reducible, rust_trait_impl
   "core::convert::From<aspis_core::state_only_sumcheck::StateOnlySumcheckVerifyError, aspis_core::transcript::ChallengeSampleExhausted>"]
@@ -47,7 +47,7 @@ def
 }
 
 /-- [aspis_core::state_only_sumcheck::absorb_state_only_sumcheck_round]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 241:0-245:43
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 241:0-245:43
     Name pattern: [aspis_core::state_only_sumcheck::absorb_state_only_sumcheck_round]
     Visibility: public -/
 @[rust_fun "aspis_core::state_only_sumcheck::absorb_state_only_sumcheck_round"]
@@ -74,7 +74,7 @@ def aspis_core.state_only_sumcheck.absorb_state_only_sumcheck_round
   aspis_core.transcript.Transcript.challenge_qm31 transcript1
 
 /-- [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]: loop body 0:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 267:4-286:1
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 267:4-286:1
     Name pattern: [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -154,7 +154,7 @@ def
       ok (done (r1, transcript))
 
 /-- [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]: loop 0:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 267:4-286:1
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 267:4-286:1
     Name pattern: [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -176,7 +176,7 @@ def aspis_core.state_only_sumcheck.verify_state_only_sumcheck_streaming_loop
     (iter, transcript, point, running_claim)
 
 /-- [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 257:0-261:72
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 257:0-261:72
     Name pattern: [aspis_core::state_only_sumcheck::verify_state_only_sumcheck_streaming]
     Visibility: public -/
 @[rust_fun

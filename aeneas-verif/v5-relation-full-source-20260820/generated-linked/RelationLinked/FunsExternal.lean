@@ -132,7 +132,7 @@ def SharedAVec.Insts.CoreIterTraitsCollectIntoIteratorSharedATIter.into_iter
   .ok { slice := ⟨value.val, value.property⟩, i := 0 }
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::weight_at]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 634:4-634:47
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 634:4-634:47
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::weight_at]
     Visibility: public -/
 @[rust_fun

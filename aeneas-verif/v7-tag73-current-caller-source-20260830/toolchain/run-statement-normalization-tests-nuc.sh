@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly task=/home/dombarker/project-offloads/aspis-v7-aeneas-source-unblock-20260830
+readonly task=OFFLOADS/aspis-v7-aeneas-source-unblock-20260830
 readonly repo="$task/normalized-source-statement-r2"
 readonly target="$task/target-normalized-r2"
 readonly log="$task/logs/statement-normalization-release-tests-r2.log"
 readonly time_log="$task/logs/statement-normalization-release-tests-r2.time"
 readonly atomic="$repo/crates/aspis-statement/src/atomic_state_only_terminal.rs"
 
-export PATH=/home/dombarker/.cargo/bin:$PATH
+export PATH=BUILD_HOME/.cargo/bin:$PATH
 export CARGO_BUILD_JOBS=1
 export CARGO_TARGET_DIR="$target"
 

@@ -12,10 +12,10 @@ proof_r26="$bundle/proof-r26"
 proof_r30="$bundle/proof-r30"
 old_callbacks="$repo/aeneas-verif/v7-tag73-current-caller-source-20260830/proof"
 stage="$output/staged-r29"
-arith=/home/dombarker/project-offloads/v7-gate-closure-prechallenge-return-r22/arithmetic-lean432-cache-current
-backend=/home/dombarker/project-offloads/v7-gate-closure-prechallenge-return-r22/aeneas-lean-formatter-unit-r26
-aspis=/home/dombarker/project-offloads/aspis-v7-root-sweep-20260909/AspisFormal
-lean=/home/dombarker/.elan/toolchains/leanprover--lean4---v4.32.0/bin/lean
+arith=OFFLOADS/v7-gate-closure-prechallenge-return-r22/arithmetic-lean432-cache-current
+backend=OFFLOADS/v7-gate-closure-prechallenge-return-r22/aeneas-lean-formatter-unit-r26
+aspis=OFFLOADS/aspis-v7-root-sweep-20260909/AspisFormal
+lean=BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.32.0/bin/lean
 
 if [ -e "$output" ]; then
   echo "refusing to reuse replay output: $output" >&2

@@ -24,7 +24,7 @@ axiom core.option.Option.ok_or
   {T : Type} {E : Type} : Option T → E → Result (core.result.Result T E)
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}::eq]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -33,14 +33,14 @@ axiom aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq
   : aspis_core.field.QM31 → aspis_core.field.QM31 → Result Bool
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ZERO]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 715:4-715:24
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 715:4-715:24
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ZERO]
     Visibility: public -/
 @[rust_const "aspis_core::field::{aspis_core::field::QM31}::ZERO"]
 axiom aspis_core.field.QM31.ZERO : Result aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::add]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 742:4-742:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 742:4-742:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::add"]
@@ -50,7 +50,7 @@ axiom aspis_core.field.QM31.add
     aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::mul]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 775:4-775:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 775:4-775:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::mul"]
@@ -60,7 +60,7 @@ axiom aspis_core.field.QM31.mul
     aspis_core.field.QM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 852:4-852:54
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 852:4-852:54
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::from_le_bytes"]
@@ -68,7 +68,7 @@ axiom aspis_core.field.QM31.from_le_bytes
   : Slice Std.U8 → Result (Option aspis_core.field.QM31)
 
 /-- [aspis_statement::atomic_state_only_terminal::atomic_state_only_selected_unmasked_terminal_value_compiled_v3]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-statement/src/atomic_state_only_terminal.rs', lines 1237:0-1246:41
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-statement/src/atomic_state_only_terminal.rs', lines 1237:0-1246:41
     Name pattern: [aspis_statement::atomic_state_only_terminal::atomic_state_only_selected_unmasked_terminal_value_compiled_v3]
     Visibility: public -/
 @[rust_fun
@@ -84,7 +84,7 @@ axiom
     aspis_statement.state_only_terminal.StateOnlyTerminalError)
 
 /-- [aspis_statement::state_only_poseidon::successor_point]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-statement/src/state_only_poseidon.rs', lines 92:0-92:56
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-statement/src/state_only_poseidon.rs', lines 92:0-92:56
     Name pattern: [aspis_statement::state_only_poseidon::successor_point]
     Visibility: public -/
 @[rust_fun "aspis_statement::state_only_poseidon::successor_point"]
@@ -94,7 +94,7 @@ axiom aspis_statement.state_only_poseidon.successor_point
     10#usize)
 
 /-- [aspis_statement::state_only_poseidon::xor12_point]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-statement/src/state_only_poseidon.rs', lines 106:0-106:52
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-statement/src/state_only_poseidon.rs', lines 106:0-106:52
     Name pattern: [aspis_statement::state_only_poseidon::xor12_point]
     Visibility: public -/
 @[rust_fun "aspis_statement::state_only_poseidon::xor12_point"]

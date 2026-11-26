@@ -21,19 +21,19 @@ noncomputable section
 namespace V5TranscriptQGenerated
 
 /-- [aspis_core::transcript::DOM_SQUEEZE]
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 200:0-200:21
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 200:0-200:21
     Name pattern: [aspis_core::transcript::DOM_SQUEEZE] -/
 @[global_simps, irreducible, rust_const "aspis_core::transcript::DOM_SQUEEZE"]
 def aspis_core.transcript.DOM_SQUEEZE : Std.U8 := 1#u8
 
 /-- [aspis_core::transcript::DOM_ADVANCE]
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 201:0-201:21
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 201:0-201:21
     Name pattern: [aspis_core::transcript::DOM_ADVANCE] -/
 @[global_simps, irreducible, rust_const "aspis_core::transcript::DOM_ADVANCE"]
 def aspis_core.transcript.DOM_ADVANCE : Std.U8 := 2#u8
 
 /-- [aspis_core::transcript::CHALLENGE_RETRY_LIMIT]
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 206:0-206:36
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 206:0-206:36
     Name pattern: [aspis_core::transcript::CHALLENGE_RETRY_LIMIT]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -41,7 +41,7 @@ def aspis_core.transcript.DOM_ADVANCE : Std.U8 := 2#u8
 def aspis_core.transcript.CHALLENGE_RETRY_LIMIT : Std.U32 := 8#u32
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::squeeze_block]:
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 283:4-283:47
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 283:4-283:47
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::squeeze_block]
     Visibility: public -/
 @[rust_fun
@@ -65,7 +65,7 @@ def aspis_core.transcript.Transcript.squeeze_block
   ok (out, { self with state := a })
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]: loop body 1:
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 313:12-330:13
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 313:12-330:13
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -111,7 +111,7 @@ def aspis_core.transcript.Transcript.challenge_qm31_loop0_loop0.body
     else ok (cont (iter1, self1, block1, word_index2))
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]: loop 1:
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 313:12-330:13
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 313:12-330:13
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -130,7 +130,7 @@ def aspis_core.transcript.Transcript.challenge_qm31_loop0_loop0
     (iter, self, block, word_index)
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]: loop body 0:
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 311:8-345:5
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 311:8-345:5
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -169,7 +169,7 @@ def aspis_core.transcript.Transcript.challenge_qm31_loop0.body
       ok (done (self1, some (core.result.Result.Err ()), back im))
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]: loop 0:
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 311:8-345:5
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 311:8-345:5
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -191,7 +191,7 @@ def aspis_core.transcript.Transcript.challenge_qm31_loop0
     (iter, back, self, block, word_index)
 
 /-- [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]:
-    Source: '/Users/dominic/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 307:4-307:78
+    Source: 'OWNER_HOME/ZK-v5-accepted-combined-clean/crates/aspis-core/src/transcript.rs', lines 307:4-307:78
     Name pattern: [aspis_core::transcript::{aspis_core::transcript::Transcript}::challenge_qm31]
     Visibility: public -/
 @[rust_fun

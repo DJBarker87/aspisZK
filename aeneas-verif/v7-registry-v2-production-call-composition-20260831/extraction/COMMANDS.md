@@ -8,7 +8,7 @@ Paths identify the pinned tool binaries used for the frozen run.
 
 ```sh
 /usr/bin/time -v \
-  /home/dombarker/project-offloads/ZK-v5-formal/toolchains/charon/bin/charon \
+  OFFLOADS/ZK-v5-formal/toolchains/charon/bin/charon \
   cargo --preset aeneas --mir built --sysroot default \
   --start-from crate::v7_pair_forest_dispatch::reconstruct_asq8_statement_box_v1 \
   --start-from crate::v7_pair_forest_dispatch::emit_result_v1 \
@@ -24,7 +24,7 @@ Paths identify the pinned tool binaries used for the frozen run.
 
 ```sh
 /usr/bin/time -v \
-  /home/dombarker/project-offloads/v7-pure-debug-build-output-r2/aeneas-borrowfree-variantfn-namespace-r1 \
+  OFFLOADS/v7-pure-debug-build-output-r2/aeneas-borrowfree-variantfn-namespace-r1 \
   -sequential -no-progress-bar -abort-on-error -backend lean \
   -namespace V7PairForestProductionCodecsGenerated \
   -dest generated-codecs-02 \

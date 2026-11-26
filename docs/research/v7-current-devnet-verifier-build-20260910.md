@@ -33,7 +33,7 @@ and Pool CPI order are unchanged by this build capability.
 ## Build evidence
 
 The build ran on the NUC through Tailscale in the task-owned worktree
-`/home/dombarker/project-offloads/aspis-v7-devnet-current-573e0a26`, using
+`OFFLOADS/aspis-v7-devnet-current-573e0a26`, using
 Solana `cargo-build-sbf 2.3.0`, platform tools `v1.48`, offline dependencies,
 and two build jobs:
 

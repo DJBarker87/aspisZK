@@ -17,7 +17,7 @@ set_option maxRecDepth 3000
 namespace V5RelationLayoutGenerated
 
 /-- [aspis_core::sumcheck::SUMCHECK_COEFFICIENTS]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 18:0-18:38
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 18:0-18:38
     Name pattern: [aspis_core::sumcheck::SUMCHECK_COEFFICIENTS]
     Visibility: public -/
 @[global_simps, irreducible, rust_const

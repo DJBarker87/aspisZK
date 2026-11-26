@@ -5,7 +5,7 @@ Lean required an explicit source root for a source outside the backend cwd.
 Exact failed target `V7CallerCurrentReleaseR26.TypesExternal`: exit 1,
 0.39s, peak 803856KiB, swaps 0. Driver aggregate exit 1, 1.01s,
 peak 804176KiB, swaps 0. Remote log retained at
-`/home/dombarker/project-offloads/v7-r30-closure-20260930/replay-2d1646ee5.log`.
+`OFFLOADS/v7-r30-closure-20260930/replay-2d1646ee5.log`.
 
 Replacement driver supplies the generated/proof/staged module root with `-R`,
 asserts the actual cgroup limits, and records cgroup memory peak/events on exit.
@@ -61,7 +61,7 @@ manifest hashes, axioms prints, and cgroup evidence are retained in
 [the replay log](v7-r30-frozen-replay-d62c8dea4-20261001.log), SHA256
 `17a42183f98bc92fe9e15a84ff7e62d56312e594aadc2666283bfb2b96ce2552`.
 Remote workspace:
-`/home/dombarker/project-offloads/v7-r30-closure-20260930`, with successful
+`OFFLOADS/v7-r30-closure-20260930`, with successful
 compiled output in `replay-d62c8dea4` and original failed-driver evidence kept.
 
 The missing V7 source decoder/callback canonicality and terminal-relation chain

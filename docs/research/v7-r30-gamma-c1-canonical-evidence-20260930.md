@@ -1,7 +1,7 @@
 # V7 C1 gamma canonicality
 
 Source parent: `27b1b2d64`. Focused checks used Lean 4.32.0 on
-`dombarker@100.108.41.90`, the existing compiled cache, and independent
+`BUILD_USER@BUILD_HOST`, the existing compiled cache, and independent
 `systemd-run --user --scope` jobs with `MemoryHigh=7G`, `MemoryMax=8G`,
 `MemorySwapMax=0`. Each job invoked `check-r30-decoder-focused.sh` and thus
 `lake env lean -j1 -R` for only its named target.

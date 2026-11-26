@@ -17,14 +17,14 @@ set_option maxRecDepth 2048
 namespace V5ZeroUnchangedGenerated
 
 /-- [aspis_core::transcript::ChallengeSampleExhausted]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 227:0-227:35
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/transcript.rs', lines 227:0-227:35
     Name pattern: [aspis_core::transcript::ChallengeSampleExhausted]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::transcript::ChallengeSampleExhausted"]
 def aspis_core.transcript.ChallengeSampleExhausted := Unit
 
 /-- [aspis_core::statement_sumcheck::PaymentConstraintChallenges]
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/statement_sumcheck.rs', lines 26:0-26:38
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/statement_sumcheck.rs', lines 26:0-26:38
     Name pattern: [aspis_core::statement_sumcheck::PaymentConstraintChallenges]
     Visibility: public -/
 @[rust_type "aspis_core::statement_sumcheck::PaymentConstraintChallenges"]

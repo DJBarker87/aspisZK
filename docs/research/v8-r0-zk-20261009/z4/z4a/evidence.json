@@ -57,7 +57,7 @@
     {
       "target": "compile-0",
       "command": [
-        "/home/dombarker/.cargo/bin/rustc",
+        "BUILD_HOME/.cargo/bin/rustc",
         "--edition=2021",
         "--crate-name",
         "z4_core",
@@ -67,9 +67,9 @@
         "opt-level=3",
         "-C",
         "overflow-checks=yes",
-        "/home/dombarker/project-offloads/aspis-z4a-20261009/final-evidence/source/lib.rs",
+        "OFFLOADS/aspis-z4a-20261009/final-evidence/source/lib.rs",
         "-o",
-        "/home/dombarker/project-offloads/aspis-z4a-20261009/final-evidence/libz4_core.rlib"
+        "OFFLOADS/aspis-z4a-20261009/final-evidence/libz4_core.rlib"
       ],
       "exit_status": 0,
       "wall_seconds": 0.8880348990205675,
@@ -81,17 +81,17 @@
     {
       "target": "compile-1",
       "command": [
-        "/home/dombarker/.cargo/bin/rustc",
+        "BUILD_HOME/.cargo/bin/rustc",
         "--edition=2021",
         "-C",
         "opt-level=3",
         "-C",
         "overflow-checks=yes",
-        "/home/dombarker/project-offloads/aspis-z4a-20261009/docs/research/v8-r0-zk-20261009/z4/probe.rs",
+        "OFFLOADS/aspis-z4a-20261009/docs/research/v8-r0-zk-20261009/z4/probe.rs",
         "--extern",
-        "z4_core=/home/dombarker/project-offloads/aspis-z4a-20261009/final-evidence/libz4_core.rlib",
+        "z4_core=OFFLOADS/aspis-z4a-20261009/final-evidence/libz4_core.rlib",
         "-o",
-        "/home/dombarker/project-offloads/aspis-z4a-20261009/final-evidence/probe"
+        "OFFLOADS/aspis-z4a-20261009/final-evidence/probe"
       ],
       "exit_status": 0,
       "wall_seconds": 1.7269021709216759,
@@ -103,7 +103,7 @@
     {
       "target": "probe",
       "command": [
-        "/home/dombarker/project-offloads/aspis-z4a-20261009/final-evidence/probe",
+        "OFFLOADS/aspis-z4a-20261009/final-evidence/probe",
         "--all"
       ],
       "exit_status": 0,

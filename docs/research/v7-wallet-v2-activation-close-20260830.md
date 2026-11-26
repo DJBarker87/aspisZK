@@ -2,7 +2,7 @@
 
 ## Revision and scope
 
-- Repository/worktree: `/Users/dominic/ZK-v7`
+- Repository/worktree: `OWNER_HOME/ZK-v7`
 - Branch: `research/v7-wallet-v2-activation-close-20260830`
 - Frozen base: `76936a4f6b1f572307c32dc61c2c7e18565c789f`
 - Rust implementation/test commit: `cd432745` (`feat(wallet): add crash-safe V2 activation migration`)

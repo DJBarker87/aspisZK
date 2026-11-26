@@ -17,14 +17,14 @@ set_option maxRecDepth 2048
 namespace V5RowExpandGenerated
 
 /-- [aspis_core::field::P]
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 16:0-16:16
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 16:0-16:16
     Name pattern: [aspis_core::field::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_core::field::P"]
 def aspis_core.field.P : Std.U32 := 2147483647#u32
 
 /-- [aspis_core::field::reduce_u64]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 28:0-28:28
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 28:0-28:28
     Name pattern: [aspis_core::field::reduce_u64] -/
 @[rust_fun "aspis_core::field::reduce_u64"]
 def aspis_core.field.reduce_u64 (x : Std.U64) : Result Std.U32 := do
@@ -42,7 +42,7 @@ def aspis_core.field.reduce_u64 (x : Std.U64) : Result Std.U32 := do
   else ok x3
 
 /-- [aspis_core::field::{aspis_core::field::M31}::add]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 56:4-56:37
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 56:4-56:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::add"]
@@ -57,7 +57,7 @@ def aspis_core.field.M31.add
   else ok s
 
 /-- [aspis_core::field::{aspis_core::field::M31}::sub]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 62:4-62:37
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 62:4-62:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::sub"]
@@ -73,7 +73,7 @@ def aspis_core.field.M31.sub
   else ok s
 
 /-- [aspis_core::field::{aspis_core::field::M31}::mul]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 77:4-77:37
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 77:4-77:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::mul"]
@@ -88,7 +88,7 @@ def aspis_core.field.M31.mul
   ok i3
 
 /-- [aspis_core::field::{aspis_core::field::M31}::double]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 123:4-123:30
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 123:4-123:30
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::double]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::double"]
@@ -97,7 +97,7 @@ def aspis_core.field.M31.double
   aspis_core.field.M31.add self self
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::add]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 220:4-220:39
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 220:4-220:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::add"]
@@ -110,7 +110,7 @@ def aspis_core.field.CM31.add
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::sub]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 228:4-228:39
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 228:4-228:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::sub"]
@@ -123,7 +123,7 @@ def aspis_core.field.CM31.sub
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{impl core::ops::function::Fn<(aspis_core::field::CM31,), [aspis_core::field::M31; 3usize]> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure}::call]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 369:22-369:39
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 369:22-369:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure, (aspis_core::field::CM31), [aspis_core::field::M31; 3]>}::call] -/
 @[rust_fun
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure, (aspis_core::field::CM31), [aspis_core::field::M31; 3]>}::call"]
@@ -137,7 +137,7 @@ def
   ok (Array.make 3#usize [ tupled_args.a, tupled_args.b, m ])
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 368:4-368:35
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 368:4-368:35
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]
     Visibility: public -/
 @[rust_fun
@@ -159,7 +159,7 @@ def aspis_core.field.PreparedQm31Multiplier.new
   ok { components := (Array.make 3#usize [ a, a1, a2 ]) }
 
 /-- [aspis_core::field::mul_by_r]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 706:0-706:28
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 706:0-706:28
     Name pattern: [aspis_core::field::mul_by_r] -/
 @[rust_fun "aspis_core::field::mul_by_r"]
 def aspis_core.field.mul_by_r
@@ -171,7 +171,7 @@ def aspis_core.field.mul_by_r
   ok { a := m1, b := m3 }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{impl core::ops::function::Fn<([aspis_core::field::M31; 3usize], aspis_core::field::CM31), aspis_core::field::CM31> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure}::call]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 381:23-381:52
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 381:23-381:52
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure, ([aspis_core::field::M31; 3], aspis_core::field::CM31), aspis_core::field::CM31>}::call] -/
 @[rust_fun
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure, ([aspis_core::field::M31; 3], aspis_core::field::CM31), aspis_core::field::CM31>}::call"]
@@ -196,7 +196,7 @@ def
   ok { a := m4, b := m6 }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 380:4-380:39
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 380:4-380:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]
     Visibility: public -/
 @[rust_fun
@@ -226,7 +226,7 @@ def aspis_core.field.PreparedQm31Multiplier.mul
   ok { c0 := c2, c1 := c4 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ZERO]
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 715:4-715:24
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 715:4-715:24
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ZERO]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -235,7 +235,7 @@ def aspis_core.field.QM31.ZERO : aspis_core.field.QM31 :=
   { c0 := { a := 0#u32, b := 0#u32 }, c1 := { a := 0#u32, b := 0#u32 } }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ONE]
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 725:4-725:23
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 725:4-725:23
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ONE]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -244,7 +244,7 @@ def aspis_core.field.QM31.ONE : aspis_core.field.QM31 :=
   { c0 := { a := 1#u32, b := 0#u32 }, c1 := { a := 0#u32, b := 0#u32 } }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::sub]:
-    Source: '/Users/dominic/ZK-archive/crates/aspis-core/src/field.rs', lines 750:4-750:39
+    Source: 'OWNER_HOME/ZK-archive/crates/aspis-core/src/field.rs', lines 750:4-750:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::sub"]

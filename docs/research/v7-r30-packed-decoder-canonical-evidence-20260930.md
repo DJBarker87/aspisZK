@@ -4,7 +4,7 @@ Source parent: `67073b0d1` (production decoder scanner canonicality).
 Checked source SHA-256: `44ab712bbf2e1c2727d70ff11405f42e4a1db5de04dd62d2d3613138c1475f0b`.
 
 Focused target: `V7ProductionCallbacksR30PackedDecoderCanonical.lean`.
-Host: `dombarker@100.108.41.90`, pinned Lean **4.32.0** and existing R26/R29/R30 cache.
+Host: `BUILD_USER@BUILD_HOST`, pinned Lean **4.32.0** and existing R26/R29/R30 cache.
 Command: `systemd-run --user --scope -p MemoryHigh=7G -p MemoryMax=8G
 -p MemorySwapMax=0 bash .../check-r30-decoder-focused.sh
 67073b0d1+outer-working V7ProductionCallbacksR30PackedDecoderCanonical`.

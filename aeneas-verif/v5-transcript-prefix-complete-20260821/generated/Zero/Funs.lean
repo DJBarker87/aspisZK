@@ -21,7 +21,7 @@ noncomputable section
 namespace V5ZeroUnchangedGenerated
 
 /-- [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]: loop body 0:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 98:4-107:1
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 98:4-107:1
     Name pattern: [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -77,7 +77,7 @@ def aspis_core.state_only_sumcheck.begin_state_only_zerocheck_loop.body
       ok (done (r1, transcript1))
 
 /-- [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]: loop 0:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 98:4-107:1
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 98:4-107:1
     Name pattern: [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -102,7 +102,7 @@ def aspis_core.state_only_sumcheck.begin_state_only_zerocheck_loop
     (iter, back, transcript)
 
 /-- [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]:
-    Source: '/Users/dominic/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 80:0-82:66
+    Source: 'OWNER_HOME/ZK-transcript-closure-audit/crates/aspis-core/src/state_only_sumcheck.rs', lines 80:0-82:66
     Name pattern: [aspis_core::state_only_sumcheck::begin_state_only_zerocheck]
     Visibility: public -/
 @[rust_fun "aspis_core::state_only_sumcheck::begin_state_only_zerocheck"]

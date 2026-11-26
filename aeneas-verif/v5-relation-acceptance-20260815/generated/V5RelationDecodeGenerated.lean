@@ -57,21 +57,21 @@ axiom core.result.Result.ok
   {T : Type} {E : Type} : core.result.Result T E → Result (Option T)
 
 /-- [aspis_core::field::P]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 16:0-16:16
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 16:0-16:16
     Name pattern: [aspis_core::field::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_core::field::P"]
 def aspis_core.field.P : Std.U32 := 2147483647#u32
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::{aspis_core::field::M31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 178:4-178:55
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 178:4-178:55
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::from_le_bytes"]
@@ -83,7 +83,7 @@ def aspis_core.field.M31.from_le_bytes
   else ok (some v)
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -92,7 +92,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 338:4-338:54
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 338:4-338:54
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::from_le_bytes"]
@@ -140,7 +140,7 @@ def aspis_core.field.CM31.from_le_bytes
       aspis_core.field.CM31 residual
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]
@@ -149,7 +149,7 @@ structure aspis_core.field.QM31 where
   c1 : aspis_core.field.CM31
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 852:4-852:54
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 852:4-852:54
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::from_le_bytes"]
@@ -178,7 +178,7 @@ def aspis_core.field.QM31.from_le_bytes
       aspis_core.field.QM31 residual
 
 /-- [aspis_core::sumcheck::TensorWeightError]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 279:0-279:26
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 279:0-279:26
     Name pattern: [aspis_core::sumcheck::TensorWeightError]
     Visibility: public -/
 @[discriminant isize, rust_type "aspis_core::sumcheck::TensorWeightError"]

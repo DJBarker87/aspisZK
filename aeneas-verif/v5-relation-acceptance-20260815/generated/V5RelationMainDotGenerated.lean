@@ -29,21 +29,21 @@ axiom SharedAVec.Insts.CoreIterTraitsCollectIntoIteratorSharedATIter.into_iter
   {T : Type} (A : Type) : alloc.vec.Vec T → Result (core.slice.iter.Iter T)
 
 /-- [aspis_core::field::P]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 16:0-16:16
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 16:0-16:16
     Name pattern: [aspis_core::field::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_core::field::P"]
 def aspis_core.field.P : Std.U32 := 2147483647#u32
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::reduce_u64]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 28:0-28:28
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 28:0-28:28
     Name pattern: [aspis_core::field::reduce_u64] -/
 @[rust_fun "aspis_core::field::reduce_u64"]
 def aspis_core.field.reduce_u64 (x : Std.U64) : Result Std.U32 := do
@@ -61,7 +61,7 @@ def aspis_core.field.reduce_u64 (x : Std.U64) : Result Std.U32 := do
   else ok x3
 
 /-- [aspis_core::field::{aspis_core::field::M31}::add]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 56:4-56:37
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 56:4-56:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::add"]
@@ -76,7 +76,7 @@ def aspis_core.field.M31.add
   else ok s
 
 /-- [aspis_core::field::{aspis_core::field::M31}::sub]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 62:4-62:37
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 62:4-62:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::sub"]
@@ -92,7 +92,7 @@ def aspis_core.field.M31.sub
   else ok s
 
 /-- [aspis_core::field::{aspis_core::field::M31}::mul]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 77:4-77:37
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 77:4-77:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::mul"]
@@ -107,7 +107,7 @@ def aspis_core.field.M31.mul
   ok i3
 
 /-- [aspis_core::field::{aspis_core::field::M31}::double]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 123:4-123:30
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 123:4-123:30
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::double]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::double"]
@@ -116,7 +116,7 @@ def aspis_core.field.M31.double
   aspis_core.field.M31.add self self
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -125,7 +125,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::add]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 220:4-220:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 220:4-220:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::add"]
@@ -138,7 +138,7 @@ def aspis_core.field.CM31.add
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::sub]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 228:4-228:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 228:4-228:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::sub"]
@@ -151,7 +151,7 @@ def aspis_core.field.CM31.sub
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::mul]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 245:4-245:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 245:4-245:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::mul"]
@@ -170,7 +170,7 @@ def aspis_core.field.CM31.mul
   ok { a := m3, b := m5 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::square]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 258:4-258:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 258:4-258:31
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::square]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::square"]
@@ -184,7 +184,7 @@ def aspis_core.field.CM31.square
   ok { a := m2, b := m4 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::double]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 274:4-274:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 274:4-274:31
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::double]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::double"]
@@ -193,7 +193,7 @@ def aspis_core.field.CM31.double
   aspis_core.field.CM31.add self self
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]
@@ -202,7 +202,7 @@ structure aspis_core.field.QM31 where
   c1 : aspis_core.field.CM31
 
 /-- [aspis_core::field::mul_by_r]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 706:0-706:28
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 706:0-706:28
     Name pattern: [aspis_core::field::mul_by_r] -/
 @[rust_fun "aspis_core::field::mul_by_r"]
 def aspis_core.field.mul_by_r
@@ -214,7 +214,7 @@ def aspis_core.field.mul_by_r
   ok { a := m1, b := m3 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ZERO]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 715:4-715:24
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 715:4-715:24
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ZERO]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -223,7 +223,7 @@ def aspis_core.field.QM31.ZERO : aspis_core.field.QM31 :=
   { c0 := { a := 0#u32, b := 0#u32 }, c1 := { a := 0#u32, b := 0#u32 } }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::add]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 742:4-742:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 742:4-742:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::add"]
@@ -236,7 +236,7 @@ def aspis_core.field.QM31.add
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::sub]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 750:4-750:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 750:4-750:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::sub"]
@@ -249,7 +249,7 @@ def aspis_core.field.QM31.sub
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::mul]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 775:4-775:39
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 775:4-775:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::mul"]
@@ -269,7 +269,7 @@ def aspis_core.field.QM31.mul
   ok { c0 := c3, c1 := c5 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::square]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 789:4-789:31
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/field.rs', lines 789:4-789:31
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::square]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::square"]
@@ -284,7 +284,7 @@ def aspis_core.field.QM31.square
   ok { c0 := c1, c1 := c3 }
 
 /-- [aspis_core::sumcheck::WeightComponent]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 23:0-23:20
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 23:0-23:20
     Name pattern: [aspis_core::sumcheck::WeightComponent] -/
 @[discriminant isize, rust_type "aspis_core::sumcheck::WeightComponent"]
 inductive aspis_core.sumcheck.WeightComponent where
@@ -325,7 +325,7 @@ inductive aspis_core.sumcheck.WeightComponent where
   aspis_core.sumcheck.WeightComponent
 
 /-- [aspis_core::sumcheck::WeightAccumulator]
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 302:0-302:28
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 302:0-302:28
     Name pattern: [aspis_core::sumcheck::WeightAccumulator]
     Visibility: public -/
 @[rust_type "aspis_core::sumcheck::WeightAccumulator"]
@@ -334,7 +334,7 @@ structure aspis_core.sumcheck.WeightAccumulator where
   components : alloc.vec.Vec aspis_core.sumcheck.WeightComponent
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::weight_at]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 634:4-634:47
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 634:4-634:47
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::weight_at]
     Visibility: public -/
 @[rust_fun
@@ -345,7 +345,7 @@ axiom aspis_core.sumcheck.WeightAccumulator.weight_at
     aspis_core.field.QM31
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 1:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1340:24-1343:25
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1340:24-1343:25
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -371,7 +371,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0_loop0.body
   else ok (done sum)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 1:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1340:24-1343:25
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1340:24-1343:25
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -389,7 +389,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0_loop0
     (sum, index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 2:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1356:24-1361:25
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1356:24-1361:25
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -419,7 +419,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0_loop1.body
   else ok (done sum)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 2:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1356:24-1361:25
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1356:24-1361:25
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -437,7 +437,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0_loop1
     (sum, index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 0:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1306:12-1369:13
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1306:12-1369:13
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -564,7 +564,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0.body
     | aspis_core.sumcheck.WeightComponent.Grouped128x16 _ _ _ => fail panic
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 0:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1306:12-1369:13
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1306:12-1369:13
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -580,7 +580,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0
     (iter, total)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 3:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -607,7 +607,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop1.body
   else ok (done sum)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 3:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -624,7 +624,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop1
     (sum, index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 4:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -651,7 +651,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop2.body
   else ok (done sum)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 4:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -668,7 +668,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop2
     (sum, index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]:
-    Source: '/Users/dominic/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1302:4-1302:46
+    Source: 'OWNER_HOME/ZK-relation-acceptance/crates/aspis-core/src/sumcheck.rs', lines 1302:4-1302:46
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_fun

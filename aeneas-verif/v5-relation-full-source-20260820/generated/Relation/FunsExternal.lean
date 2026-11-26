@@ -149,7 +149,7 @@ def core.result.Result.ok
 end V5RelationFullExternalLegacy
 
 /-- [aspis_core::circle::double_x]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/circle.rs', lines 69:0-69:32
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/circle.rs', lines 69:0-69:32
     Name pattern: [aspis_core::circle::double_x]
     Visibility: public -/
 @[rust_fun "aspis_core::circle::double_x"]
@@ -158,7 +158,7 @@ noncomputable def aspis_core.circle.double_x
   V5RelationLinkedGenerated.aspis_core.circle.double_x
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1223:4-1223:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1223:4-1223:39
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold]
     Visibility: public -/
 @[rust_fun
@@ -173,7 +173,7 @@ noncomputable def aspis_core.sumcheck.WeightAccumulator.fold
   ok (relationWeightFromLinked folded)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1302:4-1302:46
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1302:4-1302:46
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_fun

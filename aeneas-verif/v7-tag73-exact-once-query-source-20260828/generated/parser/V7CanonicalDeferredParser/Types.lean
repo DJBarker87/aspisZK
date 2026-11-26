@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace V7CanonicalDeferredParserGenerated
 
 /-- [aspis_core::v6_onefold::V6WireError]
-    Source: '/home/dombarker/project-offloads/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v6_onefold.rs', lines 73:0-73:20
+    Source: 'OFFLOADS/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v6_onefold.rs', lines 73:0-73:20
     Name pattern: [aspis_core::v6_onefold::V6WireError]
     Visibility: public -/
 @[discriminant isize, rust_type "aspis_core::v6_onefold::V6WireError"]
@@ -28,7 +28,7 @@ inductive aspis_core.v6_onefold.V6WireError where
 | FriMismatch : aspis_core.v6_onefold.V6WireError
 
 /-- [aspis_core::v7_fixed_canonical_audit::V7CanonicalFixedFieldReader]
-    Source: '/home/dombarker/project-offloads/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 41:0-41:49
+    Source: 'OFFLOADS/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 41:0-41:49
     Name pattern: [aspis_core::v7_fixed_canonical_audit::V7CanonicalFixedFieldReader] -/
 @[rust_type
   "aspis_core::v7_fixed_canonical_audit::V7CanonicalFixedFieldReader"]
@@ -37,7 +37,7 @@ structure aspis_core.v7_fixed_canonical_audit.V7CanonicalFixedFieldReader where
   ordinal : Std.Usize
 
 /-- [aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire]
-    Source: '/home/dombarker/project-offloads/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 85:0-85:37
+    Source: 'OFFLOADS/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 85:0-85:37
     Name pattern: [aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire]
     Visibility: public -/
 @[rust_type "aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire"]
@@ -51,7 +51,7 @@ structure aspis_core.v7_fixed_canonical_audit.V7CanonicalOneFoldWire where
   c2_frontier : Slice Std.U8
 
 /-- [aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure#2]
-    Source: '/home/dombarker/project-offloads/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 148:25-148:28
+    Source: 'OFFLOADS/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 148:25-148:28
     Name pattern: [aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure#2] -/
 @[reducible, rust_type
   "aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure#2"]
@@ -60,7 +60,7 @@ def aspis_core.v7_fixed_canonical_audit.V7CanonicalOneFoldWire.parse_deferred_qu
 Unit
 
 /-- [aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure#1]
-    Source: '/home/dombarker/project-offloads/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 145:48-145:51
+    Source: 'OFFLOADS/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 145:48-145:51
     Name pattern: [aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure#1] -/
 @[reducible, rust_type
   "aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure#1"]
@@ -69,7 +69,7 @@ def aspis_core.v7_fixed_canonical_audit.V7CanonicalOneFoldWire.parse_deferred_qu
 Unit
 
 /-- [aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure]
-    Source: '/home/dombarker/project-offloads/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 144:48-144:51
+    Source: 'OFFLOADS/ZK-v7-tag73-exact-once-formal-20260828/crates/aspis-core/src/v7_fixed_canonical_audit.rs', lines 144:48-144:51
     Name pattern: [aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure] -/
 @[reducible, rust_type
   "aspis_core::v7_fixed_canonical_audit::{aspis_core::v7_fixed_canonical_audit::V7CanonicalOneFoldWire<'a>}::parse_deferred_query_canonicality::closure"]

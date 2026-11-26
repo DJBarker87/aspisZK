@@ -18,14 +18,14 @@ set_option maxRecDepth 4000
 namespace V5RelationLinkedGenerated
 
 /-- [aspis_core::field::M31]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 20:0-20:14
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 20:0-20:14
     Name pattern: [aspis_core::field::M31]
     Visibility: public -/
 @[reducible, rust_type "aspis_core::field::M31"]
 def aspis_core.field.M31 := Std.U32
 
 /-- [aspis_core::field::CM31]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 194:0-194:15
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 194:0-194:15
     Name pattern: [aspis_core::field::CM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::CM31"]
@@ -34,7 +34,7 @@ structure aspis_core.field.CM31 where
   b : aspis_core.field.M31
 
 /-- [aspis_core::field::QM31]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 352:0-352:15
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 352:0-352:15
     Name pattern: [aspis_core::field::QM31]
     Visibility: public -/
 @[rust_type "aspis_core::field::QM31"]
@@ -43,7 +43,7 @@ structure aspis_core.field.QM31 where
   c1 : aspis_core.field.CM31
 
 /-- [aspis_core::circle::SecureCirclePoint]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/circle.rs', lines 11:0-11:28
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/circle.rs', lines 11:0-11:28
     Name pattern: [aspis_core::circle::SecureCirclePoint]
     Visibility: public -/
 @[rust_type "aspis_core::circle::SecureCirclePoint"]
@@ -52,7 +52,7 @@ structure aspis_core.circle.SecureCirclePoint where
   y : aspis_core.field.QM31
 
 /-- [aspis_core::field::PreparedQm31Multiplier]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 362:0-362:33
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 362:0-362:33
     Name pattern: [aspis_core::field::PreparedQm31Multiplier]
     Visibility: public -/
 @[rust_type "aspis_core::field::PreparedQm31Multiplier"]
@@ -60,28 +60,28 @@ structure aspis_core.field.PreparedQm31Multiplier where
   components : Array (Array aspis_core.field.M31 3#usize) 3#usize
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 369:22-369:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 369:22-369:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure] -/
 @[reducible, rust_type
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure"]
 def aspis_core.field.PreparedQm31Multiplier.new.closure := Unit
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 381:23-381:52
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 381:23-381:52
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure] -/
 @[reducible, rust_type
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure"]
 def aspis_core.field.PreparedQm31Multiplier.mul.closure := Unit
 
 /-- [aspis_core::field::qm31_from_karatsuba_channel_sums::closure]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 402:22-402:42
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 402:22-402:42
     Name pattern: [aspis_core::field::qm31_from_karatsuba_channel_sums::closure] -/
 @[reducible, rust_type
   "aspis_core::field::qm31_from_karatsuba_channel_sums::closure"]
 def aspis_core.field.qm31_from_karatsuba_channel_sums.closure := Unit
 
 /-- [aspis_core::sumcheck::WeightComponent]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 23:0-23:20
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 23:0-23:20
     Name pattern: [aspis_core::sumcheck::WeightComponent] -/
 @[discriminant isize, rust_type "aspis_core::sumcheck::WeightComponent"]
 inductive aspis_core.sumcheck.WeightComponent where
@@ -122,7 +122,7 @@ inductive aspis_core.sumcheck.WeightComponent where
   aspis_core.sumcheck.WeightComponent
 
 /-- [aspis_core::sumcheck::TensorWeightError]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 279:0-279:26
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 279:0-279:26
     Name pattern: [aspis_core::sumcheck::TensorWeightError]
     Visibility: public -/
 @[discriminant isize, rust_type "aspis_core::sumcheck::TensorWeightError"]
@@ -137,7 +137,7 @@ inductive aspis_core.sumcheck.TensorWeightError where
 | Grouped128x16LogLength : aspis_core.sumcheck.TensorWeightError
 
 /-- [aspis_core::sumcheck::WeightAccumulator]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 302:0-302:28
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 302:0-302:28
     Name pattern: [aspis_core::sumcheck::WeightAccumulator]
     Visibility: public -/
 @[rust_type "aspis_core::sumcheck::WeightAccumulator"]

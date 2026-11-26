@@ -44,8 +44,8 @@ fi
 export CARGO_BUILD_JOBS=1
 export CARGO_NET_OFFLINE=true
 export NO_DNA=1
-export RUSTUP_HOME=/home/dombarker/.rustup
-export PATH="/home/dombarker/.cargo/bin:$AGAVE_BIN_DIR:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export RUSTUP_HOME=BUILD_HOME/.rustup
+export PATH="BUILD_HOME/.cargo/bin:$AGAVE_BIN_DIR:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 printf '%s\n' "$CARGO_TARGET_DIR" >"$OUTPUT_DIR/cargo-target-source.txt"
 
 cd "$REPO_ROOT"

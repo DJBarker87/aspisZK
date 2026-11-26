@@ -41,14 +41,14 @@ impl_def core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator (T :
 }
 
 /-- [aspis_core::field::P]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 16:0-16:16
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 16:0-16:16
     Name pattern: [aspis_core::field::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_core::field::P"]
 def aspis_core.field.P : Std.U32 := 2147483647#u32
 
 /-- [aspis_core::field::{aspis_core::field::M31}::add]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 56:4-56:37
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 56:4-56:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::add"]
@@ -63,7 +63,7 @@ def aspis_core.field.M31.add
   else ok s
 
 /-- [aspis_core::field::{aspis_core::field::M31}::double]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 123:4-123:30
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 123:4-123:30
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::double]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::double"]
@@ -72,7 +72,7 @@ def aspis_core.field.M31.double
   aspis_core.field.M31.add self self
 
 /-- [aspis_core::field::{aspis_core::field::M31}::sub]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 62:4-62:37
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 62:4-62:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::sub"]
@@ -88,7 +88,7 @@ def aspis_core.field.M31.sub
   else ok s
 
 /-- [aspis_core::field::mul_by_r]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 706:0-706:28
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 706:0-706:28
     Name pattern: [aspis_core::field::mul_by_r] -/
 @[rust_fun "aspis_core::field::mul_by_r"]
 def aspis_core.field.mul_by_r
@@ -100,7 +100,7 @@ def aspis_core.field.mul_by_r
   ok { a := m1, b := m3 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::add]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 220:4-220:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 220:4-220:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::add"]
@@ -113,7 +113,7 @@ def aspis_core.field.CM31.add
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::double]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 274:4-274:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 274:4-274:31
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::double]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::double"]
@@ -122,7 +122,7 @@ def aspis_core.field.CM31.double
   aspis_core.field.CM31.add self self
 
 /-- [aspis_core::field::reduce_u64]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 28:0-28:28
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 28:0-28:28
     Name pattern: [aspis_core::field::reduce_u64] -/
 @[rust_fun "aspis_core::field::reduce_u64"]
 def aspis_core.field.reduce_u64 (x : Std.U64) : Result Std.U32 := do
@@ -140,7 +140,7 @@ def aspis_core.field.reduce_u64 (x : Std.U64) : Result Std.U32 := do
   else ok x3
 
 /-- [aspis_core::field::{aspis_core::field::M31}::mul]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 77:4-77:37
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 77:4-77:37
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::mul"]
@@ -155,7 +155,7 @@ def aspis_core.field.M31.mul
   ok i3
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::square]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 258:4-258:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 258:4-258:31
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::square]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::square"]
@@ -169,7 +169,7 @@ def aspis_core.field.CM31.square
   ok { a := m2, b := m4 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::mul]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 245:4-245:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 245:4-245:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::mul"]
@@ -188,7 +188,7 @@ def aspis_core.field.CM31.mul
   ok { a := m3, b := m5 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::square]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 789:4-789:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 789:4-789:31
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::square]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::square"]
@@ -203,7 +203,7 @@ def aspis_core.field.QM31.square
   ok { c0 := c1, c1 := c3 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::sub]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 228:4-228:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 228:4-228:39
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::sub"]
@@ -216,7 +216,7 @@ def aspis_core.field.CM31.sub
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::sub]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 750:4-750:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 750:4-750:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::sub]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::sub"]
@@ -229,7 +229,7 @@ def aspis_core.field.QM31.sub
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::add]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 742:4-742:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 742:4-742:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::add]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::add"]
@@ -242,7 +242,7 @@ def aspis_core.field.QM31.add
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ONE]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 725:4-725:23
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 725:4-725:23
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ONE]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -251,7 +251,7 @@ def aspis_core.field.QM31.ONE : aspis_core.field.QM31 :=
   { c0 := { a := 1#u32, b := 0#u32 }, c1 := { a := 0#u32, b := 0#u32 } }
 
 /-- [aspis_core::circle::double_x]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/circle.rs', lines 69:0-69:32
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/circle.rs', lines 69:0-69:32
     Name pattern: [aspis_core::circle::double_x]
     Visibility: public -/
 @[rust_fun "aspis_core::circle::double_x"]
@@ -262,7 +262,7 @@ def aspis_core.circle.double_x
   aspis_core.field.QM31.sub q aspis_core.field.QM31.ONE
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::M31> for aspis_core::field::M31}::eq]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 19:22-19:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 19:22-19:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::M31, aspis_core::field::M31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -274,7 +274,7 @@ def aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq
   ok (self = other)
 
 /-- [aspis_core::field::{aspis_core::field::M31}::reduce_u64]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 95:4-95:40
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 95:4-95:40
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::reduce_u64]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::reduce_u64"]
@@ -284,7 +284,7 @@ def aspis_core.field.M31.reduce_u64
   ok i
 
 /-- [aspis_core::field::{aspis_core::field::M31}::half]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 131:4-131:28
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 131:4-131:28
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::half]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::half"]
@@ -303,7 +303,7 @@ def aspis_core.field.M31.half
     ok i5
 
 /-- [aspis_core::field::{aspis_core::field::M31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 178:4-178:55
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 178:4-178:55
     Name pattern: [aspis_core::field::{aspis_core::field::M31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::M31}::from_le_bytes"]
@@ -315,7 +315,7 @@ def aspis_core.field.M31.from_le_bytes
   else ok (some v)
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::CM31> for aspis_core::field::CM31}::eq]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 193:22-193:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 193:22-193:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::CM31, aspis_core::field::CM31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -330,7 +330,7 @@ def aspis_core.field.CM31.Insts.CoreCmpPartialEqCM31.eq
   else ok false
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::mul_m31]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 266:4-266:42
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 266:4-266:42
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::mul_m31]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::mul_m31"]
@@ -343,7 +343,7 @@ def aspis_core.field.CM31.mul_m31
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::half]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 279:4-279:29
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 279:4-279:29
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::half]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::half"]
@@ -354,7 +354,7 @@ def aspis_core.field.CM31.half
   ok { a := m, b := m1 }
 
 /-- [aspis_core::field::{aspis_core::field::CM31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 338:4-338:54
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 338:4-338:54
     Name pattern: [aspis_core::field::{aspis_core::field::CM31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::CM31}::from_le_bytes"]
@@ -402,7 +402,7 @@ def aspis_core.field.CM31.from_le_bytes
       aspis_core.field.CM31 residual
 
 /-- [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}::eq]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [aspis_core::field::{core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -418,7 +418,7 @@ def aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq
   else ok false
 
 /-- Trait implementation: [aspis_core::field::{impl core::cmp::PartialEq<aspis_core::field::QM31> for aspis_core::field::QM31}]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 351:22-351:31
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 351:22-351:31
     Name pattern: [core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<aspis_core::field::QM31, aspis_core::field::QM31>"]
@@ -430,7 +430,7 @@ impl_def aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31 : core.cmp.PartialEq
 }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{impl core::ops::function::Fn<(aspis_core::field::CM31,), [aspis_core::field::M31; 3usize]> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure}::call]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 369:22-369:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 369:22-369:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure, (aspis_core::field::CM31), [aspis_core::field::M31; 3]>}::call] -/
 @[rust_fun
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new::closure, (aspis_core::field::CM31), [aspis_core::field::M31; 3]>}::call"]
@@ -444,7 +444,7 @@ def
   ok (Array.make 3#usize [ tupled_args.a, tupled_args.b, m ])
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 368:4-368:35
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 368:4-368:35
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new]
     Visibility: public -/
 @[rust_fun
@@ -466,7 +466,7 @@ def aspis_core.field.PreparedQm31Multiplier.new
   ok { components := (Array.make 3#usize [ a, a1, a2 ]) }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{impl core::ops::function::Fn<([aspis_core::field::M31; 3usize], aspis_core::field::CM31), aspis_core::field::CM31> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure}::call]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 381:23-381:52
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 381:23-381:52
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure, ([aspis_core::field::M31; 3], aspis_core::field::CM31), aspis_core::field::CM31>}::call] -/
 @[rust_fun
   "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::{core::ops::function::Fn<aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul::closure, ([aspis_core::field::M31; 3], aspis_core::field::CM31), aspis_core::field::CM31>}::call"]
@@ -491,7 +491,7 @@ def
   ok { a := m4, b := m6 }
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 380:4-380:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 380:4-380:39
     Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]
     Visibility: public -/
 @[rust_fun
@@ -521,7 +521,7 @@ def aspis_core.field.PreparedQm31Multiplier.mul
   ok { c0 := c2, c1 := c4 }
 
 /-- [aspis_core::field::qm31_from_karatsuba_channel_sums::{impl core::ops::function::Fn<([u64; 3usize],), aspis_core::field::CM31> for aspis_core::field::qm31_from_karatsuba_channel_sums::closure}::call]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 402:22-402:42
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 402:22-402:42
     Name pattern: [aspis_core::field::qm31_from_karatsuba_channel_sums::{core::ops::function::Fn<aspis_core::field::qm31_from_karatsuba_channel_sums::closure, ([u64; 3]), aspis_core::field::CM31>}::call] -/
 @[rust_fun
   "aspis_core::field::qm31_from_karatsuba_channel_sums::{core::ops::function::Fn<aspis_core::field::qm31_from_karatsuba_channel_sums::closure, ([u64; 3]), aspis_core::field::CM31>}::call"]
@@ -543,7 +543,7 @@ def
   ok { a := m, b := m4 }
 
 /-- [aspis_core::field::qm31_from_karatsuba_channel_sums]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 401:0-401:64
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 401:0-401:64
     Name pattern: [aspis_core::field::qm31_from_karatsuba_channel_sums] -/
 @[rust_fun "aspis_core::field::qm31_from_karatsuba_channel_sums"]
 def aspis_core.field.qm31_from_karatsuba_channel_sums
@@ -569,7 +569,7 @@ def aspis_core.field.qm31_from_karatsuba_channel_sums
   ok { c0 := c1, c1 := c3 }
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop body 2:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 557:12-560:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 557:12-560:13
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -604,7 +604,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0_loop0_loop0.body
     ok (cont (iter1, a5))
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop 2:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 557:12-560:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 557:12-560:13
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -623,7 +623,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0_loop0_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop body 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 556:8-561:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 556:8-561:9
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -648,7 +648,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0_loop0.body
     ok (cont (iter1, sums1))
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 556:8-561:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 556:8-561:9
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -666,7 +666,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 541:4-562:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 541:4-562:5
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -699,7 +699,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0.body
     ok (cont (iter1, sums1))
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 541:4-562:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 541:4-562:5
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -717,7 +717,7 @@ def aspis_core.field.qm31_sum_products2_prepared_loop0
     (iter, sums)
 
 /-- [aspis_core::field::qm31_sum_products2_prepared]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 539:0-539:97
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 539:0-539:97
     Name pattern: [aspis_core::field::qm31_sum_products2_prepared]
     Visibility: public -/
 @[rust_fun "aspis_core::field::qm31_sum_products2_prepared"]
@@ -734,7 +734,7 @@ def aspis_core.field.qm31_sum_products2_prepared
   aspis_core.field.qm31_from_karatsuba_channel_sums sums1
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::ZERO]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 715:4-715:24
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 715:4-715:24
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::ZERO]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -743,7 +743,7 @@ def aspis_core.field.QM31.ZERO : aspis_core.field.QM31 :=
   { c0 := { a := 0#u32, b := 0#u32 }, c1 := { a := 0#u32, b := 0#u32 } }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::half]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 766:4-766:29
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 766:4-766:29
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::half]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::half"]
@@ -754,7 +754,7 @@ def aspis_core.field.QM31.half
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::mul]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 775:4-775:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 775:4-775:39
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::mul]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::mul"]
@@ -774,7 +774,7 @@ def aspis_core.field.QM31.mul
   ok { c0 := c3, c1 := c5 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::mul_m31]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 809:4-809:42
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 809:4-809:42
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::mul_m31]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::mul_m31"]
@@ -787,7 +787,7 @@ def aspis_core.field.QM31.mul_m31
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 852:4-852:54
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/field.rs', lines 852:4-852:54
     Name pattern: [aspis_core::field::{aspis_core::field::QM31}::from_le_bytes]
     Visibility: public -/
 @[rust_fun "aspis_core::field::{aspis_core::field::QM31}::from_le_bytes"]
@@ -816,7 +816,7 @@ def aspis_core.field.QM31.from_le_bytes
       aspis_core.field.QM31 residual
 
 /-- [aspis_core::sumcheck::SUMCHECK_COEFFICIENTS]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 18:0-18:38
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 18:0-18:38
     Name pattern: [aspis_core::sumcheck::SUMCHECK_COEFFICIENTS]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -824,7 +824,7 @@ def aspis_core.field.QM31.from_le_bytes
 def aspis_core.sumcheck.SUMCHECK_COEFFICIENTS : Std.Usize := 7#usize
 
 /-- [aspis_core::sumcheck::sum_selected_binary_basis]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 104:4-109:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 104:4-109:5
     Name pattern: [aspis_core::sumcheck::sum_selected_binary_basis] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::sum_selected_binary_basis"]
 def aspis_core.sumcheck.sum_selected_binary_basis_loop.body
@@ -849,7 +849,7 @@ def aspis_core.sumcheck.sum_selected_binary_basis_loop.body
   else ok (done partial1)
 
 /-- [aspis_core::sumcheck::sum_selected_binary_basis]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 104:4-109:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 104:4-109:5
     Name pattern: [aspis_core::sumcheck::sum_selected_binary_basis] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::sum_selected_binary_basis"]
 def aspis_core.sumcheck.sum_selected_binary_basis_loop
@@ -864,7 +864,7 @@ def aspis_core.sumcheck.sum_selected_binary_basis_loop
     (partial1, low)
 
 /-- [aspis_core::sumcheck::sum_selected_binary_basis]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 101:0-101:81
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 101:0-101:81
     Name pattern: [aspis_core::sumcheck::sum_selected_binary_basis] -/
 @[reducible, rust_fun "aspis_core::sumcheck::sum_selected_binary_basis"]
 def aspis_core.sumcheck.sum_selected_binary_basis
@@ -876,7 +876,7 @@ def aspis_core.sumcheck.sum_selected_binary_basis
     aspis_core.field.QM31.ZERO 0#usize
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks::CROSS_POSITIONS]
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 136:4-136:30
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 136:4-136:30
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks::CROSS_POSITIONS] -/
 @[global_simps, irreducible, rust_const
   "aspis_core::sumcheck::fold_binary_low_masks::CROSS_POSITIONS"]
@@ -884,7 +884,7 @@ def aspis_core.sumcheck.fold_binary_low_masks.CROSS_POSITIONS : Std.U16 :=
   61152#u16
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 123:4-132:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 123:4-132:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop0.body
@@ -913,7 +913,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop0.body
   else ok (done (selected, needs_total))
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 123:4-132:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 123:4-132:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop0
@@ -928,7 +928,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop0
     (selected, needs_total, mask_index)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop body 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 144:4-157:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 144:4-157:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop1.body
@@ -966,7 +966,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop1.body
   else ok (done basis)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 144:4-157:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 144:4-157:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop1
@@ -981,7 +981,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop1
     (basis, low)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop body 2:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 163:12-166:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 163:12-166:13
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop2.body
@@ -999,7 +999,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop2.body
   else ok (done total)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop 2:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 163:12-166:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 163:12-166:13
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop2
@@ -1013,7 +1013,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop2
     (total, low)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop body 3:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop3.body
@@ -1051,7 +1051,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop3.body
   else ok (done values)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop 3:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop3
@@ -1067,7 +1067,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop3
     (values, mask_index)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop body 4:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 172:12-176:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 172:12-176:13
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop4.body
@@ -1089,7 +1089,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop4.body
   else ok (done (alpha0_total, alpha1_total))
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop 4:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 172:12-176:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 172:12-176:13
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop4
@@ -1106,7 +1106,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop4
     (alpha0_total, alpha1_total, slot)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop body 5:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop5.body
@@ -1144,7 +1144,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop5.body
   else ok (done values)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop 5:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop5
@@ -1160,7 +1160,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop5
     (values, mask_index)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop body 6:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop6.body
@@ -1198,7 +1198,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop6.body
   else ok (done values)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]: loop 6:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 185:4-193:5
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks_loop6
@@ -1214,7 +1214,7 @@ def aspis_core.sumcheck.fold_binary_low_masks_loop6
     (values, mask_index)
 
 /-- [aspis_core::sumcheck::fold_binary_low_masks]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 114:0-114:86
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 114:0-114:86
     Name pattern: [aspis_core::sumcheck::fold_binary_low_masks] -/
 @[rust_fun "aspis_core::sumcheck::fold_binary_low_masks"]
 def aspis_core.sumcheck.fold_binary_low_masks
@@ -1280,7 +1280,7 @@ def aspis_core.sumcheck.fold_binary_low_masks
       aspis_core.field.QM31.ZERO values 0#usize
 
 /-- [aspis_core::sumcheck::fold_group_tuple]: loop body 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 234:4-242:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 234:4-242:5
     Name pattern: [aspis_core::sumcheck::fold_group_tuple] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_group_tuple"]
 def aspis_core.sumcheck.fold_group_tuple_loop0_loop0.body
@@ -1319,7 +1319,7 @@ def aspis_core.sumcheck.fold_group_tuple_loop0_loop0.body
     ok (cont (iter1, folded1))
 
 /-- [aspis_core::sumcheck::fold_group_tuple]: loop 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 234:4-242:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 234:4-242:5
     Name pattern: [aspis_core::sumcheck::fold_group_tuple] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_group_tuple"]
 def aspis_core.sumcheck.fold_group_tuple_loop0_loop0
@@ -1338,7 +1338,7 @@ def aspis_core.sumcheck.fold_group_tuple_loop0_loop0
     (iter, folded)
 
 /-- [aspis_core::sumcheck::fold_group_tuple]: loop body 2:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 218:8-220:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 218:8-220:9
     Name pattern: [aspis_core::sumcheck::fold_group_tuple] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_group_tuple"]
 def aspis_core.sumcheck.fold_group_tuple_loop0_loop1.body
@@ -1357,7 +1357,7 @@ def aspis_core.sumcheck.fold_group_tuple_loop0_loop1.body
   else ok (done position)
 
 /-- [aspis_core::sumcheck::fold_group_tuple]: loop 2:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 218:8-220:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 218:8-220:9
     Name pattern: [aspis_core::sumcheck::fold_group_tuple] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_group_tuple"]
 def aspis_core.sumcheck.fold_group_tuple_loop0_loop1
@@ -1371,7 +1371,7 @@ def aspis_core.sumcheck.fold_group_tuple_loop0_loop1
     position
 
 /-- [aspis_core::sumcheck::fold_group_tuple]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 215:4-244:1
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 215:4-244:1
     Name pattern: [aspis_core::sumcheck::fold_group_tuple] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_group_tuple"]
 def aspis_core.sumcheck.fold_group_tuple_loop0.body
@@ -1423,7 +1423,7 @@ def aspis_core.sumcheck.fold_group_tuple_loop0.body
       ok (cont (iter1, a, a1, a2, a3, unique_len1))
 
 /-- [aspis_core::sumcheck::fold_group_tuple]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 215:4-244:1
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 215:4-244:1
     Name pattern: [aspis_core::sumcheck::fold_group_tuple] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_group_tuple"]
 def aspis_core.sumcheck.fold_group_tuple_loop0
@@ -1444,7 +1444,7 @@ def aspis_core.sumcheck.fold_group_tuple_loop0
     (iter, unique_groups, coefficients, counts, first_slots, unique_len)
 
 /-- [aspis_core::sumcheck::fold_group_tuple]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 201:0-207:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 201:0-207:9
     Name pattern: [aspis_core::sumcheck::fold_group_tuple] -/
 @[rust_fun "aspis_core::sumcheck::fold_group_tuple"]
 def aspis_core.sumcheck.fold_group_tuple
@@ -1463,7 +1463,7 @@ def aspis_core.sumcheck.fold_group_tuple
     unique_groups coefficients counts first_slots 0#usize
 
 /-- [aspis_core::sumcheck::fold_grouped_rows]: loop body 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 266:8-268:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 266:8-268:9
     Name pattern: [aspis_core::sumcheck::fold_grouped_rows] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_grouped_rows"]
 def aspis_core.sumcheck.fold_grouped_rows_loop0_loop0.body
@@ -1487,7 +1487,7 @@ def aspis_core.sumcheck.fold_grouped_rows_loop0_loop0.body
   else ok (done group)
 
 /-- [aspis_core::sumcheck::fold_grouped_rows]: loop 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 266:8-268:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 266:8-268:9
     Name pattern: [aspis_core::sumcheck::fold_grouped_rows] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_grouped_rows"]
 def aspis_core.sumcheck.fold_grouped_rows_loop0_loop0
@@ -1501,7 +1501,7 @@ def aspis_core.sumcheck.fold_grouped_rows_loop0_loop0
     group
 
 /-- [aspis_core::sumcheck::fold_grouped_rows]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 263:4-274:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 263:4-274:5
     Name pattern: [aspis_core::sumcheck::fold_grouped_rows] -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::fold_grouped_rows"]
 def aspis_core.sumcheck.fold_grouped_rows_loop0.body
@@ -1547,7 +1547,7 @@ def aspis_core.sumcheck.fold_grouped_rows_loop0.body
     ok (cont (iter1, tuples1, folded_groups1, folded_values1))
 
 /-- [aspis_core::sumcheck::fold_grouped_rows]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 263:4-274:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 263:4-274:5
     Name pattern: [aspis_core::sumcheck::fold_grouped_rows] -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::fold_grouped_rows"]
 def aspis_core.sumcheck.fold_grouped_rows_loop0
@@ -1566,7 +1566,7 @@ def aspis_core.sumcheck.fold_grouped_rows_loop0
     (iter, tuples, folded_groups, folded_values)
 
 /-- [aspis_core::sumcheck::fold_grouped_rows]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 250:0-256:25
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 250:0-256:25
     Name pattern: [aspis_core::sumcheck::fold_grouped_rows] -/
 @[rust_fun "aspis_core::sumcheck::fold_grouped_rows"]
 def aspis_core.sumcheck.fold_grouped_rows
@@ -1586,7 +1586,7 @@ def aspis_core.sumcheck.fold_grouped_rows
     alpha3 tuples folded_groups folded_values
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_tensor_factors]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 369:4-373:38
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 369:4-373:38
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_tensor_factors]
     Visibility: public -/
 @[rust_fun
@@ -1611,7 +1611,7 @@ def aspis_core.sumcheck.WeightAccumulator.add_tensor_factors
     ok (core.result.Result.Ok (), { self with components := v })
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_circle_tensor]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 610:8-613:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 610:8-613:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_circle_tensor]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -1633,7 +1633,7 @@ def aspis_core.sumcheck.WeightAccumulator.add_circle_tensor_loop.body
     ok (cont (iter1, factors1, x1))
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_circle_tensor]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 610:8-613:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 610:8-613:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_circle_tensor]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -1650,7 +1650,7 @@ def aspis_core.sumcheck.WeightAccumulator.add_circle_tensor_loop
     (iter, factors, x)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_circle_tensor]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 598:4-602:38
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 598:4-602:38
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_circle_tensor]
     Visibility: public -/
 @[rust_fun
@@ -1681,7 +1681,7 @@ def aspis_core.sumcheck.WeightAccumulator.add_circle_tensor
       factors4
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_line_tensor]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 624:8-629:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 624:8-629:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_line_tensor]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -1707,7 +1707,7 @@ def aspis_core.sumcheck.WeightAccumulator.add_line_tensor_loop.body
     else ok (cont (iter1, x, factors1))
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_line_tensor]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 624:8-629:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 624:8-629:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_line_tensor]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -1724,7 +1724,7 @@ def aspis_core.sumcheck.WeightAccumulator.add_line_tensor_loop
     (iter, x, factors)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_line_tensor]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 622:4-622:96
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 622:4-622:96
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::add_line_tensor]
     Visibility: public -/
 @[rust_fun
@@ -1746,7 +1746,7 @@ def aspis_core.sumcheck.WeightAccumulator.add_line_tensor
   aspis_core.sumcheck.WeightAccumulator.add_tensor_factors self scale factors2
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_multilinear_arity4]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 923:4-929:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 923:4-929:5
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_multilinear_arity4] -/
 @[rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_multilinear_arity4"]
@@ -1781,7 +1781,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_multilinear_arity4
   ok (scale1, point1)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_tensor_arity4]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 940:4-946:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 940:4-946:5
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_tensor_arity4] -/
 @[rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_tensor_arity4"]
@@ -1817,7 +1817,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_tensor_arity4
   ok (scale1, factors1)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 962:8-973:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 962:8-973:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4] -/
 @[rust_loop_body, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4"]
@@ -1861,7 +1861,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_dense_arity4_loop.body
   else ok (done folded)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 962:8-973:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 962:8-973:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4] -/
 @[rust_loop, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4"]
@@ -1879,7 +1879,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_dense_arity4_loop
     (folded, chunk_index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 958:4-958:89
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 958:4-958:89
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4] -/
 @[rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_dense_arity4"]
@@ -1896,7 +1896,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_dense_arity4
     alpha2 alpha3 chunk_count folded 0#usize
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_binary_deferred_arity4]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 977:4-986:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 977:4-986:5
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_binary_deferred_arity4] -/
 @[rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_binary_deferred_arity4"]
@@ -1942,7 +1942,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_grouped64_binary_deferred_arity4
   | _ => fail panic
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1145:8-1156:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1145:8-1156:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4] -/
 @[rust_loop_body, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4"]
@@ -1986,7 +1986,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_grouped64_arity4_loop0.body
   else ok (done folded)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1145:8-1156:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1145:8-1156:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4] -/
 @[rust_loop, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4"]
@@ -2004,7 +2004,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_grouped64_arity4_loop0
     (folded, chunk_index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4]: loop body 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1165:12-1168:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1165:12-1168:13
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4] -/
 @[rust_loop_body, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4"]
@@ -2031,7 +2031,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_grouped64_arity4_loop1.body
   else ok (done values)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4]: loop 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1165:12-1168:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1165:12-1168:13
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4] -/
 @[rust_loop, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4"]
@@ -2048,7 +2048,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_grouped64_arity4_loop1
     (values, row)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1130:4-1138:32
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1130:4-1138:32
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4] -/
 @[rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_grouped64_arity4"]
@@ -2078,7 +2078,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_grouped64_arity4
       low_width)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1095:16-1106:17
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1095:16-1106:17
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4] -/
 @[rust_loop_body, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4"]
@@ -2123,7 +2123,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_component_arity4_loop0.body
   else ok (done folded)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1095:16-1106:17
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1095:16-1106:17
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4] -/
 @[rust_loop, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4"]
@@ -2142,7 +2142,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_component_arity4_loop0
     (folded, chunk_index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4]: loop body 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1114:20-1117:21
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1114:20-1117:21
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4] -/
 @[rust_loop_body, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4"]
@@ -2169,7 +2169,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_component_arity4_loop1.body
   else ok (done values)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4]: loop 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1114:20-1117:21
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1114:20-1117:21
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4] -/
 @[rust_loop, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4"]
@@ -2186,7 +2186,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_component_arity4_loop1
     (values, row)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1010:4-1018:32
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1010:4-1018:32
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4] -/
 @[rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_component_arity4"]
@@ -2294,7 +2294,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_component_arity4
       ok (some (aspis_core.sumcheck.WeightComponent.Dense values1), component)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1254:8-1269:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1254:8-1269:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4] -/
 @[rust_loop_body, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4"]
@@ -2328,7 +2328,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_all_components_arity4_loop.body
   else ok (done (self.log_len, self.components))
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1254:8-1269:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1254:8-1269:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4] -/
 @[rust_loop, rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4"]
@@ -2349,7 +2349,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_all_components_arity4_loop
     (self, component_index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1244:4-1252:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1244:4-1252:5
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4] -/
 @[rust_fun
   "aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold_all_components_arity4"]
@@ -2368,7 +2368,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold_all_components_arity4
   ok { log_len := i, components := v }
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1223:4-1223:39
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1223:4-1223:39
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::fold]
     Visibility: public -/
 @[rust_fun
@@ -2390,7 +2390,7 @@ def aspis_core.sumcheck.WeightAccumulator.fold
   ok { self1 with log_len := i }
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1340:24-1343:25
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1340:24-1343:25
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -2416,7 +2416,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0_loop0.body
   else ok (done sum)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 1:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1340:24-1343:25
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1340:24-1343:25
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -2434,7 +2434,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0_loop0
     (sum, index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 2:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1356:24-1361:25
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1356:24-1361:25
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -2464,7 +2464,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0_loop1.body
   else ok (done sum)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 2:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1356:24-1361:25
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1356:24-1361:25
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -2482,7 +2482,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0_loop1
     (sum, index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1306:12-1369:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1306:12-1369:13
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -2609,7 +2609,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0.body
     | aspis_core.sumcheck.WeightComponent.Grouped128x16 _ _ _ => fail panic
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1306:12-1369:13
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1306:12-1369:13
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -2625,7 +2625,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop0
     (iter, total)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 3:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -2652,7 +2652,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop1.body
   else ok (done sum)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 3:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -2669,7 +2669,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop1
     (sum, index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop body 4:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -2696,7 +2696,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop2.body
   else ok (done sum)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]: loop 4:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1374:8-1377:9
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -2713,7 +2713,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot_loop2
     (sum, index)
 
 /-- [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1302:4-1302:46
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1302:4-1302:46
     Name pattern: [aspis_core::sumcheck::{aspis_core::sumcheck::WeightAccumulator}::dot]
     Visibility: public -/
 @[rust_fun
@@ -2741,7 +2741,7 @@ def aspis_core.sumcheck.WeightAccumulator.dot
       self.components values aspis_core.field.QM31.ZERO 0#usize
 
 /-- [aspis_core::sumcheck::boundary_sum]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1444:0-1444:60
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1444:0-1444:60
     Name pattern: [aspis_core::sumcheck::boundary_sum]
     Visibility: public -/
 @[rust_fun "aspis_core::sumcheck::boundary_sum"]
@@ -2755,7 +2755,7 @@ def aspis_core.sumcheck.boundary_sum
   aspis_core.field.QM31.mul_m31 q2 4#u32
 
 /-- [aspis_core::sumcheck::evaluate]: loop body 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1453:4-1456:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1453:4-1456:5
     Name pattern: [aspis_core::sumcheck::evaluate]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::sumcheck::evaluate"]
@@ -2776,7 +2776,7 @@ def aspis_core.sumcheck.evaluate_loop.body
   else ok (done acc)
 
 /-- [aspis_core::sumcheck::evaluate]: loop 0:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1453:4-1456:5
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1453:4-1456:5
     Name pattern: [aspis_core::sumcheck::evaluate]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::sumcheck::evaluate"]
@@ -2792,7 +2792,7 @@ def aspis_core.sumcheck.evaluate_loop
     (acc, degree)
 
 /-- [aspis_core::sumcheck::evaluate]:
-    Source: '/Users/dominic/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1450:0-1450:69
+    Source: 'OWNER_HOME/ZK-fiat-shamir-final/crates/aspis-core/src/sumcheck.rs', lines 1450:0-1450:69
     Name pattern: [aspis_core::sumcheck::evaluate]
     Visibility: public -/
 @[rust_fun "aspis_core::sumcheck::evaluate"]
