@@ -84,7 +84,9 @@ theorem average_with_seed_collisions {n : Nat} (f : (Fin n → State) → ℚ)
   calc
     _ ≤ mean (fun t => (if Function.Injective t then f t else 0) +
         (if Function.Injective t then (0:ℚ) else 1)) := FS.mean_mono point
-    _ = _ := Round196.mean_add' _ _
+    _ = mean (fun t : Fin n → State => if Function.Injective t then f t else 0) +
+        mean (fun t : Fin n → State => if Function.Injective t then (0:ℚ) else 1) :=
+      Round196.mean_add' _ _
     _ ≤ _ := add_le_add_left (Round321.seed_collision_bound n) _
 
 theorem item29_prestart_mass_cap {n k : Nat} (tape : Nat → State) (C : CampNK n k)
