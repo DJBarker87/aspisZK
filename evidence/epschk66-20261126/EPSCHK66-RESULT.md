@@ -27,10 +27,10 @@ The headline source roots are lean/ComposeCheckZeroWitnessFinal.lean and lean/Co
 
 LEDGER.tsv records each Lean target, status, time, peak RSS, swap, source revision and source hash. Each Lean invocation used `turn.sh; systemd-run --user --scope MemoryHigh=5G MemoryMax=6G MemorySwapMax=0 lake env lean -j1 -M5000 -DElab.async=false`; free space was checked against 62 GiB before admission and again before each compile. The earlier two serial controllers used 1G/2G, swap cap 0, and exited 1 and 0; their timing metrics were not captured. No raw host output is committed.
 
-Source closure check at ba6b322a3e3 for the two headline roots and lean/ComposeCheckZeroNumeric.lean returned exit 3 because of the known ambiguous names:
+Source closure check at 16b121807a0 (whose Lean sources match this report commit) for the two headline roots and lean/ComposeCheckZeroNumeric.lean returned exit 3 because of the known ambiguous names:
 
 ```text
-commit ba6b322a3e3: roots 3, closure modules found 2116
+commit 16b121807a0: roots 3, closure modules found 2116
 MISSING from the commit: 0
 AMBIGUOUS (more than one copy): 1429
 ```
