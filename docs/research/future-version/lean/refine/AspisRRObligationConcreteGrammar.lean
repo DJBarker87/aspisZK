@@ -2,7 +2,7 @@ import AspisRRObligationS3Fixed
 import AspisRROriginPath
 
 /-! Source byte constructors, not a whole-call scope/exhaustiveness proof.
-All implementation citations in this file use client pin ea976ef67b6.
+Parent-layout citation uses c88da9f6fbd; other citations retain client pin ea976ef67b6.
 Data arguments are bytes/words, never caller-supplied address builders.
 Attaching these arguments to an execution is still required. -/
 set_option autoImplicit false
@@ -37,8 +37,8 @@ def publicPrefix (x : Public) (variant : Fin 256)
 def saltedLeafAddress (tag : Fin 256) (payload : Bytes) (salt : State) : Bytes :=
   AspisR1.BinMerkle32Leaf.leafInput tag payload (bytes salt)
 
-/-- multiproof.rs:21,45-50, binary parent from the two child labels. -/
-def nodeAddress (left right : State) : Bytes := [0x12] ++ bytes left ++ bytes right
+/-- c88da9f6fbd multiproof.rs:21-24,52-54: one tagged binary-parent input. -/
+def nodeAddress (left right : State) : Bytes := [0x12] ++ bytes left ++ [0xFF] ++ bytes right
 
 /-- r1_wire.rs:311-314; no separate semantic pre-absorption before C1. -/
 def semanticStartAddress (x : Public) (root : State) : Bytes :=

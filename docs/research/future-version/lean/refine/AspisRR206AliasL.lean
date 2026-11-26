@@ -4,7 +4,7 @@ import AspisRR206AliasP
 vertex value.
 
 For a tree whose leaves are distinct, whose leaf addresses are injective on the leaves and do not
-have the 65 bytes of a node address:
+have the 66 bytes of a node address:
 
 * `vall a st tree s`: the values of all vertices (post-order); `vall_perm`: it is a permutation of
   `vn ++ vi`.
@@ -103,7 +103,7 @@ theorem keys_cases : ∀ (tree : Round176.HashTree) (s : PartialTree.Samples a s
 
 theorem dup_vall : ∀ (tree : Round176.HashTree),
     tree.leaves.Nodup → (∀ p ∈ tree.leaves, ∀ q ∈ tree.leaves, a p = a q → p = q) →
-    (∀ p ∈ tree.leaves, (a p).length ≠ 65) →
+    (∀ p ∈ tree.leaves, (a p).length ≠ 66) →
     ∀ s : PartialTree.Samples a st tree,
       ¬ ((PartialTree.log a st tree s).map Prod.fst).Nodup → ¬ (vall a st tree s).Nodup
   | .leaf i, _, _, _, s, hd => by
@@ -120,8 +120,8 @@ theorem dup_vall : ∀ (tree : Round176.HashTree),
       fun p hp q hq => hinj p (List.mem_append_left _ hp) q (List.mem_append_left _ hq)
     have hinjr : ∀ p ∈ r.leaves, ∀ q ∈ r.leaves, a p = a q → p = q :=
       fun p hp q hq => hinj p (List.mem_append_right _ hp) q (List.mem_append_right _ hq)
-    have hlenl : ∀ p ∈ l.leaves, (a p).length ≠ 65 := fun p hp => hlen p (List.mem_append_left _ hp)
-    have hlenr : ∀ p ∈ r.leaves, (a p).length ≠ 65 := fun p hp => hlen p (List.mem_append_right _ hp)
+    have hlenl : ∀ p ∈ l.leaves, (a p).length ≠ 66 := fun p hp => hlen p (List.mem_append_left _ hp)
+    have hlenr : ∀ p ∈ r.leaves, (a p).length ≠ 66 := fun p hp => hlen p (List.mem_append_right _ hp)
     have hv' : (vall a st l s.1 ++ vall a st r s.2.1 ++ [s.2.2]).Nodup := hv
     obtain ⟨hv1, -, -⟩ := List.nodup_append.mp hv'
     obtain ⟨hvl, hvr, hvlr⟩ := List.nodup_append.mp hv1
@@ -192,7 +192,7 @@ theorem ale_not_nodup (tree : Round176.HashTree) (s : PartialTree.Samples a st t
 non-installed vertex value, or a non-installed vertex value equal to an installed one. -/
 theorem alias_bad (tree : Round176.HashTree) (hnd : tree.leaves.Nodup)
     (hinj : ∀ p ∈ tree.leaves, ∀ q ∈ tree.leaves, a p = a q → p = q)
-    (hlen : ∀ p ∈ tree.leaves, (a p).length ≠ 65) (s : PartialTree.Samples a st tree)
+    (hlen : ∀ p ∈ tree.leaves, (a p).length ≠ 66) (s : PartialTree.Samples a st tree)
     (h : ∃ (L1 : List (Bytes × State)) (e : Bytes × State) (L2 : List (Bytes × State)),
       PartialTree.log a st tree s = L1 ++ e :: L2 ∧ e.1 ∈ L1.map Prod.fst) :
     ¬ (vi a st tree).Nodup ∨ Bad a st tree s := by

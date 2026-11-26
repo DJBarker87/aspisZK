@@ -54,8 +54,6 @@ attribute [local instance] Classical.propDecidable
 /-- The oracle input of an internal node with tag `τ`: `τ || left || right`. -/
 def nodeAddrT (τ : Fin 256) (l r : State) : Bytes := [τ] ++ bytes l ++ bytes r
 
-theorem nodeAddrT_default (l r : State) : nodeAddrT 0x12 l r = Fixed.nodeAddress l r := rfl
-
 /-- The value of the node at height `n` and index `i` of the perfect tree, node tag `τ`. -/
 def famValueT (τ : Fin 256) (f : Nat) (pay : Nat → Bytes) (σ : Nat → State) (K : Bytes → State) :
     Nat → Nat → State
@@ -77,27 +75,6 @@ def famNodesT (τ : Fin 256) (f : Nat) (pay : Nat → Bytes) (σ : Nat → State
   | 0, _ => []
   | n + 1, i => famNodesT τ f pay σ K n (2 * i) ++ famNodesT τ f pay σ K n (2 * i + 1) ++
       [nodeAddrT τ (famValueT τ f pay σ K n (2 * i)) (famValueT τ f pay σ K n (2 * i + 1))]
-
-/-- At the tag `0x12` the values, the log and the node addresses are round 8's. -/
-theorem famValueT_default (f : Nat) (pay : Nat → Bytes) (σ : Nat → State) (K : Bytes → State) :
-    ∀ n i, famValueT 0x12 f pay σ K n i = famValue f pay σ K n i := by
-  intro n
-  induction n with
-  | zero => intro i; rfl
-  | succ n ih =>
-    intro i
-    simp only [famValueT, famValue, ih]
-    rfl
-
-theorem famLogT_default (f : Nat) (pay : Nat → Bytes) (σ : Nat → State) (K : Bytes → State) :
-    ∀ n i, famLogT 0x12 f pay σ K n i = famLog f pay σ K n i := by
-  intro n
-  induction n with
-  | zero => intro i; rfl
-  | succ n ih =>
-    intro i
-    simp only [famLogT, famLog, ih, famValueT_default]
-    rfl
 
 /-! ### Facts for every tag -/
 
@@ -307,12 +284,6 @@ theorem nodeT_ne_derive (t : S.Tape) (m k f p : Nat) (l r : State) :
   rw [hr, nodeAddrT_head] at h
   exact S.nodeTag_ne_derive (Option.some.inj h)
 
-/-- At the tag `0x12` the tree is round 8's tree of the underlying shape. -/
-theorem treeLogT_default (h : S.nodeTag = 0x12) (t : S.Tape) (H : Bytes → State)
-    (m k f : Nat) : S.treeLogT t H m k f = S.toCampaignShape3.treeLog t H m k f := by
-  unfold treeLogT CampaignShape3.treeLog
-  rw [h, famLogT_default]
-
 /-- The counting half of `NodeHit3T`, for every tag: a fixed list contains an internal-node
 address of some attempt and family of one call with mass at most
 `|qs| * nAtt * nFam * 262143 / 2^256`, for address families whose members end in a coordinate. -/
@@ -333,8 +304,6 @@ theorem node_guess3T {N : Nat} (qs : List Bytes)
 
 end CampaignShape3T
 
-#print axioms famValueT_default
-#print axioms famLogT_default
 #print axioms famLogT_length_18
 #print axioms famNodesT_length
 #print axioms nodeAddrT_suffix
@@ -350,7 +319,6 @@ end CampaignShape3T
 #print axioms CampaignShape3T.treeLogT_length
 #print axioms CampaignShape3T.hidAddr_ne_nodeT
 #print axioms CampaignShape3T.nodeT_ne_derive
-#print axioms CampaignShape3T.treeLogT_default
 #print axioms CampaignShape3T.node_guess3T
 end AspisRR.RoundSalt9
 end

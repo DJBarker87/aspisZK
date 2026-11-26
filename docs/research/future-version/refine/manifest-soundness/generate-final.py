@@ -42,7 +42,18 @@ if sys.argv[1] == '--host-inventory':
     hashes = {str(p.relative_to(base)): hashlib.sha256(p.read_bytes()).hexdigest() for p in base.rglob('*.lean')}
     print(json.dumps(dict(objects=objects, sources=sources, plans=plans, base=hashes)))
     sys.exit()
-inv = json.load(open(sys.argv[1])); rev = sys.argv[2]
+import argparse
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('inventory')
+parser.add_argument('revision')
+parser.add_argument('--output', default='docs/research/future-version/refine/manifest-soundness/x20-rr-ksc-final-resolution.json')
+parser.add_argument('--environment', default='x20-rr-ksc-final')
+parser.add_argument('--canonical-manifest')
+parser.add_argument('--inventory-path-order', action='store_true')
+parser.add_argument('--check', action='store_true', help='Recompute and compare without writing the selected output')
+args = parser.parse_args()
+inv = json.load(open(args.inventory)); rev = subprocess.check_output(['git', 'rev-parse', args.revision], text=True).strip()
+canonical = {r['module']: r for r in json.load(open(args.canonical_manifest))['modules']} if args.canonical_manifest else {}
 paths = subprocess.check_output(['git','ls-tree','-r','--name-only',rev], text=True).splitlines()
 idx = collections.defaultdict(list)
 for p in paths:
@@ -80,7 +91,7 @@ def candidates(m):
     suffix=m.replace('.','/')+'.lean'
     return sorted(p for p in idx[m.split('.')[-1]] if p==suffix or p.endswith('/'+suffix))
 
-dirs=json.load(open(receipt))['LEAN_PATH']+['$LEAN_SYSROOT/lib/lean']
+dirs=list(inv['objects']) if args.inventory_path_order else json.load(open(receipt))['LEAN_PATH']+['$LEAN_SYSROOT/lib/lean']
 objs={d:set(inv['objects'][d]) for d in dirs}
 mappings={}
 for d,p in [('p0/rebuild-x20/round6/bound/out','p0/rebuild-x20/round6/final-plan.json'),('p0/rebuild-x20/round7/bound/out','p0/rebuild-x20/round7/plan.json'),('p0/rebuild-x20/round8/out','p0/rebuild-x20/round8/plan.json')]:
@@ -107,6 +118,13 @@ while queue:
     elif d is None:
         flags.append('no-object (compiled without -o)'); preferred=ref+m.replace('.','/')+'.lean'; source=preferred if preferred in cand else (cand[0] if len(cand)==1 else None)
     if not pkg:
+        known = canonical.get(m, {})
+        if known.get('canonical_source_path'):
+            source = known['canonical_source_path']
+            if d not in mappings and d not in ('p0/rr-final/objs-x20', 'p0/rr/objs-x20', 'x20/joint/out'):
+                expected = None
+                flags = [f for f in flags if f != 'no-plan-entry']
+                flags.append('source-fingerprint-only; coherent-rebuild-owed')
         if source:
             commit=rev; data=content(source)
             if data is None: flags.append('not-on-origin')
@@ -119,7 +137,11 @@ while queue:
     if closure: queue.extend(imports(closure))
     entries.append(dict(module=m,resolved_object_dir=('W/'+d if d and not d.startswith('$') else d),canonical_source_path=source,commit=commit,sha256=sha,flags=flags,plan_source_sha256=expected,duplicate_copies_rejected=[p for p in cand if p!=source] if len(cand)>1 else []))
 entries.sort(key=lambda e:e['module'])
-out=dict(environment='x20-rr-ksc-final',roots=['AspisRRKSC5Final'],lean_path=['W/'+d if not d.startswith('$') else d for d in dirs],commit=rev,modules=entries)
-P('docs/research/future-version/refine/manifest-soundness/x20-rr-ksc-final-resolution.json').write_text(json.dumps(out,indent=2,ensure_ascii=False)+'\n')
+out=dict(environment=args.environment,roots=['AspisRRKSC5Final'],lean_path=['W/'+d if not d.startswith('$') else d for d in dirs],commit=rev,modules=entries)
+encoded = json.dumps(out,indent=2,ensure_ascii=False)+'\n'
+if args.check:
+    if P(args.output).read_text() != encoded: raise SystemExit('Manifest differs from recomputed inventory')
+else:
+    P(args.output).write_text(encoded)
 print(len(entries),dict(collections.Counter(f for e in entries for f in e['flags'])))
 proc.stdin.close(); proc.wait()

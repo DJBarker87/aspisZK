@@ -316,7 +316,7 @@ structure aspis_r1_cost_probe.verifier.View where
   query_bytes : Slice Std.U8
 
 /-- [aspis_r1_cost_probe::multiproof::Counted]
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 198:0-198:16
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 201:0-201:16
     Name pattern: [aspis_r1_cost_probe::multiproof::Counted]
     Visibility: public -/
 @[discriminant isize, rust_type "aspis_r1_cost_probe::multiproof::Counted"]

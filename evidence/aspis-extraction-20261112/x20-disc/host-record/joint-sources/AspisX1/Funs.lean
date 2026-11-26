@@ -5799,8 +5799,16 @@ def aspis_r1_cost_probe.multiproof.LEAF_BITS : Std.U32 := 18#u32
   "aspis_r1_cost_probe::multiproof::BINARY_NODE_TAG"]
 def aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG : Std.U8 := 18#u8
 
+/-- [aspis_r1_cost_probe::multiproof::BINARY_NODE_SEP]
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 24:0-24:29
+    Name pattern: [aspis_r1_cost_probe::multiproof::BINARY_NODE_SEP]
+    Visibility: public -/
+@[global_simps, irreducible, rust_const
+  "aspis_r1_cost_probe::multiproof::BINARY_NODE_SEP"]
+def aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP : Std.U8 := 255#u8
+
 /-- [aspis_r1_cost_probe::multiproof::MAX_MERGED]
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 300:0-300:27
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 304:0-304:27
     Name pattern: [aspis_r1_cost_probe::multiproof::MAX_MERGED]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -5808,7 +5816,7 @@ def aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG : Std.U8 := 18#u8
 def aspis_r1_cost_probe.multiproof.MAX_MERGED : Std.Usize := 22#usize
 
 /-- [aspis_r1_cost_probe::multiproof::well_formed_merged]: loop body 0:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 309:4-312:5
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 313:4-316:5
     Name pattern: [aspis_r1_cost_probe::multiproof::well_formed_merged] -/
 @[rust_loop_body, rust_fun
   "aspis_r1_cost_probe::multiproof::well_formed_merged"]
@@ -5839,7 +5847,7 @@ def aspis_r1_cost_probe.multiproof.well_formed_merged_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cost_probe::multiproof::well_formed_merged]: loop 0:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 309:4-312:5
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 313:4-316:5
     Name pattern: [aspis_r1_cost_probe::multiproof::well_formed_merged] -/
 @[rust_loop, rust_fun "aspis_r1_cost_probe::multiproof::well_formed_merged"]
 def aspis_r1_cost_probe.multiproof.well_formed_merged_loop
@@ -5851,7 +5859,7 @@ def aspis_r1_cost_probe.multiproof.well_formed_merged_loop
     (ok1, i)
 
 /-- [aspis_r1_cost_probe::multiproof::well_formed_merged]:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 303:0-303:46
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 307:0-307:46
     Name pattern: [aspis_r1_cost_probe::multiproof::well_formed_merged] -/
 @[rust_fun "aspis_r1_cost_probe::multiproof::well_formed_merged"]
 def aspis_r1_cost_probe.multiproof.well_formed_merged
@@ -5872,15 +5880,16 @@ def aspis_r1_cost_probe.multiproof.well_formed_merged
         1#usize
 
 /-- [aspis_r1_cost_probe::multiproof::merged_level]: loop body 0:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 403:4-426:1
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 408:4-431:1
     Name pattern: [aspis_r1_cost_probe::multiproof::merged_level] -/
 @[rust_loop_body, rust_fun "aspis_r1_cost_probe::multiproof::merged_level"]
 def aspis_r1_cost_probe.multiproof.merged_level_loop.body
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
   (hash : H) (cur : Array (Array Std.U8 32#usize) 22#usize) (n : Std.Usize)
   (slot : Slice Std.U8) (tag : Array Std.U8 1#usize)
-  (idx : Array Std.U32 22#usize) (nxt : Array (Array Std.U8 32#usize) 22#usize)
-  («at» : Std.Usize) (w : Std.Usize) (i : Std.Usize) (index : Std.U32) :
+  (sep : Array Std.U8 1#usize) (idx : Array Std.U32 22#usize)
+  (nxt : Array (Array Std.U8 32#usize) 22#usize) («at» : Std.Usize)
+  (w : Std.Usize) (i : Std.Usize) (index : Std.U32) :
   Result (ControlFlow ((Array Std.U32 22#usize) × (Array (Array Std.U8
     32#usize) 22#usize) × Std.Usize × Std.Usize × Std.Usize × Std.U32)
     ((Option (Std.Usize × Std.Usize)) × (Array Std.U32 22#usize) × (Array
@@ -5905,12 +5914,13 @@ def aspis_r1_cost_probe.multiproof.merged_level_loop.body
         let s ← lift (Array.to_slice tag)
         let a ← Array.index_usize cur i
         let s1 ← lift (Array.to_slice a)
+        let s2 ← lift (Array.to_slice sep)
         let i3 ← lift (Std.Usize.wrapping_add i 1#usize)
         let a1 ← Array.index_usize cur i3
-        let s2 ← lift (Array.to_slice a1)
-        let s3 ← lift (Array.to_slice (Array.make 3#usize [ s, s1, s2 ]))
+        let s3 ← lift (Array.to_slice a1)
+        let s4 ← lift (Array.to_slice (Array.make 4#usize [ s, s1, s2, s3 ]))
         let (a2, index_mut_back) ← Array.index_mut_usize nxt w
-        let a3 ← aspis_coredigestDigest32Inst.digest_into hash s3 a2
+        let a3 ← aspis_coredigestDigest32Inst.digest_into hash s4 a2
         let i4 ← lift (Std.Usize.wrapping_add i 2#usize)
         let index1 ← if i4 < n
                        then Array.index_usize idx i4
@@ -5936,20 +5946,24 @@ def aspis_r1_cost_probe.multiproof.merged_level_loop.body
               let s ← lift (Array.to_slice tag)
               let a ← Array.index_usize cur i
               let s1 ← lift (Array.to_slice a)
-              let s2 ←
-                lift (Array.to_slice (Array.make 3#usize [ s, s1, sibling ]))
+              let s2 ← lift (Array.to_slice sep)
+              let s3 ←
+                lift (Array.to_slice
+                  (Array.make 4#usize [ s, s1, s2, sibling ]))
               let (a1, index_mut_back) ← Array.index_mut_usize nxt w
-              let a2 ← aspis_coredigestDigest32Inst.digest_into hash s2 a1
+              let a2 ← aspis_coredigestDigest32Inst.digest_into hash s3 a1
               ok (index_mut_back a2)
             else
               do
               let s ← lift (Array.to_slice tag)
+              let s1 ← lift (Array.to_slice sep)
               let a ← Array.index_usize cur i
-              let s1 ← lift (Array.to_slice a)
-              let s2 ←
-                lift (Array.to_slice (Array.make 3#usize [ s, sibling, s1 ]))
+              let s2 ← lift (Array.to_slice a)
+              let s3 ←
+                lift (Array.to_slice
+                  (Array.make 4#usize [ s, sibling, s1, s2 ]))
               let (a1, index_mut_back) ← Array.index_mut_usize nxt w
-              let a2 ← aspis_coredigestDigest32Inst.digest_into hash s2 a1
+              let a2 ← aspis_coredigestDigest32Inst.digest_into hash s3 a1
               ok (index_mut_back a2)
           let i5 ← lift (Std.Usize.wrapping_add i 1#usize)
           let a ← Array.update idx w parent
@@ -5972,20 +5986,22 @@ def aspis_r1_cost_probe.multiproof.merged_level_loop.body
             let s ← lift (Array.to_slice tag)
             let a ← Array.index_usize cur i
             let s1 ← lift (Array.to_slice a)
-            let s2 ←
-              lift (Array.to_slice (Array.make 3#usize [ s, s1, sibling ]))
+            let s2 ← lift (Array.to_slice sep)
+            let s3 ←
+              lift (Array.to_slice (Array.make 4#usize [ s, s1, s2, sibling ]))
             let (a1, index_mut_back) ← Array.index_mut_usize nxt w
-            let a2 ← aspis_coredigestDigest32Inst.digest_into hash s2 a1
+            let a2 ← aspis_coredigestDigest32Inst.digest_into hash s3 a1
             ok (index_mut_back a2)
           else
             do
             let s ← lift (Array.to_slice tag)
+            let s1 ← lift (Array.to_slice sep)
             let a ← Array.index_usize cur i
-            let s1 ← lift (Array.to_slice a)
-            let s2 ←
-              lift (Array.to_slice (Array.make 3#usize [ s, sibling, s1 ]))
+            let s2 ← lift (Array.to_slice a)
+            let s3 ←
+              lift (Array.to_slice (Array.make 4#usize [ s, sibling, s1, s2 ]))
             let (a1, index_mut_back) ← Array.index_mut_usize nxt w
-            let a2 ← aspis_coredigestDigest32Inst.digest_into hash s2 a1
+            let a2 ← aspis_coredigestDigest32Inst.digest_into hash s3 a1
             ok (index_mut_back a2)
         let i4 ← lift (Std.Usize.wrapping_add i 1#usize)
         let a ← Array.update idx w parent
@@ -5994,7 +6010,7 @@ def aspis_r1_cost_probe.multiproof.merged_level_loop.body
   else ok (done (some (w, «at»), idx, nxt))
 
 /-- [aspis_r1_cost_probe::multiproof::merged_level]: loop 0:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 403:4-426:1
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 408:4-431:1
     Name pattern: [aspis_r1_cost_probe::multiproof::merged_level] -/
 @[rust_loop, rust_fun "aspis_r1_cost_probe::multiproof::merged_level"]
 def aspis_r1_cost_probe.multiproof.merged_level_loop
@@ -6003,19 +6019,20 @@ def aspis_r1_cost_probe.multiproof.merged_level_loop
   (cur : Array (Array Std.U8 32#usize) 22#usize)
   (nxt : Array (Array Std.U8 32#usize) 22#usize) (n : Std.Usize)
   (slot : Slice Std.U8) («at» : Std.Usize) (tag : Array Std.U8 1#usize)
-  (w : Std.Usize) (i : Std.Usize) (index : Std.U32) :
+  (sep : Array Std.U8 1#usize) (w : Std.Usize) (i : Std.Usize)
+  (index : Std.U32) :
   Result ((Option (Std.Usize × Std.Usize)) × (Array Std.U32 22#usize) ×
     (Array (Array Std.U8 32#usize) 22#usize))
   := do
   loop
     (fun (idx1, nxt1, at1, w1, i1, index1) =>
       aspis_r1_cost_probe.multiproof.merged_level_loop.body
-      aspis_coredigestDigest32Inst hash cur n slot tag idx1 nxt1 at1 w1 i1
+      aspis_coredigestDigest32Inst hash cur n slot tag sep idx1 nxt1 at1 w1 i1
       index1)
     (idx, nxt, «at», w, i, index)
 
 /-- [aspis_r1_cost_probe::multiproof::merged_level]:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 388:0-396:27
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 392:0-400:27
     Name pattern: [aspis_r1_cost_probe::multiproof::merged_level] -/
 @[rust_fun "aspis_r1_cost_probe::multiproof::merged_level"]
 def aspis_r1_cost_probe.multiproof.merged_level
@@ -6033,10 +6050,11 @@ def aspis_r1_cost_probe.multiproof.merged_level
   aspis_r1_cost_probe.multiproof.merged_level_loop aspis_coredigestDigest32Inst
     hash idx cur nxt n slot «at»
     (Array.make 1#usize [ aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG ])
+    (Array.make 1#usize [ aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP ])
     0#usize 0#usize index
 
 /-- [aspis_r1_cost_probe::multiproof::verify_counting_merged]: loop body 0:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 366:4-378:5
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 370:4-382:5
     Name pattern: [aspis_r1_cost_probe::multiproof::verify_counting_merged]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -6081,7 +6099,7 @@ def aspis_r1_cost_probe.multiproof.verify_counting_merged_loop.body
   else ok (done (idx, val, n, «at», short))
 
 /-- [aspis_r1_cost_probe::multiproof::verify_counting_merged]: loop 0:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 366:4-378:5
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 370:4-382:5
     Name pattern: [aspis_r1_cost_probe::multiproof::verify_counting_merged]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -6103,7 +6121,7 @@ def aspis_r1_cost_probe.multiproof.verify_counting_merged_loop
     (idx, val, n, other, «at», short, pair)
 
 /-- [aspis_r1_cost_probe::multiproof::verify_counting_merged]:
-    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 349:0-356:12
+    Source: 'crates/aspis-r1-cost-probe/src/multiproof.rs', lines 353:0-360:12
     Name pattern: [aspis_r1_cost_probe::multiproof::verify_counting_merged]
     Visibility: public -/
 @[rust_fun "aspis_r1_cost_probe::multiproof::verify_counting_merged"]

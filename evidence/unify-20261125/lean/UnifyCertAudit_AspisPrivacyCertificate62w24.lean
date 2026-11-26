@@ -1,0 +1,5 @@
+import AspisPrivacyCertificate62w24
+import Lean
+
+#check PTOP.AspisPrivacyCertificate62.privacy_final62_distinct
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_final62_distinct

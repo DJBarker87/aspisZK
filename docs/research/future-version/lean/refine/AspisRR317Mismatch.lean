@@ -18,18 +18,6 @@ open AspisRR.Round316
 
 
 
-/-- The two node formats cannot be substituted as replay answers. -/
-theorem replay_node_prefix_mismatch :
-    let H := AspisRefine.HonestCausalSchedule.H
-    let old := AspisRR.Fixed.nodeAddress 0 0
-    let sep := AspisRR.RoundKS9.nodeC 0xFF (0 : State) 0
-    let p : OriginProgram State := .ask old (fun v => .done v)
-    originEval H (replayOrigin [(sep,H sep)] p) ≠
-      originEval H (replayOrigin [(old,H old)] p) := by
-  dsimp [replayOrigin, originEval]
-  intro he
-  exact AspisRR.RoundKS110.honest_oracle_node_mismatch (congrArg Prod.snd he)
 
-#print axioms replay_node_prefix_mismatch
 end AspisRR.Round317
 end

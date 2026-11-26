@@ -42,29 +42,7 @@ theorem node_reads (tag : Fin 256) (id : CommitmentId) (family : Tree)
     (TreeEvent.node tag id family level index le re l r v p c o).reads =
       [(nodeAddrT tag l r,v)] := rfl
 
-/-- At the consumer's default node tag, projection preserves the complete read list. -/
-theorem default_reads (x : Public) (e : TreeEvent) (old : SEvent)
-    (h : e.toDefault = some old) : e.reads = allReads x old.erase := by
-  cases e with
-  | leaf f l v p c o =>
-      simp only [TreeEvent.toDefault, Option.some.injEq] at h
-      subst old
-      rfl
-  | node tag id f level index le re l r v p c o =>
-      by_cases ht : tag = 0x12
-      · subst tag
-        simp [TreeEvent.toDefault] at h
-        subst old
-        simp only [TreeEvent.reads, nodeAddrT_default]
-        rfl
-      · simp [TreeEvent.toDefault, ht] at h
-  | built id marker height rootEvent root =>
-      simp only [TreeEvent.toDefault, Option.some.injEq] at h
-      subst old
-      rfl
-
 #print axioms leaf_reads
 #print axioms node_reads
-#print axioms default_reads
 end AspisRR.RoundSalt35
 end
