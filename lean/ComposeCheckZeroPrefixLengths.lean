@@ -16,14 +16,14 @@ attribute [local instance] Classical.propDecidable Classical.decEq
 theorem extra_kind_not_short (P : Nat) (h33 : P ≠ 33) (h39 : P ≠ 39) (f : ExtraFrame) :
     length35 P (extraKind35 f) ≠ 33 ∧ length35 P (extraKind35 f) ≠ 39 := by
   cases f with
-  | statement p => exact ⟨h33,h39⟩
-  | precommit p v d n => change 112+P ≠ 33 ∧ 112+P ≠ 39; omega
-  | maskSeed b d n r => decide
-  | sourceSeed b d n r => decide
-  | attemptBinding b d n => decide
-  | dSeed a s => decide
-  | expand src seed k => cases src <;> decide
-  | salt a n tag i seed => decide
+  | statement p => exact ⟨h33, h39⟩
+  | expand src seed k => cases src <;> simp [extraKind35, length35]
+  | precommit p v d n => simp only [extraKind35, length35]; omega
+  | maskSeed b d n r => simp [extraKind35, length35]
+  | sourceSeed b d n r => simp [extraKind35, length35]
+  | attemptBinding b d n => simp [extraKind35, length35]
+  | dSeed a s => simp [extraKind35, length35]
+  | salt a n tag i seed => simp [extraKind35, length35]
 
 theorem extra_not_short (x : AspisRR.Public) (guard : sourcePublicCheck x = true)
     (hlen33 : x.pubBytes.length ≠ 33) (hlen39 : x.pubBytes.length ≠ 39)
