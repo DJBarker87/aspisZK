@@ -3,6 +3,7 @@ import csv, hashlib, pathlib, re, subprocess
 root = pathlib.Path(__file__).resolve().parents[3]
 out = root / 'evidence/epschk66-20261126'
 old = '76fa70506e9'
+carry_commit = '35b448e717ea25caf29cf08fcbed15aa456e22f0'
 lines = subprocess.check_output(['git','diff','--name-status','527f6af9ee6^',old,'--','*.lean'],cwd=root,text=True).splitlines()
 assert all(x.startswith('A\t') for x in lines)
 rows = {}
@@ -27,7 +28,7 @@ def write(name, header, data):
  with (out/name).open('w',newline='') as f:
   w=csv.writer(f,delimiter='\t',lineterminator='\n'); w.writerow(header); w.writerows(data)
 write('CARRY.tsv',['module','source_path','sha256','imports'],[(n,rows[n][0],rows[n][1],','.join(rows[n][2])) for n in ordered])
-write('MANIFEST-ADD-66.tsv',['module','rule','source_path','commit','sha256','imports'],[(n,'privacy-only',rows[n][0],old,rows[n][1],','.join(rows[n][2])) for n in ordered])
+write('MANIFEST-ADD-66.tsv',['module','rule','source_path','commit','sha256','imports'],[(n,'privacy-only',rows[n][0],carry_commit,rows[n][1],','.join(rows[n][2])) for n in ordered])
 write('ORDER-ADD-66.tsv',['position','module'],[(i,n) for i,n in enumerate(ordered,1)])
 write('REPAIRS.tsv',['module','old_sha256','new_sha256','change'],[])
 with (root/'evidence/unify-20261125/DROPPED.tsv').open() as f: dropped=list(csv.DictReader(f,delimiter='\t'))
