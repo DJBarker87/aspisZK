@@ -60,7 +60,12 @@ write('ORDER.tsv',['position','module'],enumerate(order,1))
 diffs=[]
 for n,(p,data,im) in sorted(seen.items()):
  if n in selected and hashlib.sha256(data).hexdigest()!=selected[n]['sha256']:
-  diffs.append((n,p,hashlib.sha256(data).hexdigest(),selected[n]['source_path'],selected[n]['sha256'],'content comparison pending'))
+  new=git('show','HEAD:'+selected[n]['source_path']).decode(errors='replace'); old=data.decode(errors='replace')
+  pat=r"(?m)^\s*(?:private\s+|protected\s+|noncomputable\s+)*(?:theorem|lemma|def|abbrev|structure|inductive|instance|class)\s+([\w.']+)"
+  decl=sorted(set(re.findall(pat,old))-set(re.findall(pat,new)))
+  old_import=set(re.findall(r'^import\s+([^\n]+)',old,re.M)); new_import=set(re.findall(r'^import\s+([^\n]+)',new,re.M)); extra=sorted(old_import-new_import)
+  assessment=('source-only declarations: '+','.join(decl)+'; source-only imports: '+','.join(extra)) if decl or extra else 'no source-only declaration names or import lines detected; content differs'
+  diffs.append((n,p,hashlib.sha256(data).hexdigest(),selected[n]['source_path'],selected[n]['sha256'],assessment))
 write('SAME-NAME.tsv',['module','source_path','source_sha256','selected_path','selected_sha256','assessment'],diffs)
 write('UNRESOLVED.tsv',['kind','module','candidates'],[('missing',n,'') for n in sorted(missing)]+[('ambiguous',n,','.join(p)) for n,p in sorted(ambiguous.items())])
 print('carry',len(carry),'selected in source closure',len(seen)-len(carry),'different',len(diffs),'unresolved',len(missing),len(ambiguous))
