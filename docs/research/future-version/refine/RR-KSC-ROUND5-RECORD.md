@@ -1,3 +1,5 @@
+Previous format: this record is of the compile and replay before the switch to the item-29 node layout and verifier emission (future-version 06c7f8c01ba). The theorem's five statements are unchanged across the switch; the evidence at the current format is ROOT-SWITCH-20261125-RECORD.md and refine/fresh-clone-x22-20261126/.
+
 No new event or undischarged protocol premise; capMax and verifierCharge40 are unchanged. Proved single_pass_final, campaign_D4_final, campaign_bound_final, campaign_count_final and campaign_split_final at NodeDec and iv0. Only the stated numerical/read-count premises remain; implementation refinement remains open.
 
 # RR-KSC round 5: final campaign

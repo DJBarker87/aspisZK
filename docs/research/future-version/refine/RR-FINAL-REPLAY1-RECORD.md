@@ -1,3 +1,5 @@
+Previous format: this record is of the compile and replay before the switch to the item-29 node layout and verifier emission (future-version 06c7f8c01ba). The theorem's five statements are unchanged across the switch; the evidence at the current format is ROOT-SWITCH-20261125-RECORD.md and refine/fresh-clone-x22-20261126/.
+
 # RR final replay 1b
 
 The committed source revision replayed is `6531f57da06f56a11dbecc9555708891aa922f49`. The 206 lane modules in `RR-KSC-ROUND5-IMPORTS.tsv`, including `AspisRRKSC5Final` last, were compiled together in dependency order into a fresh overlay. Their committed source hashes matched the manifest. All 206 compiles exited 0; there were no missing landed objects. The receipts give the ordered search path relative to the shared workspace and the resource measurements. Total replay wall time was 517.034 seconds; maximum per-compile peak RSS was 6,067,908 KiB. Each scope had an 8 GiB cap and no swap.
