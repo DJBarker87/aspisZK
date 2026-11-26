@@ -5,11 +5,11 @@
 # Runs INSIDE one fv_slot.sh scope. Time is expected in compilation, then about a minute of tests.
 # Usage: fv_x2d_test.sh <tree dir> <target-name> <dump dir>
 set -u
-W=/home/dombarker/project-offloads/future-version-20261111
+W=OFFLOADS/future-version-20261111
 T=$1; N=$2; D=$3
 mkdir -p $D
 cd $T
-E="env PATH=/home/dombarker/.cargo/bin:/usr/bin:/bin RUSTUP_TOOLCHAIN=nightly-2026-09-17 CARGO_TARGET_DIR=$W/x2d/target/$N CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=4"
+E="env PATH=BUILD_HOME/.cargo/bin:/usr/bin:/bin RUSTUP_TOOLCHAIN=nightly-2026-09-17 CARGO_TARGET_DIR=$W/x2d/target/$N CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=4"
 FEAT=r1-split-checkpoint,pair-forest-source-invariant-audit,pair-forest-source-result-invariant-audit
 echo "== aspis-pool"
 $E cargo test --release --offline --locked --manifest-path $T/programs/aspis-pool/Cargo.toml --features $FEAT 2>&1

@@ -22,7 +22,7 @@ while the committed-tree replay is incomplete. To reproduce independently after
 that replay, stage the candidate and runner in `W/p0/rebuild-x20/round5`, then run:
 
 ```sh
-W=/home/dombarker/project-offloads/future-version-20261111
+W=OFFLOADS/future-version-20261111
 python3 -I "$W/p0/rebuild-x20/round5/scratch.py" --only candidate
 ```
 

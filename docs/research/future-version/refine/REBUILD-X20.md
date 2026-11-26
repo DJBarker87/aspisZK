@@ -70,36 +70,36 @@ Exact compiler errors, stdout (including rejected `sorryAx` from failed elaborat
 ### `R0P.PositivityChain`
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/R0P/PositivityChain.lean:1:0: error: object file '/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/refine-objs/R0P/PositivityWired.olean' of module R0P.PositivityWired does not exist
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/R0P/PositivityChain.lean:1:0: error: object file 'OFFLOADS/future-version-20261111/p0/rebuild-x20/refine-objs/R0P/PositivityWired.olean' of module R0P.PositivityWired does not exist
 
 ```
 
 ### `R0P.Zerocheck`
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/R0P/Zerocheck.lean:1:0: error: object file '/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/refine-objs/R0P/Sumcheck.olean' of module R0P.Sumcheck does not exist
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/R0P/Zerocheck.lean:1:0: error: object file 'OFFLOADS/future-version-20261111/p0/rebuild-x20/refine-objs/R0P/Sumcheck.olean' of module R0P.Sumcheck does not exist
 
 ```
 
 ### `R0P.CopyRegistry`
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/R0P/CopyRegistry.lean:1:0: error: object file '/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/refine-objs/R0P/Copy.olean' of module R0P.Copy does not exist
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/R0P/CopyRegistry.lean:1:0: error: object file 'OFFLOADS/future-version-20261111/p0/rebuild-x20/refine-objs/R0P/Copy.olean' of module R0P.Copy does not exist
 
 ```
 
 ### `R0P.LogUpCompress`
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/R0P/LogUpCompress.lean:1:0: error: object file '/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/refine-objs/R0P/Copy.olean' of module R0P.Copy does not exist
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/R0P/LogUpCompress.lean:1:0: error: object file 'OFFLOADS/future-version-20261111/p0/rebuild-x20/refine-objs/R0P/Copy.olean' of module R0P.Copy does not exist
 
 ```
 
 ### `contracts.CoreArraySliceOps_sliceArrayEq`
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/contracts/CoreArraySliceOps_sliceArrayEq.lean:21:4: error(lean.unknownIdentifier): Unknown constant `Aeneas.Std.Slice.Insts.CoreCmpPartialEqArray.eq`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/contracts/CoreArraySliceOps_sliceArrayEq.lean:22:6: error(lean.invalidDottedIdent): Invalid dotted identifier notation: The expected type of `.ok` could not be determined
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/contracts/CoreArraySliceOps_sliceArrayEq.lean:21:4: error(lean.unknownIdentifier): Unknown constant `Aeneas.Std.Slice.Insts.CoreCmpPartialEqArray.eq`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/contracts/CoreArraySliceOps_sliceArrayEq.lean:22:6: error(lean.invalidDottedIdent): Invalid dotted identifier notation: The expected type of `.ok` could not be determined
 
 Hint: Using one of these would be unambiguous:
   [apply] `Except.ok`
@@ -1453,13 +1453,13 @@ terminal_process_final_step : AspisContracts.SdkTypeModels.poolPubkeyEq →
 ### `AspisSemanticPublicFinding`
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicFinding.lean:17:4: error: omega could not prove the goal:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicFinding.lean:17:4: error: omega could not prove the goal:
 a possible counterexample may satisfy the constraints
   1456 ≤ a ≤ 1524
 where
  a := ↑bytes.length
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicFinding.lean:50:50: error: Insufficient number of fields for `⟨...⟩` constructor: Constructor `AspisR1.SemanticPublicWire.Common.mk` has 11 explicit field, but only 8 were provided
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicFinding.lean:51:78: error: unsolved goals
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicFinding.lean:50:50: error: Insufficient number of fields for `⟨...⟩` constructor: Constructor `AspisR1.SemanticPublicWire.Common.mk` has 11 explicit field, but only 8 were provided
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicFinding.lean:51:78: error: unsolved goals
 wire : SemanticPublicWire.Wire :=
   SemanticPublicWire.Wire.transfer
     { anchor := 0, nullifier := 0, assetId := 0, change := 0, nextPairIndex := 0, snapshotFrontier := 0, nextRoot := 0,
@@ -1489,52 +1489,52 @@ wire : SemanticPublicWire.Wire :=
 ### `AspisSemanticPublicEquation`
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:12:12: error: Fields missing: `pool`, `deploymentDomain`, `destination`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:12:12: error: Fields missing: `pool`, `deploymentDomain`, `destination`
 
 Hint: Add missing fields:
 
   ̲ ̲ ̲ ̲ ̲p̲o̲o̲l̲ ̲:̲=̲ ̲_̲
   ̲ ̲ ̲ ̲ ̲d̲e̲p̲l̲o̲y̲m̲e̲n̲t̲D̲o̲m̲a̲i̲n̲ ̲:̲=̲ ̲_̲
   ̲ ̲ ̲ ̲ ̲d̲e̲s̲t̲i̲n̲a̲t̲i̲o̲n̲ ̲:̲=̲ ̲_̲
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:70:2: error: maximum recursion depth has been reached
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:70:2: error: maximum recursion depth has been reached
 use `set_option maxRecDepth <num>` to increase limit
 use `set_option diagnostics true` to get diagnostic information
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:40:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:40:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:45:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:45:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:50:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:50:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:55:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:55:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:59:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:59:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:68:35: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:68:35: warning: This simp argument is unused:
   absDigest
 
 Hint: Omit it from the simp argument list.
@@ -1542,53 +1542,53 @@ Hint: Omit it from the simp argument list.
     PublicFieldBlockCodec.encodeDigest, List.append_assoc]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:67:40: warning: declaration uses `sorry`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:75:14: error: Fields missing: `pool`, `deploymentDomain`, `destination`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:67:40: warning: declaration uses `sorry`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:75:14: error: Fields missing: `pool`, `deploymentDomain`, `destination`
 
 Hint: Add missing fields:
 
   ̲ ̲ ̲ ̲ ̲p̲o̲o̲l̲ ̲:̲=̲ ̲_̲
   ̲ ̲ ̲ ̲ ̲d̲e̲p̲l̲o̲y̲m̲e̲n̲t̲D̲o̲m̲a̲i̲n̲ ̲:̲=̲ ̲_̲
   ̲ ̲ ̲ ̲ ̲d̲e̲s̲t̲i̲n̲a̲t̲i̲o̲n̲ ̲:̲=̲ ̲_̲
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:132:2: error: maximum recursion depth has been reached
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:132:2: error: maximum recursion depth has been reached
 use `set_option maxRecDepth <num>` to increase limit
 use `set_option diagnostics true` to get diagnostic information
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:103:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:103:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:108:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:108:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:113:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:113:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:117:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:117:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:121:47: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:121:47: warning: This simp argument is unused:
   List.mem_singleton
 
 Hint: Omit it from the simp argument list.
   [apply] simp only [List.mem_append, List.mem_cons]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:130:35: warning: This simp argument is unused:
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:130:35: warning: This simp argument is unused:
   absDigest
 
 Hint: Omit it from the simp argument list.
@@ -1596,7 +1596,7 @@ Hint: Omit it from the simp argument list.
     SemanticPublicWire.afterBytes, PublicFieldBlockCodec.encodeDigest, List.append_assoc]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:129:40: warning: declaration uses `sorry`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/src/AspisSemanticPublicEquation.lean:129:40: warning: declaration uses `sorry`
 'AspisRefine.Semantic.transferByteList_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AspisRefine.Semantic.withdrawalByteList_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AspisRefine.Semantic.public_transfer_model_bytes' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
@@ -3102,7 +3102,7 @@ Status: target not yet established.
 
 Merged `origin/future-version` at `2296b5fe7a44cde6823096e1bbbc435945fdb986`
 (B landed), producing `078d9d2307d0541acfa17bbd8c30b85640d7f1a1`.
-Read `/Users/dominic/ZK/AGENTS.md` completely. No Lean compile launched.
+Read `OWNER_HOME/ZK/AGENTS.md` completely. No Lean compile launched.
 
 Read-only SSH recovered the retained lane source copies listed in
 [host-copy-comparison.json](rebuild-x20/round3/host-copy-comparison.json).
@@ -3154,7 +3154,7 @@ Status: target not yet established.
 
 ### Binding dispositions and standalone shim
 
-Read `/Users/dominic/ZK/AGENTS.md` completely. Initial fetch/merge reported
+Read `OWNER_HOME/ZK/AGENTS.md` completely. Initial fetch/merge reported
 already up to date at the round-3 branch head `645d8fca9b2`. The shared
 `origin/future-version` ref subsequently advanced during source auditing.
 Merged its frozen revision `cd0ee2d6473a09ff18296f2e1d68b3647a4326cc`, yielding
@@ -3722,7 +3722,7 @@ not new whole-component refinement claims.
    has an importer on the frozen upstream tree or declares a theorem/lemma.
    ConstantWalk's one raw line-start `theorem` prefix match is the docstring word
    `theorems`, not a declaration. Both execute host file I/O at elaboration time
-   using hard-coded `/home/dombarker/...` paths: specifically `run_cmd` in
+   using hard-coded `BUILD_HOME/...` paths: specifically `run_cmd` in
    P0EnvAudit and `#eval show CommandElabM Unit` in ConstantWalk. P0EnvAudit writes
    `p0/env/r33-import-graph.tsv`; ConstantWalk reads `lean-src/headline-iii.txt`
    and writes `p0/env/r33-final-model-measure.tsv`. Their retained permission-denied
@@ -3740,28 +3740,28 @@ or unfiltered x6 object root is present. Every replay source and path root is
 symlink-free, and successful context objects plus their resolved dependency hashes
 were checked. Shared lead path files were not modified.
 
-`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_verifier_bind.txt`
+`OFFLOADS/future-version-20261111/p0/rebuild-x20/lean_path_verifier_bind.txt`
 
 SHA-256: `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`. Content (one line, final newline included in hash):
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
 ```
 
-`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_pool_bind.txt`
+`OFFLOADS/future-version-20261111/p0/rebuild-x20/lean_path_pool_bind.txt`
 
 SHA-256: `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`. Content (one line, final newline included in hash):
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
 ```
 
-`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_joint.txt`
+`OFFLOADS/future-version-20261111/p0/rebuild-x20/lean_path_joint.txt`
 
 SHA-256: `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`. Content (one line, final newline included in hash):
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
 ```
 
 ### Resources, scope and handoff
@@ -3774,7 +3774,7 @@ Maximum RSS: 4,870,212 KiB; swaps/OOM events are zero and
 scopes do not overlap. One 8 GiB scope at a time, MemoryHigh 6 GiB,
 MemorySwapMax 0; no memory-killed or unchanged full regression was rerun.
 Pinned emission hashes still match all four brief hashes. Final lane footprint:
-`1.9G	/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20`. See [validation](rebuild-x20/round7/validation.json),
+`1.9G	OFFLOADS/future-version-20261111/p0/rebuild-x20`. See [validation](rebuild-x20/round7/validation.json),
 [resources](rebuild-x20/round7/resource-metrics.json),
 [final host checks](rebuild-x20/round7/final-state.json), and
 [round-7 evidence index](rebuild-x20/round7/README.md).
@@ -3841,28 +3841,28 @@ The merge message was amended after the smoke to add the required record suffix:
 
 ### Exact final files
 
-`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_verifier_bind.txt`
+`OFFLOADS/future-version-20261111/p0/rebuild-x20/final/lean_path_verifier_bind.txt`
 
 SHA-256: `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2` (one line, final newline included).
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round8/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
 ```
 
-`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_pool_bind.txt`
+`OFFLOADS/future-version-20261111/p0/rebuild-x20/final/lean_path_pool_bind.txt`
 
 SHA-256: `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2` (one line, final newline included).
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round8/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
 ```
 
-`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_joint.txt`
+`OFFLOADS/future-version-20261111/p0/rebuild-x20/final/lean_path_joint.txt`
 
 SHA-256: `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2` (one line, final newline included).
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round8/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
 ```
 
 ### Landed-source coverage and explicit exceptions
@@ -3880,7 +3880,7 @@ The following six modules have **no `.olean` on the final path**:
 
 `AspisDigGuard`, `AspisSemanticPublicEquation`, and `AspisSemanticPublicFinding` retain the round-7 historical pre-binding dispositions and separate unbound contexts; their objects must not be added as a general bound overlay. `P0EnvAudit`, `BindImpactAudit`, and `AspisR33ConstantWalk` retain the round-7 excluded-tooling dispositions. The other excluded tooling module, `AspisRefineEnv`, has a matching object. No excluded diagnostic writer was rerun.
 
-One further landed file has **no source-hash-matched object on the final path**: `contracts.CoreArraySliceOps_sliceArrayEq`. Upstream source SHA-256 is `5bfdb2099f893a989372e82aa5a3e44f8a0db54f8a07c7e851b42db91a9674af`; the first resolved object is `/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out/contracts/CoreArraySliceOps_sliceArrayEq.olean`, SHA-256 `1682a0809edcadeb240bf5f033f45c0456db46de3c7ae7828266fdd6ce9d11bd`. Its approved committed-branch source SHA-256 is `1da5767df3dbff344d39c6dd181dbe22a24192ee08e1b5c1e58a1c0482972b56`. Upstream still uses the pre-cutover unqualified `Slice.Insts.CoreCmpPartialEqArray.eq`; the approved branch source uses `AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq`. This is the existing branch-local contract rename, not a newly accepted source mismatch. The other lead's cutover must land that rename. Consequently these files fix RR28 resolution and pass the requested smoke, but **do not establish literal all-landed source-matched coverage of the current upstream tree**.
+One further landed file has **no source-hash-matched object on the final path**: `contracts.CoreArraySliceOps_sliceArrayEq`. Upstream source SHA-256 is `5bfdb2099f893a989372e82aa5a3e44f8a0db54f8a07c7e851b42db91a9674af`; the first resolved object is `OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out/contracts/CoreArraySliceOps_sliceArrayEq.olean`, SHA-256 `1682a0809edcadeb240bf5f033f45c0456db46de3c7ae7828266fdd6ce9d11bd`. Its approved committed-branch source SHA-256 is `1da5767df3dbff344d39c6dd181dbe22a24192ee08e1b5c1e58a1c0482972b56`. Upstream still uses the pre-cutover unqualified `Slice.Insts.CoreCmpPartialEqArray.eq`; the approved branch source uses `AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq`. This is the existing branch-local contract rename, not a newly accepted source mismatch. The other lead's cutover must land that rename. Consequently these files fix RR28 resolution and pass the requested smoke, but **do not establish literal all-landed source-matched coverage of the current upstream tree**.
 
 ### Smoke and axiom evidence
 
@@ -3908,21 +3908,21 @@ Status: target not yet established.
 All three gate files hash to `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`; all three final files hash to `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2`. An exact byte comparison establishes, for each file, `final = (W/p0/rebuild-x20/round8/out + ":") + gate`. This only adds the round-8 output root at the front; no other root, order, byte, or final newline differs. The full literal unified diff for each of the three host file pairs follows and is retained separately in [paths.diff](rebuild-x20/round10/paths.diff).
 
 ```diff
---- /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_verifier_bind.txt
-+++ /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_verifier_bind.txt
+--- OFFLOADS/future-version-20261111/p0/rebuild-x20/lean_path_verifier_bind.txt
++++ OFFLOADS/future-version-20261111/p0/rebuild-x20/final/lean_path_verifier_bind.txt
 @@ -1 +1 @@
--/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
-+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
---- /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_pool_bind.txt
-+++ /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_pool_bind.txt
+-OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
++OFFLOADS/future-version-20261111/p0/rebuild-x20/round8/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+--- OFFLOADS/future-version-20261111/p0/rebuild-x20/lean_path_pool_bind.txt
++++ OFFLOADS/future-version-20261111/p0/rebuild-x20/final/lean_path_pool_bind.txt
 @@ -1 +1 @@
--/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
-+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
---- /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_joint.txt
-+++ /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_joint.txt
+-OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
++OFFLOADS/future-version-20261111/p0/rebuild-x20/round8/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+--- OFFLOADS/future-version-20261111/p0/rebuild-x20/lean_path_joint.txt
++++ OFFLOADS/future-version-20261111/p0/rebuild-x20/final/lean_path_joint.txt
 @@ -1 +1 @@
--/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
-+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+-OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
++OFFLOADS/future-version-20261111/p0/rebuild-x20/round8/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round7/bound/out:OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/bound/out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
 ```
 
 ### First-resolution coverage
@@ -3972,12 +3972,12 @@ Merged `origin/future-version` at `df4ac4ce2bfd65c5d43457e42eec960cb408fdf6` (in
 
 ### Hard links and exact path
 
-`W=/home/dombarker/project-offloads/future-version-20261111`. Created `W/p0/rebuild-x20/final/unbound-out` with 1,634 hard-linked files: 1,429 entries previously reached through symlinks, and 205 other regular files. All targets passed the same-filesystem preflight before linking. Every destination is a regular file with target-equal device, inode, size, and SHA-256; the complete per-file inventory is in [preflight.json](rebuild-x20/round11/preflight.json). The original `round5/unbound/out` names, symlink texts, target inodes, sizes and hashes were checked unchanged, including after the recompiles. Nothing was moved, deleted, copied into an object tree, or unlinked. Recompile output went to separate `round11/out`, outside the published path.
+`W=OFFLOADS/future-version-20261111`. Created `W/p0/rebuild-x20/final/unbound-out` with 1,634 hard-linked files: 1,429 entries previously reached through symlinks, and 205 other regular files. All targets passed the same-filesystem preflight before linking. Every destination is a regular file with target-equal device, inode, size, and SHA-256; the complete per-file inventory is in [preflight.json](rebuild-x20/round11/preflight.json). The original `round5/unbound/out` names, symlink texts, target inodes, sizes and hashes were checked unchanged, including after the recompiles. Nothing was moved, deleted, copied into an object tree, or unlinked. Recompile output went to separate `round11/out`, outside the published path.
 
 All four round-5 unbound path files were byte-identical, SHA-256 `1b01752ec4b282649955d6475548f132d3cc182a026ed27c0366188dbfdb1453`. The final path replaces exactly one occurrence of `round5/unbound/out` with `final/unbound-out`; all other bytes, root order, and newline are unchanged. Final file: `W/p0/rebuild-x20/final/lean_path_unbound.txt`, SHA-256 `3b092fc908938e232a7e3ec50ce8e67a57eed3de8c1ff8ea47bede0b3f22eb8c`. Its literal content (also [standalone](rebuild-x20/round11/lean_path_unbound.txt)) is:
 
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/unbound-out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Cli/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+OFFLOADS/future-version-20261111/p0/rebuild-x20/final/unbound-out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Cli/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
 ```
 
 Every existing root, descendant entry and root ancestor was checked for symlinks: zero across 12 path entries and 124,972 descendant entries. The unchanged `Cli/.lake/build/lib/lean` root does not exist and has no symlink ancestor; it contributes zero objects. The first preflight stopped at an overly strict directory-existence assertion after creating the links; the checker was corrected to preserve and explicitly record the absent entry, then resumed with inode/hash checks of existing links. Local landing-record schema parsing was also corrected before any compile launch. These were checker issues, not compile failures; no compile was repeated.

@@ -15,7 +15,7 @@ for m in mods:
 remote=r'''
 from pathlib import Path
 import os,json,hashlib,stat,datetime
-W=Path('/home/dombarker/project-offloads/future-version-20261111');L=W/'p0/rebuild-x20';D=L/'round11';D.mkdir(exist_ok=True)
+W=Path('OFFLOADS/future-version-20261111');L=W/'p0/rebuild-x20';D=L/'round11';D.mkdir(exist_ok=True)
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def save(p,a):p.write_text(json.dumps(a,indent=2)+'\n')
 old=L/'round5/unbound/out';new=L/'final/unbound-out';new.mkdir(exist_ok=True)
@@ -64,7 +64,7 @@ save(D/'plan.json',plan)
 report=dict(revision=plan['revision'],created_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),original=str(old),replacement=str(new),files=files,symlink_files=sum(r['symlink'] for r in files),regular_files=sum(not r['symlink'] for r in files),path_file=str(fp),path_content=nb.decode(),path_sha256=sha(fp),original_path_sha256=hashlib.sha256(b).hexdigest(),scans=scans,first_resolution=resolution,original_unchanged=True)
 save(D/'preflight.json',report);print(json.dumps(report))
 '''
-p=subprocess.run(['ssh','-o','BatchMode=yes','dombarker@100.108.41.90','python3 -'],input='plan='+repr(plan)+'\n'+remote,text=True,capture_output=True)
+p=subprocess.run(['ssh','-o','BatchMode=yes','BUILD_USER@BUILD_HOST','python3 -'],input='plan='+repr(plan)+'\n'+remote,text=True,capture_output=True)
 assert p.returncode==0,p.stderr
 report=json.loads(p.stdout);(D/'preflight.json').write_text(json.dumps(report,indent=2)+'\n');(D/'lean_path_unbound.txt').write_text(report['path_content'])
 print(json.dumps({k:report[k] for k in ['revision','symlink_files','regular_files','path_sha256','original_unchanged']}))

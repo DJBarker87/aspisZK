@@ -2,7 +2,7 @@
 
 This directory contains all 1,392 Lean files read byte-for-byte from the build
 host's `W/x6/ported-src` on 16 November 2026. `W` is
-`/home/dombarker/project-offloads/future-version-20261111`. The original x6 tree
+`OFFLOADS/future-version-20261111`. The original x6 tree
 was read only: no source, key, object, permission or receipt there was changed.
 No compiler was launched for this collection. This copy is evidence, not a
 replacement model or a claim that the replay has passed.

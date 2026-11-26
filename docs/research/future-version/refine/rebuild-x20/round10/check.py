@@ -29,7 +29,7 @@ plan=dict(upstream=revision,local_revision=git('rev-parse','HEAD').decode().stri
 remote=r'''
 from pathlib import Path
 import collections,datetime,difflib,hashlib,json,time
-W=Path('/home/dombarker/project-offloads/future-version-20261111');L=W/'p0/rebuild-x20'
+W=Path('OFFLOADS/future-version-20261111');L=W/'p0/rebuild-x20'
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 t0=time.monotonic();hold_before=sha(W/'p0/HOLD')
 files=[]
@@ -74,7 +74,7 @@ for m in plan['modules']:
 hold_after=sha(W/'p0/HOLD');assert hold_before==hold_after
 print(json.dumps(dict(upstream=plan['upstream'],local_revision=plan['local_revision'],checked_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),environment_files=files,roots=list(map(str,roots)),modules=rows,hold_before=hold_before,hold_after=hold_after,host_wall_seconds=time.monotonic()-t0),indent=2))
 '''
-proc=subprocess.run(['ssh','-o','BatchMode=yes','dombarker@100.108.41.90','python3 -'],input='plan='+repr(plan)+'\n'+remote,text=True,capture_output=True)
+proc=subprocess.run(['ssh','-o','BatchMode=yes','BUILD_USER@BUILD_HOST','python3 -'],input='plan='+repr(plan)+'\n'+remote,text=True,capture_output=True)
 if proc.returncode:
     raise SystemExit(proc.stderr)
 report=json.loads(proc.stdout)

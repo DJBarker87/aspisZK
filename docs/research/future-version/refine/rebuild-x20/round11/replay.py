@@ -1,8 +1,8 @@
 """Host: three sequential committed-source compiles, exact retained unbound path."""
 from pathlib import Path
 import os,json,subprocess,time,datetime,hashlib,re
-W=Path('/home/dombarker/project-offloads/future-version-20261111');L=W/'p0/rebuild-x20';D=L/'round11'
-T=Path('/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean')
+W=Path('OFFLOADS/future-version-20261111');L=W/'p0/rebuild-x20';D=L/'round11'
+T=Path('BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean')
 plan=json.loads((D/'plan.json').read_text());pre=json.loads((D/'preflight.json').read_text());rows=[]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def save():

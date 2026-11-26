@@ -1,6 +1,6 @@
 # Stateless external / physical-state instantiation audit
 
-18 November 2026. Records-only source audit; no source edits, merge, commit, build, replay, runtime test, or new proof. Read /Users/dominic/ZK/AGENTS.md and the worktree AGENTS.md. The only created artifact is this report.
+18 November 2026. Records-only source audit; no source edits, merge, commit, build, replay, runtime test, or new proof. Read OWNER_HOME/ZK/AGENTS.md and the worktree AGENTS.md. The only created artifact is this report.
 
 ## Verdict and scope
 
@@ -10,7 +10,7 @@ The reported borrow defect is confirmed. A global success-only equation for a pu
 
 All short Lean paths in this report are relative to
 `docs/research/future-version/lean/refine/` in
-`/Users/dominic/ZK/.worktrees/future-version`.
+`OWNER_HOME/ZK/.worktrees/future-version`.
 A citation is `REF:path:line`; resolve with
 `git show REF:docs/research/future-version/lean/refine/path | nl -ba`.
 Evidence outside that directory has its full repository-relative path.

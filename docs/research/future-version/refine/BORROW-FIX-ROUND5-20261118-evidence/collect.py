@@ -1,15 +1,15 @@
 import hashlib,json,pathlib,re,subprocess
 D=pathlib.Path(__file__).parent
-W='/home/dombarker/project-offloads/future-version-20261111'
+W='OFFLOADS/future-version-20261111'
 remote='''import pathlib,json
-W=pathlib.Path('/home/dombarker/project-offloads/future-version-20261111')
+W=pathlib.Path('OFFLOADS/future-version-20261111')
 a=[]
 for d in sorted((W/'receipts').glob('BFIX5-*')):
  if not (d/'exit').exists(): continue
  a.append({'attempt':d.name,'files':{p.name:p.read_text() for p in d.iterdir() if p.is_file()}})
 print(json.dumps(a))
 '''
-r=subprocess.run(['ssh','-o','BatchMode=yes','dombarker@100.108.41.90','python3 -'],input=remote,text=True,capture_output=True,check=True)
+r=subprocess.run(['ssh','-o','BatchMode=yes','BUILD_USER@BUILD_HOST','python3 -'],input=remote,text=True,capture_output=True,check=True)
 items=json.loads(r.stdout)
 for item in items:
  f=item['files']; out=f['stdout.log']; lines=out.splitlines()

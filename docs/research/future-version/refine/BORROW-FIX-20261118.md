@@ -6,7 +6,7 @@ This installs the corrected local interface, physical carried-read lemmas, succe
 
 ## Recovery and authority
 
-Read `/Users/dominic/ZK/AGENTS.md` and the complete read-only [BORROW-STATE-AUDIT-20261118.md](BORROW-STATE-AUDIT-20261118.md). Verified the clean starting worktree at `5c960bb116ab9d6ee14b3f851620659a962512ee`, read its complete eight-file change, and found no BORROW-FIX record. Verified the host `W/p0/bfix` was empty, no BFIX receipt existed, and `/tmp/bfix-run.sh` had to be recreated. No pre-reboot compilation is credited. Fetched and merged origin/future-version, producing `b6d2fc3af0776f84951a3094f23da0b355990985` and adopting item 7's record before compilation. Later additions and comment/import repairs are identified by exact source SHA256 in every receipt; the final statement appendix matches those successful source bytes.
+Read `OWNER_HOME/ZK/AGENTS.md` and the complete read-only [BORROW-STATE-AUDIT-20261118.md](BORROW-STATE-AUDIT-20261118.md). Verified the clean starting worktree at `5c960bb116ab9d6ee14b3f851620659a962512ee`, read its complete eight-file change, and found no BORROW-FIX record. Verified the host `W/p0/bfix` was empty, no BFIX receipt existed, and `/tmp/bfix-run.sh` had to be recreated. No pre-reboot compilation is credited. Fetched and merged origin/future-version, producing `b6d2fc3af0776f84951a3094f23da0b355990985` and adopting item 7's record before compilation. Later additions and comment/import repairs are identified by exact source SHA256 in every receipt; the final statement appendix matches those successful source bytes.
 
 [OWNER-DECISIONS-20261118 item 7](../OWNER-DECISIONS-20261118.md) **ADOPTS EntryData and EntryLamports as runtime-class rows**, the data/lamport twins of EntryOwner. This supersedes the audit's earlier pending-row coverage assessment and the pre-reboot comments, not its mathematical finding. No new whole-handler or security fact is trusted.
 
@@ -98,7 +98,7 @@ The final fetch/merge brought only unrelated RR sources/records from origin; non
 
 Mac disk was 94 GiB free on recovery and 103 GiB before the source/record commit; checked again before commits against the 5 GiB STOP rule. Host remained at 48 GiB free/98%; own overlay was under 1 MiB including reference links after compilation. No deletion, wallet/key action, deployment or external message occurred. Out of scope: consumer re-establishment (next rounds), RR, privacy and deployment.
 
-Landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `3207807e596` exited 0. [LANDING.json](BORROW-FIX-20261118-evidence/LANDING.json) retains the exact tool hash/output and wall time. All 15 landing paths were additions inside the allowed directories; all ten Lean files had exact-source clean X21 receipts. No conflicts, unsound constructs, raised limits, oversized blobs, attribution lines or exit-0 incomplete-proof entries were found. The displayed failed-attempt axiom sets are historical diagnostics only. X20/bind-first informational counts are zero because this lane uses the mandated X21 environment. Subsequent changes are records only; no gate was repeated.
+Landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `3207807e596` exited 0. [LANDING.json](BORROW-FIX-20261118-evidence/LANDING.json) retains the exact tool hash/output and wall time. All 15 landing paths were additions inside the allowed directories; all ten Lean files had exact-source clean X21 receipts. No conflicts, unsound constructs, raised limits, oversized blobs, attribution lines or exit-0 incomplete-proof entries were found. The displayed failed-attempt axiom sets are historical diagnostics only. X20/bind-first informational counts are zero because this lane uses the mandated X21 environment. Subsequent changes are records only; no gate was repeated.
 
 Next deliverable: re-establish VAULT-CONS solvency on the corrected occurrence interface, followed in the mandated order by STATE-RAW, VAULT-CONFIG and any still-needed STATE results, and construct the joint real changing-data source/runtime satisfier. The original security target is unchanged.
 
@@ -254,7 +254,7 @@ Next deliverable: repair the retained pure-success/all-predecessor arithmetic pr
 
 Status: target not yet established.
 
-Round-2 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `c7f79fcb376943a3cd36b95b3d41a6be231a855a` against `ca43a62e71cae09a425da0e33279573345a882f5` exited **0**. [LANDING.json](BORROW-FIX-ROUND2-20261118-evidence/LANDING.json) records command, script SHA256, output and wall time. All three final Lean sources have clean exact-source X21 receipts; no unsound constructs, raised limits, oversized blobs, attribution or successful incomplete-proof entries. The sole modified existing path is this explicitly requested append-only round record; all Lean/evidence paths are additions. Subsequent changes are records only; no gate rerun. Mac disk was checked before each commit, 168 GiB free, above the 5 GiB STOP threshold. No deletion, key/wallet action or deployment occurred.
+Round-2 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `c7f79fcb376943a3cd36b95b3d41a6be231a855a` against `ca43a62e71cae09a425da0e33279573345a882f5` exited **0**. [LANDING.json](BORROW-FIX-ROUND2-20261118-evidence/LANDING.json) records command, script SHA256, output and wall time. All three final Lean sources have clean exact-source X21 receipts; no unsound constructs, raised limits, oversized blobs, attribution or successful incomplete-proof entries. The sole modified existing path is this explicitly requested append-only round record; all Lean/evidence paths are additions. Subsequent changes are records only; no gate rerun. Mac disk was checked before each commit, 168 GiB free, above the 5 GiB STOP threshold. No deletion, key/wallet action or deployment occurred.
 
 ## Lead review of round 2: the STOP is correct, and it is a third finding of the same kind (soundness lead, session zk-a9, 18 November 2026)
 
@@ -339,7 +339,7 @@ Status: target not yet established.
 
 18 November 2026. **H is now a compiled contradiction; the pure emitted height link is a compiled STOP for the lead/owner.** Installed the two local occurrence contracts below as re-encodings of adopted rows, with no new adoption. No consumer is re-established and no suspension is lifted. These are local interface statements and diagnostics, not a whole-handler refinement or a deployment result.
 
-Read the complete `/Users/dominic/ZK/AGENTS.md`, round-2 lead review and class-audit consequences, the audit's first table, A, H, Shared repair form, and its relevant contracts/definition/consumer census rows (including Rules10, RawRules16, amountEffect3, RuntimeFaithful31 and SourceCall21). The audit's reading is not credited as proof. Fetched and merged `origin/future-version` before compiling (merge `18c63ab17aa4d3fa61ad16a9eb93a4a242791326`, lead parent `80bfb5ebc9dd94374ea96a27100d1c7fc2ff57c6`). The merge brought unrelated RR records and the lead suspension record; no old contract/theorem source was edited. Sparse patterns were not widened.
+Read the complete `OWNER_HOME/ZK/AGENTS.md`, round-2 lead review and class-audit consequences, the audit's first table, A, H, Shared repair form, and its relevant contracts/definition/consumer census rows (including Rules10, RawRules16, amountEffect3, RuntimeFaithful31 and SourceCall21). The audit's reading is not credited as proof. Fetched and merged `origin/future-version` before compiling (merge `18c63ab17aa4d3fa61ad16a9eb93a4a242791326`, lead parent `80bfb5ebc9dd94374ea96a27100d1c7fc2ff57c6`). The merge brought unrelated RR records and the lead suspension record; no old contract/theorem source was edited. Sparse patterns were not widened.
 
 ### Statements and authority
 
@@ -447,7 +447,7 @@ Arithmetic failures 01–02 were broad-list simplification/implicit reduction an
 
 Status: target not yet established.
 
-Round-3 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `66c570d4782` against `80bfb5ebc9dd94374ea96a27100d1c7fc2ff57c6` exited **0**. [LANDING.json](BORROW-FIX-ROUND3-20261118-evidence/LANDING.json) retains exact revisions, script hash, wall time and output: five of five exact committed Lean sources have clean X21 receipts; no unsound constructs, raised limits, oversized blobs or attribution. The only modified existing path is this requested append-only record. Subsequent changes only add this landing result and remove numbered-appendix trailing whitespace; no Lean or dependency source changed, so no compile was repeated. `git diff --check` is clean after the appendix formatting correction.
+Round-3 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `66c570d4782` against `80bfb5ebc9dd94374ea96a27100d1c7fc2ff57c6` exited **0**. [LANDING.json](BORROW-FIX-ROUND3-20261118-evidence/LANDING.json) retains exact revisions, script hash, wall time and output: five of five exact committed Lean sources have clean X21 receipts; no unsound constructs, raised limits, oversized blobs or attribution. The only modified existing path is this requested append-only record. Subsequent changes only add this landing result and remove numbered-appendix trailing whitespace; no Lean or dependency source changed, so no compile was repeated. `git diff --check` is clean after the appendix formatting correction.
 
 ## Lead review of round 3: arithmetic repaired, stack height is a compiled STOP, and what follows for the architecture (soundness lead, session zk-a9, 18 November 2026)
 
@@ -884,7 +884,7 @@ in that order. The release target is unchanged.
 Status: target not yet established.
 
 
-Round-4 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+Round-4 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version`
 at `f088d20e687` exited **0** in 0.74 s.
 [LANDING.json](BORROW-FIX-ROUND4-20261118-evidence/LANDING.json) retains exact
 revisions, script SHA256 and output. Two of two committed Lean sources have
@@ -1142,7 +1142,7 @@ counterexample/refutation audits, not the requested positive theorem audit.
 
 Status: target not yet established.
 
-Round-5 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+Round-5 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version`
 at `b56f4f4b2774f827d6c732a6b698f3c7cd12532b` against
 `a03e93b95807ffa89e44152cd851bd587ef76d8a` exited **0** in 0.64 s.
 [LANDING.json](BORROW-FIX-ROUND5-20261118-evidence/LANDING.json) retains exact
@@ -1446,7 +1446,7 @@ change, so no unchanged compile was repeated.
 
 Status: target not yet established.
 
-Round-6 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+Round-6 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version`
 at `a9ce8c82ee0` against `bebf747e077` exited **0** (tool wall 0.62 s).
 [LANDING.json](BORROW-FIX-ROUND6-20261118-evidence/LANDING.json) records exact
 revisions, tool hash and observed output summary. Four of four added Lean

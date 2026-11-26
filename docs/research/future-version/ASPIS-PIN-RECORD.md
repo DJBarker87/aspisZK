@@ -250,12 +250,12 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
     - LF-2: allocation. Model runs are a superset of Rust runs: acceptance transfers, rejection or abort at an allocation site does not. Heap exhaustion is availability, a measured obligation.
     - LF-3: the enumerate count uses the checked +. One generic lemma covers it, because every inner iterator in both emissions is slice-backed. The site check is redone at each pin move.
     - LF-4: the usize width. Statements are width-generic or take the named hypothesis PlatformWord64, the SBF target fact, listed in the axioms audit.
-  - The privacy lead's library-model audit covers the union of 240 library names. Round 1 (/Users/dominic/aspis-streamb-infra/libmodel/eval-r1/table.tsv) ran 307 cases over 76 control functions, against Rust 1.94.1 release with checks off. Results:
+  - The privacy lead's library-model audit covers the union of 240 library names. Round 1 (OWNER_HOME/aspis-streamb-infra/libmodel/eval-r1/table.tsv) ran 307 cases over 76 control functions, against Rust 1.94.1 release with checks off. Results:
     - 299 cases agree in both emission forms.
     - Model fails where Rust succeeds: only Vec.insert at len (LF-1; client only).
     - Model succeeds where Rust panics: with_capacity at 2^60 and usize::MAX (LF-2).
     - On-chain with_capacity sites: all constant, or bounded by checks before them; the three variable verifier sites are at most 22 and 110 (verifier.rs:179, 191, 192; the guard is at :190).
-    - Round 2, the run of record (/Users/dominic/aspis-streamb-infra/libmodel/LIBMODEL-AUDIT.md and eval-r2/table.tsv):
+    - Round 2, the run of record (OWNER_HOME/aspis-streamb-infra/libmodel/LIBMODEL-AUDIT.md and eval-r2/table.tsv):
       - 239 names in the union: client 200, verifier 177, Pool 137.
       - 89 control functions, 345 boundary cases, both emission forms: 337 agree; LF-1 (1 case); LF-2 (2 cases); 4 not evaluable (Option<u32> equality over a bodiless external).
       - No library name used on-chain was found where the model fails and Rust succeeds, on the cases run.
@@ -295,7 +295,7 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - Types.lean 418f3df08421a82f7dba5fdf2cb8bd9f40554cf6d28908c05129f116d50ec171
   - FunsExternal_Template.lean 76edd7107f39d976583fd2b938e03eaa5523801ab6031a86e995e9870449719a
   - Funs.lean 0300f2b03698dec43ab9379be2e9eb95a75ebe5a35a02866982833cc529375a8
-  - Host path: /home/dombarker/project-offloads/codex-pv-aspis-pin-reemit-20261116/p2-pin/noabort/raw/ProverAspis/. Evidence commit f3106168a27 on codex/pv-aspis-pin-20261116, privacy lead's branch, not pushed.
+  - Host path: OFFLOADS/codex-pv-aspis-pin-reemit-20261116/p2-pin/noabort/raw/ProverAspis/. Evidence commit f3106168a27 on codex/pv-aspis-pin-20261116, privacy lead's branch, not pushed.
 - On that emission:
   - all four modules elaborate with exit 0;
   - the externals are exactly the 16 allowed Aspis-named rows;

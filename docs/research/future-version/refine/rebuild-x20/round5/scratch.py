@@ -5,7 +5,7 @@ or zerocheck for an independently requested reproduction in a new attempt.
 """
 from pathlib import Path
 import os,time,json,subprocess,hashlib,argparse
-W=Path('/home/dombarker/project-offloads/future-version-20261111');D=W/'p0/rebuild-x20/round5';T=Path('/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean')
+W=Path('OFFLOADS/future-version-20261111');D=W/'p0/rebuild-x20/round5';T=Path('BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean')
 p=argparse.ArgumentParser();p.add_argument('--wait',action='store_true');p.add_argument('--only',choices=['external','candidate','zerocheck']);p.add_argument('--defer-candidate',action='store_true');args=p.parse_args()
 plan=json.loads((D/'plan.json').read_text());expected=sum(map(len,plan['orders'].values()))
 while True:

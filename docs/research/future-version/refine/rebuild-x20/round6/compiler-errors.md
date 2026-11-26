@@ -20,8 +20,8 @@ stdout.log
 'AspisR33.Correspondence.old_accepts_new' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AspisR33.Correspondence.new_accepts_old' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AspisR33.Correspondence.prover_accepted_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/bound/src/P0EnvAudit.lean:22:0: error: permission denied (error code: 13)
-  file: /home/dombarker/project-offloads/future-version-20261111/p0/env/r33-import-graph.tsv
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/bound/src/P0EnvAudit.lean:22:0: error: permission denied (error code: 13)
+  file: OFFLOADS/future-version-20261111/p0/env/r33-import-graph.tsv
 ```
 
 stderr.log
@@ -31,7 +31,7 @@ stderr.log
 time.log
 ```text
 Command exited with non-zero status 1
-	Command being timed: "timeout 600 python3 -I /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/confine-writes.py /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/bound/src -o /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/bound/out/P0EnvAudit.olean /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/bound/src/P0EnvAudit.lean"
+	Command being timed: "timeout 600 python3 -I OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/confine-writes.py OFFLOADS/future-version-20261111/p0/rebuild-x20/round5 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/bound/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/bound/out/P0EnvAudit.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/bound/src/P0EnvAudit.lean"
 	User time (seconds): 2.45
 	System time (seconds): 1.10
 	Percent of CPU this job got: 99%
@@ -74,8 +74,8 @@ final_decoding40: uses AspisFuture.StageD.perKind_margin: false
 both: 1039 project modules, 12479 project constants, 4072 library constants at the boundary, class iii modules reached: 0 []
 both: uses AspisFuture.StageD.perKind_margin: false
 import closure: 7450 modules, 1689 project modules, class iii imported: 21 [QvStage1Count, QvStage2Count, R1FinalSoundnessNumeric, WireBindingRecordCodec, SharedBinaryRecordGrammar, R1VerifierCallBudget, R19BudgetOriginalReads, R16DecisionCheckpoint, R16DecisionQueryModel, OraclePortSixSlotBudgetC3, R9PoolCheckpointCodec, R9PoolSavedTenModel, OraclePortCheckpoint, OraclePortCheckpointStateC3, OraclePortCheckpointAbiC5, OraclePortCheckpointSlicesC5, OraclePortCheckpointResumeC5, OraclePortCheckpointPreparedC5, OraclePortCheckpointOracleC5, OraclePortAcceptedContextC6, OraclePortFrozen2Checkpoint]
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/bound/src/AspisR33ConstantWalk.lean:16:0: error: permission denied (error code: 13)
-  file: /home/dombarker/project-offloads/future-version-20261111/p0/env/r33-final-model-measure.tsv
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/bound/src/AspisR33ConstantWalk.lean:16:0: error: permission denied (error code: 13)
+  file: OFFLOADS/future-version-20261111/p0/env/r33-final-model-measure.tsv
 ```
 
 stderr.log
@@ -85,7 +85,7 @@ stderr.log
 time.log
 ```text
 Command exited with non-zero status 1
-	Command being timed: "timeout 600 python3 -I /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/confine-writes.py /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/bound/src -o /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/bound/out/AspisR33ConstantWalk.olean /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round5/bound/src/AspisR33ConstantWalk.lean"
+	Command being timed: "timeout 600 python3 -I OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/confine-writes.py OFFLOADS/future-version-20261111/p0/rebuild-x20/round5 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/bound/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/bound/out/AspisR33ConstantWalk.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/bound/src/AspisR33ConstantWalk.lean"
 	User time (seconds): 16.54
 	System time (seconds): 1.54
 	Percent of CPU this job got: 99%
@@ -265,8 +265,8 @@ constructor AspisRefine.Pool.SeedCreationCalls.create : ∀ {R : Type} {inst : A
  AspisX2.solana_system_interface.instruction.assign_with_seed,
  AspisX2.solana_system_interface.instruction.create_account_with_seed,
  AspisX2.solana_system_interface.instruction.transfer]
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean:36:17: error(lean.unknownIdentifier): Unknown identifier `CollectAxioms.runM`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean:37:83: error(lean.invalidField): Invalid field notation: Type of
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean:36:17: error(lean.unknownIdentifier): Unknown identifier `CollectAxioms.runM`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean:37:83: error(lean.invalidField): Invalid field notation: Type of
   fresh
 is not known; cannot resolve field `toList`
 
@@ -346,8 +346,8 @@ Hint: Consider replacing the field projection with a call to one of the followin
   • `Std.DTreeMap.Internal.Zipper.toList.{u, v}`
   • `Std.DTreeMap.Raw.Const.toList.{u, v}`
   • `Std.DTreeMap.Internal.Impl.Const.toList.{u, v}`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean:41:16: error(lean.unknownIdentifier): Unknown identifier `CollectAxioms.runM`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean:44:113: error(lean.invalidField): Invalid field notation: Type of
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean:41:16: error(lean.unknownIdentifier): Unknown identifier `CollectAxioms.runM`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean:44:113: error(lean.invalidField): Invalid field notation: Type of
   cached
 is not known; cannot resolve field `toList`
 
@@ -436,7 +436,7 @@ stderr.log
 time.log
 ```text
 Command exited with non-zero status 1
-	Command being timed: "timeout 600 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src -o /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect0.olean /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean"
+	Command being timed: "timeout 600 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect0.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect0.lean"
 	User time (seconds): 3.99
 	System time (seconds): 1.59
 	Percent of CPU this job got: 99%
@@ -470,7 +470,7 @@ exit
 
 stdout.log
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect1.lean:2:7: error: cannot use `import all` without `module`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect1.lean:2:7: error: cannot use `import all` without `module`
 ```
 
 stderr.log
@@ -480,7 +480,7 @@ stderr.log
 time.log
 ```text
 Command exited with non-zero status 1
-	Command being timed: "timeout 600 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src -o /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect1.olean /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect1.lean"
+	Command being timed: "timeout 600 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect1.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect1.lean"
 	User time (seconds): 0.05
 	System time (seconds): 0.02
 	Percent of CPU this job got: 100%
@@ -514,8 +514,8 @@ exit
 
 stdout.log
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect12.lean:78:15: error: unknown namespace `Command`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect12.lean:83:0: error: to use this command, include `import Lean.Elab.Command`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect12.lean:78:15: error: unknown namespace `Command`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect12.lean:83:0: error: to use this command, include `import Lean.Elab.Command`
 ```
 
 stderr.log
@@ -525,7 +525,7 @@ stderr.log
 time.log
 ```text
 Command exited with non-zero status 1
-	Command being timed: "timeout 600 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src -o /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect12.olean /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect12.lean"
+	Command being timed: "timeout 600 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect12.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect12.lean"
 	User time (seconds): 0.50
 	System time (seconds): 0.33
 	Percent of CPU this job got: 99%
@@ -559,8 +559,8 @@ exit
 
 stdout.log
 ```text
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect26.lean:78:15: error: unknown namespace `Command`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect26.lean:83:0: error: to use this command, include `import Lean.Elab.Command`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect26.lean:78:15: error: unknown namespace `Command`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect26.lean:83:0: error: to use this command, include `import Lean.Elab.Command`
 ```
 
 stderr.log
@@ -570,7 +570,7 @@ stderr.log
 time.log
 ```text
 Command exited with non-zero status 1
-	Command being timed: "timeout 600 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src -o /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect26.olean /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect26.lean"
+	Command being timed: "timeout 600 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect26.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect26.lean"
 	User time (seconds): 0.33
 	System time (seconds): 0.21
 	Percent of CPU this job got: 99%
@@ -1371,14 +1371,14 @@ R6_DECL {"axioms":["propext","Classical.choice","Quot.sound"],"kind":"theorem","
  Quot.sound.{u},
  AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq.{u_1, u_2},
  AspisX1.Slice.Insts.CoreCmpPartialEqArray.ne.{u_1, u_2}]
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:131:14: error(lean.unknownIdentifier): Unknown constant `_private.AspisParserHeader`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:131:40: error: unexpected token '.'; expected command
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:132:14: error(lean.unknownIdentifier): Unknown constant `_private.AspisParserHeader`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:132:40: error: unexpected token '.'; expected command
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:133:14: error(lean.unknownIdentifier): Unknown constant `_private.AspisParserHeader`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:133:40: error: unexpected token '.'; expected command
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:134:14: error(lean.unknownIdentifier): Unknown constant `_private.AspisParserHeader`
-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:134:40: error: unexpected token '.'; expected command
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:131:14: error(lean.unknownIdentifier): Unknown constant `_private.AspisParserHeader`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:131:40: error: unexpected token '.'; expected command
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:132:14: error(lean.unknownIdentifier): Unknown constant `_private.AspisParserHeader`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:132:40: error: unexpected token '.'; expected command
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:133:14: error(lean.unknownIdentifier): Unknown constant `_private.AspisParserHeader`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:133:40: error: unexpected token '.'; expected command
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:134:14: error(lean.unknownIdentifier): Unknown constant `_private.AspisParserHeader`
+OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean:134:40: error: unexpected token '.'; expected command
 ```
 
 stderr.log
@@ -1388,7 +1388,7 @@ stderr.log
 time.log
 ```text
 Command exited with non-zero status 1
-	Command being timed: "timeout 600 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src -o /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect46.olean /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean"
+	Command being timed: "timeout 600 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/out/Inspect46.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round6/audits/src/Inspect46.lean"
 	User time (seconds): 10.32
 	System time (seconds): 2.09
 	Percent of CPU this job got: 99%

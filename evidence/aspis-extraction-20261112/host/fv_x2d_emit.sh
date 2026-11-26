@@ -6,7 +6,7 @@
 #      Lean 4.36.0-rc2 library (read only, by reference)
 # Usage: fv_x2d_emit.sh <config.json> <out dir> <stages> [native]
 set -u
-X=/home/dombarker/project-offloads/future-version-20261111/x2d/emitbin
+X=OFFLOADS/future-version-20261111/x2d/emitbin
 CFG=$1; OUT=$2; ST=$3; NAT=${4:-}
 python3 -I $X/fv_x2_run.py $CFG $OUT $ST
 NS=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['ns'])" $CFG)

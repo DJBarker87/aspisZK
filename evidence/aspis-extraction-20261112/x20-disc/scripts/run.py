@@ -2,7 +2,7 @@
 # Status: target not yet established. Tool record, nothing proved.
 from pathlib import Path
 import os,sys,subprocess,json,shutil,re,time,hashlib
-W=Path('/home/dombarker/project-offloads/future-version-20261111'); D=W/'x20'; B=W/'x3/aeneas-src/backends/lean'; L=D/'aeneas-lib'; O=D/'aeneas-objs'; T=Path.home()/'.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean'; PK=(D/'packages-path.txt').read_text().strip(); OLD=str(B/'.lake/build/lib/lean')+':'+PK
+W=Path('OFFLOADS/future-version-20261111'); D=W/'x20'; B=W/'x3/aeneas-src/backends/lean'; L=D/'aeneas-lib'; O=D/'aeneas-objs'; T=Path.home()/'.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean'; PK=(D/'packages-path.txt').read_text().strip(); OLD=str(B/'.lake/build/lib/lean')+':'+PK
 (D/'logs').mkdir(exist_ok=True)
 def lean(label,src,root,lp,out=None,expect=0):
  cmd=[str(T),'-j1','-M7000','-DElab.async=false','-DmaxErrors=100000','-R',str(root)]

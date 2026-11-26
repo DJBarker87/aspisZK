@@ -7,7 +7,7 @@
 #     out/frz-a-meas, deployed verifier pin2 for its control), once per labelled Pool ELF, as X2c's fv_x2c_compute.sh.
 # Usage: fv_x2d_compute.sh <out dir> <label=pool.so>[,<label=pool.so>...]
 set -u
-W=/home/dombarker/project-offloads/future-version-20261111
+W=OFFLOADS/future-version-20261111
 O=$1; ELFS=$2; mkdir -p $O
 E=$W/out/frz-a-meas/artifacts/aspis_r1_cost_probe_program.so
 REV="$(cat $W/src-x2d-1/FROZEN_COMMIT)+x2d"
