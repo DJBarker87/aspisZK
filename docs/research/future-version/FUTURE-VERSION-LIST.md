@@ -40,3 +40,13 @@ The v5 family, the old release tooling (xtask) and the earlier verifier program:
 ## 7. One pin move at the next extraction (owner-decisions item 47)
 
 The early-proving wallet flow (codex/wallet-early-20261125) and the first stage of the legacy prover archive (codex/prover-archive-20261125) are adopted together at the next extraction, with the client and on-chain emissions measured against the pin. Entry 4 (scrubbing the finished proof on cancel) goes in at the same time.
+
+## 8. Post-quantum note encryption (owner-decisions item 48)
+
+Today `crates/aspis-wallet/src/envelope.rs` encrypts each delivered note (80-byte plaintext: owner key, value, asset, salt) with RFC 9180 HPKE, X25519-HKDF-SHA256 and ChaCha20-Poly1305, to the recipient's viewing public key (`derive_viewing_keypair_v1`; `scan_note_v1` on the receiving side). That is not post-quantum: a recorded chain could later be decrypted. The privacy theorem covers the proof transcript, not these ciphertexts; their confidentiality rests on X25519. (Facts checked by the privacy lead at the pin c88da9f6fbd.)
+
+Proposal: hybrid X25519 + ML-KEM-768 for the recipient note; the change note to oneself under a symmetric key, no KEM. Wallet and envelope format change; the spend relation and the on-chain verifier are untouched.
+
+Cost to measure before adopting, in bytes, not compute: an ML-KEM-768 ciphertext is 1,088 bytes against 32 now, per output; the recipient address must carry a 1,184-byte key; effect on the one-transaction layout, the ciphertext carrier limit (`POOL_V1_ENCRYPTED_NOTE_PAYLOAD_MAX_BYTES`) and uploads.
+
+Related, not adopted: an auditor export of the existing viewing key (wallet only; first check what it can see: incoming notes yes; spends depend on how the nullifier is keyed, not checked). An in-circuit proof that the ciphertext is well formed is not planned (new statement, new pin, heavy in the circuit; a viewer already detects a wrong amount by checking the decrypted note against the on-chain commitment).
