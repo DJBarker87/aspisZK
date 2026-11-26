@@ -1,3 +1,5 @@
+K2 actual-law bound unproved. Candidate [n*262145*Q + choose(n,2)]/2^256; requested sizes in units of 2^-100: 0, 206761363705/2^156, 529248906530110321459200/2^156. No new additive term admitted.
+
 Consumer: `Round165.TerminalOnly.RR_end_one_collision_duplicate_reuse`; terminal-arm target not proved. FIXTURE SCOPE: one fixed EMPTY public input, a transcript fixture, not a spend.
 
 Contract text, owner decision 34, 25 November 2026: “each honest spend the attacker observes counts as one unit of attacker work, alongside each hash query and each submitted proof.” Work remains t = Q_H + k + n. Out of scope: the five terminal consumers, a format check, the real program; any bit figure.
@@ -80,3 +82,5 @@ Every launch checked HOLD and used the capped launcher with MemoryHigh 6 GiB, Me
 Existing dependencies, round-336 sampler results and round-337 negation evidence were reused. No unchanged source compile, full manifest replay, dependency rebuild, format check or unrelated runtime/adversarial suite ran. All started jobs completed; no round-338 background job remains.
 
 Status: target not yet established.
+
+landing check exits 0.
