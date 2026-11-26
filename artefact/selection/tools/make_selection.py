@@ -131,6 +131,13 @@ for i, line in enumerate(show(P4[0], P4[1]).splitlines()):
         continue
     c = line.split("\t")
     unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
+# The one-spend theorem with the derivable hypotheses removed (privacy lead, 26 November 2026): six new modules.
+CLEAN = ("41c51aff6c2", "evidence/clean-20261126/MANIFEST-ADD-CLEAN-66.tsv")
+for i, line in enumerate(show(CLEAN[0], CLEAN[1]).splitlines()):
+    if i == 0:
+        continue
+    c = line.split("\t")
+    unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
 for m, cand in unify.items():
     if PRIVACY_PICKS.get(m, "unify") == "unify":
         pv[m] = dict(cand)
