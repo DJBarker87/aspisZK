@@ -1,0 +1,44 @@
+import AspisPrivacyCertificate63_68cm
+import AspisPrivacyCertificate63_68cf
+import AspisPrivacyCertificate63_68co
+import AspisPrivacyCertificate63_68cp
+
+#print axioms PTOP.AspisPrivacyCertificate62.native_repeat_iff68
+#print axioms PTOP.AspisPrivacyCertificate62.cache_pattern_rel68
+#print axioms PTOP.AspisPrivacyCertificate62.cache_pattern_empty68
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_statement_kind68
+#print axioms PTOP.AspisPrivacyCertificate62.forest_not_statement68
+#print axioms PTOP.AspisPrivacyCertificate62.raw_not_statement68
+#print axioms PTOP.AspisPrivacyCertificate62.semantic_not_statement68
+#print axioms PTOP.AspisPrivacyCertificate62.opening_not_statement68
+#print axioms PTOP.AspisPrivacyCertificate62.prefix_not_statement68
+#print axioms PTOP.AspisPrivacyCertificate62.arith_not_statement68
+#print axioms PTOP.AspisPrivacyCertificate62.query_not_statement68
+#print axioms PTOP.AspisPrivacyCertificate62.opening_statement_kind68
+#print axioms PTOP.AspisPrivacyCertificate62.native_shared_iff68
+#print axioms PTOP.AspisPrivacyCertificate62.native_occurrence_unique68
+#print axioms PTOP.AspisPrivacyCertificate62.fitting_answers_rel68
+#print axioms PTOP.AspisPrivacyCertificate62.map_pair_members68
+#print axioms PTOP.AspisPrivacyCertificate62.pair_map68
+#print axioms PTOP.AspisPrivacyCertificate62.labelAddress_pair68
+#print axioms PTOP.AspisPrivacyCertificate62.mark_labels_length68
+#print axioms PTOP.AspisPrivacyCertificate62.safe_stream_shape68
+#print axioms PTOP.AspisPrivacyCertificate62.native_alias_transport68
+#print axioms PTOP.AspisPrivacyCertificate62.native_label_relation68
+#print axioms PTOP.AspisPrivacyCertificate62.native_label_cache68
+#print axioms PTOP.AspisPrivacyCertificate62.native_label_answers68
+#print axioms PTOP.AspisPrivacyCertificate62.salts_reads_count68
+#print axioms PTOP.AspisPrivacyCertificate62.salt_reads_length68
+#print axioms PTOP.AspisPrivacyCertificate62.memoFits_prefix68
+#print axioms PTOP.AspisPrivacyCertificate62.labelAddress_mono68
+#print axioms PTOP.AspisPrivacyCertificate62.native_prefix_pair68
+#print axioms PTOP.AspisPrivacyCertificate62.append_prefix_tail68
+#print axioms PTOP.AspisPrivacyCertificate62.labelled_prelude_prefix68
+#print axioms PTOP.AspisPrivacyCertificate62.step_count68
+#print axioms PTOP.AspisPrivacyCertificate62.zero_semantic_count68
+#print axioms PTOP.AspisPrivacyCertificate62.zero_prefix_count68
+#print axioms PTOP.AspisPrivacyCertificate62.safe_stream_reads68
+#print axioms PTOP.AspisPrivacyCertificate62.safe_material_labels68
+#print axioms PTOP.AspisPrivacyCertificate62.opening_accepted_count68
+#print axioms PTOP.AspisPrivacyCertificate62.publication_prelude_labels68
+#print axioms PTOP.AspisPrivacyCertificate62.publication_prelude_pair68

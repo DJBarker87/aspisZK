@@ -1,0 +1,4 @@
+import AspisPrivacyCertificate63_70lc
+
+#check PTOP.AspisPrivacyCertificate62.native_publishing_overlap70
+#print axioms PTOP.AspisPrivacyCertificate62.native_publishing_overlap70

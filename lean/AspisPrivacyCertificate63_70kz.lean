@@ -1,0 +1,108 @@
+import AspisPrivacyCertificate63_70kt
+import AspisPrivacyCertificate63_70hu
+
+noncomputable section
+namespace PTOP.AspisPrivacyCertificate62
+open PTOP.ComposeFactor33P PTOP.ComposeSeparation36sP PTOP.ComposeWidths35P
+open PTOP.AspisPrivacyCertificate50P PTOP.AspisPrivacyCertificate57cP PTOP.AspisPrivacyCertificate57fP
+open PVSim PVSim.Causal PVSim.Prelude
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep AspisV8R19.MemoizedProgramLaw
+attribute [local instance] Classical.propDecidable Classical.decEq
+set_option autoImplicit false
+set_option maxRecDepth 4096
+
+theorem native_material_mask_length70 {C D Pi : Type} (s0 : CallInputs21 C D) (store : Store)
+    (publish0 : Publication → Pi) (x : ↥(AD57 s0 store) → State) (u v : J57 → State)
+    (guard_added : sourcePublicCheck s0.publicInput = true)
+    (precheck_added : publicPrecheck21 s0 = true)
+    (c2width_added : ∀ (r : Ready) (hs : List Semantic.Q) (j : Nat),
+      ((backbone21 s0).encodeC2 r hs j).length = 128)
+    (goodU_added : Good65 s0 store publish0 Dc67 x u)
+    (goodV_added : Good65 s0 store publish0 Dc67 x v)
+    (kU kV : Nat) (encU encV : Encoder480) (wU wV : Witness) (cU cV : Context) (secU secV : Secrets) (maskCount sourceCount : Nat)
+    (beforeU afterU beforeV afterV : List ((Occurrence33 × Bytes) × State))
+    (segmentU_added : nativeHistory68 s0 store x u = beforeU ++
+      materialReadsAt36s (nativeHash68 s0 store x u) kU encU wU cU secU maskCount sourceCount ++ afterU)
+    (segmentV_added : nativeHistory68 s0 store x v = beforeV ++
+      materialReadsAt36s (nativeHash68 s0 store x v) kV encV wV cV secV maskCount sourceCount ++ afterV)
+    (offset_added : beforeU.length = beforeV.length)
+    (overlap_added : ∀ j, j ∉ commonInventory69 s0 store publish0 x u →
+      j ∉ commonInventory69 s0 store publish0 x v → u j = v j) :
+    (eval (nativeHash68 s0 store x u) (streamCode false (answer (nativeHash68 s0 store x u) (maskFrame cU secU.root)) maskCount initial)).1.length =
+      (eval (nativeHash68 s0 store x v) (streamCode false (answer (nativeHash68 s0 store x v) (maskFrame cV secV.root)) maskCount initial)).1.length := by
+  let HU := nativeHash68 s0 store x u
+  let HV := nativeHash68 s0 store x v
+  let mfU := (maskFrame cU secU.root).address
+  let mfV := (maskFrame cV secV.root).address
+  let dfU := (ExtraFrame.dSeed (HU (bindingFrame cU).address) (HU (sourceFrame cU secU.root).address)).address
+  let dfV := (ExtraFrame.dSeed (HV (bindingFrame cV).address) (HV (sourceFrame cV secV.root).address)).address
+  let maskU := eval HU (streamCode false (HU mfU) maskCount initial)
+  let maskV := eval HV (streamCode false (HV mfV) maskCount initial)
+  let sourceU := eval HU (streamCode true (HU dfU) sourceCount initial)
+  let sourceV := eval HV (streamCode true (HV dfV) sourceCount initial)
+  let headU := markReads36s kU .maskSeed 0 [(mfU,HU mfU)]
+  let headV := markReads36s kV .maskSeed 0 [(mfV,HV mfV)]
+  let middleU := markReads36s kU .sourceBinding 0
+    [((sourceFrame cU secU.root).address,HU (sourceFrame cU secU.root).address),
+     ((bindingFrame cU).address,HU (bindingFrame cU).address)] ++ markReads36s kU .dSeed 0 [(dfU,HU dfU)]
+  let middleV := markReads36s kV .sourceBinding 0
+    [((sourceFrame cV secV.root).address,HV (sourceFrame cV secV.root).address),
+     ((bindingFrame cV).address,HV (bindingFrame cV).address)] ++ markReads36s kV .dSeed 0 [(dfV,HV dfV)]
+  let saltsU := markReads36s kU .c1Salts 0 (eval HU (saltsCode cU secU.saltSeed 0x71 (List.range (2^18)))).1 ++
+    markReads36s kU .c2Salts 0 (eval HU (saltsCode cU secU.saltSeed 0xf1 (List.range (2^18)))).1
+  let saltsV := markReads36s kV .c1Salts 0 (eval HV (saltsCode cV secV.saltSeed 0x71 (List.range (2^18)))).1 ++
+    markReads36s kV .c2Salts 0 (eval HV (saltsCode cV secV.saltSeed 0xf1 (List.range (2^18)))).1
+  let suffixU := match maskU.2.value with
+    | none => [] | some _ => middleU ++ markReads36s kU .dStream 0 sourceU.1 ++
+      (match sourceU.2.value with | none => [] | some _ => saltsU)
+  let suffixV := match maskV.2.value with
+    | none => [] | some _ => middleV ++ markReads36s kV .dStream 0 sourceV.1 ++
+      (match sourceV.2.value with | none => [] | some _ => saltsV)
+  have shapeU : materialReadsAt36s HU kU encU wU cU secU maskCount sourceCount =
+      headU ++ markReads36s kU .maskStream 0 maskU.1 ++ suffixU := by
+    have layout := material_option_segment_layout70 kU
+      [(mfU,HU mfU)] maskU.1
+      [((sourceFrame cU secU.root).address,HU (sourceFrame cU secU.root).address),
+       ((bindingFrame cU).address,HU (bindingFrame cU).address)]
+      [(dfU,HU dfU)] sourceU.1
+      (eval HU (saltsCode cU secU.saltSeed 0x71 (List.range (2^18)))).1
+      (eval HU (saltsCode cU secU.saltSeed 0xf1 (List.range (2^18)))).1
+      maskU.2.value sourceU.2.value
+    cases hm : maskU.2.value <;> cases hd : sourceU.2.value <;>
+      simpa only [materialReadsAt36s,headU,suffixU,middleU,saltsU,
+        hm,hd,maskU,sourceU,dfU,mfU,List.append_assoc] using layout
+  have shapeV : materialReadsAt36s HV kV encV wV cV secV maskCount sourceCount =
+      headV ++ markReads36s kV .maskStream 0 maskV.1 ++ suffixV := by
+    have layout := material_option_segment_layout70 kV
+      [(mfV,HV mfV)] maskV.1
+      [((sourceFrame cV secV.root).address,HV (sourceFrame cV secV.root).address),
+       ((bindingFrame cV).address,HV (bindingFrame cV).address)]
+      [(dfV,HV dfV)] sourceV.1
+      (eval HV (saltsCode cV secV.saltSeed 0x71 (List.range (2^18)))).1
+      (eval HV (saltsCode cV secV.saltSeed 0xf1 (List.range (2^18)))).1
+      maskV.2.value sourceV.2.value
+    cases hm : maskV.2.value <;> cases hd : sourceV.2.value <;>
+      simpa only [materialReadsAt36s,headV,suffixV,middleV,saltsV,
+        hm,hd,maskV,sourceV,dfV,mfV,List.append_assoc] using layout
+  have maskSegmentU : nativeHistory68 s0 store x u = (beforeU ++ headU) ++
+      markReads36s kU .maskStream 0 maskU.1 ++ (suffixU ++ afterU) := by
+    rw [shapeU] at segmentU_added
+    simpa only [List.append_assoc] using segmentU_added
+  have maskSegmentV : nativeHistory68 s0 store x v = (beforeV ++ headV) ++
+      markReads36s kV .maskStream 0 maskV.1 ++ (suffixV ++ afterV) := by
+    rw [shapeV] at segmentV_added
+    simpa only [List.append_assoc] using segmentV_added
+  have headCount : headU.length = headV.length := by
+    simp only [headU,headV,mark_reads_length36s,List.length_cons,List.length_nil]
+  have maskPair := native_stream_pair69 s0 store publish0 x u v guard_added precheck_added c2width_added
+    goodU_added goodV_added false false (HU mfU) (HV mfV) maskCount initial
+    (beforeU ++ headU) (suffixU ++ afterU) (beforeV ++ headV) (suffixV ++ afterV)
+    kU kV .maskStream .maskStream 0 0 (Or.inl rfl) (Or.inl rfl) maskSegmentU maskSegmentV
+    (by simp only [List.length_append,offset_added,headCount]) overlap_added
+  have maskCount : maskU.1.length = maskV.1.length := by
+    have lengths := congrArg List.length maskPair.2
+    simpa only [List.length_map] using lengths
+  exact maskCount
+
+#print axioms native_material_mask_length70
+end PTOP.AspisPrivacyCertificate62

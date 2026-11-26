@@ -1,0 +1,4 @@
+import AspisPrivacyCertificate63_70ln
+
+#check PTOP.AspisPrivacyCertificate62.native_publishing_exposure_pair70
+#print axioms PTOP.AspisPrivacyCertificate62.native_publishing_exposure_pair70

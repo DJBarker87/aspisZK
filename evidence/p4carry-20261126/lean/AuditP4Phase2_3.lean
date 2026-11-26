@@ -1,0 +1,4 @@
+import AspisPrivacyCertificate63_69lz
+
+#check PTOP.AspisPrivacyCertificate62.common_compatible69
+#print axioms PTOP.AspisPrivacyCertificate62.common_compatible69

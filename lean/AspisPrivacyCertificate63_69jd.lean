@@ -1,0 +1,77 @@
+import AspisPrivacyCertificate63_69jb
+noncomputable section
+namespace PTOP.AspisPrivacyCertificate62
+open PTOP.ComposeMemo29P PTOP.ComposeCollision30P
+open PTOP.ComposeFactor38P
+open PTOP.ComposeTerminal31P PTOP.ComposeFactor33P PTOP.ComposeWidths35P PTOP.ComposeSeparation36sP
+open PTOP.AspisPrivacyCertificate50P PTOP.AspisPrivacyCertificate56aP PTOP.AspisPrivacyCertificate56gP
+open PTOP.AspisPrivacyCertificate57aP PTOP.AspisPrivacyCertificate57cP PTOP.AspisPrivacyCertificate57fP
+open AspisV8R19.MemoizedProgramLaw
+open AspisRR.Fixed
+open PVSim PVSim.Causal PVSim.Prelude
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+attribute [local instance] Classical.propDecidable Classical.decEq
+set_option autoImplicit false
+set_option maxRecDepth 4096
+attribute [local irreducible] sourceHash35 guarded33 sim62
+/-- Every original opening start has its original site at EVERY
+actual native read of its literal address. Family exclusions use the original
+source safety, retaining all rejecting and exhausted native branches. -/
+theorem native_opening_start_read_site69 {C D : Type} (s : CallInputs21 C D) (store : Store)
+    (cut : CallResult21) (tape : Fin 28427056 → State) (sigma : ↥(sourceShared35 s store) → State)
+    (guard_added : sourcePublicCheck s.publicInput = true)
+    (precheck_added : publicPrecheck21 s = true)
+    (c2width_added : ∀ (r : Ready) (hs : List Semantic.Q) (j : Nat),
+      ((backbone21 s).encodeC2 r hs j).length = 128)
+    (safe_added : ¬sourceBad35 s store cut tape sigma)
+    (p : OpenedAttempt36s (sourceHash35 s store cut tape sigma) s store)
+    (e : (Occurrence33 × Bytes) × State)
+    (read_added : e ∈ (eval (nativeLabelHash36s (sourceHash35 s store cut tape sigma)) (guarded33 s store)).1)
+    (address_added : e.1.2 = (OpeningFrame5.start s.variant p.semanticState).address) :
+    callSite36s e.1.1 = (p.attempt,Site33.openingStart) := by
+  let H := sourceHash35 s store cut tape sigma
+  have shape_added := opening_start_shape35 s.publicInput.pubBytes.length p.semanticState s.variant
+  have width_added := (public_guard35 s.publicInput guard_added).1
+  have class_added : classOf36s Kind35.openingStart = 2 := rfl
+  have exclude_added (kind : Kind35) (addr : Bytes)
+      (shape : Shape35 s.publicInput.pubBytes.length kind addr)
+      (different : classOf36s kind ≠ 2) (same : addr = (OpeningFrame5.start s.variant p.semanticState).address) : False :=
+    different_kinds35 _ width_added _ _ _ _ shape shape_added
+      (fun eq => different ((congrArg classOf36s eq).trans class_added)) same
+  obtain ⟨_,target,reached_added,attempt_added⟩ := labelled_guarded_read_attempt36s H s store e read_added
+  rw [labelled_attempt_reads36s,List.mem_append] at attempt_added
+  rcases attempt_added with prelude_added | after_added
+  · obtain ⟨q,_,qa⟩ := labelled_prelude_point36s H s store _ target reached_added e prelude_added
+    exact False.elim (exclude_added _ _ (prelude_point_shape36s H s store guard_added q)
+      (by cases q <;> simp only [preludePointKind36s,classOf36s] <;> omega) (qa.trans address_added))
+  · rcases labelled_after_block36s H s _ target e after_added with prefix_added | arith_added | opening_added
+    · obtain ⟨q,_,qa⟩ := labelled_after_prefix_point36s s store cut tape sigma
+        guard_added precheck_added c2width_added _ target reached_added e after_added prefix_added
+      cases q with
+      | forest q => exact False.elim (exclude_added _ _ (forest_point_shape36s H s store _ q)
+          (by rw [forest_class36s q]; decide) (qa.trans address_added))
+      | start q => exact False.elim (exclude_added _ _ (semantic_start_shape35 s.publicInput _)
+          (by decide) (qa.trans address_added))
+      | row q row bound phase =>
+          exact False.elim (exclude_added _ _ (prefix_point_shape36s H s store _ (.row q row bound phase))
+            (by change classOf36s (rawPhaseKind36s (semanticKind35 row) phase) ≠ 2; have c := prefix_row_class36s row phase; rcases c with c | c <;> rw [c] <;> decide)
+            (qa.trans address_added))
+    · obtain ⟨q,_,qa⟩ := labelled_after_arith_point36s s store cut tape sigma
+        _ target reached_added e after_added arith_added
+      exact False.elim (exclude_added _ _ (arith_point_shape36s H s store q)
+        (by have c := arith_class36s q; rcases c with c | c <;> rw [c] <;> decide)
+        (qa.trans address_added))
+    · obtain ⟨q,qs,qa⟩ := labelled_after_opening_point36s s store cut tape sigma
+        guard_added precheck_added _ target reached_added e after_added opening_added
+      have keys_added := source_opening_slot_keys36s s store cut tape sigma guard_added precheck_added
+        safe_added q (.start p) (qa.trans address_added)
+      rcases keys_added with same_added | shared_added | binding_added
+      · exact qs.symm.trans same_added
+      · have impossible_added := shared_added.2
+        change ((p.attempt,Site33.openingStart)).2 = .statement at impossible_added
+        cases impossible_added
+      · have impossible_added := binding_added.2.1
+        change ((p.attempt,Site33.openingStart)).2 = .precommit at impossible_added
+        cases impossible_added
+#print axioms native_opening_start_read_site69
+end PTOP.AspisPrivacyCertificate62

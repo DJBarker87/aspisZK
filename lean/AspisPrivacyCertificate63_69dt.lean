@@ -1,0 +1,6 @@
+import AspisPrivacyCertificate63_69dq
+
+#check PTOP.AspisPrivacyCertificate62.common_compatible_tape_iff69
+#check PTOP.AspisPrivacyCertificate62.native_stream_pair69
+#check PTOP.AspisPrivacyCertificate62.native_reached_attempt_segment69
+#check PTOP.AspisPrivacyCertificate62.stableGood_iff_compatible65

@@ -1,0 +1,40 @@
+import AspisPrivacyCertificate63_70dg
+import AspisPrivacyCertificate63_70dh
+import AspisPrivacyCertificate63_70di
+
+#print axioms PTOP.AspisPrivacyCertificate62.salt_point_shape70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_other_answer_ne70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_forest_window_key70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_seed_answer_ne70
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_salt_operand_coin70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_prelude_window_coin70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_rail_operand_ne70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_rail_end_ne70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_orbit_ne70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_row_chain_ne70
+#print axioms PTOP.AspisPrivacyCertificate62.semantic_kind_ne_salt70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_semantic_row_not_window70
+#print axioms PTOP.AspisPrivacyCertificate62.opening_kind_ne_salt70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_opening_row_not_window70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_semantic_start_not_window70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_arith_first_ne70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_arith_states_ne70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_arith_not_window70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_opening_start_not_window70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_query_not_window70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_rho_not_window70
+#print axioms PTOP.AspisPrivacyCertificate62.salt_read_class_consumer70
+#print axioms PTOP.AspisPrivacyCertificate62.native_selected_salt_consumer70
+#print axioms PTOP.AspisPrivacyCertificate62.native_selected_salt_leaf_site70
+#print axioms PTOP.AspisPrivacyCertificate62.native_public_leaf_salt_unselected70
+#print axioms PTOP.AspisPrivacyCertificate62.native_original_public_leaf_salt70
+#print axioms PTOP.AspisPrivacyCertificate62.query_leaf_replay70
+#print axioms PTOP.AspisPrivacyCertificate62.native_tree_leaf_window70
+#print axioms PTOP.AspisPrivacyCertificate62.native_public_tree_leaf_salt70
+#print axioms PTOP.AspisPrivacyCertificate62.opening_projection_member70
+#print axioms PTOP.AspisPrivacyCertificate62.original_leaf_replay70
+#print axioms PTOP.AspisPrivacyCertificate62.tree_coordinate_site70
+#print axioms PTOP.AspisPrivacyCertificate62.native_published_tree_salt70
+#print axioms PTOP.AspisPrivacyCertificate62.native_published_c1_salt_safe70
+#print axioms PTOP.AspisPrivacyCertificate62.native_published_c2_salt_safe70
+#print axioms PTOP.AspisPrivacyCertificate62.native_published_folded_salt_safe70
