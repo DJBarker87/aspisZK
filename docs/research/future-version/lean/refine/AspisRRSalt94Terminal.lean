@@ -27,12 +27,6 @@ def missingLabel (node : NodeAddress) (D : LiteralByteProtocol.Decoder) (z : Rou
   Round56.MissingLabelSHA D z ∨
     Round56.Semantic D z (fun p _ kind v id t => preimageAt node D z p kind v id t)
 
-/-- Both arms agree with the previous event for the old node address. -/
-theorem missingLabel_old (D : LiteralByteProtocol.Decoder) (z : Round56.Observation) :
-    missingLabel (nodeAddrT 0x12) D z ↔ Round64.MissingLabelSHA2 D z := by
-  simp only [missingLabel, Round64.MissingLabelSHA2, preimageAt, Round64.PreimageAt,
-    terminalReplay, Round64.terminal, RoundSalt68.terminal_old]
-
 /-- The parameterised terminal replay has the acceptance of its actual experiment. -/
 theorem terminal_accept (node : NodeAddress) (H : Bytes → State) (G : Trace SRun Outcome)
     (D : LiteralByteProtocol.Decoder)
@@ -58,7 +52,6 @@ theorem terminal_accept (node : NodeAddress) (H : Bytes → State) (G : Trace SR
   simpa only [T,VisitTrace.erase_experiment,AspisRR.experiment,eval_bind,eval,out,
     terminalReplay,J] using ok
 
-#print axioms missingLabel_old
 #print axioms terminal_accept
 end AspisRR.RoundSalt94
 end

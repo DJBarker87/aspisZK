@@ -1,0 +1,32 @@
+--- a/docs/research/future-version/lean/refine/AspisRRKS5Leaf.lean
++++ b/docs/research/future-version/lean/refine/AspisRRKS5Leaf.lean
+@@ -127,29 +127,10 @@
+     unfold RowShape at hs
+     omega
+ 
+-/-- The class of node frames that can decode: byte 31 of the left child is 0 and byte 0 of the
+-right child lies in `161 .. 199` (and the frame is not an initialisation frame, its first byte
+-being 0x12). -/
+-theorem node_class (c : BinMerkle32Path.Children) (T : Table Bytes State)
+-    (h : AspisRows40.FinalStarts.decFinal (BinMerkle32Path.nodeInput c) T ≠ none) :
+-    c 0 ⟨31, by norm_num⟩ = 0 ∧ 161 ≤ (c 1 ⟨0, by norm_num⟩).val ∧
+-      (c 1 ⟨0, by norm_num⟩).val ≤ 199 := by
+-  rcases decFinal_shape _ T h with h0 | ⟨_, h32, h33a, h33b⟩
+-  · simp [BinMerkle32Path.nodeInput] at h0
+-  · have e32 : (BinMerkle32Path.nodeInput c).getD 32 1 = c 0 ⟨31, by norm_num⟩ := by
+-      simp [BinMerkle32Path.nodeInput, BinMerkle32Path.nodeBytes, BinMerkle32Path.childByte,
+-        List.getD_eq_getElem?_getD]
+-    have e33 : (BinMerkle32Path.nodeInput c).getD 33 0 = c 1 ⟨0, by norm_num⟩ := by
+-      simp [BinMerkle32Path.nodeInput, BinMerkle32Path.nodeBytes, BinMerkle32Path.childByte,
+-        List.getD_eq_getElem?_getD]
+-    rw [e32] at h32
+-    rw [e33] at h33a h33b
+-    exact ⟨h32, h33a, h33b⟩
+ 
+ #print axioms canonical_top_byte
+ #print axioms leaf_label_lt
+ #print axioms leaf_first_byte
+ #print axioms decFinal_leaf
+-#print axioms node_class
+ end AspisRR.RoundKS5
+ end

@@ -28,7 +28,7 @@ theorem leaf_length34 (tag : Fin 256) (p : Bytes) (s : State) :
     (saltedLeafAddress tag p s).length = p.length + 34 := by
   simp [saltedLeafAddress,AspisR1.BinMerkle32Leaf.leafInput,bytes_length]
 
-theorem parent_length34 (l r : State) : (nodeAddress l r).length = 65 := by
+theorem parent_length34 (l r : State) : (nodeAddress l r).length = 66 := by
   simp [nodeAddress,bytes_length]
 
 theorem empty_semantic_length34 (s : State) :
@@ -71,7 +71,7 @@ theorem parent_operands34 (l r l' r' : State) :
     nodeAddress l r = nodeAddress l' r' ↔ l = l' ∧ r = r' := by
   constructor
   · intro eq
-    have h : bytes l ++ bytes r = bytes l' ++ bytes r' := List.cons.inj eq |>.2
+    have h : bytes l ++ (0xFF :: bytes r) = bytes l' ++ (0xFF :: bytes r') := List.cons.inj eq |>.2
     have left := congrArg (List.take 32) h
     have right := congrArg (List.drop 32) h
     have bl (s : State) : (bytes s).length = 32 := bytes_length s
@@ -81,7 +81,7 @@ theorem parent_operands34 (l r l' r' : State) :
       tk] at left
     simp only [List.drop_append,bl,Nat.sub_self,List.drop_zero,
       List.nil_append,dr] at right
-    exact ⟨AspisRR.ReadScope.bytes_injective left,AspisRR.ReadScope.bytes_injective right⟩
+    exact ⟨AspisRR.ReadScope.bytes_injective left,AspisRR.ReadScope.bytes_injective (List.cons.inj right |>.2)⟩
   · rintro ⟨rfl,rfl⟩
     rfl
 

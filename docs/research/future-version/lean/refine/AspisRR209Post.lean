@@ -8,7 +8,7 @@ two opened leaf addresses) and returns the published reply `some (proofInput x r
 `postN` takes the whole log of the tree as well; `AspisRR209Reply` shows that, for the log and
 root of an actual evaluation of the honest tree, the two have the same evaluation. This file
 holds `GenTree` (a tree view that is such an evaluation), the lengths of the addresses of a
-tree log (514 and 65 bytes, never the 138 bytes of a derivation address) and
+tree log (514 and 66 bytes, never the 138 bytes of a derivation address) and
 `saltsN_histAdd`: adding a tree log to a history leaves the salts and the call index of the
 history unchanged.
 No restriction on what the adversary submits or queries. -/
@@ -57,7 +57,7 @@ theorem indexedAddress_length (σ : Leaf → Nat → State) (b : Leaf) (i : Nat)
   exact LA_length _
 
 theorem indexedLog_length (σ : Leaf → Nat → State) (b : Leaf) (K : Bytes → State) :
-    ∀ (n i : Nat), ∀ e ∈ Round163Core.indexedLog σ b K n i, e.1.length = 514 ∨ e.1.length = 65
+    ∀ (n i : Nat), ∀ e ∈ Round163Core.indexedLog σ b K n i, e.1.length = 514 ∨ e.1.length = 66
   | 0, i, e, he => by
     simp only [Round163Core.indexedLog, List.mem_singleton] at he
     subst he

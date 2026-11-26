@@ -74,7 +74,7 @@ theorem alias_facts (hg : GoodTape n (tapeOf τ)) (inj : Function.Injective (tau
     (lb : Fin n → Fin 262142 → State) :
     TT.leaves.Nodup ∧
     (∀ p ∈ TT.leaves, ∀ q ∈ TT.leaves, aOf C τ H m lb p = aOf C τ H m lb q → p = q) ∧
-    (∀ p ∈ TT.leaves, (aOf C τ H m lb p).length ≠ 65) ∧
+    (∀ p ∈ TT.leaves, (aOf C τ H m lb p).length ≠ 66) ∧
     (TT.leaves.filter (fun p => (stagedTau τ (labsOf lb) (aOf C τ H m lb p)).isNone)).length ≤ 2 ∧
     (TT.leaves.filter (fun p => (stagedTau τ (labsOf lb) (aOf C τ H m lb p)).isSome)).length ≤
       262142 := by

@@ -61,12 +61,14 @@ theorem level_loop_model (fuel : Nat) (H : Oracle) (idx : Indices) (cur nxt : Di
         ((slot.val.map byteOf).drop at_.val))).2 with
     | none => ∃ idx' nxt', aspis_r1_cost_probe.multiproof.merged_level_loop
         (dig H) () idx cur nxt n slot at_
-        (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) w i index =
+        (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) w i index =
         .ok (none,idx',nxt')
     | some (out,remaining) => ∃ idx' nxt' w' at',
         aspis_r1_cost_probe.multiproof.merged_level_loop
           (dig H) () idx cur nxt n slot at_
-          (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) w i index =
+          (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) w i index =
           .ok (some (w',at'),idx',nxt') ∧
         livePrefix idx' nxt' w'.val = livePrefix idx nxt w.val ++ out ∧
         w'.val = w.val+out.length ∧ w'.val ≤ 22 ∧ at'.val ≤ slot.val.length ∧
@@ -75,7 +77,7 @@ theorem level_loop_model (fuel : Nat) (H : Oracle) (idx : Indices) (cur nxt : Di
   | zero =>
     have finished : n.val ≤ i.val := by omega
     simp only [runLevel, eval]
-    refine ⟨idx,nxt,w,at_, level_loop_finish H idx cur nxt n slot at_ _ w i index finished,
+    refine ⟨idx,nxt,w,at_, level_loop_finish H idx cur nxt n slot at_ _ _ w i index finished,
       by simp, by simp, by omega, cursor, rfl⟩
   | succ fuel ih =>
     by_cases active : i.val < n.val
@@ -114,7 +116,7 @@ theorem level_loop_model (fuel : Nat) (H : Oracle) (idx : Indices) (cur nxt : Di
             omega
     · have finished : n.val ≤ i.val := by omega
       simp only [pendingLive, active, ↓reduceIte, runLevel_nil, eval]
-      refine ⟨idx,nxt,w,at_,level_loop_finish H idx cur nxt n slot at_ _ w i index finished,
+      refine ⟨idx,nxt,w,at_,level_loop_finish H idx cur nxt n slot at_ _ _ w i index finished,
         by simp, by simp, by omega, cursor, rfl⟩
 
 #print axioms levelHead_tail_ordered

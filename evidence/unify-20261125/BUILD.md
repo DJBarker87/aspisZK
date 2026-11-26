@@ -405,3 +405,16 @@ the pinned Lean toolchain and the library objects enumerated by the base index.
 The runner also reads its own newly written timing and audit output files.
 No other option file or shim is read from the landing tree. The plain-tree
 reconstruction itself has not yet run and is the next host task.
+
+
+LANDING PREPARATION (66-byte manifests)
+
+The tree runner reads MANIFEST-66.tsv, MANIFEST-cert-prereqs-66.tsv and
+MANIFEST-cert-66.tsv directly at their source_path fields. The previous
+manifest files remain the prior build record. Supply --toolchain-root with a
+directory containing bin/lean; the runner executes that binary explicitly.
+The tree_launch.sh launcher accepts TREE, BASE_ROOT, AENEAS_DIRECT,
+PACKAGES_ROOT, OUTPUT, TURN_SH, TOOLCHAIN_ROOT and REVISION. An existing output
+directory may contain only launcher and runner files. A package is skipped
+only when the effective-object index exists and has no entries for it.
+The source preflight must pass before any build.

@@ -12,7 +12,7 @@ import subprocess
 import time
 
 EVIDENCE = pathlib.Path('evidence/unify-20261125')
-MANIFESTS = ('MANIFEST.tsv', 'MANIFEST-cert-prereqs.tsv', 'MANIFEST-cert.tsv')
+MANIFESTS = ('MANIFEST-66.tsv', 'MANIFEST-cert-prereqs-66.tsv', 'MANIFEST-cert-66.tsv')
 
 def table(path):
     with path.open(newline='', encoding='utf-8') as f:
@@ -25,12 +25,6 @@ def within(root, relative):
     return path
 
 def preflight(root):
-    selection = table(root / 'artefact/selection/SELECTION.tsv')
-    if not selection or list(selection[0])[6] != 'tip_path':
-        raise ValueError('selection table must have tip_path in column seven')
-    selected = {}
-    for row in selection:
-        selected.setdefault(row['module'], []).append(row)
     rows = []
     problems = []
     counts = [0, 0, 0]
@@ -41,16 +35,8 @@ def preflight(root):
             if module in seen:
                 raise ValueError('duplicate manifest module: ' + module)
             seen.add(module)
-            candidates = selected.get(module, [])
-            matches = [x for x in candidates if x['source_path'] == row['source_path'] and x['sha256'] == row['sha256']]
-            if not matches:
-                matches = [x for x in candidates if x['sha256'] == row['sha256']]
-            if not matches and len(candidates) == 1:
-                matches = candidates
-            if len(matches) > 1 and len({x['tip_path'] for x in matches}) > 1:
-                raise ValueError('ambiguous selection: ' + module)
-            tip = matches[0]['tip_path'] if matches else ''
-            path = within(root, tip) if tip else None
+            tip = row['source_path']
+            path = within(root, tip)
             found = hashlib.sha256(path.read_bytes()).hexdigest() if path and path.is_file() else 'missing'
             if found == row['sha256']:
                 counts[0] += 1
@@ -73,7 +59,10 @@ def library_paths(root, base, direct, packages, output):
     base, direct, packages, output = (p.resolve() for p in (base, direct, packages, output))
     if not base.is_dir() or not direct.is_dir() or not packages.is_dir():
         raise ValueError('BASE_ROOT, AENEAS_DIRECT and PACKAGES_ROOT must exist')
-    paths = [direct] + [packages / p / '.lake/build/lib/lean' for p in PACKAGES] + [output]
+    index = root / 'artefact/build/base/BASE-EFFECTIVE-OBJECTS.sha256'
+    indexed = index.read_text().splitlines() if index.exists() else None
+    active = [p for p in PACKAGES if indexed is None or any(line.split(None, 1)[1].startswith('.lake/packages/' + p + '/') for line in indexed)]
+    paths = [direct] + [packages / p / '.lake/build/lib/lean' for p in active] + [output]
     for path in paths:
         real = path.resolve()
         if not (real == direct or real == output or real.is_relative_to(packages)):
@@ -87,9 +76,8 @@ def library_paths(root, base, direct, packages, output):
     for row in table(root / EVIDENCE / 'LIBRARY.tsv'):
         if row['kind'] == 'object' and row['path'].startswith('x20/aeneas-objs/'):
             expected[direct / row['path'].removeprefix('x20/aeneas-objs/')] = row['sha256']
-    index = root / 'artefact/build/base/BASE-EFFECTIVE-OBJECTS.sha256'
-    if index.exists():
-        for line in index.read_text().splitlines():
+    if indexed is not None:
+        for line in indexed:
             digest, rel = line.split(None, 1)
             if rel.startswith('.lake/build/lib/lean/'):
                 path = within(direct, rel.removeprefix('.lake/build/lib/lean/'))
@@ -113,10 +101,10 @@ def library_paths(root, base, direct, packages, output):
     print('library objects checked:', len(expected), flush=True)
     return paths
 
-def build_tree(root, rows, paths, output, admission, revision):
+def build_tree(root, rows, paths, output, admission, revision, toolchain_root):
     evidence = root / EVIDENCE
-    if output.exists():
-        raise ValueError('output must be a new directory')
+    if output.exists() and (not output.is_dir() or any(p.name not in ('launcher.sh', 'tree_launch.sh', 'tree_runner.py') or not p.is_file() for p in output.iterdir())):
+        raise ValueError('output must be empty or contain only launcher.sh and tree_runner.py')
     if output.is_relative_to(root) or root.is_relative_to(output):
         raise ValueError('output and input tree must be separate')
     by = {row['module']: (row, path) for row, path in rows}
@@ -134,7 +122,7 @@ def build_tree(root, rows, paths, output, admission, revision):
     expected = [r for n in ('HEADLINES-AFTER.tsv', 'HEADLINES-AFTER-cert.tsv') for r in table(evidence / n)]
     if len(expected) != 32 or any(r['status'] != 'measured' for r in expected):
         raise ValueError('expected 32 measured headlines')
-    output.mkdir(parents=True)
+    output.mkdir(parents=True, exist_ok=True)
     src = output / 'src'
     objects = output / 'objects'
     src.mkdir(); objects.mkdir()
@@ -164,7 +152,7 @@ def build_tree(root, rows, paths, output, admission, revision):
         log = output / (label + '.output'); timing = output / (label + '.time')
         subprocess.run([str(admission)], env=dict(env, STREAMB_CAP_G=str(cap)), check=True)
         extra = {'AspisFormal.CircleFibreRoots':['-DmaxRecDepth=20000'], 'R0P.CircleSampler':['-DmaxHeartbeats=1000000']}.get(module, [])
-        cmd = ['systemd-run','--user','--scope','--expand-environment=no','-p',f'MemoryHigh={high}G','-p',f'MemoryMax={cap}G','-p','MemorySwapMax=0', '/usr/bin/time','-f','%e\t%M\t%W','-o',str(timing),'timeout','-k','5s','600s','lean',f'--root={src}','-j1',f'-M{mem}','-DElab.async=false',*extra,'-o',str(obj),str(src / rel)]
+        cmd = ['systemd-run','--user','--scope','--expand-environment=no','-p',f'MemoryHigh={high}G','-p',f'MemoryMax={cap}G','-p','MemorySwapMax=0', '/usr/bin/time','-f','%e\t%M\t%W','-o',str(timing),'timeout','-k','5s','600s',str(toolchain_root / 'bin/lean'),f'--root={src}','-j1',f'-M{mem}','-DElab.async=false',*extra,'-o',str(obj),str(src / rel)]
         with log.open('x') as out:
             result = subprocess.run(cmd, env=env, stdout=out, stderr=subprocess.STDOUT)
         stats = timing.read_text().strip().splitlines()[-1].split('\t') if timing.exists() and timing.stat().st_size else ['unknown']*3
@@ -172,7 +160,7 @@ def build_tree(root, rows, paths, output, admission, revision):
         with ledger.open('a', newline='') as f:
             csv.writer(f, delimiter='\t', lineterminator='\n').writerow((module, label, result.returncode, *stats, revision, hashlib.sha256((src/rel).read_bytes()).hexdigest(), high, cap))
         return result.returncode, log
-    cert_modules = {r['module'] for r in table(evidence / 'MANIFEST-cert.tsv')}
+    cert_modules = {r['module'] for r in table(evidence / 'MANIFEST-cert-66.tsv')}
     state = {}
     for module in order:
         if any(dep in by and state.get(dep) != 'compiled' for dep in by[module][0]['imports'].split(',')):
@@ -218,15 +206,18 @@ def main():
     parser.add_argument('--output', type=pathlib.Path)
     parser.add_argument('--admission', type=pathlib.Path)
     parser.add_argument('--revision', default='plain-tree')
+    parser.add_argument('--toolchain-root', type=pathlib.Path)
     args = parser.parse_args()
     rows = preflight(args.tree.resolve())
     if not args.preflight_only:
-        if not all((args.base_root, args.aeneas_direct, args.packages_root, args.output)):
-            parser.error('build requires --base-root, --aeneas-direct, --packages-root and --output')
+        if not all((args.base_root, args.aeneas_direct, args.packages_root, args.output, args.toolchain_root)):
+            parser.error('build requires --base-root, --aeneas-direct, --packages-root, --output and --toolchain-root')
         if not args.admission or not args.admission.is_file():
             parser.error('build requires --admission pointing to turn.sh')
+        if not (args.toolchain_root / 'bin/lean').is_file():
+            parser.error('toolchain-root must contain bin/lean')
         paths = library_paths(args.tree.resolve(), args.base_root, args.aeneas_direct, args.packages_root, args.output.resolve() / 'objects')
-        build_tree(args.tree.resolve(), rows, paths, args.output.resolve(), args.admission.resolve(), args.revision)
+        build_tree(args.tree.resolve(), rows, paths, args.output.resolve(), args.admission.resolve(), args.revision, args.toolchain_root.resolve())
 
 if __name__ == '__main__':
     main()

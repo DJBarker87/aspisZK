@@ -23,7 +23,8 @@ theorem merged_level_loop_start (H : Oracle) (idx : Indices) (cur nxt : Digests)
     (n : Usize) (slot : Slice U8) (at_ : Usize) :
     aspis_r1_cost_probe.multiproof.merged_level (dig H) () idx cur nxt n slot at_ =
     aspis_r1_cost_probe.multiproof.merged_level_loop (dig H) () idx cur nxt n slot at_
-      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) 0#usize 0#usize
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) 0#usize 0#usize
       (if 0 < n.val then idx.val[0]! else 0#u32) := by
   unfold aspis_r1_cost_probe.multiproof.merged_level
   by_cases positive : 0 < n.val <;>

@@ -32,7 +32,7 @@ set_option linter.constructorNameAsVariable false
 Statement: P. Precommit: 112+P. Mask seed: 182. Source seed: 184.
 Pool binding: 280. D seed: 110. Mask stream: 79. D stream: 83.
 Salt derivation (all three tags): 138. C1 leaf: 514. C2/folded leaf: 162.
-Parent (all trees/levels): 65. Semantic start: 75+P. Opening start: 62.
+Parent (all trees/levels): 66. Semantic start: 75+P. Opening start: 62.
 Semantic absorb rows0,1,3..13: 39; row2: 71; row14: 71;
 rows15..24: 935; row25: 3751; row26: 967 (39+payload).
 Opening absorb row27: 966; row28: 70; row29: 262; row30: 294;
@@ -53,7 +53,7 @@ def length35 (P : Nat) : Kind35 → Nat
   | .statement => P | .precommit => 112+P
   | .maskSeed => 182 | .sourceSeed => 184 | .binding => 280 | .dSeed => 110
   | .maskStream => 79 | .dStream => 83 | .salt => 138
-  | .c1 => 514 | .c2 => 162 | .folded => 162 | .parent => 65
+  | .c1 => 514 | .c2 => 162 | .folded => 162 | .parent => 66
   | .semanticStart => 75+P | .openingStart => 62
   | .semEmpty => 39 | .semRoot => 71 | .sem14 => 71 | .semRound => 935
   | .semClaims => 3751 | .semEndpoint => 967
@@ -232,6 +232,20 @@ def head35 : Kind35 → Option (Fin 256)
   | .c1 | .c2 | .folded => some 0x10
   | .parent => some 0x12
   | _ => some 97
+
+/-- The 66-byte parent differs from every other fixed input length in length35. -/
+theorem parent_fixed_lengths35 :
+    66 ∉ ([182,184,280,110,79,83,138,514,162,62,39,71,935,3751,967,
+      966,70,262,294,2086,38,33,102] : List Nat) := by decide
+
+/-- ADDED auxiliary premise publicWidth_added is the existing public-width guard;
+    the headline different_kinds35 retains its original premise. -/
+theorem parent_public_lengths35 (P : Nat) (publicWidth_added : P % 4 = 0) :
+    66 ≠ P ∧ 66 ≠ 112 + P ∧ 66 ≠ 75 + P := by omega
+
+/-- Only the parent kind has a fixed head byte 0x12. -/
+theorem parent_head_unique35 (k : Kind35) : head35 k = some 0x12 ↔ k = .parent := by
+  cases k <;> decide
 
 def second35 : Kind35 → Option (Fin 256)
   | .c1 => some 0x71 | .c2 => some 0xf1 | .folded => some 0x72 | _ => none
@@ -6054,3 +6068,7 @@ is asserted by this file. -/
 
 end PTOP.ComposeWidths35P
 end
+
+#print axioms PTOP.ComposeWidths35P.parent_fixed_lengths35
+#print axioms PTOP.ComposeWidths35P.parent_public_lengths35
+#print axioms PTOP.ComposeWidths35P.parent_head_unique35

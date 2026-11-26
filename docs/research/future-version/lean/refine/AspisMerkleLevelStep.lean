@@ -38,7 +38,8 @@ theorem level_body_paired (H : Oracle) (idx : Indices) (cur nxt : Digests)
     (sibling : idx.val[i.val+1]! = index ^^^ 1#u32) :
     aspis_r1_cost_probe.multiproof.merged_level_loop.body
       (dig H) () cur n slot
-      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) idx nxt at_ w i index =
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) idx nxt at_ w i index =
       .ok (.cont (putIndex idx w.val (U32.wrapping_shr index 1#u32),
         putDigest nxt w.val (parentDigest H cur.val[i.val]! cur.val[i.val+1]!),
         at_, Usize.wrapping_add w 1#usize, Usize.wrapping_add i 2#usize,
@@ -75,9 +76,9 @@ theorem level_body_paired (H : Oracle) (idx : Indices) (cur nxt : Digests)
 
 
 def nodeSlices (left right : Slice U8) : Parts :=
-  Array.to_slice (Array.make 3#usize [
+  Array.to_slice (Array.make 4#usize [
     Array.to_slice (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]),
-    left, right])
+    left, Array.to_slice (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]), right])
 
 def hashSlices (H : Oracle) (left right : Slice U8) : DigestBytes :=
   bytesOf (H (flatten (nodeSlices left right)))
@@ -88,7 +89,8 @@ theorem level_body_unpaired (H : Oracle) (idx : Indices) (cur nxt : Digests)
     (unpaired : i.val+1 < n.val → idx.val[i.val+1]! ≠ index ^^^ 1#u32) :
     aspis_r1_cost_probe.multiproof.merged_level_loop.body
       (dig H) () cur n slot
-      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG]) idx nxt at_ w i index =
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_TAG])
+      (Array.make 1#usize [aspis_r1_cost_probe.multiproof.BINARY_NODE_SEP]) idx nxt at_ w i index =
       if at_.val+32 ≤ slot.val.length then
         .ok (.cont (putIndex idx w.val (U32.wrapping_shr index 1#u32),
           putDigest nxt w.val (if index &&& 1#u32 = 0#u32 then

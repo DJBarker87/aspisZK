@@ -1,0 +1,143 @@
+diff --git a/docs/research/100bit-spend-path-20261013/lean/BinMerkle32Path.lean b/docs/research/100bit-spend-path-20261013/lean/BinMerkle32Path.lean
+index cad481f3195..90a9634a473 100644
+--- a/docs/research/100bit-spend-path-20261013/lean/BinMerkle32Path.lean
++++ b/docs/research/100bit-spend-path-20261013/lean/BinMerkle32Path.lean
+@@ -2,7 +2,7 @@ import Mathlib.Data.List.OfFn
+ import Lean.Elab.Tactic.Omega
+ 
+ /-! Mirrors `Merkle32Path.lean`; see design/BIN-COMMITMENT-MODEL-20261019.md for line pins.
+- Binary Merkle32 path binding.  It models literal `0x12 || children`
++ Binary Merkle32 path binding.  It models literal `0x12 || left || 0xFF || right`
+ preimages only; it is not a source-execution or collision-probability result. -/
+ set_option autoImplicit false
+ namespace AspisR1.BinMerkle32Path
+@@ -11,29 +11,38 @@ abbrev Byte := Fin 256
+ abbrev Digest := Fin 32 → Byte
+ abbrev Children := Fin 2 → Digest
+ 
+-/-- The literal child-major payload byte at `2*32` positions. -/
+-def childByte (children : Children) (i : Fin 64) : Byte :=
+-  children ⟨i.val / 32, by omega⟩ ⟨i.val % 32, Nat.mod_lt _ (by omega)⟩
++/-- The child-major payload with its fixed separator at payload offset 32. -/
++def childByte (children : Children) (i : Fin 65) : Byte :=
++  if i.val = 32 then 0xFF else
++    children ⟨if i.val < 32 then 0 else 1, by split <;> omega⟩
++      ⟨if i.val < 32 then i.val else i.val - 33, by split <;> omega⟩
+ 
+ def nodeBytes (children : Children) : List Byte := List.ofFn (childByte children)
+ 
+ def nodeInput (children : Children) : List Byte := (0x12 : Byte) :: nodeBytes children
+ 
+-theorem nodeInput_length (children : Children) : (nodeInput children).length = 65 := by
++theorem nodeInput_length (children : Children) : (nodeInput children).length = 66 := by
+   unfold nodeInput nodeBytes
+   rw [List.length_cons, List.length_ofFn]
+ 
++/-- Pure index core: each child byte skips the separator. No added premise. -/
++theorem childByte_operand (children : Children) (child : Fin 2) (byte : Fin 32) :
++    childByte children ⟨child.val * 33 + byte.val, by omega⟩ = children child byte := by
++  have ns : child.val * 33 + byte.val ≠ 32 := by omega
++  have hc : (if child.val * 33 + byte.val < 32 then 0 else 1) = child.val := by
++    split <;> omega
++  have hb : (if child.val * 33 + byte.val < 32 then child.val * 33 + byte.val
++      else child.val * 33 + byte.val - 33) = byte.val := by
++    split <;> omega
++  simp only [childByte, if_neg ns]
++  exact congrArg₂ children (Fin.ext hc) (Fin.ext hb)
++
+ theorem nodeBytes_injective : Function.Injective nodeBytes := by
+   intro left right h
+-  apply funext
+-  intro child
+-  apply funext
+-  intro byte
++  funext child byte
+   have hb := congrFun (List.ofFn_injective h)
+-    ⟨child.val * 32 + byte.val, by omega⟩
+-  have hdiv : (child.val * 32 + byte.val) / 32 = child.val := by omega
+-  have hmod : (child.val * 32 + byte.val) % 32 = byte.val := by omega
+-  simpa [nodeBytes, childByte, hdiv, hmod] using hb
++    ⟨child.val * 33 + byte.val, by omega⟩
++  simpa only [childByte_operand] using hb
+ 
+ theorem nodeInput_injective : Function.Injective nodeInput := by
+   intro left right h
+diff --git a/docs/research/100bit-spend-path-20261013/lean/BinMerkleNodeCodec.lean b/docs/research/100bit-spend-path-20261013/lean/BinMerkleNodeCodec.lean
+index 98acbc545b3..404b1e8de2c 100644
+--- a/docs/research/100bit-spend-path-20261013/lean/BinMerkleNodeCodec.lean
++++ b/docs/research/100bit-spend-path-20261013/lean/BinMerkleNodeCodec.lean
+@@ -11,7 +11,7 @@ namespace AspisR1.BinMerkleNodeCodec
+ open BinMerkle32Path
+ 
+ def readChildren (input : List Byte) : Children :=
+-  fun child byte => (input[1 + child.val * 32 + byte.val]?).getD 0
++  fun child byte => (input[1 + child.val * 33 + byte.val]?).getD 0
+ 
+ def parse (input : List Byte) : Option Children :=
+   let cs := readChildren input
+@@ -19,22 +19,15 @@ def parse (input : List Byte) : Option Children :=
+ 
+ theorem readChildren_nodeInput (cs : Children) :
+     readChildren (nodeInput cs) = cs := by
+-  funext child
+-  funext byte
+-  let idx := child.val * 32 + byte.val
+-  have hidx : idx < 64 := by dsimp [idx]; omega
+-  have hactual : child.val * 32 + byte.val < 64 := by omega
+-  have hpos : 1 + child.val * 32 + byte.val = idx + 1 := by
+-    dsimp [idx]
+-    omega
+-  have hdiv : idx / 32 = child.val := by dsimp [idx]; omega
+-  have hmod : idx % 32 = byte.val := by dsimp [idx]; omega
+-  change ((0x12 : Byte) :: List.ofFn (childByte cs))[1 + child.val * 32 + byte.val]?.getD 0 =
++  funext child byte
++  have hidx : child.val * 33 + byte.val < 65 := by omega
++  change ((0x12 : Byte) :: List.ofFn (childByte cs))[1 + child.val * 33 + byte.val]?.getD 0 =
+     cs child byte
+-  rw [hpos, List.getElem?_cons_succ]
++  rw [show 1 + child.val * 33 + byte.val = (child.val * 33 + byte.val) + 1 by omega,
++    List.getElem?_cons_succ]
+   simp only [List.getElem?_ofFn]
+   rw [dif_pos hidx]
+-  simp [childByte, idx, hdiv, hmod]
++  exact childByte_operand cs child byte
+ 
+ theorem parse_nodeInput (cs : Children) : parse (nodeInput cs) = some cs := by
+   simp [parse, readChildren_nodeInput]
+diff --git a/docs/research/future-version/lean/refine/AspisRR84SourceWidths.lean b/docs/research/future-version/lean/refine/AspisRR84SourceWidths.lean
+index 83323de4acf..6212b6e0409 100644
+--- a/docs/research/future-version/lean/refine/AspisRR84SourceWidths.lean
++++ b/docs/research/future-version/lean/refine/AspisRR84SourceWidths.lean
+@@ -93,7 +93,7 @@ classification premise and contains no address-disjointness assumption. -/
+ def Signature (k : Kind) (a : Bytes) : Prop :=
+   match k with
+   | .leaf => octet a 0 = 16 ∧ a.length % 32 = 2
+-  | .node => octet a 0 = 18 ∧ a.length = 65
++  | .node => octet a 0 = 18 ∧ a.length = 66
+   | .initial => octet a 0 = 85 ∧ octet a 13 = 82 ∧ octet a 32 = 84 ∧ 75 ≤ a.length
+   | .reseed => octet a 0 = 85 ∧ a.length = 62
+   | .semantic => octet a 32 = 0 ∧ a.length % 32 = 7
+diff --git a/docs/research/future-version/lean/refine/AspisRRObligationConcreteGrammar.lean b/docs/research/future-version/lean/refine/AspisRRObligationConcreteGrammar.lean
+index ccb715455e4..b90422db1d1 100644
+--- a/docs/research/future-version/lean/refine/AspisRRObligationConcreteGrammar.lean
++++ b/docs/research/future-version/lean/refine/AspisRRObligationConcreteGrammar.lean
+@@ -2,7 +2,7 @@ import AspisRRObligationS3Fixed
+ import AspisRROriginPath
+ 
+ /-! Source byte constructors, not a whole-call scope/exhaustiveness proof.
+-All implementation citations in this file use client pin ea976ef67b6.
++Parent-layout citation uses c88da9f6fbd; other citations retain client pin ea976ef67b6.
+ Data arguments are bytes/words, never caller-supplied address builders.
+ Attaching these arguments to an execution is still required. -/
+ set_option autoImplicit false
+@@ -37,8 +37,8 @@ def publicPrefix (x : Public) (variant : Fin 256)
+ def saltedLeafAddress (tag : Fin 256) (payload : Bytes) (salt : State) : Bytes :=
+   AspisR1.BinMerkle32Leaf.leafInput tag payload (bytes salt)
+ 
+-/-- multiproof.rs:21,45-50, binary parent from the two child labels. -/
+-def nodeAddress (left right : State) : Bytes := [0x12] ++ bytes left ++ bytes right
++/-- c88da9f6fbd multiproof.rs:21-24,52-54: one tagged binary-parent input. -/
++def nodeAddress (left right : State) : Bytes := [0x12] ++ bytes left ++ [0xFF] ++ bytes right
+ 
+ /-- r1_wire.rs:311-314; no separate semantic pre-absorption before C1. -/
+ def semanticStartAddress (x : Public) (root : State) : Bytes :=

@@ -34,19 +34,43 @@ theorem node_charge_le (c : BinMerkle32Path.Children) (h0 : c 0 ⟨31, by norm_n
   obtain ⟨he, hlen⟩ := node_eq_absorb c h0
   have hdp : ((BinMerkle32Path.nodeInput c).drop 34).length ≤ p.D := by
     rw [hlen]; norm_num [p, SelectedTranscriptParams.params, SelectedTranscriptParams.D]
-  have e : BinMerkle32Path.nodeInput c =
-      (absorbA p (stateOfBytes (BinMerkle32Path.nodeInput c)) (p.lbl n)
-        ((BinMerkle32Path.nodeInput c).drop 34) hdp).toBytes := by
-    rw [toBytes_absorbA_eq, ← hl]
+  let s := stateOfBytes (BinMerkle32Path.nodeInput c)
+  let data := (BinMerkle32Path.nodeInput c).drop 34
+  let a := absorbA p s 255 data hdp
+  have e : BinMerkle32Path.nodeInput c = a.toBytes := by
+    rw [show a.toBytes = bytes s ++ [0, 255] ++ data from toBytes_absorbA_eq p s 255 data hdp]
     exact he
-  rw [e]
-  by_cases hn : n < 33
-  · unfold rowCap
-    rw [if_pos hn]
-    exact charge40_absorb _ n hn _ hdp T
-  · unfold rowCap charge40
-    rw [if_neg hn,
-      AspisRows40.Starts.finalRow_absorb _ n h40 _ hdp, if_pos (by omega)]
+  have zero_absorb (st : State) (payload : Bytes) (hd : payload.length ≤ p.D) :
+      charge40 (absorbA p st 255 payload hd).toBytes T = 0 := by
+    let genericA := absorbA p st 255 payload hd
+    have label : genericA.toBytes.getD 33 0 = 255 := by
+      rw [show genericA.toBytes = bytes st ++ [0, 255] ++ payload from toBytes_absorbA_eq p st 255 payload hd]
+      exact absorb_getD33 st 255 payload
+    have hf : AspisRows40.Starts.finalRow genericA.toBytes = none := by
+      cases hh : AspisRows40.Starts.finalRow genericA.toBytes with
+      | none => rfl
+      | some k =>
+        have hs := AspisRR.RoundKS5.finalRow_shape genericA.toBytes k hh
+        rw [label] at hs
+        norm_num at hs
+    have hw : charge RawFullPublicSelection.select genericA.toBytes T = 0 := by
+      unfold charge
+      cases hs : RawFullPublicSelection.select genericA.toBytes T with
+      | none => rfl
+      | some pub =>
+        exact classCap_rawRow_absorb_sep p pub st payload hd
+    have hz : charge40 genericA.toBytes T = 0 := by
+      simp only [charge40, hf, hw]
+    exact hz
+  have hz : charge40 a.toBytes T = 0 := zero_absorb s data hdp
+  have nonneg : 0 ≤ rowCap n := by
+    unfold rowCap
+    split_ifs
+    · exact classCap_nonneg n
+    · exact finalCap_nonneg n
+  calc
+    charge40 (BinMerkle32Path.nodeInput c) T = 0 := by rw [e]; exact hz
+    _ ≤ rowCap n := nonneg
 
 theorem classCap_sem (n : Nat) (h1 : 1 ≤ n) (h26 : n < 26) :
     classCap n = LiteralClassifier.budget 1 := classCap_of_one n (cls_sem n (by omega) h26)

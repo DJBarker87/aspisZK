@@ -1,0 +1,18 @@
+[
+  {
+    "module": "AspisRRKS94NodeTables",
+    "declaration": "nodeC_recorded_table_mismatch",
+    "statement": "theorem nodeC_recorded_table_mismatch (l r d : State) :\n    let log := [(AspisRR.RoundKS9.nodeC 0xFF l r, d)]\n    BinMerkleRecordedLog.nodes log = [] ∧\n      ∃ cs, BinMerkleTable.lookup (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) d = some cs",
+    "tried": "One focused compile of the unchanged branch source; no proof edit or new proof idea attempted. Repair would require a statement change outside the recorded changes or a new proof idea. Source left out of the change.",
+    "exact_failure": "AspisRRKS94NodeTables.lean:16:38: error(lean.unknownIdentifier): Unknown identifier `AspisRR.RoundKS60.old_parser_rejects_nodeC`\nAspisRRKS94NodeTables.lean:16:2: error: unsolved goals\ncase left\nl r d : State\n⊢ BinMerkleNodeCodec.parse (RoundKS9.nodeC 255 l r) = none\n'AspisRR.RoundKS94.nodeC_recorded_table_mismatch' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n",
+    "attempt": "root-switch-source-102-1795641106"
+  },
+  {
+    "module": "AspisRRKS9Campaign",
+    "declaration": "nodeInput_not_separated",
+    "statement": "theorem nodeInput_not_separated : ¬ NodeSep",
+    "tried": "One focused compile of the unchanged branch source; no proof edit or new proof idea attempted. Repair would require a statement change outside the recorded changes or a new proof idea. Source left out of the change.",
+    "exact_failure": "AspisRRKS9Campaign.lean:52:29: error(lean.unknownIdentifier): Unknown identifier `AspisRR.RoundKS6.node_class_inhabited`\nAspisRRKS9Campaign.lean:52:9: error: Tactic `rcases` failed: `x✝ : ?m.4` is not an inductive datatype\n'AspisRR.RoundKS9.nodeInput_not_separated' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.forall2_addr' depends on axioms: [propext, Quot.sound]\n'AspisRR.RoundKS9.chain_addr' depends on axioms: [propext, Quot.sound]\n'AspisRR.RoundKS9.merged_weight0' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.mergedAll_weight0' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.dV_weight0' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.pass_weight3' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.pass_expected_sep' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.campaign_attacker_count5' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.verifierCharge40_pi' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.campaign_D4_sep' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRR.RoundKS9.campaign_sep_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "attempt": "root-switch-source-103-1795641108"
+  }
+]

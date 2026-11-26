@@ -38,15 +38,6 @@ def nodeInputsPT (τ : Fin 256) (a : Nat → Bytes) (t : Table Bytes State) :
   | .node l r, s => nodeInputsPT τ a t l s.1 ++ nodeInputsPT τ a t r s.2.1 ++
       [nodeAddrT τ (PartialTree.root a t l s.1) (PartialTree.root a t r s.2.1)]
 
-theorem nodeInputsPT_eq_map (τ : Fin 256) (a : Nat → Bytes) (t : Table Bytes State) :
-    ∀ (tree : Round176.HashTree) (s : PartialTree.Samples a t tree),
-      nodeInputsPT τ a t tree s = (nodeInputsP a t tree s).map (swapHead τ)
-  | .leaf _, _ => rfl
-  | .node l r, s => by
-    simp only [nodeInputsPT, nodeInputsP, List.map_append, List.map_cons, List.map_nil,
-      nodeInputsPT_eq_map τ a t l s.1, nodeInputsPT_eq_map τ a t r s.2.1]
-    rfl
-
 theorem nodeInputsP_head (a : Nat → Bytes) (t : Table Bytes State) :
     ∀ (tree : Round176.HashTree) (s : PartialTree.Samples a t tree) (y : Bytes),
       y ∈ nodeInputsP a t tree s → y.head? = some 0x12
@@ -68,7 +59,32 @@ theorem nodeHit_partialT (τ : Fin 256) {L : Type} [Fintype L] [Nonempty L]
     mean (fun l : L => mean (fun s : PartialTree.Samples a (inst l) tree =>
       if ∃ x ∈ vw, x ∈ nodeInputsPT τ a (inst l) tree s then (1 : ℚ) else 0)) ≤
       (Q : ℚ) * 262143 / (2 : ℚ)^256 := by
-  have base := nodeHit_partial lv hl a inst tree hinst hi (vw.map (fun x => 0x12 :: x.tail)) Q
+  let toFixed (x : Bytes) : Bytes :=
+    [0x12] ++ (x.drop 1).take 32 ++ [0xFF] ++ (x.drop 1).drop 32
+  have toFixed_node (l r : State) : toFixed (nodeAddrT τ l r) = Fixed.nodeAddress l r := by
+    change [0x12] ++ (bytes l ++ bytes r).take 32 ++ [0xFF] ++
+      (bytes l ++ bytes r).drop 32 = [0x12] ++ bytes l ++ [0xFF] ++ bytes r
+    have ht : (bytes l ++ bytes r).take 32 = bytes l := by
+      rw [List.take_append,bytes_length,Nat.sub_self,List.take_zero,List.append_nil,
+        ← bytes_length l,List.take_length]
+    have hd : (bytes l ++ bytes r).drop 32 = bytes r := by
+      rw [← bytes_length l,List.drop_left' rfl]
+    rw [ht,hd]
+  have lift_mem (tab : Table Bytes State) :
+      ∀ (tr : Round176.HashTree) (sm : PartialTree.Samples a tab tr) (y : Bytes),
+        y ∈ nodeInputsPT τ a tab tr sm → toFixed y ∈ nodeInputsP a tab tr sm := by
+    intro tr
+    induction tr with
+    | leaf i => intro sm y hy; simp [nodeInputsPT] at hy
+    | node l r il ir =>
+      intro sm y hy
+      simp only [nodeInputsPT,List.mem_append,List.mem_singleton] at hy
+      simp only [nodeInputsP,List.mem_append,List.mem_singleton]
+      rcases hy with (hy | hy) | hy
+      · exact Or.inl (Or.inl (il sm.1 y hy))
+      · exact Or.inl (Or.inr (ir sm.2.1 y hy))
+      · exact Or.inr (by rw [hy,toFixed_node])
+  have base := nodeHit_partial lv hl a inst tree hinst hi (vw.map toFixed) Q
     (by simpa only [List.length_map] using cap)
   refine le_trans ?_ base
   apply AspisRR.LazyContext.mean_mono
@@ -77,22 +93,9 @@ theorem nodeHit_partialT (τ : Fin 256) {L : Type} [Fintype L] [Nonempty L]
   intro s
   by_cases h : ∃ x ∈ vw, x ∈ nodeInputsPT τ a (inst l) tree s
   · rw [if_pos h]
-    obtain ⟨x, hx, hxm⟩ := h
-    rw [nodeInputsPT_eq_map] at hxm
-    obtain ⟨y0, hy0, hxy⟩ := List.mem_map.mp hxm
-    have hh := nodeInputsP_head a (inst l) tree s y0 hy0
-    have hy0e : y0 = 0x12 :: y0.tail := by
-      cases y0 with
-      | nil => simp at hh
-      | cons b r =>
-        simp only [List.head?_cons, Option.some.injEq] at hh
-        simp [hh]
-    have : (0x12 :: x.tail : Bytes) = y0 := by
-      rw [← hxy]
-      simp only [swapHead, List.tail_cons]
-      exact hy0e.symm
+    obtain ⟨x,hx,hxm⟩ := h
     rw [if_pos]
-    exact ⟨0x12 :: x.tail, List.mem_map.mpr ⟨x, hx, rfl⟩, by rw [this]; exact hy0⟩
+    exact ⟨toFixed x,List.mem_map.mpr ⟨x,hx,rfl⟩,lift_mem (inst l) tree s x hxm⟩
   · rw [if_neg h]
     split <;> norm_num
 
@@ -454,7 +457,6 @@ theorem R3_call_split (D : R3Data) (tape : RTape) (x : Public) (h : History)
         exact hF _
     _ = 1 := FS.lazyMean_const _ _ _
 
-#print axioms nodeInputsPT_eq_map
 #print axioms nodeHit_partialT
 #print axioms node_sample_mean
 #print axioms TT3_cells

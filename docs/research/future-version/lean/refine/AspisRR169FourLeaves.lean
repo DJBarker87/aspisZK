@@ -102,7 +102,7 @@ theorem four_staged_publication (secret : PairTape) (salt : FourTape) (labels : 
     rw [same]
     exact Round102.install_at (leafFour salt) (leafFour_injective salt good) (fourLabels labels) _ i
   have hp (label : State) : t (Fixed.nodeAddress label 0) = none := by
-    have plen : (Fixed.nodeAddress label 0).length = 65 := by
+    have plen : (Fixed.nodeAddress label 0).length = 66 := by
       simp only [Fixed.nodeAddress,List.length_append,List.length_singleton,bytes_length]
     dsimp only [t]
     rw [Round102.install_outside (leafFour salt) (fourLabels labels) _ _ (fun j => by

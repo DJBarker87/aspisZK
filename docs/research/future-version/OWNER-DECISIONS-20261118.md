@@ -657,3 +657,49 @@ change to the file of an adopted row (SdkAddressDerivation): sha256 before
 5baa1a370f7e1fcae75f6c7b063098ff03108d186c45e09dc362eb3b34360a79, after
 4cdfd297663274429c6ed6b658dfa8631800ee7f970f2004ed3d59e6960ea893. Coupled updates owed: the row of this module in the soundness
 manifest x21-fund, the selection row, and one recompile of the module.
+
+## 44, measured (landing lead, 25 November; no decision required)
+
+The measured build of item 44 was run on the build host at the pinned source (record:
+evidence/rename-measure-20261125/MEASURE.md). Control, unmodified source: the deployable verifier's sha256 is
+97faf0cda9c7b798db862ba6226a677ab253c607e988f7f77d83fdc37ecc5678, the recorded one. Three rename variants, each a
+full offline locked build under the recorded caps: package name only (79,601 differing bytes, executable code
+included); package name and directory (104 bytes smaller); the full rename including the program package and the
+crate paths in source (same bytes as the previous variant). None leaves the verifier's bytes unchanged.
+
+By the owner's condition the rename therefore waits for the next pin move that changes the verifier.
+
+A second cost, read from the committed emissions and not part of the owner's condition: in the on-chain verifier's
+Lean emission the crate name is the namespace prefix of the emitted declarations (2,656 occurrences outside comments
+in AspisX1/Funs.lean and 163 in Types.lean at the item-29 emission), so a rename also renames the declarations that
+the verifier refinement proofs cite (555 Lean files under lean/ name the crate, by the soundness lead's text count).
+In the client emission the name occurs only in comments. The leads recommend that a rename, if still wanted, is done
+together with a re-extraction that is happening anyway.
+
+## 46. Batched insertion goes on the list for a later protocol version (owner, 25 November, in the privacy lead's session, relayed)
+
+Owner: "ultimately this is a problem for later, but i wonder, is there a way of batching? so eg proofs are uploaded,
+and the pool iteslef batches a bunmvh together", and after the privacy lead's answer: "ok put it on future version
+list". Decision: batched insertion of output notes is recorded as entry 1 of FUTURE-VERSION-LIST.md (a new file kept
+next to this record). It is not designed and not scheduled, and no pin is affected. The same file lists, as
+undecided, sixteen lanes and the wallet-side steps against lane staleness, and the deferred items of this record
+(43 second stage, 44).
+
+## 47. The early-proving wallet flow and the first archive stage go into ONE pin move at the next extraction (owner, 25 November, in the landing lead's session)
+
+Earlier the same day the owner had said "yes to early wallet flow" (privacy lead's session, relayed), the second half
+of item 28. Question then put by the landing lead: move the wallet pin now for the early-proving flow, or keep the
+flow on its branch and make one pin move at the next extraction together with the first stage of the legacy prover
+archive (item 43)? Recommendation: one pin move. Owner: "bundle".
+
+Decision: no pin move now. The early-proving flow stays on codex/wallet-early-20261125 and the archive's first stage
+on codex/prover-archive-20261125. Both are adopted in one pin move at the next extraction, when the client and
+on-chain emissions are measured against the pin.
+
+State of the two at this decision:
+- Early proving: one file changed (crates/aspis-wallet/src/session.rs); spend.rs, keeper.rs, ledger.rs and upload.rs
+  have the pin's sha256; eight tests pass, five with the real prover; two devnet runs completed (after approval the
+  first transaction went out in about 3.4 s against 83 to 91 s in the present flow); the privacy lead has read the
+  code and accepts it. Not measured: the emission after the change; the browser build.
+- Archive, first stage: 18 files moved byte-identical; the deployable verifier built from that tree is the recorded
+  one, byte for byte; Cargo.lock unchanged. Not measured: the emissions.

@@ -15,12 +15,6 @@ open AspisRR.RoundSalt46 AspisRR.RoundSalt61 AspisRR.RoundSalt66
 def terminal (node : NodeAddress) : Decision :=
   RoundKS14.decision (fun c => node (c 0) (c 1))
 
-theorem terminal_old : terminal (nodeAddrT 0x12) = AspisR33.dV_aspisR33 := by
-  have h : (fun c => nodeAddrT 0x12 (c 0) (c 1)) = RoundKS14.oldNode := by
-    funext c
-    rfl
-  simp only [terminal, h, RoundKS14.decision_old]
-
 theorem terminal_nodeC : terminal nodeC = RoundKS14.decision RoundKS14.separatedNode := by
   rfl
 
@@ -44,7 +38,6 @@ theorem campaign_replay {n : Nat} (node : NodeAddress) (D : R3Data) (tape : RTap
   simp only [genI, genPlain, erase_experiment, AspisRR.experiment, eval_bind]
   rw [RoundSalt67.campaign_game]
 
-#print axioms terminal_old
 #print axioms terminal_nodeC
 #print axioms campaign_replay
 end AspisRR.RoundSalt68

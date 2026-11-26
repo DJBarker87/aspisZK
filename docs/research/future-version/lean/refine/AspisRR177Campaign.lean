@@ -60,7 +60,7 @@ theorem indexed_cell_issued (σ : PVSim.Round23.Leaf → Nat → State)
 
 theorem address_width (leafAddress : Nat → Bytes) (width : ∀ i, (leafAddress i).length = 514)
     (H : Bytes → State) (tree : Round176.HashTree) :
-    (tree.address leafAddress H).length = 514 ∨ (tree.address leafAddress H).length = 65 := by
+    (tree.address leafAddress H).length = 514 ∨ (tree.address leafAddress H).length = 66 := by
   cases tree with
   | leaf i => exact Or.inl (width i)
   | node l r =>
@@ -108,7 +108,7 @@ theorem campaign_cell_issued (tape : Nat → State)
 
 theorem cell_address_width (tape : Nat → State) (H : Bytes → State)
     (a : Fin 2) (i : Tree.Cell fullTree) :
-    (cellAddress tape H a i).length = 514 ∨ (cellAddress tape H a i).length = 65 := by
+    (cellAddress tape H a i).length = 514 ∨ (cellAddress tape H a i).length = 66 := by
   apply Tree.address_width
   intro j
   rw [callLeafAddress,Round176.indexed_address_frame]
@@ -153,7 +153,7 @@ theorem issued_cell_sample {O : Type} (coins : Fin Round168.coinCount)
           simpa only [Round168.address,Round168.Fixed.address] using
             Round168.derivation_length coins j
         rw [deriveWidth] at len
-        change input.length = 514 ∨ input.length = 65 at width
+        change input.length = 514 ∨ input.length = 66 at width
         omega
     · refine ⟨j,eq,?_⟩
       rw [valueEq,show K input = answer from complete_cached base H input answer hit,atLabel]

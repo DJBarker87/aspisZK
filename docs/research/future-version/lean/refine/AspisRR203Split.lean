@@ -33,7 +33,7 @@ open AspisRR.Round191 AspisRR.Round195 AspisRR.Round196 AspisRR.Round198 AspisRR
 open AspisRR.Round201 AspisRR.Round202
 attribute [local instance] Classical.propDecidable
 
-theorem nodeAddress_length (l r : State) : (Fixed.nodeAddress l r).length = 65 := by
+theorem nodeAddress_length (l r : State) : (Fixed.nodeAddress l r).length = 66 := by
   simp [Fixed.nodeAddress, bytes_length]
 
 theorem staged_noParents {n : Nat} (τ : Fin n → Coord) (labels : Fin (Bc n) → State) :

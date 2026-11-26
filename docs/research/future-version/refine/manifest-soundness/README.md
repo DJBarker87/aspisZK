@@ -21,3 +21,21 @@ The `x20-rr-ksc-final` root is `AspisRRKSC5Final`; its ordered search path is th
 The 2026-11-25 contract-row update changes the X21 fund row for `contracts.SdkAddressDerivation_poolFindCreate` after a comment-only source change.
 The four X20 inventories contain no such module; `update-row.py` updates a uniquely matching row and preserves the remaining manifest.
 The single-module compile and axiom output are recorded in [CONTRACT-ROW-UPDATE-20261125.json](../CONTRACT-ROW-UPDATE-20261125.json); this is a tooling record, nothing proved.
+
+The 2026-11-25 `x22-root-switch-resolution.json` uses the same generator with
+`--output`, `--environment x22-root-switch`, `--canonical-manifest` pointing at
+x20-rr-ksc-final, and `--inventory-path-order`. The first object directory is
+`W/p0/root-switch-source-20261125/out`, followed by the accepted S2, S3 and S1
+experiment overlays, then the original X20 order. These overlays are retained;
+this inventory does not install or modify them. `--check` recomputes the chosen
+output without writing it. The canonical-manifest option retains the explicit
+X20 source mapping even when the first object is in an experiment overlay.
+
+X22 has 9,054 modules (3,120 project, 5,934 package/toolchain). The 1,824 project
+rows resolved through accepted experiment objects or the new overlay carry
+`source-fingerprint-only; coherent-rebuild-owed`. Their source bytes and imports
+are audited against accepted measurements; this flag does not claim a fresh
+coherent rebuild. X22 pins the exact source commit, traverses its import closure,
+and includes no deferred deployed-verifier certificates. The existing X20/X21
+resolution JSON files are unchanged. The full lane limits, failures, hand-backs
+and final five-statement comparison are in `../ROOT-SWITCH-20261125-RECORD.md`.

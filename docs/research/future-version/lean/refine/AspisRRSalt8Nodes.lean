@@ -69,9 +69,9 @@ theorem famNodes_suffix (f : Nat) (pay : Nat → Bytes) (σ : Nat → State) (K 
       have hl : (bytes (famValue f pay σ K n (2 * i))).length = 32 := by simp [bytes]
       have hr : (bytes (famValue f pay σ K n (2 * i + 1))).length = 32 := by simp [bytes]
       unfold AspisRR.Round123.seedSuffix Fixed.nodeAddress
-      have e : ([0x12] ++ bytes (famValue f pay σ K n (2 * i)) ++
+      have e : ([0x12] ++ bytes (famValue f pay σ K n (2 * i)) ++ [0xFF] ++
           bytes (famValue f pay σ K n (2 * i + 1))).length - 32 =
-          ([0x12] ++ bytes (famValue f pay σ K n (2 * i))).length := by
+          ([0x12] ++ bytes (famValue f pay σ K n (2 * i)) ++ [0xFF]).length := by
         simp [hl, hr]
       rw [e, List.drop_left' rfl]
 

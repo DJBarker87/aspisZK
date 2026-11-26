@@ -237,7 +237,7 @@ theorem leaf_frame (x : Public) (tag : Fin 256) (payload : Bytes) (salt : State)
     frameAddress x (.leaf tag payload salt) = [0x10,tag] ++ payload ++ bytes salt := rfl
 
 theorem binary_frame (x : Public) (l r : State) :
-    frameAddress x (.node l r) = [0x12] ++ bytes l ++ bytes r := rfl
+    frameAddress x (.node l r) = [0x12] ++ bytes l ++ [0xFF] ++ bytes r := rfl
 
 /-- Counterexample: unchanged Reuse is not disjoint for ordinary ownership. -/
 theorem old_ordinary_overlap (k j : Nat) :

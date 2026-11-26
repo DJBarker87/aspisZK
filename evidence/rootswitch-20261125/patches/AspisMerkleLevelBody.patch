@@ -1,0 +1,23 @@
+--- a/docs/research/future-version/lean/refine/AspisMerkleLevelBody.lean
++++ b/docs/research/future-version/lean/refine/AspisMerkleLevelBody.lean
+@@ -17,12 +17,6 @@
+ theorem bytesOf_stateOf (v : DigestBytes) : bytesOf (stateOf v) = v := by
+   apply stateOf_injective
+   rw [stateOf_bytesOf]
+-
+-theorem parent_refines_bytes (H : Oracle) (left right old : DigestBytes) :
+-    (dig H).digest_into () (parentParts left right) old =
+-      .ok (bytesOf (H (AspisR1.BinMerkle32Path.nodeInput
+-        (AspisR1.OracleDecisionMultiTree.children (stateOf left) (stateOf right))))) := by
+-  simpa only [bytesOf_stateOf] using parent_refines H (stateOf left) (stateOf right) old
+ 
+ theorem level_loop_unfold (H : Oracle) (idx : Indices) (cur nxt : Digests)
+     (n : Usize) (slot : Slice U8) (at_ : Usize) (tag : Array U8 1#usize)
+@@ -74,7 +68,6 @@
+   omega
+ 
+ #print axioms bytesOf_stateOf
+-#print axioms parent_refines_bytes
+ #print axioms level_loop_unfold
+ #print axioms level_body_finish
+ #print axioms level_loop_finish

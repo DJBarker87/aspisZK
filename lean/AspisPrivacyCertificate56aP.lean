@@ -133,34 +133,43 @@ theorem folded_salt_read56 (p : Bytes) (salt : State) (hw : p.length = c2Width56
   rw [hw] at this
   exact this
 
-/-! ### Parents (tag, left digest, right digest)
+/-! ### Parents (tag, left digest, separator, right digest)
 
 `parentWidth56` and the two operand offsets are the ONLY places the parent layout is named.  The owner-approved
 change (tag, left, 0xFF, right; 66 bytes) moves `parentWidth56` to 66 and `parentRightOff56` to 34 (and
 redefines `nodeAddress`); every statement below is in terms of the names. -/
 
-def parentWidth56 : Nat := 65
+def parentWidth56 : Nat := 66
 def parentLeftOff56 : Nat := 1
-def parentRightOff56 : Nat := 33
+def parentRightOff56 : Nat := 34
 
 theorem parent_length56 (l r : State) : (nodeAddress l r).length = parentWidth56 := by
   simp [nodeAddress, parentWidth56, bytes_length]
 
 theorem parent_left_read56 (l r : State) : stateAt56 (nodeAddress l r) parentLeftOff56 = l := by
-  have e : nodeAddress l r = ([0x12] ++ bytes l) ++ bytes r ++ [] := by simp [nodeAddress]
+  have e : nodeAddress l r = ([0x12] ++ bytes l ++ [0xFF]) ++ bytes r ++ [] := by simp [nodeAddress]
   have o : parentLeftOff56 = ([0x12] ++ bytes l).length - 32 := by
     simp [parentLeftOff56, bytes_length]
   have o2 : parentLeftOff56 = ([0x12] : Bytes).length := rfl
   rw [e, o2]
-  have := stateAt_embed56 [0x12] (bytes r ++ []) l
+  have := stateAt_embed56 [0x12] ([0xFF] ++ bytes r ++ []) l
   simpa [List.append_assoc] using this
 
 theorem parent_right_read56 (l r : State) : stateAt56 (nodeAddress l r) parentRightOff56 = r := by
-  have e : nodeAddress l r = ([0x12] ++ bytes l) ++ bytes r ++ [] := by simp [nodeAddress]
-  have o2 : parentRightOff56 = ([0x12] ++ bytes l).length := by
+  have e : nodeAddress l r = ([0x12] ++ bytes l ++ [0xFF]) ++ bytes r ++ [] := by simp [nodeAddress]
+  have o2 : parentRightOff56 = ([0x12] ++ bytes l ++ [0xFF]).length := by
     simp [parentRightOff56, bytes_length]
   rw [e, o2]
   exact stateAt_embed56 _ _ _
+
+/-- The pinned separator byte is at address offset 33. -/
+theorem parent_separator56 (l r : State) : (nodeAddress l r)[33]? = some 0xFF := by
+  simp [nodeAddress, List.getElem?_append, bytes_length]
+
+/-- Counterexample to retaining right offset 33: even zero children read 0xFF there. -/
+theorem parent_old_right_offset_false56 :
+    stateAt56 (nodeAddress (fun _ => 0) (fun _ => 0)) 33 (0 : Fin 32) ≠ 0 := by
+  decide
 
 theorem parent_operands56 (l r l' r' : State) :
     nodeAddress l r = nodeAddress l' r' ↔
@@ -461,3 +470,6 @@ end PTOP.AspisPrivacyCertificate56aP
 #print axioms PTOP.AspisPrivacyCertificate56aP.opening_start_read56
 #print axioms PTOP.AspisPrivacyCertificate56aP.precommit_nonce_read56
 #print axioms PTOP.AspisPrivacyCertificate56aP.windows_of_kind56
+
+#print axioms PTOP.AspisPrivacyCertificate56aP.parent_separator56
+#print axioms PTOP.AspisPrivacyCertificate56aP.parent_old_right_offset_false56

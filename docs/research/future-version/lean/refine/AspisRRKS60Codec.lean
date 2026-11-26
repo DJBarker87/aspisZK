@@ -12,20 +12,6 @@ open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.UniformStateFirstHit
 open AspisV8R19.CausalFirstHitUnionBound
 open AspisR1 AspisRR.RoundKS9
 
-theorem old_parser_rejects_nodeC (l r : State) :
-    BinMerkleNodeCodec.parse (nodeC 0xFF l r) = none := by
-  cases h : BinMerkleNodeCodec.parse (nodeC 0xFF l r) with
-  | none => rfl
-  | some cs =>
-    have e := BinMerkleNodeCodec.parse_sound h
-    have lens := congrArg List.length e
-    rw [BinMerkle32Path.nodeInput_length, nodeC_length] at lens
-    omega
-
-theorem old_child_target_rejects_nodeC (j : Fin 2) (l r : State) :
-    BinRawByteCollisionTargets.child j (nodeC 0xFF l r) = none := by
-  simp [BinRawByteCollisionTargets.child, old_parser_rejects_nodeC]
-
 def nodeCTarget (j : Fin 5) (input : Bytes) : Option State :=
   if j.val = 0 then BinRawByteCollisionTargets.fixed 1 input
   else if j.val = 1 then BinRawByteCollisionTargets.fixed 34 input
@@ -64,7 +50,5 @@ theorem nodeC_collision_mass {O : Type} (iv : State) (Q : Nat)
 #print axioms nodeC_target_left
 #print axioms nodeC_target_right
 #print axioms nodeC_collision_mass
-#print axioms old_parser_rejects_nodeC
-#print axioms old_child_target_rejects_nodeC
 end AspisRR.RoundKS60
 end
