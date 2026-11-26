@@ -1,7 +1,9 @@
 #!/bin/bash
 set -eu
 W="$HOME/project-offloads/epschk66-20261126"
-R="$W/controller-1"
+label=${1:?controller label}
+[[ "$label" =~ ^[0-9]+$ ]] || exit 96
+R="$W/controller-$label"
 mkdir "$R"
 exec >"$R/launcher" 2>&1
 export STREAMB_CAP_G=2
