@@ -1,0 +1,68 @@
+AspisR1.GSByteJointSpendExtractor.returned_valid : ∀ (pub : R0P.Public AspisV8R15.ExactTowerBase.M31Exact)
+  (W : Fin 29 → AspisPool.AlgorithmicCircleDecoderV7.InitialWord AspisR1.GSByteJointSpendExtractor.K)
+  (V : Fin 5 → AspisPool.AlgorithmicCircleDecoderV7.FinalWord AspisR1.GSByteJointSpendExtractor.K)
+  (coins : AspisR1.GSByteJointSpendExtractor.Coins) (w : AspisR1.SpendRelation.Wspend),
+  AspisR1.GSByteJointSpendExtractor.extract pub W V coins = some w → AspisR1.SpendRelation.Rspend pub w
+AspisR1.RawCutWordsFromRunPublicValidBin.extractFromRun_returned_valid : ∀
+  (run : AspisR1.RawCutWordsFromRunPublicValidBin.RunView) (decoded : R0P.Public AspisV8R15.ExactTowerBase.M31Exact)
+  (coins : AspisR1.GSConcreteByteDecoderBank.RawCoins) (w : AspisR1.SpendRelation.Wspend),
+  AspisR1.RawCutWordsFromRunPublicValidBin.runDecodedPublic run = some decoded →
+    AspisR1.RawCutWordsFromRunExecutableBin.extractFromRun decoded run coins = some w →
+      AspisR1.RawCutWordsFromRunPublicValidBin.runDecodedPublic run = some decoded ∧
+        AspisR1.SpendRelation.Rspend decoded w
+'AspisR1.GSByteJointSpendExtractor.returned_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AspisR1.RawCutWordsFromRunPublicValidBin.extractFromRun_returned_valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+closure of AspisRR.RoundKSC2.nodeCampaignWin: 4989 constants; with 'xtract' in the name (26): [Array.extract,
+ Array.extract.loop,
+ Array.extract.loop._f,
+ AspisR1.CandidateListWitnessExtract.E,
+ AspisR1.CandidateListWitnessExtract.Tuple,
+ AspisR1.CandidateListWitnessExtract.extract,
+ AspisR1.CandidateListWitnessExtract.rows,
+ AspisR1.GSByteJointSpendExtractor.Coins,
+ AspisR1.GSByteJointSpendExtractor.K,
+ AspisR1.GSByteJointSpendExtractor.decodedLists,
+ AspisR1.GSByteJointSpendExtractor.extract,
+ AspisR1.GSByteJointSpendExtractor.extract._proof_1,
+ AspisR1.ListWitnessExtract.extractList,
+ AspisR1.ListWitnessExtract.extractList._f,
+ AspisR1.ListWitnessExtract.extractList.match_1,
+ AspisR1.ListWitnessExtract.extractList.match_2,
+ AspisR1.LiteralByteProtocol.Extractor,
+ AspisR1.LiteralComputedCandidateExtract.E,
+ AspisR1.LiteralComputedCandidateExtract.extract,
+ AspisR1.TraceWitnessExtract.E,
+ AspisR1.TraceWitnessExtract.extract,
+ AspisR1.TraceWitnessExtract.extract.match_1,
+ AspisR1.TwoFoldExtraction.batchedWord,
+ AspisRR.RoundKS83.extractWords,
+ FS2.Protocol.extract,
+ R0P.InputNoteExtracted._proof_2]
+closure of AspisRR.RoundKSC5.campaign_D4_final: 5005 constants; with 'xtract' in the name (26): [Array.extract,
+ Array.extract.loop,
+ Array.extract.loop._f,
+ AspisR1.CandidateListWitnessExtract.E,
+ AspisR1.CandidateListWitnessExtract.Tuple,
+ AspisR1.CandidateListWitnessExtract.extract,
+ AspisR1.CandidateListWitnessExtract.rows,
+ AspisR1.GSByteJointSpendExtractor.Coins,
+ AspisR1.GSByteJointSpendExtractor.K,
+ AspisR1.GSByteJointSpendExtractor.decodedLists,
+ AspisR1.GSByteJointSpendExtractor.extract,
+ AspisR1.GSByteJointSpendExtractor.extract._proof_1,
+ AspisR1.ListWitnessExtract.extractList,
+ AspisR1.ListWitnessExtract.extractList._f,
+ AspisR1.ListWitnessExtract.extractList.match_1,
+ AspisR1.ListWitnessExtract.extractList.match_2,
+ AspisR1.LiteralByteProtocol.Extractor,
+ AspisR1.LiteralComputedCandidateExtract.E,
+ AspisR1.LiteralComputedCandidateExtract.extract,
+ AspisR1.TraceWitnessExtract.E,
+ AspisR1.TraceWitnessExtract.extract,
+ AspisR1.TraceWitnessExtract.extract.match_1,
+ AspisR1.TwoFoldExtraction.batchedWord,
+ AspisRR.RoundKS83.extractWords,
+ FS2.Protocol.extract,
+ R0P.InputNoteExtracted._proof_2]
