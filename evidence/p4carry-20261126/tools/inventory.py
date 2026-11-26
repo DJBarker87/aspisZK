@@ -29,7 +29,7 @@ def imports(data):
   else:
    clean.append(text[i] if not depth or text[i]=='\n' else ' '); i+=1
  return [x for line in re.findall(r'^import[ \t]+([^\n]+)', ''.join(clean),re.M) for x in line.split() if x != 'all']
-seen={}; missing=set(); ambiguous={}; todo=roots[:]
+seen={}; missing=set(); ambiguous={}; selected_boundary=set(); todo=roots[:]
 while todo:
  n=todo.pop()
  if n.startswith(('Mathlib.', 'Lean.', 'Init.', 'Aeneas.')) or n in ('Mathlib','Lean','Aeneas','Init','Std','all'): continue
@@ -41,7 +41,8 @@ while todo:
  elif n in dropped and dropped[n] in candidates: p=dropped[n]
  elif len(candidates)==1: p=candidates[0]
  elif len([x for x in candidates if x.startswith('docs/research/100bit-spend-path-20261013/lean/')]) == 1: p=next(x for x in candidates if x.startswith('docs/research/100bit-spend-path-20261013/lean/'))
- elif n in selected: continue
+ elif n in selected:
+  selected_boundary.add((n,selected[n]['source_path'],(','.join(candidates) or '(none)'))); continue
  elif not candidates: missing.add(n); continue
  else: ambiguous[n]=candidates; continue
  data=read(p); im=imports(data); seen[n]=(p,data,im)
@@ -67,6 +68,7 @@ for n,(p,data,im) in sorted(seen.items()):
   assessment=('source-only declarations: '+','.join(decl)+'; source-only imports: '+','.join(extra)) if decl or extra else 'no source-only declaration names or import lines detected; content differs'
   diffs.append((n,p,hashlib.sha256(data).hexdigest(),selected[n]['source_path'],selected[n]['sha256'],assessment))
 write('SAME-NAME.tsv',['module','source_path','source_sha256','selected_path','selected_sha256','assessment'],diffs)
+write('SOURCE-BOUNDARY.tsv',['module','selected_path','source_candidates'],sorted(selected_boundary))
 write('UNRESOLVED.tsv',['kind','module','candidates'],[('missing',n,'') for n in sorted(missing)]+[('ambiguous',n,','.join(p)) for n,p in sorted(ambiguous.items())])
 print('carry',len(carry),'selected in source closure',len(seen)-len(carry),'different',len(diffs),'unresolved',len(missing),len(ambiguous))
 for n in order:
