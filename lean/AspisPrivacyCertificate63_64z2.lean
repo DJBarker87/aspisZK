@@ -1,3 +1,5 @@
+import AspisPrivacyCertificate63_64w
+import AspisPrivacyCertificate63_64x3
 import AspisPrivacyCertificate63_64z1
 import AspisPrivacyCertificate63_64w15
 import AspisPrivacyCertificate63_64x1
