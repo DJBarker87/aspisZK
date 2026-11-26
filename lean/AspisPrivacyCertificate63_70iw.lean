@@ -112,7 +112,7 @@ theorem native_publishing_payload_step_of_records70 {C D Pi : Type}
       refine ⟨selected,?_,?_⟩
       · intro he
         have width := (public_guard35 s0.publicInput guard_added).1
-        have len : e.1.2.length = 65 := shape.1
+        have len : e.1.2.length = 66 := shape.1
         change e.1.2 = s0.publicInput.pubBytes at he
         rw [he] at len
         omega
