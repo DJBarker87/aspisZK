@@ -69,6 +69,32 @@ theorem item29_prestart_presampling {n k : Nat} (C : CampNK n k)
         (RoundKS14.decision RoundKS14.separatedNode) C 0 Round168.Fixed.initial)
     (fun _ r => if PrestartLeafRead item29Node 262144 r.2 then (1:ℚ) else 0)
 
+/-- Seed collisions are an explicit additive charge; the noncolliding
+submass remains averaged over seeds rather than bounded at each fixed seed. -/
+theorem average_with_seed_collisions {n : Nat} (f : (Fin n → State) → ℚ)
+    (cap : ∀ t, f t ≤ 1) :
+    mean f ≤ mean (fun t => if Function.Injective t then f t else 0) +
+      Round321.seedCollision n := by
+  have point (t : Fin n → State) : f t ≤
+      (if Function.Injective t then f t else 0) +
+      (if Function.Injective t then (0:ℚ) else 1) := by
+    by_cases good : Function.Injective t
+    · simp only [ite_eq_left good,add_zero,le_refl]
+    · simpa only [ite_eq_right good,zero_add] using cap t
+  calc
+    _ ≤ mean (fun t => (if Function.Injective t then f t else 0) +
+        (if Function.Injective t then (0:ℚ) else 1)) := FS.mean_mono point
+    _ = _ := Round196.mean_add' _ _
+    _ ≤ _ := add_le_add_left (Round321.seed_collision_bound n) _
+
+theorem item29_prestart_mass_cap {n k : Nat} (tape : Nat → State) (C : CampNK n k)
+    (D : LiteralByteProtocol.Decoder) : item29PrestartMass tape C D ≤ 1 := by
+  apply Round102.lazyMean_bound
+  intro H
+  split <;> norm_num
+
+#print axioms average_with_seed_collisions
+#print axioms item29_prestart_mass_cap
 #print axioms seed_salt_lazy_law
 #print axioms item29_prestart_presampling
 end AspisRR.Round338
