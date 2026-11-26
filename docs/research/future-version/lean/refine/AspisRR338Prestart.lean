@@ -41,6 +41,8 @@ theorem sampler_interval_origin (before after : List KBlk)
     (S CL : List (Bytes × State)) (v : Invocation SRun) (i : Nat)
     (lower : plenK before ≤ i) (upper : i < plenK before + S.length) :
     ((before ++ .call S CL v :: after).flatMap KBlk.orig)[i]? = some .sampler := by
+  change (before.flatMap KBlk.log).length ≤ i at lower
+  change i < (before.flatMap KBlk.log).length + S.length at upper
   simp only [List.flatMap_append,List.flatMap_cons,KBlk.orig]
   rw [List.getElem?_append_right (by rw [flat_orig_lengthK]; exact lower)]
   rw [List.getElem?_append_left (by
@@ -49,7 +51,7 @@ theorem sampler_interval_origin (before after : List KBlk)
   rw [List.getElem?_append_left (by rw [List.length_replicate,flat_orig_lengthK]; omega)]
   rw [List.getElem?_replicate]
   simp only [flat_orig_lengthK]
-  exact if_pos (by omega)
+  exact ite_eq_left (by omega)
 
 /-- An earlier verifier receipt strictly before invoke must already lie before
 this call's sampler. It cannot occur within the sampler interval. -/
@@ -91,9 +93,12 @@ theorem derivation_fresh_or_read (tape : Nat → State) (H : Bytes → State)
     (Round196.deriveN tape a p.val)
   by_cases known : Round196.deriveN tape a p.val ∈ before.map Prod.fst
   · obtain ⟨av,mem,eq⟩ := List.mem_map.mp known
-    exact Or.inr ⟨av.2,by simpa only [eq] using mem⟩
+    obtain ⟨addr,value⟩ := av
+    dsimp only at eq
+    subst addr
+    exact Or.inr ⟨value,mem⟩
   · left
-    simpa only [samplerStartTable,if_neg known,emptyTable] using lookup
+    simpa only [samplerStartTable,ite_eq_right known,emptyTable] using lookup
 
 /-- Distinct positions give distinct derivation addresses for any fixed seed.
 No distinct-seed premise is needed for one owning call. -/
@@ -109,7 +114,7 @@ theorem owning_salt_log_law {O : Type} (tape : Nat → State) (a : Nat)
     (before : List (Bytes × State)) (P : Program Bytes State O)
     (fresh : ∀ p : Fin 262144,
       samplerStartTable before (Round196.deriveN tape a p.val) = none)
-    (score : FS.View Bytes State O → ℚ) :
+    (score : View Bytes State O → ℚ) :
     lazyMean P (samplerStartTable before) score =
       mean (fun salts : Fin 262144 → State =>
         lazyMean P (Round102.install (fun p : Fin 262144 => Round196.deriveN tape a p.val)
