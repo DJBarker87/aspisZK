@@ -1,0 +1,7 @@
+Closure 596; compiled 0 / failed 0 / blocked 0 / not attempted 596; repairs i/ii/iii/iv 0/0/0/0; needs-ruling 0; root audits 0/6 (axioms unavailable); headers changed 0 (byte-identical inventory, not yet independently audited); Lean compiles 0; peak RSS and swap unavailable; tip recorded by commit. Source-newer risk: 77 of 139 differing selected sources have source-only declaration names or import lines; these are candidates requiring review, not confirmed newer content. Selected copies remain binding; details are in SAME-NAME.tsv.
+
+Inventory is from source commit 149c3919a0b. The source branch contains no declarations for the report's output-conditional finals; the six root declarations named in the brief are used. The inventory follows the source versions even through selected modules, then excludes selected modules from the carry. Source path bindings use the selected and dropped selection records where available. The source-only name comparison is lexical and does not resolve namespaces or demonstrate that a declaration is newer. The source versions of selected AspisPrivacyCertificate63_65ab and AspisPrivacyCertificate63_65s include extra imports; the relevant source dependencies are retained in the inventory.
+
+No Lean run, audit or release claim has occurred. The first walk, repair classification, independently checked headers, audit and closure checker remain outstanding. The target is not yet established.
+
+CHAIN: CONTINUE

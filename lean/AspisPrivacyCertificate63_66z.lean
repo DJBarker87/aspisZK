@@ -1,0 +1,31 @@
+import AspisPrivacyCertificate63_66l
+
+#print axioms PTOP.AspisPrivacyCertificate62.common_inventory_obstruction66
+#print axioms PTOP.AspisPrivacyCertificate62.candidate_secondReject66
+#print axioms PTOP.AspisPrivacyCertificate62.sample_two_reject66
+#print axioms PTOP.AspisPrivacyCertificate62.indexState_injective66
+#print axioms PTOP.AspisPrivacyCertificate62.retryTape_injective66
+#print axioms PTOP.AspisPrivacyCertificate62.retryTape_avoids_nonce66
+#print axioms PTOP.AspisPrivacyCertificate62.retryPoint_outside66
+#print axioms PTOP.AspisPrivacyCertificate62.retryPoint_unique_nonce66
+#print axioms PTOP.AspisPrivacyCertificate62.retryPoint_good66
+#print axioms PTOP.AspisPrivacyCertificate62.retryPoint_entropy66
+#print axioms PTOP.AspisPrivacyCertificate62.retryFrame_shape66
+#print axioms PTOP.AspisPrivacyCertificate62.retryFrame_injective66
+#print axioms PTOP.AspisPrivacyCertificate62.retryHash_values66
+#print axioms PTOP.AspisPrivacyCertificate62.retryPrelude66
+#print axioms PTOP.AspisPrivacyCertificate62.call_mask_reservation66
+#print axioms PTOP.AspisPrivacyCertificate62.native_retry66
+#print axioms PTOP.AspisPrivacyCertificate62.retryLog_explicit66
+#print axioms PTOP.AspisPrivacyCertificate62.retryLog_fits66
+#print axioms PTOP.AspisPrivacyCertificate62.retry_native_fits66
+#print axioms PTOP.AspisPrivacyCertificate62.sim_retry_log66
+#print axioms PTOP.AspisPrivacyCertificate62.sim_retry_terminal66
+#print axioms PTOP.AspisPrivacyCertificate62.retry_same_class66
+#print axioms PTOP.AspisPrivacyCertificate62.retry_hidden66
+#print axioms PTOP.AspisPrivacyCertificate62.retry_hidden_unique66
+#print axioms PTOP.AspisPrivacyCertificate62.retry_answer_changed66
+#print axioms PTOP.AspisPrivacyCertificate62.trace_fits66
+#print axioms PTOP.AspisPrivacyCertificate62.trace_outputProgram66
+#print axioms PTOP.AspisPrivacyCertificate62.retry_discarded66
+#print axioms PTOP.AspisPrivacyCertificate62.common_inventory_impossible66

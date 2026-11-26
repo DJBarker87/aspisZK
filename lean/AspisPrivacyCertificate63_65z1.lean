@@ -1,0 +1,38 @@
+import AspisPrivacyCertificate63_65ab
+import AspisPrivacyCertificate63_65z
+
+#print axioms PTOP.AspisPrivacyCertificate62.good_source_safe65
+#print axioms PTOP.AspisPrivacyCertificate62.good_source_injective65
+#print axioms PTOP.AspisPrivacyCertificate62.producer_coordinate_unique65
+#print axioms PTOP.AspisPrivacyCertificate62.good_producer_coordinate_unique65
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_operand_provenance65
+#print axioms PTOP.AspisPrivacyCertificate62.answer_source65
+#print axioms PTOP.AspisPrivacyCertificate62.forest_point_source65
+#print axioms PTOP.AspisPrivacyCertificate62.semantic_row_source65
+#print axioms PTOP.AspisPrivacyCertificate62.opening_row_source65
+#print axioms PTOP.AspisPrivacyCertificate62.semantic_start_source65
+#print axioms PTOP.AspisPrivacyCertificate62.prefix_point_source65
+#print axioms PTOP.AspisPrivacyCertificate62.query_point_source65
+#print axioms PTOP.AspisPrivacyCertificate62.rho_point_source65
+#print axioms PTOP.AspisPrivacyCertificate62.arith_point_source65
+#print axioms PTOP.AspisPrivacyCertificate62.open_start_source65
+#print axioms PTOP.AspisPrivacyCertificate62.sourceCover_of_whole65
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_operand_window65
+#print axioms PTOP.AspisPrivacyCertificate62.salt_point_source65
+#print axioms PTOP.AspisPrivacyCertificate62.binding_point_source65
+#print axioms PTOP.AspisPrivacyCertificate62.read_class_source65
+#print axioms PTOP.AspisPrivacyCertificate62.labelled_read_source65
+#print axioms PTOP.AspisPrivacyCertificate62.whole_producer65
+#print axioms PTOP.AspisPrivacyCertificate62.source_whole_producer65
+#print axioms PTOP.AspisPrivacyCertificate62.source_producer_unique65
+#print axioms PTOP.AspisPrivacyCertificate62.jointCoins_eta65
+#print axioms PTOP.AspisPrivacyCertificate62.sim_source_log65
+#print axioms PTOP.AspisPrivacyCertificate62.hidden_operand_producer65
+#print axioms PTOP.AspisPrivacyCertificate62.stableExtension_eq65
+#print axioms PTOP.AspisPrivacyCertificate62.stableExtension_stable65
+#print axioms PTOP.AspisPrivacyCertificate62.partialCompatible_of_stable65
+#print axioms PTOP.AspisPrivacyCertificate62.stableExtension_iff65
+#print axioms PTOP.AspisPrivacyCertificate62.good_partial_compatible65
+#print axioms PTOP.AspisPrivacyCertificate62.stableGood_of_compatible65
+#print axioms PTOP.AspisPrivacyCertificate62.compatible_of_stableGood65
+#print axioms PTOP.AspisPrivacyCertificate62.stableGood_iff_compatible65

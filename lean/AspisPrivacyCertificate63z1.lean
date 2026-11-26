@@ -1,0 +1,26 @@
+import AspisPrivacyCertificate63g22
+import AspisPrivacyCertificate63g23
+import AspisPrivacyCertificate63t2
+import AspisPrivacyCertificate63z
+
+#check PTOP.AspisPrivacyCertificate62.realEmission63
+#check PTOP.AspisPrivacyCertificate62.native_g0_63
+#check PTOP.AspisPrivacyCertificate62.privacy_native_final63
+#check PTOP.AspisPrivacyCertificate62.privacy_native_final63_distinct
+#check PTOP.AspisPrivacyCertificate62.SelectedCoverRemaining62
+#check PTOP.AspisPrivacyCertificate62.StableRemaining62
+#check PTOP.AspisPrivacyCertificate62.AddressOnlyRemaining62
+#check PTOP.AspisPrivacyCertificate62.HitTransportRemaining62
+#print axioms PTOP.AspisPrivacyCertificate62.realEmission63
+#print axioms PTOP.AspisPrivacyCertificate62.native_replay63
+#print axioms PTOP.AspisPrivacyCertificate62.native_select63
+#print axioms PTOP.AspisPrivacyCertificate62.native_game_real63
+#print axioms PTOP.AspisPrivacyCertificate62.native_finite_real63
+#print axioms PTOP.AspisPrivacyCertificate62.native_g0_63
+#print axioms PTOP.AspisPrivacyCertificate62.native_mass63
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_final63
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_final63_distinct
+#print axioms PTOP.AspisPrivacyCertificate62.observer_touched63
+
+#print axioms PTOP.AspisPrivacyCertificate62.memo_noalias63
+#print axioms PTOP.AspisPrivacyCertificate62.hitCode_noalias63

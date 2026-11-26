@@ -1,0 +1,39 @@
+import AspisPrivacyCertificate63_64z1
+import AspisPrivacyCertificate63_64w15
+import AspisPrivacyCertificate63_64x1
+import AspisPrivacyCertificate63_64y3
+
+#print axioms PTOP.AspisPrivacyCertificate62.material_eval_mask64
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_eval_mask64
+#print axioms PTOP.AspisPrivacyCertificate62.rejected_prelude_recovery64
+#print axioms PTOP.AspisPrivacyCertificate62.afterPrelude_rejected64
+#print axioms PTOP.AspisPrivacyCertificate62.memo_eval_fit64
+#print axioms PTOP.AspisPrivacyCertificate62.attempt_eval_rejected64
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_eval_entropyZero64
+#print axioms PTOP.AspisPrivacyCertificate62.call_eval_two_masks64
+#print axioms PTOP.AspisPrivacyCertificate62.patternTrace_injective64
+#print axioms PTOP.AspisPrivacyCertificate62.addressOnly_length64
+#print axioms PTOP.AspisPrivacyCertificate62.cover_addressOnly_obstruction64
+#print axioms PTOP.AspisPrivacyCertificate62.option_pair_inj64
+#print axioms PTOP.AspisPrivacyCertificate62.collisionHash_values64
+#print axioms PTOP.AspisPrivacyCertificate62.collisionCoins_entropy64
+#print axioms PTOP.AspisPrivacyCertificate62.sharedHash_anchor64
+#print axioms PTOP.AspisPrivacyCertificate62.collisionPrelude64
+#print axioms PTOP.AspisPrivacyCertificate62.source_eval_fits64
+#print axioms PTOP.AspisPrivacyCertificate62.collision_nonces_ne64
+#print axioms PTOP.AspisPrivacyCertificate62.native_collision_call64
+#print axioms PTOP.AspisPrivacyCertificate62.native_pattern_fits64
+#print axioms PTOP.AspisPrivacyCertificate62.classMap_fits_congr64
+#print axioms PTOP.AspisPrivacyCertificate62.collisionFrame_shape64
+#print axioms PTOP.AspisPrivacyCertificate62.collisionFrame_injective64
+#print axioms PTOP.AspisPrivacyCertificate62.native_collision_log64
+#print axioms PTOP.AspisPrivacyCertificate62.sim_fits_log64
+#print axioms PTOP.AspisPrivacyCertificate62.native_collision_explicit_log64
+#print axioms PTOP.AspisPrivacyCertificate62.collisionTape_fits64
+#print axioms PTOP.AspisPrivacyCertificate62.collision_native_fits64
+#print axioms PTOP.AspisPrivacyCertificate62.sim_collision_log64
+#print axioms PTOP.AspisPrivacyCertificate62.collision_source_pattern64
+#print axioms PTOP.AspisPrivacyCertificate62.sim_fits_terminal64
+#print axioms PTOP.AspisPrivacyCertificate62.collisionTape_seed_iff64
+#print axioms PTOP.AspisPrivacyCertificate62.collision_expansion_hidden64
+#print axioms PTOP.AspisPrivacyCertificate62.collision_cover_forces_seed64
