@@ -38,7 +38,7 @@ def walk(n):
  for m in imports: walk(m)
  seen[n]=dict(module=n,source_path=r['source_path'],sha256=r['sha256'],imports=','.join(imports))
  visiting.remove(n); ordered.append(seen[n])
-for root in ('OneSpendModel','OneSpendTransport','OneSpendFinal','OneSpendBound'): walk(root)
+for root in ('OneSpendModel','OneSpendTransport','OneSpendEnumeration','OneSpendFinal','OneSpendBound'): walk(root)
 with (E/'CLOSURE-CLEAN-66.tsv').open('w') as f:
  w=csv.DictWriter(f,fieldnames=['module','source_path','sha256','imports'],delimiter='\t',lineterminator='\n');w.writeheader();w.writerows(ordered)
 print(f'selected source closure: {len(ordered)}; missing 0; ambiguous 0')

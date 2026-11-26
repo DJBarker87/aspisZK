@@ -1,4 +1,4 @@
-import OneSpendTransport
+import OneSpendEnumeration
 noncomputable section
 open Classical
 open scoped BigOperators
@@ -169,13 +169,13 @@ theorem privacy_one_spend_final {F E : Type} [Field F] [Field E] [Fintype F] [Fi
         allocateWeights allocateEvaluation pc.2)
     apply le_of_eq
     apply oneSpend_cut_transport (withCoins50 s pc.2) _ store (pc.1 (anchor57 s store)) j.val hi
-    exact PTOP.ComposeCheckZero.checked_cut_mass_zero
+    exact (oneSpend_uniform_enum _ _ _).trans (PTOP.ComposeCheckZero.checked_cut_mass_zero
       (valid_added := PTOP.ComposeCheckZero.witnessValid_implies_validSpend pivot g base L52e words tower ext
         pre index variant terminal
         (fun k => if hk : k < 8 then { data k with coins := coinsOf50 pc.2 ⟨k,hk⟩ } else data k)
         publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
         allocateWeights allocateEvaluation (witness_added := witness) (valid := valid pc))
-      (total_added := allocation) (store := store) (sigma := fun _ => pc.1 (anchor57 s store)) (j := j.val)
+      (total_added := allocation) (store := store) (sigma := fun _ => pc.1 (anchor57 s store)) (j := j.val))
   simpa only [NativeWalletConclusion69, mul_zero, add_zero] using
     privacy_native_wallet69_charged pivot g base words ext tower pre index variant terminal
     allocateWeights allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
