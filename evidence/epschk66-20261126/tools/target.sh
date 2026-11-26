@@ -1,15 +1,15 @@
 #!/bin/bash
 set -eu
 module=${1:?module}; revision=${2:?revision}
-[[ "$module" =~ ^(ComposeCheckZero[A-Za-z0-9_]+|ComposeFinalWt|ComposeFinalWu|AspisPrivacyCertificate55eP|AspisPrivacyCertificate63n)$ && "$revision" =~ ^[0-9a-f]+$ ]] || exit 96
+[[ "$module" =~ ^(ComposeCheckZero[A-Za-z0-9_]+|ComposeFinalWt|ComposeFinalWu|AspisPrivacyCertificate55cP|AspisPrivacyCertificate55eP|AspisPrivacyCertificate63n)$ && "$revision" =~ ^[0-9a-f]+$ ]] || exit 96
 case "$module" in
-  ComposeFinalWt|ComposeFinalWu|AspisPrivacyCertificate55eP|AspisPrivacyCertificate63n) source_root=lean/vendor-selfcheck ;;
+  ComposeFinalWt|ComposeFinalWu|AspisPrivacyCertificate55cP|AspisPrivacyCertificate55eP|AspisPrivacyCertificate63n) source_root=lean/vendor-selfcheck ;;
   *) source_root=lean ;;
 esac
 W="$HOME/project-offloads/epschk66-20261126"
 R="$HOME/project-offloads/rootswitch"
 LIB="$HOME/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean"
-receipt="$W/receipts/$module"
+receipt="$W/receipts/${3:-$module}"
 [ ! -e "$receipt" ] || exit 97
 mkdir -p "$receipt" "$W/objects"
 exec > "$receipt/launcher" 2>&1
