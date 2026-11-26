@@ -22,3 +22,7 @@ Not verified here.
 - Nothing about soundness, privacy or the campaign theorem.
 
 This branch is not landable alone: it is the fund-lane measurement for the group landing of the switch.
+
+Additions, 26 November 2026.
+- The soundness branch moved to 6e1b3f207e19b551d438ce6ef526cfbdbb30e970 after this walk (two legacy findings removed from two redirect-resistance sources, records). None of the 1,963 walked sources is touched by those commits (checked by path against the walk's plan); this branch now contains that tip by merge.
+- refine/manifest-soundness/x21-fund-root-switch-resolution.json is the x21-fund manifest re-keyed to the switch: the 13 changed sources carry their new hashes with the previous ones kept, the 1,963 recompiled modules point at the walk's object directory, and all other rows are as before. Where a project module is in both this manifest and x22-root-switch-resolution.json the two name the same source path and the same sha256.
