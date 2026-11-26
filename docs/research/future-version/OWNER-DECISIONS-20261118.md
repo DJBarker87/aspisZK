@@ -703,3 +703,27 @@ State of the two at this decision:
   code and accepts it. Not measured: the emission after the change; the browser build.
 - Archive, first stage: 18 files moved byte-identical; the deployable verifier built from that tree is the recorded
   one, byte for byte; Cargo.lock unchanged. Not measured: the emissions.
+
+## 48. Post-quantum note encryption goes on the later-version list (owner, 26 November, privacy lead's session, relayed)
+
+The owner asked the privacy lead's view on a viewing-key proposal; the privacy lead recommended putting hybrid
+post-quantum note encryption on the later-version list. Owner: "add it". Entry 8 of FUTURE-VERSION-LIST.md.
+Nothing changes in this version.
+
+## 49. Bar for main restated: all theorems proved, and a wallet flow in Solflare that can be filmed (owner, 26 November, privacy lead's session, relayed)
+
+Question put by the privacy lead: "are we nearly ready to pull aspis into main", with a list of what is open.
+Owner: "I think we go to main once all theorems are proved, we have a working wallet ux we can film a demo of in
+solflare. rust to lean can be done later".
+
+Reading (the leads', not the owner's words): two conditions, both needed. (1) Soundness, privacy and redirect
+resistance proved at model level, as on 25 November; the Rust-to-Lean link is not a condition. (2) New as an
+explicit condition: a working wallet flow in Solflare good enough to film. The 23 November direction for the demo
+stands (flow: connect Solflare, deposit, one private payment to a second wallet, the recipient withdraws, on devnet;
+the prover runs in the browser).
+
+State of condition (2) at this decision: not met. What exists: the wallet library with the one-approval session and
+the early-proving flow (native, measured on devnet, on its branch); a measurement of the pinned prover compiled for
+the browser (about 75 s per proof); a test page for whether Solflare signs a version-1 transaction, result not yet
+recorded. What does not exist: the browser page itself, the browser build of the wallet with its storage rules for
+the device ledger, and a run of the whole flow inside Solflare.
