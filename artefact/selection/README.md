@@ -46,3 +46,18 @@ redirect-resistance end modules of the previous verifier format, and twelve modu
 node functions that are outside the campaign closure. Redirect resistance and salt hiding therefore appear
 here only as sources inside the campaign closure; neither has a result of its own in this artefact.
 The three `x20` manifests remain in the tree as records of the previous-format closures.
+
+## Two corrections from the unified build (26 November 2026, same day)
+
+The first build of every selected module from repository sources found two things, both corrected here; the
+table now has 12,244 rows, 6,310 with a source (1,650 shared, 2,729 soundness only, 1,919 privacy only,
+12 emitted).
+
+- The Pool emission. AspisX2.Funs and AspisX2.Types now come from `evidence/pool-emission-r3a-20261117/`,
+  the emission of record that the fund environment's objects were built from. Until this commit it was not
+  in the repository, and the table named the earlier emission; the first fund module that unfolds a changed
+  Pool function failed to compile. See `docs/research/future-version/refine/LANDING-CORRECTIONS.md`.
+- The older privacy inputs (compose, code, instance, specification) are no longer selection inputs. The 74
+  modules that only they named are outside the unified privacy environment (its `DROPPED.tsv`), and 11 of
+  them did not compile in one tree with the soundness sources. They are listed in `REMOVED-20261126.tsv`.
+  No module of the unified privacy environment is affected.

@@ -23,7 +23,7 @@ A module with two different sources inside one rule class is written with rule
 """
 import json, subprocess, sys, collections
 
-SOUND_REV = "06c7f8c01ba"
+SOUND_REV = "50f402a1c5e"
 SOUND_DIR = "docs/research/future-version/refine/manifest-soundness"
 # 26 November 2026, after the node-format switch: the campaign closure at the new format (x22) and the fund
 # environment re-keyed to it. The x20 manifests are records of the previous format and are not selection inputs.
@@ -87,6 +87,12 @@ for path in subprocess.run(["git", "ls-tree", "-r", "--full-tree", "--name-only"
         data = subprocess.run(["git", "show", f"{rev_}:{path}"], check=True, capture_output=True).stdout
         mod = path[len(root_):-5].replace("/", ".")
         pv[mod].setdefault(hashlib.sha256(data).hexdigest(), (path, rev_[:11], env_))
+# 26 November 2026: the older privacy inputs (compose, code, instance, spec) are retired as selection inputs.
+# The unified privacy environment is what the privacy side compiles; the 74 modules that only the older inputs
+# named are the ones its DROPPED.tsv lists, and the unified build showed that 11 of them do not compile in one
+# tree with the soundness sources. Their manifests stay in the repository as records.
+pv = collections.defaultdict(dict)
+PRIVACY_PICKS = {}
 env_, rev_, paths_ = UNIFY
 unify = collections.defaultdict(dict)
 for path in paths_:
