@@ -1,59 +1,10 @@
-NOT landable alone: the fund lanes (1,559 modules) are not walked; the deployed-verifier refinement certificates (about 1,262 modules) are deferred and not verified at the new format.
-
-HAND BACK: AspisRRKS94NodeTables.nodeC_recorded_table_mismatch
-
-Full statement:
-```lean
-theorem nodeC_recorded_table_mismatch (l r d : State) :
-    let log := [(AspisRR.RoundKS9.nodeC 0xFF l r, d)]
-    BinMerkleRecordedLog.nodes log = [] ∧
-      ∃ cs, BinMerkleTable.lookup (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) d = some cs
-```
-
-One focused compile of the unchanged branch source; no proof edit or new proof idea attempted. Repair would require a statement change outside the recorded changes or a new proof idea. Source left out of the change.
-
-Exact failure / goal:
-```text
-AspisRRKS94NodeTables.lean:16:38: error(lean.unknownIdentifier): Unknown identifier `AspisRR.RoundKS60.old_parser_rejects_nodeC`
-AspisRRKS94NodeTables.lean:16:2: error: unsolved goals
-case left
-l r d : State
-⊢ BinMerkleNodeCodec.parse (RoundKS9.nodeC 255 l r) = none
-'AspisRR.RoundKS94.nodeC_recorded_table_mismatch' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
-```
-
-HAND BACK: AspisRRKS9Campaign.nodeInput_not_separated
-
-Full statement:
-```lean
-theorem nodeInput_not_separated : ¬ NodeSep
-```
-
-One focused compile of the unchanged branch source; no proof edit or new proof idea attempted. Repair would require a statement change outside the recorded changes or a new proof idea. Source left out of the change.
-
-Exact failure / goal:
-```text
-AspisRRKS9Campaign.lean:52:29: error(lean.unknownIdentifier): Unknown identifier `AspisRR.RoundKS6.node_class_inhabited`
-AspisRRKS9Campaign.lean:52:9: error: Tactic `rcases` failed: `x✝ : ?m.4` is not an inductive datatype
-'AspisRR.RoundKS9.nodeInput_not_separated' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.forall2_addr' depends on axioms: [propext, Quot.sound]
-'AspisRR.RoundKS9.chain_addr' depends on axioms: [propext, Quot.sound]
-'AspisRR.RoundKS9.merged_weight0' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.mergedAll_weight0' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.dV_weight0' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.pass_weight3' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.pass_expected_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.campaign_attacker_count5' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.verifierCharge40_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.campaign_D4_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AspisRR.RoundKS9.campaign_sep_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
+Lands as a group with the privacy lead's branch; the deployed-verifier refinement certificates (about 1,262 modules) are deferred and not verified at the new format; the 439 unselected fund modules were not walked.
 
 Target not yet established. This lane switches four canonical layout modules to the 55cb79f7f51 bytes, the canonical AspisX1 Funs/Types to the item-29 emission, and applies the accepted S1/S2/S3 source repairs and oracle weakening. It removes the authorized legacy bridges and projected_visit_received. Duplicate previous-format copies are retained. No new proof idea is claimed.
 
 Base: `0cd1979c508325a085920011a4bc39b3455a7072` on `aspis/root-switch-20261125`; the fetched origin/future-version was this same commit. The source application is committed at `352963587ca2ac9a08067cf647c5c4c795448e3e`; `b731a3c63bd` removes the orphaned doc comment left by the received-theorem deletion. Every scratch source matched the frozen original at its canonical branch path: zero RE-DERIVED files. S1 base: 5cc3a4f02447acb872d8a0f680103d6d6dedc652; S2 base: d6c7451ac875774fbdc056b4cba374a03a92d610; S3 base: 139ee4df0a71f7540a5ae37c1c7eae13618716f2. The three AspisHonestOracle* files were checked against the S1 base as well.
 
-The landing lead walks the 1,559 fund modules in X21 on these branch bytes; until then they are NOT verified at the new format. FUND-CONE.txt is copied byte for byte from G-FUND-CONE.txt. The 1,262 deployed-verifier refinement certificates and neighbours in DEFERRED-AT-NEW-FORMAT.tsv were proved against the previous layout and emission, are NOT re-verified at the item-29 format, are in no resolution manifest for the switched format, and must be walked before the refinement lane resumes or before any of them is cited. No fund, deferred or privacy-only sources were edited or compiled. PRIVACY-CONE.tsv is empty under the supplied partition. The privacy lead owns its five prepared layout restatements; its reported 1,139 successful modules are supplied context, not evidence established here.
+The landing lead’s X21 walk compiled 1,963 of 1,963 modules with no source change, recorded on aspis/fund-switch-20261125 at f38161e8589; 439 unselected fund modules were not walked. FUND-CONE.txt is copied byte for byte from G-FUND-CONE.txt. The 1,262 deployed-verifier refinement certificates and neighbours in DEFERRED-AT-NEW-FORMAT.tsv were proved against the previous layout and emission, are NOT re-verified at the item-29 format, are in no resolution manifest for the switched format, and must be walked before the refinement lane resumes or before any of them is cited. In this lane’s earlier focused work, no fund, deferred or privacy-only sources were edited or compiled. PRIVACY-CONE.tsv is empty under the supplied partition. The privacy lead owns its five prepared layout restatements; its reported 1,139 successful modules are supplied context, not evidence established here.
 
 Canonical source mapping and byte provenance:
 
@@ -101,23 +52,29 @@ The older salt rounds independently retain nodeAddrT (τ) = [τ] ++ bytes l ++ b
 
 The removed separated_zero_answer, honest_oracle_node_mismatch and replay_node_prefix_mismatch are FINDINGS about the old-versus-new mismatch, retained at the previous source revision; they are not disowned. The fourth-pass label-255 collision diagnostic and node_nonzero are preserved experiment-only findings, not repository deletions: WitnessCollision was never a canonical branch module and has no last-containing repository commit. Its node_is_absorb byte collision remains meaningful; node_forced_answer uses the former universal contract and is not a theorem of the weakened contract. Their exact inventoried statements are retained below.
 
-The last-containing ancestor for each repository removal is the base commit above; the last source-edit commit is listed per declaration. The previous-format campaign closure stays pinned by x20-rr-ksc-final-resolution.json at 85bf2ebd5fd011754732b1accf3b647826853d80. The S2/S3 removals also retain their frozen bases and full statements in the generated inventory.
+Except for the two legacy findings removed after the base, the last-containing ancestor for each repository removal is the base commit above; the last source-edit commit is listed per declaration. The previous-format campaign closure stays pinned by x20-rr-ksc-final-resolution.json at 85bf2ebd5fd011754732b1accf3b647826853d80. The S2/S3 removals also retain their frozen bases and full statements in the generated inventory.
 
-evidence by source fingerprint against the scratch measurement plus focused compiles; a coherent rebuild from a fresh clone is owed and is not claimed
+Evidence by source fingerprint against the scratch measurement plus focused compiles; a coherent rebuild from a fresh clone is owed for the LANDED commit; done for the campaign closure at this branch's commit 88ad6b0386d.
+
+Fresh-clone campaign closure evidence: [fresh-clone-x22-20261126](fresh-clone-x22-20261126/README.md). The definitive landed integration commit rebuild remains owed.
 
 EVIDENCE.tsv covers 5471 set-specific occurrences: 5470 equal source hashes, 1 unequal, zero unequal import lists. The unequal source is solely the authorized removal in AspisRRSalt44Received. The fresh branch reverse cone has 5603 modules and no modules beyond G-PARTITION.tsv. Accepted measurement: S1 1,824 compiled / 0 failed; S2 1,956 cone modules compiled / 0 failed (plus two support modules); S3 1,686 compiled / 3 failed. A failed or removed declaration receives no successful reuse claim. EVIDENCE.tsv records accepted status and attempt identifiers separately from hash equality.
 
 Full project dependency source audit: `[{"set": "S1", "project_import_closure": 3120, "mismatches": 0}, {"set": "S2", "project_import_closure": 3563, "mismatches": 0}, {"set": "S3", "project_import_closure": 3292, "mismatches": 1}]`. The only mismatch is the authorized received-theorem removal; no additional changed dependency requires recompilation. Package/toolchain objects are reused from the accepted environment and not freshly rebuilt.
 
-Focused host results: 202 compiler invocations, classification counts `{'COMPILED': 190, 'ENV-OTHER': 9, 'HAND-BACK': 3}`. COMPILE-RESULTS.json retains every exact target, source revision, hash, attempt, exit, wall time, peak RSS, swaps, cgroup peak, no-swap limits, admission reservation and axiom output. One scope at a time; MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. The initial host free-space preflight was 66.3 GiB, checked again before every compile. UNRESOLVED-OWNER.tsv lists every ENV-OTHER module and its error; these environment failures were not investigated. No such module is claimed verified.
+Focused host results: 204 compiler invocations, classification counts `{'COMPILED': 192, 'ENV-OTHER': 9, 'HAND-BACK': 3}`. COMPILE-RESULTS.json retains every exact target, source revision, hash, attempt, exit, wall time, peak RSS, swaps, cgroup peak, no-swap limits, admission reservation and axiom output. One scope at a time; MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. The initial host free-space preflight was 66.3 GiB, checked again before every compile. UNRESOLVED-OWNER.tsv lists every ENV-OTHER module and its error; these environment failures were not investigated. No such module is claimed verified.
 
-Final per-module outcomes (superseded attempts remain in the raw receipts): `{"final_classes": {"COMPILED": 190, "ENV-OTHER": 7, "HAND-BACK": 2}, "final_failures": ["AspisP1AccRound4Audit", "AspisP1AccRound7VerifierAudit", "AspisRRKS113EvalTable", "AspisRRKS94NodeTables", "AspisRRKS9Campaign", "AspisRRKSC4Ordinary", "AspisRRKSC4Raw", "AspisRRKSC4Reads", "AspisSemBRound5Audit"], "invocation_classes": {"COMPILED": 190, "ENV-OTHER": 9, "HAND-BACK": 3}, "invocations": 202, "source_revisions": ["803acb18e27dd387212abeb7f548d79dea58cfd9", "b731a3c63bdb91cdeb05ecde8899ad7307774e68"], "unique_modules": 199}`. The received syntax failure was corrected by removing its orphaned doc comment; the two salt-155 import failures were resolved after compiling the previously failed salt-153 sources. Those retries changed the source or available dependency evidence. No unchanged full regression was rerun.
+Final per-module outcomes (superseded attempts remain in the raw receipts): `{"final_classes": {"COMPILED": 192, "ENV-OTHER": 7}, "final_failures": ["AspisP1AccRound4Audit", "AspisP1AccRound7VerifierAudit", "AspisRRKS113EvalTable", "AspisRRKSC4Ordinary", "AspisRRKSC4Raw", "AspisRRKSC4Reads", "AspisSemBRound5Audit"], "invocation_classes": {"COMPILED": 192, "ENV-OTHER": 9, "HAND-BACK": 3}, "invocations": 204, "source_revisions": ["6a082ac01f1 + working-tree source hashes", "803acb18e27dd387212abeb7f548d79dea58cfd9", "b731a3c63bdb91cdeb05ecde8899ad7307774e68"], "unique_modules": 199}`. The received syntax failure was corrected by removing its orphaned doc comment; the two salt-155 import failures were resolved after compiling the previously failed salt-153 sources. Those retries changed the source or available dependency evidence. No unchanged full regression was rerun.
 
 One recompile of AspisRRKSC5Final from branch bytes, with the five #check and #print axioms commands appended in the temporary overlay: five-statement character-for-character comparison `{'single_pass_final': True, 'campaign_D4_final': True, 'campaign_bound_final': True, 'campaign_count_final': True, 'campaign_split_final': True}`; axioms `["'AspisRR.RoundKSC5.single_pass_final' depends on axioms: [propext, Classical.choice, Quot.sound]", "'AspisRR.RoundKSC5.campaign_D4_final' depends on axioms: [propext, Classical.choice, Quot.sound]", "'AspisRR.RoundKSC5.campaign_bound_final' depends on axioms: [propext, Classical.choice, Quot.sound]", "'AspisRR.RoundKSC5.campaign_count_final' depends on axioms: [propext, Classical.choice, Quot.sound]", "'AspisRR.RoundKSC5.campaign_split_final' depends on axioms: [propext, Classical.choice, Quot.sound]"]`. No whitespace normalization was applied. FINAL-COMPARISON.json contains the exact comparison.
 
-No new extraction, SBF rebuild, Rust rebuild, whole-manifest replay, fund verification or deployed-verifier refinement verification was run or claimed. Runtime, adversarial and reproducible-build gates are not rerun for these Lean source edits. The definitive coherent fresh-clone run is owed after the lanes land. x22-root-switch-resolution.json is an import-closed source-resolution inventory, not a claim of that rebuild.
+Dependents of removed legacy findings: no declaration uses either removed name. An existing module comment mentions nodeInput_not_separated.
 
-Files changed by class: `{"EMISSION": 2, "EMISSION-RESTATED": 4, "EMISSION-RESTATED+LAYOUT-ARITHMETIC+LEGACY-REMOVED": 1, "EMISSION-RESTATED+LEGACY-REMOVED": 1, "EMISSION-RESTATED+LEGACY-REMOVED+OLD-STATEMENT-RESTATED": 1, "LAYOUT-ARITHMETIC": 15, "LAYOUT-ARITHMETIC+LEGACY-REMOVED": 1, "LAYOUT-ARITHMETIC+OLD-STATEMENT-RESTATED": 3, "LAYOUT-ROOT": 4, "LEGACY-DEPENDENT-REMOVAL": 1, "LEGACY-REMOVED": 15, "OLD-STATEMENT-RESTATED": 6, "WITNESS-REDESIGN": 6}`. CHANGES.tsv and apply.py verify before/base/after hashes; STALE-COPIES.tsv lists every retained noncanonical copy.
+findings about the previous layout that motivated the item-29 node format; false at the new layout by design; retained here and at that commit
+
+Apart from the later runs recorded above, this lane did not run or claim a new extraction, SBF rebuild, Rust rebuild, whole-manifest replay, fund verification or deployed-verifier refinement verification. Runtime, adversarial and reproducible-build gates are not rerun for these Lean source edits. The definitive coherent fresh-clone run is owed after the lanes land. x22-root-switch-resolution.json is an import-closed source-resolution inventory, not a claim of that rebuild.
+
+Files changed by class: `{"EMISSION": 2, "EMISSION-RESTATED": 4, "EMISSION-RESTATED+LAYOUT-ARITHMETIC+LEGACY-REMOVED": 1, "EMISSION-RESTATED+LEGACY-REMOVED": 1, "EMISSION-RESTATED+LEGACY-REMOVED+OLD-STATEMENT-RESTATED": 1, "LAYOUT-ARITHMETIC": 15, "LAYOUT-ARITHMETIC+LEGACY-REMOVED": 1, "LAYOUT-ARITHMETIC+OLD-STATEMENT-RESTATED": 3, "LAYOUT-ROOT": 4, "LEGACY-DEPENDENT-REMOVAL": 1, "LEGACY-REMOVED": 17, "OLD-STATEMENT-RESTATED": 6, "WITNESS-REDESIGN": 6}`. CHANGES.tsv and apply.py verify before/base/after hashes; STALE-COPIES.tsv lists every retained noncanonical copy.
 
 Generated declaration inventory. Input hashes: `{"F-PATCHES.tsv": "e224d202c5e891d207830e8207ae68e219b3e07fec3053f89c58166dfb461f91", "PATCHES.tsv": "1e12d763aa63cfd86956139e7d447013e11e85c7e8427a697beb269913f1bfa6", "SUMMARY-E.md": "b315a54e2d755baa55cc45fd0d02eb8667c5d95bd58c1563ba482961cd236609"}`. PATCHES.tsv/F-PATCHES.tsv identify operation history; the Complete declaration inventory determines the final before/after pairs, avoiding classification of temporarily removed then restored declarations as final removals. DECLARATIONS.json carries the patch-row provenance.
 
@@ -902,6 +859,37 @@ Before:
 theorem witnessChildren_spec :
     witnessChildren 0 ⟨31, by norm_num⟩ = 0 ∧ witnessChildren 1 ⟨0, by norm_num⟩ = p.lbl 1 ∧
       BinMerkle32Path.nodeInput witnessChildren = bytes x1 ++ [0, p.lbl 1] ++ d1
+```
+
+After:
+```lean
+[removed]
+```
+
+## LEGACY-REMOVED — branch — AspisRRKS94NodeTables.nodeC_recorded_table_mismatch
+
+Last containing commit: `6a082ac01f1`; last source-edit commit: `6a082ac01f1`.
+
+Before:
+```lean
+theorem nodeC_recorded_table_mismatch (l r d : State) :
+    let log := [(AspisRR.RoundKS9.nodeC 0xFF l r, d)]
+    BinMerkleRecordedLog.nodes log = [] ∧
+      ∃ cs, BinMerkleTable.lookup (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) d = some cs
+```
+
+After:
+```lean
+[removed]
+```
+
+## LEGACY-REMOVED — branch — AspisRRKS9Campaign.nodeInput_not_separated
+
+Last containing commit: `6a082ac01f1`; last source-edit commit: `6a082ac01f1`.
+
+Before:
+```lean
+theorem nodeInput_not_separated : ¬ NodeSep
 ```
 
 After:

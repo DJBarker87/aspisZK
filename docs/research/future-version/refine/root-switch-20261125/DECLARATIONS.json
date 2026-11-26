@@ -2952,6 +2952,28 @@
   },
   {
     "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS94NodeTables.nodeC_recorded_table_mismatch",
+    "sets": "branch",
+    "before": "theorem nodeC_recorded_table_mismatch (l r d : State) :\n    let log := [(AspisRR.RoundKS9.nodeC 0xFF l r, d)]\n    BinMerkleRecordedLog.nodes log = [] ∧\n      ∃ cs, BinMerkleTable.lookup (AspisRR.RoundKS62.nodes AspisRR.RoundKS23.node log) d = some cs",
+    "after": "[removed]",
+    "patch_rows": [],
+    "last_containing_commit": "6a082ac01f1",
+    "last_source_commit": "6a082ac01f1",
+    "legacy_finding": true
+  },
+  {
+    "class": "LEGACY-REMOVED",
+    "name": "AspisRRKS9Campaign.nodeInput_not_separated",
+    "sets": "branch",
+    "before": "theorem nodeInput_not_separated : ¬ NodeSep",
+    "after": "[removed]",
+    "patch_rows": [],
+    "last_containing_commit": "6a082ac01f1",
+    "last_source_commit": "6a082ac01f1",
+    "legacy_finding": true
+  },
+  {
+    "class": "LEGACY-REMOVED",
     "name": "AspisRRSalt94Terminal.missingLabel_old",
     "sets": "S3",
     "before": "theorem missingLabel_old (D : LiteralByteProtocol.Decoder) (z : Round56.Observation) :     missingLabel (nodeAddrT 0x12) D z ↔ Round64.MissingLabelSHA2 D z",

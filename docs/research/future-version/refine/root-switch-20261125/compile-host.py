@@ -3,7 +3,7 @@
 All Lean work goes through the shared slot wrapper with an 8 GiB cap and no swap.
 """
 from pathlib import Path
-import hashlib,json,os,re,shutil,subprocess,time
+import hashlib,json,os,re,shutil,subprocess,sys,time
 w=Path.home()/'project-offloads/future-version-20261111';base=Path(__file__).resolve().parent
 plan=json.loads((base/'plan.json').read_text());out=base/'out';out.mkdir(exist_ok=True);src=base/'src';exp=w/'p0/root-switch-exp'
 paths=[out,exp/'E-S2-objs',exp/'E-S3-objs',exp/'objs-x20']+[w/x for x in ['p0/rr-final/objs-x20','p0/rr/objs-x20','p0/rebuild-x20/round8/out','p0/rebuild-x20/round7/bound/out','p0/rebuild-x20/round6/bound/out','x20/joint/out','x20/aeneas-objs']]+[w/('x3/aeneas-src/backends/lean/.lake/packages/'+x+'/.lake/build/lib/lean') for x in ['LeanSearchClient','Qq','aesop','batteries','importGraph','mathlib','plausible','proofwidgets']]
@@ -33,11 +33,13 @@ def compile_one(n,final=False):
     state['attempts'].append(row);state['status']='running';save()
     if run.returncode in [124,137,-9]:state['status']='RESOURCE-REVIEW';save();raise SystemExit(5)
 last={r['module']:r for r in state['attempts']}
-pending={n for n in plan['targets'] if n not in last or last[n]['sha256']!=plan['sha256'][n] or n in plan.get('retry_modules',[])};done=set()
+targets=sys.argv[1:] or plan['targets']
+pending={n for n in targets if n not in last or last[n]['sha256']!=plan['sha256'][n] or n in plan.get('retry_modules',[])};done=set()
 while pending:
     ready=sorted(n for n in pending if not (set(plan['graph'][n])&pending))
     if not ready:raise RuntimeError('cycle')
     n=ready[0];compile_one(n);pending.remove(n);done.add(n)
-assert not any(r['module']=='AspisRRKSC5Final' for r in state['attempts'])
-compile_one('AspisRRKSC5Final',True)
+if not sys.argv[1:]:
+    assert not any(r['module']=='AspisRRKSC5Final' for r in state['attempts'])
+    compile_one('AspisRRKSC5Final',True)
 state.update(status='complete',wall_seconds=time.time()-state['started']);save()

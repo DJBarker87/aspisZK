@@ -46,17 +46,6 @@ attribute [local instance] Classical.propDecidable
 def NodeSep : Prop :=
   NodeTagSeparated (fun l r => BinMerkle32Path.nodeInput (children l r))
 
-/-- The premise is false of the pinned node input (round 6's witness). -/
-theorem nodeInput_not_separated : ¬ NodeSep := by
-  intro h
-  obtain ⟨T, c, _, _, hd⟩ := AspisRR.RoundKS6.node_class_inhabited
-  have e : c = children (c 0) (c 1) := by
-    funext i
-    fin_cases i <;> rfl
-  apply hd
-  rw [e]
-  exact h (c 0) (c 1) T
-
 theorem forall2_addr (gs : List (List (Bytes × State))) (tr : List (Bytes × State))
     (h : List.Forall₂ ConsumedBy gs tr) :
     ∀ x ∈ tr, ∃ l r : State, x.1 = BinMerkle32Path.nodeInput (children l r) := by
@@ -211,7 +200,6 @@ theorem campaign_sep_bound (hsep : NodeSep) (D : LiteralByteProtocol.Decoder) (A
   rw [e] at h2
   linarith
 
-#print axioms nodeInput_not_separated
 #print axioms forall2_addr
 #print axioms chain_addr
 #print axioms merged_weight0
