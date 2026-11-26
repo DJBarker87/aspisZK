@@ -101,6 +101,15 @@ for path in paths_:
             continue
         c = line.split("\t")
         unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
+# Retained counterexamples, corrections and probes (privacy lead, 26 November 2026): six modules outside the
+# unified environment's manifests whose imports are all inside them; sources as its DROPPED.tsv records them.
+RETAINED = ("EarlyTraceGuardConverse", "G4aInstanceNote", "SpecToy", "SpecToyPivot", "MaskValidityPivot",
+            "ProverCompleteness")
+for i, line in enumerate(show(rev_, "evidence/unify-20261125/DROPPED.tsv").splitlines()):
+    c = line.split("\t")
+    if i and c[0] in RETAINED:
+        pv[c[0]][c[4]] = (c[2], c[3][:11], "retained")
+assert set(RETAINED) <= set(pv), "a retained module has no DROPPED.tsv row"
 for m, cand in unify.items():
     if PRIVACY_PICKS.get(m, "unify") == "unify":
         pv[m] = dict(cand)
