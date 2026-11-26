@@ -11,7 +11,7 @@ for r in rows:
  p=src.joinpath(*r['module'].split('.')).with_suffix('.lean'); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(data)
 R=H/'project-offloads/rootswitch'; LIB=H/'project-offloads/future-version-20261111/x3/aeneas-src/backends/lean'
 paths=[objects,R/'objects-emission',R/'objects',H/'project-offloads/codex-pv-unify-20261125/objects',H/'project-offloads/codex-pv-unify-cert-20261125/objects']
-paths += [LIB/'.lake/packages'/p/'.lake/build/lib/lean' for p in ('Cli','batteries','Qq','aesop','proofwidgets','importGraph','LeanSearchClient','plausible','mathlib')]
+paths += [q for p in ('Cli','batteries','Qq','aesop','proofwidgets','importGraph','LeanSearchClient','plausible','mathlib') if (q := LIB/'.lake/packages'/p/'.lake/build/lib/lean').is_dir()]
 paths += [H/'project-offloads/future-version-20261111/x20/aeneas-objs']
 if any(not p.is_dir() for p in paths): raise RuntimeError('required object directory missing')
 env=dict(os.environ,PATH=str(H/'.elan/bin')+':'+os.environ['PATH'],ELAN_TOOLCHAIN='leanprover/lean4:v4.36.0-rc2',LEAN_PATH=os.pathsep.join(map(str,paths)),STREAMB_CAP_G='6')
