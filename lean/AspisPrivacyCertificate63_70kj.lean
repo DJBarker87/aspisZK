@@ -67,7 +67,7 @@ theorem native_publishing_folded_root70 {C D Pi : Type}
       .folded k.val 18 0 bound (Or.inr ⟨rfl,by decide⟩) e member site .parent shape rfl index e hr rfl,?_,?_⟩
     · intro he
       have width := (public_guard35 s0.publicInput guard_added).1
-      have len : e.1.2.length = 65 := shape.1
+      have len : e.1.2.length = 66 := shape.1
       change e.1.2 = s0.publicInput.pubBytes at he
       rw [he] at len
       omega
