@@ -13,7 +13,7 @@ for row in rows:
     name = row['module']
     if success(name):
         continue
-    if len(list(receipts.glob('*/DONE'))) >= 60:
+    if len(list(receipts.glob('*/DONE'))) >= 108:
         sys.exit(60)
     deps = set(row['imports'].split(',')) & {r['module'] for r in rows}
     if any(not success(dep) for dep in deps):

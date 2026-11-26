@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 W="$HOME/project-offloads/epschk66-20261126"
-R="$W/controller-b2"
+R="$W/controller-b2-after60"
 mkdir "$R"
 exec >"$R/launcher" 2>&1
 export STREAMB_CAP_G=2
