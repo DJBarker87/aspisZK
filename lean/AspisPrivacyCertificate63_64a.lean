@@ -1,6 +1,0 @@
-import AspisPrivacyCertificate63z2
-
-#check PTOP.AspisPrivacyCertificate62.SelectedCoverRemaining62
-#check PTOP.AspisPrivacyCertificate62.StableRemaining62
-#check PTOP.AspisPrivacyCertificate62.AddressOnlyRemaining62
-#check PTOP.AspisPrivacyCertificate62.privacy_native_final63_transport

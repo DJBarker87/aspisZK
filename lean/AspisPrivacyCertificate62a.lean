@@ -1,9 +1,0 @@
-import AspisPrivacyCertificate58eP
-import AspisPrivacyCertificate60dP
-import ComposeFinalWr
-
-#check PTOP.AspisPrivacyCertificate58eP.privacy_final58
-#check PTOP.AspisPrivacyCertificate58eP.privacy_final58_distinct
-#check PTOP.AspisPrivacyCertificate60dP.sourceOutput_forces_replay_invariance60
-#check PTOP.ComposeReplayX.compose_finalX
-#check PTOP.ComposeReplayX.compose_finalW

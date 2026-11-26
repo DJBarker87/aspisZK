@@ -1,0 +1,30 @@
+import AspisPrivacyCertificate63_69y
+import AspisPrivacyCertificate63_69ab
+import AspisPrivacyCertificate63_69x
+
+#print axioms PTOP.AspisPrivacyCertificate62.stream_nonce_absent69
+#print axioms PTOP.AspisPrivacyCertificate62.material_nonce_frame69
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_nonce_frame69
+#print axioms PTOP.AspisPrivacyCertificate62.coin_nonce_address69
+#print axioms PTOP.AspisPrivacyCertificate62.extended_native_log69
+#print axioms PTOP.AspisPrivacyCertificate62.sim_native_emission69
+#print axioms PTOP.AspisPrivacyCertificate62.baselineInput_unit69
+#print axioms PTOP.AspisPrivacyCertificate62.uniform_mass_unit69
+#print axioms PTOP.AspisPrivacyCertificate62.uniform_mean_unit69
+#print axioms PTOP.AspisPrivacyCertificate62.nativeGap_bounded69
+#print axioms PTOP.AspisPrivacyCertificate62.nativeGap_baseline_bounded69
+#print axioms PTOP.AspisPrivacyCertificate62.published_nonce_replay69
+#print axioms PTOP.AspisPrivacyCertificate62.sim_published_replay69
+#print axioms PTOP.AspisPrivacyCertificate62.published_nonce_unselected69
+#print axioms PTOP.AspisPrivacyCertificate62.native_wallet_charged69
+#print axioms PTOP.AspisPrivacyCertificate62.native_labelled_shape69
+#print axioms PTOP.AspisPrivacyCertificate62.published_same_class69
+#print axioms PTOP.AspisPrivacyCertificate62.published_nonce_overlap69
+#print axioms PTOP.AspisPrivacyCertificate62.closed_coin_origin69
+#print axioms PTOP.AspisPrivacyCertificate62.common_coin_live69
+#print axioms PTOP.AspisPrivacyCertificate62.checked_error_nonnegative69
+#print axioms PTOP.AspisPrivacyCertificate62.native_wallet_conclusion69
+#print axioms PTOP.AspisPrivacyCertificate62.nonce_partition_counts69
+#print axioms PTOP.AspisPrivacyCertificate62.nonce_mass19069
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_nonce69_distinct_conditional
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_wallet69_charged_conditional

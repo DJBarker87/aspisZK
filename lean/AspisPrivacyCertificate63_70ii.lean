@@ -1,0 +1,19 @@
+import AspisPrivacyCertificate63_70ih
+import AspisPrivacyCertificate63_70ib
+
+noncomputable section
+namespace PTOP.AspisPrivacyCertificate62
+#print axioms semantic_exit_length70
+#print axioms opening_exit_length70
+#print axioms body_trace_length70
+#print axioms semantic_not_prelude70
+#print axioms prefix_execution_shape70
+#print axioms prefix_continuation_exit_length70
+#print axioms arithmetic_recovered_prefix70
+#print axioms arithmetic_exit_length70
+#print axioms native_attempt_length_layout70
+#print axioms prelude_rejected_body_reads70
+#print axioms native_rejected_attempt_tail70
+#check RejectedAttemptTailLength70
+#check retryPrefixLength70
+end PTOP.AspisPrivacyCertificate62
