@@ -1,3 +1,4 @@
+import AspisPrivacyCertificate55cP
 import AspisPrivacyCertificate55dP
 import ComposeStop45P
 /- Certificate P lexical pivot port of lean/AspisPrivacyCertificate55e.lean (sha256 838401c34256d5f8): module/namespace suffix P, specification pivot twins, explicit pivot parameter. Edits against the old file are listed in COMPOSE-RESULT, thirty-sixth pass. -/
