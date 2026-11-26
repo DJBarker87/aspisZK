@@ -15,3 +15,5 @@ Validation: one focused X22 host compile, attempt rr337-k0-negation-1, source re
 Stopped at K0's false-statement hand-back, after one attempt. K1's corrected event/freshness and sampler-interval split, K2's actual-law seed-averaged mass and size gate, K3's H1 closure, and K4's inclusion/integration and scalar estimate were not started. No PrestartLeafRead mass or size table is claimed. The next action is the lead's decision on the previous-format finding before resuming K1.
 
 Status: target not yet established.
+
+landing check exits 0.
