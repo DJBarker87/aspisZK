@@ -1,0 +1,305 @@
+j002
+PTOP.AspisPrivacyCertificate62.oneSpend_counts : oneSpendNK.card ≤ 264 ∧ oneSpendNR.card ≤ 8
+'PTOP.AspisPrivacyCertificate62.oneSpend_counts' depends on axioms: [propext, choice, Quot.sound]
+
+j004
+PTOP.AspisPrivacyCertificate62.oneSpend_cut_transport {C D : Type} (s t : CallInputs21 C D) (store : Store) (v : State)
+  (j : ℕ) (eq : s = t) (zero : mass uniform (CheckedCut45 t store (fun x => v) j) = 0) :
+  mass uniform (CheckedCut45 s store (fun x => v) j) = 0
+'PTOP.AspisPrivacyCertificate62.oneSpend_cut_transport' depends on axioms: [propext, choice, Quot.sound]
+
+j006
+PTOP.AspisPrivacyCertificate62.oneSpend_uniform_enum {X : Type} (i j : Fintype X) (event : X → Prop) :
+  mass uniform event = mass uniform event
+'PTOP.AspisPrivacyCertificate62.oneSpend_uniform_enum' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+j007
+PTOP.AspisPrivacyCertificate62.privacy_one_spend_final (pivot : Fin 10 → Bool) {F E : Type} [Field F] [Field E]
+  [Fintype F] [Fintype E] (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+  (words : CanonicalWords18 base) (ext : E5 ≃ₑ E) (tower : TowerBasis base) (pre : Columns F 10) (index : ℕ)
+  (variant : R0P.Variant) (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F)
+  (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool) (data : ℕ → AttemptData)
+  (publicInput : AspisRR.Public) (history : AspisRR.History) (domain queryPoint : ℕ → F × F) (foldPoint : ℕ → E × E)
+  (earlyGuard : List Q4 → Bool) (traceGuard guard4 : PublicChallenges7 → Bool)
+  (terminalShape : TraceReadsP.TerminalShape pivot g) (Code : Finset (Fin 10 → Bool))
+  (hfacts : FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810) (store : Store)
+  (s : CallInputs21 (ArithmeticColumns23 F) (Columns F 10))
+  (instance_added :
+    s =
+      I52 pivot g base (layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre index variant terminal data publicInput history
+        domain queryPoint foldPoint earlyGuard traceGuard guard4 allocateWeights allocateEvaluation)
+  {Pi : Type} [Fintype Pi] (publish0 : Causal.Publication → Pi) (guard : sourcePublicCheck publicInput = true)
+  (w26 : ∀ (x : List F), g.w 26 x = 0) (hpre : pre ∈ typedColumns base) (geometry : GeoPoint52 g base queryPoint)
+  (chart : ChartPoint52 domain queryPoint)
+  (degree :
+    ∀ (pc : (↥(AD57 s store) → State) × PC50) (c : TCs42 (withCoins50 s pc.2) store),
+      specPassT pivot base (ConcreteSources.aSource base 10)
+          (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+          (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store c) ⋯ →
+        terminalDegree terminal (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store c))
+  (valid :
+    ∀ (pc : (↥(AD57 s store) → State) × PC50),
+      ComposeFinalW.validCov pivot base (ConcreteSources.aSource base 10)
+        (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal ⋯
+        (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store) (CovPrefix37 (withCoins50 s pc.2) store)
+        (fun tc => ¬poleTC45 (withCoins50 s pc.2) store R52e pre index variant tc)
+        (W42 pivot g R52e ext pre index variant queryPoint foldPoint (withCoins50 s pc.2) store))
+  (nodes_distinct_added : Function.Injective g.nodes)
+  (helper_balance_added :
+    ∀ (lambda chi : F),
+      helperClear23 pre index variant lambda chi → ∑ r, TraceValidityP.helperR pre index variant lambda chi r = 0)
+  (material_degree_added :
+    ∀ (mat : Material4) (alpha : Fin 10 → F),
+      Degree27 10 alpha
+        (oracle23 g R52e terminal
+          (arithmeticColumns23 pivot g base (layout25 pivot g ⋯ ⋯ ⋯) words tower R52e pre index variant
+            (restrictMaterial21 mat))))
+  (material_cube_added :
+    ∀ (mat : Material4),
+      have z :=
+        arithmeticColumns23 pivot g base (layout25 pivot g ⋯ ⋯ ⋯) words tower R52e pre index variant
+          (restrictMaterial21 mat);
+      row14 g.w (extraCoefficients g.order g.first) z.1 = cube 10 (oracle23 g R52e terminal z))
+  (padding_support_added :
+    ∀ (ready : Ready21) (i : Fin 1024),
+      (padding23 pivot g base (layout25 pivot g ⋯ ⋯ ⋯) words tower R52e ready).active i = true →
+        R52e ((padding23 pivot g base (layout25 pivot g ⋯ ⋯ ⋯) words tower R52e ready).values i) = 0)
+  (padding_total_added :
+    ∀ (ready : Ready21),
+      ∑ i, R52e ((padding23 pivot g base (layout25 pivot g ⋯ ⋯ ⋯) words tower R52e ready).values i) = 0)
+  (weights_total : ∀ (m : OpeningMaterial21) (k : E5), allocateWeights m k = true)
+  (evaluation_total : ∀ (q : Vector5 256), allocateEvaluation q = true) {R : Type} {Q1 Q2 : ℕ}
+  (d : TwoPhase (↥(AD57 s store)) State (Obs62 s store publish0) R Q1 Q2) (mu : PC50 → ℚ) (nu : CoinCoord50 → State → ℚ)
+  (walletKeys_added : KeysProduct55 (Equiv.refl PC50) nonceKey63 mu 190 nu) :
+  |(mass (weightK51 mu) fun v => nativeG063 s store publish0 d v = true) -
+        ∑ pc,
+          uniform pc.1 * mu pc.2 *
+            (fun pc =>
+                baselineInput62 pivot g base words ext tower pre index variant terminal allocateWeights
+                  allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+                  terminalShape Code hfacts hcode store s pc publish0 fun o =>
+                  G4 (detFinite62 s store publish0) d (pc.1, encodeObs62 s store publish0 o) = true)
+              pc| ≤
+    ↑Q1 / 2 ^ 186 + (↑Q2 + 1256) / 2 ^ 159 + 1 / 2 ^ 108 + 1 / 2 ^ 200 + 56 / 2 ^ 190
+'PTOP.AspisPrivacyCertificate62.privacy_one_spend_final' depends on axioms: [propext, choice, Quot.sound]
+
+j008
+PTOP.AspisPrivacyCertificate62.privacy_one_spend_100 (Q1 Q2 : ℕ) :
+  ↑Q1 / 2 ^ 186 + (↑Q2 + 1256) / 2 ^ 159 + 1 / 2 ^ 108 + 1 / 2 ^ 200 + 56 / 2 ^ 190 ≤ (↑Q1 + ↑Q2 + 1) / 2 ^ 100
+'PTOP.AspisPrivacyCertificate62.privacy_one_spend_100' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+j009
+PTOP.AspisPrivacyCertificate62.privacy_native_wallet69_charged (pivot : Fin 10 → Bool) {F E : Type} [Field F] [Field E]
+  [Fintype F] [Fintype E] (g : PTOP.SpecAttempt.Public F E (PTOP.ComposeArithmetic22P.SemanticChallenges22 F) 10 64 22)
+  (base : Subfield F) (words : PTOP.ComposeArithmetic18P.CanonicalWords18 base) (ext : PVSim.Causal.E5 ≃ E)
+  (tower : PTOP.LinkModel.TowerBasis base) (pre : PTOP.EarlyRows.Columns F 10) (index : ℕ) (variant : R0P.Variant)
+  (terminal : (Fin 3 → Fin 17 → F) → List F → PTOP.ComposeArithmetic22P.SemanticChallenges22 F → F)
+  (allocateWeights : PVSim.Causal.OpeningMaterial21 → PVSim.Causal.E5 → Bool)
+  (allocateEvaluation : PVSim.Causal.Vector5 256 → Bool) (data : ℕ → PVSim.Causal.AttemptData)
+  (publicInput : AspisRR.Public) (history : AspisRR.History) (domain queryPoint : ℕ → F × F) (foldPoint : ℕ → E × E)
+  (earlyGuard : List PVSim.Causal.Q4 → Bool) (traceGuard guard4 : PVSim.Causal.PublicChallenges7 → Bool)
+  (terminalShape : PTOP.TraceReadsP.TerminalShape pivot g) (Code : Finset (Fin 10 → Bool))
+  (hfacts : PTOP.ComposeFinal53.FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+  (store : PVSim.Prelude.Store)
+  (s : PVSim.Causal.CallInputs21 (PTOP.ComposeArithmetic23P.ArithmeticColumns23 F) (PTOP.EarlyRows.Columns F 10))
+  (instance_added :
+    s =
+      PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre index
+        variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+        allocateWeights allocateEvaluation)
+  {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+  (guard : PVSim.Causal.sourcePublicCheck publicInput = Bool.true) (w26 : ∀ (x : List F), g.w 26 x = 0)
+  (hpre : pre ∈ PTOP.TypedSpecPivot.typedColumns base) (geometry : PTOP.ComposeFinal52P.GeoPoint52 g base queryPoint)
+  (chart : PTOP.ComposeFinal52P.ChartPoint52 domain queryPoint)
+  (degree :
+    ∀
+      (pc :
+        (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store) → AspisV8R19.SourceDuplexStep.State) ×
+          PTOP.AspisPrivacyCertificate50P.PC50)
+      (c : PTOP.ComposeInstance42P.TCs42 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store),
+      PTOP.TypedSpecPivot.specPassT pivot base (PTOP.ConcreteSources.aSource base 10)
+          (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g)
+            (PTOP.TraceModelP.depR pivot g))
+          (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+            foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store c)
+          ⋯ →
+        PTOP.SpecAttemptPivot.terminalDegree terminal
+          (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+            foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store c))
+  (valid :
+    ∀
+      (pc :
+        (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store) → AspisV8R19.SourceDuplexStep.State) ×
+          PTOP.AspisPrivacyCertificate50P.PC50),
+      PTOP.ComposeFinalW.validCov pivot base (PTOP.ConcreteSources.aSource base 10)
+        (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g)
+          (PTOP.TraceModelP.depR pivot g))
+        terminal ⋯
+        (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+          foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store)
+        (PTOP.ComposeStopV.CovPrefix37 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store)
+        (fun tc =>
+          ¬PTOP.ComposeStop45P.poleTC45 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store
+              (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant tc)
+        (PTOP.ComposeInstance42P.W42 pivot g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext pre index
+          variant queryPoint foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store))
+  (epsChk : ℚ)
+  (hChk :
+    ∀
+      (pc :
+        (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store) → AspisV8R19.SourceDuplexStep.State) ×
+          PTOP.AspisPrivacyCertificate50P.PC50)
+      (j : Fin 8),
+      (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun x =>
+          PTOP.ComposeStop45P.CheckedCut45 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store
+            (fun x => pc.1 (PTOP.AspisPrivacyCertificate57cP.anchor57 s store)) (↑j) x) ≤
+        epsChk)
+  {R : Type} {Q1 Q2 : ℕ}
+  (d :
+    PTOP.PrivacyGame.Chain.TwoPhase (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store)) AspisV8R19.SourceDuplexStep.State
+      (PTOP.AspisPrivacyCertificate62.Obs62 s store publish0) R Q1 Q2)
+  (mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ)
+  (nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ)
+  (walletKeys_added :
+    PTOP.AspisPrivacyCertificate55fP.KeysProduct55 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+      PTOP.AspisPrivacyCertificate62.nonceKey63 mu 190 nu)
+  (NK NR : Finset PTOP.AspisPrivacyCertificate50P.CoinCoord50)
+  (hNK : ∀ cn ∈ NK, ¬PTOP.AspisPrivacyCertificate62.nonceKey63 cn)
+  (hNR : ∀ cn ∈ NR, PTOP.AspisPrivacyCertificate62.nonceKey63 cn)
+  (hall : ∀ (cn : PTOP.AspisPrivacyCertificate50P.CoinCoord50), cn ∈ NK ∨ cn ∈ NR) (hvar : s.variant = 2)
+  (c2width :
+    ∀ (pc : PTOP.AspisPrivacyCertificate50P.PC50) (r : PVSim.Prelude.Ready) (hs : List PVSim.Semantic.Q) (i : ℕ),
+      List.length ((PVSim.Causal.backbone21 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc)).encodeC2 r hs i) = 128)
+  (guard_added : PVSim.Causal.sourcePublicCheck s.publicInput = Bool.true)
+  (precheck_added : PVSim.Causal.publicPrecheck21 s = Bool.true)
+  (c2width_added :
+    ∀ (r : PVSim.Prelude.Ready) (hs : List PVSim.Semantic.Q) (i : ℕ),
+      List.length ((PVSim.Causal.backbone21 s).encodeC2 r hs i) = 128) :
+  PTOP.AspisPrivacyCertificate62.NativeWalletConclusion69 s store publish0 d mu epsChk fun pc =>
+    PTOP.AspisPrivacyCertificate62.baselineInput62 pivot g base words ext tower pre index variant terminal
+      allocateWeights allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+      guard4 terminalShape Code hfacts hcode store s pc publish0 fun o =>
+      PTOP.PrivacyGame.Chain.G4 (PTOP.AspisPrivacyCertificate62.detFinite62 s store publish0) d
+          (pc.1, PTOP.AspisPrivacyCertificate62.encodeObs62 s store publish0 o) =
+        Bool.true
+PTOP.AspisPrivacyCertificate62.privacy_one_spend_final (pivot : Fin 10 → Bool) {F E : Type} [Field F] [Field E]
+  [Fintype F] [Fintype E] (g : PTOP.SpecAttempt.Public F E (PTOP.ComposeArithmetic22P.SemanticChallenges22 F) 10 64 22)
+  (base : Subfield F) (words : PTOP.ComposeArithmetic18P.CanonicalWords18 base) (ext : PVSim.Causal.E5 ≃ E)
+  (tower : PTOP.LinkModel.TowerBasis base) (pre : PTOP.EarlyRows.Columns F 10) (index : ℕ) (variant : R0P.Variant)
+  (terminal : (Fin 3 → Fin 17 → F) → List F → PTOP.ComposeArithmetic22P.SemanticChallenges22 F → F)
+  (allocateWeights : PVSim.Causal.OpeningMaterial21 → PVSim.Causal.E5 → Bool)
+  (allocateEvaluation : PVSim.Causal.Vector5 256 → Bool) (data : ℕ → PVSim.Causal.AttemptData)
+  (publicInput : AspisRR.Public) (history : AspisRR.History) (domain queryPoint : ℕ → F × F) (foldPoint : ℕ → E × E)
+  (earlyGuard : List PVSim.Causal.Q4 → Bool) (traceGuard guard4 : PVSim.Causal.PublicChallenges7 → Bool)
+  (terminalShape : PTOP.TraceReadsP.TerminalShape pivot g) (Code : Finset (Fin 10 → Bool))
+  (hfacts : PTOP.ComposeFinal53.FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+  (store : PVSim.Prelude.Store)
+  (s : PVSim.Causal.CallInputs21 (PTOP.ComposeArithmetic23P.ArithmeticColumns23 F) (PTOP.EarlyRows.Columns F 10))
+  (instance_added :
+    s =
+      PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre index
+        variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+        allocateWeights allocateEvaluation)
+  {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+  (guard : PVSim.Causal.sourcePublicCheck publicInput = Bool.true) (w26 : ∀ (x : List F), g.w 26 x = 0)
+  (hpre : pre ∈ PTOP.TypedSpecPivot.typedColumns base) (geometry : PTOP.ComposeFinal52P.GeoPoint52 g base queryPoint)
+  (chart : PTOP.ComposeFinal52P.ChartPoint52 domain queryPoint)
+  (degree :
+    ∀
+      (pc :
+        (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store) → AspisV8R19.SourceDuplexStep.State) ×
+          PTOP.AspisPrivacyCertificate50P.PC50)
+      (c : PTOP.ComposeInstance42P.TCs42 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store),
+      PTOP.TypedSpecPivot.specPassT pivot base (PTOP.ConcreteSources.aSource base 10)
+          (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g)
+            (PTOP.TraceModelP.depR pivot g))
+          (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+            foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store c)
+          ⋯ →
+        PTOP.SpecAttemptPivot.terminalDegree terminal
+          (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+            foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store c))
+  (valid :
+    ∀
+      (pc :
+        (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store) → AspisV8R19.SourceDuplexStep.State) ×
+          PTOP.AspisPrivacyCertificate50P.PC50),
+      PTOP.ComposeFinalW.validCov pivot base (PTOP.ConcreteSources.aSource base 10)
+        (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g)
+          (PTOP.TraceModelP.depR pivot g))
+        terminal ⋯
+        (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+          foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store)
+        (PTOP.ComposeStopV.CovPrefix37 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store)
+        (fun tc =>
+          ¬PTOP.ComposeStop45P.poleTC45 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store
+              (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant tc)
+        (PTOP.ComposeInstance42P.W42 pivot g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext pre index
+          variant queryPoint foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store))
+  (nodes_distinct_added : Function.Injective g.nodes)
+  (helper_balance_added :
+    ∀ (lambda chi : F),
+      PTOP.ComposeArithmetic23P.helperClear23 pre index variant lambda chi →
+        ∑ r, PTOP.TraceValidityP.helperR pre index variant lambda chi r = 0)
+  (material_degree_added :
+    ∀ (mat : PVSim.Causal.Material4) (alpha : Fin 10 → F),
+      PTOP.EarlyRows.Degree27 10 alpha
+        (PTOP.ComposeArithmetic23P.oracle23 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) terminal
+          (PTOP.ComposeArithmetic23P.arithmeticColumns23 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯)
+            words tower (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant
+            (PVSim.Causal.restrictMaterial21 mat))))
+  (material_cube_added :
+    ∀ (mat : PVSim.Causal.Material4),
+      have z :=
+        PTOP.ComposeArithmetic23P.arithmeticColumns23 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯)
+          words tower (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant
+          (PVSim.Causal.restrictMaterial21 mat);
+      PTOP.EarlyRows.row14 g.w (PTOP.LateRowsPivot.extraCoefficients g.order g.first) z.1 =
+        PTOP.EarlyRows.cube 10
+          (PTOP.ComposeArithmetic23P.oracle23 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) terminal z))
+  (padding_support_added :
+    ∀ (ready : PVSim.Causal.Ready21) (i : Fin 1024),
+      (PTOP.ComposeArithmetic23P.padding23 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower
+                (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ready).active
+            i =
+          Bool.true →
+        (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower)
+            ((PTOP.ComposeArithmetic23P.padding23 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words
+                  tower (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ready).values
+              i) =
+          0)
+  (padding_total_added :
+    ∀ (ready : PVSim.Causal.Ready21),
+      ∑ i,
+          (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower)
+            ((PTOP.ComposeArithmetic23P.padding23 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words
+                  tower (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ready).values
+              i) =
+        0)
+  (weights_total : ∀ (m : PVSim.Causal.OpeningMaterial21) (k : PVSim.Causal.E5), allocateWeights m k = Bool.true)
+  (evaluation_total : ∀ (q : PVSim.Causal.Vector5 256), allocateEvaluation q = Bool.true) {R : Type} {Q1 Q2 : ℕ}
+  (d :
+    PTOP.PrivacyGame.Chain.TwoPhase (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store)) AspisV8R19.SourceDuplexStep.State
+      (PTOP.AspisPrivacyCertificate62.Obs62 s store publish0) R Q1 Q2)
+  (mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ)
+  (nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ)
+  (walletKeys_added :
+    PTOP.AspisPrivacyCertificate55fP.KeysProduct55 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+      PTOP.AspisPrivacyCertificate62.nonceKey63 mu 190 nu) :
+  |(PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate51P.weightK51 mu) fun v =>
+          PTOP.AspisPrivacyCertificate62.nativeG063 s store publish0 d v = Bool.true) -
+        ∑ pc,
+          PTOP.PrivacyGame.uniform pc.1 * mu pc.2 *
+            (fun pc =>
+                PTOP.AspisPrivacyCertificate62.baselineInput62 pivot g base words ext tower pre index variant terminal
+                  allocateWeights allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard
+                  traceGuard guard4 terminalShape Code hfacts hcode store s pc publish0 fun o =>
+                  PTOP.PrivacyGame.Chain.G4 (PTOP.AspisPrivacyCertificate62.detFinite62 s store publish0) d
+                      (pc.1, PTOP.AspisPrivacyCertificate62.encodeObs62 s store publish0 o) =
+                    Bool.true)
+              pc| ≤
+    ↑Q1 / 2 ^ 186 + (↑Q2 + 1256) / 2 ^ 159 + 1 / 2 ^ 108 + 1 / 2 ^ 200 + 56 / 2 ^ 190
+PTOP.AspisPrivacyCertificate62.privacy_one_spend_100 (Q1 Q2 : ℕ) :
+  ↑Q1 / 2 ^ 186 + (↑Q2 + 1256) / 2 ^ 159 + 1 / 2 ^ 108 + 1 / 2 ^ 200 + 56 / 2 ^ 190 ≤ (↑Q1 + ↑Q2 + 1) / 2 ^ 100
+'PTOP.AspisPrivacyCertificate62.privacy_one_spend_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTOP.AspisPrivacyCertificate62.privacy_one_spend_100' depends on axioms: [propext, Classical.choice, Quot.sound]

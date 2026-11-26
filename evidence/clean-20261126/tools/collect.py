@@ -18,10 +18,10 @@ for label in labels:
   output=subprocess.run(ssh+['cat '+base+'output'],text=True,capture_output=True,check=True).stdout
   # Drop launcher metadata; the remainder consists solely of Lean declaration checks/axioms.
   output='\n'.join(x for x in output.splitlines() if not x.startswith('Running as unit:'))
-  if '/home/' in output or os.environ['BUILD_SSH'] in output: raise ValueError('unsafe audit text')
+  if re.search(r'/(?:home|Users)/', output) or os.environ['BUILD_SSH'] in output: raise ValueError('unsafe audit text')
   audits.append((label,output.strip()))
 with (E/'LEDGER.tsv').open('w') as f:
  w=csv.DictWriter(f,fieldnames=list(rows[0]),delimiter='\t',lineterminator='\n');w.writeheader();w.writerows(rows)
 with (E/'AUDIT-CHECKS.txt').open('w') as f:
- for label,audit in audits: f.write(label+'\n'+audit+'\n\n')
+ f.write('\n\n'.join(label+'\n'+audit for label,audit in audits)+'\n')
 print(f'collected {len(rows)} Lean receipts; {sum(r["exit"]=="0" for r in rows)} successful')
