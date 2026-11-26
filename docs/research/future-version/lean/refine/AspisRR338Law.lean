@@ -83,8 +83,7 @@ theorem average_with_seed_collisions {n : Nat} (f : (Fin n → State) → ℚ)
     · simpa only [ite_eq_right good,zero_add] using cap t
   have dominated := FS.mean_mono point
   rw [Round196.mean_add'] at dominated
-  exact dominated.trans (add_le_add_left (Round321.seed_collision_bound n)
-    (mean (fun t : Fin n → State => if Function.Injective t then f t else 0)))
+  exact dominated.trans (add_le_add (le_refl _) (Round321.seed_collision_bound n))
 
 theorem item29_prestart_mass_cap {n k : Nat} (tape : Nat → State) (C : CampNK n k)
     (D : LiteralByteProtocol.Decoder) : item29PrestartMass tape C D ≤ 1 := by
