@@ -8,6 +8,9 @@ for r in rows:
  if r['module'] in ('AspisPrivacyCertificate63_70iw','AspisPrivacyCertificate63_70jh','AspisPrivacyCertificate63_70kj'):
   a=b'have len : e.1.2.length = 65 := shape.1'; b=b'have len : e.1.2.length = 66 := shape.1'
   assert old.count(a)==1 and new.count(b)==1; old=old.replace(a,b)
+ if r['module']=='AspisPrivacyCertificate63_70kk':
+  a=b'have len : (nativeTreeAddress36s s0.publicInput H d tree l idx).length = 65 := (shape H d).1'; b=a.replace(b'= 65',b'= 66')
+  assert old.count(a)==1 and new.count(b)==1; old=old.replace(a,b)
  old=re.sub(rb'^import[^\n]*\n',b'',old,flags=re.M);new=re.sub(rb'^import[^\n]*\n',b'',new,flags=re.M)
  out.append((r['module'],p,hashlib.sha256(old).hexdigest(),hashlib.sha256(new).hexdigest(),'same' if old==new else 'different'))
 proc.terminate()

@@ -84,7 +84,7 @@ theorem native_publishing_tree_path_answers70 {C D Pi : Type}
       | succ n => exact parent_shape35 _ _ _
     have nonshared (H : Hash) (d : PModel.Input) : nativeTreeAddress36s s0.publicInput H d tree l idx ≠ s0.publicInput.pubBytes := by
       intro eq
-      have len : (nativeTreeAddress36s s0.publicInput H d tree l idx).length = 65 := (shape H d).1
+      have len : (nativeTreeAddress36s s0.publicInput H d tree l idx).length = 66 := (shape H d).1
       rw [eq] at len
       have width := (public_guard35 s0.publicInput guard_added).1
       omega
