@@ -1,10 +1,10 @@
-NOT landable alone: the fund lanes (1,559 modules) are not walked; the deployed-verifier refinement certificates (about 1,262 modules) are deferred and not verified at the new format.
+Lands as a group with the privacy lead's branch; the deployed-verifier refinement certificates (about 1,262 modules) are deferred and not verified at the new format; the 439 unselected fund modules were not walked.
 
 Target not yet established. This lane switches four canonical layout modules to the 55cb79f7f51 bytes, the canonical AspisX1 Funs/Types to the item-29 emission, and applies the accepted S1/S2/S3 source repairs and oracle weakening. It removes the authorized legacy bridges and projected_visit_received. Duplicate previous-format copies are retained. No new proof idea is claimed.
 
 Base: `0cd1979c508325a085920011a4bc39b3455a7072` on `aspis/root-switch-20261125`; the fetched origin/future-version was this same commit. The source application is committed at `352963587ca2ac9a08067cf647c5c4c795448e3e`; `b731a3c63bd` removes the orphaned doc comment left by the received-theorem deletion. Every scratch source matched the frozen original at its canonical branch path: zero RE-DERIVED files. S1 base: 5cc3a4f02447acb872d8a0f680103d6d6dedc652; S2 base: d6c7451ac875774fbdc056b4cba374a03a92d610; S3 base: 139ee4df0a71f7540a5ae37c1c7eae13618716f2. The three AspisHonestOracle* files were checked against the S1 base as well.
 
-The landing lead walks the 1,559 fund modules in X21 on these branch bytes; until then they are NOT verified at the new format. FUND-CONE.txt is copied byte for byte from G-FUND-CONE.txt. The 1,262 deployed-verifier refinement certificates and neighbours in DEFERRED-AT-NEW-FORMAT.tsv were proved against the previous layout and emission, are NOT re-verified at the item-29 format, are in no resolution manifest for the switched format, and must be walked before the refinement lane resumes or before any of them is cited. No fund, deferred or privacy-only sources were edited or compiled. PRIVACY-CONE.tsv is empty under the supplied partition. The privacy lead owns its five prepared layout restatements; its reported 1,139 successful modules are supplied context, not evidence established here.
+The landing lead’s X21 walk compiled 1,963 of 1,963 modules with no source change, recorded on aspis/fund-switch-20261125 at f38161e8589; 439 unselected fund modules were not walked. FUND-CONE.txt is copied byte for byte from G-FUND-CONE.txt. The 1,262 deployed-verifier refinement certificates and neighbours in DEFERRED-AT-NEW-FORMAT.tsv were proved against the previous layout and emission, are NOT re-verified at the item-29 format, are in no resolution manifest for the switched format, and must be walked before the refinement lane resumes or before any of them is cited. In this lane’s earlier focused work, no fund, deferred or privacy-only sources were edited or compiled. PRIVACY-CONE.tsv is empty under the supplied partition. The privacy lead owns its five prepared layout restatements; its reported 1,139 successful modules are supplied context, not evidence established here.
 
 Canonical source mapping and byte provenance:
 
@@ -54,7 +54,9 @@ The removed separated_zero_answer, honest_oracle_node_mismatch and replay_node_p
 
 Except for the two legacy findings removed after the base, the last-containing ancestor for each repository removal is the base commit above; the last source-edit commit is listed per declaration. The previous-format campaign closure stays pinned by x20-rr-ksc-final-resolution.json at 85bf2ebd5fd011754732b1accf3b647826853d80. The S2/S3 removals also retain their frozen bases and full statements in the generated inventory.
 
-evidence by source fingerprint against the scratch measurement plus focused compiles; a coherent rebuild from a fresh clone is owed and is not claimed
+Evidence by source fingerprint against the scratch measurement plus focused compiles; a coherent rebuild from a fresh clone is owed for the LANDED commit; done for the campaign closure at this branch's commit 88ad6b0386d.
+
+Fresh-clone campaign closure evidence: [fresh-clone-x22-20261126](fresh-clone-x22-20261126/README.md). The definitive landed integration commit rebuild remains owed.
 
 EVIDENCE.tsv covers 5471 set-specific occurrences: 5470 equal source hashes, 1 unequal, zero unequal import lists. The unequal source is solely the authorized removal in AspisRRSalt44Received. The fresh branch reverse cone has 5603 modules and no modules beyond G-PARTITION.tsv. Accepted measurement: S1 1,824 compiled / 0 failed; S2 1,956 cone modules compiled / 0 failed (plus two support modules); S3 1,686 compiled / 3 failed. A failed or removed declaration receives no successful reuse claim. EVIDENCE.tsv records accepted status and attempt identifiers separately from hash equality.
 
@@ -70,7 +72,7 @@ Dependents of removed legacy findings: no declaration uses either removed name. 
 
 findings about the previous layout that motivated the item-29 node format; false at the new layout by design; retained here and at that commit
 
-No new extraction, SBF rebuild, Rust rebuild, whole-manifest replay, fund verification or deployed-verifier refinement verification was run or claimed. Runtime, adversarial and reproducible-build gates are not rerun for these Lean source edits. The definitive coherent fresh-clone run is owed after the lanes land. x22-root-switch-resolution.json is an import-closed source-resolution inventory, not a claim of that rebuild.
+Apart from the later runs recorded above, this lane did not run or claim a new extraction, SBF rebuild, Rust rebuild, whole-manifest replay, fund verification or deployed-verifier refinement verification. Runtime, adversarial and reproducible-build gates are not rerun for these Lean source edits. The definitive coherent fresh-clone run is owed after the lanes land. x22-root-switch-resolution.json is an import-closed source-resolution inventory, not a claim of that rebuild.
 
 Files changed by class: `{"EMISSION": 2, "EMISSION-RESTATED": 4, "EMISSION-RESTATED+LAYOUT-ARITHMETIC+LEGACY-REMOVED": 1, "EMISSION-RESTATED+LEGACY-REMOVED": 1, "EMISSION-RESTATED+LEGACY-REMOVED+OLD-STATEMENT-RESTATED": 1, "LAYOUT-ARITHMETIC": 15, "LAYOUT-ARITHMETIC+LEGACY-REMOVED": 1, "LAYOUT-ARITHMETIC+OLD-STATEMENT-RESTATED": 3, "LAYOUT-ROOT": 4, "LEGACY-DEPENDENT-REMOVAL": 1, "LEGACY-REMOVED": 17, "OLD-STATEMENT-RESTATED": 6, "WITNESS-REDESIGN": 6}`. CHANGES.tsv and apply.py verify before/base/after hashes; STALE-COPIES.tsv lists every retained noncanonical copy.
 
