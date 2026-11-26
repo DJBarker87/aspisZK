@@ -44,18 +44,25 @@ theorem prefix_prediction_bound (N Q : Nat) (qs : List Bytes) (budget : qs.lengt
           if ∃ position q, q ∈ qs ∧ bytes (salts position) = Round123.seedSuffix q
             then (1:ℚ) else 0) := by
       rw [Round196.mean_add']
-      congr 1
-      · rw [mean_prod]; simp only [mean_const]
-      · rw [mean_prod]; simp only [mean_const]
+      apply congrArg₂ (fun a b : ℚ => a+b)
+      · rw [mean_prod (fun (s : State) (_ : Fin N → State) =>
+          if ∃ q ∈ qs, bytes s = Round196.seedSlice q then (1:ℚ) else 0)]
+        simp only [mean_const]
+      · rw [mean_prod (fun (_ : State) (salts : Fin N → State) =>
+          if ∃ position q, q ∈ qs ∧ bytes (salts position) = Round123.seedSuffix q
+            then (1:ℚ) else 0)]
+        simp only [mean_const]
     _ ≤ (qs.length:ℚ)/(2:ℚ)^256 + (qs.length:ℚ)*N/(2:ℚ)^256 :=
       add_le_add (Round196.slice_guess qs) (Round123.campaign_seed_guess qs)
     _ ≤ ((N+1:Nat):ℚ)*Q/(2:ℚ)^256 := by
       have h : (qs.length:ℚ) ≤ Q := by exact_mod_cast budget
       have hN : (0:ℚ) ≤ N := by positivity
       push_cast
-      apply (div_le_div_of_nonneg_right (show (qs.length:ℚ)*(N+1) ≤ Q*(N+1) from
-        mul_le_mul_of_nonneg_right h (by positivity)) (by positivity)).trans_eq
-      ring
+      calc
+        _ = (qs.length:ℚ)*(N+1)/(2:ℚ)^256 := by ring
+        _ ≤ (Q:ℚ)*(N+1)/(2:ℚ)^256 :=
+          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right h (by positivity)) (by positivity)
+        _ = _ := by ring
 
 /-- Adaptive lazy-oracle version for a prefix program independent of the one
 owning seed/salt coordinate. Its source instantiation is a separate obligation. -/
