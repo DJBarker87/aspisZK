@@ -1,2 +1,31 @@
 module	class	old_sha256	new_sha256	change
 AspisPrivacyCertificate55eP	import made explicit	e05c76b02b75d3411c1c650d1d0dc8e2895cc1b5722de2d1f68c4c86296869e5	f612ac100b1cb160bc4ee3caffe09d7a536c8669c0b478f0844b4af732caeaf6	added import AspisPrivacyCertificate55cP
+ComposeCheckZeroRowValue	emission record gained fields (neutral values, lead ruling B2)	181afb120cf6f72edcae9e964d58694d13064f3a7443626c449f0aebded344ff	b186b5b379ed0361b83d1117ec2b2acb8d37c62da645c6f29137f9308619a233	"old definition: def copyPub (index : Nat) (variant : R0P.Variant) : R0P.Public F where
+  variant := variant
+  anchor := 0
+  nullifier := 0
+  assetId := 0
+  recipient := none
+  change := 0
+  withdrawalAmount := none
+  nextPairIndex := index
+  snapshotFrontier := 0
+  nextRoot := 0
+  nextFrontier := 0
+
+new definition: def copyPub (index : Nat) (variant : R0P.Variant) : R0P.Public F where
+  variant := variant
+  pool := List.replicate 32 0
+  deploymentDomain := List.replicate 32 0
+  destination := none
+  anchor := 0
+  nullifier := 0
+  assetId := 0
+  recipient := none
+  change := 0
+  withdrawalAmount := none
+  nextPairIndex := index
+  snapshotFrontier := 0
+  nextRoot := 0
+  nextFrontier := 0
+"

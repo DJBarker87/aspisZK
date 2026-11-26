@@ -12,6 +12,9 @@ variable {F : Type} [Field F]
 
 def copyPub (index : Nat) (variant : R0P.Variant) : R0P.Public F where
   variant := variant
+  pool := List.replicate 32 0
+  deploymentDomain := List.replicate 32 0
+  destination := none
   anchor := 0
   nullifier := 0
   assetId := 0
