@@ -1,0 +1,4 @@
+import ComposeCheckZeroWitnessFinal
+
+#check PTOP.ComposeReplayX.compose_finalW_self_check_zero_witness
+#print axioms PTOP.ComposeReplayX.compose_finalW_self_check_zero_witness
