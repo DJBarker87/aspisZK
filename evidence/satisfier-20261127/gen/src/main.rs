@@ -4,7 +4,7 @@ use std::{fs, path::Path, fmt::Write};
 use aspis_core::field::{M31, QM31};
 use aspis_prover::r0_fixture;
 use aspis_r1_cost_probe::{self as probe, transport::Variant};
-use aspis_statement::pool_v1::{pair_forest_trace, pair_trace::{PoolV1PairTupleLimbV1,PoolV1PairTraceBankV1}};
+use aspis_statement::pool_v1::{pair_forest_trace, pair_trace::{PoolV1PairTupleLimbV1,PoolV1PairTraceBankV1,PoolV1PairCopyWeightV1}};
 use sha2::{Digest,Sha256};
 use serde_json::json;
 
@@ -90,13 +90,44 @@ fn main(){
         })
     };
     let mut links=Vec::new();
+    let mut tuple_lean=String::from("import SatTupleChecker\n\nnamespace PTOP.Satisfier.CopyCertificate.Payment\nopen PTOP.Satisfier.CopyCertificate\n\n");
+    let mut cert_count=0usize;
     for l in registry{
         let p=tuple(l.producer);let c=tuple(l.consumer);
-        links.push(json!({"id":l.id,"tag":l.tag.0,"weight":format!("{:?}",l.weight),
+        // This is exactly the selected source weight at transfer/index zero.
+        let active=match l.weight {
+            PoolV1PairCopyWeightV1::One|PoolV1PairCopyWeightV1::PrivateTransferOnly=>true,
+            PoolV1PairCopyWeightV1::WithdrawalOnly=>false,
+            PoolV1PairCopyWeightV1::AppendCurrentLeft{level}=>((f.compiled.public_statement.live_snapshot.next_pair_index>>level)&1)==0,
+            PoolV1PairCopyWeightV1::AppendCurrentRight{level}=>((f.compiled.public_statement.live_snapshot.next_pair_index>>level)&1)!=0,
+        };
+        assert!(!active || p==c,"active tuple certificate failure at {}",l.id);
+        writeln!(tuple_lean,"def entry{cert_count} : Entry := ⟨{active},{},{}⟩",natlist(&p),natlist(&c)).unwrap();
+        writeln!(tuple_lean,"theorem entry{cert_count}_ok : entryCheck entry{cert_count} = true := {}",if active{"entry_equal _"}else{"entry_inactive _ _"}).unwrap();
+        cert_count+=1;
+        links.push(json!({"id":l.id,"active":active,"tag":l.tag.0,"weight":format!("{:?}",l.weight),
             "producer_row":l.producer.row,"consumer_row":l.consumer.row,
             "producer":p,"consumer":c,"equal":p==c}));
     }
     put(out,"copy-tuples.json",&serde_json::to_vec_pretty(&links).unwrap(),&mut files);
+    // Eight links per named block: the Lean checker never reduces a 136-link fold.
+    for (block,chunk) in (0..cert_count).collect::<Vec<_>>().chunks(8).enumerate(){
+        write!(tuple_lean,"\ndef block{block} : List Entry := [").unwrap();
+        for (i,n) in chunk.iter().enumerate(){if i>0{tuple_lean.push(',');}write!(tuple_lean,"entry{n}").unwrap();}
+        tuple_lean.push_str("]\n");
+        writeln!(tuple_lean,"theorem block{block}_ok : check block{block} = true :=").unwrap();
+        for n in chunk{write!(tuple_lean,"  check_cons _ _ entry{n}_ok (\n").unwrap();}
+        tuple_lean.push_str("  check_nil");for _ in chunk{tuple_lean.push(')');}tuple_lean.push('\n');
+    }
+    let blocks=(cert_count+7)/8;
+    tuple_lean.push_str("\ndef certificate : List Entry := ");
+    for b in 0..blocks{if b>0{tuple_lean.push_str(" ++ ");}write!(tuple_lean,"block{b}").unwrap();}tuple_lean.push('\n');
+    tuple_lean.push_str("theorem certificate_ok : check certificate = true := by\n  unfold certificate\n");
+    // ++ is right-associative in Lean.
+    for b in 0..blocks-1{writeln!(tuple_lean,"  apply check_append _ _ block{b}_ok").unwrap();}
+    writeln!(tuple_lean,"  exact block{}_ok",blocks-1).unwrap();
+    tuple_lean.push_str("\ntheorem certificate_correct : ∀ e ∈ certificate, e.active = false ∨ e.producer = e.consumer :=\n  check_correct certificate certificate_ok\n\n#print axioms certificate_correct\nend PTOP.Satisfier.CopyCertificate.Payment\n");
+    put(out,"SatTupleData.lean",tuple_lean.as_bytes(),&mut files);
     let active=aspis_statement::pool_v1::pool_v1_pair_forest_copy_active_row_masks_v1().unwrap();
     let inactive:Vec<_>=(0..1024).filter(|&r|active[r/16]&(1<<(r%16))==0).collect();
     assert_eq!(inactive.len(),810);
