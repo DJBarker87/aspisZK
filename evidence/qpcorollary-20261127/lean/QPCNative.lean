@@ -5,8 +5,8 @@ import OneSpendFinal
 encoding. Equality of the full labelled program justifies this common carrier. -/
 noncomputable section
 namespace PTOP.QPC
-open PVSim.Causal PVSim.Prelude
-open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep AspisV8R19.OracleProgramOps
+open PVSim PVSim.Causal PVSim.Prelude
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep AspisV8R19.OracleProgramOps
 open PTOP.ComposeFactor33P PTOP.ComposeSeparation36sP
 open PTOP.AspisPrivacyCertificate50P PTOP.AspisPrivacyCertificate57cP
 open PTOP.AspisPrivacyCertificate62
