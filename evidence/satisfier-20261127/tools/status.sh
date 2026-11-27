@@ -8,6 +8,10 @@ w=pathlib.Path.home()/'project-offloads/satisfier-20261127/receipts'
 for label in sys.argv[1:]:
  p=w/label
  print(label, 'done' if (p/'DONE').exists() else 'pending')
+ if not (p/'DONE').exists():
+  for n in ('admission','output'):
+   if (p/n).exists():
+    print(n, (p/n).read_text().replace(str(pathlib.Path.home()), '$BUILD_HOME')[-2500:])
  if (p/'DONE').exists():
   for n in ('ledger.tsv','failure'):
    if (p/n).exists():
