@@ -1,8 +1,8 @@
 # Aspis ZK
 
-Aspis is a private payment system for Solana. A payment is proved on the user's own device with a Circle STARK, a proof system whose security rests on hash functions alone, and the proof is checked on chain inside a single Solana transaction, without a trusted setup and without wrapping it in a pairing-based SNARK. On devnet the browser wallet produces a proof in about twelve seconds, and the payment settles after one approval in the wallet.
+Aspis is a private payment system for Solana. A payment is proved on the user's own device with a Circle STARK, a proof system whose security rests on hash functions alone, and the proof is checked on chain inside a single Solana transaction, without a trusted setup and without wrapping it in a pairing-based SNARK. This version runs on Solana devnet against the deployed verifier and pool programs.
 
-The security of the protocol is argued in Lean 4, as machine-checked theorems rather than proofs on paper. The whole development, about seven thousand Lean modules covering the verifier, the prover and the program that holds the funds, is rebuilt in one build from this repository and from public sources.
+The security of the protocol is argued in Lean 4, as machine-checked theorems rather than proofs on paper. The whole development, about seven thousand Lean modules covering the verifier, the prover and the program that holds the funds, is compiled together, into one set of objects, from this repository and from public sources.
 
 ## Soundness
 
@@ -10,7 +10,7 @@ An attacker who evaluates the hash function Q times and submits k proofs gets a 
 
 ## Privacy
 
-A published payment reveals nothing about which note was spent, how much it held or who owns it beyond what its public statement says. The theorem compares a real payment with the output of a simulator that sees only the public statement, and shows that an observer who evaluates the hash function Q1 times before the payment is published and Q2 times afterwards tells them apart with probability at most Q1/2^186 + (Q2 + 1,256)/2^159 + 2^-108 + 2^-200 + 56/2^190, which stays below (Q1 + Q2 + 1)/2^100 however the observer spends that effort. It covers the prover as it actually runs, including the retries that follow a rejected attempt, and it includes the proof that a valid payment never trips the prover's own internal checks. The theorem is about one payment. The general step from one payment to many is proved, and showing that the Aspis prover meets the condition that step needs is the work now under way. The notes delivered to recipients in the same transaction are encrypted separately with X25519, and their secrecy rests on that scheme.
+A published payment reveals nothing about which note was spent, how much it held or whose it was beyond what its public statement says, while the account that pays the transaction fees is visible on chain as it is for any Solana transaction. The theorem compares a real payment with the output of a simulator that sees only the public statement, and shows that an observer who evaluates the hash function Q1 times before the payment is published and Q2 times afterwards tells them apart with probability at most Q1/2^186 + (Q2 + 1,256)/2^159 + 2^-108 + 2^-200 + 56/2^190, which stays below (Q1 + Q2 + 1)/2^100 however the observer spends that effort. It covers the prover as it actually runs, including the retries that follow a rejected attempt, and it includes the proof that a valid payment never trips the prover's own internal checks. The theorem is about one payment. The general step from one payment to many is proved, and showing that the Aspis prover meets the condition that step needs is the work now under way. The notes delivered to recipients in the same transaction are encrypted separately with X25519, and their secrecy rests on that scheme.
 
 ## The funds
 
