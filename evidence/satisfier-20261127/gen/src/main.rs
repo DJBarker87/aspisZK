@@ -101,7 +101,7 @@ fn main(){
     assert_eq!(public.len()%4,0);assert_eq!(public[0],0);
     let mut files=Vec::new();
     put(out,"public.bin",&public,&mut files);
-    let mut lean=String::from("import SatFields\n\nnamespace PTOP.Satisfier.Payment\n\n");
+    let mut lean=String::from("import Mathlib.Data.List.Basic\n\nnamespace PTOP.Satisfier.Payment\n\n");
     // Short named chunks permit symbolic length composition in Lean.
     for (i,chunk) in public.chunks(32).enumerate(){
         writeln!(lean,"def publicChunk{i} : List Nat := {}",natlist(&chunk.iter().map(|&x|x as u32).collect::<Vec<_>>())).unwrap();
