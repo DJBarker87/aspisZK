@@ -167,15 +167,8 @@ def semanticPublic : I3.DigestPublic where
   change := spChange
   withdrawal_amount := none
   destination := none
-  transition := { live_snapshot := {
-    pool := spPool
-    deployment_domain := spDeployment
-    sequence := 0#u64
-    next_pair_index := 0#u64
-    current_root := spSourceRoot
-    frontier := spBefore },
-    candidate_afterstate := { next_pair_index := 1#u64,
-      next_root := spNextRoot, next_frontier := spAfter } }
+  transition := ⟨⟨spPool,spDeployment,0#u64,0#u64,spSourceRoot,spBefore⟩,
+    ⟨1#u64,spNextRoot,spAfter⟩⟩
 
 /-- The actual emitted terminal polynomial attached to the fixture public record. -/
 def terminal := I3.terminal40 (I3.terminalTransport42 base (I3.canonicalEmbedding42 base)) semanticPublic
