@@ -113,3 +113,10 @@ exporter deployment maps them to the manifests' original paths, without
 editing a selected crate. They come from c88da9f6fbd; git diff against that
 revision reports no changes in the four consumed workspace crates. This is
 source recovery for the exporter, not a change to a selected implementation.
+
+The helper balance route is split further: SatCopyCore generalizes the
+existing zero-pattern fold to an arbitrary common tagged tuple value on
+both endpoints of each link. It retains symbolic inverses, so cancellation
+includes pole operands. The exported tuple equality certificate must still
+be connected to those model patterns; a runtime JSON equality flag is not
+accepted as that connection.
