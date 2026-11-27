@@ -1,5 +1,6 @@
 import SatTerminalPole
 import CompilerRowInactive26c
+import ValidJoin47e
 
 noncomputable section
 namespace PTOP.Satisfier.NativePole
@@ -132,6 +133,7 @@ theorem active44_from_trailing (trailing : StdU16TrailingZerosAdopted16Nov) : ac
   unfold active44
   rw [active_eval_bounded trailing coord44 0 44 (by omega) point44_coordinates]
   have hb : (activeRowMasks[44/16]!).val.testBit (44%16) = true := by
+    rw [show 44/16 = (2 : Fin 64).val from rfl, active_masks_model47]
     change (6145 : Nat).testBit 12 = true
     decide
   rw [hb]
