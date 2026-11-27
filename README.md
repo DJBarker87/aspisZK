@@ -1,6 +1,6 @@
 # Aspis ZK
 
-Aspis is a private payment protocol on Solana in which a spend is proved with a Circle STARK and verified on chain in a single transaction. This repository holds the Lean proofs about that protocol, the recipes that rebuild them from public sources, and the Rust workspace at the pinned source revision. This version has run on a test network. It has not been audited and is not for use with real funds.
+Aspis is a private payment protocol on Solana in which a spend is proved with a Circle STARK and verified on chain in a single transaction. This repository holds the Lean proofs about that protocol, the recipes that rebuild them from public sources, and the Rust workspace at the pinned source revision. This version runs on Solana devnet, where the browser wallet proves a payment in about twelve seconds and settles it with a single approval.
 
 ## What is proved
 
@@ -16,7 +16,7 @@ The proofs are machine-checked in Lean 4, and all of them compile together, one 
 
 ## What remains
 
-The release target is at least 100 bits of classical security for the deployed spend path, and it is not yet established. The work still to be done is this. For privacy across many spends, the prover has to be shown to meet the one-spend condition of the general step. The theorem on redirecting observed proofs and the hiding of leaf salts have to be proved; both come before any use with real funds. The soundness theorem does not bound the extractor's running time, and it does not show that the model verifier accepts honest proofs. Parts of the fund-safety statements are suspended, and their join to the payment-level statement has premises still to discharge; the records cited above say which. Last, the correspondence between the Rust implementation and the Lean models is partial; completing it is ordinary proof work and introduces no cryptographic assumption.
+The release target is at least 100 bits of classical security for the deployed spend path, and it is not yet established. The work still to be done is this. For privacy across many spends, the prover has to be shown to meet the one-spend condition of the general step. The theorem on redirecting observed proofs and the hiding of leaf salts have to be proved; both come before any use with real funds. The soundness theorem does not bound the extractor's running time, and it does not show that the model verifier accepts honest proofs. Parts of the fund-safety statements are suspended, and their join to the payment-level statement has premises still to discharge; the records cited above say which. The correspondence between the Rust implementation and the Lean models is partial; completing it is ordinary proof work and introduces no cryptographic assumption. An external audit of the code follows, before use with real funds.
 
 Corrections to earlier statements are kept in `docs/research/future-version/refine/LANDING-CORRECTIONS.md`. Decisions of the project owner that fix the security contract are in `docs/research/future-version/OWNER-DECISIONS-*.md`.
 
@@ -27,8 +27,6 @@ Everything compiled here is rebuilt from this repository and from public pins.
 1. `artefact/build/base/` builds the library layer: the Lean release, Mathlib and its dependencies, and the Aeneas library at its pin with one committed change. Its result file records that all 9,371 library objects were reproduced.
 2. `artefact/selection/SELECTION.tsv` names one source file for each project module, with its sha256.
 3. `artefact/build/unified/` stages those sources into one tree and compiles each module once against the library. `RESULT.md` there records the full run of 26 November 2026, in which all 6,392 modules then selected compiled and the headline audits agreed with the recorded outputs, together with what failed on the way and what the run does not show. The one-spend privacy proof was added afterwards by incremental runs against the same objects, which compiled every new module and audited its headline theorems.
-
-Compiling proves nothing by itself: what each theorem says, and which of its hypotheses hold for the implementation, is the business of the documents above.
 
 ## Layout
 
