@@ -11,6 +11,20 @@ set_option maxHeartbeats 600000
 set_option maxRecDepth 4096
 attribute [local irreducible] pre semanticPublic columnsAt23
 
+private theorem getD_left {A : Type} (l r : List A) (i : Nat) (d : A) (h : i < l.length) :
+    (l ++ r).getD i d = l.getD i d := by
+  simp only [List.getD_eq_getElem?_getD,List.getElem?_append_left h]
+
+private theorem getD_right {A : Type} (l r : List A) (i : Nat) (d : A) (h : l.length ≤ i) :
+    (l ++ r).getD i d = r.getD (i-l.length) d := by
+  simp only [List.getD_eq_getElem?_getD,List.getElem?_append_right h]
+
+private theorem getD_map_at {A B : Type} (f : A → B) (l : List A) (i : Nat)
+    (a : A) (b : B) (h : i < l.length) :
+    (l.map f).getD i b = f (l.getD i a) := by
+  simp only [List.getD_eq_getElem?_getD,List.getElem?_map,List.getElem?_eq_getElem h,
+    Option.map_some,Option.getD_some]
+
 /-- Empty decoded source lists select the specified parse default. The payment
 public input and original witness bytes are retained. Salts are irrelevant here. -/
 def poleMaterial (t : F) : Material4 where
@@ -42,13 +56,13 @@ theorem pole_challenges (t : F) :
     change rep (([rep.symm t] ++ point44.map rep.symm ++ [rep.symm 0,rep.symm 1]).getD
       (i.val+1) PVSim.Semantic.zero) = point44.getD i.val 0
     simp only [List.singleton_append,List.getD_cons_succ]
-    rw [List.getD_append_left (by simpa only [List.length_map,point44_length] using i.isLt)]
-    rw [List.getD_map (by simpa only [point44_length] using i.isLt)]
+    rw [getD_left _ _ _ _ (by simpa only [List.length_map,point44_length] using i.isLt)]
+    rw [getD_map_at rep.symm point44 i.val 0 _ (by simpa only [point44_length] using i.isLt)]
     exact rep.apply_symm_apply _
   · change rep (([rep.symm t] ++ point44.map rep.symm ++ [rep.symm 0,rep.symm 1]).getD
       11 PVSim.Semantic.zero) = 0
     simp only [List.singleton_append,List.getD_cons_succ]
-    rw [List.getD_append_right (by simp only [List.length_map,point44_length]; omega)]
+    rw [getD_right _ _ _ _ (by simp only [List.length_map,point44_length]; omega)]
     simp only [List.length_map,point44_length,Nat.sub_self,List.getD_cons_zero]
     exact rep.apply_symm_apply _
 
@@ -57,7 +71,7 @@ theorem pole_eta (t : F) :
   change rep (([rep.symm t] ++ point44.map rep.symm ++ [rep.symm 0,rep.symm 1]).getD
     12 PVSim.Semantic.zero) = 1
   simp only [List.singleton_append,List.getD_cons_succ]
-  rw [List.getD_append_right (by simp only [List.length_map,point44_length]; omega)]
+  rw [getD_right _ _ _ _ (by simp only [List.length_map,point44_length]; omega)]
   simp only [List.length_map,point44_length,show 11-10=1 from rfl,List.getD_cons_succ,List.getD_cons_zero]
   exact rep.apply_symm_apply _
 
