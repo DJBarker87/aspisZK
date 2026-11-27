@@ -168,3 +168,24 @@ The lane-26 weight became fast only after the mask read-set congruence lemma
 kept constructors symbolic and gave every higher-order argument explicitly.
 SatMaskCore and SatNativeWeights permanently retain this replacement; no
 concrete polynomial coefficient recurrence or field numeral is normalized.
+
+Continuation round 2: seventeen exact premises are now discharged together.
+The instance is Payment.call, constructed literally with I52, the actual pre,
+terminal, public record, charts, model encoder and selected emitted guard
+computations. The all-coin/all-issued and all-material degree premises now use
+the new platform-free line representation and symbolic Boolean aggregation.
+No PlatformWord64 is asserted. The generic index-transport shape lemma is a
+permanent replacement for expensive conversion under natDegree/eval.
+
+The helper certificate is now emitted by the optimized generator and checked
+by SatTupleChecker with a correctness theorem: 115 active equal-limb links and
+21 inactive differing links. Its connection to R0P pattern reads and helperR
+is still C work in progress. The generator exports each merged-column read
+and cell-plus-offset quotient. Balanced row data is an additional representation
+of the same binary witness for bounded future lookup, not a silent replacement
+for Payment.pre. No C premise is counted until its concrete readback and
+all-challenge/all-material joins compile. valid and material_cube remain open.
+
+The complete native guard definitions expose additional inherited opaque
+standard-library constants. The audit enumerates them; no authored axiom or
+sorry is accepted. These constants are not silently discharged source contracts.

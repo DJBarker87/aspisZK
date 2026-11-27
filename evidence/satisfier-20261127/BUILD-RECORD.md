@@ -90,3 +90,20 @@ the unchanged object order above. The later continuation audit prints the
 fourteen-premise theorem, specific input, semantic index/variant, actual
 terminal, and conditional degree-core axioms. Every run remains focused;
 there was no unchanged inherited replay or native proof regeneration.
+
+Continuation round 2 current headlines (all paths relative to this evidence
+directory, using the same single lean root and unchanged object order above):
+
+- lean/SatSeventeen.lean: PTOP.Satisfier.Payment.real_payment_seventeen; source commit b8c5b955249308183ed977ade260554c743a801e; receipt j078.
+- lean/SatPaymentDegree.lean: Payment.degree and Payment.material_degree; source commit 6d1c663c116ad124152c92c172b73ff59770c55c; receipt j074.
+- lean/SatTupleData.lean: CopyCertificate.Payment.certificate_correct; source commit c09384b09cfbb7120e749bdba40ecedfdf02b944; receipt j060.
+- lean/SatTreeData.lean: TreePayment.rows; source commit de2b29382a12cda9f158255a15ef028a0706d2e0; receipt j079.
+- lean/SatRoundTwoAudit.lean: statement and axiom audit; source commit de2b29382a12cda9f158255a15ef028a0706d2e0; receipt j080.
+
+Seventeen exact premises are now composed at one native call. The target
+inhabitant, three C joins and final manifest replay remain open. The changed
+optimized generator exports tuple-checker input, merged reads/quotients and
+balanced row data, each after its manifest preflight. r018 and j075 never
+invoked a compiler because their source archive was absent. No unchanged
+proof or suite was regenerated. All current module hashes match successful
+receipts; failed source attempts and their replacements are in ATTEMPTS.tsv.
