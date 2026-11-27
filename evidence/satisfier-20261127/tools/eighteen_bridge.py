@@ -2,7 +2,7 @@
 import pathlib
 E=pathlib.Path(__file__).resolve().parents[1]
 s=(E/'lean/SatSeventeen.lean').read_text()
-header=s.split('/-- Seventeen exact')[0].replace('import SatPaymentDegree','import SatPaymentDegree\nimport SatPaymentHelper')
+header='import SatSeventeen\n'+s.split('/-- Seventeen exact')[0].replace('import SatPaymentDegree','import SatPaymentDegree\nimport SatPaymentHelper')
 statement=s.split('theorem real_payment_seventeen :',1)[1].split(':=',1)[0].strip()
 tail='''/-- Eighteen exact target hypotheses simultaneously at the unchanged real
 payment. Universal validity and material cube remain open. -/
