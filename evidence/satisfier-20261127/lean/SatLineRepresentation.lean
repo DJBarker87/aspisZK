@@ -24,6 +24,15 @@ theorem selector_list_coordinates (pre suffix : List QM31Exact) (x : QM31Exact) 
     | zero => simp [I3.selectorLine]
     | succ i => simpa [I3.selectorLine] using ih i
 
+/-- Keep the Fin projection identical to the native degree lemma's index.
+The equality is transported while both indices are still symbolic. -/
+theorem selector_list_coordinates_at (pre suffix : List QM31Exact) (x : QM31Exact)
+    (r : Fin 10) (hr : r.val = pre.length) (i : Nat) :
+    (I3.selectorLine (fun k => (pre ++ 0 :: suffix).getD k 0) r.val i).eval x =
+      (pre ++ x :: suffix).getD i 0 := by
+  rw [hr]
+  exact selector_list_coordinates pre suffix x i
+
 /-- Pointwise representation facts only. Suffix enumeration and platform
 constants are absent; encoders remain abstract throughout the generic proof. -/
 structure LineRepresentation {L : Type} [Field L] (base : Subfield QM31Exact)
