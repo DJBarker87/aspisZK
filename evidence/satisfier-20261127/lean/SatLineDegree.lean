@@ -1,4 +1,3 @@
-import SatDegreeCore
 import I3OracleSumDegree
 
 noncomputable section
@@ -8,6 +7,7 @@ open AspisV8R15.ExactTowerBase
 set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 500000
+attribute [local instance] m31PrimeFact cm31Rootless qm31Rootless
 attribute [local irreducible] I3.actualMaskPolynomial I3.actualTerminalPolynomial I3.actualExtraPolynomial
 
 /-- Isolated degree leaf with all native representations kept as parameters. -/
