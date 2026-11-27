@@ -54,7 +54,8 @@ theorem attempt_eq {C D : Type} (s : CallInputs21 C D)
     attemptCode21 (quickModel s) k store = attemptCode21 s k store := by
   have hf := finish_eq s sufficient
   simp only [quickModel] at hf
-  simp only [attemptCode21, backbone21, padding21, quickModel, hf]
+  simp only [attemptCode21, backbone21, quickModel, hf]
+  rfl
 
 theorem call_eq {C D : Type} (s : CallInputs21 C D)
     (sufficient : ∀ c, CheckReached s c → s.publicCheck c = true) :
@@ -79,7 +80,8 @@ theorem attempt_labelled_eq {C D : Type} (s : CallInputs21 C D)
     attempt33 (quickModel s) k store = attempt33 s k store := by
   have hf := finish_eq s sufficient
   simp only [quickModel] at hf
-  simp only [attempt33, backbone21, padding21, quickModel, hf]
+  simp only [attempt33, backbone21, quickModel, hf]
+  rfl
 
 theorem call_labelled_eq {C D : Type} (s : CallInputs21 C D)
     (sufficient : ∀ c, CheckReached s c → s.publicCheck c = true) :
