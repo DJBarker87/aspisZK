@@ -1,7 +1,7 @@
 import SatDegreeCore
 import OracleComponents41
 import I3OracleSumDegree
-import DegreeAssembly42b
+import DegreeAssembly42c
 
 noncomputable section
 namespace PTOP.Satisfier
