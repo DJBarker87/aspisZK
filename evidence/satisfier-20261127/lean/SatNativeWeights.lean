@@ -24,7 +24,7 @@ theorem writer_zero (exponent : Nat → Nat) (k j : Nat) :
 /-- Helper lane 26 is absent from the selected mask; the point stays symbolic. -/
 theorem weights26 (point : List F) : weights 26 point = 0 := by
   have hc (i : Nat) (hi : i < 16) :
-      (Pi.single (26 : Fin 29) (1 : Polynomial F)) (I3.maskIndex41 i) = 0 := by
+      (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 i) = 0 := by
     rw [Pi.single_apply]
     apply if_neg
     intro he
@@ -32,7 +32,7 @@ theorem weights26 (point : List F) : weights 26 point = 0 := by
     simp only [I3.maskIndex41, Nat.mod_eq_of_lt (by omega : i < 29)] at this
     omega
   have hm (i : Nat) (hi : i < 10) :
-      (Pi.single (26 : Fin 29) (1 : Polynomial F)) (I3.maskIndex41 (16+i)) = 0 := by
+      (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 (16+i)) = 0 := by
     rw [Pi.single_apply]
     apply if_neg
     intro he
@@ -40,8 +40,8 @@ theorem weights26 (point : List F) : weights 26 point = 0 := by
     simp only [I3.maskIndex41, Nat.mod_eq_of_lt (by omega : 16+i < 29)] at this
     omega
   have coeff (j : Nat) : I3.maskCoefficientPolynomial
-      (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F)) (I3.maskIndex41 i))
-      (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F)) (I3.maskIndex41 (16+i))) j = 0 := by
+      (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 i))
+      (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 (16+i))) j = 0 := by
     unfold I3.maskCoefficientPolynomial I3.maskCoefficients
     apply Eq.trans (I3.writerStage_congr _ (fun _ => 0) _ (fun _ => 0) _ 10 j ?_ ?_)
       (writer_zero _ 10 j)
@@ -53,9 +53,9 @@ theorem weights26 (point : List F) : weights 26 point = 0 := by
       rw [hm i hi, zero_mul]
   unfold weights I3.publicWeight42
   change (I3.selectedMaskPolynomial
-    (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F)) (I3.maskIndex41 i))
-    (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F)) (I3.maskIndex41 (16+i)))
-    ((Pi.single (26 : Fin 29) (1 : Polynomial F)) 27)
+    (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 i))
+    (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 (16+i)))
+    ((Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) 27)
     (fun i => C (point.getD i 0))).eval 0 = 0
   simp only [I3.selectedMaskPolynomial, I3.maskHornerPolynomial, coeff,
     zero_mul, Finset.sum_const_zero, Pi.single_apply, show (27 : Fin 29) ≠ 26 by decide,

@@ -7,6 +7,7 @@ namespace PTOP.Satisfier.Native
 open PTOP.ProtocolRecords PTOP.LateRowsPivot PTOP.ComposeArithmetic22P
 open PTOP.ComposeArithmetic24P PTOP.ComposeFinal52P
 set_option autoImplicit false
+set_option maxRecDepth 4096
 
 /-- The checked fibre index has 18 bits; high bits of the total extension are ignored. -/
 def rev18 (n : Nat) : Nat :=
@@ -29,6 +30,8 @@ def domain (n : Nat) : F × F :=
 theorem queryPoint_mem (n : Nat) :
     (queryPoint n).1 ∈ base ∧ (queryPoint n).2 ∈ base := by
   constructor <;> apply (FieldInstanceVb.mem_baseF _).2 <;> exact ⟨_, rfl⟩
+
+attribute [local irreducible] circlePower queryPoint
 
 /-- This supplies the target geometry for every coefficient order. -/
 theorem geometry (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22) :
