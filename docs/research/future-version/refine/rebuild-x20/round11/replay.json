@@ -1,0 +1,667 @@
+{
+  "revision": "2741f9b25b2515460daf4297bc3c8e9a1760645c",
+  "LEAN_PATH": "OFFLOADS/future-version-20261111/p0/rebuild-x20/final/unbound-out:OFFLOADS/future-version-20261111/x20/joint/out:OFFLOADS/future-version-20261111/x20/aeneas-objs:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Cli/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:OFFLOADS/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+  "results": [
+    {
+      "module": "AspisDigGuard",
+      "source": "docs/research/future-version/lean/refine/AspisDigGuard.lean",
+      "source_revision": "2741f9b25b2515460daf4297bc3c8e9a1760645c",
+      "source_sha256": "eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369",
+      "attempt": "REBUILD-X20-R11-AspisDigGuard-1794892574422236610",
+      "command": [
+        "BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+        "-j1",
+        "-M7000",
+        "-DElab.async=false",
+        "-R",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src",
+        "-o",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisDigGuard.olean",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisDigGuard.lean"
+      ],
+      "hold_checked_absent_utc": "2026-11-17T05:16:14.422256+00:00",
+      "exit": 0,
+      "receipt": {
+        "time.log": "\tCommand being timed: \"timeout 600 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisDigGuard.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisDigGuard.lean\"\n\tUser time (seconds): 1.26\n\tSystem time (seconds): 1.11\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.39\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4384560\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 152592\n\tVoluntary context switches: 239\n\tInvoluntary context switches: 69\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 304\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "scope_wall": "1794892574.451143615 1794892576.903513776\n",
+        "slot.txt": "slot 1\ncpus 0-3\ncap 8G high 6144M\n",
+        "stdout.log": "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisDigGuard.lean:25:25: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisDigGuard.lean:25:36: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisDigGuard.lean:81:8: warning: Unused tactic linter: `change\n  75 + (List.replicate 1520 (0 : AspisV8R19.DuplexFrames.Byte)).length \u2264\n    SelectedTranscriptParams.L` does not change the goal.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\n'AspisRefine.Messages.oversized_public_domain_nonempty' depends on axioms: [propext]\n'AspisRefine.Messages.transcript_not_fields_of_public_oversized' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Messages.transcript_not_guard_of_public_oversized' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Messages.msgsOf_schedule_shape' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Messages.transcript_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "cgroup_memory_peak": "353001472\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "argv.txt": "BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean\n-j1\n-M7000\n-DElab.async=false\n-R\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src\n-o\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisDigGuard.olean\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisDigGuard.lean\n",
+        "stderr.log": "",
+        "exit": "0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "admission.log": "2026-11-17T05:16:14Z try=0 running_scopes=1 running_memory_max_bytes=6442450944 mem_available_bytes=58165592064 load=1 admit\n"
+      },
+      "comparisons": [
+        {
+          "declaration": "AspisRefine.Messages.oversized_public_domain_nonempty",
+          "axioms": [
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "DIG13-guard-3",
+              "axioms": [
+                "propext"
+              ],
+              "display_text": "propext",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/4/receipts/stdout.log",
+              "raw_axiom_entries": [
+                "propext"
+              ],
+              "record": "docs/research/future-version/refine/P0-DIG-R13-COMPILES.json",
+              "source_sha256": "eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369  OFFLOADS/future-version-20261111/p0/dig/src/AspisDigGuard.lean"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Messages.transcript_not_fields_of_public_oversized",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "DIG13-guard-3",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext,\n Classical.choice,\n Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/4/receipts/stdout.log",
+              "raw_axiom_entries": [
+                "propext,\n Classical.choice,\n Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P0-DIG-R13-COMPILES.json",
+              "source_sha256": "eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369  OFFLOADS/future-version-20261111/p0/dig/src/AspisDigGuard.lean"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Messages.transcript_not_guard_of_public_oversized",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "DIG13-guard-3",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext,\n Classical.choice,\n Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/4/receipts/stdout.log",
+              "raw_axiom_entries": [
+                "propext,\n Classical.choice,\n Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P0-DIG-R13-COMPILES.json",
+              "source_sha256": "eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369  OFFLOADS/future-version-20261111/p0/dig/src/AspisDigGuard.lean"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Messages.msgsOf_schedule_shape",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "DIG13-guard-3",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/4/receipts/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P0-DIG-R13-COMPILES.json",
+              "source_sha256": "eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369  OFFLOADS/future-version-20261111/p0/dig/src/AspisDigGuard.lean"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Messages.transcript_schedule",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "DIG13-guard-3",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/4/receipts/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P0-DIG-R13-COMPILES.json",
+              "source_sha256": "eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369  OFFLOADS/future-version-20261111/p0/dig/src/AspisDigGuard.lean"
+            }
+          ],
+          "equal": true
+        }
+      ],
+      "object_sha256": "4b0fe749233f3956509360673d19cef6b0a42346aa2c182ba04260deea7c80e0"
+    },
+    {
+      "module": "AspisSemanticPublicFinding",
+      "source": "docs/research/future-version/lean/refine/AspisSemanticPublicFinding.lean",
+      "source_revision": "2741f9b25b2515460daf4297bc3c8e9a1760645c",
+      "source_sha256": "838d1b2c72a6bf2de0d5783d06aac1bc486a54139343b1a10aca9d4413937339",
+      "attempt": "REBUILD-X20-R11-AspisSemanticPublicFinding-1794892576914370386",
+      "command": [
+        "BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+        "-j1",
+        "-M7000",
+        "-DElab.async=false",
+        "-R",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src",
+        "-o",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisSemanticPublicFinding.olean",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicFinding.lean"
+      ],
+      "hold_checked_absent_utc": "2026-11-17T05:16:16.914381+00:00",
+      "exit": 0,
+      "receipt": {
+        "time.log": "\tCommand being timed: \"timeout 600 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisSemanticPublicFinding.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicFinding.lean\"\n\tUser time (seconds): 0.90\n\tSystem time (seconds): 0.92\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.82\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 3421028\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 123800\n\tVoluntary context switches: 198\n\tInvoluntary context switches: 50\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 208\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "scope_wall": "1794892576.941933135 1794892578.825744902\n",
+        "slot.txt": "slot 1\ncpus 0-3\ncap 8G high 6144M\n",
+        "stdout.log": "'AspisRefine.Semantic.public_binding_mismatch_satisfiable' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Semantic.public_oversized_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Semantic.public_binding_suffix_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Semantic.canonical_public_binding_mismatch' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "cgroup_memory_peak": "280281088\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "argv.txt": "BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean\n-j1\n-M7000\n-DElab.async=false\n-R\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src\n-o\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisSemanticPublicFinding.olean\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicFinding.lean\n",
+        "stderr.log": "",
+        "exit": "0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "admission.log": "2026-11-17T05:16:16Z try=0 running_scopes=1 running_memory_max_bytes=6442450944 mem_available_bytes=58170433536 load=1 admit\n"
+      },
+      "comparisons": [
+        {
+          "declaration": "AspisRefine.Semantic.public_binding_mismatch_satisfiable",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "P2-SEM-publicfinding-2",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/15/receipt/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P2-SEM-COMPILES.json",
+              "source_file": "AspisSemanticPublicFinding.lean",
+              "source_sha256": "838d1b2c72a6bf2de0d5783d06aac1bc486a54139343b1a10aca9d4413937339"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Semantic.public_oversized_rejected",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "P2-SEM-publicfinding-2",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/15/receipt/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P2-SEM-COMPILES.json",
+              "source_file": "AspisSemanticPublicFinding.lean",
+              "source_sha256": "838d1b2c72a6bf2de0d5783d06aac1bc486a54139343b1a10aca9d4413937339"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Semantic.public_binding_suffix_rejected",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "P2-SEM-publicfinding-2",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/15/receipt/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P2-SEM-COMPILES.json",
+              "source_file": "AspisSemanticPublicFinding.lean",
+              "source_sha256": "838d1b2c72a6bf2de0d5783d06aac1bc486a54139343b1a10aca9d4413937339"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Semantic.canonical_public_binding_mismatch",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "P2-SEM-publicfinding-2",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/15/receipt/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P2-SEM-COMPILES.json",
+              "source_file": "AspisSemanticPublicFinding.lean",
+              "source_sha256": "838d1b2c72a6bf2de0d5783d06aac1bc486a54139343b1a10aca9d4413937339"
+            }
+          ],
+          "equal": true
+        }
+      ],
+      "object_sha256": "3d03f315c7d2a9f9fc8cc9be244040c1ba361dad3c81ffcf4e6cb77ab2f11aba"
+    },
+    {
+      "module": "AspisSemanticPublicEquation",
+      "source": "docs/research/future-version/lean/refine/AspisSemanticPublicEquation.lean",
+      "source_revision": "2741f9b25b2515460daf4297bc3c8e9a1760645c",
+      "source_sha256": "8c7926b8d8539c650909970a2f55d4f5154d2080c32f1e2cdec1368ab9757fc4",
+      "attempt": "REBUILD-X20-R11-AspisSemanticPublicEquation-1794892578837486905",
+      "command": [
+        "BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+        "-j1",
+        "-M7000",
+        "-DElab.async=false",
+        "-R",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src",
+        "-o",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisSemanticPublicEquation.olean",
+        "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean"
+      ],
+      "hold_checked_absent_utc": "2026-11-17T05:16:18.837497+00:00",
+      "exit": 0,
+      "receipt": {
+        "time.log": "\tCommand being timed: \"timeout 600 BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -R OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src -o OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisSemanticPublicEquation.olean OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean\"\n\tUser time (seconds): 6.93\n\tSystem time (seconds): 1.07\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:08.02\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 3946704\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 1\n\tMinor (reclaiming a frame) page faults: 143137\n\tVoluntary context switches: 476\n\tInvoluntary context switches: 111\n\tSwaps: 0\n\tFile system inputs: 128\n\tFile system outputs: 1080\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+        "scope_wall": "1794892578.866086362 1794892586.945291000\n",
+        "slot.txt": "slot 1\ncpus 0-3\ncap 8G high 6144M\n",
+        "stdout.log": "OFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:40:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:45:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:50:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:55:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:59:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:68:35: warning: This simp argument is unused:\n  absDigest\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [SemanticPublicWire.encode, transferWire, SemanticPublicWire.header, SemanticPublicWire.afterBytes,\n    PublicFieldBlockCodec.encodeDigest, List.append_assoc]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:103:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:108:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:113:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:117:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:121:47: warning: This simp argument is unused:\n  List.mem_singleton\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [List.mem_append, List.mem_cons]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean:130:35: warning: This simp argument is unused:\n  absDigest\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [SemanticPublicWire.encode, withdrawalWire, SemanticPublicWire.header,\n    SemanticPublicWire.afterBytes, PublicFieldBlockCodec.encodeDigest, List.append_assoc]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'AspisRefine.Semantic.transferByteList_length' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Semantic.withdrawalByteList_length' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Semantic.public_transfer_model_bytes' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Semantic.public_withdrawal_model_bytes' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+        "cgroup_memory_peak": "331911168\n",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "argv.txt": "BUILD_HOME/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean\n-j1\n-M7000\n-DElab.async=false\n-R\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src\n-o\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/out/AspisSemanticPublicEquation.olean\nOFFLOADS/future-version-20261111/p0/rebuild-x20/round11/src/AspisSemanticPublicEquation.lean\n",
+        "stderr.log": "",
+        "exit": "0\n",
+        "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+        "admission.log": "2026-11-17T05:16:18Z try=0 running_scopes=1 running_memory_max_bytes=6442450944 mem_available_bytes=58153398272 load=1 admit\n"
+      },
+      "comparisons": [
+        {
+          "declaration": "AspisRefine.Semantic.transferByteList_length",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "P2-SEM-r2-publicequation-1",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/40/receipt/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P2-SEM-ROUND2-COMPILES.json",
+              "source_file": "AspisSemanticPublicEquation.lean",
+              "source_sha256": "8c7926b8d8539c650909970a2f55d4f5154d2080c32f1e2cdec1368ab9757fc4"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Semantic.withdrawalByteList_length",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "P2-SEM-r2-publicequation-1",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/40/receipt/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P2-SEM-ROUND2-COMPILES.json",
+              "source_file": "AspisSemanticPublicEquation.lean",
+              "source_sha256": "8c7926b8d8539c650909970a2f55d4f5154d2080c32f1e2cdec1368ab9757fc4"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Semantic.public_transfer_model_bytes",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "P2-SEM-r2-publicequation-1",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/40/receipt/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P2-SEM-ROUND2-COMPILES.json",
+              "source_file": "AspisSemanticPublicEquation.lean",
+              "source_sha256": "8c7926b8d8539c650909970a2f55d4f5154d2080c32f1e2cdec1368ab9757fc4"
+            }
+          ],
+          "equal": true
+        },
+        {
+          "declaration": "AspisRefine.Semantic.public_withdrawal_model_bytes",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "landing_records": [
+            {
+              "attempt": "P2-SEM-r2-publicequation-1",
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "display_text": "propext, Classical.choice, Quot.sound",
+              "display_tokens": [
+                {
+                  "display": "propext",
+                  "name": "propext",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Classical.choice",
+                  "name": "Classical.choice",
+                  "universe_application_removed": false
+                },
+                {
+                  "display": "Quot.sound",
+                  "name": "Quot.sound",
+                  "universe_application_removed": false
+                }
+              ],
+              "pointer": "/40/receipt/stdout.log",
+              "raw_axiom_entries": [
+                "propext, Classical.choice, Quot.sound"
+              ],
+              "record": "docs/research/future-version/refine/P2-SEM-ROUND2-COMPILES.json",
+              "source_file": "AspisSemanticPublicEquation.lean",
+              "source_sha256": "8c7926b8d8539c650909970a2f55d4f5154d2080c32f1e2cdec1368ab9757fc4"
+            }
+          ],
+          "equal": true
+        }
+      ],
+      "object_sha256": "2303df38af0165d019aa83c9162eb03fb4b3370efc4446e2b63d370abe3b7253"
+    }
+  ]
+}

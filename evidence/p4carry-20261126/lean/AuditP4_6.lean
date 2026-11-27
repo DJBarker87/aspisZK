@@ -1,0 +1,3 @@
+import AspisPrivacyCertificate63_69x
+#check PTOP.AspisPrivacyCertificate62.privacy_native_wallet69_charged_conditional
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_wallet69_charged_conditional

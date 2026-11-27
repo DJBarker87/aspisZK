@@ -1,0 +1,3 @@
+import AspisPrivacyCertificate63_69d
+#check PTOP.AspisPrivacyCertificate62.hitBoundDistinct69
+#print axioms PTOP.AspisPrivacyCertificate62.hitBoundDistinct69

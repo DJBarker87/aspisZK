@@ -1,0 +1,4 @@
+import AspisPrivacyCertificate63_70lc
+
+#check PTOP.AspisPrivacyCertificate62.native_publishing_same_cell70
+#print axioms PTOP.AspisPrivacyCertificate62.native_publishing_same_cell70

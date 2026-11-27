@@ -1,0 +1,42 @@
+import AspisPrivacyCertificate63_69do
+import AspisPrivacyCertificate63_69dp
+import AspisPrivacyCertificate63_69cs
+import AspisPrivacyCertificate63_69ct
+import AspisPrivacyCertificate63_69da
+
+#print axioms PTOP.AspisPrivacyCertificate62.windows_equal69
+#print axioms PTOP.AspisPrivacyCertificate62.common_tape_selected_iff69
+#print axioms PTOP.AspisPrivacyCertificate62.hidden_tape_unique69
+#print axioms PTOP.AspisPrivacyCertificate62.getD_some_pair69
+#print axioms PTOP.AspisPrivacyCertificate62.fitting_answers_controlled69
+#print axioms PTOP.AspisPrivacyCertificate62.source_position_eval69
+#print axioms PTOP.AspisPrivacyCertificate62.source_position_native69
+#print axioms PTOP.AspisPrivacyCertificate62.recode_val69
+#print axioms PTOP.AspisPrivacyCertificate62.native_touch_address69
+#print axioms PTOP.AspisPrivacyCertificate62.native_producer_kind69
+#print axioms PTOP.AspisPrivacyCertificate62.native_unclassified_unselected69
+#print axioms PTOP.AspisPrivacyCertificate62.native_unclassified_draw69
+#print axioms PTOP.AspisPrivacyCertificate62.next_same_blocks69
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_stream_kind69
+#print axioms PTOP.AspisPrivacyCertificate62.stream_block_site69
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_stream_shape69
+#print axioms PTOP.AspisPrivacyCertificate62.native_stream_kind69
+#print axioms PTOP.AspisPrivacyCertificate62.native_stream_unselected69
+#print axioms PTOP.AspisPrivacyCertificate62.programPair_bind69
+#print axioms PTOP.AspisPrivacyCertificate62.native_stream_sites69
+#print axioms PTOP.AspisPrivacyCertificate62.native_stream_value69
+#print axioms PTOP.AspisPrivacyCertificate62.native_stream_overlap69
+#print axioms PTOP.AspisPrivacyCertificate62.programPair_eval69
+#print axioms PTOP.AspisPrivacyCertificate62.next_program_pair69
+#print axioms PTOP.AspisPrivacyCertificate62.native_history_length69
+#print axioms PTOP.AspisPrivacyCertificate62.native_stream_segment_answers69
+#print axioms PTOP.AspisPrivacyCertificate62.sample_prefix_view69
+#print axioms PTOP.AspisPrivacyCertificate62.sample_immediate_view69
+#print axioms PTOP.AspisPrivacyCertificate62.sample_program_pair69
+#print axioms PTOP.AspisPrivacyCertificate62.stream_prefix_view69
+#print axioms PTOP.AspisPrivacyCertificate62.stream_program_pair69
+#print axioms PTOP.AspisPrivacyCertificate62.marked_stream_attachment69
+#print axioms PTOP.AspisPrivacyCertificate62.native_stream_pair69
+#print axioms PTOP.AspisPrivacyCertificate62.segment_prepend69
+#print axioms PTOP.AspisPrivacyCertificate62.reached_labelled_segment69
+#print axioms PTOP.AspisPrivacyCertificate62.native_reached_attempt_segment69

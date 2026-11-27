@@ -22,7 +22,7 @@ fn r11_main_mask_word_order_matches_python_kat() {
     let cells = pool_v1_pair_forest_relation_free_mask_cells_v1().unwrap();
     let active = pool_v1_pair_forest_copy_active_rows().unwrap();
     let mut nonces = InMemoryStateOnlyMaskNonceStore::default();
-    let material = build_mask_material_for_layout(hash, [0xab;32], context, &[0x67;32], &mut nonces, &cells, &active).unwrap();
+    let material = build_mask_material_for_layout(LegacyHashFn(hash), [0xab;32], context, &[0x67;32], &mut nonces, &cells, &active).unwrap();
     assert_eq!(cells.len(), 3803); assert_eq!(active.iter().filter(|v| **v).count(), 214);
     assert_eq!(CALLS.with(Cell::get), 2673);
     assert_eq!(hash_values(&material.g), [127,94,215,199,180,113,209,85,218,146,158,109,9,34,141,78,148,124,154,176,49,215,152,48,71,27,218,3,72,247,71,120]);

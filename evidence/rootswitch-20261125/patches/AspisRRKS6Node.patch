@@ -1,0 +1,150 @@
+--- a/docs/research/future-version/lean/refine/AspisRRKS6Node.lean
++++ b/docs/research/future-version/lean/refine/AspisRRKS6Node.lean
+@@ -34,23 +34,6 @@
+ def nodeOf (b : Bytes) : BinMerkle32Path.Children :=
+   fun i j => b.getD (1 + 32 * i.val + j.val) 0
+ 
+-theorem nodeInput_nodeOf (b : Bytes) (hl : b.length = 65) (h0 : b.getD 0 0 = 0x12) :
+-    BinMerkle32Path.nodeInput (nodeOf b) = b := by
+-  apply List.ext_getElem
+-  · rw [BinMerkle32Path.nodeInput_length, hl]
+-  · intro k hk1 hk2
+-    rcases Nat.eq_zero_or_pos k with rfl | hk
+-    · simp only [BinMerkle32Path.nodeInput, List.getElem_cons_zero]
+-      rw [List.getD_eq_getElem _ _ hk2] at h0
+-      exact h0.symm
+-    · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+-      have hk' : k' < 64 := by omega
+-      simp only [BinMerkle32Path.nodeInput, BinMerkle32Path.nodeBytes, List.getElem_cons_succ,
+-        List.getElem_ofFn, BinMerkle32Path.childByte, nodeOf]
+-      rw [List.getD_eq_getElem _ _ (by omega)]
+-      congr 1
+-      omega
+-
+ theorem nodeOf_left_last (b : Bytes) : nodeOf b 0 ⟨31, by norm_num⟩ = b.getD 32 0 := by
+   simp [nodeOf]
+ 
+@@ -74,123 +57,6 @@
+     (l ++ l').getD n d = l'.getD (n - l.length) d := by
+   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_right h]
+ 
+-/-- A node frame with `left[31] = 0` is an absorb frame: state, label and 31 bytes of data. -/
+-theorem node_eq_absorb (c : BinMerkle32Path.Children) (h : c 0 ⟨31, by norm_num⟩ = 0) :
+-    BinMerkle32Path.nodeInput c =
+-      bytes (stateOfBytes (BinMerkle32Path.nodeInput c)) ++ [0, c 1 ⟨0, by norm_num⟩] ++
+-        (BinMerkle32Path.nodeInput c).drop 34 ∧
+-    ((BinMerkle32Path.nodeInput c).drop 34).length = 31 := by
+-  have hl := BinMerkle32Path.nodeInput_length c
+-  have e32 : (BinMerkle32Path.nodeInput c).getD 32 1 = c 0 ⟨31, by norm_num⟩ := by
+-    simp [BinMerkle32Path.nodeInput, BinMerkle32Path.nodeBytes, BinMerkle32Path.childByte,
+-      List.getD_eq_getElem?_getD]
+-  have e33 : (BinMerkle32Path.nodeInput c).getD 33 0 = c 1 ⟨0, by norm_num⟩ := by
+-    simp [BinMerkle32Path.nodeInput, BinMerkle32Path.nodeBytes, BinMerkle32Path.childByte,
+-      List.getD_eq_getElem?_getD]
+-  refine ⟨?_, by simp [hl]⟩
+-  have hbl : (bytes (stateOfBytes (BinMerkle32Path.nodeInput c))).length = 32 := by
+-    simp [bytes]
+-  have hs : ∀ k, k < 32 → (bytes (stateOfBytes (BinMerkle32Path.nodeInput c))).getD k 0 =
+-      (BinMerkle32Path.nodeInput c).getD k 0 := by
+-    intro k hk
+-    have hk' : k < (bytes (stateOfBytes (BinMerkle32Path.nodeInput c))).length := by
+-      rw [hbl]; exact hk
+-    rw [List.getD_eq_getElem _ 0 hk']
+-    simp only [bytes, stateOfBytes, List.getElem_ofFn]
+-  apply List.ext_getElem
+-  · simp [hbl, hl]
+-  · intro k hk1 hk2
+-    rw [← List.getD_eq_getElem _ 0 hk1, ← List.getD_eq_getElem _ 0 hk2]
+-    by_cases hk32 : k < 32
+-    · rw [getD_append_left' _ _ _ _ (by simp [hbl]; omega),
+-        getD_append_left' _ _ _ _ (by omega), hs k hk32]
+-    · by_cases hk34 : k < 34
+-      · rw [getD_append_left' _ _ _ _ (by simp [hbl]; omega),
+-          getD_append_right' _ _ _ _ (by omega), hbl]
+-        have : k = 32 ∨ k = 33 := by omega
+-        rcases this with rfl | rfl
+-        · have h32 : (BinMerkle32Path.nodeInput c).getD 32 0 = 0 := by
+-            have e : (BinMerkle32Path.nodeInput c).getD 32 0 =
+-                (BinMerkle32Path.nodeInput c).getD 32 1 := by
+-              rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+-            rw [e, e32, h]
+-          rw [h32]; rfl
+-        · rw [e33]; rfl
+-      · have hlen : (bytes (stateOfBytes (BinMerkle32Path.nodeInput c)) ++
+-            [0, c 1 ⟨0, by norm_num⟩]).length = 34 := by simp [hbl]
+-        rw [getD_append_right' _ _ _ _ (by omega), hlen, AspisRR.RoundKS5.getD_drop']
+-        congr 1
+-        omega
+-
+-/-- An absorb frame whose state begins with `0x12` and whose data has 31 bytes is a node frame. -/
+-theorem absorb_eq_node (s : State) (l : AspisV8R19.DuplexFrames.Byte) (d : Bytes)
+-    (hd : d.length = 31) (h0 : s ⟨0, by norm_num⟩ = 0x12) :
+-    ∃ c : BinMerkle32Path.Children, c 0 ⟨31, by norm_num⟩ = 0 ∧ c 1 ⟨0, by norm_num⟩ = l ∧
+-      BinMerkle32Path.nodeInput c = bytes s ++ [0, l] ++ d := by
+-  have hl : (bytes s ++ [0, l] ++ d).length = 65 := by
+-    simp [bytes_length, hd]
+-  have h0' : (bytes s ++ [0, l] ++ d).getD 0 0 = 0x12 := by
+-    rw [getD_append_left' _ _ _ _ (by simp [bytes_length]),
+-      getD_append_left' _ _ _ _ (by simp [bytes_length])]
+-    have hk : 0 < (bytes s).length := by simp [bytes_length]
+-    rw [List.getD_eq_getElem _ _ hk]
+-    simp only [bytes, List.getElem_ofFn]
+-    exact h0
+-  refine ⟨nodeOf (bytes s ++ [0, l] ++ d), ?_, ?_, nodeInput_nodeOf _ hl h0'⟩
+-  · rw [nodeOf_left_last]
+-    simp [List.getD_eq_getElem?_getD, bytes_length, List.getElem?_append_left,
+-      List.getElem?_append_right]
+-  · rw [nodeOf_right_first]
+-    simp [List.getD_eq_getElem?_getD, bytes_length, List.getElem?_append_left,
+-      List.getElem?_append_right]
+-
+-/-- THE NODE CLASS IS INHABITED WHENEVER A ROW FRAME AT A `0x12` STATE DECODES.  No frame or
+-length obstruction: for rows `1 .. 31` other than 26, a 31-byte message at the same state and label
+-decodes at the same table. -/
+-theorem node_decodes_of_row_frame (s : State) (n : Nat) (h1 : 1 ≤ n) (h31 : n ≤ 31)
+-    (h26 : n ≠ 26) (d : Bytes) (hd : d.length ≤ p.D) (T : Table Bytes State)
+-    (h0 : s ⟨0, by norm_num⟩ = 0x12)
+-    (h : AspisRows40.FinalStarts.decFinal (absorbA p s (p.lbl n) d hd).toBytes T ≠ none)
+-    (d' : Bytes) (hd' : d'.length = 31) :
+-    ∃ c : BinMerkle32Path.Children, c 0 ⟨31, by norm_num⟩ = 0 ∧
+-      c 1 ⟨0, by norm_num⟩ = p.lbl n ∧
+-      AspisRows40.FinalStarts.decFinal (BinMerkle32Path.nodeInput c) T ≠ none := by
+-  obtain ⟨c, hc0, hc1, hcn⟩ := absorb_eq_node s (p.lbl n) d' hd' h0
+-  refine ⟨c, hc0, hc1, ?_⟩
+-  have hdp : d'.length ≤ p.D := by
+-    rw [hd']; norm_num [p, SelectedTranscriptParams.params, SelectedTranscriptParams.D]
+-  have hs := decFinal_sub s n h1 h31 h26 d hd ⟨d', hdp⟩ T h
+-  have e : (absorbA p s (p.lbl n) (p.enc (⟨d', hdp⟩ : SelectedTranscriptParams.Message))
+-      (p.encLen ⟨d', hdp⟩)).toBytes = BinMerkle32Path.nodeInput c := by
+-    rw [toBytes_absorbA_eq, hcn]
+-    rfl
+-  rw [e] at hs
+-  exact hs
+-
+-/-- The class of `node_class`, split by which child of the node is the running digest. -/
+-theorem node_class_slot (slot : Fin 2) (sib : BinMerkle32Path.Children)
+-    (cur : BinMerkle32Path.Digest) (T : Table Bytes State)
+-    (h : AspisRows40.FinalStarts.decFinal
+-      (BinMerkle32Path.nodeInput (BinMerkle32Path.fillChild slot sib cur)) T ≠ none) :
+-    (slot = 0 ∧ cur ⟨31, by norm_num⟩ = 0 ∧ 161 ≤ (sib 1 ⟨0, by norm_num⟩).val ∧
+-        (sib 1 ⟨0, by norm_num⟩).val ≤ 199) ∨
+-    (slot = 1 ∧ sib 0 ⟨31, by norm_num⟩ = 0 ∧ 161 ≤ (cur ⟨0, by norm_num⟩).val ∧
+-        (cur ⟨0, by norm_num⟩).val ≤ 199) := by
+-  obtain ⟨h31, ha, hb⟩ := AspisRR.RoundKS5.node_class _ T h
+-  fin_cases slot
+-  · left
+-    simp [BinMerkle32Path.fillChild, Function.update] at h31 ha hb ⊢
+-    exact ⟨h31, ha, hb⟩
+-  · right
+-    simp [BinMerkle32Path.fillChild, Function.update] at h31 ha hb ⊢
+-    exact ⟨h31, ha, hb⟩
+-
+-#print axioms nodeInput_nodeOf
+ #print axioms toBytes_absorbA_eq
+-#print axioms node_eq_absorb
+-#print axioms absorb_eq_node
+-#print axioms node_decodes_of_row_frame
+-#print axioms node_class_slot
+-
+ end AspisRR.RoundKS6
+ end

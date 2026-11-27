@@ -1,0 +1,55 @@
+import AspisPrivacyCertificate63_67a
+import AspisPrivacyCertificate63_67h
+import AspisPrivacyCertificate63_67m
+import AspisPrivacyCertificate63_67v
+
+#print axioms PTOP.AspisPrivacyCertificate62.retryPoint_outside_Dc67
+#print axioms PTOP.AspisPrivacyCertificate62.cached_read_iff67
+#print axioms PTOP.AspisPrivacyCertificate62.salt_binding_repeat67
+#print axioms PTOP.AspisPrivacyCertificate62.salt_binding_cached67
+#print axioms PTOP.AspisPrivacyCertificate62.salt_binding_answer_changed67
+#print axioms PTOP.AspisPrivacyCertificate62.distinctCoins_Dc67
+#print axioms PTOP.AspisPrivacyCertificate62.indexState_avoids_nine67
+#print axioms PTOP.AspisPrivacyCertificate62.bindingTestTape_injective67
+#print axioms PTOP.AspisPrivacyCertificate62.bindingTestPoint_good67
+#print axioms PTOP.AspisPrivacyCertificate62.bindingTestPoint_outside67
+#print axioms PTOP.AspisPrivacyCertificate62.tapeEval_cache_pred67
+#print axioms PTOP.AspisPrivacyCertificate62.firstTouchHash_pred67
+#print axioms PTOP.AspisPrivacyCertificate62.safe_indexState67
+#print axioms PTOP.AspisPrivacyCertificate62.safe_word67
+#print axioms PTOP.AspisPrivacyCertificate62.safe_zero67
+#print axioms PTOP.AspisPrivacyCertificate62.bindingTestTape_safe67
+#print axioms PTOP.AspisPrivacyCertificate62.next_safe67
+#print axioms PTOP.AspisPrivacyCertificate62.sample_safe67
+#print axioms PTOP.AspisPrivacyCertificate62.stream_safe67
+#print axioms PTOP.AspisPrivacyCertificate62.bindingTestHash_safe67
+#print axioms PTOP.AspisPrivacyCertificate62.distinctCoins_entropy67
+#print axioms PTOP.AspisPrivacyCertificate62.material_success67
+#print axioms PTOP.AspisPrivacyCertificate62.bindingTest_prelude67
+#print axioms PTOP.AspisPrivacyCertificate62.saltTrace_head67
+#print axioms PTOP.AspisPrivacyCertificate62.material_binding_duplicate67
+#print axioms PTOP.AspisPrivacyCertificate62.material_binding_cached67
+#print axioms PTOP.AspisPrivacyCertificate62.put_update67
+#print axioms PTOP.AspisPrivacyCertificate62.logConsumed_append67
+#print axioms PTOP.AspisPrivacyCertificate62.logConsumed_length67
+#print axioms PTOP.AspisPrivacyCertificate62.cached_flag_false67
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_reservation67
+#print axioms PTOP.AspisPrivacyCertificate62.preludeFailure_no_publication67
+#print axioms PTOP.AspisPrivacyCertificate62.semanticFailure_no_publication67
+#print axioms PTOP.AspisPrivacyCertificate62.finish_no_publication67
+#print axioms PTOP.AspisPrivacyCertificate62.attempt_no_publication67
+#print axioms PTOP.AspisPrivacyCertificate62.call_no_publication67
+#print axioms PTOP.AspisPrivacyCertificate62.guarded_no_publication67
+#print axioms PTOP.AspisPrivacyCertificate62.emit_no_public_reads67
+#print axioms PTOP.AspisPrivacyCertificate62.sim_no_public_reads67
+#print axioms PTOP.AspisPrivacyCertificate62.prelude_call_prefix67
+#print axioms PTOP.AspisPrivacyCertificate62.bindingTest_prelude_duplicate67
+#print axioms PTOP.AspisPrivacyCertificate62.distinct_hidden_cached_binding67
+#print axioms PTOP.AspisPrivacyCertificate62.allHiddenFreshDistinct_false67
+#print axioms PTOP.AspisPrivacyCertificate62.decondition_signed67
+#print axioms PTOP.AspisPrivacyCertificate62.decondition_advantage67
+#print axioms PTOP.AspisPrivacyCertificate62.nonceDistinct_mass67
+#print axioms PTOP.AspisPrivacyCertificate62.nonceNondistinct_charge67
+#print axioms PTOP.AspisPrivacyCertificate62.wallet_decondition19067
+#print axioms PTOP.AspisPrivacyCertificate62.wallet_numeric_charged67
+#print axioms PTOP.AspisPrivacyCertificate62.common_inventory_impossible66

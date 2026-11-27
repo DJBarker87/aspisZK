@@ -25,7 +25,7 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         pub columns: [Vec<QM31>; 29],
         pub z: [aspis_core::circle::SecureCirclePoint; 2],
     }
-    fn lift(x: M31) -> QM31 {
+    fn lift_m31(x: M31) -> QM31 { // pv-aspis-r2s: renamed from `lift`: in the emitted Lean a function `lift` in this module shadows the `lift` of the monad
         QM31::from_cm31(aspis_core::field::CM31::from_m31(x))
     }
     /// pv-rw-c (extraction rewrite): counted loops instead of enumerate
@@ -82,37 +82,50 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
     /// pv-rw-c: the input rejection of `build_with_helper_mode`, with the
     /// same short-circuit order as the original `any` chain (c1 columns in
     /// order, length before values; then d, then g).
+    /// pv-aspis-r2s: no loop returns early and no loop is nested: each loop
+    /// stops at the first rejection through its condition, and one column is
+    /// `noncanonical_column`.
     fn noncanonical_inputs(c1: &[Vec<M31>; 26], d: &[QM31; 1024], g: &[QM31; 1024]) -> bool {
+        let mut rejected = false;
         let mut i = 0;
-        while i < 26 {
-            let v = &c1[i];
-            if v.len() != 1024 {
-                return true;
-            }
-            let mut j = 0;
-            while j < v.len() {
-                if v[j].0 >= P {
-                    return true;
-                }
-                j += 1;
+        while i < 26 && !rejected {
+            if noncanonical_column(&c1[i]) {
+                rejected = true;
             }
             i += 1;
         }
         let mut j = 0;
-        while j < 1024 {
+        while j < 1024 && !rejected {
             if qm31_noncanonical(&d[j]) {
-                return true;
+                rejected = true;
             }
             j += 1;
         }
         let mut j = 0;
-        while j < 1024 {
+        while j < 1024 && !rejected {
             if qm31_noncanonical(&g[j]) {
-                return true;
+                rejected = true;
             }
             j += 1;
         }
-        false
+        rejected
+    }
+
+    /// pv-aspis-r2s: one c1 column of `noncanonical_inputs`: a length other
+    /// than 1024, or (in order) a first value not below P.
+    fn noncanonical_column(v: &Vec<M31>) -> bool {
+        if v.len() != 1024 {
+            return true;
+        }
+        let mut rejected = false;
+        let mut j = 0;
+        while j < v.len() && !rejected {
+            if v[j].0 >= P {
+                rejected = true;
+            }
+            j += 1;
+        }
+        rejected
     }
 
     /// pv-rw-c: `c1[i].as_slice().try_into().unwrap()` (the former closure).
@@ -142,7 +155,7 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         let mut out = Vec::with_capacity(v.len());
         let mut j = 0;
         while j < v.len() {
-            out.push(lift(v[j]));
+            out.push(lift_m31(v[j]));
             j += 1;
         }
         out
@@ -175,8 +188,11 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
     fn row_mask_value(columns: &[Vec<QM31>; 29], row: usize) -> QM31 {
         let mut point = [QM31::ZERO; 10];
         let mut i = 0;
+        // pv-r3a: `shift` is `9 - i` kept as a `u32` (the shift amount was the `usize` expression `9 - i`).
+        let mut shift = 10u32;
         while i < 10 {
-            if (row >> (9 - i)) & 1 != 0 {
+            shift -= 1;
+            if (row >> shift) & 1 != 0 {
                 point[i] = QM31::ONE;
             }
             i += 1;
@@ -373,12 +389,13 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         let extras = column_extras(&columns, variant, alpha[8], alpha[9]);
         let before_z0 = wire::record(
             25,
-            &wire::encode_values(before_z0_values(&claims, &extras)),
+            // pv-r3a: the slice form of `encode_values` (no array handed by value to an iterator interface).
+            &wire::encode_value_slice(&before_z0_values(&claims, &extras)),
         )?;
         let z0 = transcript.challenge_reference_circle_point(25, &before_z0)?;
         bytes.extend_from_slice(&before_z0);
         let endpoint = endpoint_values(&columns, variant, Point { x: z0.x, y: z0.y });
-        let before_z1 = wire::record(26, &wire::encode_values(endpoint))?;
+        let before_z1 = wire::record(26, &wire::encode_value_slice(&endpoint))?;
         let z1 = transcript.challenge_reference_circle_point(26, &before_z1)?;
         bytes.extend_from_slice(&before_z1);
         if z0 == z1 {
@@ -397,6 +414,31 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
     }
 
 pub fn extra(coefficients:&[QM31;1024],a:QM31,b:QM31)->QM31 {
+    // pv-aspis-r2s: counted loops in place of `(0..2).fold(..)` over
+    // `coefficients[s*28..s*28+28].iter().rev().fold(..)`; one side is `extra_side`.
+    let mut sum=QM31::ZERO;
+    let mut s=0usize;
+    while s<2 {
+        sum=sum.add(extra_side(coefficients,s,if s==0 {a}else{b}));
+        s+=1;
+    }
+    sum
+}
+/// pv-aspis-r2s: one side of `extra` (the former inner `rev().fold`): Horner
+/// evaluation at `x` over `coefficients[s*28..s*28+28]`, last coefficient first.
+fn extra_side(coefficients:&[QM31;1024],s:usize,x:QM31)->QM31 {
+    let side=&coefficients[s*28..s*28+28];
+    let mut v=QM31::ZERO;
+    let mut k=side.len();
+    while k>0 {
+        k-=1;
+        v=v.mul(x).add(side[k]);
+    }
+    v
+}
+/// Body of `extra` at 6eccfb5dfa2, kept only for the differential test.
+#[cfg(test)]
+pub(crate) fn extra_old(coefficients:&[QM31;1024],a:QM31,b:QM31)->QM31 {
     (0..2).fold(QM31::ZERO,|sum,s|sum.add(coefficients[s*28..s*28+28].iter().rev().fold(QM31::ZERO,|v,&c|v.mul(if s==0 {a}else{b}).add(c))))
 }
 pub fn build<H: Digest32>(public:Public<'_>,compiled:&PoolV1PairForestMergedC1CompilationV1,mask_only:&[Vec<M31>;10],d:&[QM31;1024],g:&[QM31;1024],commitments:&mut impl Commitments,hash:H,variant:crate::transport::Variant)->Result<BuiltSemantics<H>,Error> {
@@ -490,9 +532,12 @@ pub(crate) fn no_pole(
 fn rows_clear(values: &Vec<[[QM31; 2]; 2]>, masks: &[u16; 64], chi: QM31) -> bool {
     let mut clear = true;
     let mut row = 0;
+    // pv-r3a: `row32` counts with `row` as a `u32`; `masked_row_clear` shifts by its low four bits.
+    let mut row32 = 0u32;
     while row < values.len() {
-        clear &= masked_row_clear(masks, &values[row], row, chi);
+        clear &= masked_row_clear(masks, &values[row], row, row32, chi);
         row += 1;
+        row32 += 1;
     }
     clear
 }
@@ -500,8 +545,10 @@ fn rows_clear(values: &Vec<[[QM31; 2]; 2]>, masks: &[u16; 64], chi: QM31) -> boo
 /// pv-rw-c: `row_clear` on a copy-active row; `true` (no effect on the
 /// conjunction) on an inactive one. The activity mask is public.
 #[cfg(feature = "r1p-check")]
-fn masked_row_clear(masks: &[u16; 64], sides: &[[QM31; 2]; 2], row: usize, chi: QM31) -> bool {
-    if masks[row >> 4] & (1 << (row & 15)) == 0 {
+fn masked_row_clear(masks: &[u16; 64], sides: &[[QM31; 2]; 2], row: usize, row32: u32, chi: QM31) -> bool {
+    // pv-r3a: shift amounts of type `u32` (were an untyped literal and the `usize` expression `row & 15`);
+    // `row32` is `row` counted as a `u32` by the caller.
+    if masks[row >> 4u32] & (1u16 << (row32 & 15u32)) == 0 {
         return true;
     }
     row_clear(sides, chi)
@@ -543,14 +590,36 @@ pub(crate) fn lean_copy_row_values(
     let mut arity = alloc::vec![[0usize; 2]; 1024];
     // pv-rw-c: counted loops; links in registry order, producer (side 0)
     // before consumer (side 1), the same checks and the same first error.
+    // pv-aspis-r2s: the loop has no early return: one link is
+    // `add_copy_link`; the loop stops at the first link that fails and that
+    // error is returned after the loop.
+    let mut failure = None;
     let mut k = 0;
-    while k < registry.len() {
-        let link = registry[k];
-        add_copy_endpoint(trace, &mut values, &mut arity, 0, &link.producer, link.tag, lambda)?;
-        add_copy_endpoint(trace, &mut values, &mut arity, 1, &link.consumer, link.tag, lambda)?;
+    while k < registry.len() && failure.is_none() {
+        match add_copy_link(trace, &mut values, &mut arity, &registry[k], lambda) {
+            Ok(()) => {}
+            Err(error) => failure = Some(error),
+        }
         k += 1;
     }
+    if let Some(error) = failure {
+        return Err(error);
+    }
     Ok(values)
+}
+
+/// pv-aspis-r2s: both endpoints of one registry link (the former loop body of
+/// `lean_copy_row_values`): producer (side 0), then consumer (side 1).
+#[cfg(feature = "r1p-check")]
+fn add_copy_link(
+    trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
+    values: &mut Vec<[[QM31; 2]; 2]>,
+    arity: &mut Vec<[usize; 2]>,
+    link: &aspis_statement::pool_v1::pair_trace::PoolV1PairCopyLinkV1,
+    lambda: QM31,
+) -> Result<(), Error> {
+    add_copy_endpoint(trace, values, arity, 0, &link.producer, link.tag, lambda)?;
+    add_copy_endpoint(trace, values, arity, 1, &link.consumer, link.tag, lambda)
 }
 
 /// pv-rw-c: one endpoint of `lean_copy_row_values` (the former inner loop
@@ -728,7 +797,7 @@ mod pv_rw_c_original {
         }
         let mu = scalar(13, &[], &mut transcript)?;
         let columns: [Vec<QM31>; 29] = core::array::from_fn(|lane| match lane {
-            0..=25 => c1[lane].iter().copied().map(lift).collect(),
+            0..=25 => c1[lane].iter().copied().map(lift_m31).collect(),
             26 => h1.to_vec(),
             27 => g.to_vec(),
             _ => d.to_vec(),
@@ -980,7 +1049,7 @@ mod pv_rw_c_tests {
             let d: [QM31; 1024] = core::array::from_fn(|_| rng.qm31());
             let columns = semantic_columns(&c1, &h1, &g, &d);
             let pinned: [Vec<QM31>; 29] = core::array::from_fn(|lane| match lane {
-                0..=25 => c1[lane].iter().copied().map(lift).collect(),
+                0..=25 => c1[lane].iter().copied().map(lift_m31).collect(),
                 26 => h1.to_vec(),
                 27 => g.to_vec(),
                 _ => d.to_vec(),
@@ -1025,6 +1094,20 @@ mod pv_rw_c_tests {
                 wire::encode_values(endpoint_values(&columns, variant, Point { x: z.x, y: z.y })),
                 wire::encode_values(pinned_endpoint),
             );
+        }
+    }
+
+    /// pv-r3a: `extra` against its body at 4e8dec876c7, kept verbatim.
+    fn extra_pinned(coefficients:&[QM31;1024],a:QM31,b:QM31)->QM31 {
+        (0..2).fold(QM31::ZERO,|sum,s|sum.add(coefficients[s*28..s*28+28].iter().rev().fold(QM31::ZERO,|v,&c|v.mul(if s==0 {a}else{b}).add(c))))
+    }
+    #[test]
+    fn pv_r3a_extra_matches_pinned() {
+        let mut rng = Rng(0x7031_0006_0000_0001);
+        for case in 0..40 {
+            let coefficients: [QM31; 1024] = core::array::from_fn(|i| match case { 0 => QM31::ZERO, 1 => QM31::ONE, 2 => if i == 27 || i == 55 { QM31::ONE } else { QM31::ZERO }, _ => rng.qm31() });
+            let (a, b) = match case { 3 => (QM31::ZERO, QM31::ZERO), 4 => (QM31::ONE, QM31::ZERO), _ => (rng.qm31(), rng.qm31()) };
+            assert_eq!(extra(&coefficients, a, b), extra_pinned(&coefficients, a, b), "case {case}");
         }
     }
 
@@ -1154,4 +1237,403 @@ mod pv_rw_c_tests {
         }
         std::eprintln!("build_with_helper_mode: {ok}/3 variants reached Ok");
     }
+}
+
+/// pv-aspis-r2s: `extra` against its body at 6eccfb5dfa2.
+#[cfg(test)]
+mod pv_aspis_r2s_tests {
+    use super::*;
+    #[test]
+    fn pv_aspis_r2s_extra_matches_old_body() {
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let m = |s: u64| M31((s % u64::from(P)) as u32);
+            QM31 { c0: aspis_core::field::CM31::new(m(state), m(state >> 20)), c1: aspis_core::field::CM31::new(m(state >> 9), m(state >> 31)) }
+        };
+        for case in 0..64 {
+            let coefficients: [QM31; 1024] = core::array::from_fn(|i| if case == 0 { QM31::ZERO } else if case == 1 && i % 2 == 0 { QM31::ONE } else { next() });
+            let (a, b) = if case == 2 { (QM31::ZERO, QM31::ONE) } else { (next(), next()) };
+            assert_eq!(extra(&coefficients, a, b), extra_old(&coefficients, a, b), "case {case}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod pv_testgaps_20261115 {
+    use super::*;
+    use alloc::{vec, string::{String, ToString}};
+fn lift_pin(x: M31) -> QM31 {
+        QM31::from_cm31(aspis_core::field::CM31::from_m31(x))
+    }
+fn row_mask_value_pin(columns: &[Vec<QM31>; 29], row: usize) -> QM31 {
+        let mut point = [QM31::ZERO; 10];
+        let mut i = 0;
+        while i < 10 {
+            if (row >> (9 - i)) & 1 != 0 {
+                point[i] = QM31::ONE;
+            }
+            i += 1;
+        }
+        let mut c1 = [QM31::ZERO; 16];
+        let mut i = 0;
+        while i < 16 {
+            c1[i] = columns[i][row];
+            i += 1;
+        }
+        let mut mask_only = [QM31::ZERO; 10];
+        let mut i = 0;
+        while i < 10 {
+            mask_only[i] = columns[16 + i][row];
+            i += 1;
+        }
+        aspis_core::state_only_hiding::state_only_selected_mask_value(
+            &c1,
+            &mask_only,
+            columns[27][row],
+            &point,
+        )
+    }
+fn masked_row_clear_pin(masks: &[u16; 64], sides: &[[QM31; 2]; 2], row: usize, chi: QM31) -> bool {
+    if masks[row >> 4] & (1 << (row & 15)) == 0 {
+        return true;
+    }
+    row_clear_pin(sides, chi)
+}
+fn row_clear_pin(sides: &[[QM31; 2]; 2], chi: QM31) -> bool {
+    let mut clear = true;
+    let mut side = 0;
+    while side < 2 {
+        let mut slot = 0;
+        while slot < 2 {
+            clear &= chi != sides[side][slot];
+            slot += 1;
+        }
+        side += 1;
+    }
+    clear
+}
+pub(crate) fn lean_copy_row_values_pin(
+    trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
+    lambda: QM31,
+) -> Result<Vec<[[QM31; 2]; 2]>, Error> {
+    let registry = aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1()
+        .map_err(|_| Error::Public)?;
+    let mut values = alloc::vec![[[QM31::ZERO; 2]; 2]; 1024];
+    let mut arity = alloc::vec![[0usize; 2]; 1024];
+    // pv-rw-c: counted loops; links in registry order, producer (side 0)
+    // before consumer (side 1), the same checks and the same first error.
+    let mut k = 0;
+    while k < registry.len() {
+        let link = registry[k];
+        add_copy_endpoint_pin(trace, &mut values, &mut arity, 0, &link.producer, link.tag, lambda)?;
+        add_copy_endpoint_pin(trace, &mut values, &mut arity, 1, &link.consumer, link.tag, lambda)?;
+        k += 1;
+    }
+    Ok(values)
+}
+fn add_copy_endpoint_pin(
+    trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
+    values: &mut Vec<[[QM31; 2]; 2]>,
+    arity: &mut Vec<[usize; 2]>,
+    side: usize,
+    tuple: &aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1,
+    tag: M31,
+    lambda: QM31,
+) -> Result<(), Error> {
+    let row = usize::from(tuple.row);
+    if row >= 1024 || arity[row][side] >= 2 {
+        return Err(Error::Public);
+    }
+    let slot = arity[row][side];
+    arity[row][side] += 1;
+    let limbs = tuple_limbs_pin(trace, tuple)?;
+    values[row][side][slot] = values[row][side][slot]
+        .add(aspis_statement::compress_tagged_tuple(tag, &limbs, lambda));
+    Ok(())
+}
+fn tuple_limbs_pin(
+    trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
+    tuple: &aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1,
+) -> Result<[M31; 16], Error> {
+    // Unrolled (limb 0..15 in order); the first missing cell is the error.
+    let l = &tuple.limbs;
+    Ok([
+        limb_value_pin(trace, l[0])?, limb_value_pin(trace, l[1])?, limb_value_pin(trace, l[2])?, limb_value_pin(trace, l[3])?,
+        limb_value_pin(trace, l[4])?, limb_value_pin(trace, l[5])?, limb_value_pin(trace, l[6])?, limb_value_pin(trace, l[7])?,
+        limb_value_pin(trace, l[8])?, limb_value_pin(trace, l[9])?, limb_value_pin(trace, l[10])?, limb_value_pin(trace, l[11])?,
+        limb_value_pin(trace, l[12])?, limb_value_pin(trace, l[13])?, limb_value_pin(trace, l[14])?, limb_value_pin(trace, l[15])?,
+    ])
+}
+fn limb_value_pin(
+    trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
+    limb: aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1,
+) -> Result<M31, Error> {
+    use aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1;
+    match limb {
+        PoolV1PairTupleLimbV1::Zero => Ok(M31::ZERO),
+        PoolV1PairTupleLimbV1::Cell { source, offset } => match trace_cell_pin(trace, &source) {
+            Some(value) => Ok(value.add(offset)),
+            None => Err(Error::Public),
+        },
+    }
+}
+fn trace_cell_pin(
+    trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
+    source: &aspis_statement::pool_v1::pair_trace::PoolV1PairTraceCellV1,
+) -> Option<M31> {
+    use aspis_statement::pool_v1::pair_trace::PoolV1PairTraceBankV1;
+    let column = source.cell.column as usize;
+    let row = source.cell.row as usize;
+    match source.bank {
+        PoolV1PairTraceBankV1::Stable => bank_cell_pin(&trace.stable.c1, column, row),
+        PoolV1PairTraceBankV1::Late => bank_cell_pin(&trace.late, column, row),
+    }
+}
+fn bank_cell_pin(columns: &[Vec<M31>; 16], column: usize, row: usize) -> Option<M31> {
+    if column >= 16 {
+        return None;
+    }
+    if row >= columns[column].len() {
+        return None;
+    }
+    Some(columns[column][row])
+}
+    fn outcome<T>(f: impl FnOnce()->T) -> Result<T,String> {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|p|{
+            if let Some(s)=p.downcast_ref::<String>() {s.clone()} else {p.downcast_ref::<&str>().unwrap().to_string()}
+        })
+    }
+    fn next(s:&mut u64)->u64 {*s=s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);*s}
+    fn k(x:u32)->QM31 {QM31::from_cm31(aspis_core::field::CM31::from_m31(M31(x%P)))}
+    #[test]
+    fn lift_and_row_mask_old_bodies() {
+        let mut seed=0x7467_1511;
+        for x in [0,1,P-1,P,P+1,u32::MAX].into_iter().chain((0..256).map(|_|next(&mut seed) as u32)) {assert_eq!(lift_m31(M31(x)),lift_pin(M31(x)));}
+        for len in [0,1,1023,1024,1025] {
+            let columns:[Vec<QM31>;29]=core::array::from_fn(|_|(0..len).map(|_|k(next(&mut seed) as u32)).collect());
+            for row in [0,1,15,16,511,1023,1024,usize::MAX] {
+                assert_eq!(outcome(||row_mask_value(&columns,row)),outcome(||row_mask_value_pin(&columns,row)),"len {len} row {row}");
+            }
+        }
+    }
+    #[test]
+    fn masked_row_clear_old_body() {
+        let mut seed=0x7467_1512;
+        for case in 0..128 {
+            let masks=core::array::from_fn(|_|if case==0 {0} else if case==1 {u16::MAX} else {next(&mut seed) as u16});
+            let sides=core::array::from_fn(|_|core::array::from_fn(|_|k(next(&mut seed) as u32)));
+            for row in [0,1,15,16,1023,1024,usize::MAX] {
+                for chi in [QM31::ZERO,k(P-1),sides[0][0],sides[0][1],sides[1][0],sides[1][1]] {
+                    assert_eq!(outcome(||masked_row_clear(&masks,&sides,row,row as u32,chi)),outcome(||masked_row_clear_pin(&masks,&sides,row,chi)),"case {case} row {row}");
+                }
+            }
+        }
+    }
+    #[test]
+    fn lean_copy_row_values_missing_cells() {
+        let mut seed=0x7467_1513;
+        for withdrawal in [false,true] {
+            let mut fixture=aspis_prover::r0_fixture::prepare(withdrawal);
+            for bank in 0..2 { for col in 0..16 { for len in [0,1,511,1023] {
+                let columns=if bank==0 {&mut fixture.compiled.trace.stable.c1} else {&mut fixture.compiled.trace.late};
+                let saved=columns[col].clone();columns[col].truncate(len);
+                let lambda=k(next(&mut seed) as u32);
+                let a=lean_copy_row_values(&fixture.compiled.trace,lambda);
+                let b=lean_copy_row_values_pin(&fixture.compiled.trace,lambda);
+                assert_eq!(a,b,"bank {bank} col {col} len {len}");
+                let columns=if bank==0 {&mut fixture.compiled.trace.stable.c1} else {&mut fixture.compiled.trace.late};columns[col]=saved;
+            }}}
+            // Every bank empty forces a real error in the shipped entry.
+            for c in &mut fixture.compiled.trace.stable.c1 {c.clear();}
+            for c in &mut fixture.compiled.trace.late {c.clear();}
+            assert_eq!(lean_copy_row_values(&fixture.compiled.trace,QM31::ZERO),Err(Error::Public));
+            assert_eq!(lean_copy_row_values_pin(&fixture.compiled.trace,QM31::ZERO),Err(Error::Public));
+        }
+    }
+
+}
+
+// Probe 2 only: Boolean-aware MLE evaluation, checked against the source MLE.
+#[cfg(test)]
+pub(crate) mod guard4_fixture {
+    use super::*;
+    use alloc::vec;
+    pub(crate) fn fast_mle(v: &[QM31], p: &[QM31;10]) -> QM31 {
+        let mut terms = vec![(0usize, QM31::ONE)];
+        for &x in p {
+            let mut next=Vec::new();
+            for (r,w) in terms {
+                if x!=QM31::ONE {next.push((2*r,w.mul(QM31::ONE.sub(x))));}
+                if x!=QM31::ZERO {next.push((2*r+1,w.mul(x)));}
+            }
+            terms=next;
+        }
+        terms.into_iter().fold(QM31::ZERO,|s,(r,w)|s.add(w.mul(v[r])))
+    }
+    pub(crate) fn fast_claims(v: &[Vec<QM31>;29], p: &[QM31;10]) -> Result<[[QM31;29];3],Error> {
+        let points=wire::statement_points(p);
+        Ok(core::array::from_fn(|j|core::array::from_fn(|l|fast_mle(&v[l],&points[j]))))
+    }
+pub(crate) fn build_with_helper_mode<H: Digest32>(
+        public: Public<'_>,
+        c1: &[Vec<M31>; 26],
+        d: &[QM31; 1024],
+        g: &[QM31; 1024],
+        h1_padding: &[QM31; 1024],
+        helper: impl FnOnce(QM31, QM31) -> Result<Vec<QM31>, Error>,
+        commitments: &mut impl Commitments,
+        hash: H,
+        variant: crate::transport::Variant,
+    ) -> Result<BuiltSemantics<H>, Error> {
+        // Reject raw noncanonical constructors rather than normalize their
+        // commitment representation. D is supplied before any challenge.
+        if noncanonical_inputs(c1, d, g) {
+            return Err(Error::Public);
+        }
+        let first = first_columns(c1, d);
+        let c1_root = commitments.c1(first)?;
+        let mut transcript = SemanticTranscript::new(hash, &public.public_bytes().map_err(|_|Error::Public)?, &c1_root)?;
+        let mut bytes = c1_root.to_vec();
+        let lambda = semantic_scalar(&mut bytes, &mut transcript, 0, &[])?;
+        let chi = semantic_scalar(&mut bytes, &mut transcript, 1, &[])?;
+        let mut h1 = helper(lambda, chi)?;
+        aspis_prover::state_only_hiding::apply_pool_v1_pair_forest_h1_padding_mask_v1(
+            &mut h1,
+            h1_padding,
+        )
+        .map_err(|_| Error::Public)?;
+        let h1: &[QM31; 1024] = h1.as_slice().try_into().map_err(|_| Error::Public)?;
+        if state_only_copy_helper_sum(h1) != Some(QM31::ZERO) {
+            return Err(Error::Public);
+        }
+        let c2_root = commitments.c2([h1, g])?;
+        let theta = semantic_scalar(&mut bytes, &mut transcript, 2, &c2_root)?;
+        // pv-rw-c: rows 3..13 unrolled (the former counted loop), in order.
+        let z3 = semantic_scalar(&mut bytes, &mut transcript, 3, &[])?;
+        let z4 = semantic_scalar(&mut bytes, &mut transcript, 4, &[])?;
+        let z5 = semantic_scalar(&mut bytes, &mut transcript, 5, &[])?;
+        let z6 = semantic_scalar(&mut bytes, &mut transcript, 6, &[])?;
+        let z7 = semantic_scalar(&mut bytes, &mut transcript, 7, &[])?;
+        let z8 = semantic_scalar(&mut bytes, &mut transcript, 8, &[])?;
+        let z9 = semantic_scalar(&mut bytes, &mut transcript, 9, &[])?;
+        let z10 = semantic_scalar(&mut bytes, &mut transcript, 10, &[])?;
+        let z11 = semantic_scalar(&mut bytes, &mut transcript, 11, &[])?;
+        let z12 = semantic_scalar(&mut bytes, &mut transcript, 12, &[])?;
+        let zc = [z3, z4, z5, z6, z7, z8, z9, z10, z11, z12];
+        let mu = semantic_scalar(&mut bytes, &mut transcript, 13, &[])?;
+        let columns = semantic_columns(c1, h1, g, d);
+        let dc = variant.coefficients(d);
+        let mut mask_sum = rows_mask_sum(&columns);
+        mask_sum = mask_sum.add(side_fold(&dc, 0).mul_m31(M31(512)));
+        mask_sum = mask_sum.add(side_fold(&dc, 1).mul_m31(M31(512)));
+        let eta = semantic_scalar(
+            &mut bytes,
+            &mut transcript,
+            14,
+            &WideExact::from_qm31(mask_sum).to_le_bytes(),
+        )?;
+        let challenges = Challenges {
+            lambda,
+            chi,
+            theta,
+            zc,
+            mu,
+            eta,
+        };
+        let (alpha, _) = crate::host_sumcheck::prove_sumcheck(
+            &mut transcript,
+            &mut bytes,
+            mask_sum,
+            |point| {
+                let claims = fast_claims(&columns, point)?;
+                let terminal = public.terminal_qm31(&claims, point, &challenges).map_err(|_|Error::Public)?;
+                let mask = aspis_core::state_only_hiding::state_only_selected_mask_value(
+                    &core::array::from_fn(|i| claims[0][i]),
+                    &core::array::from_fn(|i| claims[0][16 + i]),
+                    claims[0][27],
+                    point,
+                );
+                Ok(mask.add(eta.mul(terminal)).add(extra(&dc,point[8],point[9])))
+            },
+        )?;
+        let claims = fast_claims(&columns, &alpha)?;
+        let state_before_z0 = transcript.state();
+        let extras = column_extras(&columns, variant, alpha[8], alpha[9]);
+        let before_z0 = wire::record(
+            25,
+            // pv-r3a: the slice form of `encode_values` (no array handed by value to an iterator interface).
+            &wire::encode_value_slice(&before_z0_values(&claims, &extras)),
+        )?;
+        let z0 = transcript.challenge_reference_circle_point(25, &before_z0)?;
+        bytes.extend_from_slice(&before_z0);
+        let endpoint = endpoint_values(&columns, variant, Point { x: z0.x, y: z0.y });
+        let before_z1 = wire::record(26, &wire::encode_value_slice(&endpoint))?;
+        let z1 = transcript.challenge_reference_circle_point(26, &before_z1)?;
+        bytes.extend_from_slice(&before_z1);
+        if z0 == z1 {
+            return Err(Error::EqualCirclePoints);
+        }
+        Ok(BuiltSemantics {
+            bytes,
+            transcript,
+            challenges,
+            alpha,
+            state_before_z0,
+            roots: [c1_root, c2_root],
+            columns,
+            z: [z0, z1],
+        })
+    }
+pub(crate) fn build_with_material<H: Digest32>(
+    public: Public<'_>,
+    compiled: &PoolV1PairForestMergedC1CompilationV1,
+    noised_semantic_c1: &StateOnlyTraceFoundation,
+    mask_only: &[Vec<M31>; 10],
+    d: &[QM31; 1024],
+    g: &[QM31; 1024],
+    h1_padding: &[QM31; 1024],
+    commitments: &mut impl Commitments,
+    hash: H,
+    variant: crate::transport::Variant,
+) -> Result<BuiltSemantics<H>, Error> {
+    if noised_semantic_c1.c1.len() != 16
+        || compiled.semantic_c1.c1.len() != 16
+        || &compiled.public_statement != public.transition()
+    {
+        return Err(Error::Public);
+    }
+    let c1 = core::array::from_fn(|i| {
+        if i < 16 {
+            noised_semantic_c1.c1[i].clone()
+        } else {
+            mask_only[i - 16].clone()
+        }
+    });
+    build_with_helper_mode(
+        public,
+        &c1,
+        d,
+        g,
+        h1_padding,
+        |lambda, chi| {
+            #[cfg(feature = "r1p-check")]
+            if !no_pole(compiled, lambda, chi)? {
+                return Err(Error::ActivePole);
+            }
+            build_pool_v1_pair_forest_copy_helper_v1(
+                &compiled.trace,
+                public.transition().live_snapshot.next_pair_index,
+                lambda,
+                chi,
+            )
+            .map_err(|_| Error::Public)
+        },
+        commitments,
+        hash,
+        variant,
+    )
+}
 }

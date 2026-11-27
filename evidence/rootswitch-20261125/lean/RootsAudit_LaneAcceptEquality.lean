@@ -1,0 +1,4 @@
+import LaneAcceptEquality
+import Lean
+#check PTOP.GuardChartPivot.lane_accept_iff_rank_eq
+#print axioms PTOP.GuardChartPivot.lane_accept_iff_rank_eq

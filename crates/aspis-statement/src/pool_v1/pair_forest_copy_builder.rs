@@ -12,14 +12,14 @@
 //!   * the table-driven part is `include!`d from the generated
 //!     `refine/diffharness/tests/glue_gen.rs` (gen-glue.py.txt renders the same
 //!     table as the Lean text it checks verbatim);
-//!   * the structural part between the two `---------- ... ----------` markers
-//!     below is a verbatim copy of `refine/diffharness/tests/glue.rs`, one Rust
-//!     function per Lean definition (checked by
-//!     `refine/migration/check-glue-text.py.txt`);
+//!   * the structural part originated in `refine/diffharness/tests/glue.rs`;
+//!     this candidate replaces iterator adapters and retypes append shifts.
+//!     Old bodies remain under test configuration for differential tests;
+//!     the historical verbatim migration check does not cover these rewrites;
 //!   * `merged_banks` is the loop of glue.rs `merged_trace`, returning both
 //!     banks and the merge instead of the 29 comparison columns;
-//!   * `records` is glue.rs `records` with the public asset in place of the
-//!     test asset 77.
+//!   * `records` also retypes the bounded direction shift; the public asset
+//!     replaces the original test asset 77.
 //! This module only computes cells and digests.  Witness and public
 //! validation, and the error order, stay in `pair_forest_trace`.
 #![allow(clippy::all)]
@@ -43,6 +43,7 @@ fn raw(d: &Digest) -> [u32; 8] {
 
 // ---------- the records (Lean RustWitness / RustPublic) ----------
 
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 #[derive(Clone)]
 struct RW {
     input_value: u32,
@@ -62,6 +63,7 @@ struct RW {
     change_salt: [u32; 8],
 }
 
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 #[derive(Clone)]
 struct RP {
     transfer: bool,
@@ -125,11 +127,11 @@ fn out_pair_r(w: &RW, p: &RP) -> [u32; 8] {
     if p.transfer { node_digest_r(recip_dr(w, p), change_dr(w, p)) } else { node_digest_r(change_dr(w, p), ZERO8) }
 }
 /// appBitR
-fn app_bit_r(p: &RP, n: usize) -> bool { ((p.next_pair_index >> n) & 1) != 0 }
+fn app_bit_r(p: &RP, n: u32) -> bool { ((p.next_pair_index >> n) & 1) != 0 }
 /// appSibR
-fn app_sib_r(p: &RP, n: usize) -> [u32; 8] { if app_bit_r(p, n) { p.frontier[n] } else { p.empty[n] } }
+fn app_sib_r(p: &RP, n: u32) -> [u32; 8] { if app_bit_r(p, n) { p.frontier[n as usize] } else { p.empty[n as usize] } }
 /// appCurR
-fn app_cur_r(w: &RW, p: &RP, n: usize) -> [u32; 8] {
+fn app_cur_r(w: &RW, p: &RP, n: u32) -> [u32; 8] {
     if n == 0 { out_pair_r(w, p) } else {
         let c = app_cur_r(w, p, n - 1);
         let o = ordered_r(c, app_sib_r(p, n - 1), app_bit_r(p, n - 1));
@@ -161,7 +163,7 @@ fn inv_r(x: u32) -> u32 {
     while e > 0 {
         if e & 1 == 1 { acc = acc * b % P as u64; }
         b = b * b % P as u64;
-        e >>= 1;
+        e >>= 1u32;
     }
     acc as u32
 }
@@ -189,7 +191,9 @@ fn out_rec(w: &RW, p: &RP) -> cp::OccRecord {
 struct Parts { blocks: Vec<[u32; 256]>, path: Box<[u32; cp::PATH_BLOCK_CELLS]>, aux: [u32; 256] }
 
 fn parts(w: &RW, p: &RP) -> Parts {
-    let blocks = (0..57).map(|h| rust_writer_chain(w, p, h)).collect();
+    let mut blocks = Vec::with_capacity(57);
+    let mut h = 0;
+    while h < 57 { blocks.push(rust_writer_chain(w, p, h)); h += 1; }
     let (cur, l, r) = path_arrays(w, p);
     let path = Box::new(cp::write_path_block(w.bits, cur, l, r));
     let aux = cp::write_aux_block([w.input_value, w.output_value, w.change_value], in_rec(w), out_rec(w, p));
@@ -230,11 +234,12 @@ fn records(input: &PoolV1PairForestInputNoteWitnessV1, out: u32, rec: Option<&Po
     let other = if pair.selected_second { pair.pair_leaf.first_commitment } else { pair.pair_leaf.second_commitment };
     let mut bits = [0u32; 24];
     let mut sibs = [[0u32; 8]; 24];
-    for level in 0..24 {
+    for shift_level in 0u32..24 {
+        let level = shift_level as usize;
         let (bit, sib) = if level == 0 {
             (u32::from(pair.selected_second), other)
         } else if level <= 20 {
-            (((pair.membership.index >> (level - 1)) & 1) as u32, pair.membership.siblings[level - 1])
+            (((pair.membership.index >> (shift_level - 1u32)) & 1) as u32, pair.membership.siblings[level - 1])
         } else {
             (u32::from(input.super_root_directions[level - 21]), input.super_root_siblings[level - 21])
         };
@@ -276,7 +281,13 @@ fn digest(d: [u32; 8]) -> Digest {
 }
 
 fn columns(flat: &[u32; cp::TRACE_CELLS]) -> [Vec<M31>; 16] {
-    core::array::from_fn(|c| flat[c * 1024..(c + 1) * 1024].iter().map(|x| M31(*x)).collect())
+    core::array::from_fn(|c| {
+        let slice = &flat[c * 1024..(c + 1) * 1024];
+        let mut column = Vec::with_capacity(slice.len());
+        let mut r = 0;
+        while r < slice.len() { column.push(M31(slice[r])); r += 1; }
+        column
+    })
 }
 
 /// The Lean `RustWitness` / `RustPublic` records of one compilation.
@@ -381,3 +392,122 @@ mod records_proofs;
 #[cfg(any(kani, aeneas_ref))]
 #[path = "../../../../tools/r1-builder-reference/records_reference.rs"]
 mod records_reference;
+
+#[cfg(test)]
+fn app_bit_r_pinned(p: &RP, n: usize) -> bool { ((p.next_pair_index >> n) & 1) != 0 }
+
+#[cfg(test)]
+fn app_sib_r_pinned(p: &RP, n: usize) -> [u32; 8] { if app_bit_r_pinned(p, n) { p.frontier[n] } else { p.empty[n] } }
+
+#[cfg(test)]
+fn app_cur_r_pinned(w: &RW, p: &RP, n: usize) -> [u32; 8] {
+    if n == 0 { out_pair_r(w, p) } else {
+        let c = app_cur_r_pinned(w, p, n - 1);
+        let o = ordered_r(c, app_sib_r_pinned(p, n - 1), app_bit_r_pinned(p, n - 1));
+        node_digest_r(o.0, o.1)
+    }
+}
+
+#[cfg(test)]
+fn inv_r_pinned(x: u32) -> u32 {
+    let (mut b, mut e, mut acc) = (x as u64 % P as u64, (P - 2) as u64, 1u64);
+    while e > 0 {
+        if e & 1 == 1 { acc = acc * b % P as u64; }
+        b = b * b % P as u64;
+        e >>= 1;
+    }
+    acc as u32
+}
+
+#[cfg(test)]
+fn parts_pinned(w: &RW, p: &RP) -> Parts {
+    let blocks = (0..57).map(|h| rust_writer_chain(w, p, h)).collect();
+    let (cur, l, r) = path_arrays(w, p);
+    let path = Box::new(cp::write_path_block(w.bits, cur, l, r));
+    let aux = cp::write_aux_block([w.input_value, w.output_value, w.change_value], in_rec(w), out_rec(w, p));
+    Parts { blocks, path, aux }
+}
+
+#[cfg(test)]
+fn records_pinned(input: &PoolV1PairForestInputNoteWitnessV1, out: u32, rec: Option<&PoolV1OutputNoteWitnessV1>,
+           chg: &PoolV1OutputNoteWitnessV1, snapshot: &PoolV1PairLiveSnapshotV1, asset: M31) -> (RW, RP) {
+    let pair = &input.pair;
+    let other = if pair.selected_second { pair.pair_leaf.first_commitment } else { pair.pair_leaf.second_commitment };
+    let mut bits = [0u32; 24];
+    let mut sibs = [[0u32; 8]; 24];
+    for level in 0..24 {
+        let (bit, sib) = if level == 0 {
+            (u32::from(pair.selected_second), other)
+        } else if level <= 20 {
+            (((pair.membership.index >> (level - 1)) & 1) as u32, pair.membership.siblings[level - 1])
+        } else {
+            (u32::from(input.super_root_directions[level - 21]), input.super_root_siblings[level - 21])
+        };
+        bits[level] = bit;
+        sibs[level] = raw(&sib);
+    }
+    let empty = pair_empty_roots();
+    let w = RW {
+        input_value: pair.value,
+        output_value: out,
+        change_value: chg.value,
+        sk: raw(&pair.nullifier_key),
+        salt: raw(&pair.salt),
+        bits,
+        sibs,
+        pair_first: raw(&pair.pair_leaf.first_commitment),
+        pair_occupied: pair.pair_leaf.second_occupied.0,
+        pair_second: raw(&pair.pair_leaf.second_commitment),
+        pair_inverse: pair.pair_leaf.second_occupancy_inverse.0,
+        recipient_owner: rec.map(|r| raw(&r.owner_key)).unwrap_or(ZERO8),
+        recipient_salt: rec.map(|r| raw(&r.salt)).unwrap_or(ZERO8),
+        change_owner: raw(&chg.owner_key),
+        change_salt: raw(&chg.salt),
+    };
+    let p = RP {
+        transfer: rec.is_some(),
+        asset: asset.0,
+        next_pair_index: snapshot.next_pair_index,
+        frontier: core::array::from_fn(|l| raw(&snapshot.frontier[l])),
+        empty: core::array::from_fn(|l| raw(&empty[l])),
+    };
+    (w, p)
+}
+
+#[cfg(test)]
+fn columns_pinned(flat: &[u32; cp::TRACE_CELLS]) -> [Vec<M31>; 16] {
+    core::array::from_fn(|c| flat[c * 1024..(c + 1) * 1024].iter().map(|x| M31(*x)).collect())
+}
+
+
+#[cfg(test)]
+#[test]
+fn cemit2_builder_differential() {
+    use super::{pair_trace::PoolV1PairInputNoteWitnessV1, pair_tree_profile::PoolV1PairLeafWitnessV1, payment_relation::PoolV1MembershipWitnessV1};
+    let mut seed = 7u32;
+    for i in 0..16 {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let d = core::array::from_fn(|j| M31((seed ^ j as u32) % P));
+        let input = PoolV1PairForestInputNoteWitnessV1 {
+            pair: PoolV1PairInputNoteWitnessV1 { nullifier_key: d, salt: d, value: seed,
+                pair_leaf: PoolV1PairLeafWitnessV1 { first_commitment: d, second_occupied: M31::ONE, second_commitment: d, second_occupancy_inverse: M31::ONE },
+                selected_second: i % 2 == 0, membership: PoolV1MembershipWitnessV1 { index: seed, siblings: [d; 20] } },
+            super_root_siblings: [d; 3], super_root_directions: [true, false, true],
+        };
+        let output = PoolV1OutputNoteWitnessV1 { owner_key: d, salt: d, value: seed };
+        let snapshot = PoolV1PairLiveSnapshotV1 { pool: [0; 32], deployment_domain: [0; 32], sequence: i, next_pair_index: if i == 0 { u64::MAX } else { seed as u64 }, current_root: d, frontier: [d; 20] };
+        for recipient in [None, Some(&output)] {
+            let (w, p) = records(&input, seed, recipient, &output, &snapshot, M31(77));
+            assert_eq!((w.clone(), p.clone()), records_pinned(&input, seed, recipient, &output, &snapshot, M31(77)));
+            for n in 0u32..20 { assert_eq!(app_bit_r(&p, n), app_bit_r_pinned(&p, n as usize)); assert_eq!(app_sib_r(&p, n), app_sib_r_pinned(&p, n as usize)); }
+            assert_eq!(app_cur_r(&w, &p, 20), app_cur_r_pinned(&w, &p, 20));
+            let a = parts(&w, &p); let b = parts_pinned(&w, &p);
+            assert_eq!(a.blocks, b.blocks); assert_eq!(a.path, b.path); assert_eq!(a.aux, b.aux);
+        }
+        assert_eq!(inv_r(seed), inv_r_pinned(seed));
+    }
+    for x in [0, 1, P - 1, P, u32::MAX] { assert_eq!(inv_r(x), inv_r_pinned(x)); }
+    let mut flat = Box::new([0; cp::TRACE_CELLS]);
+    for i in 0..flat.len() { flat[i] = (i as u32).wrapping_mul(1664525); }
+    assert_eq!(columns(&flat), columns_pinned(&flat));
+}

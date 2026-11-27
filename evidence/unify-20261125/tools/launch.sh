@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+export W="$HOME/project-offloads/codex-pv-unify-20261125"
+export LIB_ROOT="$HOME/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean"
+export AENEAS_OBJECTS="$HOME/project-offloads/future-version-20261111/x20/aeneas-objs"
+export STREAMB_CAP_G=2
+"$HOME/streamb-slots/turn.sh" > "$W/controller-admission" 2>&1
+systemd-run --user --scope --expand-environment=no -p MemoryHigh=1G -p MemoryMax=2G -p MemorySwapMax=0 \
+ /usr/bin/time -v -o "$W/controller-time" python3 "$W/tools/controller.py"

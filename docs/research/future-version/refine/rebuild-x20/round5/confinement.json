@@ -1,0 +1,16 @@
+{
+  "abi": 4,
+  "applies_to": [
+    "AspisR33ConstantWalk",
+    "AspisGeomRound8Audit",
+    "P0EnvAudit"
+  ],
+  "purpose": "Prevent committed audit sources from overwriting report files outside this lane. Sources remain byte-identical; denied writes are compile findings.",
+  "allowed_write_root": "OFFLOADS/future-version-20261111/p0/rebuild-x20/round5",
+  "reads_unrestricted": true,
+  "redirects": false,
+  "positive_fixture": true,
+  "negative_fixture_denied": true,
+  "negative_fixture_file_absent": true,
+  "negative_error": "[Errno 13] Permission denied: 'OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/confinement-plant/negative.txt'"
+}

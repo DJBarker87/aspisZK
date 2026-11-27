@@ -1,0 +1,76 @@
+import CompilerRowTerminal28
+noncomputable section
+namespace I3
+open Aeneas Aeneas.Std Result ProverAspis PVQM31 Polynomial
+open AspisV8R15.ExactTowerBase
+open aspis_statement.pool_v1 pair_forest_copy_builder pair_forest_trace
+set_option backward.isDefEq.respectTransparency false
+set_option linter.unusedSimpArgs false
+set_option linter.unusedTactic false
+set_option maxHeartbeats 1000000
+set_option maxRecDepth 4096
+
+/-- ONE successful emitted `compile_pool_v1_pair_forest_private_transfer_merged_c1_v1` return gives every compiler-side fact the schedule, path, value, occupancy,
+asset and digest theorems consume, with the tag `tr = true` unified across them, and the terminal summands vanish at every
+Boolean row.  Per-execution antecedents: `hsp` (the terminal's semantic public is the emitted constructor `private_public` applied
+to the entry's public input and the compile's `public_statement`), the carry binding, and the column agreements. -/
+theorem terminal_summands_zero_transfer28 (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32)
+    (platform : I1.PlatformWord64) (lit : I2.PairEmptyRootsLiteral28)
+    p w ctx s c
+    (h : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c))
+    (sp : DigestPublic) (hsp : pair_forest_semantic_terminal.private_public p c.public_statement = ok sp)
+    (carry : CarryAgreement28 c sp)
+    (columns : QColumns) (hag23 : ColumnsAgree23 columns c) (hagC : ColumnsAgreeCopy27 columns c)
+    (point z succ xor : Nat → Polynomial QM31Exact) (x : QM31Exact) (r0 : Nat) (hr0 : r0 < 1024)
+    (hp : ∀ i, i < 10 → (point i).eval x = if (r0 / 2 ^ (9 - i)) % 2 = 0 then 0 else 1)
+    (hz : ∀ i, i < 16 → z i = claimAtPolynomial columns (fun k : Fin 10 => point k.val) 0 i)
+    (hs : ∀ i, i < 16 → succ i = claimAtPolynomial columns (fun k : Fin 10 => point k.val) 1 i)
+    (hx : ∀ i, i < 16 → xor i = claimAtPolynomial columns (fun k : Fin 10 => point k.val) 2 i) (j : Nat) :
+    (semanticPackedPolynomial sp (pointHighPolynomial point) (pointLowPolynomial point) z succ xor
+      (publicDigestPolynomial sp (pointHighPolynomial point) (pointLowPolynomial point) z) j).eval x = 0 := by
+  obtain ⟨anchor, hf, facts⟩ := I2.facts_transfer28 std mapRow optU32 platform p w ctx s c h
+  have hsp' := hsp
+  unfold pair_forest_semantic_terminal.private_public at hsp'
+  have hspe : sp = _ := (Result.ok_injective hsp').symm
+  have hdig := digest_cells_of_forest28 std mapRow platform lit _ _ _ _ _ anchor s c hf rfl sp
+    (by rw [hspe]) (by rw [hspe]) (by rw [hspe]) (by rw [hspe]) (by rw [hspe]) carry
+  refine terminal_summands_zero27 platform std c true sp facts.nz facts.sched facts.path facts.cons facts.range facts.occ
+    p.asset_id facts.asset hdig ?_ ?_ ?_ columns hag23 hagC point z succ xor x r0 hr0 hp hz hs hx j
+  · rw [hspe]; rfl
+  · rw [hspe]
+  · exact fun hf => absurd hf (by simp)
+
+#print axioms terminal_summands_zero_transfer28
+
+/-- ONE successful emitted `compile_pool_v1_pair_forest_withdrawal_merged_c1_v1` return gives every compiler-side fact the schedule, path, value, occupancy,
+asset and digest theorems consume, with the tag `tr = false` unified across them, and the terminal summands vanish at every
+Boolean row.  Per-execution antecedents: `hsp` (the terminal's semantic public is the emitted constructor `withdrawal_public` applied
+to the entry's public input and the compile's `public_statement`), the carry binding, and the column agreements. -/
+theorem terminal_summands_zero_withdrawal28 (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32)
+    (platform : I1.PlatformWord64) (lit : I2.PairEmptyRootsLiteral28)
+    p w ctx s c
+    (h : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c))
+    (sp : DigestPublic) (hsp : pair_forest_semantic_terminal.withdrawal_public p c.public_statement = ok sp)
+    (carry : CarryAgreement28 c sp)
+    (columns : QColumns) (hag23 : ColumnsAgree23 columns c) (hagC : ColumnsAgreeCopy27 columns c)
+    (point z succ xor : Nat → Polynomial QM31Exact) (x : QM31Exact) (r0 : Nat) (hr0 : r0 < 1024)
+    (hp : ∀ i, i < 10 → (point i).eval x = if (r0 / 2 ^ (9 - i)) % 2 = 0 then 0 else 1)
+    (hz : ∀ i, i < 16 → z i = claimAtPolynomial columns (fun k : Fin 10 => point k.val) 0 i)
+    (hs : ∀ i, i < 16 → succ i = claimAtPolynomial columns (fun k : Fin 10 => point k.val) 1 i)
+    (hx : ∀ i, i < 16 → xor i = claimAtPolynomial columns (fun k : Fin 10 => point k.val) 2 i) (j : Nat) :
+    (semanticPackedPolynomial sp (pointHighPolynomial point) (pointLowPolynomial point) z succ xor
+      (publicDigestPolynomial sp (pointHighPolynomial point) (pointLowPolynomial point) z) j).eval x = 0 := by
+  obtain ⟨anchor, hf, facts⟩ := I2.facts_withdrawal28 std mapRow optU32 platform p w ctx s c h
+  have hsp' := hsp
+  unfold pair_forest_semantic_terminal.withdrawal_public at hsp'
+  have hspe : sp = _ := (Result.ok_injective hsp').symm
+  have hdig := digest_cells_of_forest28 std mapRow platform lit _ _ _ _ _ anchor s c hf rfl sp
+    (by rw [hspe]) (by rw [hspe]) (by rw [hspe]) (by rw [hspe]) (by rw [hspe]) carry
+  refine terminal_summands_zero27 platform std c false sp facts.nz facts.sched facts.path facts.cons facts.range facts.occ
+    p.asset_id facts.asset hdig ?_ ?_ ?_ columns hag23 hagC point z succ xor x r0 hr0 hp hz hs hx j
+  · rw [hspe]; rfl
+  · rw [hspe]
+  · exact fun _ => ⟨p.amount, I2.amount_cell27 platform _ _ _ _ _ _ _ c hf, by rw [hspe]⟩
+
+#print axioms terminal_summands_zero_withdrawal28
+end I3

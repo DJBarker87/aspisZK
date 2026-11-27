@@ -203,7 +203,7 @@ impl M31 {
                 acc = acc.mul(base);
             }
             base = base.mul(base);
-            exp >>= 1;
+            exp >>= 1u32;
         }
         acc
     }
@@ -381,14 +381,14 @@ impl CM31 {
                 acc = acc.mul(base);
             }
             base = base.square();
-            exp >>= 1;
+            exp >>= 1u32;
         }
         acc
     }
 
     /// Inverse via conjugate/norm: one M31 inversion + a few muls.
     pub fn inv(self) -> CM31 {
-        self.inv_with(M31::inv)
+        let inv_norm = self.a.mul(self.a).add(self.b.mul(self.b)).inv(); CM31 { a: self.a.mul(inv_norm), b: self.b.neg().mul(inv_norm) } // inv_with's body with M31::inv in place; keep the two in step
     }
 
     /// Inverse with an injected base-field inversion backend, without
@@ -412,12 +412,12 @@ impl CM31 {
             Ok(value) => value,
             Err(_) => return None,
         };
-        let a = M31::from_le_bytes(a_bytes)?;
+        let a = match M31::from_le_bytes(a_bytes) { Some(v) => v, None => return None };
         let b_bytes = match bytes[4..8].try_into() {
             Ok(value) => value,
             Err(_) => return None,
         };
-        let b = M31::from_le_bytes(b_bytes)?;
+        let b = match M31::from_le_bytes(b_bytes) { Some(v) => v, None => return None };
         Some(CM31 { a, b })
     }
 
@@ -458,6 +458,20 @@ impl PreparedQm31Multiplier {
 
     #[inline(always)]
     pub fn mul(self, rhs: QM31) -> QM31 {
+        // With `fast-prepared` (on in the deployed verifier build): the stored
+        // components already hold the multiplicand's four coordinates; rebuild
+        // it and use the sixteen-product `QM31::mul`. The prepared representation
+        // and its dot kernels are unchanged.
+        #[cfg(feature = "fast-prepared")]
+        {
+            return QM31 {
+                c0: CM31 { a: self.components[0][0], b: self.components[0][1] },
+                c1: CM31 { a: self.components[1][0], b: self.components[1][1] },
+            }
+            .mul(rhs);
+        }
+        #[cfg(not(feature = "fast-prepared"))]
+        {
         let multiply = |left: [M31; 3], right: CM31| {
             let m0 = left[0].mul(right.a);
             let m1 = left[1].mul(right.b);
@@ -473,6 +487,7 @@ impl PreparedQm31Multiplier {
         QM31 {
             c0: m0.add(mul_by_r(m1)),
             c1: m2.sub(m0).sub(m1),
+        }
         }
     }
 }
@@ -935,12 +950,74 @@ impl QM31 {
     pub fn mul(self, rhs: QM31) -> QM31 {
         #[cfg(feature = "r0-op-count")]
         let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::KMul);
+        // With `fast-kmul` (on in the deployed verifier build, off in the Pool's):
+        // the sixteen-product form with one reduction per output limb, the same formulas as the verifier
+        // crate's private canonical `Q::mul`. Precondition: all eight limbs are
+        // canonical (`< P`); then every intermediate is nonnegative and below
+        // 2^64. Same field product as the Karatsuba form below.
+        #[cfg(feature = "fast-kmul")]
+        {
+            const PP: u64 = (P as u64) * (P as u64);
+            let p = P as u64;
+            let (a, b, c, d) = (self.c0.a.0 as u64, self.c0.b.0 as u64, self.c1.a.0 as u64, self.c1.b.0 as u64);
+            let (e, f, g, h) = (rhs.c0.a.0 as u64, rhs.c0.b.0 as u64, rhs.c1.a.0 as u64, rhs.c1.b.0 as u64);
+            let partial = |x: u64| (x & p).wrapping_add(x >> 31u32);
+            let u = partial((c * g).wrapping_add(PP).wrapping_sub(d * h));
+            let v = partial((c * h).wrapping_add(d * g));
+            return QM31 {
+                c0: CM31 {
+                    a: M31(reduce_u64((a * e).wrapping_add(PP).wrapping_sub(b * f).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v))),
+                    b: M31(reduce_u64((a * f).wrapping_add(b * e).wrapping_add(u).wrapping_add(2 * v))),
+                },
+                c1: CM31 {
+                    a: M31(reduce_u64((a * g).wrapping_add(c * e).wrapping_add(2 * PP).wrapping_sub(b * h).wrapping_sub(d * f))),
+                    b: M31(reduce_u64((a * h).wrapping_add(b * g).wrapping_add(c * f).wrapping_add(d * e))),
+                },
+            };
+        }
+        #[cfg(not(feature = "fast-kmul"))]
+        {
         let m0 = self.c0.mul(rhs.c0);
         let m1 = self.c1.mul(rhs.c1);
         let m2 = self.c0.add(self.c1).mul(rhs.c0.add(rhs.c1));
         QM31 {
             c0: m0.add(mul_by_r(m1)),
             c1: m2.sub(m0).sub(m1),
+        }
+        }
+    }
+
+    /// `self * rhs + addend`; the deployed verifier build has `lazy-horner` on. With
+    /// `lazy-horner` the addend's limbs are added to the unreduced
+    /// sixteen-product limbs before the single reduction (canonical limbs
+    /// assumed; each sum stays below 2^64: the largest product limb is at most
+    /// `2^64 - 2^34 + 16` and an addend limb is below `2^31`). Otherwise it is
+    /// `mul` followed by `add`. Same field value either way.
+    #[inline(always)]
+    pub fn mul_add(self, rhs: QM31, addend: QM31) -> QM31 {
+        #[cfg(feature = "lazy-horner")]
+        {
+            const PP: u64 = (P as u64) * (P as u64);
+            let p = P as u64;
+            let (a, b, c, d) = (self.c0.a.0 as u64, self.c0.b.0 as u64, self.c1.a.0 as u64, self.c1.b.0 as u64);
+            let (e, f, g, h) = (rhs.c0.a.0 as u64, rhs.c0.b.0 as u64, rhs.c1.a.0 as u64, rhs.c1.b.0 as u64);
+            let partial = |x: u64| (x & p).wrapping_add(x >> 31u32);
+            let u = partial((c * g).wrapping_add(PP).wrapping_sub(d * h));
+            let v = partial((c * h).wrapping_add(d * g));
+            return QM31 {
+                c0: CM31 {
+                    a: M31(reduce_u64((a * e).wrapping_add(PP).wrapping_sub(b * f).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v).wrapping_add(addend.c0.a.0 as u64))),
+                    b: M31(reduce_u64((a * f).wrapping_add(b * e).wrapping_add(u).wrapping_add(2 * v).wrapping_add(addend.c0.b.0 as u64))),
+                },
+                c1: CM31 {
+                    a: M31(reduce_u64((a * g).wrapping_add(c * e).wrapping_add(2 * PP).wrapping_sub(b * h).wrapping_sub(d * f).wrapping_add(addend.c1.a.0 as u64))),
+                    b: M31(reduce_u64((a * h).wrapping_add(b * g).wrapping_add(c * f).wrapping_add(d * e).wrapping_add(addend.c1.b.0 as u64))),
+                },
+            };
+        }
+        #[cfg(not(feature = "lazy-horner"))]
+        {
+            self.mul(rhs).add(addend)
         }
     }
 
@@ -951,11 +1028,37 @@ impl QM31 {
     pub fn square(self) -> QM31 {
         #[cfg(feature = "r0-op-count")]
         let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::KSquare);
+        // With `fast-square` (on in the deployed verifier build): the sixteen-product form
+        // specialised to equal operands (ten products, one reduction per
+        // limb). Canonical limbs assumed, as in the fast `mul`; every
+        // intermediate is nonnegative and below 2^64.
+        #[cfg(feature = "fast-square")]
+        {
+            const PP: u64 = (P as u64) * (P as u64);
+            let p = P as u64;
+            let (a, b, c, d) = (self.c0.a.0 as u64, self.c0.b.0 as u64, self.c1.a.0 as u64, self.c1.b.0 as u64);
+            let partial = |x: u64| (x & p).wrapping_add(x >> 31u32);
+            let u = partial((c * c).wrapping_add(PP).wrapping_sub(d * d));
+            let v = partial(2 * (c * d));
+            return QM31 {
+                c0: CM31 {
+                    a: M31(reduce_u64((a * a).wrapping_add(PP).wrapping_sub(b * b).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v))),
+                    b: M31(reduce_u64((2 * (a * b)).wrapping_add(u).wrapping_add(2 * v))),
+                },
+                c1: CM31 {
+                    a: M31(reduce_u64((2 * (a * c)).wrapping_add(2 * PP).wrapping_sub(2 * (b * d)))),
+                    b: M31(reduce_u64(2 * (a * d) + 2 * (b * c))),
+                },
+            };
+        }
+        #[cfg(not(feature = "fast-square"))]
+        {
         let c0_square = self.c0.square();
         let c1_square = self.c1.square();
         QM31 {
             c0: c0_square.add(mul_by_r(c1_square)),
             c1: self.c0.mul(self.c1).double(),
+        }
         }
     }
 
@@ -994,7 +1097,7 @@ impl QM31 {
                 acc = acc.mul(base);
             }
             base = base.square();
-            exp >>= 1;
+            exp >>= 1u32;
         }
         acc
     }
@@ -1020,8 +1123,8 @@ impl QM31 {
     }
 
     pub fn from_le_bytes(bytes: &[u8]) -> Option<QM31> {
-        let c0 = CM31::from_le_bytes(&bytes[0..8])?;
-        let c1 = CM31::from_le_bytes(&bytes[8..16])?;
+        let c0 = CM31::from_le_bytes(&bytes[0..8]); let c0 = match c0 { Some(v) => v, None => return None };
+        let c1 = CM31::from_le_bytes(&bytes[8..16]); let c1 = match c1 { Some(v) => v, None => return None };
         Some(QM31 { c0, c1 })
     }
 
@@ -3265,4 +3368,708 @@ fn r0_add_fallback(a: u32, b: u32) -> M31 {
 fn r0_sub_fallback(a: u32, b: u32) -> M31 {
     let s = a + P - b;
     M31(if s >= P { s - P } else { s })
+}
+
+#[cfg(test)]
+mod fast_kmul_tests {
+    use super::*;
+
+    /// The nested Karatsuba product, written out independently of `QM31::mul`.
+    fn karatsuba(x: QM31, y: QM31) -> QM31 {
+        let m0 = x.c0.mul(y.c0);
+        let m1 = x.c1.mul(y.c1);
+        let m2 = x.c0.add(x.c1).mul(y.c0.add(y.c1));
+        QM31 { c0: m0.add(mul_by_r(m1)), c1: m2.sub(m0).sub(m1) }
+    }
+
+    /// With `fast-kmul` on this compares the sixteen-product form with
+    /// the Karatsuba form; with it off it is a tautology kept so the same
+    /// test name runs in both configurations.
+    #[test]
+    fn qm31_mul_equals_the_karatsuba_product_on_edges_and_random_inputs() {
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let edges = [0u32, 1, 2, P - 2, P - 1, P / 2, P / 2 + 1];
+        let mut limb = |i: usize| if i < 7 { edges[i] } else { (next() % u64::from(P)) as u32 };
+        for case in 0..20_000usize {
+            let pick = |k: usize| (case / 9usize.pow(k as u32)) % 9;
+            let mut value = |k: usize| QM31 {
+                c0: CM31 { a: M31(limb(pick(k))), b: M31(limb(pick(k + 1))) },
+                c1: CM31 { a: M31(limb(pick(k + 2))), b: M31(limb(pick(k + 3))) },
+            };
+            let (x, y) = (value(0), value(2));
+            assert_eq!(x.mul(y), karatsuba(x, y), "case {case}");
+        }
+        let top = QM31 { c0: CM31 { a: M31(P - 1), b: M31(P - 1) }, c1: CM31 { a: M31(P - 1), b: M31(P - 1) } };
+        assert_eq!(top.mul(top), karatsuba(top, top));
+    }
+
+    /// E1 and E2: the prepared multiply and the square against the Karatsuba
+    /// product, on every pattern of edge limbs and on random limbs.
+    #[test]
+    fn prepared_multiply_and_square_equal_the_karatsuba_product() {
+        let mut state = 0x2545_f491_4f6c_dd1du64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let edges = [0u32, 1, 2, P - 2, P - 1, P / 2, P / 2 + 1];
+        let mut limb = |i: usize| if i < 7 { edges[i] } else { (next() % u64::from(P)) as u32 };
+        for case in 0..60_000usize {
+            let pick = |k: usize| (case / 9usize.pow(k as u32)) % 9;
+            let mut value = |k: usize| QM31 {
+                c0: CM31 { a: M31(limb(pick(k))), b: M31(limb(pick(k + 1))) },
+                c1: CM31 { a: M31(limb(pick(k + 2))), b: M31(limb(pick(k + 3))) },
+            };
+            let (x, y) = (value(0), value(1));
+            assert_eq!(x.square(), karatsuba(x, x), "square case {case}");
+            let z = value(2);
+            assert_eq!(x.mul_add(y, z), karatsuba(x, y).add(z), "mul_add case {case}");
+            assert_eq!(PreparedQm31Multiplier::new(x).mul(y), karatsuba(x, y), "prepared case {case}");
+        }
+        let top = QM31 { c0: CM31 { a: M31(P - 1), b: M31(P - 1) }, c1: CM31 { a: M31(P - 1), b: M31(P - 1) } };
+        assert_eq!(top.square(), karatsuba(top, top));
+        assert_eq!(top.mul_add(top, top), karatsuba(top, top).add(top));
+        assert_eq!(PreparedQm31Multiplier::new(top).mul(top), karatsuba(top, top));
+    }
+}
+
+/// `CM31::inv` against its earlier body (`inv_with` with `M31::inv` passed by value): differential check.
+#[cfg(test)]
+mod cm31_inv_direct_call {
+    extern crate std;
+    use super::*;
+    use std::panic::catch_unwind;
+
+    /// The frozen body of `CM31::inv`: the base-field inversion passed by value to `inv_with`.
+    fn old_inv(x: CM31) -> CM31 {
+        x.inv_with(M31::inv)
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+
+    /// Same value, or the same panic message.
+    fn same(x: CM31) {
+        match (catch_unwind(|| x.inv()), catch_unwind(|| old_inv(x))) {
+            (Ok(a), Ok(b)) => assert_eq!(a, b, "{x:?}"),
+            (Err(a), Err(b)) => assert_eq!(payload(a), payload(b), "{x:?}"),
+            (a, b) => panic!("panic behaviour differs at {x:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[test]
+    fn vectors_edges_and_random() {
+        // the existing inverse test vectors (m31_inverse, m31_inverse_addition_chain_matches_fermat_pow, cm31_field_axioms)
+        let mut values = std::vec![0u32, 1, 2, 3, 12345, P / 2, P - 2, P - 1, 0x4000_0000, 123456789, 987654321, 555, 777777];
+        let mut state = 0x243f_6a88_85a3_08d3u64;
+        for _ in 0..64 {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            values.push((state % u64::from(P)) as u32);
+        }
+        for &a in &values {
+            for &b in &values {
+                same(CM31::new(M31(a), M31(b)));
+            }
+        }
+        for _ in 0..1 << 16 {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            same(CM31::new(M31((state % u64::from(P)) as u32), M31(((state >> 32) % u64::from(P)) as u32)));
+        }
+        // zero: both panic in M31::inv with "inverse of zero"
+        same(CM31::ZERO);
+    }
+
+    /// Exhaustive over the base line: (v, 0) and (0, v) for every nonzero v, so every nonzero M31 value goes through
+    /// M31::inv on both paths. Run in release: cargo test --release -p aspis-core --lib cm31_inv_direct_call -- --ignored
+    #[test]
+    #[ignore]
+    fn exhaustive_base_line() {
+        let threads: std::vec::Vec<_> = (0..4u32)
+            .map(|k| std::thread::spawn(move || {
+                let mut v = 1 + k;
+                while v < P {
+                    let x = M31(v);
+                    assert_eq!(CM31::new(x, M31::ZERO).inv(), old_inv(CM31::new(x, M31::ZERO)), "{v}");
+                    assert_eq!(CM31::new(M31::ZERO, x).inv(), old_inv(CM31::new(M31::ZERO, x)), "{v}");
+                    v += 4;
+                }
+            }))
+            .collect();
+        for t in threads { t.join().unwrap(); }
+    }
+}
+
+
+/// Differential tests of the three `QM31` kernels whose shift amount round 2a typed (`mul` under `fast-kmul`,
+/// `mul_add` under `lazy-horner`, `square` under `fast-square`; the closure `partial` is the only edited line)
+/// against their frozen bodies. Frozen source: commit bbda463e20c, crates/aspis-core/src/field.rs, lines 960-976
+/// (mul), 1000-1016 (mul_add), 1037-1052 (square): the feature-gated block between `{` and `}` of each method,
+/// kept verbatim; the only change is `self` -> `this` (the blocks became free functions) and the argument list.
+/// Run with `--features fast-kmul,lazy-horner,fast-square`; without a feature the corresponding test is absent
+/// (the edited code is then not compiled).
+#[cfg(all(test, any(feature = "fast-kmul", feature = "lazy-horner", feature = "fast-square")))]
+mod differential_qm31_shift_edits {
+    extern crate std;
+    use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    #[cfg(feature = "fast-kmul")]
+    #[inline(never)]
+    fn frozen_qm31_mul(this: QM31, rhs: QM31) -> QM31 {
+                const PP: u64 = (P as u64) * (P as u64);
+                let p = P as u64;
+                let (a, b, c, d) = (this.c0.a.0 as u64, this.c0.b.0 as u64, this.c1.a.0 as u64, this.c1.b.0 as u64);
+                let (e, f, g, h) = (rhs.c0.a.0 as u64, rhs.c0.b.0 as u64, rhs.c1.a.0 as u64, rhs.c1.b.0 as u64);
+                let partial = |x: u64| (x & p).wrapping_add(x >> 31);
+                let u = partial((c * g).wrapping_add(PP).wrapping_sub(d * h));
+                let v = partial((c * h).wrapping_add(d * g));
+                return QM31 {
+                    c0: CM31 {
+                        a: M31(reduce_u64((a * e).wrapping_add(PP).wrapping_sub(b * f).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v))),
+                        b: M31(reduce_u64((a * f).wrapping_add(b * e).wrapping_add(u).wrapping_add(2 * v))),
+                    },
+                    c1: CM31 {
+                        a: M31(reduce_u64((a * g).wrapping_add(c * e).wrapping_add(2 * PP).wrapping_sub(b * h).wrapping_sub(d * f))),
+                        b: M31(reduce_u64((a * h).wrapping_add(b * g).wrapping_add(c * f).wrapping_add(d * e))),
+                    },
+                };
+    }
+
+    #[cfg(feature = "lazy-horner")]
+    #[inline(never)]
+    fn frozen_qm31_mul_add(this: QM31, rhs: QM31, addend: QM31) -> QM31 {
+                const PP: u64 = (P as u64) * (P as u64);
+                let p = P as u64;
+                let (a, b, c, d) = (this.c0.a.0 as u64, this.c0.b.0 as u64, this.c1.a.0 as u64, this.c1.b.0 as u64);
+                let (e, f, g, h) = (rhs.c0.a.0 as u64, rhs.c0.b.0 as u64, rhs.c1.a.0 as u64, rhs.c1.b.0 as u64);
+                let partial = |x: u64| (x & p).wrapping_add(x >> 31);
+                let u = partial((c * g).wrapping_add(PP).wrapping_sub(d * h));
+                let v = partial((c * h).wrapping_add(d * g));
+                return QM31 {
+                    c0: CM31 {
+                        a: M31(reduce_u64((a * e).wrapping_add(PP).wrapping_sub(b * f).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v).wrapping_add(addend.c0.a.0 as u64))),
+                        b: M31(reduce_u64((a * f).wrapping_add(b * e).wrapping_add(u).wrapping_add(2 * v).wrapping_add(addend.c0.b.0 as u64))),
+                    },
+                    c1: CM31 {
+                        a: M31(reduce_u64((a * g).wrapping_add(c * e).wrapping_add(2 * PP).wrapping_sub(b * h).wrapping_sub(d * f).wrapping_add(addend.c1.a.0 as u64))),
+                        b: M31(reduce_u64((a * h).wrapping_add(b * g).wrapping_add(c * f).wrapping_add(d * e).wrapping_add(addend.c1.b.0 as u64))),
+                    },
+                };
+    }
+
+    #[cfg(feature = "fast-square")]
+    #[inline(never)]
+    fn frozen_qm31_square(this: QM31) -> QM31 {
+                const PP: u64 = (P as u64) * (P as u64);
+                let p = P as u64;
+                let (a, b, c, d) = (this.c0.a.0 as u64, this.c0.b.0 as u64, this.c1.a.0 as u64, this.c1.b.0 as u64);
+                let partial = |x: u64| (x & p).wrapping_add(x >> 31);
+                let u = partial((c * c).wrapping_add(PP).wrapping_sub(d * d));
+                let v = partial(2 * (c * d));
+                return QM31 {
+                    c0: CM31 {
+                        a: M31(reduce_u64((a * a).wrapping_add(PP).wrapping_sub(b * b).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v))),
+                        b: M31(reduce_u64((2 * (a * b)).wrapping_add(u).wrapping_add(2 * v))),
+                    },
+                    c1: CM31 {
+                        a: M31(reduce_u64((2 * (a * c)).wrapping_add(2 * PP).wrapping_sub(2 * (b * d)))),
+                        b: M31(reduce_u64(2 * (a * d) + 2 * (b * c))),
+                    },
+                };
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+    }
+
+    const EDGE: [u32; 8] = [0, 1, 2, P - 1, P - 2, 1 << 30, (1 << 30) - 1, (1 << 30) + 1];
+    /// Limbs outside the canonical range (the kernels' precondition is `< P`): both bodies must still agree,
+    /// by value when overflow checks are off and by panicking when they are on.
+    const WILD: [u32; 8] = [P, P + 1, 1 << 31, (1 << 31) + 1, u32::MAX, u32::MAX - 1, 0xdead_beef, 0x8000_0001];
+
+    fn q4(l: [u32; 4]) -> QM31 {
+        QM31 { c0: CM31 { a: M31(l[0]), b: M31(l[1]) }, c1: CM31 { a: M31(l[2]), b: M31(l[3]) } }
+    }
+    fn edge4(k: usize) -> [u32; 4] {
+        [EDGE[k & 7], EDGE[(k >> 3) & 7], EDGE[(k >> 6) & 7], EDGE[(k >> 9) & 7]]
+    }
+    fn random_canonical(rng: &mut Rng) -> QM31 {
+        let mut l = [0u32; 4];
+        for x in &mut l {
+            *x = (rng.next() % u64::from(P)) as u32;
+        }
+        q4(l)
+    }
+    fn random_wild(rng: &mut Rng) -> QM31 {
+        let mut l = [0u32; 4];
+        for x in &mut l {
+            *x = match rng.next() % 4 {
+                0 => WILD[(rng.next() % 8) as usize],
+                1 => EDGE[(rng.next() % 8) as usize],
+                2 => rng.next() as u32,
+                _ => (rng.next() % u64::from(P)) as u32,
+            };
+        }
+        q4(l)
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let _hook_guard = crate::differential_hook::LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// 0 = equal values, 1 = both panicked with the same message. Anything else fails.
+    fn same(new: impl FnOnce() -> QM31, old: impl FnOnce() -> QM31, what: &dyn core::fmt::Debug) -> usize {
+        match (catch_unwind(AssertUnwindSafe(new)), catch_unwind(AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                0
+            }
+            (Err(a), Err(b)) => {
+                assert_eq!(payload(a), payload(b), "{what:?}");
+                1
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[cfg(feature = "fast-kmul")]
+    #[test]
+    fn qm31_mul_matches_frozen() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a01_0000_0000_0001);
+        let (mut cases, mut equal, mut panicked) = (0usize, 0usize, 0usize);
+        quiet(|| {
+            let mut tally = |x: QM31, y: QM31| {
+                let r = same(|| std::hint::black_box(x).mul(std::hint::black_box(y)), || frozen_qm31_mul(std::hint::black_box(x), std::hint::black_box(y)), &(x, y));
+                cases += 1;
+                if r == 0 { equal += 1 } else { panicked += 1 }
+            };
+            // all 4096 x 4096 pairs of edge-limb operands
+            for i in 0..4096 {
+                for j in 0..4096 {
+                    tally(q4(edge4(i)), q4(edge4(j)));
+                }
+            }
+            for _ in 0..1 << 21 {
+                tally(random_canonical(&mut rng), random_canonical(&mut rng));
+            }
+            // outside the precondition: non-canonical limbs
+            for _ in 0..1 << 17 {
+                tally(random_wild(&mut rng), random_wild(&mut rng));
+            }
+            for w in WILD {
+                tally(q4([w; 4]), q4([w; 4]));
+                tally(q4([w, 0, 0, 0]), q4(edge4(2000)));
+            }
+        });
+        assert_eq!(cases, 4096 * 4096 + (1 << 21) + (1 << 17) + 16);
+        std::println!("differential_qm31_shift_edits::mul: {cases} cases (equal values {equal}, both panic {panicked}), {} ms", start.elapsed().as_millis());
+    }
+
+    #[cfg(feature = "lazy-horner")]
+    #[test]
+    fn qm31_mul_add_matches_frozen() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a01_0000_0000_0002);
+        let (mut cases, mut equal, mut panicked) = (0usize, 0usize, 0usize);
+        quiet(|| {
+            let mut tally = |x: QM31, y: QM31, z: QM31| {
+                let r = same(|| std::hint::black_box(x).mul_add(std::hint::black_box(y), std::hint::black_box(z)), || frozen_qm31_mul_add(std::hint::black_box(x), std::hint::black_box(y), std::hint::black_box(z)), &(x, y, z));
+                cases += 1;
+                if r == 0 { equal += 1 } else { panicked += 1 }
+            };
+            for i in 0..4096 {
+                for j in 0..4096 {
+                    // addend: an edge operand chosen by a mix of the pair index
+                    tally(q4(edge4(i)), q4(edge4(j)), q4(edge4((i * 31 + j * 17 + (i ^ j)) & 4095)));
+                }
+            }
+            for _ in 0..1 << 21 {
+                tally(random_canonical(&mut rng), random_canonical(&mut rng), random_canonical(&mut rng));
+            }
+            for _ in 0..1 << 17 {
+                tally(random_wild(&mut rng), random_wild(&mut rng), random_wild(&mut rng));
+            }
+            for w in WILD {
+                tally(q4([w; 4]), q4([w; 4]), q4([w; 4]));
+                tally(q4(edge4(5)), q4(edge4(77)), q4([w; 4]));
+            }
+        });
+        assert_eq!(cases, 4096 * 4096 + (1 << 21) + (1 << 17) + 16);
+        std::println!("differential_qm31_shift_edits::mul_add: {cases} cases (equal values {equal}, both panic {panicked}), {} ms", start.elapsed().as_millis());
+    }
+
+    #[cfg(feature = "fast-square")]
+    #[test]
+    fn qm31_square_matches_frozen() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a01_0000_0000_0003);
+        let (mut cases, mut equal, mut panicked) = (0usize, 0usize, 0usize);
+        quiet(|| {
+            let mut tally = |x: QM31| {
+                let r = same(|| std::hint::black_box(x).square(), || frozen_qm31_square(std::hint::black_box(x)), &x);
+                cases += 1;
+                if r == 0 { equal += 1 } else { panicked += 1 }
+            };
+            // all 8^4 edge-limb patterns (the four limbs of a QM31)
+            for i in 0..4096 {
+                tally(q4(edge4(i)));
+            }
+            for _ in 0..1 << 21 {
+                tally(random_canonical(&mut rng));
+            }
+            for _ in 0..1 << 17 {
+                tally(random_wild(&mut rng));
+            }
+            for w in WILD {
+                tally(q4([w; 4]));
+            }
+        });
+        assert_eq!(cases, 4096 + (1 << 21) + (1 << 17) + 8);
+        std::println!("differential_qm31_shift_edits::square: {cases} cases (equal values {equal}, both panic {panicked}), {} ms", start.elapsed().as_millis());
+    }
+}
+
+#[cfg(test)]
+mod r2h_from_le_bytes_differential {
+    //! Round 2h: `CM31::from_le_bytes` and `QM31::from_le_bytes` with each `?` on an Option written as a one-line
+    //! `match`. Each new body is compared with its body at cfcb11d3f2a, kept verbatim below: the same value, or a
+    //! panic with the same message in both (panic locations differ only because the copies sit here).
+    extern crate std;
+    use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    use std::string::String;
+    use std::vec::Vec;
+
+    /// `CM31::from_le_bytes` at cfcb11d3f2a (field.rs:410-422), verbatim.
+    fn frozen_cm31_from_le_bytes(bytes: &[u8]) -> Option<CM31> {
+        let a_bytes = match bytes[0..4].try_into() {
+            Ok(value) => value,
+            Err(_) => return None,
+        };
+        let a = M31::from_le_bytes(a_bytes)?;
+        let b_bytes = match bytes[4..8].try_into() {
+            Ok(value) => value,
+            Err(_) => return None,
+        };
+        let b = M31::from_le_bytes(b_bytes)?;
+        Some(CM31 { a, b })
+    }
+
+    /// `QM31::from_le_bytes` at cfcb11d3f2a (field.rs:1125-1129), verbatim: it calls the current `CM31::from_le_bytes`.
+    fn frozen_qm31_from_le_bytes(bytes: &[u8]) -> Option<QM31> {
+        let c0 = CM31::from_le_bytes(&bytes[0..8])?;
+        let c1 = CM31::from_le_bytes(&bytes[8..16])?;
+        Some(QM31 { c0, c1 })
+    }
+
+    /// The same body calling the frozen CM31 body: the whole decoder as it was at cfcb11d3f2a.
+    fn frozen_qm31_whole(bytes: &[u8]) -> Option<QM31> {
+        let c0 = frozen_cm31_from_le_bytes(&bytes[0..8])?;
+        let c1 = frozen_cm31_from_le_bytes(&bytes[8..16])?;
+        Some(QM31 { c0, c1 })
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<String>().cloned()).unwrap_or_default()
+    }
+
+    fn outcome<T>(f: impl FnOnce() -> Option<T>) -> Result<Option<T>, String> {
+        catch_unwind(AssertUnwindSafe(f)).map_err(payload)
+    }
+
+    /// Compares on one slice; returns whether the frozen body panicked.
+    fn same_cm31(bytes: &[u8]) -> bool {
+        let new = outcome(|| CM31::from_le_bytes(bytes));
+        let old = outcome(|| frozen_cm31_from_le_bytes(bytes));
+        assert_eq!(new, old, "CM31 on {bytes:?}");
+        old.is_err()
+    }
+
+    fn same_qm31(bytes: &[u8]) -> bool {
+        let new = outcome(|| QM31::from_le_bytes(bytes));
+        let old = outcome(|| frozen_qm31_from_le_bytes(bytes));
+        let whole = outcome(|| frozen_qm31_whole(bytes));
+        assert_eq!(new, old, "QM31 on {bytes:?}");
+        assert_eq!(new, whole, "QM31 (whole frozen decoder) on {bytes:?}");
+        old.is_err()
+    }
+
+    /// The boundary band: 0, 1, P-2..P+2 (P = 2^31-1, so 2^31-1 is P and 2^31 is P+1), 2^32-1.
+    const BAND: [u32; 8] = [0, 1, P - 2, P - 1, P, P + 1, P + 2, u32::MAX];
+
+    fn limbs(values: &[u32]) -> Vec<u8> {
+        values.iter().flat_map(|v| v.to_le_bytes()).collect()
+    }
+
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+        /// A limb: uniform u32, uniform canonical, or a band value.
+        fn limb(&mut self) -> u32 {
+            let r = self.next();
+            match r % 4 {
+                0 | 1 => (r >> 32) as u32,
+                2 => ((r >> 32) % u64::from(P)) as u32,
+                _ => BAND[((r >> 32) % 8) as usize],
+            }
+        }
+    }
+
+    #[test]
+    fn r2h_cm31_from_le_bytes_equals_frozen() {
+        let (mut cases, mut panics) = (0u64, 0u64);
+        // Band crossed over both limbs, at the callers' length (8) and with trailing bytes (9..=24).
+        for &a in &BAND {
+            for &b in &BAND {
+                let base = limbs(&[a, b]);
+                for extra in 0..=16usize {
+                    let mut bytes = base.clone();
+                    bytes.extend(core::iter::repeat(0xa5u8).take(extra));
+                    panics += same_cm31(&bytes) as u64;
+                    cases += 1;
+                }
+                // Short slices (0..=7 bytes): both panic, or both return None when the first limb is rejected.
+                for len in 0..8usize {
+                    panics += same_cm31(&base[..len]) as u64;
+                    cases += 1;
+                }
+            }
+        }
+        let band_cases = cases;
+        // Random sample at the callers' length.
+        let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+        for _ in 0..1_000_000u32 {
+            let bytes = limbs(&[rng.limb(), rng.limb()]);
+            panics += same_cm31(&bytes) as u64;
+            cases += 1;
+        }
+        // Random lengths 0..=24.
+        for _ in 0..100_000u32 {
+            let bytes = limbs(&[rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb()]);
+            let len = (rng.next() % 25) as usize;
+            panics += same_cm31(&bytes[..len]) as u64;
+            cases += 1;
+        }
+        std::println!("r2h CM31::from_le_bytes: {cases} cases ({band_cases} band and short-slice, 1000000 random at length 8, 100000 random lengths 0..=24), {panics} with both panicking");
+    }
+
+    #[test]
+    fn r2h_qm31_from_le_bytes_equals_frozen() {
+        let (mut cases, mut panics) = (0u64, 0u64);
+        // Band crossed over all four limbs at the callers' length (16).
+        for &a in &BAND {
+            for &b in &BAND {
+                for &c in &BAND {
+                    for &d in &BAND {
+                        let bytes = limbs(&[a, b, c, d]);
+                        panics += same_qm31(&bytes) as u64;
+                        cases += 1;
+                        // Short slices: every length 0..=15 for the band of the first two limbs (below).
+                        if c == 0 && d == 0 {
+                            for len in 0..16usize {
+                                panics += same_qm31(&bytes[..len]) as u64;
+                                cases += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Short slices with the second component's limbs over the band too (lengths 8..=15).
+        for &a in &[0u32, P - 1, P] {
+            for &c in &BAND {
+                for &d in &BAND {
+                    let bytes = limbs(&[a, 1, c, d]);
+                    for len in 8..16usize {
+                        panics += same_qm31(&bytes[..len]) as u64;
+                        cases += 1;
+                    }
+                }
+            }
+        }
+        // Trailing bytes (17..=40).
+        for &a in &BAND {
+            for &d in &BAND {
+                let mut bytes = limbs(&[a, 2, 3, d]);
+                bytes.extend(core::iter::repeat(0x5au8).take(24));
+                for len in 17..=40usize {
+                    panics += same_qm31(&bytes[..len]) as u64;
+                    cases += 1;
+                }
+            }
+        }
+        let band_cases = cases;
+        let mut rng = Rng(0xd1b5_4a32_d192_ed03);
+        for _ in 0..1_000_000u32 {
+            let bytes = limbs(&[rng.limb(), rng.limb(), rng.limb(), rng.limb()]);
+            panics += same_qm31(&bytes) as u64;
+            cases += 1;
+        }
+        for _ in 0..100_000u32 {
+            let bytes = limbs(&[rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb()]);
+            let len = (rng.next() % 41) as usize;
+            panics += same_qm31(&bytes[..len]) as u64;
+            cases += 1;
+        }
+        std::println!("r2h QM31::from_le_bytes: {cases} cases ({band_cases} band, short-slice and trailing, 1000000 random at length 16, 100000 random lengths 0..=40), {panics} with both panicking");
+    }
+}
+
+/// pv-aspis-r3c: `M31::pow` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_m31_pow {
+    use super::*;
+
+    fn pow_pinned(this: M31, mut exp: u64) -> M31 {
+        let mut base = this;
+        let mut acc = M31::ONE;
+        while exp > 0 {
+            if exp & 1 == 1 {
+                acc = acc.mul(base);
+            }
+            base = base.mul(base);
+            exp >>= 1;
+        }
+        acc
+    }
+
+    #[test]
+    fn pv_aspis_r3c_m31_pow_matches_pinned() {
+        let exps = [0u64, 1, 2, 3, 31, 32, 63, 64, u64::from(P - 2), u64::from(P - 1), u64::from(P), u64::from(u32::MAX), 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX];
+        let bases = [0u32, 1, 2, 3, P - 2, P - 1, 0x1234_5678 % P];
+        for b in bases {
+            for e in exps {
+                assert_eq!(M31(b).pow(e), pow_pinned(M31(b), e), "{b} {e}");
+            }
+        }
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        for _ in 0..4096 {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            let b = M31(((state >> 33) % u64::from(P)) as u32);
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            assert_eq!(b.pow(state), pow_pinned(b, state), "{b:?} {state}");
+        }
+    }
+}
+
+/// pv-aspis-r3c: `CM31::pow` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_cm31_pow {
+    use super::*;
+
+    fn pow_pinned(this: CM31, mut exp: u64) -> CM31 {
+        let mut base = this;
+        let mut acc = CM31::ONE;
+        while exp > 0 {
+            if exp & 1 == 1 {
+                acc = acc.mul(base);
+            }
+            base = base.square();
+            exp >>= 1;
+        }
+        acc
+    }
+
+    #[test]
+    fn pv_aspis_r3c_cm31_pow_matches_pinned() {
+        let exps = [0u64, 1, 2, 3, 31, 32, 63, 64, u64::from(P - 2), u64::from(P), u64::from(u32::MAX), 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX];
+        let coords = [0u32, 1, 2, P - 1];
+        for a in coords {
+            for b in coords {
+                for e in exps {
+                    let x = CM31::new(M31(a), M31(b));
+                    assert_eq!(x.pow(e), pow_pinned(x, e), "{a} {b} {e}");
+                }
+            }
+        }
+        let mut state = 0x243f_6a88_85a3_08d3u64;
+        let mut next = || {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            state
+        };
+        for _ in 0..4096 {
+            let x = CM31::new(M31(((next() >> 33) % u64::from(P)) as u32), M31(((next() >> 33) % u64::from(P)) as u32));
+            let e = next();
+            assert_eq!(x.pow(e), pow_pinned(x, e), "{x:?} {e}");
+        }
+    }
+}
+
+/// pv-aspis-r3c: `QM31::pow` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_qm31_pow {
+    use super::*;
+
+    fn pow_pinned(this: QM31, mut exp: u64) -> QM31 {
+        let mut base = this;
+        let mut acc = QM31::ONE;
+        while exp > 0 {
+            if exp & 1 == 1 {
+                acc = acc.mul(base);
+            }
+            base = base.square();
+            exp >>= 1;
+        }
+        acc
+    }
+
+    #[test]
+    fn pv_aspis_r3c_qm31_pow_matches_pinned() {
+        let exps = [0u64, 1, 2, 3, 31, 32, 63, 64, u64::from(P - 2), u64::from(P), u64::from(u32::MAX), 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX];
+        let mut state = 0x1319_8a2e_0370_7344u64;
+        let mut next = || {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            M31(((state >> 33) % u64::from(P)) as u32)
+        };
+        let edge = [M31::ZERO, M31::ONE, M31(P - 1)];
+        for a in edge {
+            for b in edge {
+                for e in exps {
+                    let x = QM31::from_cm31(CM31::new(a, b));
+                    assert_eq!(x.pow(e), pow_pinned(x, e), "{a:?} {b:?} {e}");
+                    let y = QM31 { c0: CM31::new(b, a), c1: CM31::new(a, b) };
+                    assert_eq!(y.pow(e), pow_pinned(y, e), "{a:?} {b:?} {e}");
+                }
+            }
+        }
+        for i in 0..2048u64 {
+            let x = QM31 { c0: CM31::new(next(), next()), c1: CM31::new(next(), next()) };
+            let e = u64::from(next().0) << 32 | u64::from(next().0) | (i << 62);
+            assert_eq!(x.pow(e), pow_pinned(x, e), "{x:?} {e}");
+        }
+    }
 }

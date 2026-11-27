@@ -119,11 +119,11 @@ fn append_digest(output: &mut Vec<M31>, digest: &Digest) {
 }
 
 pub fn derive_owner_key(nullifier_key: &Digest) -> Digest {
-    derive_owner_key_with(nullifier_key, &mut hash_fields)
+    hash_fields(DOMAIN_OWNER_KEY, nullifier_key)
 }
 
 pub fn derive_nullifier(nullifier_key: &Digest, salt: &Digest) -> Digest {
-    derive_nullifier_with(nullifier_key, salt, &mut hash_fields)
+    let mut input = Vec::with_capacity(16); append_digest(&mut input, nullifier_key); append_digest(&mut input, salt); hash_fields(DOMAIN_NULLIFIER, &input)
 }
 
 fn derive_owner_key_with<H>(nullifier_key: &Digest, hash: &mut H) -> Digest
@@ -144,7 +144,47 @@ where
 }
 
 pub fn note_commitment(owner_key: &Digest, value: u32, asset_id: M31, salt: &Digest) -> Digest {
-    note_commitment_with(owner_key, value, asset_id, salt, &mut hash_fields)
+    // The body of `note_commitment_with` with `hash_fields` called directly; the translator
+    // rejects the function item passed as an `FnMut` value. `note_commitment_with` stays for the traced caller.
+    debug_assert!(value < P);
+    let mut input = Vec::with_capacity(18);
+    append_digest(&mut input, owner_key);
+    input.push(M31(value));
+    input.push(asset_id);
+    append_digest(&mut input, salt);
+    hash_fields(DOMAIN_NOTE, &input)
+}
+
+#[cfg(test)]
+mod x2b_note_commitment_differential {
+    use super::*;
+
+    /// The frozen body of `note_commitment` (commit 3d700effcabe), kept for comparison.
+    fn frozen_note_commitment(owner_key: &Digest, value: u32, asset_id: M31, salt: &Digest) -> Digest {
+        note_commitment_with(owner_key, value, asset_id, salt, &mut hash_fields)
+    }
+
+    fn next(state: &mut u64) -> u32 {
+        *state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((*state >> 33) as u32) % P
+    }
+
+    #[test]
+    fn same_result_as_frozen_body() {
+        let mut state = 0x0c0f_fee_u64;
+        let edge = [0u32, 1, P - 1];
+        for round in 0..300 {
+            let mut owner = [M31(0); crate::poseidon2::DIGEST_ELEMS];
+            let mut salt = [M31(0); crate::poseidon2::DIGEST_ELEMS];
+            for i in 0..crate::poseidon2::DIGEST_ELEMS {
+                owner[i] = M31(next(&mut state));
+                salt[i] = M31(next(&mut state));
+            }
+            let value = if round < 3 { edge[round] } else { next(&mut state) };
+            let asset = M31(if round < 3 { edge[2 - round] } else { next(&mut state) });
+            assert_eq!(note_commitment(&owner, value, asset, &salt), frozen_note_commitment(&owner, value, asset, &salt));
+        }
+    }
 }
 
 fn note_commitment_with<H>(
@@ -654,3 +694,33 @@ mod tests {
 #[cfg(any(kani, aeneas_ref))]
 #[path = "../../../tools/r1-builder-reference/nullifier.rs"]
 mod nullifier_reference;
+
+#[cfg(test)]
+pub fn derive_owner_key_pinned(nullifier_key: &Digest) -> Digest {
+    derive_owner_key_with(nullifier_key, &mut hash_fields)
+}
+#[cfg(test)]
+pub fn derive_nullifier_pinned(nullifier_key: &Digest, salt: &Digest) -> Digest {
+    derive_nullifier_with(nullifier_key, salt, &mut hash_fields)
+}
+#[cfg(test)]
+#[test]
+fn cemit2_spend_differential() {
+    use std::panic::catch_unwind;
+    let edges = [0, 1, aspis_core::field::P - 1, aspis_core::field::P, u32::MAX];
+    for raw in edges {
+        let key = [M31(raw); 8];
+        assert_eq!(catch_unwind(|| derive_owner_key(&key)).map_err(|_| ()), catch_unwind(|| derive_owner_key_pinned(&key)).map_err(|_| ()));
+        for salt_raw in edges {
+            let salt = [M31(salt_raw); 8];
+            assert_eq!(catch_unwind(|| derive_nullifier(&key, &salt)).map_err(|_| ()), catch_unwind(|| derive_nullifier_pinned(&key, &salt)).map_err(|_| ()));
+        }
+    }
+    let mut seed = 7u32;
+    for i in 0..128 {
+        let key = core::array::from_fn(|_| { seed = seed.wrapping_mul(1664525).wrapping_add(1013904223); M31(seed % aspis_core::field::P) });
+        let salt = if i == 0 { [M31::ZERO; 8] } else { core::array::from_fn(|j| M31((seed ^ j as u32) % aspis_core::field::P)) };
+        assert_eq!(derive_owner_key(&key), derive_owner_key_pinned(&key));
+        assert_eq!(derive_nullifier(&key, &salt), derive_nullifier_pinned(&key, &salt));
+    }
+}

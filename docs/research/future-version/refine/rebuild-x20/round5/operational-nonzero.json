@@ -1,0 +1,101 @@
+[
+  {
+    "command": "ssh ... cat W/x20/LEAD-NOTES.md",
+    "exit": 1,
+    "stderr": "cat: OFFLOADS/future-version-20261111/x20/LEAD-NOTES.md: No such file or directory\n",
+    "resolution": "Read the actual retained lane LEAD-NOTES.md; no source or compiler change."
+  },
+  {
+    "command": "python3 -I /tmp/rebuild-x20-round5-plan.py (initial source classifier)",
+    "exit": 1,
+    "stderr": "Traceback (most recent call last):\n  File \"/tmp/rebuild-x20-round5-plan.py\", line 58, in <module>\n    assert not missing,missing\nAssertionError: [['bound', 'Aesop'], ['unbound', 'Aesop']]\n",
+    "resolution": "Recognized Aesop as the pinned upstream package, not a missing committed model module; no Lean source change."
+  },
+  {
+    "command": "git show HEAD:evidence/aspis-extraction-20261112/x19-pkg/packaged/AspisX1/FunsExternal.lean",
+    "exit": 128,
+    "stderr": "fatal: path 'evidence/aspis-extraction-20261112/x19-pkg/packaged/AspisX1/FunsExternal.lean' does not exist in 'HEAD'\n",
+    "resolution": "Read packaged/src/AspisX1/FunsExternal.lean and the accepted X20 committed source path."
+  },
+  {
+    "command": "cat docs/research/future-version/refine/rebuild-x20/round3/range-current.lean.txt 2>/dev/null || true",
+    "exit": "cat component: 1; shell command: 0",
+    "stderr": "",
+    "resolution": "Discovery typo: actual retained file is range.lean.txt. The diagnostic was suppressed, so this command supplies no evidence."
+  },
+  {
+    "command": "python3 -I .../round5/prepare-external-audit.py (initial block parser)",
+    "exit": 1,
+    "stderr": "Traceback (most recent call last):\n  File \"OWNER_HOME/ZK/.worktrees/rebuild-x20/docs/research/future-version/refine/rebuild-x20/round5/prepare-external-audit.py\", line 20, in <module>\n    packed=H/f'x20/joint/src/{\"AspisShared\" if shared else ns}/{mod}.lean';oldblock,oldline,oldstart=block(txt,name);newblock,newline,newstart=block(packed.read_text(),name)\n                                                                                                     ^^^^^^^^^^^^^^^\n  File \"OWNER_HOME/ZK/.worktrees/rebuild-x20/docs/research/future-version/refine/rebuild-x20/round5/prepare-external-audit.py\", line 10, in block\n    m=re.search(r'^axiom '+re.escape(name)+r'(?=\\s|$)',s,re.M);assert m,name\n                                                               ^^^^^^^^^^^^^\nAssertionError: core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next\n",
+    "resolution": "Parser accepts whitespace/newlines after axiom; all 119 unchanged declaration blocks then match. No external source changed."
+  },
+  {
+    "command": "python3 heredoc modifying the queued axiom inspector (first edit)",
+    "exit": "Python component: 1; shell command: 0",
+    "stderr": "  File \"<stdin>\", line 21\n    logInfo m!\"ROUND5_AXIOMS {row.compress}\"\"\"\")\n                                              ^\nSyntaxError: unterminated string literal (detected at line 21)\n",
+    "resolution": "Used apply_patch to update the inspector; no inspector compile had launched and no proof source changed."
+  },
+  {
+    "command": "Python trust-row collection (initial family-wide filter)",
+    "exit": 1,
+    "stdout": "verifier 6\npool 6\n",
+    "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 9, in <module>\nAssertionError\n",
+    "resolution": "CoreArraySliceOps is a six-row family; selected the exact slice/array eq item by its full first TSV field. All retained bytes are unchanged."
+  },
+  {
+    "command": "cat docs/research/future-version/lean/refine/bind/AspisR33ConstantWalk.lean",
+    "exit": "cat component: 1; shell command: 0",
+    "stderr": "cat: docs/research/future-version/lean/refine/bind/AspisR33ConstantWalk.lean: No such file or directory\n",
+    "resolution": "Read the staged byte-identical source, selected by the committed source plan."
+  },
+  {
+    "command": "ssh ... unshare -Ur true",
+    "exit": 1,
+    "stderr": "unshare: write failed /proc/self/uid_map: Operation not permitted\n",
+    "resolution": "No namespace redirection used. Linux Landlock ABI 4 confines writes without modifying or redirecting source paths. Positive/negative lane-only fixtures passed."
+  },
+  {
+    "command": "ps -Ao pid,etime,stat,args | rg '[s]sh -o BatchMode=yes BUILD_USER@BUILD_HOST python3 -I -'",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "resolution": "Read-only process probe found no matching poll process after the delayed SSH completed with exit 0. No compile or process was stopped."
+  },
+  {
+    "command": "python3 -I W/p0/rebuild-x20/round5/audit-axioms.py (metadata setup, version 9)",
+    "exit": 1,
+    "stderr": "Traceback (most recent call last):\n  File \"OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/audit-axioms.py\", line 23, in <module>\n    names=sorted(set(m[1] for m in pat.finditer(r['receipt'].get('stdout.log',''))))\n                                                ~^^^^^^^^^^^\nKeyError: 'receipt'\n",
+    "resolution": "Use an empty stdout for reused-object rows, which have no fresh compiler receipt. The collector failed before launching any Lean audit; proof sources and compile evidence were unchanged."
+  },
+  {
+    "command": "python3 -I W/p0/rebuild-x20/round5/audit-axioms.py (version 10; after first focused inspector exit 1)",
+    "exit": 1,
+    "stderr": "Traceback (most recent call last):\n  File \"OFFLOADS/future-version-20261111/p0/rebuild-x20/round5/audit-axioms.py\", line 73, in <module>\n    if rc:raise RuntimeError('axiom inspector failed; no proof/source adaptation')\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: axiom inspector failed; no proof/source adaptation\n",
+    "resolution": "The focused inspector could not import a legacy proof module in new module mode. Its complete Lean exit-1 receipt/source is in axiom-inspector-failures.json.gz; the failed audit root was moved to quarantine. Only the inspector import mode was corrected, with no change to any replayed theorem source."
+  },
+  {
+    "command": "Python literal external-type comparison against the retained X19 display strings (first pass)",
+    "exit": 1,
+    "stdout": "verified program entries 119 unique packaged names 113 failures [('pool', 'core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next')]\nverifier 45 domain unique True range unique True\npool 74 domain unique True range unique True\n",
+    "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 12, in <module>\nAssertionError: [('pool', 'core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next')]\n",
+    "resolution": "One original display is one line and its qualified counterpart wraps after the binder. Preserve both original strings and obtain fresh raw/packaged type displays with an explicit identical rendering width; do not change the namespace-only equality predicate or any theorem source."
+  },
+  {
+    "command": "python3 -I .../round5/delta/extract-baselines.py (first balanced-universe parser)",
+    "exit": 1,
+    "error": "AssertionError: ```\n\nStatus: target not yet established.\n\n## Complete occupancy accumulation consumer\n\nSource-to-model refinement of add_occupancy_lanes: the exact input/output occupancy row constants",
+    "resolution": "Rejected a malformed Markdown regex span. Preserve the rejected original display and parse actual balanced constant occurrences; no proof source change."
+  },
+  {
+    "command": "python3 -I .../round5/compare-axioms.py (after that extractor failure)",
+    "exit": 1,
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: 'docs/research/future-version/refine/rebuild-x20/round5/landing-axioms-final.json.gz'",
+    "resolution": "The prior baseline file had been retained as landing-axioms-final-before-universe-parser.json.gz. Regenerated the corrected evidence corpus before comparison; no Lean compile/replay."
+  },
+  {
+    "command": "git diff --cached --check",
+    "exit": 2,
+    "stdout": "docs/research/future-version/refine/rebuild-x20/rename-candidates/sliceArrayEq.diff:10: trailing whitespace.\n+ \n",
+    "resolution": "The unified-diff context marker on a blank original line is one required space. Preserve the evidence bytes; run the text whitespace check excluding this exact diff artifact."
+  }
+]

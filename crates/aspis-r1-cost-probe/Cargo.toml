@@ -10,9 +10,49 @@ description = "UNPROVED R1 COST PROBE, isolated P2 experiments"
 # binary-multiproof format (fixed length 57,607 bytes), which is defined only
 # over private leaf salts; the default build therefore carries them.
 default = ["private-leaf-salts"]
-detail-phases = []
-# Existing exact terminal kernels from the selected V7/R117 bundle.
-# This changes arithmetic evaluation only; the isolated R1 protocol is unproved.
+# The observer (a function pointer) is carried by the one-transaction functions only with this feature.
+phase-observer = []
+detail-phases = ["phase-observer"]
+# Native builds of this crate with the deployed Aspis settings (tools and tests):
+# `--features aspis`, or `prover aspis` with the prover.
+aspis = [
+    "optimized-terminal",
+    "program-build",
+    "validated-decode",
+    "merkle-single-pass",
+    "tight-base",
+    "tight-weights",
+    "lazy-boundary",
+    "final-pair-expansion",
+    "merkle-in-place",
+    "fold-shared",
+    "aspis-core/fast-kmul",
+    "aspis-core/fast-prepared",
+    "aspis-core/fast-square",
+    "lazy-horner",
+]
+# Semantic records already checked canonical are decoded without checking again.
+validated-decode = []
+# One Merkle traversal per tree, counting nodes while verifying.
+merkle-single-pass = []
+# Base-lane kernel of the batched first fold reading limbs once.
+tight-base = []
+# Query weight accumulation through the same limb-wise kernel.
+tight-weights = []
+# Semantic boundary sum with one reduction per limb.
+lazy-boundary = []
+# Query weight extension of the final sumcheck expanded in pairs.
+final-pair-expansion = []
+# Merkle parents written straight into the next level's buffer.
+merkle-in-place = ["merkle-single-pass"]
+# Second fold with the edge products shared between the two sums.
+fold-shared = []
+# Selects the Aspis `semantic_value` and turns on the single-reduction
+# multiply-add of aspis-core. Builds of this crate name this feature, not
+# `aspis-core/lazy-horner` alone.
+lazy-horner = ["aspis-core/lazy-horner"]
+# Exact terminal kernels of the pair-forest statement, part of the deployed `aspis` build.
+# This changes arithmetic evaluation only; nothing about the verifier is proved yet.
 optimized-terminal = [
     "aspis-statement/pool-v1-pair-forest-packed-digest-selector-tensor-audit",
     "aspis-statement/pool-v1-pair-forest-binary-copy-weights-audit",
@@ -25,6 +65,10 @@ optimized-terminal = [
     "aspis-statement/pool-v1-pair-forest-active-mask-basis-audit",
 ]
 prover = ["private-leaf-salts", "dep:aspis-prover", "dep:serde_json", "dep:sha2"]
+# Records verifier intermediate values in a thread-local for the privacy harness's auxiliary-trace comparison.
+# Not enabled by `prover` or `r1p-check`: a release client keeps no such record, and the translated client
+# compiles the empty branch of `trace::value`.
+trace = ["prover"]
 private-leaf-salts = []
 # LOG D38.3: the prover-side P_R1 check (extracted C3 checker via the z4 probe
 # library) and the capped retry loop; requires private leaf salts.
@@ -46,6 +90,10 @@ serde_json = { workspace = true, optional = true }
 sha2 = { workspace = true, optional = true }
 aspis-z4b-probe = { path = "../../docs/research/v8-r0-zk-20261009/z4", optional = true }
 getrandom = { workspace = true, optional = true }
+
+[dev-dependencies]
+# Real SHA-256 for the one-transaction verifier tests on saved proofs.
+sha2 = { workspace = true }
 
 # Historical S1 tool: reads saved eight-way fixtures with the eight-way
 # verifier and the host prover, a combination the adopted tree forbids
@@ -70,7 +118,7 @@ required-features = ["prover"]
 # adopted tree for the same reason as proof_size_s1.
 [[example]]
 name = "native_gate"
-required-features = ["prover", "audit-eight-way"]
+required-features = ["prover", "audit-eight-way", "trace"]
 
 [[example]]
 name = "masked_fixture_gate"
@@ -78,7 +126,7 @@ required-features = ["prover"]
 
 [[example]]
 name = "authenticated_tx2_gate"
-required-features = ["prover"]
+required-features = ["prover", "trace"]
 
 [[example]]
 name = "secure_attempt_gate"

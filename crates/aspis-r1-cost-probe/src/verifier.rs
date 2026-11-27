@@ -37,7 +37,7 @@ pub struct View<'a> {
     pub final_message:&'a[u8],pub query_bytes:&'a[u8],
 }
 fn echeck(b:&[u8],k:bool)->Result<(),Error> {
-    for c in b.chunks_exact(32) {let x=E::from_le_bytes(c).ok_or(Error::Parse)?;if k&&x.c1()!=K::ZERO {return Err(Error::Parse);}}
+    for c in b.chunks_exact(32) {let Some(x)=E::from_le_bytes(c) else {return Err(Error::Parse)};if k&&x.c1()!=K::ZERO {return Err(Error::Parse);}}
     Ok(())
 }
 impl<'a> View<'a> {
@@ -50,23 +50,40 @@ pub struct Prepared {
     pub variant:Variant,pub roots:[[u8;32];2],pub gamma:E,pub kappa:E,pub alpha:[E;2],pub rho:K,
     pub queries:[u32;22],pub semantic_alpha:[K;10],pub z:[SecureCirclePoint;2],pub claim:E,pub state:[u8;32],
 }
+fn prepared_claim_sum(k:[E;7],parts:[E;7])->E {
+        let mut claim=E::ZERO;
+        for i in 0..7 {crate::trace::value(14,i,parts[i]);claim=claim.add(k[i].mul(parts[i]));}
+        crate::trace::value(14,7,claim);
+        claim
+}
+fn prepared_claim_dot<H:Digest32>(sem:&crate::r1_semantic::Verified<H>,y1:&[u8],g:&[E;29],point:usize)->Result<E,Error> {
+    let mut dot=crate::fast_pairing::EbyKDot::new();
+    for l in 0..29 {
+        let scalar=match point {0..=2=>sem.claims[point][l],3=>sem.extra[l],4=>sem.before_z1[l],_=>field(y1,l).c0()};
+        dot.push(g[l],scalar).map_err(|_|Error::Parse)?;
+    }
+    Ok(dot.finish())
+}
 fn prepared_claim<H:Digest32>(sem:&crate::r1_semantic::Verified<H>,y1:&[u8],inactive:E,g:&[E;29],kappa:E)->Result<E,Error> {
         let k=powers::<7>(kappa);
         let mut parts=[E::ZERO;7];parts[0]=inactive;
         for point in 0..6 {
-            let mut dot=crate::fast_pairing::EbyKDot::new();
-            for l in 0..29 {
-                let scalar=match point {0..=2=>sem.claims[point][l],3=>sem.extra[l],4=>sem.before_z1[l],_=>field(y1,l).c0()};
-                dot.push(g[l],scalar).map_err(|_|Error::Parse)?;
-            }
-            parts[point+1]=dot.finish();
+            parts[point+1]=prepared_claim_dot(sem,y1,g,point)?;
         }
-        let mut claim=E::ZERO;
-        for i in 0..7 {crate::trace::value(14,i,parts[i]);claim=claim.add(k[i].mul(parts[i]));}
-        crate::trace::value(14,7,claim);
-        Ok(claim)
+        Ok(prepared_claim_sum(k,parts))
 }
 
+/// The second folding challenge: with two folds, row 30 over the folded root followed by the second round
+/// message; with one fold, zero and no transcript row.
+#[inline(never)]
+fn second_alpha<H:Digest32>(t:&mut Transcript<H>,v:&View<'_>)->E {
+    if v.variant.folds()==2 {
+        let mut bytes=Vec::with_capacity(32+224);bytes.extend_from_slice(v.folded_root.unwrap());bytes.extend_from_slice(v.round1);
+        t.scalar(30,&bytes,false)
+    } else {
+        E::ZERO
+    }
+}
 impl Prepared {
     #[inline(never)]
     pub fn new<H:Digest32>(sem:&crate::r1_semantic::Verified<H>,v:&View<'_>,hash:H,g:&mut [E;29])->Result<Box<Self>,Error> {
@@ -74,12 +91,8 @@ impl Prepared {
         let gamma=t.scalar(27,v.y1,true);
         let kappa=t.scalar(28,&v.inactive.to_le_bytes(),false);
         let alpha0=t.scalar(29,v.round0,false);
-        let (alpha,row)=if v.variant.folds()==2 {
-            let mut bytes=Vec::with_capacity(32+224);bytes.extend_from_slice(v.folded_root.unwrap());bytes.extend_from_slice(v.round1);
-            ([alpha0,t.scalar(30,&bytes,false)],31)
-        } else {
-            ([alpha0,E::ZERO],30)
-        };
+        let alpha=[alpha0,second_alpha(&mut t,v)];
+        let row:u8=if v.variant.folds()==2 {31} else {30};
         let queries=t.queries(row,v.final_message)?;
         let rho=t.scalar_k(row+1,&[]);
         // Reuse this caller-owned scratch array in tx1; it is never serialized.
@@ -144,6 +157,34 @@ fn batch_prefix_products(flat:&[M31])->(Vec<M31>,M31) {
     (prefixes,product)
 }
 
+/// The backward pass of the batch inversion: entry `i` is the inverse of `flat[i]`, from the inverse of the product
+/// of all entries and the prefix products.
+#[inline(always)]
+fn batch_suffix_inverses(flat:&[M31],prefixes:&[M31],product:M31)->Vec<M31> {
+    let mut suffix_inverse=product.inv();
+    let mut flat_inverse=Vec::with_capacity(flat.len());
+    flat_inverse.resize(flat.len(),M31::ZERO);
+    let mut i=flat.len();
+    while i>0 {
+        i-=1;
+        flat_inverse[i]=suffix_inverse.mul(prefixes[i]);
+        suffix_inverse=suffix_inverse.mul(flat[i]);
+    }
+    flat_inverse
+}
+
+/// The five inverses of each query, in query order, taken from the flat vector.
+#[inline(always)]
+fn group_inverses(flat_inverse:&[M31],count:usize)->Vec<[M31;5]> {
+    let mut inverses=Vec::with_capacity(count);
+    let mut i=0;
+    while i<count {
+        inverses.push([flat_inverse[5*i],flat_inverse[5*i+1],flat_inverse[5*i+2],flat_inverse[5*i+3],flat_inverse[5*i+4]]);
+        i+=1;
+    }
+    inverses
+}
+
 impl QueryGeometry {
     fn for_range(queries:&[u32;22],start:usize,end:usize)->Result<Self,Error> {
         if start>end||end>queries.len(){return Err(Error::Query);}
@@ -157,7 +198,7 @@ impl QueryGeometry {
             let line_y=crate::fast_domain::line_node(domain::FibreIndex::new(u/4*4+3).map_err(|_|Error::Query)?);
             let line_z=line_x.mul(line_x).double().sub(M31::ONE);
             let values=[circle_x,circle_y,line_x,line_y,line_z];
-            if values.iter().any(|x|*x==M31::ZERO){return Err(Error::Query);}
+            if circle_x==M31::ZERO||circle_y==M31::ZERO||line_x==M31::ZERO||line_y==M31::ZERO||line_z==M31::ZERO {return Err(Error::Query);}
             flat.extend_from_slice(&values);
             line_z_values.push(line_z);
         }
@@ -165,6 +206,18 @@ impl QueryGeometry {
         // Standard prefix-product/backward batch inversion. The only `inv`
         // in this routine is applied to the product of all nonzero entries.
         let (prefixes,product)=batch_prefix_products(&flat);
+        let flat_inverse=batch_suffix_inverses(&flat,&prefixes,product);
+        let inverses=group_inverses(&flat_inverse,line_z_values.len());
+        Ok(Self{start,inverses,line_z:line_z_values})
+    }
+    #[inline(always)]
+    fn for_query(&self,index:usize)->&[M31;5] {&self.inverses[index-self.start]}
+}
+#[cfg(test)]
+mod for_range_tests {
+    use super::*;
+    /// The pinned backward pass of `for_range` (reversed range iterator), verbatim, as the oracle.
+    fn backward_pinned(flat:&[M31],prefixes:&[M31],product:M31)->Vec<M31> {
         let mut suffix_inverse=product.inv();
         let mut flat_inverse=Vec::with_capacity(flat.len());
         flat_inverse.resize(flat.len(),M31::ZERO);
@@ -172,11 +225,32 @@ impl QueryGeometry {
             flat_inverse[i]=suffix_inverse.mul(prefixes[i]);
             suffix_inverse=suffix_inverse.mul(flat[i]);
         }
-        let inverses=(0..line_z_values.len()).map(|i|core::array::from_fn(|j|flat_inverse[5*i+j])).collect();
-        Ok(Self{start,inverses,line_z:line_z_values})
+        flat_inverse
     }
-    #[inline(always)]
-    fn for_query(&self,index:usize)->&[M31;5] {&self.inverses[index-self.start]}
+    #[test]
+    fn for_range_inverses_equal_the_pinned_backward_pass() {
+        let mut state=0x9e37_79b9_7f4a_7c15u64;
+        for case in 0..200 {
+            let mut queries=[0u32;22];
+            for q in queries.iter_mut() {state^=state<<13;state^=state>>7;state^=state<<17;*q=(state%(1<<18)) as u32;}
+            for (start,end) in [(0usize,22usize),(0,10),(10,22),(5,5)] {
+                let g=match QueryGeometry::for_range(&queries,start,end) {Ok(g)=>g,Err(_)=>continue};
+                let mut flat=Vec::new();
+                for &query in &queries[start..end] {
+                    let u=query as usize;
+                    let domain::Point{x,y}=crate::fast_domain::fibre_point(domain::FibreIndex::new(u).unwrap());
+                    let lx=crate::fast_domain::line_node(domain::FibreIndex::new(u/4*4).unwrap());
+                    let ly=crate::fast_domain::line_node(domain::FibreIndex::new(u/4*4+3).unwrap());
+                    flat.extend_from_slice(&[x,y,lx,ly,lx.mul(lx).double().sub(M31::ONE)]);
+                }
+                if flat.is_empty() {assert!(g.inverses.is_empty());continue;}
+                let (prefixes,product)=batch_prefix_products(&flat);
+                let expect=backward_pinned(&flat,&prefixes,product);
+                assert_eq!(g.inverses.len(),end-start);
+                for i in 0..g.inverses.len() {for j in 0..5 {assert_eq!(g.inverses[i][j],expect[5*i+j],"case {case}");}}
+            }
+        }
+    }
 }
 #[inline(always)]
 fn circle_fold_with_inverses(alpha:E,a:[E;4],inverse:&[M31;5])->E {
@@ -220,10 +294,10 @@ impl BatchedWeights {
     }
 
     fn value(&self,index:usize)->K {
-        let [a,b,c,d]=self.raw[index].map(M31::reduce_u64);
-        K{c0:aspis_core::field::CM31{a,b},c1:aspis_core::field::CM31{a:c,b:d}}
+        let [a,b,c,d]=self.raw[index];
+        K{c0:aspis_core::field::CM31{a:M31::reduce_u64(a),b:M31::reduce_u64(b)},c1:aspis_core::field::CM31{a:M31::reduce_u64(c),b:M31::reduce_u64(d)}}
     }
-    fn finish(&self,weights:&mut[K]) {for (i,w) in weights.iter_mut().enumerate(){*w=self.value(i);}}
+    fn finish(&self,weights:&mut[K]) {let mut i=0;while i<weights.len(){weights[i]=self.value(i);i+=1;}}
 }
 
 
@@ -240,7 +314,7 @@ fn update_residue_row(row:&mut [u64;4],power:K,basis:M31,flush:bool) {
         row[j]=old+u64::from(limb)*u64::from(basis.0);
     }
     if flush {
-        for limb in row {*limb=(*limb&0x7fff_ffff)+(*limb>>31);}
+        for limb in row {*limb=(*limb&0x7fff_ffff)+(*limb>>31u32);}
     }
 }
 
@@ -289,7 +363,7 @@ fn accumulate_batched_with_node(p:&Prepared,a:&mut Accumulator,mut node:M31,valu
     a.power=a.power.mul(p.rho);a.next+=1;
 }
 
-pub fn polynomial(bytes:&[u8],x:E)->E {(0..7).rev().fold(E::ZERO,|a,i|a.mul(x).add(field(bytes,i)))}
+pub fn polynomial(bytes:&[u8],x:E)->E {let mut a=E::ZERO;let mut i=7;while i>0 {i-=1;a=a.mul(x).add(field(bytes,i));} a}
 fn finish_relation_round(poly:&[u8],alpha:E,mut claim:E,round:usize)->Result<E,Error> {
         let lhs=field(poly,0).add(field(poly,4));let rhs=claim.mul_m31(QUARTER);
         crate::trace::value(15,3*round,lhs);crate::trace::value(15,3*round+1,rhs);
@@ -526,3 +600,259 @@ const _:()=assert!(PROOF_BYTES==57_607&&SPLIT==10);
 #[cfg(feature="audit-eight-way")]
 #[path="eight_way.rs"]
 pub mod eight_way;
+
+/// Differential test of `echeck` against the frozen body (verifier.rs 39-42).
+#[cfg(test)]
+mod ok_or_explicit_match {
+    extern crate std;
+    use super::*;
+    fn old(b:&[u8],k:bool)->Result<(),Error> {
+        for c in b.chunks_exact(32) {let x=E::from_le_bytes(c).ok_or(Error::Parse)?;if k&&x.c1()!=K::ZERO {return Err(Error::Parse);}}
+        Ok(())
+    }
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    /// Little-endian 4-byte limbs, mostly canonical M31 values, with the edges 0, p - 1, p, p + 1 and 2^32 - 1;
+    /// with probability 1/4 per 16-byte group the group is zero (so wide values with a zero high half occur).
+    fn limbs(s: &mut u64, n: usize) -> std::vec::Vec<u8> {
+        let mut out = std::vec::Vec::new();
+        while out.len() < n {
+            let zero = next(s) % 4 == 0;
+            for _ in 0..4 {
+                let v = if zero { 0 } else { match next(s) % 32 { 0 => 0, 1 => 0x7fff_fffe, 2 => 0x7fff_ffff, 3 => 0x8000_0000, 4 => u32::MAX, _ => (next(s) as u32) % 0x7fff_ffff } };
+                out.extend_from_slice(&v.to_le_bytes());
+            }
+        }
+        out.truncate(n);
+        out
+    }
+    #[test]
+    fn same_result() {
+        let mut s = 3u64;
+        let mut seen = [0usize; 2];
+        for n in 0..20_000 {
+            let b = limbs(&mut s, 32 * (n % 9) + if n % 13 == 0 { 7 } else { 0 });
+            for k in [false, true] {
+                let r = echeck(&b, k);
+                seen[r.is_ok() as usize] += 1;
+                assert_eq!(r, old(&b, k));
+            }
+        }
+        assert!(seen[0] > 1000 && seen[1] > 1000);
+    }
+}
+
+/// Differential test of `polynomial` against the frozen body (verifier.rs 366).
+#[cfg(test)]
+mod counted_loop_form {
+    use super::*;
+    fn old(bytes:&[u8],x:E)->E {(0..7).rev().fold(E::ZERO,|a,i|a.mul(x).add(field(bytes,i)))}
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    fn wide(s: &mut u64) -> [u8; 32] {
+        let mut b = [0u8; 32];
+        for k in 0..4 { let v = (next(s) as u32) % 0x7fff_ffff; b[4 * k..4 * k + 4].copy_from_slice(&v.to_le_bytes()); }
+        b
+    }
+    #[test]
+    fn same_result() {
+        let mut s = 29u64;
+        for _ in 0..5_000 {
+            let mut bytes = [0u8; 224];
+            for i in 0..7 { bytes[32 * i..32 * i + 32].copy_from_slice(&wide(&mut s)); }
+            let x = E::from_le_bytes(&wide(&mut s)).unwrap();
+            assert_eq!(polynomial(&bytes, x), old(&bytes, x));
+        }
+    }
+}
+
+/// Differential test of `polynomial` against its frozen body (commit 3d700effcabe, verifier.rs 366) over the whole
+/// range of the wide field: all eight limbs of every coefficient and of the point drawn (the test above draws only
+/// the low four, so its high halves are zero). Also the inputs on which the frozen body panics (a coefficient with a
+/// non-canonical limb, fewer than 224 bytes): the new body must panic with the same message. The frozen body is kept
+/// verbatim; adapted only by its name.
+#[cfg(test)]
+mod differential_polynomial_full_range {
+    extern crate std;
+    use super::*;
+    use aspis_core::field::P;
+
+    fn frozen_polynomial(bytes:&[u8],x:E)->E {(0..7).rev().fold(E::ZERO,|a,i|a.mul(x).add(field(bytes,i)))}
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        /// A canonical limb: 0, 1, 2, p - 2 or p - 1 with probability 3/8, otherwise uniform below p.
+        fn limb(&mut self) -> u32 {
+            match self.next() % 8 {
+                0 => 0,
+                1 => 1,
+                2 => [2, P - 2, P - 1][(self.next() % 3) as usize],
+                _ => (self.next() % u64::from(P)) as u32,
+            }
+        }
+        /// A canonical wide value over the whole range (all eight limbs drawn).
+        fn wide(&mut self) -> E {
+            E::from_limbs(core::array::from_fn(|_| self.limb())).unwrap()
+        }
+    }
+
+    /// Eight little-endian limbs into 32 bytes.
+    fn put(out: &mut [u8], limbs: [u32; 8]) {
+        for (k, limb) in limbs.iter().enumerate() {
+            out[4 * k..4 * k + 4].copy_from_slice(&limb.to_le_bytes());
+        }
+    }
+
+    /// The panic message, or the value.
+    fn outcome<T>(f: impl FnOnce() -> T) -> Result<T, std::string::String> {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|payload| {
+            if let Some(s) = payload.downcast_ref::<&str>() {
+                std::string::String::from(*s)
+            } else if let Some(s) = payload.downcast_ref::<std::string::String>() {
+                s.clone()
+            } else {
+                std::string::String::from("non-string panic payload")
+            }
+        })
+    }
+
+    /// Seven coefficients: canonical limbs over the whole range.
+    fn coefficients(rng: &mut Rng, length: usize) -> Vec<u8> {
+        let mut out = alloc::vec![0u8; length.max(224)];
+        for i in 0..7 {
+            put(&mut out[32 * i..32 * i + 32], core::array::from_fn(|_| rng.limb()));
+        }
+        out.truncate(length);
+        out
+    }
+
+    /// [value, panic]
+    fn compare(bytes: &[u8], x: E, seen: &mut [usize; 2]) {
+        let new = outcome(|| polynomial(bytes, x));
+        assert_eq!(new, outcome(|| frozen_polynomial(bytes, x)), "bytes {bytes:?} x {x:?}");
+        seen[usize::from(new.is_err())] += 1;
+    }
+
+    #[test]
+    fn same_result_as_frozen_body_over_the_whole_range() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x9017_0000_0000_0010);
+        let mut seen = [0usize; 2];
+        let mut cases = 0usize;
+        // Every coefficient zero, one, or all limbs p - 1 or p - 2, at the same edge points.
+        let edges = [E::ZERO, E::ONE, E::from_limbs([P - 1; 8]).unwrap(), E::from_limbs([P - 2; 8]).unwrap(), E::from_limbs([0, 0, 0, 0, P - 1, 0, 0, 0]).unwrap()];
+        for &c in &edges {
+            for &x in &edges {
+                let mut bytes = [0u8; 224];
+                for i in 0..7 {
+                    bytes[32 * i..32 * i + 32].copy_from_slice(&c.to_le_bytes());
+                }
+                compare(&bytes, x, &mut seen);
+                cases += 1;
+            }
+        }
+        // Lengths: one short (and shorter) panics in both; exact and longer read the first 224 bytes.
+        for length in [0usize, 1, 32, 192, 223, 224, 225, 256] {
+            let bytes = coefficients(&mut rng, length);
+            compare(&bytes, rng.wide(), &mut seen);
+            cases += 1;
+        }
+        // One non-canonical limb in one coefficient (each coefficient, low and high halves): panics in both.
+        for i in 0..7 {
+            for limb in [0usize, 3, 4, 7] {
+                let mut bytes = coefficients(&mut rng, 224);
+                let at = 32 * i + 4 * limb;
+                bytes[at..at + 4].copy_from_slice(&[P, u32::MAX][(rng.next() % 2) as usize].to_le_bytes());
+                compare(&bytes, rng.wide(), &mut seen);
+                cases += 1;
+            }
+        }
+        // Random coefficients and points over the whole range.
+        for _ in 0..200_000 {
+            let bytes = coefficients(&mut rng, 224);
+            compare(&bytes, rng.wide(), &mut seen);
+            cases += 1;
+        }
+        assert_eq!(cases, 5 * 5 + 8 + 7 * 4 + 200_000);
+        assert_eq!(seen[1], 5 + 7 * 4, "{seen:?}");
+        std::println!(
+            "differential_polynomial_full_range: {cases} cases (value {}, panic in both {}), {} ms",
+            seen[0],
+            seen[1],
+            start.elapsed().as_millis()
+        );
+    }
+}
+
+#[cfg(test)]
+mod publication_batched_value_pin {
+    extern crate std;
+    use super::*;
+    fn value_pinned(weights:&BatchedWeights,index:usize)->K {
+        let [a,b,c,d]=weights.raw[index].map(M31::reduce_u64);
+        K{c0:aspis_core::field::CM31{a,b},c1:aspis_core::field::CM31{a:c,b:d}}
+    }
+    impl BatchedWeights {
+        fn finish_pinned(&self,weights:&mut[K]) {for (i,w) in weights.iter_mut().enumerate(){*w=self.value(i);}}
+    }
+    #[test]
+    fn publication_batched_value_matches_pin() {
+        let mut values = alloc::vec![[0;4],[u64::MAX;4],[0x7fff_ffff;4],[1<<34;4]];
+        let mut state=0x8912_7364_1234_5678u64;
+        for _ in 0..4096 {
+            values.push(core::array::from_fn(|_| {state^=state<<13;state^=state>>7;state^=state<<17;state}));
+        }
+        let weights=BatchedWeights{raw:values,terms:0};
+        for i in 0..weights.raw.len() { assert_eq!(weights.value(i),value_pinned(&weights,i)); }
+        let mut new=alloc::vec![K::ONE;weights.raw.len()]; let mut old=new.clone();
+        weights.finish(&mut new);weights.finish_pinned(&mut old);assert_eq!(new,old);
+        for n in 0..4 {
+            let weights=BatchedWeights{raw:alloc::vec![[1;4];n],terms:0};
+            for length in 0..6 {
+                let mut new=alloc::vec![K::ONE;length];let mut old=new.clone();
+                let a=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||weights.finish(&mut new)));
+                let b=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||weights.finish_pinned(&mut old)));
+                assert_eq!(a.is_err(),b.is_err());assert_eq!(new,old);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod publication_batched_update_pin {
+    use super::*;
+    fn pin_k(w:[u32;4])->K {K{c0:aspis_core::field::CM31{a:M31(w[0]),b:M31(w[1])},c1:aspis_core::field::CM31{a:M31(w[2]),b:M31(w[3])}}}
+fn update_residue_row_pinned(row:&mut [u64;4],power:K,basis:M31,flush:bool) {
+    let limbs=[power.c0.a.0,power.c0.b.0,power.c1.a.0,power.c1.b.0];
+    for j in 0..4 {
+        let old=residue_limb_at(row,j);
+        let limb=power_limb_at(&limbs,j);
+        row[j]=old+u64::from(limb)*u64::from(basis.0);
+    }
+    if flush {
+        for limb in row {*limb=(*limb&0x7fff_ffff)+(*limb>>31);}
+    }
+}
+    #[test]
+    fn publication_batched_update_matches_pin() {
+        let mut seed=0x4281_9872_aec9_1743u64;
+        for _ in 0..4096 {
+            let mut next=|| {seed=seed.wrapping_mul(6364136223846793005).wrapping_add(1);seed};
+            let row=core::array::from_fn(|_|next()&((1u64<<34)-1));
+            let power=pin_k(core::array::from_fn(|_|(next()%u64::from(aspis_core::field::P)) as u32));
+            let basis=M31((next()%u64::from(aspis_core::field::P)) as u32);
+            for flush in [false,true] {
+                let mut new=row;let mut old=row;
+                update_residue_row(&mut new,power,basis,flush);
+                update_residue_row_pinned(&mut old,power,basis,flush);
+                assert_eq!(new,old);
+            }
+        }
+    }
+}

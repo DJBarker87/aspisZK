@@ -168,7 +168,7 @@ impl WideExact {
                 result = result.mul(base);
             }
             base = base.square();
-            exponent >>= 1;
+            exponent >>= 1u32;
         }
         result
     }
@@ -269,11 +269,17 @@ impl WideExact {
         Self::from_limbs(limbs)
     }
 
+    /// Eight little-endian u32 limbs in `to_limbs` order. Index loop
+    /// (Aspis translatability pass) in place of `chunks_exact_mut(4).zip(..)`:
+    /// the same bytes written in the same order.
     #[inline(always)]
     pub fn to_le_bytes(self) -> [u8; Self::BYTE_LEN] {
+        let limbs = self.to_limbs();
         let mut bytes = [0; Self::BYTE_LEN];
-        for (chunk, limb) in bytes.chunks_exact_mut(4).zip(self.to_limbs()) {
-            chunk.copy_from_slice(&limb.to_le_bytes());
+        let mut index = 0;
+        while index < Self::LIMB_COUNT {
+            bytes[4 * index..4 * index + 4].copy_from_slice(&limbs[index].to_le_bytes());
+            index += 1;
         }
         bytes
     }
@@ -624,5 +630,105 @@ mod tests {
         assert_eq!(x.mul(x.try_inv().unwrap()), WideExact::ONE);
         assert_canonical(x.add(x));
         assert_canonical(x.sub(x.neg()));
+    }
+}
+
+/// Differential oracle for the translatability rewrite of `to_le_bytes`: the
+/// pre-rewrite text, kept verbatim, against the shipped form.
+#[cfg(test)]
+mod translatability_oracle {
+    use super::*;
+
+    fn to_le_bytes_old(value: WideExact) -> [u8; WideExact::BYTE_LEN] {
+        let mut bytes = [0; WideExact::BYTE_LEN];
+        for (chunk, limb) in bytes.chunks_exact_mut(4).zip(value.to_limbs()) {
+            chunk.copy_from_slice(&limb.to_le_bytes());
+        }
+        bytes
+    }
+
+    fn of_limbs(limbs: [u32; 8]) -> WideExact {
+        let [a, b, c, d, e, f, g, h] = limbs;
+        WideExact {
+            c0: QM31 { c0: CM31 { a: M31(a), b: M31(b) }, c1: CM31 { a: M31(c), b: M31(d) } },
+            c1: QM31 { c0: CM31 { a: M31(e), b: M31(f) }, c1: CM31 { a: M31(g), b: M31(h) } },
+        }
+    }
+
+    /// Edge limbs in every position (including non-canonical representatives,
+    /// which the field type can hold), and 400,000 random limb vectors.
+    #[test]
+    fn to_le_bytes_equals_the_old_text() {
+        let edges = [0u32, 1, 2, P - 2, P - 1, P, P + 1, u32::MAX - 1, u32::MAX, 0x0102_0304];
+        for position in 0..8 {
+            for edge in edges {
+                for fill in edges {
+                    let mut limbs = [fill; 8];
+                    limbs[position] = edge;
+                    let value = of_limbs(limbs);
+                    assert_eq!(value.to_le_bytes(), to_le_bytes_old(value), "{limbs:?}");
+                }
+            }
+        }
+        let mut state = 0x7e57_b17e_5000_0001u64;
+        for _ in 0..400_000 {
+            let limbs: [u32; 8] = core::array::from_fn(|_| {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                state as u32
+            });
+            let value = of_limbs(limbs);
+            assert_eq!(value.to_le_bytes(), to_le_bytes_old(value));
+            if limbs.iter().all(|limb| *limb < P) {
+                assert_eq!(WideExact::from_le_bytes(&value.to_le_bytes()), Some(value));
+            }
+        }
+    }
+}
+
+/// pv-aspis-r3c: `WideExact::pow` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_pow {
+    use super::*;
+
+    fn pow_pinned(this: WideExact, mut exponent: u64) -> WideExact {
+        let mut result = WideExact::ONE;
+        let mut base = this;
+        while exponent != 0 {
+            if exponent & 1 != 0 {
+                result = result.mul(base);
+            }
+            base = base.square();
+            exponent >>= 1;
+        }
+        result
+    }
+
+    #[test]
+    fn pv_aspis_r3c_wide_exact_pow_matches_pinned() {
+        let exps = [0u64, 1, 2, 3, 31, 32, 63, 64, 0x7fff_fffd, 0x7fff_ffff, 0xffff_ffff, 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX];
+        let mut state = 0xa409_3822_299f_31d0u64;
+        let mut next = || {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            state
+        };
+        let top = 0x7fff_fffeu32;
+        let edges = [[0u32; 8], [1, 0, 0, 0, 0, 0, 0, 0], [top; 8], [0, 0, 0, 0, 1, 0, 0, 0], [top, 0, 1, 0, top, 0, 1, top]];
+        for limbs in edges {
+            let x = WideExact::from_limbs(limbs).expect("canonical limbs");
+            for e in exps {
+                assert!(x.pow(e) == pow_pinned(x, e), "{limbs:?} {e}");
+            }
+        }
+        for _ in 0..1024 {
+            let mut limbs = [0u32; 8];
+            for limb in &mut limbs {
+                *limb = ((next() >> 33) % 0x7fff_ffff) as u32;
+            }
+            let x = WideExact::from_limbs(limbs).expect("canonical limbs");
+            let e = next();
+            assert!(x.pow(e) == pow_pinned(x, e), "{limbs:?} {e}");
+        }
     }
 }

@@ -1,0 +1,3 @@
+import AspisPrivacyCertificate63_69lw
+#check PTOP.AspisPrivacyCertificate62.native_hidden_use_pair_of_exposure69
+#print axioms PTOP.AspisPrivacyCertificate62.native_hidden_use_pair_of_exposure69

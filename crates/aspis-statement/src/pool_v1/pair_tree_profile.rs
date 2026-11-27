@@ -144,10 +144,17 @@ impl PoolV1PairLeafWitnessV1 {
         if one_minus_occupied.mul(self.second_occupancy_inverse) != M31::ZERO {
             return Err(PoolV1PairLeafErrorV1::EmptyInverseNonZero);
         }
-        if self
-            .second_commitment
-            .iter()
-            .any(|limb| one_minus_occupied.mul(*limb) != M31::ZERO)
+        // Translatable form (the tools reject: closure in `iter().any`): the eight products written out, left to right, stopping
+        // at the first non-zero one as `any` did (they have no effect).
+        let c = &self.second_commitment;
+        if one_minus_occupied.mul(c[0]) != M31::ZERO
+            || one_minus_occupied.mul(c[1]) != M31::ZERO
+            || one_minus_occupied.mul(c[2]) != M31::ZERO
+            || one_minus_occupied.mul(c[3]) != M31::ZERO
+            || one_minus_occupied.mul(c[4]) != M31::ZERO
+            || one_minus_occupied.mul(c[5]) != M31::ZERO
+            || one_minus_occupied.mul(c[6]) != M31::ZERO
+            || one_minus_occupied.mul(c[7]) != M31::ZERO
         {
             return Err(PoolV1PairLeafErrorV1::EmptyCommitmentNonZero);
         }
@@ -526,88 +533,7 @@ pub fn decode_pool_v1_pair_live_snapshot_v1(
         bytes[128..160].try_into(),
     ))
     .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?;
-    let frontier = [
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[160..192].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[192..224].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[224..256].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[256..288].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[288..320].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[320..352].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[352..384].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[384..416].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[416..448].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[448..480].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[480..512].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[512..544].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[544..576].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[576..608].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[608..640].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[640..672].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[672..704].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[704..736].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[736..768].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-        decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[768..800].try_into(),
-        ))
-        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
-    ];
+    let frontier = decode_live_snapshot_frontier_v1(bytes)?;
     let snapshot = PoolV1PairLiveSnapshotV1 {
         pool: crate::atomic_statement::unwrap_fixed_slice(bytes[48..80].try_into()),
         deployment_domain: crate::atomic_statement::unwrap_fixed_slice(bytes[80..112].try_into()),
@@ -765,6 +691,26 @@ pub fn absorb_pool_v1_pair_public_statement_before_c1_root_v1(
         bytes,
     );
     Ok(statement)
+}
+
+/// The twenty frontier digests of a live snapshot, read in level order from
+/// `160 + 32 * level`; the first non-canonical digest is reported.
+/// Translator-shaped (Aspis translatability pass): one index loop, nothing
+/// after it but the result. The caller has checked the length.
+fn decode_live_snapshot_frontier_v1(
+    bytes: &[u8],
+) -> Result<[Digest; POOL_V1_PAIR_TREE_DEPTH], PoolV1PairLiveSnapshotErrorV1> {
+    let mut frontier = [[aspis_core::field::M31::ZERO; 8]; POOL_V1_PAIR_TREE_DEPTH];
+    let mut level = 0;
+    while level < POOL_V1_PAIR_TREE_DEPTH {
+        let start = 160 + 32 * level;
+        frontier[level] = decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+            bytes[start..start + 32].try_into(),
+        ))
+        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?;
+        level += 1;
+    }
+    Ok(frontier)
 }
 
 #[cfg(test)]
@@ -980,5 +926,444 @@ mod tests {
             decode_pool_v1_pair_late_public_statement_v1(&afterstate_envelope),
             Err(PoolV1PairLatePublicStatementErrorV1::Afterstate(_))
         ));
+    }
+}
+
+/// Differential oracle for the translatability rewrite of the frontier read:
+/// the pre-rewrite text of `decode_pool_v1_pair_live_snapshot_v1`, kept
+/// verbatim and compared with the shipped form in both directions.
+#[cfg(test)]
+mod translatability_oracle {
+    use super::*;
+    use aspis_core::field::{M31, P};
+
+    fn decode_pool_v1_pair_live_snapshot_v1_old(
+        bytes: &[u8],
+    ) -> Result<PoolV1PairLiveSnapshotV1, PoolV1PairLiveSnapshotErrorV1> {
+        if bytes.len() != POOL_V1_PAIR_LIVE_SNAPSHOT_BYTES {
+            return Err(PoolV1PairLiveSnapshotErrorV1::WrongLength);
+        }
+        if bytes[..8] != POOL_V1_PAIR_LIVE_SNAPSHOT_MAGIC[0..8] {
+            return Err(PoolV1PairLiveSnapshotErrorV1::WrongMagic);
+        }
+        if bytes[8] != POOL_V1_PAIR_LIVE_SNAPSHOT_VERSION {
+            return Err(PoolV1PairLiveSnapshotErrorV1::WrongVersion);
+        }
+        if bytes[9] != 0
+            || bytes[10] != 0
+            || bytes[11] != 0
+            || bytes[12] != 0
+            || bytes[13] != 0
+            || bytes[14] != 0
+            || bytes[15] != 0
+        {
+            return Err(PoolV1PairLiveSnapshotErrorV1::NonZeroReserved);
+        }
+        if bytes[16..48] != POOL_V1_PAIR_TREE_FORMAT_BINDING[0..32] {
+            return Err(PoolV1PairLiveSnapshotErrorV1::WrongFormatBinding);
+        }
+        let current_root = decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+            bytes[128..160].try_into(),
+        ))
+        .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?;
+        let frontier = [
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[160..192].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[192..224].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[224..256].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[256..288].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[288..320].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[320..352].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[352..384].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[384..416].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[416..448].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[448..480].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[480..512].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[512..544].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[544..576].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[576..608].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[608..640].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[640..672].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[672..704].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[704..736].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[736..768].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+            decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[768..800].try_into(),
+            ))
+            .map_err(|_| PoolV1PairLiveSnapshotErrorV1::NonCanonicalDigest)?,
+        ];
+        let snapshot = PoolV1PairLiveSnapshotV1 {
+            pool: crate::atomic_statement::unwrap_fixed_slice(bytes[48..80].try_into()),
+            deployment_domain: crate::atomic_statement::unwrap_fixed_slice(bytes[80..112].try_into()),
+            sequence: u64::from_le_bytes(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[112..120].try_into(),
+            )),
+            next_pair_index: u64::from_le_bytes(crate::atomic_statement::unwrap_fixed_slice(
+                bytes[120..128].try_into(),
+            )),
+            current_root,
+            frontier,
+        };
+        validate_pool_v1_pair_live_snapshot_v1(&snapshot)?;
+        Ok(snapshot)
+    }
+
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+        fn byte(&mut self) -> u8 {
+            self.next() as u8
+        }
+        /// A digest word: canonical, the boundary values, or arbitrary.
+        fn word(&mut self) -> u32 {
+            match self.next() % 5 {
+                0 => P - 1,
+                1 => P,
+                2 => u32::MAX,
+                3 => self.next() as u32,
+                _ => (self.next() % u64::from(P)) as u32,
+            }
+        }
+        fn digest(&mut self) -> Digest {
+            core::array::from_fn(|_| M31((self.next() % u64::from(P)) as u32))
+        }
+    }
+
+    fn valid(rng: &mut Rng) -> PoolV1PairLiveSnapshotV1 {
+        let index = rng.next() % POOL_V1_PAIR_CAPACITY;
+        PoolV1PairLiveSnapshotV1 {
+            pool: [rng.byte() | 1; 32],
+            deployment_domain: [rng.byte() | 1; 32],
+            sequence: index,
+            next_pair_index: index,
+            current_root: rng.digest(),
+            frontier: core::array::from_fn(|_| rng.digest()),
+        }
+    }
+
+    fn encode(value: &PoolV1PairLiveSnapshotV1) -> [u8; POOL_V1_PAIR_LIVE_SNAPSHOT_BYTES] {
+        let mut image = [0u8; POOL_V1_PAIR_LIVE_SNAPSHOT_BYTES];
+        encode_pool_v1_pair_live_snapshot_v1(value, &mut image).unwrap();
+        image
+    }
+
+    fn compare(bytes: &[u8]) -> bool {
+        let new = decode_pool_v1_pair_live_snapshot_v1(bytes);
+        assert_eq!(new, decode_pool_v1_pair_live_snapshot_v1_old(bytes), "{bytes:?}");
+        if let Ok(value) = new {
+            assert_eq!(encode(&value).as_ref(), bytes);
+        }
+        new.is_ok()
+    }
+
+    #[test]
+    fn live_snapshot_decoder_equals_the_old_text_on_every_single_byte_corruption() {
+        let mut rng = Rng(0x5a95_0000_0000_0001);
+        let mut cases = 0usize;
+        for _ in 0..3 {
+            let value = valid(&mut rng);
+            let image = encode(&value);
+            assert_eq!(decode_pool_v1_pair_live_snapshot_v1(&image), Ok(value));
+            for position in 0..image.len() {
+                for byte in 0..=255u8 {
+                    let mut corrupted = image;
+                    corrupted[position] = byte;
+                    compare(&corrupted);
+                    cases += 1;
+                }
+            }
+            let mut long = image.to_vec();
+            long.extend_from_slice(&[0u8; 8]);
+            for length in 0..long.len() {
+                compare(&long[..length]);
+                cases += 1;
+            }
+        }
+        assert!(cases > 600_000, "{cases}");
+    }
+
+    #[test]
+    fn live_snapshot_decoder_equals_the_old_text_on_random_images() {
+        let mut rng = Rng(0x5a95_0000_0000_0002);
+        let mut accepted = 0usize;
+        for case in 0..150_000usize {
+            let value = valid(&mut rng);
+            let mut image = encode(&value);
+            for _ in 0..(rng.next() % 4) {
+                let word = (rng.next() % 168) as usize;
+                let start = 128 + 4 * word;
+                image[start..start + 4].copy_from_slice(&rng.word().to_le_bytes());
+            }
+            if case % 13 == 0 {
+                image[112 + 8 * (rng.next() % 2) as usize] ^= 1;
+            }
+            if case % 17 == 0 {
+                image[(rng.next() % 16) as usize] = rng.byte();
+            }
+            accepted += usize::from(compare(&image));
+        }
+        assert!(accepted > 10_000, "{accepted}");
+    }
+}
+
+/// Differential test of `PoolV1PairLeafWitnessV1::validate` against its frozen body (commit 3d700effcabe,
+/// pair_tree_profile.rs 124-158). The frozen body is kept verbatim; adapted only by its name and by taking the
+/// witness as the parameter `this` in place of `&self` (a free function in place of a method).
+#[cfg(test)]
+mod differential_pair_leaf_witness_validate {
+    extern crate std;
+    use super::*;
+
+    fn frozen_validate(this: &PoolV1PairLeafWitnessV1) -> Result<(), PoolV1PairLeafErrorV1> {
+        if !digest_is_canonical(&this.first_commitment)
+            || !digest_is_canonical(&this.second_commitment)
+        {
+            return Err(PoolV1PairLeafErrorV1::NonCanonicalCommitment);
+        }
+        if this.second_occupied.0 >= P {
+            return Err(PoolV1PairLeafErrorV1::NonCanonicalOccupancy);
+        }
+        if this.second_occupancy_inverse.0 >= P {
+            return Err(PoolV1PairLeafErrorV1::NonCanonicalInverse);
+        }
+
+        let one_minus_occupied = M31::ONE.sub(this.second_occupied);
+        if this.second_occupied.mul(this.second_occupied.sub(M31::ONE)) != M31::ZERO {
+            return Err(PoolV1PairLeafErrorV1::OccupancyNotBoolean);
+        }
+        if this.second_sentinel().mul(this.second_occupancy_inverse) != this.second_occupied {
+            return Err(PoolV1PairLeafErrorV1::SentinelInverseMismatch);
+        }
+        if one_minus_occupied.mul(this.second_occupancy_inverse) != M31::ZERO {
+            return Err(PoolV1PairLeafErrorV1::EmptyInverseNonZero);
+        }
+        if this
+            .second_commitment
+            .iter()
+            .any(|limb| one_minus_occupied.mul(*limb) != M31::ZERO)
+        {
+            return Err(PoolV1PairLeafErrorV1::EmptyCommitmentNonZero);
+        }
+        if this.second_occupied == M31::ONE && this.second_sentinel() == M31::ZERO {
+            return Err(PoolV1PairLeafErrorV1::OccupiedSentinelZero);
+        }
+        Ok(())
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        /// Any u32: the canonical edges 0, 1, 2, p - 2, p - 1, the non-canonical p, p + 1, 2^31 and u32::MAX, or
+        /// uniform below p.
+        fn any(&mut self) -> M31 {
+            const EDGES: [u32; 9] = [0, 1, 2, P - 2, P - 1, P, P + 1, 1 << 31, u32::MAX];
+            M31(if self.next() % 2 == 0 { EDGES[(self.next() % 9) as usize] } else { (self.next() % u64::from(P)) as u32 })
+        }
+        /// A canonical value: 0, 1, 2, p - 2 or p - 1 with probability 3/8, otherwise uniform below p.
+        fn canonical(&mut self) -> M31 {
+            M31(match self.next() % 8 {
+                0 => 0,
+                1 => 1,
+                2 => [2, P - 2, P - 1][(self.next() % 3) as usize],
+                _ => (self.next() % u64::from(P)) as u32,
+            })
+        }
+        fn nonzero(&mut self) -> M31 {
+            M31(1 + (self.next() % u64::from(P - 1)) as u32)
+        }
+    }
+
+    /// A witness that passes every check: occupied (sentinel non-zero, inverse its inverse) or empty (all zero).
+    fn valid(rng: &mut Rng, occupied: bool) -> PoolV1PairLeafWitnessV1 {
+        let first_commitment = core::array::from_fn(|_| rng.canonical());
+        if occupied {
+            let mut second_commitment: Digest = core::array::from_fn(|_| rng.canonical());
+            second_commitment[POOL_V1_PAIR_SECOND_SENTINEL_LANE] = rng.nonzero();
+            PoolV1PairLeafWitnessV1 {
+                first_commitment,
+                second_occupied: M31::ONE,
+                second_commitment,
+                second_occupancy_inverse: second_commitment[POOL_V1_PAIR_SECOND_SENTINEL_LANE].inv(),
+            }
+        } else {
+            PoolV1PairLeafWitnessV1 {
+                first_commitment,
+                second_occupied: M31::ZERO,
+                second_commitment: [M31::ZERO; 8],
+                second_occupancy_inverse: M31::ZERO,
+            }
+        }
+    }
+
+    fn index(result: Result<(), PoolV1PairLeafErrorV1>) -> usize {
+        match result {
+            Ok(()) => 0,
+            Err(PoolV1PairLeafErrorV1::NonCanonicalCommitment) => 1,
+            Err(PoolV1PairLeafErrorV1::NonCanonicalOccupancy) => 2,
+            Err(PoolV1PairLeafErrorV1::NonCanonicalInverse) => 3,
+            Err(PoolV1PairLeafErrorV1::OccupancyNotBoolean) => 4,
+            Err(PoolV1PairLeafErrorV1::SentinelInverseMismatch) => 5,
+            Err(PoolV1PairLeafErrorV1::EmptyInverseNonZero) => 6,
+            Err(PoolV1PairLeafErrorV1::EmptyCommitmentNonZero) => 7,
+            Err(PoolV1PairLeafErrorV1::OccupiedSentinelZero) => 8,
+            Err(PoolV1PairLeafErrorV1::SelectedSlotEmpty) => 9,
+        }
+    }
+
+    #[test]
+    fn same_result_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x1eaf_0000_0000_0005);
+        let mut seen = [0usize; 10];
+        let mut cases = 0usize;
+        let check = |w: &PoolV1PairLeafWitnessV1, seen: &mut [usize; 10]| {
+            let new = w.validate();
+            assert_eq!(new, frozen_validate(w), "{w:?}");
+            seen[index(new)] += 1;
+        };
+        let edges = [0, 1, 2, P - 2, P - 1, P, P + 1, 1 << 31, u32::MAX].map(M31);
+        // From a valid occupied and a valid empty witness: each single field (every commitment limb, the occupancy,
+        // the inverse) set to each edge value.
+        for _ in 0..20 {
+            for occupied in [false, true] {
+                let base = valid(&mut rng, occupied);
+                check(&base, &mut seen);
+                cases += 1;
+                for &e in &edges {
+                    for limb in 0..8 {
+                        let mut w = base;
+                        w.first_commitment[limb] = e;
+                        check(&w, &mut seen);
+                        let mut w = base;
+                        w.second_commitment[limb] = e;
+                        check(&w, &mut seen);
+                        cases += 2;
+                    }
+                    let mut w = base;
+                    w.second_occupied = e;
+                    check(&w, &mut seen);
+                    let mut w = base;
+                    w.second_occupancy_inverse = e;
+                    check(&w, &mut seen);
+                    cases += 2;
+                }
+            }
+        }
+        // Empty witness with one non-zero commitment limb (each lane), with and without a non-zero inverse.
+        for limb in 0..8 {
+            for inverse in [M31::ZERO, M31::ONE] {
+                let mut w = valid(&mut rng, false);
+                w.second_commitment[limb] = rng.nonzero();
+                w.second_occupancy_inverse = inverse;
+                check(&w, &mut seen);
+                cases += 1;
+            }
+        }
+        // Random witnesses: structured (occupancy 0 or 1, sentinel and inverse related or not) and unstructured.
+        for n in 0..300_000u64 {
+            let occupied = rng.next() % 2 == 0;
+            let w = match n % 4 {
+                0 => PoolV1PairLeafWitnessV1 {
+                    first_commitment: core::array::from_fn(|_| rng.any()),
+                    second_occupied: rng.any(),
+                    second_commitment: core::array::from_fn(|_| rng.any()),
+                    second_occupancy_inverse: rng.any(),
+                },
+                1 => {
+                    let mut w = valid(&mut rng, occupied);
+                    w.second_commitment[(rng.next() % 8) as usize] = rng.canonical();
+                    w
+                }
+                2 => {
+                    let mut w = valid(&mut rng, occupied);
+                    w.second_occupied = M31((rng.next() % 2) as u32);
+                    w.second_occupancy_inverse = rng.canonical();
+                    w
+                }
+                _ => valid(&mut rng, occupied),
+            };
+            check(&w, &mut seen);
+            cases += 1;
+        }
+        assert_eq!(cases, 20 * 2 * (1 + 9 * 18) + 16 + 300_000);
+        // Every error value of the frozen code is reached except OccupiedSentinelZero (an occupancy of one has
+        // already required sentinel * inverse = 1) and SelectedSlotEmpty (not returned by `validate`).
+        for k in 0..8 {
+            assert!(seen[k] > 100, "{seen:?}");
+        }
+        std::println!(
+            "differential_pair_leaf_witness_validate: {cases} cases; outcomes [Ok, NonCanonicalCommitment, \
+             NonCanonicalOccupancy, NonCanonicalInverse, OccupancyNotBoolean, SentinelInverseMismatch, \
+             EmptyInverseNonZero, EmptyCommitmentNonZero, OccupiedSentinelZero, SelectedSlotEmpty] = {seen:?}; {} ms",
+            start.elapsed().as_millis()
+        );
     }
 }

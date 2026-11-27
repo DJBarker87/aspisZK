@@ -1,0 +1,584 @@
+docs/research/future-version/lean/refine/AspisStage2TransportOCASix.lean
+1: import AspisStage2TransportOCA
+2: import BindPublicEndpoint
+3: import AspisDigHmerkle
+4: import AspisFinalHfinal
+5: import AspisGeomHweightsProved
+6: import AspisGeomHsecondOCAProved
+7: import AspisFirstFoldEndpointOCA
+8:
+9: set_option autoImplicit false
+10: noncomputable section
+11: namespace AspisRefine.Stage2
+12: open Aeneas Aeneas.Std AspisX1 aspis_r1_cost_probe
+13: open Join
+14: open FS FS2 AspisV8PairedCommitment
+15: open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
+16: open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
+17: open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
+18: open OraclePortStoredExperimentC4
+19: open AspisFuture.StageD
+20:
+21: variable (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
+22: variable
+23:     (hsem : ∀ pub proof H, ∀ mpub parsed,
+24:       Semantic.absPublic pub = .ok (some mpub) →
+25:       AspisOneTx.parseSummed (codecModelBytes proof) = some parsed →
+26:       SemEndpoint pub proof H (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40) parsed)
+27:     (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+28:     (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
+29:     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
+30:     (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+31:     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
+32:
+33: include D X hsem ContractNe ContractMap ContractAny ContractUnwrap ContractReserve
+34:
+35: /-- Six endpoint families instantiated; semantic refinement remains open. -/
+36: theorem rust_refines_offCollision_oca_six :
+37:     ∀ c H input, RustAccepts c H input → ¬ Bad D X c H input →
+38:       Transport.ModelAccepts D H input :=
+39:   rust_refines_offCollision_oca D X public_endpoint hsem
+40:     (hfirst_oca_proved ContractReserve ContractNe ContractMap ContractUnwrap D X)
+41:     (hsecond_oca_proved ContractNe ContractMap ContractUnwrap D X)
+42:     (hweights_proved ContractNe ContractUnwrap D X)
+43:     (hfinal D X ContractNe ContractMap)
+44:     (Messages.hmerkle ContractNe ContractMap ContractAny D X) ContractNe
+45:
+46: /-- Exact bound40P bound, allowing every entry-context field to depend on H. -/
+47: theorem rust_failure_bound_oca_six_ctx (P : Prover) (Q : Nat)
+48:     (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q)
+49:     (ctx : (Bytes → State) → EntryContext) (g : Bytes → State) :
+50:     mean (fun H : {q // q ∈ LengthDomain.domain (LengthDomain.lengthLimit P)} → State =>
+51:       Transport.rustFailureMass RustAccepts
+52:         (ctx (Extension.extendWith (LengthDomain.domain (LengthDomain.lengthLimit P)) H g)) D P
+53:         (Extension.extendWith (LengthDomain.domain (LengthDomain.lengthLimit P)) H g)) +
+54:         QueryScanModelFailure.failureProbability (2^18) ≤
+55:       BinCombinedMerkleCollision.kappa (Q+1111) +
+56:         ((Q:ℚ)*AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
+57:           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
+58:   rust_failure_bound_oca D X public_endpoint hsem
+59:     (hfirst_oca_proved ContractReserve ContractNe ContractMap ContractUnwrap D X)
+60:     (hsecond_oca_proved ContractNe ContractMap ContractUnwrap D X)
+61:     (hweights_proved ContractNe ContractUnwrap D X)
+62:     (hfinal D X ContractNe ContractMap)
+63:     (Messages.hmerkle ContractNe ContractMap ContractAny D X) ContractNe P Q hq ctx g
+64:
+65: /-- Fixed-entry-context specialization with the identical bound40P RHS. -/
+66: theorem rust_failure_bound_oca_six (P : Prover) (Q : Nat)
+67:     (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q)
+68:     (c : EntryContext) (g : Bytes → State) :
+69:     mean (fun H : {q // q ∈ LengthDomain.domain (LengthDomain.lengthLimit P)} → State =>
+70:       Transport.rustFailureMass RustAccepts
+71:         c D P
+72:         (Extension.extendWith (LengthDomain.domain (LengthDomain.lengthLimit P)) H g)) +
+73:         QueryScanModelFailure.failureProbability (2^18) ≤
+74:       BinCombinedMerkleCollision.kappa (Q+1111) +
+75:         ((Q:ℚ)*AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
+76:           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
+77:   rust_failure_bound_oca_six_ctx D X hsem ContractNe ContractMap ContractAny ContractUnwrap ContractReserve P Q hq (fun _ => c) g
+78:
+79: omit ContractUnwrap ContractReserve in
+80: /-- Every accepted observed entry has its actual byte-preserving model image.
+81: Only the public, semantic and Merkle endpoints are needed for this fact. -/
+82: theorem entry_covered_oca_six (c : EntryContext) (H : Bytes → State) :
+83:     (∃ o, observed (dig H) c = .ok (.Ok o)) ↔ ∃ input, RustAccepts c H input := by
+84:   constructor
+85:   · rintro ⟨o,ho⟩
+86:     obtain ⟨s,pub,proof,hvalid,hpub,hnext⟩ := entry_success (captureFinish (dig H))
+87:       c.program_id c.accounts c.data c.current_slot o ho
+88:     obtain ⟨out,rfl,hfinish⟩ := capture_success (dig H) s pub proof o hnext
+89:     have hpre : PublicPre pub := ⟨s,hvalid,hpub⟩
+90:     have haccept := finish_success (dig H) s pub proof out hfinish
+91:     obtain ⟨mpub,parsed,p,g,q,i,ctx,_⟩ := authentication_join D X pub proof H
+92:       (public_endpoint pub) (hsem pub proof H)
+93:       (Messages.hmerkle ContractNe ContractMap ContractAny D X pub proof H)
+94:       ContractNe hpre haccept
+95:     let image : Input :=
+96:       { stored := codecModelBytes proof
+97:         statement := mpub
+98:         proof := Messages.baseMsgs (codecModelBytes proof) parsed }
+99:     refine ⟨image,(s,pub,proof,out),ho,mpub,parsed,ctx.1,ctx.2.1,rfl,rfl,?_⟩
+100:     intro j hj; rfl
+101:   · rintro ⟨input,o,ho,_⟩; exact ⟨o,ho⟩
+102:
+103: /-- Runtime identification is used only here. OCA preserves the all-three-tree
+104: collision alternative; no collision-free runtime execution is assumed. -/
+105: theorem deployed_acceptance_oca_six (c : EntryContext) (H : Bytes → State)
+106:     (runtime : AspisContracts.RuntimeSha256Value.digest H)
+107:     (accepted : ∃ out, r1_pool_adapter.owned.stage2_owned
+108:       c.program_id c.accounts c.data c.current_slot = .ok (.Ok out)) :
+109:     ∃ input, RustAccepts c H input ∧
+110:       (Transport.ModelAccepts D H input ∨ Bad D X c H input) := by
+111:   have observed := (observed_runtime_iff c H runtime).mpr accepted
+112:   obtain ⟨input,ha⟩ := (entry_covered_oca_six D X hsem ContractNe ContractMap ContractAny c H).mp observed
+113:   refine ⟨input,ha,?_⟩
+114:   by_cases bad : Bad D X c H input
+115:   · exact Or.inr bad
+116:   · exact Or.inl (rust_refines_offCollision_oca_six D X hsem ContractNe ContractMap ContractAny ContractUnwrap ContractReserve c H input ha bad)
+117:
+118: #check @rust_refines_offCollision_oca_six
+119: #print axioms rust_refines_offCollision_oca_six
+120: #check @rust_failure_bound_oca_six_ctx
+121: #print axioms rust_failure_bound_oca_six_ctx
+122: #check @rust_failure_bound_oca_six
+123: #print axioms rust_failure_bound_oca_six
+124: #check @entry_covered_oca_six
+125: #print axioms entry_covered_oca_six
+126: #check @deployed_acceptance_oca_six
+127: #print axioms deployed_acceptance_oca_six
+128: end AspisRefine.Stage2
+129: end
+
+docs/research/future-version/lean/refine/AspisFirstFoldEndpointOCA.lean
+1: import AspisFirstInitialContext
+2: import AspisFirstSelectedContext
+3: import AspisFirstGammaContext
+4: import AspisFirstBatch
+5: import AspisJoinInterfaceOC
+6:
+7: set_option autoImplicit false
+8: noncomputable section
+9: namespace AspisRefine.Join
+10: open Aeneas Aeneas.Std AspisX1 aspis_r1_cost_probe
+11: open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
+12: open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
+13:
+14: /-- Exact authenticated off-collision first-fold family. Its only parameters
+15: beyond the existing Context/FoldContext caller guards are library contracts.
+16: W and V representations, scans, native sampler values, and powers are derived. -/
+17: theorem hfirst_oca_proved
+18:     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
+19:     (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+20:     (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
+21:     (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+22:     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) :
+23:     ∀ pub proof H mpub parsed p g q i,
+24:       Context D X pub proof H mpub parsed p g q i →
+25:       ∀ geometry openings, FoldContext proof p geometry openings →
+26:       FirstFoldEndpointOCA H parsed openings p g geometry i.data q
+27:         (SelectedChallengeMap.rhoOf i.rho) := by
+28:   intro pub proof H mpub parsed p g q i ctx geometry openings fc authenticated clean sums hsums hcompare
+29:   have cr := context_rho_canonical D X pub proof H mpub parsed p g q i ctx
+30:   have er := (Messages.context_saved_state_rho ContractNe ContractMap D X pub proof H mpub parsed p g q i ctx).2
+31:   have query := decoded_query_values p.queries q
+32:     (Messages.DigFact_queryIdentity ContractNe ContractMap D X pub proof H mpub parsed p g q i ctx)
+33:   have hq : ∀ j : Fin 22, (p.queries.val[j.val]'(by simp)).val = (q j).val := by
+34:     intro j
+35:     simpa only [List.getD,List.getElem?_eq_getElem (by simp : j.val < p.queries.val.length),Option.getD_some] using query j
+36:   have hlen : 18304 ≤ openings.val.length := by
+37:     rw [FinalRows.fold_context_openings proof p geometry openings fc]
+38:     have hl := AspisOneTx.parsedSummed_length _ _ ctx.2.1
+39:     rw [(AspisOneTx.parseSummed_header _ _ ctx.2.1).2] at hl
+40:     have hp : proof.val.length = 55815 := by simpa [codecModelBytes] using hl
+41:     rw [Parser.byteSlice_length _ _ _ (by omega)]
+42:   have can := weights_context_native_inputs D X pub proof H mpub parsed p g q i ctx
+43:   obtain ⟨_,view,hview⟩ := weights_context_readers D X pub proof H mpub parsed p g q i ctx
+44:   obtain ⟨_,_,_,_,ea,_,_⟩ := Messages.DigFact_preparedAlignment ContractNe ContractUnwrap
+45:     D X pub proof H mpub parsed p g q i ctx view hview
+46:   obtain ⟨cg,eg,hpowers⟩ := first_context_gamma ContractNe D X pub proof H mpub parsed p g q i ctx
+47:   have scans (j : Fin 22) := first_native_initial_cells openings hlen j
+48:     (first_context_prefix_canonical D X pub proof H mpub parsed p g q i ctx geometry openings fc hlen j)
+49:   have hw := first_initial_context D X pub proof H mpub parsed p g q i ctx geometry openings fc hlen authenticated clean
+50:   obtain ⟨sr,hv⟩ := first_selected_context D X pub proof H mpub parsed p g q i ctx geometry openings fc authenticated clean hq
+51:   have result := first_batch_refines ContractReserve openings hlen p.queries p.rho cr p.alpha
+52:     (by simpa only [Relation.arrayAt] using can.2.2 ⟨0,by scalar_tac⟩)
+53:     g p.gamma cg hpowers geometry (by simpa only [compact.QUERIES] using fc.1)
+54:     (fun j => (scans j).1) (fun w j => (scans j).2.1 w) sr sums hsums hcompare q i.data hq
+55:     (by simpa only [Relation.arrayAt] using ea) eg hw hv
+56:   simpa only [er,LiteralOpeningView.eK] using result
+57:
+58: #print axioms hfirst_oca_proved
+59: end AspisRefine.Join
+60: end
+
+docs/research/future-version/lean/refine/AspisPoolWholeProcessStep.lean
+1: import AspisPoolWholeHandlerStep
+2:
+3: namespace AspisRefine.Pool
+4: open Aeneas Aeneas.Std AspisX2
+5: open aspis_statement.pool_v1.pair_forest_accounts
+6: open aspis_statement.pool_v1.pair_forest_terminal
+7:
+8: /-- Public deployed wrapper: the final physical World includes marker creation,
+9: the readonly verifier invocation, settlement and all source-ordered writes. -/
+10: theorem terminal_process_final_step
+11:     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+12:     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+13:     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+14:     (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+15:     (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
+16:     (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+17:     (before : PhysicalAccountState)
+18:     (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes
+19:       (fun key => (before key).copied_data.deref))
+20:     (fallback : PoolV1PairForestMasterV1)
+21:     (sharedIdentity : solana_pubkey.Pubkey → aspis_statement.pool_v1.format.PoolIdentityV1)
+22:     (sharedHints : solana_pubkey.Pubkey → vault.VaultBumpHintsV1)
+23:     (createExecute : SignedCopyOneSemantics) (createPost : SignedInvocationPostState)
+24:     (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)
+25:     (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute createPost)
+26:     (unsignedPost : solana_instruction.Instruction → Slice solana_account_info.AccountInfo →
+27:       PhysicalAccountState → PhysicalAccountState)
+28:     (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)
+29:     (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)
+30:     (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)
+31:     (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)
+32:     (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)
+33:     (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame createPost)
+34:     (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute createPost)
+35:     (VerifierAccepts : VerifierAcceptance) (response : InvocationSemantics)
+36:     (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData
+37:       (verifierInvocation VerifierAccepts response))
+38:     (verifierPost : InvocationPostState)
+39:     (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame
+40:       (verifierInvocation VerifierAccepts response) verifierPost)
+41:     (execute : SignedCopyTwoSemantics) (settlementPost : SignedInvocationPostState)
+42:     (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)
+43:     (visibility : ∀ state, AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData execute
+44:       (physicalPostData settlementPost state))
+45:     (frame : AspisContracts.RuntimeCpi.poolFrame execute settlementPost)
+46:     (writePost : WriteDataPostState)
+47:     (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)
+48:     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
+49:     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
+50:     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
+51:     (directoryPolicy : ∀ inputs master vh,
+52:       pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) →
+53:       Slice.index_usize accounts 0#usize = .ok master →
+54:       pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh →
+55:       DirectoryPolicyAt sharedIdentity
+56:         (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)
+57:         sharedHints (fun _ => vh) master.key)
+58:     (h : pair_forest.process_pair_forest_terminal_v1
+59:       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+60:       program accounts data slot rent runtime = .ok (.Ok (),runtimeOut)) :
+61:     ∃ inputs master,
+62:       pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) ∧
+63:       Slice.index_usize accounts 0#usize = .ok master ∧
+64:       ∀ pub, inputs.request.public = .Withdrawal pub →
+65:       ∃ p vh layout ready created rt1 rt2 verified image markerAccount payer system markerSeeds planned
+66:         afterMarker b selected vm vi sent returned common statement,
+67:       ∃ (infos : Array solana_account_info.AccountInfo 5#usize), ∃ seeds v d la pa pw le settleTokens back poolBytes,
+68:         pair_forest.prepare_terminal_marker_v1
+69:           processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+70:           program accounts inputs rent runtime = .ok (.Ok (layout,ready,some p,created),rt1) ∧
+71:         pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh ∧
+72:         processor.create_pair_forest_nullifier_marker_if_needed_v1
+73:           processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+74:           runtime program master markerSeeds markerAccount payer system planned rent =
+75:             .ok (.Ok (ready,created),rt1) ∧
+76:         markerSeeds = terminalMarkerSeeds inputs ∧
+77:         Slice.index_usize accounts layout.payer_index = .ok payer ∧
+78:         Slice.index_usize accounts layout.system_program_index = .ok system ∧
+79:         MarkerStage createExecute createPost unsignedPost program master markerAccount payer system
+80:           markerSeeds created before afterMarker ∧
+81:         payoutEncode inputs.request (requestPayout inputs.request) = some b ∧
+82:         payoutDecode b = some (requestPayout inputs.request) ∧ sent.slice.val = b.val ∧
+83:         VerifierAccepts {program_id := selected, accounts := vm, data := sent} vi
+84:           (some (selected,returned)) ∧
+85:         verifierPost {program_id := selected, accounts := vm, data := sent} vi afterMarker = afterMarker ∧
+86:         terminalStatement common inputs.request.public = .ok statement ∧
+87:         aspis_statement.pool_v1.pair_forest_terminal.validate_pool_v1_pair_forest_terminal_result_against_statement_v1
+88:           statement verified.authenticated.value = .ok (.Ok ()) ∧
+89:         pair_forest.verify_terminal_v1
+90:           pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1
+91:           program accounts inputs layout slot () = .ok (.Ok verified,()) ∧
+92:         pair_forest.settle_terminal_withdrawal_v1
+93:           processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+94:           rt1 accounts master layout.token_start (some p) = .ok (.Ok (),rt2) ∧
+95:         core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+96:           solana_account_info.AccountInfo) accounts
+97:           {start := layout.token_start, «end» := Usize.wrapping_add layout.token_start 5#usize} = .ok settleTokens ∧
+98:         vault.exact_withdrawal_transfer_account_infos_v1 settleTokens = .ok (.Ok infos,back) ∧
+99:         solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref master.key = .ok poolBytes ∧
+100:         seeds = terminalSettlementSeeds poolBytes p ∧
+101:         execute p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) ∧
+102:         nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker ready = .ok image ∧
+103:         pair_forest.write_terminal_accounts_v1 accounts layout inputs.lane verified image created = .ok (.Ok ()) ∧
+104:         Slice.index_usize accounts 2#usize = .ok la ∧
+105:         (∃ pi pe, Slice.index_usize accounts pi = .ok pa ∧ (pi.val = 3 ∨ pi.val = 4) ∧
+106:           pair_forest.terminal_page_write_v1 layout.page la.key inputs.lane.tree.root
+107:             verified.authenticated.value.verified_afterstate = .ok (pi,pw,pe)) ∧
+108:         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES = .ok le ∧
+109:         account_write.write_account_data_v1 la 0#usize le (Array.to_slice verified.next_lane_image) = .ok (.Ok ()) ∧
+110:         pair_forest.write_root_page_v1 pa pw = .ok (.Ok ()) ∧
+111:         account_write.write_account_data_v1 markerAccount 0#usize
+112:           aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+113:           (Array.to_slice image) = .ok (.Ok ()) ∧
+114:         Slice.index_usize accounts layout.marker_index = .ok markerAccount ∧
+115:         let preCpi := verifierPost {program_id := selected, accounts := vm, data := sent} vi afterMarker
+116:         let afterSettlement := settlementPost p.instruction (Array.to_slice infos) seeds preCpi
+117:         let final := terminalWritePost writePost la pa markerAccount le verified image pw afterSettlement
+118:         preCpi p.vault = before p.vault ∧ preCpi p.destination = before p.destination ∧
+119:         (∀ n, created = some n → n.val = (afterSettlement markerAccount.key).copied_data.deref.val.length) ∧
+120:         (∀ key, key ≠ la.key → key ≠ pa.key → key ≠ markerAccount.key → final key = afterSettlement key) ∧
+121:         AspisPayout.step (fixedPoolIds program sharedIdentity sharedHints)
+122:           (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (physicalWorld before)
+123:           (fun _ => physicalWorld final) id = some (physicalWorld final) := by
+124:   obtain ⟨hostOut,hhost⟩ := terminal_process_call _ program accounts data slot rent runtime runtimeOut h
+125:   exact terminal_handler_final_step eqContract keyBytes okAnd neContract clone metas before borrow fallback
+126:     sharedIdentity sharedHints createExecute createPost createBoundary createVisible unsignedPost
+127:     createMeta allocateMeta assignMeta transferMeta unsignedFrame signedFrame createFrame
+128:     VerifierAccepts response verifierBoundary verifierPost verifierFrame execute settlementPost boundary
+129:     visibility frame writePost writeBoundary program accounts data slot rent runtime runtimeOut hostOut
+130:     directoryPolicy hhost
+131:
+132: #print axioms terminal_process_final_step
+133: end AspisRefine.Pool
+
+docs/research/future-version/lean/refine/bind/AspisR33FailureBoundModel.lean
+1: import AspisR33FailureBoundJoined
+2: import AspisR33NumericBound
+3: import AspisR33ChargedFinalDecoding
+4:
+5: /-! NEW causal model, packed verify_hooked, two-fold only. External-certificate
+6: and one-fold paths excluded. No Rust refinement or campaign accounting. -/
+7: set_option autoImplicit false
+8: noncomputable section
+9: namespace AspisR33.FailureBoundModel
+10: open FS FS2 R0C.V3
+11: open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+12: open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+13: open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.CausalFirstHitUnionBound AspisV8PairedCommitment
+14: open AspisR1 OraclePortStoredExperimentC4 RawRecordedOracleExtractionMassBin
+15: open AspisCharge40 AspisRowStarts40 AspisPerStep.RowStarts
+16:
+17: theorem final_decoding40 (D : LiteralByteProtocol.Decoder) (P : Prover) (Q : Nat)
+18:     (_hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q) :
+19:     AspisR33.FailureBound.Joined.FinalDecoding40 D P Q :=
+20:   fun H hQ hout format tag hlate =>
+21:     AspisR33.ChargedFinalDecoding.final_decodes D P (Q+1111) H hQ hout format tag hlate
+22:
+23: theorem failure_bound40P_model (D : LiteralByteProtocol.Decoder) (P : Prover) (Q : Nat)
+24:     (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q) :
+25:     lazyMean (AspisR33.exp D P) emptyTable failureMass +
+26:         QueryScanModelFailure.failureProbability (2^18) ≤
+27:       BinCombinedMerkleCollision.kappa (Q+1111) +
+28:         ((Q : ℚ) * capMax + verifierCharge40) + 1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
+29:   AspisR33.FailureBound.Joined.failure_bound40P_of_final D P Q hq (final_decoding40 D P Q hq)
+30:
+31: theorem failure_le_per_query_model (D : LiteralByteProtocol.Decoder) (P : Prover) (Q : Nat)
+32:     (hQ : Q ≤ 2^150)
+33:     (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q) :
+34:     lazyMean (AspisR33.exp D P) emptyTable failureMass +
+35:         QueryScanModelFailure.failureProbability (2^18) ≤
+36:       ((Q : ℚ) + 1) / 2^100 :=
+37:   AspisR33.Numeric.Bound.failure_le_per_query D P Q hQ hq (final_decoding40 D P Q hq)
+38:
+39: /-- Non-vacuity of `hq`: a prover that makes no oracle query and outputs any
+40: statement and proof satisfies `hq` at every budget, so both model theorems
+41: apply to it; any prover whose query count is bounded by `Q` in every oracle
+42: world satisfies `hq` at `Q`. -/
+43: theorem hq_of_done (x : Input) (Q : Nat) :
+44:     ∀ H : Bytes → State, (eval H (Program.done x : Prover)).1.length ≤ Q :=
+45:   fun _ => Nat.zero_le Q
+46:
+47:
+48: end AspisR33.FailureBoundModel
+49: end
+
+docs/research/future-version/lean/refine/bind/AspisR33Correspondence.lean
+1: import AspisR33Effective
+2: import AspisRec40Decision
+3:
+4: /-! Pointwise OLD/NEW acceptance correspondence. Mathematical effective proofs
+5: may depend on H; they are never oracle Programs or adversaries. Model only. -/
+6: set_option autoImplicit false
+7: noncomputable section
+8: namespace AspisR33.Correspondence
+9: open FS FS2 AspisR33 AspisR1 AspisOneTx
+10: open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+11: open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+12: open OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
+13: open AspisAcceptance (EW KQ Rounds)
+14: open RecordedBinaryExperimentBin (SourceInputs)
+15: attribute [local instance] Classical.propDecidable
+16: attribute [local irreducible] transcriptR33
+17:
+18: /-- The honest-shape equation identifies the effective proof pointwise. -/
+19: theorem effectiveProof_eq (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+20:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+21:     (h : pf 33 = derived33 stored (transcriptR33 (pr D) stored H pub pf 33)) :
+22:     effectiveProof D stored H pub pf = pf := by
+23:   funext i
+24:   by_cases hi : i = 33
+25:   · subst i; exact h.symm
+26:   · exact effectiveProof_off33 D stored H pub pf i hi
+27:
+28: /-- All prefixes and all row traces agree with the OLD 40-row protocol. -/
+29: theorem execution_agreement (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+30:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+31:     (h : pf 33 = derived33 stored (transcriptR33 (pr D) stored H pub pf 33)) :
+32:     (∀ n, transcriptR33 (pr D) stored H pub pf n =
+33:       (AspisRows40.Protocol.protocol D).transcript H pub pf n) ∧
+34:     (∀ i, chainR33 (pr D) stored H pub pf i =
+35:       (AspisRows40.Protocol.protocol D).chain H pub pf i) := by
+36:   constructor
+37:   · intro n; rw [transcript_effective, effectiveProof_eq D stored H pub pf h]
+38:   · intro i; rw [chain_effective, effectiveProof_eq D stored H pub pf h]
+39:
+40: /-- Includes the terminal oracle decision, using the SAME decision on each side. -/
+41: theorem verifier_effective (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+42:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+43:     (d : OracleDecisionFeasibilityCore.Decision) :
+44:     eval H (Decision.verifier D stored d pub pf) =
+45:       eval H (AspisRec40.Decision.verifier D d pub (effectiveProof D stored H pub pf)) := by
+46:   rw [Decision.verifier_eval, AspisRec40.Decision.verifier_eval]
+47:   simp only [chain_effective, transcript_effective]
+48:   rfl
+49:
+50: /-- Canonical derived literals: decoding determines the pair and therefore the
+51: whole message. No assumption on other literal constructors is smuggled in. -/
+52: theorem claims_canonical (a b x y : EW)
+53:     (h : decodePairS (claimsMessage a b) = some (x, y)) :
+54:     claimsMessage a b = claimsMessage x y := by
+55:   rw [decodePairS_claimsMessage] at h
+56:   have hp := Option.some.inj h
+57:   cases hp
+58:   rfl
+59:
+60: theorem derived_canonical (stored : Bytes) (P : LiteralTranscript.Prefix) (x y : EW)
+61:     (h : decodePairS (derived33 stored P) = some (x, y)) :
+62:     derived33 stored P = claimsMessage x y := by
+63:   unfold derived33 at h ⊢
+64:   cases hr : read33 stored P with
+65:   | none =>
+66:     simp only [hr] at h ⊢
+67:     exact claims_canonical _ _ x y h
+68:   | some ab =>
+69:     rcases ab with ⟨a, b⟩
+70:     simp only [hr] at h ⊢
+71:     exact claims_canonical a b x y h
+72:
+73: /-- The OLD final check becomes the NEW check when its row-33 literal is
+74: known to be in the canonical derived-message family. -/
+75: theorem finalPart_iff (rs : Rounds) (data : MatchingSupport.Data EW)
+76:     (q : Fin 22 → Fin 262144) (rho : KQ)
+77:     (shape : ∀ m c, rs[33]? = some (m, c) → ∃ a b, m = claimsMessage a b) :
+78:     FinalPartR33 rs data q rho ↔ FinalPart rs data q rho := by
+79:   constructor
+80:   · exact FinalPartR33.toOld
+81:   · rintro ⟨m, v, st, x, y, rounds, hl, he, hd, hx, hy, hr, hf⟩
+82:     obtain ⟨a, b, hm⟩ := shape m _ he
+83:     have canonical : m = claimsMessage x y := by
+84:       rw [hm] at hd ⊢
+85:       exact claims_canonical a b x y hd
+86:     exact ⟨m, v, st, x, y, rounds, hl, he, canonical, hd, hx, hy, hr, hf⟩
+87:
+88: theorem verify_iff (rs : Rounds) (i : SourceInputs)
+89:     (shape : ∀ m c, rs[33]? = some (m, c) → ∃ a b, m = claimsMessage a b) :
+90:     verifySR33 rs i = verifyS rs i := by
+91:   unfold verifySR33 verifyS
+92:   cases LiteralMatchingData.read (rs.take 33) <;>
+93:     simp only [finalPart_iff rs _ _ _ shape]
+94:
+95: /-- No accepted-run premise is needed: restoration preserves the canonical
+96: internally generated row-33 payload, including the failure fallback. -/
+97: theorem typed_row33 (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+98:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+99:     (p : Parsed) (q : Fin 22 → Fin 262144) :
+100:     ∀ m c, (typedRows p q (LiteralTranscript.erasePrefix
+101:       (transcriptR33 (pr D) stored H pub pf 40)))[33]? = some (m, c) →
+102:       ∃ a b, m = claimsMessage a b := by
+103:   intro m c he
+104:   have e := transcript_index D stored H pub pf 40 33 (by decide)
+105:   simp only [typedRows, LiteralTranscript.erasePrefix, List.getElem?_mapIdx,
+106:     List.getElem?_map, e, Option.map_some] at he
+107:   rw [message_33] at he
+108:   unfold derived33 at he
+109:   split at he
+110:   · cases Option.some.inj he
+111:     exact ⟨_, _, rfl⟩
+112:   · cases Option.some.inj he
+113:     exact ⟨0, 0, rfl⟩
+114:
+115: /-- The terminal decisions agree on every causal transcript, even on rejection.
+116: The Merkle programs are unchanged, so the full terminal traces agree too. -/
+117: theorem decision_eq (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+118:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+119:     (m : RawCutTranscriptRun.ErasedMessage) :
+120:     dV_aspisR33 stored (LiteralTranscript.erasePrefix
+121:       (transcriptR33 (pr D) stored H pub pf 40)) m =
+122:     dV_aspis stored (LiteralTranscript.erasePrefix
+123:       (transcriptR33 (pr D) stored H pub pf 40)) m := by
+124:   have ar : ∀ p q, arithmeticSR33 p q (LiteralTranscript.erasePrefix
+125:       (transcriptR33 (pr D) stored H pub pf 40)) =
+126:       arithmeticS p q (LiteralTranscript.erasePrefix
+127:         (transcriptR33 (pr D) stored H pub pf 40)) := by
+128:     intro p q
+129:     unfold arithmeticSR33 arithmeticS
+130:     cases input p q (take33 (LiteralTranscript.erasePrefix
+131:         (transcriptR33 (pr D) stored H pub pf 40))) with
+132:     | none => rfl
+133:     | some i =>
+134:       exact verify_iff _ i (typed_row33 D stored H pub pf p q)
+135:   simp only [dV_aspisR33, dV_aspis, ar]
+136:   rfl
+137:
+138: /-- Full run correspondence on the effective proof: equal traces AND decisions.
+139: No honest-shape or acceptance hypothesis is required here. -/
+140: theorem run_effective (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+141:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof) :
+142:     eval H (Decision.verifier D stored (dV_aspisR33 stored) pub pf) =
+143:       eval H (AspisRec40.Decision.verifier D (dV_aspis stored) pub
+144:         (effectiveProof D stored H pub pf)) := by
+145:   rw [Decision.verifier_eval, AspisRec40.Decision.verifier_eval]
+146:   simp only [← chain_effective, ← transcript_effective]
+147:   rw [decision_eq]
+148:   rfl
+149:
+150: /-- On the honest-shape proof the entire verifier runs agree, including all
+151: row and terminal traces. The final transcripts agree by execution_agreement. -/
+152: theorem run_agreement (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+153:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+154:     (shape : pf 33 = derived33 stored (transcriptR33 (pr D) stored H pub pf 33)) :
+155:     eval H (Decision.verifier D stored (dV_aspisR33 stored) pub pf) =
+156:       eval H (AspisRec40.Decision.verifier D (dV_aspis stored) pub pf) := by
+157:   rw [run_effective, effectiveProof_eq D stored H pub pf shape]
+158:
+159: /-- OLD acceptance transports on exactly the submitted honest-shape proof. -/
+160: theorem old_accepts_new (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+161:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+162:     (shape : pf 33 = derived33 stored (transcriptR33 (pr D) stored H pub pf 33))
+163:     (accepted : (eval H (AspisRec40.Decision.verifier D (dV_aspis stored) pub pf)).2 = true) :
+164:     (eval H (Decision.verifier D stored (dV_aspisR33 stored) pub pf)).2 = true := by
+165:   rw [run_effective, effectiveProof_eq D stored H pub pf shape]
+166:   exact accepted
+167:
+168: /-- NEW acceptance implies OLD acceptance on the effective proof. -/
+169: theorem new_accepts_old (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+170:     (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof)
+171:     (accepted : (eval H (Decision.verifier D stored (dV_aspisR33 stored) pub pf)).2 = true) :
+172:     (eval H (AspisRec40.Decision.verifier D (dV_aspis stored) pub
+173:       (effectiveProof D stored H pub pf))).2 = true := by
+174:   rw [← run_effective]
+175:   exact accepted
+176:
+177: /-- Pointwise postprocessing of any stored-input prover's output. This does NOT
+178: construct a Program P33: effectiveProof uses H through its transcript. Thus this
+179: is an equality of accepted sets of oracles, not an oracle-query reduction. -/
+180: theorem prover_accepted_iff (D : LiteralByteProtocol.Decoder)
+181:     (P : OraclePortStoredExperimentC4.Prover) (H : Bytes → State) :
+182:     let i := (eval H P).2
+183:     (eval H (Decision.verifier D i.stored (dV_aspisR33 i.stored) i.statement i.proof)).2 = true ↔
+184:     (eval H (AspisRec40.Decision.verifier D (dV_aspis i.stored) i.statement
+185:       (effectiveProof D i.stored H i.statement i.proof))).2 = true := by
+186:   dsimp only
+187:   rw [run_effective]
+188:
+189: #print axioms effectiveProof_eq
+190: #print axioms claims_canonical
+191: #print axioms run_agreement
+192: #print axioms execution_agreement
+193: #print axioms verifier_effective
+194: #print axioms derived_canonical
+195: #print axioms finalPart_iff
+196: #print axioms verify_iff
+197: #print axioms typed_row33
+198: #print axioms decision_eq
+199: #print axioms run_effective
+200: #print axioms old_accepts_new
+201: #print axioms new_accepts_old
+202: #print axioms prover_accepted_iff
+203: end AspisR33.Correspondence
+204: end

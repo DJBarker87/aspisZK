@@ -1,0 +1,7 @@
+import AspisPrivacyCertificate63_68cn
+
+namespace PTOP.AspisPrivacyCertificate62
+#check HitInterface68
+#check CellOutputGood68
+#check distinct_cached_structural68
+end PTOP.AspisPrivacyCertificate62

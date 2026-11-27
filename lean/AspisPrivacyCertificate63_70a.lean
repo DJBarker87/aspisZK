@@ -1,0 +1,15 @@
+import AspisPrivacyCertificate63_69dq
+import AspisPrivacyCertificate63_69ac
+import AspisPrivacyCertificate63_69y
+
+namespace PTOP.AspisPrivacyCertificate62
+#check CellOutputGood68
+#check commonInventory69
+#check cover_distinct69
+#check terminal_output_same_class69
+#check nonpublished_output_same_class69
+#check published_same_class69
+#check sim_published_replay69
+#check published_nonce_replay69
+#check published_nonce_unselected69
+end PTOP.AspisPrivacyCertificate62

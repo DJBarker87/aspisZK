@@ -282,7 +282,7 @@ fn table_value(value: (u32, u32)) -> CM31 {
 pub fn fibre_point(u: FibreIndex) -> Point<M31> {
     let index = u.get();
     let left = table_value(TABLE_A[index & 511]);
-    let right = table_value(TABLE_B[index >> 9]);
+    let right = table_value(TABLE_B[index >> 9u32]);
     let point = left.mul(right);
     Point {
         x: point.a,
@@ -296,4 +296,39 @@ pub fn line_node(u: FibreIndex) -> M31 {
     let x = fibre_point(u).x;
     let square = x.mul(x);
     square.double().sub(M31::ONE)
+}
+
+/// Differential test of `fibre_point` (round 2a: `index >> 9` typed `9u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/fast_domain.rs, lines 282-291, kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name and by dropping `pub`.
+#[cfg(test)]
+mod differential_fibre_point {
+    extern crate std;
+    use super::*;
+    use aspis_core::r0::domain::FibreIndex;
+
+    #[inline(never)]
+    fn frozen_fibre_point(u: FibreIndex) -> Point<M31> {
+        let index = u.get();
+        let left = table_value(TABLE_A[index & 511]);
+        let right = table_value(TABLE_B[index >> 9]);
+        let point = left.mul(right);
+        Point {
+            x: point.a,
+            y: point.b,
+        }
+    }
+
+    #[test]
+    fn same_point_as_frozen_body_for_every_fibre_index() {
+        let start = std::time::Instant::now();
+        let mut cases = 0usize;
+        while let Ok(u) = FibreIndex::new(cases) {
+            assert_eq!(fibre_point(std::hint::black_box(u)), frozen_fibre_point(std::hint::black_box(u)), "index {cases}");
+            cases += 1;
+        }
+        // 2^18 fibre indices: every index, so every value of `index >> 9` (0..=511) and of `index & 511`.
+        assert_eq!(cases, 1 << 18);
+        assert!(FibreIndex::new(cases).is_err());
+        std::println!("differential_fibre_point: {cases} cases (all equal), {} ms", start.elapsed().as_millis());
+    }
 }

@@ -10,7 +10,7 @@
 //! refine/diffharness/tests/glue.rs (same generator and seed), and 31 witness,
 //! public, context and snapshot mutations of the fixtures and of the first 64
 //! randomized witnesses, which exercise the error paths in order.
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, format, println, string::{String, ToString}, vec, vec::Vec};
 
 use aspis_core::field::{M31, P};
 use aspis_statement::{
@@ -371,14 +371,21 @@ fn shipped_compiler_equals_pre_migration_compiler() {
     let muts = mutations();
     let mut mutated = 0usize;
     for case in &base {
-        for (_, m) in &muts {
+        for (name, m) in &muts {
             let mut c = case.clone();
             m(&mut c);
-            check(&c, &mut tally);
+            if name.contains("non-canonical") {
+                let shipped = c.run().0;
+                assert_eq!(shipped.unwrap_err(), PoolV1PairTraceErrorV1::WitnessDigest,
+                    "canonical preflight must refuse {name}");
+                *tally.entry("WitnessDigest".into()).or_default() += 1;
+            } else {
+                check(&c, &mut tally);
+            }
             mutated += 1;
         }
     }
-    println!("mutations: {} kinds x {} base cases = {mutated} cases, shipped == reference", muts.len(), base.len());
+    println!("mutations: {} kinds x {} base cases = {mutated} cases, canonical comparisons and noncanonical refusals", muts.len(), base.len());
     println!("result tally (all cases): {tally:?}");
     assert!(tally.len() >= 10, "the mutations must reach many distinct error paths");
 }
@@ -398,4 +405,53 @@ fn comparison_has_teeth() {
     let (a, _) = other.run();
     assert_ne!(a.unwrap(), reference.unwrap());
     println!("comparison_has_teeth: a one-cell change and a different snapshot are detected");
+}
+
+
+// Candidate gate serialization: little-endian field limbs and frozen public
+// encoding; enum metadata has explicit discriminants. No secret fixture bytes
+// leave the build host. The environment selects a fresh evidence directory.
+#[test]
+fn cemit2_compilation_bytes() {
+    use aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1;
+    fn fields(out: &mut Vec<u8>, values: &[M31]) {
+        out.extend_from_slice(&(values.len() as u64).to_le_bytes());
+        for value in values { out.extend_from_slice(&value.0.to_le_bytes()); }
+    }
+    let dir = match std::env::var("CEMIT2_BYTES_DIR") { Ok(v) => v, Err(_) => return };
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut rng = Rng(0x61_7573_7069_7331);
+    for i in 0..34 {
+        let case = honest(if i < 2 { None } else { Some(&mut rng) }, i % 2 == 0);
+        let result = case.run().0;
+        let mut bytes = Vec::new();
+        match result {
+            Err(e) => { bytes.push(0); bytes.extend_from_slice(format!("{e:?}").as_bytes()); }
+            Ok(c) => {
+                bytes.push(1);
+                for bank in [&c.trace.stable.c1, &c.trace.late, &c.semantic_c1.c1] {
+                    for column in bank { fields(&mut bytes, column); }
+                }
+                bytes.push(match c.trace.variant { aspis_statement::pool_v1::pair_trace::PoolV1PairTraceVariantV1::PrivateTransfer => 0, _ => 1 });
+                fields(&mut bytes, &c.trace.private_directions);
+                for bits in &c.trace.value_bits { fields(&mut bytes, bits); }
+                use aspis_statement::pool_v1::pair_trace::PoolV1PairTracePublicOutputsV1::*;
+                match c.trace.public_outputs {
+                    PrivateTransfer { anchor, nullifier, recipient_commitment, change_commitment, output_pair } => {
+                        bytes.push(0); for d in [anchor, nullifier, recipient_commitment, change_commitment, output_pair] { fields(&mut bytes, &d); }
+                    }
+                    Withdrawal { anchor, nullifier, change_commitment, output_pair } => {
+                        bytes.push(1); for d in [anchor, nullifier, change_commitment, output_pair] { fields(&mut bytes, &d); }
+                    }
+                }
+                bytes.extend_from_slice(&c.trace.afterstate.next_pair_index.to_le_bytes());
+                fields(&mut bytes, &c.trace.afterstate.next_root);
+                for d in &c.trace.afterstate.next_frontier { fields(&mut bytes, d); }
+                let mut public_bytes = [0u8; aspis_statement::pool_v1::pair_tree_profile::POOL_V1_PAIR_LATE_PUBLIC_STATEMENT_BYTES];
+                encode_pool_v1_pair_late_public_statement_v1(&c.public_statement, &mut public_bytes).unwrap();
+                bytes.extend_from_slice(&public_bytes);
+            }
+        }
+        std::fs::write(format!("{dir}/{i:03}.bin"), bytes).unwrap();
+    }
 }

@@ -1,0 +1,11 @@
+import Lean
+open Lean
+-- Read compiled headers without importing the environments or reducing proofs.
+def main (args : List String) : IO Unit := do
+  let lines := (← IO.FS.readFile args[0]!).splitOn "\n"
+  let out ← IO.FS.Handle.mk args[1]! IO.FS.Mode.write
+  for line in lines do
+    if line.isEmpty then continue
+    let cols := line.splitOn "\t"
+    let (md, _) ← readModuleData cols[1]!
+    out.putStrLn (cols[0]! ++ "\t" ++ cols[1]! ++ "\t" ++ String.intercalate " " (md.imports.toList.map (fun i => i.module.toString)))

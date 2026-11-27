@@ -1,0 +1,21 @@
+import AspisPrivacyCertificate63_65ao
+import AspisPrivacyCertificate63_67z
+
+namespace PTOP.AspisPrivacyCertificate62
+#check hitBoundGoodDistinct65
+#check hitBoundGood65
+#check roundBoundGood65
+#check fresh_hit_good65
+#check PTOP.Weighted55P.selected_windows_w55
+#check PTOP.Weighted55P.cell_window_w55
+#check StableGood65
+#check SelectedCoverGood65
+#check AddressOnlyGood65
+#check sameRest63
+#check hitMassGoodFinite65
+#check distinct_hidden_cached_binding67
+#check cached_read_iff67
+#check decondition_advantage67
+#check wallet_numeric_charged67
+#check selectedCoverGood_taggedClosed65
+end PTOP.AspisPrivacyCertificate62

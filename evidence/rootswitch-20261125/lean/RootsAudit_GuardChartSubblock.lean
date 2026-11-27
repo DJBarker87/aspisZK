@@ -1,0 +1,6 @@
+import GuardChartSubblock
+import Lean
+#check PTOP.GuardChartPivot.subblock_surjective
+#print axioms PTOP.GuardChartPivot.subblock_surjective
+#check PTOP.GuardChartPivot.G4aAt_full_carrier_surjective
+#print axioms PTOP.GuardChartPivot.G4aAt_full_carrier_surjective

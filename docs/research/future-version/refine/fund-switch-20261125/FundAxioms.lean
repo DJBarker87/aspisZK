@@ -1,0 +1,12 @@
+import AspisCheckpointClass58
+import AspisAllKinds41
+import AspisDepositLayer1Statement17m
+import AspisGenesisStatement29
+import AspisRolloverOwnedStatement34
+import AspisWithdrawLayer1Statement25
+#print axioms AspisRefine.BorrowFix58.sequence_solvency58
+#print axioms AspisRefine.BorrowFix41.layer2_all_kinds41
+#print axioms AspisRefine.BorrowFix18m.deposit_layer1_17m
+#print axioms AspisRefine.BorrowFix29.deposit_layer1_29
+#print axioms AspisRefine.BorrowFix34.deposit_layer1_34
+#print axioms AspisRefine.BorrowFix25.withdraw_layer1_25

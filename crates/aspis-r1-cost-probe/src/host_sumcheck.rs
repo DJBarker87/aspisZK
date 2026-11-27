@@ -78,7 +78,9 @@
     ) -> Result<([QM31; 10], QM31), Error> {
         let mut point = [QM31::ZERO; 10];
         let mut running = initial_claim;
-        let mut round = 0;
+        // pv-r3a: the round number is a `u32` in the private helpers (it is a shift amount in `sample_sum`
+        // and `set_suffix`); it was a `usize`.
+        let mut round = 0u32;
         while round < 10 {
             running = prove_round(transcript, output, &mut point, running, round, &mut oracle)?;
             round += 1;
@@ -101,18 +103,19 @@
         output: &mut Vec<u8>,
         point: &mut [QM31; 10],
         running: QM31,
-        round: usize,
+        round: u32,
         oracle: &mut F,
     ) -> Result<QM31, Error> {
         let values = round_values(point, round, oracle)?;
         let polynomial = interpolate(&values);
         if state_only_boundary_sum(&polynomial) != running {
-            return Err(Error::Boundary { round });
+            return Err(Error::Boundary { round: round as usize });
         }
-        let framed = wire::record(15 + round as u8, &wire::encode_values(wide_values(&polynomial)))?;
-        point[round] = transcript.semantic(15 + round as u8, &framed)?;
+        // pv-r3a: the slice form of `encode_values` (no array handed by value to an iterator interface).
+        let framed = wire::record(15 + round as u8, &wire::encode_value_slice(&wide_values(&polynomial)))?;
+        point[round as usize] = transcript.semantic(15 + round as u8, &framed)?; crate::prover::check_extra_mask_challenges(round, point)?;
         output.extend_from_slice(&framed);
-        Ok(evaluate_state_only_polynomial(&polynomial, point[round]))
+        Ok(evaluate_state_only_polynomial(&polynomial, point[round as usize]))
     }
 
     /// `polynomial.map(WideExact::from_qm31)` as a counted loop.
@@ -130,13 +133,13 @@
     /// and the first oracle error is returned unchanged.
     fn round_values<F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
         point: &mut [QM31; 10],
-        round: usize,
+        round: u32,
         oracle: &mut F,
     ) -> Result<[QM31; 28], Error> {
         let mut values = [QM31::ZERO; 28];
         let mut sample = 0;
         while sample < 28 {
-            point[round] = QM31::from_cm31(CM31::from_m31(M31(sample as u32)));
+            point[round as usize] = QM31::from_cm31(CM31::from_m31(M31(sample as u32)));
             values[sample] = sample_sum(point, round, oracle)?;
             sample += 1;
         }
@@ -146,7 +149,7 @@
     /// Sum over the Boolean suffix assignments, in ascending assignment order.
     fn sample_sum<F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
         point: &mut [QM31; 10],
-        round: usize,
+        round: u32,
         oracle: &mut F,
     ) -> Result<QM31, Error> {
         let remaining = 9 - round;
@@ -160,10 +163,10 @@
         Ok(value)
     }
 
-    fn set_suffix(point: &mut [QM31; 10], round: usize, remaining: usize, assignment: usize) {
-        let mut offset = 0;
+    fn set_suffix(point: &mut [QM31; 10], round: u32, remaining: u32, assignment: usize) {
+        let mut offset = 0u32;
         while offset < remaining {
-            point[round + 1 + offset] =
+            point[(round + 1 + offset) as usize] =
                 if (assignment >> (remaining - 1 - offset)) & 1 == 0 { QM31::ZERO } else { QM31::ONE };
             offset += 1;
         }
@@ -355,6 +358,245 @@ mod lane_b_equivalence {
             for k in [0usize, 1, 513 + trial, 28 * 512 + 7, total - 2, total - 1] {
                 run_pair(c, claim, Some(k));
             }
+        }
+    }
+}
+
+/// pv-r3a: `sample_sum` and `set_suffix` against their bodies at 4e8dec876c7, kept verbatim (the two shift
+/// amounts were `usize`; evidence/pv-aspis-r3a-20261114/notes/07-shift-amounts.md). The whole-function test
+/// `lane_b_equivalence::prove_sumcheck_matches_the_pinned_body` also runs through both.
+#[cfg(test)]
+mod pv_r3a_shift_pinned {
+    use super::*;
+    fn sample_sum_pinned<F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
+        point: &mut [QM31; 10],
+        round: usize,
+        oracle: &mut F,
+    ) -> Result<QM31, Error> {
+        let remaining = 9 - round;
+        let mut value = QM31::ZERO;
+        let mut assignment = 0;
+        while assignment < 1usize << remaining {
+            set_suffix_pinned(point, round, remaining, assignment);
+            value = value.add(oracle(point)?);
+            assignment += 1;
+        }
+        Ok(value)
+    }
+    fn set_suffix_pinned(point: &mut [QM31; 10], round: usize, remaining: usize, assignment: usize) {
+        let mut offset = 0;
+        while offset < remaining {
+            point[round + 1 + offset] =
+                if (assignment >> (remaining - 1 - offset)) & 1 == 0 { QM31::ZERO } else { QM31::ONE };
+            offset += 1;
+        }
+    }
+    // The base bodies take the round as a `usize`; the new ones take the same number as a `u32`.
+    fn seed_point(tag: u32) -> [QM31; 10] {
+        core::array::from_fn(|i| QM31::from_cm31(CM31::from_m31(M31(1000 * tag + 7 * i as u32 + 3))))
+    }
+    #[test]
+    fn set_suffix_matches_pinned() {
+        for round in 0..10usize {
+            let remaining = 9 - round;
+            for assignment in (0..1usize << remaining).chain([1usize << remaining, usize::MAX, usize::MAX - 5]) {
+                let mut a = seed_point(round as u32);
+                let mut b = a;
+                set_suffix(&mut a, round as u32, remaining as u32, assignment);
+                set_suffix_pinned(&mut b, round, remaining, assignment);
+                assert_eq!(a, b, "round {round} assignment {assignment}");
+            }
+        }
+    }
+    #[test]
+    fn sample_sum_matches_pinned() {
+        for round in 0..10usize {
+            let total = 1usize << (9 - round);
+            for fail_at in [None, Some(0usize), Some(1), Some(total / 2), Some(total - 1), Some(total)] {
+                let run = |pinned: bool| {
+                    let mut calls = 0usize;
+                    let mut seen = QM31::ZERO;
+                    let mut oracle = |p: &[QM31; 10]| {
+                        let at = calls;
+                        calls += 1;
+                        if Some(at) == fail_at {
+                            return Err(Error::Terminal);
+                        }
+                        // A value that depends on every coordinate and on the call position.
+                        let mut v = QM31::from_cm31(CM31::from_m31(M31(at as u32 + 1)));
+                        for (i, x) in p.iter().enumerate() {
+                            v = v.add(x.mul_m31(M31(3 * i as u32 + 2)));
+                        }
+                        seen = seen.add(v.mul(v));
+                        Ok(v)
+                    };
+                    let mut point = seed_point(round as u32 + 20);
+                    let r = if pinned { sample_sum_pinned(&mut point, round, &mut oracle) } else { sample_sum(&mut point, round as u32, &mut oracle) };
+                    (r, point, calls, seen)
+                };
+                assert_eq!(run(false), run(true), "round {round} fail_at {fail_at:?}");
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod pv_testgaps_20261115 {
+    use super::*;
+fn sample_sum_pin<F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
+        point: &mut [QM31; 10],
+        round: usize,
+        oracle: &mut F,
+    ) -> Result<QM31, Error> {
+        let remaining = 9 - round;
+        let mut value = QM31::ZERO;
+        let mut assignment = 0;
+        while assignment < 1usize << remaining {
+            set_suffix_pin(point, round, remaining, assignment);
+            value = value.add(oracle(point)?);
+            assignment += 1;
+        }
+        Ok(value)
+    }
+fn set_suffix_pin(point: &mut [QM31; 10], round: usize, remaining: usize, assignment: usize) {
+        let mut offset = 0;
+        while offset < remaining {
+            point[round + 1 + offset] =
+                if (assignment >> (remaining - 1 - offset)) & 1 == 0 { QM31::ZERO } else { QM31::ONE };
+            offset += 1;
+        }
+    }
+    use alloc::string::{String,ToString};
+    fn outcome<T>(f: impl FnOnce()->T) -> Result<T,String> {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|p|{
+            if let Some(s)=p.downcast_ref::<String>() {s.clone()} else {p.downcast_ref::<&str>().unwrap().to_string()}
+        })
+    }
+    fn seed_point() -> [QM31; 10] {
+        core::array::from_fn(|i| QM31::from_cm31(CM31::from_m31(M31(17 + i as u32))))
+    }
+
+    #[test]
+    fn suffix_caller_domain_and_difference_record() {
+        // prove_sumcheck -> prove_round -> round_values -> sample_sum:
+        // callers pass round <= 9, remaining = 9 - round, assignment < 2^remaining.
+        for round in 0..=9 {
+            let remaining = 9 - round;
+            for assignment in 0..1usize << remaining {
+                let mut a = seed_point();
+                let mut b = a;
+                set_suffix(&mut a, round, remaining, assignment);
+                set_suffix_pin(&mut b, round as usize, remaining as usize, assignment);
+                assert_eq!(a, b, "round {round} assignment {assignment}");
+            }
+        }
+        for round in core::iter::once(10).chain(31..=64) {
+            for remaining in [0, 1, 9, 10, 31, 32, 63, 64, 65, u32::MAX] {
+                for assignment in [0, 1, usize::MAX] {
+                    let mut a = seed_point();
+                    let mut b = a;
+                    let got = outcome(|| set_suffix(&mut a, round, remaining, assignment));
+                    let old = outcome(|| set_suffix_pin(&mut b, round as usize, remaining as usize, assignment));
+                    assert_eq!(got, old, "round {round} remaining {remaining} assignment {assignment}");
+                    assert_eq!(a, b);
+                }
+            }
+        }
+        // Accepted out-of-domain difference: keep the observed panic/return record.
+        for assignment in [0, 1, usize::MAX] {
+            let initial = seed_point();
+            let mut a = initial;
+            let mut b = initial;
+            let got = outcome(|| set_suffix(&mut a, u32::MAX, 1, assignment));
+            let old = outcome(|| set_suffix_pin(&mut b, u32::MAX as usize, 1, assignment));
+            assert_eq!(old, Err("index out of bounds: the len is 10 but the index is 4294967296".to_string()));
+            assert_eq!(b, initial);
+            #[cfg(debug_assertions)]
+            {
+                assert_eq!(got, Err("attempt to add with overflow".to_string()));
+                assert_eq!(a, initial);
+            }
+            #[cfg(not(debug_assertions))]
+            {
+                assert_eq!(got, Ok(()));
+                let mut expected = initial;
+                expected[0] = if assignment & 1 == 0 { QM31::ZERO } else { QM31::ONE };
+                assert_eq!(a, expected);
+            }
+        }
+    }
+
+    #[test]
+    fn sample_sum_caller_domain_and_difference_record() {
+        for round in 0..=9 {
+            let total = 1usize << (9 - round);
+            for sample in 0..28 {
+                for fail_at in [None, Some(0), Some(total / 2), Some(total - 1)] {
+                    let run = |pinned| {
+                        let mut point = seed_point();
+                        point[round as usize] = QM31::from_cm31(CM31::from_m31(M31(sample)));
+                        let mut queries = Vec::new();
+                        let mut oracle = |p: &[QM31; 10]| {
+                            let at = queries.len();
+                            queries.push(*p);
+                            if Some(at) == fail_at { return Err(Error::Terminal); }
+                            Ok(p.iter().fold(QM31::ZERO, |sum, x| sum.add(*x)))
+                        };
+                        let result = if pinned {
+                            sample_sum_pin(&mut point, round as usize, &mut oracle)
+                        } else {
+                            sample_sum(&mut point, round, &mut oracle)
+                        };
+                        (result, point, queries)
+                    };
+                    let got = run(false);
+                    assert_eq!(got, run(true), "round {round} sample {sample} fail_at {fail_at:?}");
+                    assert_eq!(got.2.len(), fail_at.map_or(total, |at| at + 1));
+                }
+            }
+        }
+        for round in core::iter::once(10).chain(31..=64) {
+            let run = |pinned| {
+                let mut point = seed_point();
+                let mut calls = 0;
+                let mut oracle = |_: &[QM31; 10]| { calls += 1; Err(Error::Terminal) };
+                let result = outcome(|| if pinned {
+                    sample_sum_pin(&mut point, round as usize, &mut oracle)
+                } else {
+                    sample_sum(&mut point, round, &mut oracle)
+                });
+                (result, point, calls)
+            };
+            assert_eq!(run(false), run(true), "round {round}");
+        }
+        let initial = seed_point();
+        let mut a = initial;
+        let mut b = initial;
+        let mut new_calls = 0;
+        let mut old_calls = 0;
+        let got = outcome(|| sample_sum(&mut a, u32::MAX, &mut |_| {
+            new_calls += 1;
+            Err(Error::Terminal)
+        }));
+        let old = outcome(|| sample_sum_pin(&mut b, u32::MAX as usize, &mut |_| {
+            old_calls += 1;
+            Err(Error::Terminal)
+        }));
+        assert_eq!(old_calls, 0);
+        assert_eq!(b, initial);
+        #[cfg(debug_assertions)]
+        {
+            assert_eq!(got, Err("attempt to subtract with overflow".to_string()));
+            assert_eq!(old, Err("attempt to subtract with overflow".to_string()));
+            assert_eq!(new_calls, 0);
+            assert_eq!(a, initial);
+        }
+        #[cfg(not(debug_assertions))]
+        {
+            assert_eq!(got, Ok(Err(Error::Terminal)));
+            assert_eq!(old, Err("index out of bounds: the len is 10 but the index is 4294967296".to_string()));
+            assert_eq!(new_calls, 1);
+            assert_eq!(a, [QM31::ZERO; 10]);
         }
     }
 }

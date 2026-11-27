@@ -1,0 +1,33 @@
+import AspisDepositReceipts16
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+noncomputable section
+namespace AspisRefine.BorrowFix16
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
+open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix4
+open AspisRefine.BorrowFix6Corrected AspisRefine.BorrowFix10
+open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
+attribute [local instance] Classical.propDecidable
+local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+variable {pool token : solana_pubkey.Pubkey} {a : Fin 8 → solana_account_info.AccountInfo}
+  {data : Slice U8} {rent : solana_rent.Rent} {runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1}
+  {cells : PoolCellBytes} {lamports : PoolCellLamports} {root : Execution21}
+  {entryIx : solana_instruction.Instruction} {depth top : Usize} {n : Nat}
+
+theorem nested16 (h : Antecedent16 pool token a data rent runtime runtimeOut cells lamports root entryIx depth top n) :
+    Nested4 pool token [] root := by
+  obtain ⟨inputs,header,plan,append,source⟩ := source_sites16 h
+  rcases h with ⟨fixed,dataEq,different,unique,laneOwner,pageOwner,samePage,nonnative,carried,
+    entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,reached,height,topSdk,
+    accepted,topOne,allSuccess,handler⟩
+  have inner := plan_identity16 pool a inputs plan source.2.2.1
+  have program := (identity_token16 pool token a inputs.master.identity inputs.amount plan unique fixed tokenId inner).1
+  obtain ⟨b,c,w1,w2,w3,body,signers,ix,entryProgram,shape,rows,wl,wr,wf⟩ := sites inputs header plan append source
+  rw [shape]
+  simp [Nested4,Body10,entryProgram,program,different,Ne.symm different]
+
+#print axioms nested16
+end AspisRefine.BorrowFix16
+end
