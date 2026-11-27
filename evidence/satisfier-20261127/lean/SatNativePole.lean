@@ -94,9 +94,40 @@ theorem native_row44 (opening point : Nat → Polynomial QM31Exact) (x : QM31Exa
   have h := copy_fold_match (emittedRep42 0) (emitted_rep_canonical49 0)
     opening point (fun i => (opening i.val).eval x) (44 : Fin 1024) x
     0#u64 .privateTransfer (fun _ => rfl) hp
-  rw [abs_emittedRep42,Pole.accumulated_zero,Pole.tagRow44] at h
+  rw [abs_emittedRep42,Pole.accumulated_zero] at h
+  simp only [show (0#u64).val = 0 from rfl] at h
+  rw [Pole.tagRow44] at h
   exact h
 
+/-- Cleared residual of the actual native polynomial row, for every helper. -/
+theorem native_residual44 (opening point : Nat → Polynomial QM31Exact)
+    (helper : Polynomial QM31Exact) (x : QM31Exact)
+    (hp : ∀ i, i < 10 → (point i).eval x =
+      if ((44 : Nat) / 2^(9-i)) % 2 = 0 then 0 else 1) :
+    (copyResidualPolynomial ((1124073481 : Nat) : QM31Exact) helper
+      (copyPolyRow (copyFoldPolynomial (pointHighPolynomial point) (pointLowPolynomial point)
+        (compressedPatternPolynomial (emittedRep42 0) opening) 0#u64 .PrivateTransfer 136))).eval x =
+      2*((1124073481 : Nat) : QM31Exact)^2 := by
+  let st := copyFoldPolynomial (pointHighPolynomial point) (pointLowPolynomial point)
+    (compressedPatternPolynomial (emittedRep42 0) opening) 0#u64 .PrivateTransfer 136
+  have fields : ∀ s i, (copyPolyRow st s i).eval x =
+      modelRowFields44 (⟨![((1124073481 : Nat) : QM31Exact),((1124073483 : Nat) : QM31Exact)],
+        ![1,1],![0,0],![0,0]⟩ : R0P.CopyRowExtension QM31Exact) s i := by
+    intro s i
+    have e := congrFun (congrFun (copy_row_fields_eval49 st x) s) i
+    rw [native_row44 opening point x hp] at e
+    exact e
+  change (copyResidualPolynomial _ helper (copyPolyRow st)).eval x = _
+  rw [copy_residual_eval44]
+  simp_rw [fields]
+  change copyResidualFormula ((1124073481 : Nat) : QM31Exact) (helper.eval x)
+    ((1124073481 : Nat) : QM31Exact) ((1124073483 : Nat) : QM31Exact) 0 0 1 1 0 0 = _
+  rw [Pole.tag_gap]
+  generalize ((1124073481 : Nat) : QM31Exact) = chi
+  simp [copyResidualFormula]
+  <;> ring
+
+#print axioms native_residual44
 #print axioms pattern_eval
 #print axioms copy_fold_match
 #print axioms native_row44
