@@ -20,7 +20,8 @@ private theorem ite_as_mul (b : Bool) (n : Nat) :
 theorem rowIndex_eq_rowOf (r : Fin 10 → Bool) : rowIndex r = (R0P.rowOf r).val := by
   simp only [rowIndex, R0P.rowOf, R0P.rowCode, bit_as_sum, Fin.sum_univ_succ,
     Fin.val_zero, Fin.val_succ, ite_as_mul]
-  ring
+  ring_nf
+  rfl
 
 theorem rowIndex_physical (b : Fin 1024) : rowIndex (PTOP.TraceModelP.physicalRow b) = b.val := by
   rw [rowIndex_eq_rowOf, PTOP.TraceReadGeometryP.row_physical]
