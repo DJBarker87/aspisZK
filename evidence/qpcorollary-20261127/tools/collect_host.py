@@ -10,5 +10,5 @@ for d in sorted((W/'receipts').glob('j*')):
   rows.append(r)
   if r['exit']=='0':
    for name,axioms in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]",(d/'output').read_text()):
-    audits.append(dict(run=r['run'],theorem=name,axioms=axioms))
+    audits.append(dict(run=r['run'],theorem=name,axioms=', '.join(x.strip() for x in axioms.split(','))))
 print(json.dumps(dict(ledger=rows,audits=audits)))
