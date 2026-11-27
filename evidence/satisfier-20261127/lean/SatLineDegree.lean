@@ -10,6 +10,10 @@ set_option maxHeartbeats 500000
 attribute [local instance] m31PrimeFact cm31Rootless qm31Rootless
 attribute [local irreducible] I3.actualMaskPolynomial I3.actualTerminalPolynomial I3.actualExtraPolynomial
 
+/-- Capture the field instance before composition imports introduce another
+presentation of the same tower. -/
+def nativeDegreeField : Field QM31Exact := inferInstance
+
 /-- Isolated degree leaf with all native representations kept as parameters. -/
 theorem native_line_bound (sp : I3.DigestPublic) (columns : I3.QColumns)
     (ch : aspis_core.state_only_prefix.r0.Challenges) (eta : aspis_core.field.QM31)

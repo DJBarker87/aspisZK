@@ -14,6 +14,7 @@ set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 500000
 attribute [local instance] m31PrimeFact cm31Rootless qm31Rootless
+local instance : Field QM31Exact := nativeDegreeField
 attribute [local irreducible] I3.actualMaskPolynomial I3.actualTerminalPolynomial I3.actualExtraPolynomial
 attribute [local irreducible] I3.encodeColumns42 extraRepresentation I3.emittedChallenge42 I3.emittedRep42
 
