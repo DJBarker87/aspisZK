@@ -12,6 +12,11 @@ open scoped BigOperators
 set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 500000
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+attribute [local instance] m31PrimeFact cm31Rootless qm31Rootless
+attribute [local irreducible] I3.actualMaskPolynomial I3.actualTerminalPolynomial I3.actualExtraPolynomial
+attribute [local irreducible] I3.encodeColumns42 extraRepresentation I3.emittedChallenge42 I3.emittedRep42
 
 /-- Changing the distinguished coordinate of a list is a symbolic line.
 There is no machine-word enumeration or concrete suffix reduction here. -/
@@ -47,7 +52,10 @@ theorem oracle_line_polynomial {L : Type} [Field L] (base : Subfield QM31Exact)
   let p := I3.actualMaskPolynomial encoded coord + C (PVQM31.absQM31 eta) *
     I3.actualTerminalPolynomial sp encoded ch coord + I3.actualExtraPolynomial coefficients coord
   refine ⟨p, ?_, ?_⟩
-  · exact I3.oracle_sum_degree sp encoded ch eta coefficients bc ⟨pre.length,by omega⟩
+  · change (I3.actualMaskPolynomial encoded (I3.selectorLine bc pre.length) +
+      C (PVQM31.absQM31 eta) * I3.actualTerminalPolynomial sp encoded ch (I3.selectorLine bc pre.length) +
+      I3.actualExtraPolynomial coefficients (I3.selectorLine bc pre.length)).natDegree ≤ 27
+    exact I3.oracle_sum_degree sp encoded ch eta coefficients bc ⟨pre.length,by omega⟩
   · intro x
     have hc : ∀ i : Fin 10, (coord i.val).eval x = (pre ++ x :: suffix).getD i.val 0 :=
       fun i => selector_list_coordinates pre suffix x i.val
