@@ -9,6 +9,7 @@ set_option maxHeartbeats 500000
 set_option maxRecDepth 4096
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+attribute [local irreducible] I3.selectedMaskMap41 I3.selectedMaskPolynomial
 attribute [local instance] AspisV8R15.ExactTowerBase.m31PrimeFact AspisV8R15.ExactTowerBase.cm31Rootless AspisV8R15.ExactTowerBase.qm31Rootless
 
 /-- The emitted selected-mask unit-lane polynomial determines all 29 weights. -/
