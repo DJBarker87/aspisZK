@@ -1,5 +1,4 @@
-import OracleComponents41
-import OracleMatch41d
+import SatLineRepresentation
 import I3OracleSumDegree
 import DegreeAssembly42c
 import BinaryEnumeration42b
@@ -14,40 +13,6 @@ set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 500000
 attribute [local irreducible] I3.actualMaskPolynomial I3.actualTerminalPolynomial I3.actualExtraPolynomial
-
-/-- Changing the distinguished coordinate of a list is a symbolic line.
-There is no machine-word enumeration or concrete suffix reduction here. -/
-theorem selector_list_coordinates (pre suffix : List QM31Exact) (x : QM31Exact) (i : Nat) :
-    (I3.selectorLine (fun k => (pre ++ 0 :: suffix).getD k 0) pre.length i).eval x =
-      (pre ++ x :: suffix).getD i 0 := by
-  induction pre generalizing i with
-  | nil =>
-    cases i <;> simp [I3.selectorLine]
-  | cons a pre ih =>
-    cases i with
-    | zero => simp [I3.selectorLine]
-    | succ i => simpa [I3.selectorLine] using ih i
-
-/-- Pointwise representation facts only. Suffix enumeration and platform
-constants are absent; encoders remain abstract throughout the generic proof. -/
-structure LineRepresentation {L : Type} [Field L] (base : Subfield QM31Exact)
-    {embedding : I3.Embedding39 QM31Exact base}
-    (tr : I3.TerminalTransport40 QM31Exact base embedding) (sp : I3.DigestPublic)
-    (pub : PTOP.SpecAttempt.Public QM31Exact L (SemanticChallenges22 QM31Exact) 10 64 22) where
-  challenge : aspis_core.state_only_prefix.r0.Challenges
-  eta : aspis_core.field.QM31
-  coefficients : Columns QM31Exact 10 → Array aspis_core.field.QM31 1024#usize
-  encode : Columns QM31Exact 10 → I3.QColumns
-  etaLaw : pub.eta = PVQM31.absQM31 eta
-  terminalLaw : I3.TerminalMatch41 base tr sp pub challenge encode
-  coefficientLaw : ∀ columns, I3.ExtraCoefficients41 (extraCoefficients pub.order pub.first)
-    (columns 28) (coefficients columns)
-  weightLaw : ∀ point, point.length = 10 → ∀ coord x,
-    (∀ i : Fin 10, (coord i.val).eval x = point.getD i.val 0) →
-    I3.MaskWeights41 pub.w point coord x
-  claimLaw : ∀ columns point coord x,
-    (∀ i : Fin 10, (coord i.val).eval x = point.getD i.val 0) →
-    I3.MaskClaims41 columns (encode columns) point coord x
 
 /-- One source-terminal line, with all representation data abstract. -/
 theorem oracle_line_polynomial {L : Type} [Field L] (base : Subfield QM31Exact)
@@ -76,7 +41,6 @@ theorem oracle_line_polynomial {L : Type} [Field L] (base : Subfield QM31Exact)
     (e.weightLaw _ (by simp only [List.length_append,List.length_cons]; omega) _ _ hc)
     (e.claimLaw columns _ _ _ hc) hc e.etaLaw e.terminalLaw he).symm
 
-#print axioms selector_list_coordinates
 #print axioms oracle_line_polynomial
 end PTOP.Satisfier
 end
