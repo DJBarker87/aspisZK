@@ -92,12 +92,12 @@ fn main(){
         put(out,"proof.bin",&proof,&mut files);
         let mut sem=vec![0;probe::compact::LOGICAL_SEMANTIC];
         probe::compact::expand_semantic(&proof[probe::compact::OFF_SEMANTIC..probe::compact::OFF_Y1],&mut sem).unwrap();
-        let v=probe::r1_semantic::verify(f.public(),&sem,aspis_core::LegacyHashFn(aspis_prover::HOST_HASH)).unwrap();
+        let v=probe::r1_semantic::verify(f.public(),&sem,aspis_core::digest::LegacyHashFn(aspis_prover::HOST_HASH)).unwrap();
         let qm=|x:QM31|{let mut b=[0;16];x.write_le_bytes(&mut b);b.to_vec()};
         let mut ch=Vec::new();
         for x in [v.challenges.lambda,v.challenges.chi,v.challenges.theta].into_iter().chain(v.challenges.zc).chain([v.challenges.mu,v.challenges.eta]).chain(v.alpha){ch.extend(qm(x));}
         for p in v.z{ch.extend(qm(p.x));ch.extend(qm(p.y));}
-        let mut t=probe::transcript::Transcript::new(aspis_core::LegacyHashFn(aspis_prover::HOST_HASH),v.transcript.state(),Variant::S2);
+        let mut t=probe::transcript::Transcript::new(aspis_core::digest::LegacyHashFn(aspis_prover::HOST_HASH),v.transcript.state(),Variant::S2);
         let mut y1=vec![0;probe::compact::LOGICAL_Y1];probe::compact::expand_values(&proof[probe::compact::OFF_Y1..probe::compact::OFF_INACTIVE],&mut y1).unwrap();
         for (row,payload) in [(27,&y1[..]),(28,&proof[probe::compact::OFF_INACTIVE..probe::compact::OFF_ROUND0]),(29,&proof[probe::compact::OFF_ROUND0..probe::compact::OFF_FOLDED_ROOT]),(30,&proof[probe::compact::OFF_FOLDED_ROOT..probe::compact::OFF_FINAL])]{ch.extend(t.scalar(row,payload,row==27).to_le_bytes());}
         for q in t.queries(31,&proof[probe::compact::OFF_FINAL..probe::compact::OFF_OPENINGS]).unwrap(){ch.extend(q.to_le_bytes());}
