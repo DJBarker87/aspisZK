@@ -967,8 +967,8 @@ theorem after_agree : ∀ l ∈ R0P.copyLinksAfterPositivity, Agree l := by
 
 theorem all_agree : ∀ l ∈ R0P.copyLinks, Agree l := by
   unfold R0P.copyLinks
-  exact PTOP.Satisfier.ListCertificate.append _ _ before_agree
-    (PTOP.Satisfier.ListCertificate.append _ _ positive_agree after_agree)
+  exact PTOP.Satisfier.ListCertificate.append _ _
+    (PTOP.Satisfier.ListCertificate.append _ _ before_agree positive_agree) after_agree
 
 /-- Exact helper-balance target premise at the unchanged real payment. -/
 theorem helper_balance : ∀ lambda chi,

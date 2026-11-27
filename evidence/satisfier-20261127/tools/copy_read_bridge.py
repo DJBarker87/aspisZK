@@ -92,8 +92,8 @@ for part,start,stop in [('before',0,14),('positive',14,18),('after',18,136)]:
  lines.append('')
 lines += ['theorem all_agree : ∀ l ∈ R0P.copyLinks, Agree l := by',
 '  unfold R0P.copyLinks',
-'  exact PTOP.Satisfier.ListCertificate.append _ _ before_agree',
-'    (PTOP.Satisfier.ListCertificate.append _ _ positive_agree after_agree)','',
+'  exact PTOP.Satisfier.ListCertificate.append _ _',
+'    (PTOP.Satisfier.ListCertificate.append _ _ before_agree positive_agree) after_agree','',
 '/-- Exact helper-balance target premise at the unchanged real payment. -/',
  'theorem helper_balance : ∀ lambda chi,',
  '    PTOP.ComposeArithmetic23P.helperClear23 pre 0 .privateTransfer lambda chi →',
