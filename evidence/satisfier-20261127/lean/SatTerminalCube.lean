@@ -21,8 +21,10 @@ theorem equality_boolean (r : Fin 10 → Bool) :
   rw [Polynomial.eval_prod]
   apply Finset.prod_congr rfl
   intro i _
+  have hx : (point r : List F).getD i.val 0 = (if r i then 1 else 0) := by
+    simp [point]
   simp only [equalityCell,Polynomial.eval_add,Polynomial.eval_sub,Polynomial.eval_mul,
-    Polynomial.eval_one,Polynomial.eval_ofNat,Polynomial.eval_C,point,List.getD_ofFn i.isLt]
+    Polynomial.eval_one,Polynomial.eval_ofNat,Polynomial.eval_C,hx]
   cases r i <;> simp <;> ring
 
 /-- The unchanged native terminal vanishes away from its Boolean selector. -/
@@ -42,7 +44,6 @@ theorem terminal_cube (q : List F → Fin 3 → Fin 17 → F) (t : F) :
       terminal (q point44) point44 (challenge44 t) := by
   rw [cube_sum]
   apply Finset.sum_eq_single (rowBits42 (44 : Fin 1024))
-  · rfl
   · intro r _ hr
     exact terminal_boolean_off _ r t hr
   · intro hn
