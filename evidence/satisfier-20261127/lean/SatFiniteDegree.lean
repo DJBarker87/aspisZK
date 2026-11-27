@@ -31,8 +31,10 @@ theorem degree_from_lines {K : Type} [Field K] (n : Nat) (alpha : Fin n → K)
       (term a).eval x = O (pre ++ x :: I3.bitList42 rest a) :=
     (lines pre (I3.bitList42 rest a) (shape a)).choose_spec.2 x
   refine ⟨∑ a ∈ Finset.range (2^rest), term a, ?_, ?_⟩
-  · exact Nat.lt_succ_of_le (Polynomial.natDegree_sum_le_of_forall_le _ _ _
-      (fun a _ => term_degree a))
+  · apply Nat.lt_succ_of_le
+    apply Polynomial.natDegree_sum_le_of_forall_le
+    intro a _
+    exact term_degree a
   · intro x
     simp only [Polynomial.eval_finsetSum, term_eval]
     exact I3.sum_bitList42 rest (fun suffix => O (pre ++ x :: suffix))
