@@ -60,6 +60,8 @@ The build compiles the privacy modules together with the soundness and fund-safe
 
 ## 5. Outside the theorem
 
+The transactions that carry a payment, including the uploads of the proof, are paid for by the user's own Solana account, which is visible on chain. The theorem hides the contents of a payment, but in this version the payment can be linked to the account that sent it, and through that account to its deposits. A relayer that pays the fees and is repaid from inside the proof, with its fee and address bound into the statement, is required before the demonstration is released.
+
 The theorem covers the proof and what is published with it. Each output note is also delivered to its recipient as a ciphertext in the same transaction, encrypted with X25519 and ChaCha20-Poly1305, and its secrecy rests on that scheme. Timing, local error output, the wallet's nonce folder and other transactions the wallet sends are measured side channels and are not part of the model.
 
 ## 6. Corrections on record
