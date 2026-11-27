@@ -3,9 +3,7 @@ import DegreeAssembly42c
 
 noncomputable section
 namespace PTOP.Satisfier
-open Aeneas Aeneas.Std ProverAspis PVQM31 Polynomial
-open AspisV8R15.ExactTowerBase
-open PTOP.EarlyRows PTOP.LateRowsPivot PTOP.ComposeArithmetic22P
+open Polynomial PTOP.EarlyRows
 open scoped BigOperators
 set_option autoImplicit false
 set_option maxRecDepth 4096
