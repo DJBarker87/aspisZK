@@ -120,3 +120,20 @@ both endpoints of each link. It retains symbolic inverses, so cancellation
 includes pole operands. The exported tuple equality certificate must still
 be connected to those model patterns; a runtime JSON equality flag is not
 accepted as that connection.
+
+Real-export inspection: 115 of the 136 producer/consumer tuples agree as
+unweighted arrays. The 21 differing links are WithdrawalOnly and the 20
+AppendCurrentRight links; their actual transfer/index-zero weights must be
+zero. The checker obligation is therefore weight = 0 OR endpoint equality,
+not unconditional equality. SatCopyCore's common-value lemma is a useful
+pure core but needs a zero-weight extension before application to this
+payment. This is not a counterexample to helper_balance_added. No requested
+hypothesis has been shown false.
+
+The r007 export uses the existing --proof mode at the retained seed [1;32].
+Expected heavy time is in native proof generation (domain commitments and
+semantic messages), then the named guard4 and CoreCheck/public-check
+arithmetic steps. Dependencies are cached at the fixed hash-checked paths;
+no debug executable or suite is involved. This is one fixture export, not
+a runtime regression. It must finish before any further mutation of the
+fixed generator build workspace.
