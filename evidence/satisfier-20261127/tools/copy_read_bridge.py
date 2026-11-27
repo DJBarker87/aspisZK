@@ -69,3 +69,38 @@ for g in range(4):
 assert m
 sample='\n'.join(x for x in head if x not in ['import SatReadCells1','import SatReadCells2','import SatReadCells3','import SatOffsetData']).replace('namespace PTOP.Satisfier.CopyReadback','namespace PTOP.Satisfier.EndpointSample')+'\n'+m.group()+'\n#print axioms endpoint44_6\nend PTOP.Satisfier.EndpointSample\nend\n'
 (E/'lean/SatEndpointSample.lean').write_text(sample)
+# The literals below are checked against the actual selected registry at the
+# final all_agree theorem. No Rust equality flag is installed as a premise.
+lines=['import SatEndpointReads0','import SatEndpointReads1','import SatEndpointReads2','import SatEndpointReads3','import SatHelperCore','import SatListCertificate','','noncomputable section','namespace PTOP.Satisfier.CopyReadback','open PTOP.Satisfier PTOP.Satisfier.Payment','set_option autoImplicit false','set_option maxRecDepth 4096','set_option maxHeartbeats 800000','attribute [local irreducible] pre','',
+'def Agree (l : R0P.CopyLink) : Prop :=',
+'  R0P.copyLinkWeight (K := F) l 0 .privateTransfer = 0 ∨',
+'  R0P.copyProducerTuple (fun l r => pre l (PTOP.TraceModelP.physicalRow r)) l =',
+'  R0P.copyConsumerTuple (fun l r => pre l (PTOP.TraceModelP.physicalRow r)) l','']
+for i,(model,nat) in enumerate(zip(rows,native)):
+ tag,kind,lev,pr,ps,pp,cr,cs,cp=model
+ lit=f'⟨{tag},{kind},{lev},⟨{pr},{ps},{pp}⟩,⟨{cr},{cs},{cp}⟩⟩'
+ lines += [f'def link{i} : R0P.CopyLink := {lit}',f'theorem link{i}_agree : Agree link{i} := by']
+ if nat['active']:
+  lines += ['  right',f'  exact congrArg (fun t : Fin 16 → F => ((({tag} : Nat) : F),t))',f'    (endpoint{pr}_{pp}.trans endpoint{cr}_{cp}.symm)']
+ else:
+  lines += ['  left',f'  simp [R0P.copyLinkWeight,link{i}]']
+ lines.append('')
+for part,start,stop in [('before',0,14),('positive',14,18),('after',18,136)]:
+ lines += [f'theorem {part}_agree : ∀ l ∈ R0P.copy'+{'before':'LinksBeforePositivity','positive':'PositivityLinks','after':'LinksAfterPositivity'}[part]+', Agree l := by', '  change ∀ l ∈ ['+','.join('link'+str(i) for i in range(start,stop))+'], Agree l','  exact']
+ for i in range(start,stop):lines.append(f'    PTOP.Satisfier.ListCertificate.cons _ _ link{i}_agree (')
+ lines.append('    PTOP.Satisfier.ListCertificate.nil'+')'*(stop-start))
+ lines.append('')
+lines += ['theorem all_agree : ∀ l ∈ R0P.copyLinks, Agree l := by',
+'  unfold R0P.copyLinks',
+'  exact PTOP.Satisfier.ListCertificate.append _ _ before_agree',
+'    (PTOP.Satisfier.ListCertificate.append _ _ positive_agree after_agree)','',
+'/-- Exact helper-balance target premise at the unchanged real payment. -/',
+ 'theorem helper_balance : ∀ lambda chi,',
+ '    PTOP.ComposeArithmetic23P.helperClear23 pre 0 .privateTransfer lambda chi →',
+ '    ∑ r, PTOP.TraceValidityP.helperR pre 0 .privateTransfer lambda chi r = 0 := by',
+ '  intro lambda chi _',
+ '  exact PTOP.Satisfier.Copy.helper_total_of_tuples pre 0 .privateTransfer all_agree lambda chi','',
+ '#print axioms all_agree','#print axioms helper_balance','end PTOP.Satisfier.CopyReadback','end','']
+lines.insert(0,'open scoped BigOperators') if False else None
+lines.insert(lines.index('noncomputable section')+1,'open scoped BigOperators')
+(E/'lean/SatPaymentHelper.lean').write_text('\n'.join(lines))
