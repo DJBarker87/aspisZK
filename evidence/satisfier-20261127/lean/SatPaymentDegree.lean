@@ -29,8 +29,8 @@ theorem issued_degree {C D : Type} (s : CallInputs21 C D) (store : PVSim.Prelude
 /-- The target's all-coin, all-issued-challenge degree premise. No pass or
 coverage condition is needed for this algebraic statement. -/
 theorem degree : ∀ pc : (↥(PTOP.AspisPrivacyCertificate57cP.AD57 call initialStore) →
-      AspisV8R19.DuplexFrames.State) × PTOP.AspisPrivacyCertificate50P.PC50, ∀ c,
-    specPassT Native.pivot base (PTOP.ConcreteSources.aSource base 10)
+      AspisV8R19.SourceDuplexStep.State) × PTOP.AspisPrivacyCertificate50P.PC50, ∀ c,
+    PTOP.TypedSpecPivot.specPassT Native.pivot base (PTOP.ConcreteSources.aSource base 10)
       (PTOP.ConcreteSources2Pivot.bSource2 Native.pivot Native.g base
         (PTOP.TraceModelP.elig Native.pivot Native.g) (PTOP.TraceModelP.depR Native.pivot Native.g))
       (issued42 Native.g rep ext Native.queryPoint Native.foldPoint
@@ -42,11 +42,18 @@ theorem degree : ∀ pc : (↥(PTOP.AspisPrivacyCertificate57cP.AD57 call initia
   intro pc c _
   exact issued_degree _ _ c
 
-def materialPublic (mat : Material4) (alpha : Fin 10 → F) :
+/-- Only received semantic operands and the round prefix are replaced. -/
+def materialPublic (z : ArithmeticColumns23 F) (alpha : Fin 10 → F) :
     PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22 :=
-  { Native.g with alpha := alpha
-    challenge := semanticChallenges22 rep (restrictMaterial21 mat).semantic
-    eta := rep ((restrictMaterial21 mat).semantic.later.getD 12 PVSim.Semantic.zero) }
+  { Native.g with
+    alpha := alpha
+    challenge := semanticChallenges22 rep z.2
+    eta := rep (z.2.later.getD 12 PVSim.Semantic.zero) }
+
+/-- Isolate projection identities before inserting concrete material columns. -/
+theorem arithmetic_degree (z : ArithmeticColumns23 F) (alpha : Fin 10 → F) :
+    Degree27 10 alpha (oracle23 Native.g rep terminal z) :=
+  (terminal_degree (materialPublic z alpha) Native.weights_record Native.shift_coordinates) z.1
 
 /-- Exact all-material degree, including malformed parse defaults. -/
 theorem material_degree : ∀ (mat : Material4) (alpha : Fin 10 → F),
@@ -54,9 +61,9 @@ theorem material_degree : ∀ (mat : Material4) (alpha : Fin 10 → F),
       (arithmeticColumns23 Native.pivot Native.g base paymentLayout words tower rep
         pre 0 .privateTransfer (restrictMaterial21 mat))) := by
   intro mat alpha
-  exact (terminal_degree (materialPublic mat alpha) Native.weights_record Native.shift_coordinates)
+  exact arithmetic_degree
     (arithmeticColumns23 Native.pivot Native.g base paymentLayout words tower rep
-      pre 0 .privateTransfer (restrictMaterial21 mat)).1
+      pre 0 .privateTransfer (restrictMaterial21 mat)) alpha
 
 #print axioms issued_degree
 #print axioms degree
