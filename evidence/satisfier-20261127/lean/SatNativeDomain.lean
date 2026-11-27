@@ -8,6 +8,10 @@ open PTOP.ProtocolRecords PTOP.LateRowsPivot PTOP.ComposeArithmetic22P
 open PTOP.ComposeArithmetic24P PTOP.ComposeFinal52P
 set_option autoImplicit false
 set_option maxRecDepth 4096
+set_option maxHeartbeats 800000
+set_option synthInstance.maxSize 4096
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 /-- The checked fibre index has 18 bits; high bits of the total extension are ignored. -/
 def rev18 (n : Nat) : Nat :=
@@ -35,7 +39,7 @@ attribute [local irreducible] circlePower queryPoint
 
 /-- This supplies the target geometry for every coefficient order. -/
 theorem geometry (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22) :
-    GeoPoint52 g base queryPoint := by
+    @GeoPoint52 F E (inferInstance) (inferInstance) g base queryPoint := by
   intro n _ s j
   exact FieldInstance54e.circleFibre_mem base
     (coefficient g.order (Pi.single (g.order j) 1))

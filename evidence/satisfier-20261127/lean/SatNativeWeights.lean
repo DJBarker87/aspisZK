@@ -6,6 +6,9 @@ namespace PTOP.Satisfier.Native
 open Polynomial
 set_option autoImplicit false
 set_option maxHeartbeats 500000
+set_option maxRecDepth 4096
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 /-- The emitted selected-mask unit-lane polynomial determines all 29 weights. -/
 def weights : Fin 29 → List F → F := I3.publicWeight42
@@ -48,8 +51,10 @@ theorem weights26 (point : List F) : weights 26 point = 0 := by
     · apply Eq.trans (I3.writerStage_congr _ (fun _ => 0) _ (fun _ => 0) _ 16 j rfl ?_)
         (writer_zero _ 16 j)
       intro i hi
+      dsimp only
       rw [hc i hi, zero_mul]
     · intro i hi
+      dsimp only
       rw [hm i hi, zero_mul]
   unfold weights I3.publicWeight42
   change (I3.selectedMaskPolynomial
