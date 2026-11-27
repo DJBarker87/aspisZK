@@ -4,8 +4,8 @@ import ComposeFactor33P
 All guards, samplers, arithmetic and publication callbacks stay in that record. -/
 noncomputable section
 namespace PTOP.QPC
-open PVSim.Causal PVSim.Prelude
-open AspisV8R19.OracleProgramOps AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open PVSim PVSim.Causal PVSim.Prelude
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open PTOP.ComposeFactor33P
 set_option maxHeartbeats 800000
 set_option maxRecDepth 4096
@@ -24,7 +24,7 @@ theorem reached_check_eq {C D : Type} (s : CallInputs21 C D)
     (c : PublicChallenges7) (reached : CheckReached s c) :
     (quickModel s).publicCheck c = s.publicCheck c := by
   rw [sufficient c reached]
-  exact Bool.and_eq_true.mpr reached
+  simp only [quickModel, reached.1, reached.2, Bool.and_self]
 
 theorem post_query_eq {C D : Type} (s : CallInputs21 C D)
     (sufficient : ∀ c, CheckReached s c → s.publicCheck c = true) :
@@ -68,8 +68,9 @@ theorem model_call_eq {C D : Type} (s : CallInputs21 C D)
     (sufficient : ∀ c, CheckReached s c → s.publicCheck c = true) :
     honestCallGuarded21 (quickModel s) = honestCallGuarded21 s := by
   funext store
-  simp only [honestCallGuarded21, honestCall21, call_eq s sufficient,
-    publicPrecheck21, precheckFailure21, quickModel]
+  unfold honestCallGuarded21 honestCall21
+  rw [call_eq s sufficient]
+  rfl
 
 /-- Equality also retains every occurrence label used by the native experiment. -/
 theorem attempt_labelled_eq {C D : Type} (s : CallInputs21 C D)
@@ -92,8 +93,9 @@ theorem model_labelled_eq {C D : Type} (s : CallInputs21 C D)
     (sufficient : ∀ c, CheckReached s c → s.publicCheck c = true) :
     guarded33 (quickModel s) = guarded33 s := by
   funext store
-  simp only [guarded33, call_labelled_eq s sufficient,
-    publicPrecheck21, precheckFailure21, quickModel]
+  unfold guarded33
+  rw [call_labelled_eq s sufficient]
+  rfl
 
 /-- Any law of the complete program, with any input distribution and observer,
 transports by equality. In particular, the oracle read tree is unchanged. -/
