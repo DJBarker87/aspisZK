@@ -73,6 +73,21 @@ theorem code_card : code.card = 810 := by
   rw [code, Finset.card_image_of_injective _ PTOP.TraceReadsP.physical_injective]
   exact PTOP.TraceLayoutFixtureP.inactive_count
 
+theorem all_inactive : allInactive pivot g = code := family.insert_pv
+
+/-- Exact inactive schedule and native polynomial shifts satisfy the public shape. -/
+theorem terminal_shape : PTOP.TraceReadsP.TerminalShape pivot g := by
+  refine ⟨⟨⟨?_⟩, ?_⟩, ?_⟩
+  · rw [all_inactive]
+    exact PTOP.TraceLayoutFixtureP.last_image
+  · exact shift_boolean
+  · intro b hb
+    rw [all_inactive] at hb
+    obtain ⟨j,hj,he⟩ := Finset.mem_image.mp hb
+    have heq : j = b := PTOP.TraceReadsP.physical_injective he
+    subst j
+    exact (Finset.mem_filter.mp hj).2
+
 theorem native_nodes : Function.Injective g.nodes := nodes_injective
 
 theorem w26 : ∀ x, g.w 26 x = 0 := weights26
@@ -81,6 +96,7 @@ theorem native_geometry : PTOP.ComposeFinal52P.GeoPoint52 g base queryPoint := g
 
 theorem native_chart : PTOP.ComposeFinal52P.ChartPoint52 domain queryPoint := chart
 
+#print axioms terminal_shape
 #print axioms family
 #print axioms code_card
 #print axioms native_nodes

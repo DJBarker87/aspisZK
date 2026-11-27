@@ -27,19 +27,27 @@ def shift (j : Fin 2) (point : List F) : List F :=
 
 theorem shift_coordinates : I3.PublicShiftCoordinates42 shift := by
   intro point w i
-  have hz : (I3.shiftedPoint42 point 0).getD i.val 0 = point.getD i.val 0 := by
-    simp [I3.shiftedPoint42, I3.statementPolynomial, i.isLt]
   fin_cases w
-  · exact hz.symm
+  · change point.getD i.val 0 = _
+    simp only [I3.shiftedPoint42, List.getD_eq_getElem?_getD,
+      List.getElem?_ofFn, dif_pos i.isLt, Option.getD_some]
+    simp [I3.statementPolynomial]
   · change (shift 0 point).getD i.val 0 = (I3.shiftedPoint42 point 1).getD i.val 0
-    simp only [shift, ite_eq_left (Eq.refl _), I3.shiftedPoint42,
-      List.getD_eq_getElem?_getD, List.getElem?_ofFn, dif_pos i.isLt, Option.getD_some]
-    simp only [I3.statementPolynomial, show (1 : Fin 3) ≠ 0 by decide,
-      ite_eq_right, ite_eq_left (Eq.refl _)]
+    have h0 : shift 0 point = List.ofFn (successorPoint (fun i : Fin 10 => point.getD i.val 0)) := rfl
+    rw [h0]
+    simp only [I3.shiftedPoint42, List.getD_eq_getElem?_getD,
+      List.getElem?_ofFn, dif_pos i.isLt, Option.getD_some]
+    change successorPoint (fun j : Fin 10 => point.getD j.val 0) i =
+      (I3.successorPolynomial (fun j : Fin 10 => C (point.getD j.val 0)) i).eval 0
     exact (successor_eval _ i).symm
   · change (shift 1 point).getD i.val 0 = (I3.shiftedPoint42 point 2).getD i.val 0
-    simp [shift, I3.shiftedPoint42, I3.statementPolynomial, I3.xorPolynomial,
-      xor12Point, i.isLt, or_comm]
+    have h1 : shift 1 point = List.ofFn (xor12Point (fun i : Fin 10 => point.getD i.val 0)) := rfl
+    rw [h1]
+    simp only [I3.shiftedPoint42, List.getD_eq_getElem?_getD,
+      List.getElem?_ofFn, dif_pos i.isLt, Option.getD_some]
+    change xor12Point (fun j : Fin 10 => point.getD j.val 0) i =
+      (I3.xorPolynomial (fun j : Fin 10 => C (point.getD j.val 0)) i).eval 0
+    simp [I3.xorPolynomial, xor12Point, or_comm]
 
 theorem shift_boolean (b : Fin 1024) (w : Fin 3) :
     claimPoints shift (PTOP.MaskValidity2.point (physicalRow b)) w =
@@ -69,14 +77,17 @@ theorem shift_boolean (b : Fin 1024) (w : Fin 3) :
       have hdiv : 2^4*(b.val/16)+b.val%16 = b.val := by omega
       rw [hdiv] at h2
       rw [show (2 : Nat)^4 = 16 from rfl] at h1
-      rw [h1, Nat.testBit_xor]
+      rw [h1]
+      conv_rhs => rw [Nat.testBit_xor]
       by_cases hk : k < 4
       · simpa only [ite_eq_left hk, Nat.testBit_xor] using congrArg (fun t => t ^^ (12 : Nat).testBit k) h2.symm
       · rw [ite_eq_right hk]
         have h12 : (12 : Nat).testBit k = false :=
-          Nat.testBit_eq_false_of_lt (by have hp : 16 ≤ 2^k := Nat.pow_le_pow_right (by decide) (by omega); omega)
+          Nat.testBit_eq_false_of_lt (by have hp : 16 ≤ 2^k := Nat.pow_le_pow_right (a := 2) (n := 4) (m := k) (by decide) (by omega); omega)
         rw [h12, Bool.xor_false]
         exact h2.symm.trans (ite_eq_right hk)
+    change List.ofFn (R0P.Sumcheck.ofBool (R0P.rowBits (R0P.xor12Row b))) =
+      PTOP.MaskValidity2.point (physicalRow (PTOP.TraceReadsP.shifted b 2))
     rw [he]
     rfl
 
