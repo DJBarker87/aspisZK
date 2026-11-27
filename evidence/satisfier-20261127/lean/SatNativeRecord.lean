@@ -14,6 +14,7 @@ open Payment
 set_option autoImplicit false
 set_option maxRecDepth 4096
 attribute [local instance] Classical.decEq Classical.propDecidable
+attribute [local instance] FieldInstance54.m31PrimeFact FieldInstance54.cm31Rootless FieldInstance54.qm31Rootless
 
 /-- Mask-only balancing uses the first physical copy-inactive row, row zero. -/
 def pivot : Fin 10 → Bool := physicalRow 0
@@ -22,7 +23,7 @@ def pivot : Fin 10 → Bool := physicalRow 0
 def code : Finset (Fin 10 → Bool) := R0P.copyInactiveRows.image physicalRow
 
 
-def embedding : F →+* E := algebraMap F E
+def embedding : F →+* E := algebraMap FieldInstance54.QM31 FieldInstance54.WideE
 
 def node (n : Nat) : E :=
   embedding (2*(queryPoint n).1*(queryPoint n).1-1)
