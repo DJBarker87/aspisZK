@@ -28,6 +28,24 @@ theorem skip_block {A : Type} (source segment rest : List A)
   rw [h, ← hl]
   exact skip_append segment rest n d
 
+/-- Read only the bounded block: the potentially long suffix is never
+inserted into each successor proof. -/
+theorem read_append_left {A : Type} (xs ys : List A) (n : Nat) (d : A)
+    (h : n < xs.length) : (xs ++ ys).getD n d = xs.getD n d := by
+  induction xs generalizing n with
+  | nil => simp at h
+  | cons x xs ih =>
+    cases n with
+    | zero => rfl
+    | succ n =>
+      exact ih n (by simpa only [List.length_cons, Nat.succ_lt_succ_iff] using h)
+
+theorem read_block {A : Type} (source segment rest : List A)
+    (h : source = segment ++ rest) (hl : segment.length = 32)
+    (n : Nat) (hn : n < 32) (d : A) : source.getD n d = segment.getD n d := by
+  rw [h]
+  exact read_append_left segment rest n d (hl.symm ▸ hn)
+
 /-- A binary arithmetic certificate records high-prefix balance. Each emitted
 step checks only four bits and a signed carry of magnitude at most two. -/
 def Balance (a b c d : Nat) (k : Int) : Prop :=

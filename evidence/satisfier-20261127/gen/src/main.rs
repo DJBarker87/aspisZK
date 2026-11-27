@@ -48,14 +48,14 @@ fn emit_read_certificates(out:&Path, cols:&[Vec<M31>], links:&[serde_json::Value
             for &(_,r) in reads.iter().filter(|&&(cc,_)|cc==c){
                 let b=r/32;let k=r%32;let val=cols[c][r].0;
                 writeln!(s,"theorem cell{c}_{r} : column{c}.getD {r} 0 = {val} := by").unwrap();
-                if b>0 {
-                    s.push_str("  calc\n");
-                    for j in 0..b {
-                        let lhs=if j==0{format!("column{c}.getD {r} 0")}else{"_".to_owned()};
-                        writeln!(s,"    {lhs} = tail{c}_{}.getD {} 0 := skip{c}_{j} {}",j+1,r-(j+1)*32,r-(j+1)*32).unwrap();
-                    }
-                    write!(s,"    _ = {val} := ").unwrap();
-                }else{s.push_str("  exact ");}
+                s.push_str("  calc\n");
+                for j in 0..b {
+                    let lhs=if j==0{format!("column{c}.getD {r} 0")}else{"_".to_owned()};
+                    writeln!(s,"    {lhs} = tail{c}_{}.getD {} 0 := skip{c}_{j} {}",j+1,r-(j+1)*32,r-(j+1)*32).unwrap();
+                }
+                let lhs=if b==0{format!("column{c}.getD {r} 0")}else{"_".to_owned()};
+                writeln!(s,"    {lhs} = block{c}_{b}.getD {k} 0 := read_block _ _ _ split{c}_{b} block{c}_{b}_length {k} (by decide) 0").unwrap();
+                write!(s,"    _ = {val} := ").unwrap();
                 for _ in 0..k{s.push_str("read_succ _ _ _ _ _ (");}
                 s.push_str("read_zero _ _ _");for _ in 0..k{s.push(')');}s.push('\n');
             }
