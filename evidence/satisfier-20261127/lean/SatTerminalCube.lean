@@ -22,7 +22,7 @@ theorem equality_boolean (r : Fin 10 → Bool) :
   apply Finset.prod_congr rfl
   intro i _
   have hx : (point r : List F).getD i.val 0 = (if r i then 1 else 0) := by
-    simp [point]
+    exact congrFun (PTOP.TraceReadGeometryP.point_coordinates (F := F) r) i
   simp only [equalityCell,Polynomial.eval_add,Polynomial.eval_sub,Polynomial.eval_mul,
     Polynomial.eval_one,Polynomial.eval_ofNat,Polynomial.eval_C,hx]
   cases r i <;> simp <;> ring

@@ -27,13 +27,14 @@ def poleColumns (t : F) : ArithmeticColumns23 F :=
     pre 0 .privateTransfer (restrictMaterial21 (poleMaterial t))
 
 theorem point44_length : point44.length = 10 := by
-  exact List.length_ofFn _
+  simp only [point44,point,List.length_ofFn]
 
 theorem pole_columns_fixed (t : F) : (poleColumns t).1 = (poleColumns 0).1 := rfl
 
 theorem pole_challenges (t : F) :
     semanticChallenges22 rep (poleColumns t).2 = challenge44 t := by
-  apply SemanticChallenges22.ext
+  change SemanticChallenges22.mk _ _ _ _ _ = SemanticChallenges22.mk _ _ _ _ _
+  congr 1
   · exact rep.apply_symm_apply _
   · exact rep.apply_symm_apply _
   · exact rep.apply_symm_apply _
