@@ -12,7 +12,7 @@ objects=W/'objects'; objects.mkdir(exist_ok=True)
 LIB=H/'project-offloads/future-version-20261111/x3/aeneas-src/backends/lean'
 env=dict(os.environ,PATH=str(H/'.elan/bin')+':'+os.environ['PATH'],ELAN_TOOLCHAIN='leanprover/lean4:v4.36.0-rc2',STREAMB_CAP_G='6')
 R=H/'project-offloads/rootswitch'
-paths=[objects,H/'project-offloads/guardcarry-20261126/objects',H/'project-offloads/clean-20261126/objects',H/'project-offloads/p4carry-20261126-b/objects',H/'project-offloads/epschk66-20261126/objects',R/'objects-emission',R/'objects',H/'project-offloads/codex-pv-unify-20261125/objects',H/'project-offloads/codex-pv-unify-cert-20261125/objects']
+paths=[objects,H/'project-offloads/clean-20261126/objects',H/'project-offloads/guardcarry-20261126/objects',H/'project-offloads/p4carry-20261126-b/objects',H/'project-offloads/epschk66-20261126/objects',R/'objects-emission',R/'objects',H/'project-offloads/codex-pv-unify-20261125/objects',H/'project-offloads/codex-pv-unify-cert-20261125/objects']
 paths += [q for p in ('Cli','batteries','Qq','aesop','proofwidgets','importGraph','LeanSearchClient','plausible','mathlib') if (q := LIB/'.lake/packages'/p/'.lake/build/lib/lean').is_dir()]
 paths += [H/'project-offloads/future-version-20261111/x20/aeneas-objs']
 try:
