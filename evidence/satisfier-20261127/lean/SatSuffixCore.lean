@@ -61,19 +61,18 @@ theorem oracle_line_polynomial {L : Type} [Field L] (base : Subfield QM31Exact)
       p.eval x = oracle pub.w (extraCoefficients pub.order pub.first) pub.shift
         (I3.terminal40 tr sp) pub.challenge pub.eta columns (pre ++ x :: suffix) := by
   let bc := fun i => (pre ++ 0 :: suffix).getD i 0
-  let coord := I3.selectorLine bc pre.length
-  refine ⟨I3.actualMaskPolynomial (e.encode columns) coord +
-    C (PVQM31.absQM31 e.eta) * I3.actualTerminalPolynomial sp (e.encode columns) e.challenge coord +
-    I3.actualExtraPolynomial (e.coefficients columns) coord,
+  refine ⟨I3.actualMaskPolynomial (e.encode columns) (I3.selectorLine bc pre.length) +
+    C (PVQM31.absQM31 e.eta) * I3.actualTerminalPolynomial sp (e.encode columns) e.challenge (I3.selectorLine bc pre.length) +
+    I3.actualExtraPolynomial (e.coefficients columns) (I3.selectorLine bc pre.length),
     I3.oracle_sum_degree sp (e.encode columns) e.challenge e.eta
       (e.coefficients columns) bc ⟨pre.length,by omega⟩, ?_⟩
   intro x
-  have hc : ∀ i : Fin 10, (coord i.val).eval x = (pre ++ x :: suffix).getD i.val 0 :=
+  have hc : ∀ i : Fin 10, ((I3.selectorLine bc pre.length) i.val).eval x = (pre ++ x :: suffix).getD i.val 0 :=
     fun i => selector_list_coordinates pre suffix x i.val
   have he := I3.extra_match41 (extraCoefficients pub.order pub.first) (columns 28) (e.coefficients columns)
-    (pre ++ x :: suffix) coord x (e.coefficientLaw columns) (hc 8) (hc 9)
+    (pre ++ x :: suffix) (I3.selectorLine bc pre.length) x (e.coefficientLaw columns) (hc 8) (hc 9)
   exact (I3.oracle_components41 base tr sp pub e.challenge e.eta e.coefficients e.encode
-    columns (pre ++ x :: suffix) coord x
+    columns (pre ++ x :: suffix) (I3.selectorLine bc pre.length) x
     (e.weightLaw _ (by simp only [List.length_append,List.length_cons]; omega) _ _ hc)
     (e.claimLaw columns _ _ _ hc) hc e.etaLaw e.terminalLaw he).symm
 
