@@ -38,20 +38,19 @@ theorem degree_from_lines {K : Type} [Field K] (n : Nat) (alpha : Fin n → K)
     simp only [Polynomial.eval_finsetSum, term_eval]
     exact I3.sum_bitList42 rest (fun suffix => O (pre ++ x :: suffix))
 
-/-- Degree for all columns and all public challenge values, with no platform
-premise. The terminal is the selected code-attached terminal. -/
-theorem degree_platform_free {L : Type} [Field L] (base : Subfield QM31Exact)
-    (sp : I3.DigestPublic)
+/-- Abstract representation data gives the complete model degree statement. -/
+theorem degree_of_line_representation {L : Type} [Field L] (base : Subfield QM31Exact)
+    {embedding : I3.Embedding39 QM31Exact base}
+    (tr : I3.TerminalTransport40 QM31Exact base embedding) (sp : I3.DigestPublic)
     (pub : PTOP.SpecAttempt.Public QM31Exact L (SemanticChallenges22 QM31Exact) 10 64 22)
-    (hw : I3.PublicWeightsOnPoints42 pub.w) (hs : I3.PublicShiftCoordinates42 pub.shift) :
-    PTOP.SpecAttemptPivot.terminalDegree
-      (I3.terminal40 (I3.terminalTransport42 base (I3.canonicalEmbedding42 base)) sp) pub := by
+    (e : LineRepresentation base tr sp pub) :
+    PTOP.SpecAttemptPivot.terminalDegree (I3.terminal40 tr sp) pub := by
   intro columns
   apply degree_from_lines
   intro pre suffix hlen
-  exact oracle_line_polynomial base sp pub hw hs columns pre suffix hlen
+  exact oracle_line_polynomial base tr sp pub e columns pre suffix hlen
 
 #print axioms degree_from_lines
-#print axioms degree_platform_free
+#print axioms degree_of_line_representation
 end PTOP.Satisfier
 end

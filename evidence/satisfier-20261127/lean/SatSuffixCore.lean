@@ -1,8 +1,7 @@
-import SatLineDegree
-import SatDegreeCore
 import OracleComponents41
 import I3OracleSumDegree
 import DegreeAssembly42c
+import BinaryEnumeration42b
 
 noncomputable section
 namespace PTOP.Satisfier
@@ -13,10 +12,7 @@ open scoped BigOperators
 set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 500000
-attribute [local instance] m31PrimeFact cm31Rootless qm31Rootless
-local instance : Field QM31Exact := nativeDegreeField
 attribute [local irreducible] I3.actualMaskPolynomial I3.actualTerminalPolynomial I3.actualExtraPolynomial
-attribute [local irreducible] I3.encodeColumns42 extraRepresentation I3.emittedChallenge42 I3.emittedRep42
 
 /-- Changing the distinguished coordinate of a list is a symbolic line.
 There is no machine-word enumeration or concrete suffix reduction here. -/
@@ -31,37 +27,51 @@ theorem selector_list_coordinates (pre suffix : List QM31Exact) (x : QM31Exact) 
     | zero => simp [I3.selectorLine]
     | succ i => simpa [I3.selectorLine] using ih i
 
-/-- One line of the real terminal has degree at most 27, at arbitrary fixed
-other coordinates. This bypasses emitted suffix counters entirely. -/
+/-- Pointwise representation facts only. Suffix enumeration and platform
+constants are absent; encoders remain abstract throughout the generic proof. -/
+structure LineRepresentation {L : Type} [Field L] (base : Subfield QM31Exact)
+    {embedding : I3.Embedding39 QM31Exact base}
+    (tr : I3.TerminalTransport40 QM31Exact base embedding) (sp : I3.DigestPublic)
+    (pub : PTOP.SpecAttempt.Public QM31Exact L (SemanticChallenges22 QM31Exact) 10 64 22) where
+  challenge : aspis_core.state_only_prefix.r0.Challenges
+  eta : aspis_core.field.QM31
+  coefficients : Columns QM31Exact 10 → Array aspis_core.field.QM31 1024#usize
+  encode : Columns QM31Exact 10 → I3.QColumns
+  etaLaw : pub.eta = PVQM31.absQM31 eta
+  terminalLaw : I3.TerminalMatch41 base tr sp pub challenge encode
+  coefficientLaw : ∀ columns, I3.ExtraCoefficients41 (extraCoefficients pub.order pub.first)
+    (columns 28) (coefficients columns)
+  weightLaw : ∀ point, point.length = 10 → ∀ coord x,
+    (∀ i : Fin 10, (coord i.val).eval x = point.getD i.val 0) →
+    I3.MaskWeights41 pub.w point coord x
+  claimLaw : ∀ columns point coord x,
+    (∀ i : Fin 10, (coord i.val).eval x = point.getD i.val 0) →
+    I3.MaskClaims41 columns (encode columns) point coord x
+
+/-- One source-terminal line, with all representation data abstract. -/
 theorem oracle_line_polynomial {L : Type} [Field L] (base : Subfield QM31Exact)
-    (sp : I3.DigestPublic)
+    {embedding : I3.Embedding39 QM31Exact base}
+    (tr : I3.TerminalTransport40 QM31Exact base embedding) (sp : I3.DigestPublic)
     (pub : PTOP.SpecAttempt.Public QM31Exact L (SemanticChallenges22 QM31Exact) 10 64 22)
-    (hw : I3.PublicWeightsOnPoints42 pub.w) (hs : I3.PublicShiftCoordinates42 pub.shift)
+    (e : LineRepresentation base tr sp pub)
     (columns : Columns QM31Exact 10) (pre suffix : List QM31Exact)
     (hlen : pre.length + 1 + suffix.length = 10) :
     ∃ p : Polynomial QM31Exact, p.natDegree ≤ 27 ∧ ∀ x,
       p.eval x = oracle pub.w (extraCoefficients pub.order pub.first) pub.shift
-        (I3.terminal40 (I3.terminalTransport42 base (I3.canonicalEmbedding42 base)) sp)
-        pub.challenge pub.eta columns (pre ++ x :: suffix) := by
+        (I3.terminal40 tr sp) pub.challenge pub.eta columns (pre ++ x :: suffix) := by
   let bc := fun i => (pre ++ 0 :: suffix).getD i 0
   let coord := I3.selectorLine bc pre.length
-  let encoded := I3.encodeColumns42 columns
-  let ch := I3.emittedChallenge42 pub.challenge pub.eta
-  let eta := I3.emittedRep42 pub.eta
-  let coefficients := extraRepresentation (extraCoefficients pub.order pub.first) (columns 28)
-  refine ⟨_, native_line_bound sp encoded ch eta coefficients bc ⟨pre.length,by omega⟩, ?_⟩
+  refine ⟨_, I3.oracle_sum_degree sp (e.encode columns) e.challenge e.eta
+    (e.coefficients columns) bc ⟨pre.length,by omega⟩, ?_⟩
   intro x
   have hc : ∀ i : Fin 10, (coord i.val).eval x = (pre ++ x :: suffix).getD i.val 0 :=
     fun i => selector_list_coordinates pre suffix x i.val
-  have he := I3.extra_match41 (extraCoefficients pub.order pub.first) (columns 28) coefficients
-    (pre ++ x :: suffix) coord x (extraRepresentation_cell _ _) (hc 8) (hc 9)
-  exact (I3.oracle_components41 base _ sp pub ch eta (fun _ => coefficients) I3.encodeColumns42
+  have he := I3.extra_match41 (extraCoefficients pub.order pub.first) (columns 28) (e.coefficients columns)
+    (pre ++ x :: suffix) coord x (e.coefficientLaw columns) (hc 8) (hc 9)
+  exact (I3.oracle_components41 base tr sp pub e.challenge e.eta e.coefficients e.encode
     columns (pre ++ x :: suffix) coord x
-    (I3.maskWeights42_on_points pub.w hw _ (by simp only [List.length_append,List.length_cons]; omega) _ _ hc)
-    (I3.maskClaims42_canonical columns _ _ _ hc) hc (I3.eta_encoding42 pub.eta)
-    (I3.terminal_match42 base _ sp pub ch I3.encodeColumns42
-      (I3.terminalChallenge42_canonical base (I3.canonicalEmbedding42 base) pub)
-      (I3.terminalClaims42_of_shift pub hs)) he).symm
+    (e.weightLaw _ (by simp only [List.length_append,List.length_cons]; omega) _ _ hc)
+    (e.claimLaw columns _ _ _ hc) hc e.etaLaw e.terminalLaw he).symm
 
 #print axioms selector_list_coordinates
 #print axioms oracle_line_polynomial

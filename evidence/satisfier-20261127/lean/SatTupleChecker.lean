@@ -29,7 +29,7 @@ theorem check_correct (es : List Entry) (h : check es = true) :
       simpa only [check, Bool.and_eq_true] using h
     intro e he
     rcases List.mem_cons.mp he with rfl | he
-    · exact entry_correct a hh.1
+    · exact entry_correct e hh.1
     · exact ih hh.2 e he
 
 theorem check_nil : check [] = true := rfl
