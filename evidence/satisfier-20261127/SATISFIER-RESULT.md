@@ -1,4 +1,4 @@
-inhabited theorem compiled no; hypotheses satisfied at the real payment 18 of 20 (A 16 / B 1 / C 1); findings: valid and material_cube open, concrete model pole row compiled but no D established; axioms: 3 logical plus 10 inherited library constants; compiles used 111/120; tip: this report commit, headline source fefa76b7f5c.
+inhabited theorem compiled no; hypotheses satisfied at the real payment 18 of 20 (A 16 / B 1 / C 1); findings: valid and material_cube open, native terminal pole polynomial compiled conditionally on its exact active selector; no D established; axioms: 3 logical plus 10 inherited library constants; compiles used 119/120; tip: this report commit, headline source fefa76b7f5c, native terminal source 8451dab9b13.
 
 The requested privacy_one_spend_inhabited remains unfinished. The compiled
 PTOP.Satisfier.Payment.real_payment_eighteen in lean/SatEighteen.lean states
@@ -72,25 +72,65 @@ its replacement j099 compiled at 5106804 KiB. The other three endpoint chunks
 j102 through j104 are green. All residuals and source replacements are retained
 in ATTEMPTS.tsv. No unchanged failed job was retried at a larger cap.
 
-The next obligation is a focused audit of material_cube_added at a pole.
-It quantifies over every Material4, without helper clearance. A concrete
-model-row fact now compiles: Pole.payment_row_pole in lean/SatPaymentPole.lean,
-receipt j112, source ebeef36dca4c9d412354fa7e570edd9945e07825, exit 0, wall 4.73 seconds, peak 4714672 KiB, swap 0. At lambda zero, row 44 has two producer tags 1124073481
-and 1124073483 with weights one, and no consumer endpoints. At chi equal to the
-first tag, its cleared copy residual is twice chi squared, independently of
-the helper value, and is nonzero in the exact field. The prime-limb injection
-uses bounds and the existing field embedding, without evaluating that square.
-The sparse registry inventory and lambda-zero fold are also compiled.
+The pole audit now reaches the unchanged native terminal. SatNativePowers
+compiles a bounded machine-word wrap law using System.Platform.le_numBits,
+then the source-attached lambda power-table loop, with no PlatformWord64
+premise. Receipt: j115, source ac48ffd154e01b46fb2da0d72574c396aaeebad8, exit 0, wall 3.73 seconds, peak 3141628 KiB, swap 0.
+SatNativePole reuses the generated descriptor correspondence in a symbolic
+fold match. It attaches the actual native polynomial row at lambda zero and
+physical row 44 to the same two producer tags 1124073481 and 1124073483,
+weights one, and no consumers. For every opening and every helper polynomial,
+its cleared residual at chi=1124073481 is exactly 2*chi^2. Receipt:
+j117, source 3b016302117921747fa275eb1943f51fbb3d07f9, exit 0, wall 7.08 seconds, peak 4736296 KiB, swap 0.
+No native 136-link field fold or 1024-row cube was normalized.
 
-This is NOT yet a counterexample to material_cube_added. The unresolved join
-is from this model row to the native I3 terminal, its equality selector, and
-the all-material cube equation. A candidate material fixes lambda zero, this
-chi, mu zero, eta one, and zc at physical row 44, while varying theta. The
-native composition supplies its theta^28 coefficient from Copy.
-That route must be attached and compiled before any D classification or
-false-hypothesis claim. NEXT.md records the exact remaining transports and
-the platform-free small-index route to inspect. valid also remains open;
-a native honest proof is not an all-coin, all-challenge validity certificate.
+SatCubeCore compiles symbolic Boolean cube selection, a finite-node root
+bound, the theta-polynomial degree bound 28, its highest coefficient, and
+its evaluation formula. Receipt: j119, source 93d70c26534fa7c4332d4a68f5ce7219d0a67833, exit 0, wall 4.88 seconds, peak 3320068 KiB, swap 0.
+These generic facts and the native row/fold/residual audits contain only
+propext, Classical.choice and Quot.sound.
+
+SatTerminalPole binds those facts to Payment.semanticPublic and the exact
+Payment.terminal, with no replacement terminal or public record. The
+physical point is point44. challenge44 fixes lambda zero, chi=1124073481,
+mu zero and zc equal to point44, leaving theta variable. For EVERY claim
+array q, terminal44_eval identifies that terminal value with the native
+theta polynomial. Its theta^28 coefficient is exactly active44 * (2*chi^2),
+where active44 is the native activePrefixPolynomial evaluated at that point.
+terminal44_nonzero states that IF active44 is nonzero, some theta among the
+29 embedded integers 0 through 28 makes the exact terminal value nonzero.
+Receipt: j121, source 8451dab9b13f077462e556e5d6461c3949d990aa, exit 0, wall 8.32 seconds, peak 4828636 KiB, swap 0.
+The exact terminal audit has the three logical axioms plus the two inherited
+opaque functions core.num.U16.count_ones and core.num.U16.trailing_zeros.
+The Boolean equality selector and the 29-node injection have only the three
+logical axioms. No new axiom or standard-library law was introduced.
+
+This remains conditional progress, NOT a counterexample to material_cube_added.
+The next pure obligation is the actual native selector fact active44 != 0
+(expected value one with the standard bit laws). The existing
+I3.active_eval_bool26 takes both PlatformWord64 and the explicit
+StdU16TrailingZerosAdopted16Nov contract. Neither is asserted here. Inspection
+of maskSumPolynomial shows that a count_ones correctness law is unnecessary:
+either sparse or dense branch has the correct value once the set-bit path
+has the correct trailing-zero reads. Those reads still refer to an opaque
+library function; an exported expected bit index alone cannot prove them.
+The selected source is evidence/node-tag-20261123/union-src/ProverAspis/
+FunsExternal.lean, line 119: trailing_zeros is an axiom of function type,
+with no value law in its declaration. Its selected source SHA-256 is
+d337208c0c342bd852ff368a4bf74e5801be355f8ed9285188041c16728c1b1d.
+The new bounded-wrap law removes the corresponding platform obstacle for
+small source loops, but does not supply the missing trailing-zero semantics.
+This is a recorded proof/trust boundary, not a compiled D classification.
+
+After that fixed-selector fact, the remaining transport must identify the
+native equality product with CubeCore.selector and collapse the full cube
+at row44. A Material4 with lambda/chi as above, mu zero, eta one and zc at
+point44 keeps columnsAt23 fixed while theta varies. Its full all-material
+equation must then be attached to the nonzero native terminal, before any
+claim that the requested hypothesis is false. Keep public input, witness,
+pre, public record and terminal bound to this same payment. valid also
+remains open; an honest native proof does not supply its all-coin,
+all-issued-challenge statement. NEXT.md gives the exact handoff.
 
 The eighteen-premise axiom audit is propext, Classical.choice, Quot.sound,
 plus these ten inherited opaque library constants: alloc.collections.TryReserveError;
@@ -101,29 +141,29 @@ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual;
 core.option.Option.Insts.CoreOpsTry_traitTry.branch.
 They enter through the already selected emitted terminal and guards. They are
 not authored axioms or silently discharged standard-library contracts. The
-new helper and concrete model-row audits use only the three logical axioms.
+helper, model/native row and generic cube audits use only the three logical axioms.
 No successful audit contains sorryAx or a failed declaration's own name.
 The #print axioms in the compiled headline is the current eighteen-premise
 audit; no unchanged standalone audit was rerun.
 
-There have been 111 actual Lean invocations: 64 successful and
-47 unsuccessful. The maximum recorded peak is
+There have been 119 actual Lean invocations: 68 successful and
+51 unsuccessful. The maximum recorded peak is
 5127492 KiB; swap is always zero. The 50-compile checkpoint is
-retained. There are 9 compiles left; the next label is j114.
+retained. There is 1 compile left; the next label is j122.
 Every host invocation used turn.sh, Lean 5G/6G/no swap or optimized Rust
 3G/4G/no swap, the existing read-only object order, and the 62 GiB disk guard.
 Latest generator export/check receipts are r026/r027. All authored Lean and
 tool sources are committed. Raw host output remains on the host. No selected
 source, crates/, programs/, other worktree, release artifact, or key changed.
 
-MANIFEST-ADD-SAT-66.tsv lists 60 modules, all at byte-matching successful
-receipts. The selected source closure has 4302 modules, missing zero and
+MANIFEST-ADD-SAT-66.tsv lists 64 modules, all at byte-matching successful
+receipts. The selected source closure has 4391 modules, missing zero and
 ambiguous zero. BUILD-RECORD.md gives every headline source commit, the single
 evidence lean root and the unchanged LEAN_PATH order. The supplied generic
 checker on the final headline-source state produced:
 
 ```text
-commit 59eb29b68bd33014f3f9703e8119813df65e2d5c: roots 4, closure modules found 3312
+commit 8451dab9b13f077462e556e5d6461c3949d990aa: roots 5, closure modules found 3401
 MISSING from the commit: 0
 AMBIGUOUS (more than one copy): 4
 ```

@@ -138,3 +138,27 @@ reused without mutation or replay. All compiler jobs finished. The remaining
 budget is nine actual Lean invocations, with next label j114. The final
 changed-module manifest replay remains deferred pending a completed inhabitant
 or a compiled counterexample to one complete requested hypothesis.
+
+Continuation round 4 current headlines (same single evidence lean root and
+EXACT unchanged LEAN_PATH/object order above; paths relative to this evidence
+directory):
+
+- lean/SatNativePowers.lean: NativePole.wrap_add_bounded and pattern_power_table; source commit ac48ffd154e01b46fb2da0d72574c396aaeebad8; receipt j115; source SHA-256 5ea65332564428075306e5cb46e513fdc8445991031c0bd47c13592f46c0f616.
+- lean/SatNativePole.lean: NativePole.pattern_eval, copy_fold_match, native_row44 and native_residual44; source commit 3b016302117921747fa275eb1943f51fbb3d07f9; receipt j117; source SHA-256 a17b2ffbed34113a6faa035caf4eb8f2797cd23818a25116a422d84419cd041e.
+- lean/SatCubeCore.lean: CubeCore.cube_select, exists_nonzero_at_nodes, theta_degree, theta_leading and theta_eval; source commit 93d70c26534fa7c4332d4a68f5ce7219d0a67833; receipt j119; source SHA-256 10e10ebaf55a87e5b1cc3d71b7d03bd844494aa80f8ee0947812fed24a8233ff.
+- lean/SatTerminalPole.lean: NativePole.native_coefficient44, equality44, terminal44_eval and terminal44_nonzero; source commit 8451dab9b13f077462e556e5d6461c3949d990aa; receipt j121; source SHA-256 6efdaf6cb3934489108aec280d419482af97e7bd3120184ba72b80494dedc6be.
+
+The native pattern/fold/residual and generic cube/root/degree lemmas have only
+propext, Classical.choice and Quot.sound. The exact terminal theta polynomial
+and its conditional nonzero application additionally list only the inherited
+core.num.U16.count_ones and core.num.U16.trailing_zeros. No authored axiom or
+sorryAx occurs in a successful result. The eighteen-premise headline and its
+ten inherited opaque constants are unchanged and were not recompiled.
+
+The exact native active44 remains in the leading coefficient. Its nonzero
+law is a premise of terminal44_nonzero, not an instantiated contract. This
+conditional theorem is not a false witness for material_cube_added. The
+unchanged specific public-input theorem is still Payment.public_input_specific.
+No requested hypothesis is newly counted. All 119 actual compiles are recorded;
+1 remains, next label j122. All 64 modules have matching successful
+receipts. No job is pending, and no unchanged replay or runtime suite ran.
