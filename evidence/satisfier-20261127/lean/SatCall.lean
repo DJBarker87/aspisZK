@@ -10,6 +10,7 @@ open PTOP.ComposeArithmetic22P PTOP.ComposeArithmetic23P PTOP.ComposeFinal52P
 set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 800000
+attribute [local instance] Classical.propDecidable
 
 def rep := canonicalRep22 base words tower
 
@@ -25,49 +26,54 @@ def nativeAlpha (alpha : List Q4) : Array aspis_core.field.QM31 10#usize :=
 def nativeQueries (qs : List Nat) : Array U32 22#usize :=
   Array.make 22#usize (List.ofFn (fun i : Fin 22 =>
     U32.ofNatCore ((qs.getD i.val 0) % 2^32) (by
-      change (qs.getD i.val 0) % 2^32 ≤ 4294967295
-      have := Nat.mod_lt (qs.getD i.val 0) (by decide : 0 < 2^32)
-      omega))) (by simp)
+      change (qs.getD i.val 0) % 2^32 < 2^32
+      exact Nat.mod_lt _ (by decide)))) (by simp)
 
 def nativePoints (c : PublicChallenges7) : Array aspis_core.circle.SecureCirclePoint 2#usize :=
   Array.make 2#usize [⟨nativeQ c.z0.1,nativeQ c.z0.2⟩,
-    ⟨nativeQ c.z1.1,nativeQ c.z1.2⟩] (by decide)
+    ⟨nativeQ c.z1.1,nativeQ c.z1.2⟩] (by simp)
 
-/-- The three round-nine public tests in the selected source, in source order. -/
+/-- The selected emitted tests retain their Result computations. Their accepted
+value is compared propositionally; no coinductive computation is normalized. -/
+def earlyResult (alpha : List Q4) : Aeneas.Std.Result Bool := do
+  let b ← prover.extra_mask_full_rank (nativeQ (alpha.getD 8 PVSim.Semantic.zero))
+    (nativeQ (alpha.getD 9 PVSim.Semantic.zero))
+  if !b then Aeneas.Std.Result.ok false else
+    let t ← prover.trace_guard_early16 (nativeAlpha alpha)
+    if !t then Aeneas.Std.Result.ok false else prover.guard3.round_guard3 (nativeAlpha alpha)
+
 def earlyGuard (alpha : List Q4) : Bool :=
-  if alpha.length = 10 then
-    match prover.extra_mask_full_rank (nativeQ (alpha.getD 8 PVSim.Semantic.zero))
-        (nativeQ (alpha.getD 9 PVSim.Semantic.zero)) with
-    | .ok true => match prover.trace_guard_early16 (nativeAlpha alpha) with
-      | .ok true => match prover.guard3.round_guard3 (nativeAlpha alpha) with
-        | .ok b => b
-        | _ => false
-      | _ => false
-    | _ => false
-  else false
+  decide (alpha.length = 10 ∧ earlyResult alpha = Aeneas.Std.Result.ok true)
 
-/-- Native trace coverage on the received public operands. -/
+def traceResult (c : PublicChallenges7) : Aeneas.Std.Result Bool := do
+  let r ← weights.Weights.new .S2 (nativeAlpha c.alpha) (nativePoints c)
+  match r with
+  | .Ok w =>
+    let r ← prover.trace_guard w (nativeAlpha c.alpha) (nativeQueries c.queries)
+    match r with
+    | .Ok _ => Aeneas.Std.Result.ok true
+    | .Err _ => Aeneas.Std.Result.ok false
+  | .Err _ => Aeneas.Std.Result.ok false
+
 def traceGuard (c : PublicChallenges7) : Bool :=
-  if c.alpha.length = 10 ∧ c.queries.length = 22 ∧ (∀ q ∈ c.queries, q < 2^18) then
-    match weights.Weights.new .S2 (nativeAlpha c.alpha) (nativePoints c) with
-    | .ok (.Ok w) => match prover.trace_guard w (nativeAlpha c.alpha) (nativeQueries c.queries) with
-      | .ok (.Ok _) => true
-      | _ => false
-    | _ => false
-  else false
+  decide (c.alpha.length = 10 ∧ c.queries.length = 22 ∧
+    (∀ q ∈ c.queries, q < 2^18) ∧ traceResult c = Aeneas.Std.Result.ok true)
 
-/-- Native guard4, including its native public-weight materialization boundary. -/
+/-- Native guard4, including its public-weight materialization boundary. -/
+def guard4Result (c : PublicChallenges7) : Aeneas.Std.Result Bool := do
+  let r ← weights.Weights.new .S2 (nativeAlpha c.alpha) (nativePoints c)
+  match r with
+  | .Ok w =>
+    let wr ← weights.Weights.materialize w (nativeE c.kappa)
+    match wr with
+    | .Ok ws => prover.guard4.check w (nativeAlpha c.alpha) ws.to_slice
+        (nativeE c.gamma) (nativeE c.alpha0) (nativeE c.alpha1) (nativeQueries c.queries)
+    | .Err _ => Aeneas.Std.Result.ok false
+  | .Err _ => Aeneas.Std.Result.ok false
+
 def guard4 (c : PublicChallenges7) : Bool :=
-  if c.alpha.length = 10 ∧ c.queries.length = 22 ∧ (∀ q ∈ c.queries, q < 2^18) then
-    match weights.Weights.new .S2 (nativeAlpha c.alpha) (nativePoints c) with
-    | .ok (.Ok w) => match weights.Weights.materialize w (nativeE c.kappa) with
-      | .ok (.Ok ws) => match prover.guard4.check w (nativeAlpha c.alpha) ws.to_slice
-          (nativeE c.gamma) (nativeE c.alpha0) (nativeE c.alpha1) (nativeQueries c.queries) with
-        | .ok b => b
-        | _ => false
-      | _ => false
-    | _ => false
-  else false
+  decide (c.alpha.length = 10 ∧ c.queries.length = 22 ∧
+    (∀ q ∈ c.queries, q < 2^18) ∧ guard4Result c = Aeneas.Std.Result.ok true)
 
 /-- The opaque model witness carries the retained compiled trace, column-major,
 with each base cell serialized little-endian. The typed encoder below reads pre.
@@ -75,7 +81,7 @@ It ignores this byte argument by its source-defined interface. -/
 def witnessBytes : Bytes := columns.flatMap (fun col => col.flatMap (fun n => le n 4))
 
 def initialStore : Store := []
-def initialHistory : AspisRR.History := ⟨AspisRR.Repaired.emptyTable,[],[]⟩
+def initialHistory : AspisRR.History := ⟨FS.emptyTable,[],[]⟩
 
 /-- Fixed environment data; withCoins50 replaces the complete coins at each
 of the eight possible attempts. The product wallet law is supplied separately. -/
