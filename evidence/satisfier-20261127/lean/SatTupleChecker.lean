@@ -18,14 +18,15 @@ def check : List Entry → Bool
 
 theorem entry_correct (e : Entry) (h : entryCheck e = true) :
     e.active = false ∨ e.producer = e.consumer := by
-  simpa only [entryCheck, Bool.or_eq_true, Bool.not_eq_true, decide_eq_true_eq] using h
+  cases ha : e.active <;> simp_all [entryCheck]
 
 theorem check_correct (es : List Entry) (h : check es = true) :
     ∀ e ∈ es, e.active = false ∨ e.producer = e.consumer := by
   induction es with
   | nil => simp
   | cons a es ih =>
-    have hh := Bool.and_eq_true.mp h
+    have hh : entryCheck a = true ∧ check es = true := by
+      simpa only [check, Bool.and_eq_true] using h
     intro e he
     rcases List.mem_cons.mp he with rfl | he
     · exact entry_correct a hh.1
@@ -42,8 +43,9 @@ theorem check_append (xs ys : List Entry)
   induction xs with
   | nil => exact hy
   | cons x xs ih =>
-    exact check_cons x (xs ++ ys) (Bool.and_eq_true.mp hx).1
-      (ih (Bool.and_eq_true.mp hx).2)
+    have hh : entryCheck x = true ∧ check xs = true := by
+      simpa only [check, Bool.and_eq_true] using hx
+    exact check_cons x (xs ++ ys) hh.1 (ih hh.2)
 
 theorem entry_equal (xs : List Nat) : entryCheck ⟨true,xs,xs⟩ = true := by
   simp only [entryCheck, Bool.not_true, decide_true, Bool.false_or]
