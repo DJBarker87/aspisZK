@@ -3,7 +3,7 @@
 import csv,hashlib,json,pathlib,re,subprocess,sys
 E=pathlib.Path('evidence/qpcorollary-20261127'); j=json.load(sys.stdin)
 for r in j['ledger']:
- if r['source_revision']=='pass004':r['source_revision']='5fae2588c8c'
+ r['source_revision']={'pass004':'5fae2588c8c','binding01':'c0871fa6583'}.get(r['source_revision'],r['source_revision'])
  r['source_revision']=subprocess.check_output(['git','rev-parse',r['source_revision']],text=True).strip()
  data=subprocess.check_output(['git','show',r['source_revision']+':'+r['target']])
  assert hashlib.sha256(data).hexdigest()==r['source_sha256'],r['run']

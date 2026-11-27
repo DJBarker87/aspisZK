@@ -24,7 +24,17 @@ def visit(m):
   p=candidates[0]
  assert p in files,(m,p)
  b=git('show',rev+':'+p);digest=hashlib.sha256(b).hexdigest()
- imps=re.findall(r'^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(\S+)',b.decode(),re.M)
+ imps=[]; depth=0
+ for line in b.decode().splitlines():
+  line=line.strip()
+  if depth:
+   depth=max(0,depth+line.count('/-')-line.count('-/'));continue
+  if line.startswith('/-'):
+   depth=max(0,line.count('/-')-line.count('-/'));continue
+  if not line or line.startswith('--') or line in ('module','prelude'):continue
+  match=re.match(r'(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(\S+)',line)
+  if not match:break
+  imps.append(match.group(1))
  for d in imps:visit(d)
  r=dict(module=m,source_path=p,sha256=digest,imports=','.join(imps))
  seen[m]=r;ordered.append(r);active.remove(m)
