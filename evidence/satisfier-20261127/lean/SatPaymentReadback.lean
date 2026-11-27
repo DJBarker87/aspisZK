@@ -10,11 +10,11 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 600000
 
 private theorem bit_as_sum (b : Bool) (n : Nat) :
-    Nat.bit b n = 2*n + if b then 1 else 0 := by
+    Nat.bit b n = 2*n + b.toNat := by
   cases b <;> simp [Nat.bit, Nat.two_mul]
 
 private theorem ite_as_mul (b : Bool) (n : Nat) :
-    (if b then n else 0) = n*(if b then 1 else 0) := by
+    (if b then 2^n else 0) = 2^n*b.toNat := by
   cases b <;> simp
 
 theorem rowIndex_eq_rowOf (r : Fin 10 → Bool) : rowIndex r = (R0P.rowOf r).val := by
@@ -31,11 +31,11 @@ theorem pre_read (l : Fin 16) (b : Fin 1024) (xs : List Nat) (v : Nat)
     pre ⟨l.val,by omega⟩ (PTOP.TraceModelP.physicalRow b) = (v : F) := by
   simp only [pre, if_pos l.isLt, rowIndex_physical, hc, hr]
 
-theorem prime_cast_zero : (2147483647 : F) = 0 := by
-  calc
-    (2147483647 : F) = FieldInstanceVb.embed (2147483647 : FieldInstance54.M31) :=
-      (map_natCast FieldInstanceVb.embed 2147483647).symm
-    _ = 0 := by rw [ZMod.natCast_self, map_zero]
+theorem prime_cast_zero : ((2147483647 : Nat) : F) = 0 := by
+  have hp : ((2147483647 : Nat) : FieldInstance54.M31) = 0 := ZMod.natCast_self _
+  have he := congrArg FieldInstanceVb.embed hp
+  rw [map_natCast, map_zero] at he
+  exact he
 
 /-- A proved checker bridge for explicit cell-plus-offset quotient witnesses. -/
 theorem checked_offset (cell offset value q : Nat)
