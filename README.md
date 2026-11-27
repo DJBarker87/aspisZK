@@ -2,7 +2,7 @@
 
 Aspis is a private payment system for Solana. A payment is proved on the user's own device with a Circle STARK, a proof system whose security rests on hash functions alone, and the proof is checked on chain inside a single Solana transaction, without a trusted setup and without wrapping it in a pairing-based SNARK. This version runs on Solana devnet against the deployed verifier and pool programs.
 
-The security of the protocol is argued in Lean 4, as machine-checked theorems rather than proofs on paper. The whole development, about seven thousand Lean modules covering the verifier, the prover and the program that holds the funds, is compiled together, into one set of objects, from this repository and from public sources.
+Soundness and payment privacy are both proved in Lean 4 at the 100-bit level of classical security. An attacker who evaluates the hash function Q times and submits k proofs gets a payment accepted without a valid spend with probability at most (Q + k)/2^100, and an observer who evaluates it Q times can tell a real payment from one simulated without any secret with advantage at most (Q + 1)/2^100. Both are machine-checked theorems about Lean models of the verifier and the prover, compiled together with the proofs about the program that holds the funds, about seven thousand Lean modules in all, from this repository and from public sources.
 
 ## Soundness
 
