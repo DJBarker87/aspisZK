@@ -1,5 +1,5 @@
 import SatFields
-import MaskEncoding42b
+import SatMaskCore
 
 noncomputable section
 namespace PTOP.Satisfier.Native
@@ -17,13 +17,6 @@ def weights : Fin 29 → List F → F := I3.publicWeight42
 theorem weights_record : I3.PublicWeightsOnPoints42 weights := by
   intro point _ l
   rfl
-
-/-- Zero data remains zero through a symbolic coefficient writer. -/
-theorem writer_zero (exponent : Nat → Nat) (k j : Nat) :
-    I3.writerStage (fun _ => (0 : Polynomial F)) (fun _ => 0) exponent k j = 0 := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp only [I3.writerStage]; split <;> first | rfl | exact ih
 
 /-- Helper lane 26 is absent from the selected mask; the point stays symbolic. -/
 theorem weights26 (point : List F) : weights 26 point = 0 := by
@@ -43,30 +36,16 @@ theorem weights26 (point : List F) : weights 26 point = 0 := by
     have := congrArg Fin.val he
     simp only [I3.maskIndex41, Nat.mod_eq_of_lt (by omega : 16+i < 29)] at this
     omega
-  have coeff (j : Nat) : I3.maskCoefficientPolynomial
-      (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 i))
-      (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 (16+i))) j = 0 := by
-    unfold I3.maskCoefficientPolynomial I3.maskCoefficients
-    apply Eq.trans (I3.writerStage_congr _ (fun _ => 0) _ (fun _ => 0) _ 10 j ?_ ?_)
-      (writer_zero _ 10 j)
-    · apply Eq.trans (I3.writerStage_congr _ (fun _ => 0) _ (fun _ => 0) _ 16 j rfl ?_)
-        (writer_zero _ 16 j)
-      intro i hi
-      dsimp only
-      rw [hc i hi, zero_mul]
+  have he : I3.selectedMaskMap41 (fun i => C (point.getD i 0))
+      (Pi.single (26 : Fin 29) 1) = 0 := by
+    apply Eq.trans (mask_map_congr _ _ 0 ?_ ?_ ?_) (map_zero _)
     · intro i hi
-      dsimp only
-      rw [hm i hi, zero_mul]
-  have hu : (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) 27 = 0 := by
-    exact Pi.single_eq_of_ne (by decide : (27 : Fin 29) ≠ 26) 1
+      exact hc i hi
+    · intro i hi
+      exact hm i hi
+    · exact Pi.single_eq_of_ne (by decide : (27 : Fin 29) ≠ 26) 1
   unfold weights I3.publicWeight42
-  change (I3.selectedMaskPolynomial
-    (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 i))
-    (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 (16+i)))
-    ((Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) 27)
-    (fun i => C (point.getD i 0))).eval 0 = 0
-  simp only [I3.selectedMaskPolynomial, I3.maskHornerPolynomial, coeff,
-    zero_mul, Finset.sum_const_zero, hu, mul_zero, add_zero, Polynomial.eval_zero]
+  rw [he, Polynomial.eval_zero]
 
 #print axioms weights26
 end PTOP.Satisfier.Native

@@ -47,7 +47,8 @@ theorem shift_coordinates : I3.PublicShiftCoordinates42 shift := by
       List.getElem?_ofFn, dif_pos i.isLt, Option.getD_some]
     change xor12Point (fun j : Fin 10 => point.getD j.val 0) i =
       (I3.xorPolynomial (fun j : Fin 10 => C (point.getD j.val 0)) i).eval 0
-    simp [I3.xorPolynomial, xor12Point, or_comm]
+    unfold I3.xorPolynomial xor12Point
+    by_cases hi : i.val = 6 ∨ i.val = 7 <;> simp [hi, or_comm]
 
 theorem shift_boolean (b : Fin 1024) (w : Fin 3) :
     claimPoints shift (PTOP.MaskValidity2.point (physicalRow b)) w =
@@ -83,9 +84,10 @@ theorem shift_boolean (b : Fin 1024) (w : Fin 3) :
       · simpa only [ite_eq_left hk, Nat.testBit_xor] using congrArg (fun t => t ^^ (12 : Nat).testBit k) h2.symm
       · rw [ite_eq_right hk]
         have h12 : (12 : Nat).testBit k = false :=
-          Nat.testBit_eq_false_of_lt (by have hp : 16 ≤ 2^k := Nat.pow_le_pow_right (a := 2) (n := 4) (m := k) (by decide) (by omega); omega)
+          Nat.testBit_eq_false_of_lt (by have hp : 16 ≤ 2^k := (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) (by omega : 4 ≤ k)); omega)
         rw [h12, Bool.xor_false]
-        exact h2.symm.trans (ite_eq_right hk)
+        rw [ite_eq_right hk] at h2
+        exact h2.symm
     change List.ofFn (R0P.Sumcheck.ofBool (R0P.rowBits (R0P.xor12Row b))) =
       PTOP.MaskValidity2.point (physicalRow (PTOP.TraceReadsP.shifted b 2))
     rw [he]
