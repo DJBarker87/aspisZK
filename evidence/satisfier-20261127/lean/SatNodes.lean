@@ -8,7 +8,7 @@ def nodes (i : Fin 28) : F := i.val
 theorem nodes_injective : Function.Injective nodes := by
   intro i j h
   have hm : (i.val : FieldInstance54.M31) = (j.val : FieldInstance54.M31) := by
-    simpa only [nodes, QuadraticAlgebra.natCast_re] using
+    simpa only [nodes, QuadraticAlgebra.re_natCast] using
       congrArg (fun x : F => x.re.re) h
   have hv := congrArg ZMod.val hm
   have hi : i.val < FieldInstance54.P := by

@@ -16,6 +16,7 @@ for p in paths:
   keep.append(p)
  elif r in ('c3/check/Cargo.toml','c3/check/src/lib.rs','c3/build/Cargo.toml','c3/build/src/lib.rs'):
   keep.append(p)
+keep.append(BASE+'refine/diffharness/tests/glue_gen.rs')
 out=ROOT/'evidence/satisfier-20261127/gen/vendor'
 rows=[]
 for p in keep:
