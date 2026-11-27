@@ -62,8 +62,11 @@ theorem oracle_line_polynomial {L : Type} [Field L] (base : Subfield QM31Exact)
         (I3.terminal40 tr sp) pub.challenge pub.eta columns (pre ++ x :: suffix) := by
   let bc := fun i => (pre ++ 0 :: suffix).getD i 0
   let coord := I3.selectorLine bc pre.length
-  refine ⟨_, I3.oracle_sum_degree sp (e.encode columns) e.challenge e.eta
-    (e.coefficients columns) bc ⟨pre.length,by omega⟩, ?_⟩
+  refine ⟨I3.actualMaskPolynomial (e.encode columns) coord +
+    C (PVQM31.absQM31 e.eta) * I3.actualTerminalPolynomial sp (e.encode columns) e.challenge coord +
+    I3.actualExtraPolynomial (e.coefficients columns) coord,
+    I3.oracle_sum_degree sp (e.encode columns) e.challenge e.eta
+      (e.coefficients columns) bc ⟨pre.length,by omega⟩, ?_⟩
   intro x
   have hc : ∀ i : Fin 10, (coord i.val).eval x = (pre ++ x :: suffix).getD i.val 0 :=
     fun i => selector_list_coordinates pre suffix x i.val
