@@ -65,10 +65,20 @@ theorem publicNats_length : publicNats.length = 1520 := by
 /-- Head evaluation reads the first cell only, never the witness columns. -/
 theorem publicNats_head : publicNats.head? = some 0 := by rfl
 
-def publicBytes : Bytes := publicNats.map (fun n => (n : Byte))
+attribute [local irreducible] publicNats columns
+
+def publicBytes : Bytes := publicNats.map (fun n => (n : AspisV8R19.DuplexFrames.Byte))
+
+attribute [local irreducible] publicBytes
 
 theorem publicBytes_length : publicBytes.length = 1520 := by
-  simpa only [publicBytes, List.length_map] using publicNats_length
+  unfold publicBytes
+  rw [List.length_map, publicNats_length]
+
+theorem publicBytes_head : publicBytes.head? = some 0 := by
+  unfold publicBytes
+  rw [List.head?_map, publicNats_head]
+  rfl
 
 def publicInput : AspisRR.Public :=
   ⟨publicBytes, by
@@ -88,8 +98,8 @@ theorem guard : PVSim.Causal.sourcePublicCheck publicInput = true := by
   · change publicBytes.length % 4 = 0
     rw [publicBytes_length]
   · left
-    change (((publicNats.map (fun n => (n : Byte))).head?).getD 0).val = 0
-    rw [List.head?_map, publicNats_head]
+    change (publicBytes.head?.getD 0).val = 0
+    rw [publicBytes_head]
     rfl
 
 /-- Physical index in the exported compilation, with MSB first. -/
@@ -100,11 +110,19 @@ def rowIndex (r : Fin 10 → Bool) : Nat :=
 def pre : Columns PTOP.Satisfier.F 10 := fun l r =>
   if l.val < 16 then ((columns.getD l.val []).getD (rowIndex r) 0 : PTOP.Satisfier.F) else 0
 
+/-- Nat-cast base membership is structural in a symbolic natural. -/
+theorem base_nat (n : Nat) : (n : PTOP.Satisfier.F) ∈ PTOP.Satisfier.base := by
+  induction n with
+  | zero => exact (PTOP.Satisfier.base).zero_mem
+  | succ n ih =>
+    rw [Nat.cast_succ]
+    exact (PTOP.Satisfier.base).add_mem ih (PTOP.Satisfier.base).one_mem
+
 theorem hpre : pre ∈ typedColumns PTOP.Satisfier.base := by
   intro l _ r
   unfold pre
   split
-  · exact (PTOP.Satisfier.base).natCast_mem _
+  · exact base_nat _
   · exact (PTOP.Satisfier.base).zero_mem
 
 #print axioms guard
