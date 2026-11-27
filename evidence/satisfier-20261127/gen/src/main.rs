@@ -1,0 +1,111 @@
+//! Export the actual deterministic transfer compilation. No crate is patched.
+//! The output is a candidate certificate; Rust execution is not a Lean proof.
+use std::{fs, path::Path, fmt::Write};
+use aspis_core::field::{M31, QM31};
+use aspis_prover::r0_fixture;
+use aspis_r1_cost_probe::{self as probe, transport::Variant};
+use aspis_statement::pool_v1::{pair_forest_trace, pair_trace::{PoolV1PairTupleLimbV1,PoolV1PairTraceBankV1}};
+use sha2::{Digest,Sha256};
+use serde_json::json;
+
+fn sha(bytes:&[u8])->String {format!("{:x}",Sha256::digest(bytes))}
+fn put(dir:&Path,name:&str,bytes:&[u8],manifest:&mut Vec<serde_json::Value>) {
+    fs::write(dir.join(name),bytes).unwrap();
+    manifest.push(json!({"file":name,"bytes":bytes.len(),"sha256":sha(bytes)}));
+}
+fn natlist(v:&[u32])->String {
+    let mut s=String::from("[");
+    for (i,x) in v.iter().enumerate(){if i>0{s.push(',');}write!(s,"{x}").unwrap();}
+    s.push(']');s
+}
+fn main(){
+    let args:Vec<_>=std::env::args().collect();
+    if args.len()==3 && args[1]=="--check" {
+        let root=Path::new(&args[2]);
+        let m:serde_json::Value=serde_json::from_slice(&fs::read(root.join("EXPORT.json")).unwrap()).unwrap();
+        for v in m["files"].as_array().unwrap(){
+            let b=fs::read(root.join(v["file"].as_str().unwrap())).unwrap();
+            assert_eq!(b.len() as u64,v["bytes"].as_u64().unwrap());
+            assert_eq!(sha(&b),v["sha256"].as_str().unwrap());
+        }
+        println!("export manifest check passed");return;
+    }
+    assert!(args.len()==3 || args.len()==4,"usage: exporter OUT SOURCE_REV [--proof]");
+    let out=Path::new(&args[1]);fs::create_dir_all(out).unwrap();
+    let f=r0_fixture::prepare(false);
+    let public=f.public().public_bytes().unwrap();
+    assert_eq!(public.len(),1516);assert_eq!(public[0],0);
+    let mut files=Vec::new();
+    put(out,"public.bin",&public,&mut files);
+    let mut lean=String::from("import SatFields\n\nnamespace PTOP.Satisfier.Payment\n\n");
+    // Short named chunks permit symbolic length composition in Lean.
+    for (i,chunk) in public.chunks(32).enumerate(){
+        writeln!(lean,"def publicChunk{i} : List Nat := {}",natlist(&chunk.iter().map(|&x|x as u32).collect::<Vec<_>>())).unwrap();
+    }
+    write!(lean,"\ndef publicNats : List Nat := ").unwrap();
+    for i in 0..public.chunks(32).len(){if i>0{lean.push_str(" ++ ");}write!(lean,"publicChunk{i}").unwrap();}
+    lean.push_str("\n\n");
+    let mut cells=Vec::new();
+    assert_eq!(f.compiled.semantic_c1.c1.len(),16);
+    for (i,col) in f.compiled.semantic_c1.c1.iter().enumerate(){
+        assert_eq!(col.len(),1024);
+        for x in col{assert!(x.0<aspis_core::field::P);cells.extend(x.0.to_le_bytes());}
+        writeln!(lean,"def column{i} : List Nat := {}",natlist(&col.iter().map(|x|x.0).collect::<Vec<_>>())).unwrap();
+    }
+    lean.push_str("\ndef columns : List (List Nat) := [");
+    for i in 0..16{if i>0{lean.push(',');}write!(lean,"column{i}").unwrap();}lean.push_str("]\n");
+    writeln!(lean,"def nextPairIndex : Nat := {}",f.compiled.public_statement.live_snapshot.next_pair_index).unwrap();
+    lean.push_str("\nend PTOP.Satisfier.Payment\n");
+    put(out,"compiled-c1.bin",&cells,&mut files);
+    put(out,"SatPaymentData.lean",lean.as_bytes(),&mut files);
+    let registry=pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1().unwrap();
+    let tuple=|t:aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1| -> [u32;16] {
+        t.limbs.map(|limb|match limb{
+            PoolV1PairTupleLimbV1::Zero=>0,
+            PoolV1PairTupleLimbV1::Cell{source,offset}=>{
+                let v=match source.bank{
+                    PoolV1PairTraceBankV1::Stable=>f.compiled.trace.stable.c1[source.cell.column as usize][source.cell.row as usize],
+                    PoolV1PairTraceBankV1::Late=>f.compiled.trace.late[source.cell.column as usize][source.cell.row as usize],
+                };v.add(offset).0
+            }
+        })
+    };
+    let mut links=Vec::new();
+    for l in registry{
+        let p=tuple(l.producer);let c=tuple(l.consumer);
+        links.push(json!({"id":l.id,"tag":l.tag.0,"weight":format!("{:?}",l.weight),
+            "producer_row":l.producer.row,"consumer_row":l.consumer.row,
+            "producer":p,"consumer":c,"equal":p==c}));
+    }
+    put(out,"copy-tuples.json",&serde_json::to_vec_pretty(&links).unwrap(),&mut files);
+    let active=aspis_statement::pool_v1::pool_v1_pair_forest_copy_active_row_masks_v1().unwrap();
+    let inactive:Vec<_>=(0..1024).filter(|&r|active[r/16]&(1<<(r%16))==0).collect();
+    assert_eq!(inactive.len(),810);
+    let order:Vec<_>=(0..1024).map(|i|Variant::S2.row(i)).collect();
+    let nodes:Vec<_>=(0..28).collect();
+    put(out,"public-static.json",&serde_json::to_vec_pretty(&json!({"variant":2,"active_masks":active.to_vec(),"inactive":inactive,"coefficient_to_row":order,"first":(0..56).collect::<Vec<_>>(),"nodes":nodes})).unwrap(),&mut files);
+    // The optional full native attempt uses the public API and its actual core
+    // checker. It never substitutes a synthetic challenge or disables a guard.
+    if args.len()==4{
+        assert_eq!(args[3],"--proof");
+        let (proof,audit)=probe::prover::prove_masked_fixture(f.public(),&f.compiled,Variant::S2,aspis_prover::HOST_HASH,&[1;32]).expect("native fixture attempt");
+        put(out,"proof.bin",&proof,&mut files);
+        let mut sem=vec![0;probe::compact::LOGICAL_SEMANTIC];
+        probe::compact::expand_semantic(&proof[probe::compact::OFF_SEMANTIC..probe::compact::OFF_Y1],&mut sem).unwrap();
+        let v=probe::r1_semantic::verify(f.public(),&sem,aspis_core::LegacyHashFn(aspis_prover::HOST_HASH)).unwrap();
+        let qm=|x:QM31|{let mut b=[0;16];x.write_le_bytes(&mut b);b.to_vec()};
+        let mut ch=Vec::new();
+        for x in [v.challenges.lambda,v.challenges.chi,v.challenges.theta].into_iter().chain(v.challenges.zc).chain([v.challenges.mu,v.challenges.eta]).chain(v.alpha){ch.extend(qm(x));}
+        for p in v.z{ch.extend(qm(p.x));ch.extend(qm(p.y));}
+        let mut t=probe::transcript::Transcript::new(aspis_core::LegacyHashFn(aspis_prover::HOST_HASH),v.transcript.state(),Variant::S2);
+        let mut y1=vec![0;probe::compact::LOGICAL_Y1];probe::compact::expand_values(&proof[probe::compact::OFF_Y1..probe::compact::OFF_INACTIVE],&mut y1).unwrap();
+        for (row,payload) in [(27,&y1[..]),(28,&proof[probe::compact::OFF_INACTIVE..probe::compact::OFF_ROUND0]),(29,&proof[probe::compact::OFF_ROUND0..probe::compact::OFF_FOLDED_ROOT]),(30,&proof[probe::compact::OFF_FOLDED_ROOT..probe::compact::OFF_FINAL])]{ch.extend(t.scalar(row,payload,row==27).to_le_bytes());}
+        for q in t.queries(31,&proof[probe::compact::OFF_FINAL..probe::compact::OFF_OPENINGS]).unwrap(){ch.extend(q.to_le_bytes());}
+        put(out,"issued-challenges.bin",&ch,&mut files);
+        put(out,"native-audit.txt",format!("{audit:?}\n").as_bytes(),&mut files);
+    }
+    let manifest=json!({"format":"current S2 compact binary","fixture":"r0_fixture::prepare(false)","source_revision":args[2],"implementation_references":["3f7ef8d44b9","c88da9f6fbd"],"compiled_cells":16384,"public_bytes":public.len(),"copy_links":links.len(),"equal_copy_tuples":links.iter().filter(|v|v["equal"]==true).count(),"files":files});
+    fs::write(out.join("EXPORT.json"),serde_json::to_vec_pretty(&manifest).unwrap()).unwrap();
+    println!("exported transfer: {} public bytes, 16384 compiled cells, {} copy links",public.len(),links.len());
+    let _=M31::ZERO;
+}
