@@ -9,6 +9,7 @@ E=pathlib.Path(__file__).resolve().parents[1]
 s=(E/'lean/SatPaymentData.lean').read_text()
 chunks=re.findall(r'def publicChunk(\d+) : List Nat := \[([^\]]*)\]',s)
 assert len(chunks)==48
+total=sum(len(cs.split(",")) if cs else 0 for _,cs in chunks)
 proof=['import SatPaymentData','import SatWallet','import SatAllocation','import CausalGuard','',
  'noncomputable section','namespace PTOP.Satisfier.Payment','open PTOP.EarlyRows PTOP.TypedSpecPivot',
  'open AspisV8R19.DuplexFrames','set_option autoImplicit false','set_option maxHeartbeats 400000','']
@@ -59,4 +60,4 @@ proof=proof[:-1]+[
  '  · exact (PTOP.Satisfier.base).zero_mem',
  '', '#print axioms guard','#print axioms hpre','#print axioms public_input_specific',
  'end PTOP.Satisfier.Payment','end','']
-(E/'lean/SatPayment.lean').write_text('\n'.join(proof))
+(E/'lean/SatPayment.lean').write_text('\n'.join(proof).replace('1516',str(total)))

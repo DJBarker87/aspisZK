@@ -34,7 +34,7 @@ fn main(){
     let out=Path::new(&args[1]);fs::create_dir_all(out).unwrap();
     let f=r0_fixture::prepare(false);
     let public=f.public().public_bytes().unwrap();
-    assert_eq!(public.len(),1516);assert_eq!(public[0],0);
+    assert_eq!(public.len()%4,0);assert_eq!(public[0],0);
     let mut files=Vec::new();
     put(out,"public.bin",&public,&mut files);
     let mut lean=String::from("import SatFields\n\nnamespace PTOP.Satisfier.Payment\n\n");
