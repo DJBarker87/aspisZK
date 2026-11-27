@@ -36,10 +36,18 @@ theorem oracle_line_polynomial {L : Type} [Field L] (base : Subfield QM31Exact)
     fun i => selector_list_coordinates pre suffix x i.val
   have he := I3.extra_match41 (extraCoefficients pub.order pub.first) (columns 28) (e.coefficients columns)
     (pre ++ x :: suffix) (I3.selectorLine bc pre.length) x (e.coefficientLaw columns) (hc 8) (hc 9)
+  have hpoint : (pre ++ x :: suffix).length = 10 := by
+    simp only [List.length_append,List.length_cons]
+    omega
+  have hweights : I3.MaskWeights41 pub.w (pre ++ x :: suffix)
+      (I3.selectorLine bc pre.length) x :=
+    e.weightLaw (pre ++ x :: suffix) hpoint (I3.selectorLine bc pre.length) x hc
+  have hclaims : I3.MaskClaims41 columns (e.encode columns) (pre ++ x :: suffix)
+      (I3.selectorLine bc pre.length) x :=
+    e.claimLaw columns (pre ++ x :: suffix) (I3.selectorLine bc pre.length) x hc
   exact (I3.oracle_components41 base tr sp pub e.challenge e.eta e.coefficients e.encode
     columns (pre ++ x :: suffix) (I3.selectorLine bc pre.length) x
-    (e.weightLaw _ (by simp only [List.length_append,List.length_cons]; omega) _ _ hc)
-    (e.claimLaw columns _ _ _ hc) hc e.etaLaw e.terminalLaw he).symm
+    hweights hclaims hc e.etaLaw e.terminalLaw he).symm
 
 #print axioms oracle_line_polynomial
 end PTOP.Satisfier
