@@ -17,7 +17,7 @@ theorem wrap_add_bounded (a b : Usize) (h : a.val+b.val < 65536) :
   rw [Usize.wrapping_add_val_eq]
   apply Nat.mod_eq_of_lt
   have hp := Nat.pow_le_pow_right (n:=2) (by omega) System.Platform.le_numBits
-  change a.val+b.val < 2^System.Platform.numBits
+  simp only [UScalar.size_def,UScalarTy.Usize_numBits_eq]
   omega
 
 /-- The pattern power table of the emitted terminal is `lambda^(k+1)` (discharges `hpow`). -/
