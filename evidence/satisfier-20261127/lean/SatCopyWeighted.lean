@@ -19,16 +19,16 @@ def separateRow (pub : R0P.Public F) (p c : R0P.CopyLink → F) (r : Fin 1024) :
 /-- A checker may supply weighted tuple agreement. Pole operands are allowed. -/
 theorem weighted_total_zero (pub : R0P.Public F) (p c : R0P.CopyLink → F)
     (agree : ∀ l ∈ R0P.copyLinks,
-      R0P.copyLinkWeight l pub.nextPairIndex pub.variant = 0 ∨ p l = c l) (chi : F) :
+      R0P.copyLinkWeight (K := F) l pub.nextPairIndex pub.variant = 0 ∨ p l = c l) (chi : F) :
     (∑ r : Fin 1024, TraceValidityP.helperRowR (separateRow pub p c r) chi) = 0 := by
   have hp := sum_slot_terms R0P.copyLinks (endpointKey R0P.CopyLink.producer)
-    R0P.copy_producer_slots_nodup p (fun l => R0P.copyLinkWeight l pub.nextPairIndex pub.variant) chi
+    R0P.copy_producer_slots_nodup p (fun l => R0P.copyLinkWeight (K := F) l pub.nextPairIndex pub.variant) chi
   have hc := sum_slot_terms R0P.copyLinks (endpointKey R0P.CopyLink.consumer)
-    R0P.copy_consumer_slots_nodup c (fun l => R0P.copyLinkWeight l pub.nextPairIndex pub.variant) chi
+    R0P.copy_consumer_slots_nodup c (fun l => R0P.copyLinkWeight (K := F) l pub.nextPairIndex pub.variant) chi
   have he : (R0P.copyLinks.map (fun l => TraceValidityP.helperTermR chi (p l)
-      (R0P.copyLinkWeight l pub.nextPairIndex pub.variant))).sum =
+      (R0P.copyLinkWeight (K := F) l pub.nextPairIndex pub.variant))).sum =
     (R0P.copyLinks.map (fun l => TraceValidityP.helperTermR chi (c l)
-      (R0P.copyLinkWeight l pub.nextPairIndex pub.variant))).sum := by
+      (R0P.copyLinkWeight (K := F) l pub.nextPairIndex pub.variant))).sum := by
     apply congrArg List.sum
     apply List.map_congr_left
     intro l hl
