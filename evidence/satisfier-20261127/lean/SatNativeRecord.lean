@@ -3,7 +3,7 @@ import SatNativeDomain
 import SatNativeWeights
 import SatNodes
 import TracePhysFixtureP
-import ShiftEncoding42b
+import SatNativeShift
 import ComposeFinal53
 
 noncomputable section
@@ -21,9 +21,6 @@ def pivot : Fin 10 → Bool := physicalRow 0
 /-- The code's complete copy-inactive schedule in physical Boolean coordinates. -/
 def code : Finset (Fin 10 → Bool) := R0P.copyInactiveRows.image physicalRow
 
-/-- The native polynomial shifts, with the ten-coordinate default convention. -/
-def shift (j : Fin 2) (x : List F) : List F :=
-  I3.shiftedPoint42 x ⟨j.val+1, by omega⟩
 
 def embedding : F →+* E := algebraMap F E
 

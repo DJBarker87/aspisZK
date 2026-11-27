@@ -1,6 +1,5 @@
 import SatFields
-import FieldInstance54e
-import ComposeFinal52bP
+import SatGeometryCore
 
 noncomputable section
 namespace PTOP.Satisfier.Native
@@ -12,6 +11,7 @@ set_option maxHeartbeats 800000
 set_option synthInstance.maxSize 4096
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+attribute [local instance] FieldInstance54.m31PrimeFact FieldInstance54.cm31Rootless FieldInstance54.qm31Rootless
 
 /-- The checked fibre index has 18 bits; high bits of the total extension are ignored. -/
 def rev18 (n : Nat) : Nat :=
@@ -40,11 +40,7 @@ attribute [local irreducible] circlePower queryPoint
 /-- This supplies the target geometry for every coefficient order. -/
 theorem geometry (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22) :
     @GeoPoint52 F E (inferInstance) (inferInstance) g base queryPoint := by
-  intro n _ s j
-  exact FieldInstance54e.circleFibre_mem base
-    (coefficient g.order (Pi.single (g.order j) 1))
-    (fun i => FieldInstance54e.coefficient_single_mem base g.order j i)
-    (queryPoint n).1 (queryPoint n).2 (queryPoint_mem n).1 (queryPoint_mem n).2 s
+  exact geometry_of_coordinates g base queryPoint queryPoint_mem
 
 /-- The native consecutive-child chart is symbolic in the fibre index. -/
 theorem chart : ChartPoint52 domain queryPoint := by

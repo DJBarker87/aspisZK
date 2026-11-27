@@ -9,6 +9,7 @@ set_option maxHeartbeats 500000
 set_option maxRecDepth 4096
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+attribute [local instance] AspisV8R15.ExactTowerBase.m31PrimeFact AspisV8R15.ExactTowerBase.cm31Rootless AspisV8R15.ExactTowerBase.qm31Rootless
 
 /-- The emitted selected-mask unit-lane polynomial determines all 29 weights. -/
 def weights : Fin 29 → List F → F := I3.publicWeight42
@@ -56,6 +57,8 @@ theorem weights26 (point : List F) : weights 26 point = 0 := by
     · intro i hi
       dsimp only
       rw [hm i hi, zero_mul]
+  have hu : (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) 27 = 0 := by
+    exact Pi.single_eq_of_ne (by decide : (27 : Fin 29) ≠ 26) 1
   unfold weights I3.publicWeight42
   change (I3.selectedMaskPolynomial
     (fun i => (Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) (I3.maskIndex41 i))
@@ -63,8 +66,7 @@ theorem weights26 (point : List F) : weights 26 point = 0 := by
     ((Pi.single (26 : Fin 29) (1 : Polynomial F) : Fin 29 → Polynomial F) 27)
     (fun i => C (point.getD i 0))).eval 0 = 0
   simp only [I3.selectedMaskPolynomial, I3.maskHornerPolynomial, coeff,
-    zero_mul, Finset.sum_const_zero, Pi.single_apply, show (27 : Fin 29) ≠ 26 by decide,
-    if_false, mul_zero, add_zero, Polynomial.eval_zero]
+    zero_mul, Finset.sum_const_zero, hu, mul_zero, add_zero, Polynomial.eval_zero]
 
 #print axioms weights26
 end PTOP.Satisfier.Native
