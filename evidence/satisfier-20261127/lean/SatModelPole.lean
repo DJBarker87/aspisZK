@@ -59,34 +59,35 @@ theorem tagRow44 : tagRow (copyPub 0 .privateTransfer : R0P.Public K) 44 =
     fin_cases i
     · change tagSlot (F := K) R0P.CopyLink.producer 44 0 = ((1124073481 : Nat) : K)
       rw [tagSlot_filter,SparsePole.producer0]
-      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,R0P.copyLinkWeight]
+      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
     · change tagSlot (F := K) R0P.CopyLink.producer 44 1 = ((1124073483 : Nat) : K)
       rw [tagSlot_filter,SparsePole.producer1]
-      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,R0P.copyLinkWeight]
+      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
   · intro i
     fin_cases i
     · change weightSlot (copyPub 0 .privateTransfer : R0P.Public K) R0P.CopyLink.producer 44 0 = 1
       rw [weightSlot_filter,SparsePole.producer0]
-      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,R0P.copyLinkWeight]
+      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
     · change weightSlot (copyPub 0 .privateTransfer : R0P.Public K) R0P.CopyLink.producer 44 1 = 1
       rw [weightSlot_filter,SparsePole.producer1]
-      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,R0P.copyLinkWeight]
+      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
   · intro i
     fin_cases i
     · change tagSlot (F := K) R0P.CopyLink.consumer 44 0 = 0
       rw [tagSlot_filter,SparsePole.consumer0]
-      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,R0P.copyLinkWeight]
+      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
     · change tagSlot (F := K) R0P.CopyLink.consumer 44 1 = 0
       rw [tagSlot_filter,SparsePole.consumer1]
-      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,R0P.copyLinkWeight]
+      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
   · intro i
     fin_cases i
     · change weightSlot (copyPub 0 .privateTransfer : R0P.Public K) R0P.CopyLink.consumer 44 0 = 0
       rw [weightSlot_filter,SparsePole.consumer0]
-      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,R0P.copyLinkWeight]
+      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
     · change weightSlot (copyPub 0 .privateTransfer : R0P.Public K) R0P.CopyLink.consumer 44 1 = 0
       rw [weightSlot_filter,SparsePole.consumer1]
-      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,R0P.copyLinkWeight]
+      simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
+  all_goals exact R0P.copy_linkWeight_zero _ rfl _ _
 
 theorem tag_gap : ((1124073483 : Nat) : K) = ((1124073481 : Nat) : K)+2 := by
   have h : (1124073483 : Nat) = 1124073481+2 := by omega
