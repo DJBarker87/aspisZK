@@ -55,13 +55,13 @@ theorem pole_challenges (t : F) :
   · funext i
     change rep (([rep.symm t] ++ point44.map rep.symm ++ [rep.symm 0,rep.symm 1]).getD
       (i.val+1) PVSim.Semantic.zero) = point44.getD i.val 0
-    simp only [List.singleton_append,List.getD_cons_succ]
+    simp only [List.append_assoc,List.singleton_append,List.getD_cons_succ]
     rw [getD_left _ _ _ _ (by simpa only [List.length_map,point44_length] using i.isLt)]
     rw [getD_map_at rep.symm point44 i.val 0 _ (by simpa only [point44_length] using i.isLt)]
     exact rep.apply_symm_apply _
   · change rep (([rep.symm t] ++ point44.map rep.symm ++ [rep.symm 0,rep.symm 1]).getD
       11 PVSim.Semantic.zero) = 0
-    simp only [List.singleton_append,List.getD_cons_succ]
+    simp only [List.append_assoc,List.singleton_append,List.getD_cons_succ]
     rw [getD_right _ _ _ _ (by simp only [List.length_map,point44_length]; omega)]
     simp only [List.length_map,point44_length,Nat.sub_self,List.getD_cons_zero]
     exact rep.apply_symm_apply _
@@ -70,7 +70,7 @@ theorem pole_eta (t : F) :
     rep ((poleColumns t).2.later.getD 12 PVSim.Semantic.zero) = 1 := by
   change rep (([rep.symm t] ++ point44.map rep.symm ++ [rep.symm 0,rep.symm 1]).getD
     12 PVSim.Semantic.zero) = 1
-  simp only [List.singleton_append,List.getD_cons_succ]
+  simp only [List.append_assoc,List.singleton_append,List.getD_cons_succ]
   rw [getD_right _ _ _ _ (by simp only [List.length_map,point44_length]; omega)]
   simp only [List.length_map,point44_length,show 11-10=1 from rfl,List.getD_cons_succ,List.getD_cons_zero]
   exact rep.apply_symm_apply _
@@ -107,6 +107,9 @@ theorem material_cube_false_if_active (ha : active44 ≠ 0) :
       rw [pole_challenges,pole_eta,pole_columns_fixed]
       change _ = _
       ring
+    change row14 Native.g.w (PTOP.LateRowsPivot.extraCoefficients Native.g.order Native.g.first)
+      (poleColumns (i.val : F)).1 = cube 10 (oracle23 Native.g rep terminal
+        (poleColumns (i.val : F))) at he
     simp_rw [hpoint] at he
     rw [cube_add] at he
     change row14 _ _ C = row14 _ _ C + _ at he
