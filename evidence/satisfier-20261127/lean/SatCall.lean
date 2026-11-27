@@ -66,8 +66,9 @@ def guard4Result (c : PublicChallenges7) : Aeneas.Std.Result Bool := do
   | .Ok w =>
     let wr ← weights.Weights.materialize w (nativeE c.kappa)
     match wr with
-    | .Ok ws => prover.guard4.check w (nativeAlpha c.alpha) ws.to_slice
-        (nativeE c.gamma) (nativeE c.alpha0) (nativeE c.alpha1) (nativeQueries c.queries)
+    | .Ok ws =>
+      prover.guard4.check w (nativeAlpha c.alpha) (alloc.vec.Vec.deref ws) (nativeE c.gamma)
+        (nativeE c.alpha0) (nativeE c.alpha1) (nativeQueries c.queries)
     | .Err _ => Aeneas.Std.Result.ok false
   | .Err _ => Aeneas.Std.Result.ok false
 
