@@ -71,6 +71,30 @@ theorem model_call_eq {C D : Type} (s : CallInputs21 C D)
   simp only [honestCallGuarded21, honestCall21, call_eq s sufficient,
     publicPrecheck21, precheckFailure21, quickModel]
 
+/-- Equality also retains every occurrence label used by the native experiment. -/
+theorem attempt_labelled_eq {C D : Type} (s : CallInputs21 C D)
+    (sufficient : ∀ c, CheckReached s c → s.publicCheck c = true)
+    (k : Nat) (store : Store) :
+    attempt33 (quickModel s) k store = attempt33 s k store := by
+  have hf := finish_eq s sufficient
+  simp only [quickModel] at hf
+  simp only [attempt33, backbone21, padding21, quickModel, hf]
+
+theorem call_labelled_eq {C D : Type} (s : CallInputs21 C D)
+    (sufficient : ∀ c, CheckReached s c → s.publicCheck c = true) :
+    call33 (quickModel s) = call33 s := by
+  funext n k store
+  induction n generalizing k store with
+  | zero => rfl
+  | succ n ih => simp only [call33, attempt_labelled_eq s sufficient, ih]
+
+theorem model_labelled_eq {C D : Type} (s : CallInputs21 C D)
+    (sufficient : ∀ c, CheckReached s c → s.publicCheck c = true) :
+    guarded33 (quickModel s) = guarded33 s := by
+  funext store
+  simp only [guarded33, call_labelled_eq s sufficient,
+    publicPrecheck21, precheckFailure21, quickModel]
+
 /-- Any law of the complete program, with any input distribution and observer,
 transports by equality. In particular, the oracle read tree is unchanged. -/
 theorem output_law_eq {C D L : Type} (s : CallInputs21 C D)
