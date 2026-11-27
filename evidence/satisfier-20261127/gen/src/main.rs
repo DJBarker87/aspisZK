@@ -57,6 +57,26 @@ fn main(){
     writeln!(lean,"def nextPairIndex : Nat := {}",f.compiled.public_statement.live_snapshot.next_pair_index).unwrap();
     lean.push_str("\nend PTOP.Satisfier.Payment\n");
     put(out,"compiled-c1.bin",&cells,&mut files);
+    // Balanced row data is another representation of the same compiled cells.
+    // Every future lookup is logarithmic; no 1024-entry list scan is needed.
+    let mut tree=String::from("import SatRowTreeCore\n\nnamespace PTOP.Satisfier.TreePayment\nopen PTOP.Satisfier\n\n");
+    writeln!(tree,"-- compiled-c1.bin SHA-256: {}",sha(&cells)).unwrap();
+    for r in 0..1024{
+        let row=(0..16).map(|l|f.compiled.semantic_c1.c1[l][r].0).collect::<Vec<_>>();
+        writeln!(tree,"def row{r} : RowTree (List Nat) 0 := .leaf {}",natlist(&row)).unwrap();
+    }
+    for depth in 1..=10{
+        for i in 0..(1024>>depth){
+            if depth==1{
+                writeln!(tree,"def node{depth}_{i} : RowTree (List Nat) {depth} := .node row{} row{}",2*i,2*i+1).unwrap();
+            }else{
+                writeln!(tree,"def node{depth}_{i} : RowTree (List Nat) {depth} := .node node{}_{} node{}_{}",depth-1,2*i,depth-1,2*i+1).unwrap();
+            }
+        }
+    }
+    tree.push_str("\ndef rows : RowTree (List Nat) 10 := node10_0\n\nend PTOP.Satisfier.TreePayment\n");
+    put(out,"SatTreeData.lean",tree.as_bytes(),&mut files);
+
     put(out,"SatPaymentData.lean",lean.as_bytes(),&mut files);
     // Retain the semantic terminal's full public record, including the source
     // snapshot fields omitted by the byte serializer. No proof is regenerated.
