@@ -71,6 +71,6 @@ After all 20 exact applications, construct privacy_one_spend_inhabited,
 audit its axioms, then perform the one final changed-module manifest replay.
 The final full replay has not run because the target does not exist. Maintain
 MANIFEST-ADD-SAT-66.tsv, the selected source closure, and the generic closure
-check's three summary lines, with MISSING 0. The two inherited ambiguous source
-names are already recorded; do not introduce another copy. Mirror the new
+check's three summary lines, with MISSING 0. The four inherited basename ambiguities are recorded; the selected manifest
+distinguishes actual namespace/root bindings. Do not introduce another copy. Mirror the new
 report to the designated infra destination and commit every source/script.

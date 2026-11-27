@@ -1,121 +1,161 @@
 #!/usr/bin/env python3
-"""Generate the concise progress report from retained receipts and hashes."""
-import csv,json,pathlib,subprocess
+"""Generate the continuation report from committed sources and short receipts."""
+import csv,json,pathlib
 E=pathlib.Path(__file__).resolve().parents[1]
 rows=list(csv.DictReader((E/'LEDGER.tsv').open(),delimiter='\t'))
 by={r['run']:r for r in rows};lean=[r for r in rows if r['run'].startswith('j')]
+status=list(csv.DictReader((E/'HYPOTHESES-STATUS.tsv').open(),delimiter='\t'))
+assert sum(r['status']=='discharged' for r in status)==14
 m=json.loads((E/'cert/r007/EXPORT.json').read_text());files={r['file']:r for r in m['files']}
+m9=json.loads((E/'cert/r009/EXPORT.json').read_text());sp=next(r for r in m9['files'] if r['file']=='semantic-public.json')
 closure=(E/'CLOSURE-CHECK.txt').read_text().splitlines()
 summaries='\n'.join(line for line in closure if line.startswith(('commit ','MISSING ','AMBIGUOUS ')))
-text=f'''inhabited theorem compiled no; hypotheses satisfied at the real payment 5 of 20 (A 4 / B 1 / C 0); findings: unweighted tuple equality is too strong, no D established; axioms: propext, Classical.choice, Quot.sound; compiles used {len(lean)}/120; tip: this report commit, headline source {by['j016']['source_revision'][:11]}.
+assert 'MISSING from the commit: 0' in summaries
+modules=list(csv.DictReader((E/'MANIFEST-ADD-SAT-66.tsv').open(),delimiter='\t'))
+selected=list(csv.DictReader((E/'CLOSURE-SAT-66.tsv').open(),delimiter='\t'))
+headline=by['j039'];audit=by['j042'];terminal=by['j041']
+text=f'''inhabited theorem compiled no; hypotheses satisfied at the real payment 14 of 20 (A 13 / B 1 / C 0); findings: six obligations open, no D established; axioms: headline three logical axioms, terminal/degree also two emitted U16 constants; compiles used {len(lean)}/120; tip: this report commit, latest headline source {audit['source_revision'][:11]}.
 
-The requested privacy_one_spend_inhabited has not been constructed. This is
-a committed context handoff with a concrete next step, not a mathematical
-obstruction or a completed satisfier. The remaining work is the actual public
-record and instance binding, then correctness-checked certificates and the
-universal degree/validity and material arithmetic bridges. HYPOTHESES-STATUS.tsv
-counts exact real-payment applications; generic conditional cores are not
-included in the five. No requested hypothesis has a compiled false witness.
-No lead ruling is needed for the next step.
+The requested privacy_one_spend_inhabited remains unfinished. This continuation
+has compiled PTOP.Satisfier.real_payment_fourteen: fourteen exact target
+hypotheses at the actual native public record and retained payment witness,
+simultaneously. The six open hypotheses are instance_added, degree, valid,
+helper_balance_added, material_degree_added and material_cube_added. No target
+hypothesis has a compiled false witness. No lead ruling is needed for the next
+step. The implementation security target remains not established.
 
-The payment is the native deterministic transfer fixture
-aspis_prover::r0_fixture::prepare(false), with next-pair index zero. Its actual
-compiled 16 by 1024 base-field cells are lifted into Payment.pre; the other
-model lanes start at zero. The full retained public input is {m['public_bytes']} bytes,
-not the provisional 1516-byte hand count. Its unique identifier is SHA-256
-{files['public.bin']['sha256']}.
-The compiled-column byte array has SHA-256
+The payment is the deterministic transfer fixture
+aspis_prover::r0_fixture::prepare(false), next-pair index zero, current format.
+The specific-public-input statement remains Payment.public_input_specific in
+lean/SatPayment.lean, source {by['j015']['source_revision'][:11]}. The input is 1520 bytes, tag 2,
+SHA-256 {files['public.bin']['sha256']}.
+The 16 by 1024 compiled base-field columns have SHA-256
 {files['compiled-c1.bin']['sha256']}.
-Both byte arrays and the explicit Lean natural lists are committed. This is
-a fixture payment produced by the selected compiler, not a network transaction.
-
-PTOP.Satisfier.Payment.public_input_specific, in lean/SatPayment.lean at
-{by['j015']['source_revision'][:11]}, states the displayed public bytes, tag 2 and length.
-PTOP.Satisfier.real_payment_five, in lean/SatPartial.lean at
-{by['j016']['source_revision'][:11]}, simultaneously supplies guard, hpre, weights_total,
-evaluation_total and walletKeys_added for this payment's input/witness and the
-displayed callbacks/law. The wallet witness is a product of uniform laws on
-all key/coin coordinates, with the stated 190-bit parameter; it is not the
-fixture's fixed entropy seed. Successful allocation is the permitted constant
-true callback model. The code itself retains fallible allocation, so callback
-totality is not asserted about native memory allocation.
-
-The same source has compiled field, canonical-word, tower-basis and extension
-equivalence constructions. The native 28-node injectivity core and both padding
-cores compile, but their applications to the actual g and layout are still
-open. Symbolic matched-copy and zero-weight-aware cancellation cores compile
-without reducing a concrete registry fold or field sum. Of the 136 exported
-copy tuple pairs, 115 agree as unweighted arrays. The 21 differences are the
-withdrawal-only link and right-append links at levels 0 through 19. The actual
-transfer/index-zero weights should make these links zero-weight; the required
-certificate condition is weight zero OR endpoint equality. The model-pattern
-readback and correctness-checked tuple certificate are still outstanding.
-This observation does not refute helper_balance_added.
-
-The optimized native proof export r007 exited {by['r007']['exit']} in
-{by['r007']['wall_seconds']} seconds, at {by['r007']['peak_rss_kib']} KiB peak RSS and zero swap.
-It retained the current-format {files['proof.bin']['bytes']}-byte proof, whose SHA-256 is
+The retained native proof is {files['proof.bin']['bytes']} bytes, SHA-256
 {files['proof.bin']['sha256']}.
-The {files['issued-challenges.bin']['bytes']}-byte issued-challenge export has SHA-256
+The {files['issued-challenges.bin']['bytes']}-byte issued-operand export has SHA-256
 {files['issued-challenges.bin']['sha256']}.
-The native audit reports 16 balanced C1 columns, 10 balanced mask-only columns,
-and all displayed d/g/padding/helper balance flags true. These runtime facts
-are artifact records, not Lean arithmetic certificates. EXPORT.json records
-all artifact hashes and source revision {m['source_revision'][:11]}, with implementation
-references 3f7ef8d44b9 / c88da9f6fbd. Selected workspace crate bytes were not
-changed. Missing pinned Rust dependency/include sources are retained byte for
-byte under gen/vendor with hashes and original build paths. The new standalone
-crate's Cargo.lock is retained. r008 validated the complete proof-export
-manifest, exit {by['r008']['exit']}; no native proof or unchanged suite was rerun.
+This is a native fixture payment, not a network transaction.
 
-Degree and valid remain universal over every coin choice and issued challenge.
-The code-attached I3 suppliers still require their public-record, compilation
-and library contracts; they have not been instantiated here. The all-material
-degree and cube conditions are stronger still, including parse defaults and
-pole operands. No honest-challenge measurement or successful fixture proof
-has been promoted to any of those universal facts. No C hypothesis is counted
-as discharged until its checker correctness and concrete application compile.
+Native.g, in lean/SatNativeRecord.lean at {by['j037']['source_revision'][:11]}, contains the
+actual exported issued field operands and 22 query indices, native S2
+coefficient order, first 56 indices, 28 interpolation nodes, physical inactive
+schedule with the separate mask pivot erased, native polynomial statement
+shifts, selected-mask unit-lane weights, circle-power fibre chart, line nodes
+and stored-child chart. The static source/export match is recorded in
+cert/STATIC-BINDING.json: 64 masks, 810 inactive rows, 1024 coefficient
+indices, 56 first indices and 28 nodes. These scans bind data to the retained
+export; their runtime flags are not arithmetic Lean premises. The Lean shape,
+count, injectivity, weight and geometry arguments use symbolic source lemmas.
+No Boolean-decode shift or constant query chart was substituted.
 
-There were {len(lean)} actual Lean invocations, {sum(r['exit']=='0' for r in lean)} successful and
-{sum(r['exit']!='0' for r in lean)} unsuccessful. The largest Lean peak was
-{max(int(r['peak_rss_kib']) for r in lean)} KiB; all swaps were zero. The standalone audit
-lean/SatAudit.lean at {by['j017']['source_revision'][:11]} exited {by['j017']['exit']} in
-{by['j017']['wall_seconds']} seconds, {by['j017']['peak_rss_kib']} KiB peak RSS. Its axiom
-lists for the original conditional target, specific input, five-premise
-statement and new cores contain only propext, Classical.choice and Quot.sound;
-no sorryAx or project-specific axiom occurs in a successful headline.
-Failed residuals and replacements are in ATTEMPTS.tsv. j006 was a failed
-launcher and invoked no Lean. The next label is j018, with {120-len(lean)} compiles remaining.
-The mandatory 50-compile checkpoint has not been reached.
+The nine newly discharged premises are terminalShape, hfacts, hcode, w26,
+geometry, chart, nodes_distinct_added, padding_support_added and
+padding_total_added. The padding statements use exactly the target's layout25
+expression, for every Ready21 including parse defaults. The prior five are
+guard, hpre, weights_total, evaluation_total and walletKeys_added. The latter
+uses a product of uniform laws at the stated 190-bit parameter; it is not the
+fixture's fixed entropy seed. The always-succeeding allocation callbacks are
+the permitted mathematical model; native allocation remains fallible.
+HYPOTHESES-STATUS.tsv gives exact theorem references.
 
-MANIFEST-ADD-SAT-66.tsv lists 11 new modules in dependency order, with every
-source hash matched to a successful compile. The selected source closure is
-3065 modules, missing 0 and ambiguous 0. BUILD-RECORD.md records root files,
-source commits, exact command templates and LEAN_PATH order. Objects were
-used read-only by reference in the clean lane's specified order after this
-lane's new objects. Every Lean source is committed under lean/ in this
-evidence directory. No selected source, crate source, program source, other
-worktree or release artifact was modified. No key was deleted. All host jobs
-used admission and capped scopes; Lean was 5G/6G/zero swap, Rust 3G/4G/zero swap,
-with the 62 GiB free-disk guard. Raw host logs are not committed.
+The composed fourteen-premise theorem is in lean/SatFourteen.lean, source
+{headline['source_revision'][:11]}, exit {headline['exit']}, {headline['wall_seconds']} seconds,
+{headline['peak_rss_kib']} KiB peak RSS, swap zero. Its axiom list is exactly
+propext, Classical.choice, Quot.sound. The native public-record module has
+the same axiom list. The specific-public-input statement uses propext and
+Quot.sound. No successful source contains sorryAx.
 
-The required generic source checker, on the unchanged headline-source commit,
-exited 3 with these three summary lines:
+The full semantic public record is now retained, including source-snapshot
+fields omitted by public_bytes. The changed optimized exporter r009 exited
+{by['r009']['exit']} in {by['r009']['wall_seconds']} seconds, peak {by['r009']['peak_rss_kib']} KiB, swap zero.
+Its semantic-public.json SHA-256 is
+{sp['sha256']}.
+An independent reserialization matches the retained public input byte for
+byte. lean/SatSemanticData.lean, generated only by tools/semantic_bridge.py,
+fixes Payment.semanticPublic and Payment.terminal = the code-attached
+I3.terminal40 at that public record. It compiled at source
+{terminal['source_revision'][:11]}, exit {terminal['exit']}, {terminal['wall_seconds']} seconds,
+{terminal['peak_rss_kib']} KiB peak RSS, swap zero. The actual index and transfer-variant
+projections compile. r010 checked the new export manifest, exit
+{by['r010']['exit']}, {by['r010']['wall_seconds']} seconds. No native proof, suite or unchanged gate
+was regenerated. The original proof export r007 is reused by its receipt.
+The new export was required by the generator change adding previously absent
+semantic public fields. Implementation references remain 3f7ef8d44b9 /
+c88da9f6fbd; selected workspace crate bytes remain unchanged.
+
+SatDegreeCore compiles degree_algebraic for arbitrary columns under native
+weight and shift contracts, using a proved auxiliary representation of the
+model's 56 coefficients. It does not assume a native coefficient-array return
+and does not change the native order/first. It still retains PlatformWord64;
+its exact all-challenge and all-material applications are unassembled. Its
+axiom audit, and the actual terminal's data audit, additionally list
+core.num.U16.count_ones and core.num.U16.trailing_zeros. These are opaque
+function constants in the selected emission, not silently discharged library
+contracts. Neither degree hypothesis is counted as established. The
+fourteen-premise headline does not depend on those constants. No new axiom
+was authored. The remaining platform/library binding requires an explicit
+pure-core or source-backed resolution.
+
+The weighted helper cancellation core from the prior pass remains valid:
+weight zero OR equal endpoints is required, since 21 of the 136 exported
+tuples differ (withdrawal-only and 20 right-append links). Their zero-weight branch at this transfer/index-zero choice is still part
+of the concrete checker obligation. A correctness-proved
+checker and exact model-pattern readback remain open. The native proof's
+balance flags remain artifact records, not universal arithmetic certificates.
+valid and material_cube_added still need actual compiled relation/copy
+certificates and all-mask bridges. All-material statements must retain parse
+defaults and pole operands. No honest-challenge run was promoted to those
+universal statements.
+
+The continuation audit lean/SatContinuationAudit.lean at
+{audit['source_revision'][:11]} exited {audit['exit']} in {audit['wall_seconds']} seconds,
+{audit['peak_rss_kib']} KiB peak RSS, swap zero. It prints the exact fourteen-premise
+statement, concrete terminal, and the axiom lists above. Across the lane there
+were {len(lean)} actual Lean invocations, {sum(r['exit']=='0' for r in lean)} successful and
+{sum(r['exit']!='0' for r in lean)} unsuccessful. Peak Lean RSS was
+{max(int(r['peak_rss_kib']) for r in lean)} KiB; every swap value is zero. Failed residuals and symbolic
+replacements are recorded in ATTEMPTS.tsv. The next label is j043, with
+{120-len(lean)} compiles remaining. The mandatory 50-compile checkpoint has not been
+reached. The native mask proof became fast after a bounded read-set congruence
+lemma with explicit function arguments, rather than coefficient reduction;
+the successful replacement is permanent in SatMaskCore/SatNativeWeights.
+
+MANIFEST-ADD-SAT-66.tsv contains {len(modules)} new modules in dependency order; every
+hash matches a successful compile. The selected source closure has
+{len(selected)} modules, missing zero, ambiguous zero. BUILD-RECORD.md records roots,
+source commits, exact command templates and the unchanged LEAN_PATH order.
+All new sources are under this evidence directory's lean/. Predecessor
+objects were used read-only by reference, without copied caches. All runs
+used admission and capped scopes, Lean 5G/6G/no swap and Rust 3G/4G/no swap,
+with the 62 GiB free-disk guard. No source under crates/ or programs/, selected
+source, other worktree, release artifact or wallet key was modified or deleted.
+Raw host logs were not committed.
+
+The required generic source checker on the latest unchanged headline-source
+commit produced these three summary lines:
 
 ```text
 {summaries}
 ```
 
-Its two inherited ambiguities are BinMerkle32Path and BinMerkleNodeCodec,
-already identified by the clean job. The selected-binding closure follows the
-existing manifests and chooses exactly one source for each module. No missing
-source or new binding ambiguity was introduced. The report commit changes no
-Lean source after this check. The final inhabited-theorem manifest replay is
-deferred until that theorem exists; no unchanged inherited regression ran.
-NEXT.md gives the exact remaining obligations and continuation procedure.
-The implementation security target is not established by this partial record.
+The generic basename scanner reports four inherited ambiguities:
+BinMerkle32Path, BinMerkleNodeCodec, EmptyRoots and Occupancy. The latter two
+become reachable through the newly imported degree/terminal chain; no duplicate
+source was added. The selected manifest distinguishes the unqualified helper
+modules from the R0P-prefixed modules and chooses every actual module exactly
+once. The scanner does not model those root/namespace bindings. Its exit is 3,
+with MISSING zero; it is not reported as a clean generic closure check. The report commit changes no Lean source after the closure check.
+The final changed-module manifest replay remains deferred until the requested
+inhabited theorem exists; no unchanged inherited regression ran.
+
+The next concrete step is actual current-format CallInputs21/AttemptData and
+I52 instance binding at the now-fixed public record, witness, terminal and
+public input. NEXT.md specifies that step and all later independent arithmetic
+work. This is a committed context handoff; no mathematical obstruction or
+completed satisfier is claimed.
 
 CHAIN: CONTINUE
 '''
 (E/'SATISFIER-RESULT.md').write_text(text)
-print('Report generated:',len(text.splitlines()),'lines')
+print('Report generated:',len(text.splitlines()),'lines;',len(lean),'Lean invocations')
