@@ -103,3 +103,13 @@ summary lines. Record source hashes, exact targets, exits, wall time, peak RSS,
 swap and axiom results. Do not put host identity, addresses or home paths into
 committed or reported content. No runtime suite or frozen full regression is
 authorized by this new proof-only scope. No keys are deleted or modified.
+
+Source-closure refinement after the first three focused invocations: the
+published tree does not contain docs/research/v8-r0-zk-20261009/z4 or c3,
+although the selected cost-probe manifest requires those path dependencies.
+The pinned production Rust files are therefore retained byte for byte under
+ gen/vendor, with build-path mappings and hashes in RUST-VENDOR.tsv. The
+exporter deployment maps them to the manifests' original paths, without
+editing a selected crate. They come from c88da9f6fbd; git diff against that
+revision reports no changes in the four consumed workspace crates. This is
+source recovery for the exporter, not a change to a selected implementation.

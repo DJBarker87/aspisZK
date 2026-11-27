@@ -14,6 +14,8 @@ variable {F E : Type} [Field F] [Field E]
     (words : CanonicalWords18 base) (tower : LinkModel.TowerBasis base)
     (hpivot : pivot ∉ g.inactive)
 
+include hpivot
+
 /-- The exact support premise, for every parsed or defaulted ready input. -/
 theorem padding_support : ∀ (ready : Ready21) i,
     (padding23 pivot g base layout words tower (canonicalRep22 base words tower) ready).active i = true →
