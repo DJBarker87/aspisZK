@@ -53,7 +53,7 @@ for group in range(4):
     if off==0:lines += ['    rw [Nat.cast_zero, add_zero]',f'    exact {hr}']
     else:
      n=addindex[tuple(r[k] for k in ('cell','offset','value','quotient'))]
-     lines += [f'    rw [{hr}]',f'    exact checked_offset {cell} {off} {value} {r["quotient"]} PTOP.Satisfier.OffsetCertificate.offset{n}']
+     lines += [f'    exact (congrArg (fun x : F => x + (({off} : Nat) : F)) ({hr})).trans',f'      (checked_offset {cell} {off} {value} {r["quotient"]} PTOP.Satisfier.OffsetCertificate.offset{n})']
   lines.append('')
  lines += ['end PTOP.Satisfier.CopyReadback','end','']
  (E/'lean'/f'SatEndpointReads{group}.lean').write_text('\n'.join(lines))

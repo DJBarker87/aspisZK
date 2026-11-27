@@ -182,8 +182,8 @@ theorem endpoint80_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 80 column14 712143154 (by rfl) cell14_80
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 80) + ((1051521018 : Nat) : F) = ((1156362644 : Nat) : F)
-    rw [pre_read 15 80 column15 104841626 (by rfl) cell15_80]
-    exact checked_offset 104841626 1051521018 1156362644 0 PTOP.Satisfier.OffsetCertificate.offset2
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 80 column15 104841626 (by rfl) cell15_80)).trans
+      (checked_offset 104841626 1051521018 1156362644 0 PTOP.Satisfier.OffsetCertificate.offset2)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -323,8 +323,8 @@ theorem endpoint144_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 144 column14 2183 (by rfl) cell14_144
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 144) + ((1051521018 : Nat) : F) = ((2200 : Nat) : F)
-    rw [pre_read 15 144 column15 1095964829 (by rfl) cell15_144]
-    exact checked_offset 1095964829 1051521018 2200 1 PTOP.Satisfier.OffsetCertificate.offset22
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 144 column15 1095964829 (by rfl) cell15_144)).trans
+      (checked_offset 1095964829 1051521018 2200 1 PTOP.Satisfier.OffsetCertificate.offset22)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -464,8 +464,8 @@ theorem endpoint208_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 208 column14 308452542 (by rfl) cell14_208
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 208) + ((1051521018 : Nat) : F) = ((617980080 : Nat) : F)
-    rw [pre_read 15 208 column15 1713942709 (by rfl) cell15_208]
-    exact checked_offset 1713942709 1051521018 617980080 1 PTOP.Satisfier.OffsetCertificate.offset39
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 208 column15 1713942709 (by rfl) cell15_208)).trans
+      (checked_offset 1713942709 1051521018 617980080 1 PTOP.Satisfier.OffsetCertificate.offset39)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -605,8 +605,8 @@ theorem endpoint272_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 272 column14 2343 (by rfl) cell14_272
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 272) + ((1051521018 : Nat) : F) = ((2360 : Nat) : F)
-    rw [pre_read 15 272 column15 1095964989 (by rfl) cell15_272]
-    exact checked_offset 1095964989 1051521018 2360 1 PTOP.Satisfier.OffsetCertificate.offset27
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 272 column15 1095964989 (by rfl) cell15_272)).trans
+      (checked_offset 1095964989 1051521018 2360 1 PTOP.Satisfier.OffsetCertificate.offset27)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -746,8 +746,8 @@ theorem endpoint336_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 336 column14 2036489921 (by rfl) cell14_336
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 336) + ((1051521018 : Nat) : F) = ((1092402184 : Nat) : F)
-    rw [pre_read 15 336 column15 40881166 (by rfl) cell15_336]
-    exact checked_offset 40881166 1051521018 1092402184 0 PTOP.Satisfier.OffsetCertificate.offset0
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 336 column15 40881166 (by rfl) cell15_336)).trans
+      (checked_offset 40881166 1051521018 1092402184 0 PTOP.Satisfier.OffsetCertificate.offset0)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -1125,8 +1125,8 @@ theorem endpoint544_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 544 column14 266092546 (by rfl) cell14_544
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 544) + ((1051521018 : Nat) : F) = ((1155026732 : Nat) : F)
-    rw [pre_read 15 544 column15 103505714 (by rfl) cell15_544]
-    exact checked_offset 103505714 1051521018 1155026732 0 PTOP.Satisfier.OffsetCertificate.offset1
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 544 column15 103505714 (by rfl) cell15_544)).trans
+      (checked_offset 103505714 1051521018 1155026732 0 PTOP.Satisfier.OffsetCertificate.offset1)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -1266,8 +1266,8 @@ theorem endpoint608_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 608 column14 203201419 (by rfl) cell14_608
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 608) + ((1051521018 : Nat) : F) = ((1855504616 : Nat) : F)
-    rw [pre_read 15 608 column15 803983598 (by rfl) cell15_608]
-    exact checked_offset 803983598 1051521018 1855504616 0 PTOP.Satisfier.OffsetCertificate.offset14
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 608 column15 803983598 (by rfl) cell15_608)).trans
+      (checked_offset 803983598 1051521018 1855504616 0 PTOP.Satisfier.OffsetCertificate.offset14)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -1407,8 +1407,8 @@ theorem endpoint672_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 672 column14 864453460 (by rfl) cell14_672
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 672) + ((1051521018 : Nat) : F) = ((553704718 : Nat) : F)
-    rw [pre_read 15 672 column15 1649667347 (by rfl) cell15_672]
-    exact checked_offset 1649667347 1051521018 553704718 1 PTOP.Satisfier.OffsetCertificate.offset37
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 672 column15 1649667347 (by rfl) cell15_672)).trans
+      (checked_offset 1649667347 1051521018 553704718 1 PTOP.Satisfier.OffsetCertificate.offset37)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -1548,8 +1548,8 @@ theorem endpoint736_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 736 column14 1880070613 (by rfl) cell14_736
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 736) + ((1051521018 : Nat) : F) = ((2053396184 : Nat) : F)
-    rw [pre_read 15 736 column15 1001875166 (by rfl) cell15_736]
-    exact checked_offset 1001875166 1051521018 2053396184 0 PTOP.Satisfier.OffsetCertificate.offset16
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 736 column15 1001875166 (by rfl) cell15_736)).trans
+      (checked_offset 1001875166 1051521018 2053396184 0 PTOP.Satisfier.OffsetCertificate.offset16)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
@@ -1689,8 +1689,8 @@ theorem endpoint800_10 :
     rw [Nat.cast_zero, add_zero]
     exact pre_read 14 800 column14 837284626 (by rfl) cell14_800
   · change pre ⟨15,by omega⟩ (PTOP.TraceModelP.physicalRow 800) + ((1051521018 : Nat) : F) = ((2083375353 : Nat) : F)
-    rw [pre_read 15 800 column15 1031854335 (by rfl) cell15_800]
-    exact checked_offset 1031854335 1051521018 2083375353 0 PTOP.Satisfier.OffsetCertificate.offset17
+    exact (congrArg (fun x : F => x + ((1051521018 : Nat) : F)) (pre_read 15 800 column15 1031854335 (by rfl) cell15_800)).trans
+      (checked_offset 1031854335 1051521018 2083375353 0 PTOP.Satisfier.OffsetCertificate.offset17)
   · change (0 : F) = ((0 : Nat) : F)
     exact (Nat.cast_zero).symm
   · change (0 : F) = ((0 : Nat) : F)
