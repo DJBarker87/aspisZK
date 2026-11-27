@@ -58,6 +58,25 @@ fn main(){
     lean.push_str("\nend PTOP.Satisfier.Payment\n");
     put(out,"compiled-c1.bin",&cells,&mut files);
     put(out,"SatPaymentData.lean",lean.as_bytes(),&mut files);
+    // Retain the semantic terminal's full public record, including the source
+    // snapshot fields omitted by the byte serializer. No proof is regenerated.
+    let sp=match f.public(){
+        aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public::Transfer(p,t)=>{
+            let src=t.live_snapshot;let dst=t.candidate_afterstate;
+            json!({"variant":"PrivateTransfer","pool":p.pool,"deployment_domain":p.deployment_domain,
+                "anchor":p.anchor_root.map(|x|x.0),"anchor_sequence":p.anchor_sequence,
+                "nullifier":p.nullifier.map(|x|x.0),"asset_id":p.asset_id.0,
+                "recipient":p.recipient_commitment.map(|x|x.0),"change":p.change_commitment.map(|x|x.0),
+                "withdrawal_amount":null,"destination":null,
+                "live_snapshot":{"pool":src.pool,"deployment_domain":src.deployment_domain,
+                    "sequence":src.sequence,"next_pair_index":src.next_pair_index,
+                    "current_root":src.current_root.map(|x|x.0),"frontier":src.frontier.map(|d|d.map(|x|x.0))},
+                "candidate_afterstate":{"next_pair_index":dst.next_pair_index,
+                    "next_root":dst.next_root.map(|x|x.0),"next_frontier":dst.next_frontier.map(|d|d.map(|x|x.0))}})
+        },
+        _=>panic!("the satisfier is the transfer fixture"),
+    };
+    put(out,"semantic-public.json",&serde_json::to_vec_pretty(&sp).unwrap(),&mut files);
     let registry=pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1().unwrap();
     let tuple=|t:aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1| -> [u32;16] {
         t.limbs.map(|limb|match limb{
