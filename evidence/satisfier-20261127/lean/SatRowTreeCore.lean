@@ -20,7 +20,7 @@ def lookup : {n : Nat} → RowTree A n → Fin (2^n) → A
     if h : i.val < 2^n then lookup left ⟨i.val,h⟩
     else lookup right ⟨i.val-2^n,by
       have hi := i.isLt
-      simp only [pow_succ] at hi
+      simp only [Nat.pow_succ] at hi
       omega⟩
 
 theorem lookup_leaf (a : A) (i : Fin (2^0)) : lookup (.leaf a) i = a := rfl
@@ -28,14 +28,14 @@ theorem lookup_leaf (a : A) (i : Fin (2^0)) : lookup (.leaf a) i = a := rfl
 theorem lookup_left {n : Nat} (left right : RowTree A n) (i : Fin (2^n)) :
     lookup (.node left right) ⟨i.val,by
       have hi := i.isLt
-      simp only [pow_succ]
+      simp only [Nat.pow_succ]
       omega⟩ = lookup left i := by
   simp only [lookup, dif_pos i.isLt]
 
 theorem lookup_right {n : Nat} (left right : RowTree A n) (i : Fin (2^n)) :
     lookup (.node left right) ⟨2^n+i.val,by
       have hi := i.isLt
-      simp only [pow_succ]
+      simp only [Nat.pow_succ]
       omega⟩ = lookup right i := by
   have h : ¬2^n+i.val < 2^n := by omega
   simp only [lookup, dif_neg h, Nat.add_sub_cancel_left]
