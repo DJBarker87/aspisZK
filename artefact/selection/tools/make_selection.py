@@ -138,6 +138,14 @@ for i, line in enumerate(show(CLEAN[0], CLEAN[1]).splitlines()):
         continue
     c = line.split("\t")
     unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
+# The quick-prover theorem (the guards imply the model's check), carried to the current format (privacy lead,
+# 26 November 2026): 242 modules. Not on the bar for main; required before the demonstration's release.
+GUARD = ("7dcff32d20a", "evidence/guardcarry-20261126/MANIFEST-ADD-GUARD-66.tsv")
+for i, line in enumerate(show(GUARD[0], GUARD[1]).splitlines()):
+    if i == 0:
+        continue
+    c = line.split("\t")
+    unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
 for m, cand in unify.items():
     if PRIVACY_PICKS.get(m, "unify") == "unify":
         pv[m] = dict(cand)
