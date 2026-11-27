@@ -60,14 +60,14 @@ theorem theta_degree (copy : K) (sem pos : Nat → K) :
 theorem theta_leading (copy : K) (sem pos : Nat → K) :
     (thetaPolynomial copy sem pos).coeff 28 = copy := by
   have hs : (∑ i ∈ Finset.range 24, C (sem i) * X^(i+4)).coeff 28 = 0 := by
-    rw [Polynomial.finset_sum_coeff]
+    rw [Polynomial.finsetSum_coeff]
     apply Finset.sum_eq_zero
     intro i hi
     have hi24 := Finset.mem_range.mp hi
     simp only [Polynomial.coeff_C_mul_X_pow]
     rw [if_neg (by omega)]
   have hp : (∑ i ∈ Finset.range 4, C (pos i) * X^i).coeff 28 = 0 := by
-    rw [Polynomial.finset_sum_coeff]
+    rw [Polynomial.finsetSum_coeff]
     apply Finset.sum_eq_zero
     intro i hi
     have hi4 := Finset.mem_range.mp hi
@@ -82,7 +82,7 @@ theorem theta_eval (copy : K) (sem pos : Nat → K) (t : K) :
         ∑ i ∈ Finset.range 4, pos i*t^i := by
   simp only [thetaPolynomial,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,
     Polynomial.eval_pow,Polynomial.eval_X,Polynomial.eval_finsetSum,
-    pow_add,Finset.sum_mul]
+    pow_add,add_mul,Finset.sum_mul,mul_assoc]
   ring
 
 #print axioms cube_select
