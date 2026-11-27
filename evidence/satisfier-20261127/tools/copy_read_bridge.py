@@ -35,7 +35,7 @@ for model,nat in zip(rows,native):
     if r['offset']:adds.add(tuple(r[k] for k in ('cell','offset','value','quotient')))
   old=ends.setdefault((row,pat),reads);assert old==reads
 addindex={a:i for i,a in enumerate(sorted(adds))}
-head=['import SatPaymentReadback','import SatReadCells0','import SatReadCells1','import SatReadCells2','import SatReadCells3','import SatOffsetData','','noncomputable section','namespace PTOP.Satisfier.CopyReadback','open PTOP.Satisfier PTOP.Satisfier.Payment PTOP.Satisfier.ReadCells','set_option autoImplicit false','set_option maxRecDepth 4096','set_option maxHeartbeats 800000','attribute [local irreducible] pre columns','']
+head=['import SatPaymentReadback','import SatReadCells0','import SatReadCells1','import SatReadCells2','import SatReadCells3','import SatOffsetData','','noncomputable section','namespace PTOP.Satisfier.CopyReadback','open PTOP.Satisfier PTOP.Satisfier.Payment PTOP.Satisfier.ReadCells','set_option autoImplicit false','set_option maxRecDepth 4096','set_option maxHeartbeats 800000','attribute [local irreducible] pre','']
 # A 16-cell vector is a bounded read structure. Values remain Nat-cast atoms.
 for group in range(4):
  lines=list(head)
@@ -60,3 +60,12 @@ for group in range(4):
 meta={'source_path':str(source.relative_to(root)),'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'native_export':'cert/r022/copy-tuples.json','native_sha256':hashlib.sha256((E/'cert/r022/copy-tuples.json').read_bytes()).hexdigest(),'endpoint_count':len(ends),'links':rows,'endpoints':[[r,p,idx%4] for idx,(r,p) in enumerate(sorted(ends))]}
 (E/'cert/COPY-READ-BINDING.json').write_text(json.dumps(meta,indent=2)+'\n')
 print(len(ends),'distinct model endpoints bound structurally to the retained native export')
+
+text=(E/'lean/SatEndpointReads0.lean').read_text()
+for g in range(4):
+ text=(E/'lean'/f'SatEndpointReads{g}.lean').read_text()
+ m=re.search(r'def tuple44_6 .*?(?=\ndef tuple|\nend PTOP)',text,re.S)
+ if m:break
+assert m
+sample='\n'.join(x for x in head if x not in ['import SatReadCells1','import SatReadCells2','import SatReadCells3','import SatOffsetData']).replace('namespace PTOP.Satisfier.CopyReadback','namespace PTOP.Satisfier.EndpointSample')+'\n'+m.group()+'\n#print axioms endpoint44_6\nend PTOP.Satisfier.EndpointSample\nend\n'
+(E/'lean/SatEndpointSample.lean').write_text(sample)

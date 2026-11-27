@@ -11,7 +11,7 @@ open PTOP.Satisfier PTOP.Satisfier.Payment PTOP.Satisfier.ReadCells
 set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 800000
-attribute [local irreducible] pre columns
+attribute [local irreducible] pre
 
 def tuple12_1 : Fin 16 → F := fun i => (([11,28,45,62,79,96,113,130,0,0,0,0,0,0,0,0] : List Nat).getD i.val 0 : F)
 theorem endpoint12_1 :
