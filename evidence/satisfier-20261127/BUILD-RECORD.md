@@ -107,3 +107,34 @@ balanced row data, each after its manifest preflight. r018 and j075 never
 invoked a compiler because their source archive was absent. No unchanged
 proof or suite was regenerated. All current module hashes match successful
 receipts; failed source attempts and their replacements are in ATTEMPTS.tsv.
+
+Continuation round 3 current headlines (the same single evidence lean root
+and EXACT unchanged LEAN_PATH/object order already recorded above; all paths
+below are relative to this evidence directory):
+
+- lean/SatEighteen.lean: PTOP.Satisfier.Payment.real_payment_eighteen; source commit fefa76b7f5cde4b6dc8660d0f9407b0c1f2626b0; receipt j113; source SHA-256 f4075613a9c6d90d6ecd8ba314c0434094d08628db907cadb2faf628e051fbd9.
+- lean/SatPaymentHelper.lean: PTOP.Satisfier.CopyReadback.helper_balance; source commit fbb6465ebc91b4b2e3107b3af74ec3b763bff62a; receipt j109; source SHA-256 f3d7e705b38b67c6e11f700cf1e5e9e4fc7e92acda18045977481207796498cb.
+- lean/SatPaymentReadback.lean: Payment.rowIndex_physical, pre_read and checked_offset; source commit 9a3ec9f2377534d5f909841acf5dbf74cfdcbc8c; receipt j088; source SHA-256 569254fcffaaf0d096276672040dee88a7ee98bc4b2c857b0926fc289501a6f1.
+- lean/SatPaymentPole.lean: PTOP.Satisfier.Pole.payment_row_pole; source commit ebeef36dca4c9d412354fa7e570edd9945e07825; receipt j112; source SHA-256 f8ff2bc4ce5b61bada0e39fe0cd1927c63e6eb78e8c23b92acc016c2d613258c.
+- lean/SatModelPole.lean: Pole.tagRow44 and actual_row_residual; source commit 84962854447111df6626d22d8344af51137636a0; receipt j110; source SHA-256 7735ba10fbdf58acaa7b549a6e000071343c44242c1106990f10461da087c973.
+- lean/SatReadbackCore.lean: Readback.skip_block, read_block and balance_correct; source commit 89cab19ce7062f56f272601ab9c6565d814c22af; receipt j089; source SHA-256 b4084ad431efb6d0b0cce53bf966509c455e3d987312d57a2ea5b94578399cff.
+
+The #print axioms in SatEighteen is the current eighteen-premise audit. It
+lists three logical axioms plus the ten inherited library constants enumerated
+in SATISFIER-RESULT.md. Helper balance, field injection and the concrete model
+pole row list only the three logical axioms. No unchanged standalone audit
+was rerun. The requested inhabitant and two remaining exact target joins are
+still open. A model-row pole residual is not reported as the complete target's
+false-hypothesis witness.
+
+All sixty current modules have byte-matching successful receipts. The selected
+source closure resolves every module exactly once. SatPaymentData is now pure
+Nat data with a minimal Mathlib import; its exported values are unchanged. The
+optimized generator permanently emits bounded-block read certificates, keeping
+long suffixes out of the field-read leaf proofs. Rust r026/r027 records that
+export and its manifest check. The original native proof and unchanged source
+crates, programs, emitted modules, predecessor objects and runtime suites were
+reused without mutation or replay. All compiler jobs finished. The remaining
+budget is nine actual Lean invocations, with next label j114. The final
+changed-module manifest replay remains deferred pending a completed inhabitant
+or a compiled counterexample to one complete requested hypothesis.
