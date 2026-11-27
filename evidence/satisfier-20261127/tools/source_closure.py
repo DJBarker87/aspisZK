@@ -36,5 +36,8 @@ def walk(n):
  ordered.append((n,path,row['sha256'],','.join(imps)))
 for row in csv.DictReader((E/'MANIFEST-ADD-SAT-66.tsv').open(),delimiter='\t'):walk(row['module'])
 with (E/'CLOSURE-SAT-66.tsv').open('w') as f:
- w=csv.writer(f,delimiter='\t',lineterminator='\n');w.writerow(('module','source_path','sha256','imports'));w.writerows(ordered)
+ w=csv.writer(f,delimiter='\t',lineterminator='\n');w.writerow(('module','source_path','sha256','imports'))
+ for row in ordered:
+  if row[-1]=='':f.write('\t'.join(row[:-1])+'\t""\n')
+  else:w.writerow(row)
 print('Selected source closure:',len(ordered),'modules; missing 0; ambiguous 0')
