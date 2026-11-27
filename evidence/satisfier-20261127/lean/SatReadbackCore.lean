@@ -17,16 +17,16 @@ new list constructors and leave the remaining suffix opaque. -/
 theorem skip_append {A : Type} (xs ys : List A) (n : Nat) (d : A) :
     (xs ++ ys).getD (xs.length+n) d = ys.getD n d := by
   induction xs with
-  | nil => rfl
+  | nil => simp only [List.nil_append, List.length_nil, Nat.zero_add]
   | cons x xs ih =>
-    change (xs ++ ys).getD (xs.length+n) d = _
-    exact ih
+    simpa only [List.cons_append, List.length_cons, Nat.succ_add] using
+      read_succ x (xs ++ ys) (xs.length+n) d (ys.getD n d) ih
 
-theorem skip_block {A : Type} (source prefix rest : List A)
-    (h : source = prefix ++ rest) (hl : prefix.length = 32) (n : Nat) (d : A) :
+theorem skip_block {A : Type} (source segment rest : List A)
+    (h : source = segment ++ rest) (hl : segment.length = 32) (n : Nat) (d : A) :
     source.getD (32+n) d = rest.getD n d := by
   rw [h, ← hl]
-  exact skip_append prefix rest n d
+  exact skip_append segment rest n d
 
 /-- A binary arithmetic certificate records high-prefix balance. Each emitted
 step checks only four bits and a signed carry of magnitude at most two. -/
