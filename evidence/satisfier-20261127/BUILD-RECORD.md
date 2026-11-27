@@ -80,3 +80,13 @@ replay ran. This is a partial progress pass, so the final inhabited-theorem
 manifest replay remains outstanding. The standalone audit checks the original
 conditional target and the new progress lemmas once; it does not claim all
 20 hypotheses at the native payment.
+
+Continuation round 1 adds headline source lean/SatFourteen.lean
+(PTOP.Satisfier.real_payment_fourteen), lean/SatNativeRecord.lean (Native.g
+and seven exact public premises), and lean/SatSemanticData.lean (the concrete
+semantic public and emitted terminal). LEDGER.tsv pins each successful source
+revision/hash. Their root is the same evidence lean directory, with exactly
+the unchanged object order above. The later continuation audit prints the
+fourteen-premise theorem, specific input, semantic index/variant, actual
+terminal, and conditional degree-core axioms. Every run remains focused;
+there was no unchanged inherited replay or native proof regeneration.

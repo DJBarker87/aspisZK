@@ -1,79 +1,76 @@
-The requested privacy_one_spend_inhabited is unfinished. Continue from this
-lane and its report; do not treat the partial theorem as the deliverable.
-No actual target hypothesis has a compiled false witness. No lead ruling is
-needed for the next step. The next compile label is recorded in the report;
-count actual j-ledger rows rather than labels (j006 invoked no Lean).
+The requested privacy_one_spend_inhabited remains unfinished. The compiled
+real_payment_fourteen is partial progress, not the deliverable. Read the latest
+report and LEDGER.tsv first. Do not repeat successful unchanged modules or the
+retained proof export. No real-payment target hypothesis has a compiled false
+witness. No lead ruling is needed to resume the next step.
 
-Already retained: the compiled transfer's public bytes and all 16384 C1 cells,
-the 57607-byte proof at the deterministic fixture seed [1;32], semantic and
-opening issued challenges, copy endpoint tuples, static public schedules,
-source hashes, lockfile, and optimized exporter. The canonical artifact set
-is cert/r007/EXPORT.json. SatPaymentData.lean exists only under lean/ and has
-the same hash in the basic and proof exports. Never hand-edit this Rust output.
-The proof export and native dependencies need no rerun. r008 validates its
-manifest without regenerating the proof. All selected crate source bytes are
-unchanged from c88da9f6fbd; the missing dependency sources are retained under
- gen/vendor with original build-path mappings in RUST-VENDOR.tsv.
+First unfinished step: construct the actual current-format CallInputs21/I52
+instance and AttemptData at Native.g, Payment.pre, Payment.terminal,
+Payment.publicInput, index zero, privateTransfer, Native.domain/queryPoint/
+foldPoint, and paymentLayout. Recover the necessary roots, messages and encoder
+operands from the retained native proof and source-defined encoders/guards.
+Do not fill the instance with dummy roots, zero terminals, constant query
+points or Boolean-decode shifts. Instance equality itself should be by
+construction, but law-bearing callbacks and native operand binding must be
+explicit. The permitted allocation callbacks remain the always-succeeding
+model; their distinction from fallible native allocation remains recorded.
 
-Next isolate the code-determined public record g, with native S2 coefficient
-order and first coefficients, native polynomial shifts and selected mask
-weights, physical inactive rows with the actual mask/padding pivot removed,
-28 interpolation nodes, and native domain/query/fold charts. Do not use the
-zero-weight/constant-query/Boolean-decode field fixture as this real record.
-Use the issued-challenges binary layout documented in gen/src/main.rs:
-25 consecutive QM31 values (lambda, chi, theta, 10 zero-check coordinates,
-mu, eta, 10 alpha values), four QM31 reference-circle coordinates, four
-WideExact opening scalars, then 22 little-endian u32 queries. This is 680 bytes.
-The static JSON supplies masks, inactive rows, S2 coefficient-to-row map,
-first 56 indices, and node indices. Native source functions determine bindings;
-mark any naming question LEAD TO CONFIRM and keep working.
+Already compiled, never redo unchanged: SatGeometryCore; SatNativeDomain;
+SatMaskCore; SatNativeWeights; SatNativeShift; SatIssuedData; SatNativeRecord;
+SatPaymentShape; SatFourteen; SatDegreeCore; SatSemanticData; and the prior
+11 modules. Native.g contains actual retained issued field operands and
+queries, the native chart, order/first/inactive/nodes/weights/shifts. Static
+bindings are in cert/STATIC-BINDING.json. Both padding premises use the exact
+layout25 expression in the target, for every Ready21 including parse defaults.
+SatFourteen gives all 14 counted premises simultaneously, only three logical
+axioms. Do not count a generic or conditional core as a real application.
 
-Construct and compile small symbolic public-shape/weight/shift lemmas first.
-SatNodes and SatPadding already give cores; their actual g/layout application
-is open and is not counted among the five discharged premises. SatFields has
-the real I3 field with CanonicalWords18, TowerBasis, and ext fully constructed.
-SatWallet gives the correct product law independently of the deterministic
-fixture seed. SatAllocation explicitly models successful allocation, while
-native allocation remains fallible. SatPartial composes the five exact input,
-allocation and key-law premises for the real exported payment.
+Payment.terminal is I3.terminal40 at the full retained semantic public record,
+including source snapshot fields absent from the byte serializer. r009 exported
+these new fields after a generator source change; r010 checked that manifest.
+No native proof was regenerated. SatSemanticData.lean comes only from
+ tools/semantic_bridge.py. All its public fields reserialize to the retained
+1520-byte public input. tools/challenge_bridge.py similarly reads the r007
+680-byte challenge export; do not hand-edit these generated data files.
 
-For helper_balance_added, SatCopyCore proves exact fold readback for common
-endpoint values and sum cancellation. SatCopyWeighted permits weight zero
-OR common values; this is necessary here. The 21 differing exported tuples
-are WithdrawalOnly and AppendCurrentRight levels 0..19. At the actual transfer
-and next-pair index zero their weights should be zero. The remaining 115
-endpoint tuple arrays agree. Build a small correctness-proved checker for
-weighted endpoint tuple agreement, and connect its checked tuples to the
-R0P patterns at Payment.pre. Do not turn JSON equality flags into Lean premises.
-Use small indexed chunks or symbolic lookup lemmas before any concrete lookup
-through long lists; do not reduce a 136-link fold or a 1024-row field sum.
-For arithmetic certificates use explicit modular-operation/sum witnesses
-from optimized Rust and a correctness-proved checker. No broad decide,
-norm_num or rfl on large cell arithmetic, no native_decide shortcut.
+The six open hypotheses are instance_added, degree, valid,
+helper_balance_added, material_degree_added, material_cube_added. Degree
+still quantifies over every coin choice and issued challenge. The new
+SatDegreeCore proves degree_algebraic for arbitrary columns and public
+records with the native weights/shift contracts; it uses an auxiliary
+coefficient representation and needs no native coefficient-return contract.
+It still assumes PlatformWord64. Inspect the small pure suffix-enumeration
+core before resolving that premise: only at most 9 suffix bits are involved,
+so a platform-independent route may be preferable to asserting an opaque
+platform constant. The actual terminal and degree core audit include opaque
+function constants core.num.U16.count_ones and core.num.U16.trailing_zeros.
+They must be reported, not silently classified as logical axioms or discarded.
+No exact degree premise is counted yet.
 
-Degree and valid still range over every coin choice and issued challenge.
-I3.composeFinalV_degree42 and I3.validCov_join49_literal are possible suppliers,
-but their public-record, standard-library and compilation contracts must be
-constructed, not added as premises. A runtime compile return is not a Lean
-CompileReturn32. The direct pure-certificate route through model_all_masks49
-may avoid unreconstructible emitted-library contracts. material_degree_added
-and material_cube_added have the stronger all-material quantifier, including
-parse defaults and poles; any supplier restricted to passing/clear challenges
-is insufficient. Preserve the actual terminal and payment compilation.
+For helper balance, the earlier weighted_total_zero core permits weight zero
+OR equal endpoints; the 21 differing tuple pairs are WithdrawalOnly and the
+20 AppendCurrentRight links, zero-weight at this transfer/index zero. Next
+build the small proved checker and connect checked tuples to model pattern
+readback. Generate arithmetic witnesses with optimized Rust only, checked
+by a proved Lean checker. No 136-link concrete fold or 1024-row sum reduction,
+no native_decide, no broad field decide/norm_num/rfl. Retain symbolic inverses
+so pole operands remain included. valid and material_cube still require
+actual compiled relation/copy certificates and all-mask algebraic bridges;
+a successful native proof is not a universal certificate.
 
-After all 20 exact applications, assemble the existential theorem with all
-law-bearing arguments and the specific-public-input statement, audit axioms,
-and replay the changed-module manifest once. Do not rerun unchanged native
-proof generation, suites or inherited manifests. The current standalone audit
-is a partial-progress audit, not the final target replay. Check the report
-and HYPOTHESES-STATUS.tsv before counting any premise.
+Read compiles-used and next-label from the report (actual j rows, j006 invoked
+no Lean). At 50 actual invocations write the mandatory checkpoint first line:
+count of real hypotheses, C in progress, any D. Each launch is committed source,
+then a completed tools/deploy.sh, then tools/run.sh, through turn.sh with
+5G/6G/no swap and a 62 GiB free-disk guard. Rust uses 3G/4G, release, the pinned
+fixed dependency workspace and source-hash checks. Never modify a launcher
+while its shell is still reading it. Never delete host files, caches or keys.
+Raw logs stay on the host; collect only short sanitized ledger receipts.
 
-Host scripts take BUILD_SSH only from the live environment. Lean caps are
-5G/6G/zero swap, Rust caps 3G/4G/zero swap; both use turn.sh and a 62 GiB
-free-disk guard. The object search order is in BUILD-RECORD.md. The Rust runner
-reuses the fixed source workspace in RUST-DEPS-REV.txt and checks source hashes
-before copying only this lane's authored exporter files. Deploy the committed
-source before launching; wait for the deployment command to finish. Never
-edit a launcher while its shell is still reading it. Raw host logs stay on
-the host; collect.py records sanitized short receipts. Do not delete host
-files, caches or keys. Run tools/precommit.py on every staged delivery.
+After all 20 exact applications, construct privacy_one_spend_inhabited,
+audit its axioms, then perform the one final changed-module manifest replay.
+The final full replay has not run because the target does not exist. Maintain
+MANIFEST-ADD-SAT-66.tsv, the selected source closure, and the generic closure
+check's three summary lines, with MISSING 0. The two inherited ambiguous source
+names are already recorded; do not introduce another copy. Mirror the new
+report to the designated infra destination and commit every source/script.

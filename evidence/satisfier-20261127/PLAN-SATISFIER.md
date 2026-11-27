@@ -137,3 +137,34 @@ arithmetic steps. Dependencies are cached at the fixed hash-checked paths;
 no debug executable or suite is involved. This is one fixture export, not
 a runtime regression. It must finish before any further mutation of the
 fixed generator build workspace.
+
+Continuation round 1: Native.g now fixes the exported issued operands, native
+circle-power chart, stored-child chart, native line nodes, S2 coefficient
+order, first 56 indices, 28 nodes, selected-mask unit-lane weights and polynomial
+statement shifts. Static export constants match the selected symbolic sources
+in cert/STATIC-BINDING.json. The full semantic public data, including snapshot
+fields omitted by public_bytes, is retained in cert/r009/semantic-public.json.
+Its independent reserialization is exactly the retained 1520-byte input.
+SatSemanticData is generated from that hash-checked JSON and fixes the actual
+I3.terminal40 terminal. No source helper theorem is substituted by a zero
+terminal or Boolean-decode shift. The fourteen exact A/B applications are
+composed in real_payment_fourteen; all C obligations remain uncounted.
+
+Degree route refinement: SatDegreeCore uses a proved auxiliary representation
+of the model's arbitrary 56 coefficients to construct OracleEncoding42. This
+representation is an algebraic proof device, not an assertion about native
+Variant.coefficients. The native public order/first remain fixed. It avoids
+an unnecessary native coefficient-return contract for the degree argument.
+The compiled degree_algebraic still retains PlatformWord64, and its exact
+all-challenge/all-material applications are not yet assembled. Its audit and
+the actual emitted terminal data both include the opaque function constants
+core.num.U16.count_ones and core.num.U16.trailing_zeros, in addition to the
+three logical axioms. No degree premise is counted as discharged by this
+conditional core; the fourteen-premise theorem uses only the three logical
+axioms. Standard-library binding and the platform-free or platform-backed
+pure degree route still need an explicit resolution in the new sources.
+
+The lane-26 weight became fast only after the mask read-set congruence lemma
+kept constructors symbolic and gave every higher-order argument explicitly.
+SatMaskCore and SatNativeWeights permanently retain this replacement; no
+concrete polynomial coefficient recurrence or field numeral is normalized.
