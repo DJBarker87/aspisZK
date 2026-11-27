@@ -30,8 +30,10 @@ theorem mask_map_congr (coord : Nat → Polynomial QM31Exact)
   · apply I3.writerStage_congr
     · rfl
     · intro i hi
+      dsimp only
       rw [hc i hi]
   · intro i hi
+    dsimp only
     rw [hm i hi]
 
 #print axioms mask_map_congr
