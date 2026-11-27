@@ -48,8 +48,7 @@ theorem oracle_line_polynomial {L : Type} [Field L] (base : Subfield QM31Exact)
   let ch := I3.emittedChallenge42 pub.challenge pub.eta
   let eta := I3.emittedRep42 pub.eta
   let coefficients := extraRepresentation (extraCoefficients pub.order pub.first) (columns 28)
-  let p := nativeLinePolynomial sp encoded ch eta coefficients bc ⟨pre.length,by omega⟩
-  refine ⟨p, native_line_bound sp encoded ch eta coefficients bc ⟨pre.length,by omega⟩, ?_⟩
+  refine ⟨_, native_line_bound sp encoded ch eta coefficients bc ⟨pre.length,by omega⟩, ?_⟩
   intro x
   have hc : ∀ i : Fin 10, (coord i.val).eval x = (pre ++ x :: suffix).getD i.val 0 :=
     fun i => selector_list_coordinates pre suffix x i.val
