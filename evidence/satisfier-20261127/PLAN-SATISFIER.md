@@ -189,3 +189,12 @@ all-challenge/all-material joins compile. valid and material_cube remain open.
 The complete native guard definitions expose additional inherited opaque
 standard-library constants. The audit enumerates them; no authored axiom or
 sorry is accepted. These constants are not silently discharged source contracts.
+
+Continuation allocation, 27 November after 096477eb521: NEW 80 compiles.
+Priority is material_cube_added exclusively until decided, then valid.
+Current pass spent 13 compiles exclusively on material-cube transports,
+its exact std-law dependency and clearance exclusion. No new target premise
+is counted. A real semantic-attachment ruling is pending; no standard-library
+contract is silently supplied. VALID-JOIN.md records independent source
+inspection without a validity compile. The 30-new-compile checkpoint is not
+reached. The exact early residual is in CHECKPOINT-NEW-013.md.

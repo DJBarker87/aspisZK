@@ -162,3 +162,29 @@ unchanged specific public-input theorem is still Payment.public_input_specific.
 No requested hypothesis is newly counted. All 119 actual compiles are recorded;
 1 remains, next label j122. All 64 modules have matching successful
 receipts. No job is pending, and no unchanged replay or runtime suite ran.
+
+Continuation round 5 current headlines (NEW allocation 80, after the accepted
+119-compilation state). Every file below uses the SAME single evidence lean
+root and EXACT LEAN_PATH/object order recorded above. These are focused
+compiles, not a complete release replay. No selected source was changed.
+
+- lean/SatTerminalCube.lean: NativePole.terminal_cube; j124; source b9f0886eaef15c3497ff9f41cc55e7e27e7d2c45; exit 0; wall 7.76 s; peak RSS 4819836 KiB; swap 0; SHA-256 a75f5c2837d437225dec28a5ce74f506173e6e2e0a3d5ee79d01c7c5fadeaf7f.
+- lean/SatCubeEquation.lean: CubeEquation.oracle_cube and row14_iff; j131; source 161280ab0e05c127530adc2a0a8ea6480aac71e8; exit 0; wall 4.13 s; peak RSS 3306888 KiB; swap 0; SHA-256 18d24dddea73b2a231561c0cd57769b1a6101d762b4819932b9a2e220a7cea5a.
+- lean/SatSelectorBounded.lean: NativePole.active44_from_trailing; j130; source 4a301414d4bdc8c721f169b18a455960ab7a15f9; exit 0; wall 8.34 s; peak RSS 4749628 KiB; swap 0; SHA-256 75d0fba54d7ada23511c2c9f299d510ac1f5108ae7e649d65d0fab86951eeac1.
+- lean/SatPoleMaterial.lean: NativePole.material_cube_false_if_active; j132; source 161280ab0e05c127530adc2a0a8ea6480aac71e8; exit 0; wall 14.54 s; peak RSS 4901284 KiB; swap 0; SHA-256 2a072f6f8176336c71207b94246fe1e6db6e8f6ec375c0005bcfacd0015e64f4.
+- lean/SatMaterialDecision.lean: NativePole.material_cube_incompatible_with_trailing; j133; source c759faef539d95728d1031dc2aca656f443ce51f; exit 0; wall 6.21 s; peak RSS 4730944 KiB; swap 0; SHA-256 9d628d47419ac7bdc2631c7b733ddd88a69befac63bc74e80d1150fbbbe7fea2.
+- lean/SatMaterialClear.lean: NativePole.pole_material_not_clear; j134; source 28a80d5fd764065c087fb1c7053f98a3fcd118b8; exit 0; wall 6.67 s; peak RSS 4736792 KiB; swap 0; SHA-256 7df558711e9c6e0a387ba59ace244a8194666425aaeb64e43fc7a18237db13eb.
+
+SatSelectorBounded strengthens the symbolic mask and active-selector lemmas
+from CompilerRowInactive26b/c by replacing their pointer-width premise with
+the core lower bound. It retains the exact native trailing-zero contract.
+This adds no second module binding or copy of an existing selected module.
+SatMaterialDecision's conclusion is incompatibility of the all-material
+condition with that explicit contract. It is not an unconditional false
+witness. The proposed clearance correction is stated only.
+
+All successful new-source hashes match the manifest. The headline audits
+are in their compiled source modules. Generic cube cancellation and pole
+clearance use only logical axioms. The native conflict additionally retains
+the original count_ones and trailing_zeros function constants. No new axiom
+or sorry is accepted. No unchanged inherited replay was repeated.
