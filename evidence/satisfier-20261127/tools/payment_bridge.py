@@ -34,9 +34,8 @@ proof += ['', 'theorem publicNats_length : publicNats.length = 1516 := by',
  '    publicInput.tag = 2 ∧ publicInput.pubBytes.length = 1516 :=',
  '  ⟨rfl, rfl, publicBytes_length⟩',
  '', 'theorem guard : PVSim.Causal.sourcePublicCheck publicInput = true := by',
- '  apply of_decide_eq_true', # deliberate? goal Bool decide? sourcePublicCheck true need unfold
-]
-proof=proof[:-1]+[
+ ]
+proof += [
  '  unfold PVSim.Causal.sourcePublicCheck',
  '  apply decide_eq_true',
  '  constructor',
