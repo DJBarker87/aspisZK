@@ -89,11 +89,33 @@ fn main(){
             }
         })
     };
+    // Row-local merged-column reads, plus quotient witnesses for the one
+    // modular addition in each nonzero tuple limb. These are inputs to the
+    // forthcoming Lean readback checker, not trusted arithmetic premises.
+    let tuple_reads=|t:aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1| {
+        t.limbs.map(|limb|match limb{
+            PoolV1PairTupleLimbV1::Zero=>json!({"kind":0,"value":0}),
+            PoolV1PairTupleLimbV1::Cell{source,offset}=>{
+                assert_eq!(source.cell.row,t.row);
+                let cell=f.compiled.semantic_c1.c1[source.cell.column as usize][t.row as usize].0;
+                let sum=u64::from(cell)+u64::from(offset.0);
+                json!({"kind":1,"column":source.cell.column,"row":t.row,
+                    "source_bank":format!("{:?}",source.bank),"cell":cell,"offset":offset.0,
+                    "value":sum%u64::from(aspis_core::field::P),
+                    "quotient":sum/u64::from(aspis_core::field::P)})
+            }
+        })
+    };
     let mut links=Vec::new();
     let mut tuple_lean=String::from("import SatTupleChecker\n\nnamespace PTOP.Satisfier.CopyCertificate.Payment\nopen PTOP.Satisfier.CopyCertificate\n\n");
     let mut cert_count=0usize;
     for l in registry{
         let p=tuple(l.producer);let c=tuple(l.consumer);
+        let pr=tuple_reads(l.producer);let cr=tuple_reads(l.consumer);
+        for i in 0..16 {
+            assert_eq!(pr[i]["value"].as_u64().unwrap(),u64::from(p[i]));
+            assert_eq!(cr[i]["value"].as_u64().unwrap(),u64::from(c[i]));
+        }
         // This is exactly the selected source weight at transfer/index zero.
         let active=match l.weight {
             PoolV1PairCopyWeightV1::One|PoolV1PairCopyWeightV1::PrivateTransferOnly=>true,
@@ -107,7 +129,7 @@ fn main(){
         cert_count+=1;
         links.push(json!({"id":l.id,"active":active,"tag":l.tag.0,"weight":format!("{:?}",l.weight),
             "producer_row":l.producer.row,"consumer_row":l.consumer.row,
-            "producer":p,"consumer":c,"equal":p==c}));
+            "producer":p,"consumer":c,"producer_reads":pr,"consumer_reads":cr,"equal":p==c}));
     }
     put(out,"copy-tuples.json",&serde_json::to_vec_pretty(&links).unwrap(),&mut files);
     // Eight links per named block: the Lean checker never reduces a 136-link fold.
