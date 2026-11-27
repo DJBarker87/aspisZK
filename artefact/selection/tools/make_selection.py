@@ -146,6 +146,14 @@ for i, line in enumerate(show(GUARD[0], GUARD[1]).splitlines()):
         continue
     c = line.split("\t")
     unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
+# The quick-prover corollary: one-spend privacy for the prover whose public check is the two guards (privacy lead,
+# 27 November 2026).
+QPC = ("428f569f1e7", "evidence/qpcorollary-20261127/MANIFEST-ADD-QPC-66.tsv")
+for i, line in enumerate(show(QPC[0], QPC[1]).splitlines()):
+    if i == 0:
+        continue
+    c = line.split("\t")
+    unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
 for m, cand in unify.items():
     if PRIVACY_PICKS.get(m, "unify") == "unify":
         pv[m] = dict(cand)
