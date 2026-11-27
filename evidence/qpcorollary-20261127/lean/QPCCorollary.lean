@@ -55,6 +55,7 @@ attribute [local irreducible] baselineInput62 nativeG063 Finset.sum mass weightK
 attribute [-instance] Subtype.instDecidableEq
 
 open FieldInstance54
+open PTOP.GuardModel (qmBase)
 
 /-! Same one-spend conclusion for the quick model. The fields, pivot, base and
 installed source layout are the specialization determined by GuardModelInstance.

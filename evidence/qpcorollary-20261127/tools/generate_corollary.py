@@ -57,5 +57,5 @@ body=f''' := by
 end PTOP.AspisPrivacyCertificate62
 end
 '''
-out=prefix+'\nopen FieldInstance54\n\n/-! Same one-spend conclusion for the quick model. The fields, pivot, base and\ninstalled source layout are the specialization determined by GuardModelInstance.\nLEAD TO CONFIRM: this explicit specialization is the intended model binding. -/\ntheorem privacy_one_spend_final_quick'+statement+body
+out=prefix+'\nopen FieldInstance54\nopen PTOP.GuardModel (qmBase)\n\n/-! Same one-spend conclusion for the quick model. The fields, pivot, base and\ninstalled source layout are the specialization determined by GuardModelInstance.\nLEAD TO CONFIRM: this explicit specialization is the intended model binding. -/\ntheorem privacy_one_spend_final_quick'+statement+body
 (E/'lean/QPCCorollary.lean').write_text(out)
