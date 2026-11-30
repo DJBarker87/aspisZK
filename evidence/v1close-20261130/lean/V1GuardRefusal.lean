@@ -14,7 +14,7 @@ set_option maxHeartbeats 500000
 coordinates of the source decoder are absent. -/
 theorem received_alpha_length (c : ReceivedPublic27) :
     (unpack_public27 c).alpha.length = 10 := by
-  exact List.length_ofFn _
+  exact List.length_ofFn
 
 theorem source_guard_refuses {C D : Type} (s : CallInputs21 C D)
     (noPass : ∀ alpha : List Q4, alpha.length = 10 → s.arith4.extraMaskOk alpha = false)
