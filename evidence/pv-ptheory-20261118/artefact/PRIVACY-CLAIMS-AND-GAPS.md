@@ -8,13 +8,13 @@ A spend publishes a proof and a small amount of bookkeeping. The privacy questio
 
 The theorem answers it by simulation. There is a procedure that is given only the public statement and produces output of the same form as a real spend. An observer who makes Q1 hash queries before the spend is published and Q2 afterwards can tell the real output from the simulated one with advantage at most
 
-    Q1/2^186 + (Q2 + 1,256)/2^159 + 2^-108 + 2^-200 + 56/2^190 + 8·ε
+    Q1/2^186 + (Q2 + 1,256)/2^159 + 2^-108 + 2^-200 + 56/2^190
 
 The first two terms are the observer's chance of guessing a hidden value by hashing. The next two are the chances that the prover's challenges land on a degenerate point and that two unrelated hash inputs collide. The last is the chance that two of the wallet's eight per-attempt keys coincide.
 
-Here ε is the probability that the prover's own arithmetic self-checks reject a valid spend. Without that term the bound is about 2^-108 for an observer who makes no hash queries and at most (Q1 + Q2 + 1)/2^100 for every Q1 and Q2 (`privacy_one_spend_100`). The setting is the random-oracle model, and the observer sees everything the spend publishes.
+The bound is about 2^-108 for an observer who makes no hash queries and at most (Q1 + Q2 + 1)/2^100 for every Q1 and Q2 (`privacy_one_spend_eps_100`). The setting is the random-oracle model, and the observer sees everything the spend publishes.
 
-The statement is for one spend and is the theorem `privacy_native_wallet69_charged`. Section 3 lists what it assumes, section 4 says what has been done for many spends, and section 6 explains why the simplified form `privacy_one_spend_final`, which drops ε, does not yet apply to real payments.
+The statement is for one spend and is the theorem `privacy_one_spend_final_eps`. Its conditions have been checked in Lean against a real payment of the pinned prover (`privacy_one_spend_inhabited`, `real_payment_privacy`, `real_payment_privacy_100`), as section 4 describes. Section 3 lists what the theorem assumes.
 
 ## 2. What is machine-checked
 
@@ -23,11 +23,12 @@ All of the following compile from the sources on this branch in the unified buil
 | Result | What it says | Theorem |
 |---|---|---|
 | Real against simulated output | The real spend's output is within a stated distance of a law that depends on the public statement only, for any test the observer applies | `compose_finalW` |
-| The one-spend theorem | The bound of section 1 for the model of the real prover call, under the assumptions of section 3 | `privacy_native_wallet69_charged`, `privacy_native_final69_distinct` |
-| Its arithmetic consequence | Without the ε term, the bound is at most (Q1 + Q2 + 1)/2^100 | `privacy_one_spend_100` |
+| The one-spend theorem | The bound of section 1 for the model of the real prover call, under the assumptions of section 3, and its arithmetic consequence | `privacy_one_spend_final_eps`, `privacy_one_spend_eps_100` |
+| The theorem at a real payment | Every condition of the theorem holds for a real payment of the pinned prover, so the bound holds for that payment | `privacy_one_spend_inhabited`, `real_payment_privacy`, `real_payment_privacy_100` |
+| The same theorem with the self-check term kept as a symbol | The form from which the one above is derived | `privacy_native_wallet69_charged`, `privacy_native_final69_distinct` |
 | Its three constructions | An observer's hash queries rarely land on a value the prover kept hidden: the hidden values are covered, they are stable between the two compared runs, and the simulator's output is the same at both | `cover_distinct69`, `stableGood69`, `native_cellOutputGood70`, assembled in `interface69` |
 | The bound on the privacy game | The same bound on the model's own probability space, from which the one-spend theorem is derived, with the arithmetic of its constants | `privacy_final62`, `privacy_final62_distinct`, `wallet_numeric_charged67` |
-| Self-check term | The self-checks never reject a witness satisfying a stated list of arithmetic conditions; one of those conditions fails for a real payment at a degenerate challenge (section 6) | `compose_finalW_self_check_zero_witness` |
+| Self-check term | The prover's arithmetic self-checks never reject a witness that satisfies its constraints at every non-degenerate challenge; at a degenerate challenge the attempt is abandoned before those checks, which the bound's third term already counts | `checked_cut_mass_zero`, used in `privacy_one_spend_final_eps` |
 | Degenerate challenges | The chance of stopping at a degenerate challenge is at most about 2^-112 per attempt and does not depend on the witness | `total_numeric46` |
 | The prover's exits | The model has nine refusals, twenty terminal errors and one publishing exit, and its thirty kinds of hash input are pairwise distinct at their actual lengths | `class_count21`, `different_kinds35` |
 | What is published | The publication and all 1,437 entries an observer can recompute from it are explicit functions of the successful attempt's own values | `replayLogX_member` |
@@ -44,7 +45,7 @@ The build compiles the privacy modules together with the soundness and fund-safe
 | The hash functions behave as a random oracle | model |
 | The wallet's eight per-attempt keys are independent of the witness and of one another, and each unpublished key has at least 190 bits of min-entropy | wallet key generation |
 | The private input is the successful compilation of the payment together with a witness for it | definition of an honest spend |
-| The witness is valid: nodes distinct, helper columns balanced, material of the stated degree, padding as specified | validity of the spend |
+| The witness is valid: nodes distinct, helper columns balanced, material of the stated degree, its constraints satisfied at every non-degenerate challenge, padding as specified | validity of the spend; proved for the real payment of section 4 |
 | The public input has length divisible by four and a first byte of 0 or 1 | input validity |
 | The model's public record is the record the code issues | link to the issuing code |
 | Memory allocation does not fail | excluded from the model by name |
@@ -56,7 +57,7 @@ The build compiles the privacy modules together with the soundness and fund-safe
 
 **Model and code.** The model's attempt is not yet proved equal to the Rust prover's attempt. The code-attached results of section 2 establish several of the model's premises from the translated client, and the remaining link is part of the Rust-to-Lean work that follows this release.
 
-**A full example.** The only complete instantiation of every premise at once is a degenerate one. A satisfying example built from a real payment record depends on the link above.
+**A real payment.** Every condition of the theorem has been checked in Lean for one real payment, the transfer that the pinned prover's own tests build, with its public input, its witness and its 57,607-byte proof recorded by checksum. The check covers all 1,024 rows of the payment's trace and every hash computation inside it, and concludes with the bound for that payment. It takes three things as given: that the machine has 64-bit words, and that two functions of Rust's standard library which the prover calls, one counting trailing zero bits and one testing whether a number lies in a range, behave as documented (`PlatformWord64`, `StdU16TrailingZerosAdopted16Nov`, `StdRangeInclusiveContains`). Two limits apply. The payment's data was exported from the Rust prover and is tied to it by checksum, not by a proof that the prover computes it; and the facts are checked on a Lean value holding that data. Closing the first is part of the link between model and code described above.
 
 ## 5. Outside the theorem
 
@@ -68,6 +69,8 @@ The theorem covers the proof and what is published with it. Each output note is 
 
 
 Correction, 28 November. The simplified theorem `privacy_one_spend_final` replaced ε by zero using `compose_finalW_self_check_zero_witness`, whose conditions include an arithmetic identity required for every value of the prover's challenges. Checked in Lean against a real payment of the pinned code, that identity is incompatible, at a degenerate value of one challenge, with the adopted behaviour of a standard-library function the prover calls (`material_cube_incompatible_with_trailing`). The simplified theorem is correct as stated, but its hypotheses do not hold for that payment, so the bound with ε is the one that applies. The self-checks are expected to reject only at degenerate challenges; restricting the condition to the other challenges and bounding ε at the degenerate ones is the next step.
+
+Resolved, 30 November. The condition has been restated to hold at non-degenerate challenges only, where it is true of the real payment; the self-checks are then proved never to reject, because at a degenerate challenge the attempt is abandoned before they run and that case is already counted in the bound. `privacy_one_spend_final_eps` is the theorem in this form, and it has been checked against the real payment.
 Earlier statements of the bound omitted the 56/2^190 term for the wallet's real key law; it has been included since 25 November. A form of the bound published on 24 November, `(Q1 + Q2 + 1,256)/2^158 + 2^-108 + 8·epsChk + 2^-200`, is superseded by the one above; the change is in the proof and its reporting. The term 8·epsChk, the probability that a valid spend fails the prover's own arithmetic self-checks, was carried as a symbol until 26 November and is now proved to be zero. Five modelling errors were found and repaired on 23 and 24 November: a fixed dependent row, a nonce treated as secret, prover inputs that were not linked, an abstract field in place of the real ones, and a validity condition that was false at degenerate challenges. Several proof routes were refuted along the way and their counterexamples are kept, among them `common_inventory_impossible66` in this build. Until 26 November the bound was conditional on a hypothesis about the real prover call; that hypothesis is now proved. Until 25 November all statements described the previous Merkle node layout; they were recompiled at the current one with no headline statement changed.
 
 ## Where this comes from
