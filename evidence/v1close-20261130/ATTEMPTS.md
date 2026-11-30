@@ -7,3 +7,7 @@ Goal D full publication, attempt 2 (j007, source 0b52d36dbcc): pure member_depen
 D generic support preflight j008 failed on namespace resolution before its pure core could be tested: the extracted namespace context needed `open PTOP` after moving into V1Close. Corrected that scope; no proof-strategy retry or result claimed.
 
 D model support attempt 3 (j009, source 5430696c65d): after correcting namespace resolution, the fully generic application still expands finite-enumeration/DecidableEq terms to maxRecDepth. The next isolation keeps Finset.univ opaque and removes the competing subtype DecidableEq instance, matching the already compiled carrier lane technique; no large recurrence is evaluated and no cap is raised.
+
+D generic model support succeeds in j011 (source 1a8313eba8a) after shielding enumeration terms. Concrete specialization j013 still encountered the same competing subtype instance expansion because that setting is local, not exported. Apply the same proved isolation in V1FullPublication; this is a dependent specialization repair, not an increase in resource limits.
+
+B role-reader pure control j012: noRole_cover and present_role_reads_one elaborated. absent_role_reads_zero failed because rewriting a dependent subtype carrier is not type-correct, and the fallback zero function needed rfl. Isolate the byte-free index value as (.arithmetic,1) before rewriting the carrier.

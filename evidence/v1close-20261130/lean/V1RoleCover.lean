@@ -20,11 +20,10 @@ theorem noRole_cover : indexCover33 noRole = {(.statement,0)} := by
 theorem absent_role_reads_zero : tcReader40 noRole (fun _ => 1) .arithmetic 1 = 0 := by
   have hn : ¬ ∃ r : TCIndex33 noRole, r.val.val = (.arithmetic,1) := by
     rintro ⟨r,hr⟩
-    have hm := r.val.property
-    rw [noRole_cover, Finset.mem_singleton] at hm
-    have h := hr.symm.trans hm
-    cases h
+    have hm : (Block33.arithmetic,1) ∈ indexCover33 noRole := hr ▸ r.val.property
+    simpa only [noRole_cover, Finset.mem_singleton, Prod.mk.injEq, reduceCtorEq, false_and] using hm
   simp only [tcReader40, dite_eq_right hn]
+  rfl
 
 theorem present_role_reads_one : tcReader40 oneRole (fun _ => 1) .arithmetic 1 = 1 := by
   have hm : (.arithmetic,1) ∈ indexCover33 oneRole := by

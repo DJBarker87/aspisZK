@@ -15,7 +15,8 @@ open PTOP.AspisPrivacyCertificate62 PTOP.PrivacyGame PTOP.PrivacyGame.Chain
 namespace FixedPayment
 open PTOP.Satisfier PTOP.Satisfier.Payment
 attribute [local irreducible] call pre Native.g baselineInput62 nativeG063
-  ReplayImageX publishX gameTree62 withCoins50
+  ReplayImageX publishX gameTree62 withCoins50 Finset.univ
+attribute [-instance] Subtype.instDecidableEq
 
 /-- Extract the entire semantic publication; no projection of its fields. -/
 def publicationsIn (o : Observation31 (Publication × List (Bytes × State))) : Finset Publication :=
