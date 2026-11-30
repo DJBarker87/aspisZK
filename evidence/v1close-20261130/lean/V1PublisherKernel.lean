@@ -36,8 +36,7 @@ variable {F E Pi : Type} [Field F] [Field E] [Fintype F]
     (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E)
     (publish0 : Publication → Pi) (pv nonce : State)
 
-attribute [local irreducible] publicTRPositions finiteReader publicTCReader Finset.univ
-attribute [-instance] Subtype.instDecidableEq
+attribute [local irreducible] publicTRPositions publicTCReader
 
 /-- Restrict the entire field-record publisher before applying any kernel.
 This preserves its joint behavior across all field records and retains raw,
