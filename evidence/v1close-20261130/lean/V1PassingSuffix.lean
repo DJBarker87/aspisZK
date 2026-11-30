@@ -43,6 +43,7 @@ theorem passing_suffix_extension {O Z : Type} (a : Arith4 Z) (z : Z)
     (by intro av hav; rw [eval_bind]; exact List.mem_append_right _ hav) htrace
   refine ⟨K,hp,hsum,?_⟩
   intro prior
+  dsimp only [sum] at hsum
   simp only [suffixCode4,eval_bind,hsum,he,cut]
   simp only [eval_bind,eval,finishCircle4,hcircle,Bool.false_eq_true,ite_false]
 
