@@ -5,7 +5,7 @@ noncomputable section
 open Classical
 namespace V1Close
 open PTOP.ComposeCheckZero
-open PVSim PVSim.Causal PVSim.Prelude
+open PVSim PVSim.Causal PVSim.Prelude PVSim.PreludeJoin
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 set_option autoImplicit false
