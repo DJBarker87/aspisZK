@@ -12,7 +12,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option maxRecDepth 2048
-attribute [local irreducible] treeCode semanticCode
+attribute [local irreducible] treeCode c2Code3 semanticCode
 
 /-- Answer paths can prescribe a squeeze independently of its address. This
 is a role-cover fact, not a claim of consistency with one hash function. -/
@@ -20,9 +20,10 @@ theorem step_prescribed_path (x : AspisRR.Public) (state : State) (row : Nat)
     (tag : Fin 256) (payload : Bytes) (squeeze : State) :
     ∃ z : Semantic.Step, PPath (stepCode3 x state row tag payload) 3 z ∧
       z.value = Semantic.sample squeeze := by
-  refine ⟨_, ?_, ?_⟩
-  · exact PPath.ask _ _ 0 (PPath.ask _ _ squeeze (PPath.ask _ _ 0 (PPath.done _)))
-  · rfl
+  let z : Semantic.Step := ⟨0, Semantic.sample squeeze,
+    [answeredQuery (.semantic state row tag payload) 0,
+     answeredQuery (.challenge 0) squeeze, answeredQuery (.advance 0) 0]⟩
+  exact ⟨z, PPath.ask _ _ 0 (PPath.ask _ _ squeeze (PPath.ask _ _ 0 (PPath.done z))), rfl⟩
 
 /-- Successful helper and padding values produce a complete symbolic semantic
 path. Tree lengths use existing count lemmas; no tree is normalized. -/
@@ -42,7 +43,8 @@ theorem semantic_success_path (x : AspisRR.Public) (attempt : Nat) (coins : Coin
   let H : Hash := fun _ => 0
   let tree := c2Code3 x (Semantic.c2Input attempt ready hs (fun _ => enc (restrictReady ready))) 18
   have pt := ppath_eval44 H tree
-  have lt : (eval H tree).1.length = PModel.offset 18 19 := native_tree_count36s _ _ _ _ _
+  have lt : (eval H tree).1.length = PModel.offset 18 19 :=
+    native_tree_count36s x H _ .c2 18
   let rows := rowsCode3 x (Semantic.payloads (eval H tree).2.1 (mask (restrictReady ready) hs)) 2 13 z1.state
   have pr := ppath_eval44 H rows
   have lr : (eval H rows).1.length = 3*13 := rowsCode3_slots _ _ _ _ _ _
@@ -53,7 +55,7 @@ theorem semantic_success_path (x : AspisRR.Public) (attempt : Nat) (coins : Coin
   apply PPath_bind44 p0
   apply PPath_bind44 p1
   simp only [e0,e1,hhelper,hpad,hlen,hsum,ne_eq,not_true_eq_false,if_false]
-  exact PPath_bind44 pt (PPath_bind44 pr (PPath.done _))
+  convert PPath_bind44 pt (PPath_bind44 pr (PPath.done _)) using 1 <;> omega
 
 /-- Every prefix coordinate is reachable once the two helper challenges have
 a successful padding result. The hypothesis is explicit and is not yet a
@@ -77,7 +79,8 @@ theorem afterPrelude_full_path (d : AttemptData) (x : AspisRR.Public) (history :
     (lastState3 (eval H tree).2) _ helper (Semantic.applyPadding padding) enc mask lambda chi raw hs
     hhelper hpad hlen hsum
   simp only [afterPrelude314m, accepted]
-  exact ⟨_, PPath_bind44 pt (PPath_bind44 ps (PPath.done _))⟩
+  refine ⟨_, ?_⟩
+  convert PPath_bind44 pt (PPath_bind44 ps (PPath.done _)) using 1 <;> omega
 
 #print axioms step_prescribed_path
 #print axioms semantic_success_path
