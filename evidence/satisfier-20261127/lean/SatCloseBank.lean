@@ -18,31 +18,34 @@ theorem columns_canonical :
     PTOP.Satisfier.Payment.columns.all (fun col => col.all (fun n => decide (n < 2147483647))) = true := by
   decide +kernel
 
+theorem getD_lt (l : List Nat) (r : Nat)
+    (h : l.all (fun n => decide (n < 2147483647)) = true) : l.getD r 0 < 2147483647 := by
+  rw [List.getD_eq_getElem?_getD]
+  cases hr : l[r]? with
+  | none => simp
+  | some n => simpa using List.all_eq_true.mp h n (List.mem_of_getElem? hr)
+
 theorem cell_lt (i r : Nat) :
     (PTOP.Satisfier.Payment.columns.getD i []).getD r 0 < 2147483647 := by
-  have hall := List.all_eq_true.mp columns_canonical
+  apply getD_lt
   rw [List.getD_eq_getElem?_getD]
   cases hc : PTOP.Satisfier.Payment.columns[i]? with
   | none => simp
   | some col =>
-    have hcol := List.all_eq_true.mp (hall col (List.mem_of_getElem? hc))
     simp only [Option.getD_some]
-    rw [List.getD_eq_getElem?_getD]
-    cases hr : col[r]? with
-    | none => simp
-    | some n =>
-      have hn := hcol n (List.mem_of_getElem? hr)
-      simpa only [Option.getD_some, decide_eq_true_eq] using hn
+    exact List.all_eq_true.mp columns_canonical col (List.mem_of_getElem? hc)
+
+theorem cmax32 : UScalar.cMax .U32 = 4294967295 := by decide
 
 def bankWord (i r : Nat) : aspis_core.field.M31 :=
   let n := (PTOP.Satisfier.Payment.columns.getD i []).getD r 0
-  if h : n ≤ UScalar.max .U32 then (UScalar.ofNat n h : Std.U32) else (0#u32 : Std.U32)
+  if h : n ≤ UScalar.cMax .U32 then (UScalar.ofNat n h : Std.U32) else (0#u32 : Std.U32)
 
 theorem bankWord_val (i r : Nat) :
     (bankWord i r).val = (PTOP.Satisfier.Payment.columns.getD i []).getD r 0 := by
-  have hb : (PTOP.Satisfier.Payment.columns.getD i []).getD r 0 ≤ UScalar.max .U32 := by
+  have hb : (PTOP.Satisfier.Payment.columns.getD i []).getD r 0 ≤ UScalar.cMax .U32 := by
     have := cell_lt i r
-    simp only [UScalar.max, UScalarTy.numBits]
+    rw [cmax32]
     omega
   unfold bankWord
   simp only [dif_pos hb]
@@ -63,7 +66,7 @@ def bankCompilation : I1.Compilation where
   trace := ⟨⟨bankArray⟩, bankArray, .PrivateTransfer, zeroWords 24#usize,
     Array.make 3#usize (List.replicate 3 (zeroWords 30#usize)) (by simp only [List.length_replicate]; rfl),
     .PrivateTransfer (zeroWords 8#usize) (zeroWords 8#usize) (zeroWords 8#usize) (zeroWords 8#usize)
-      (zeroWords 8#usize)⟩
+      (zeroWords 8#usize), PTOP.Satisfier.Payment.semanticPublic.transition.candidate_afterstate⟩
   semantic_c1 := ⟨bankArray⟩
   public_statement := PTOP.Satisfier.Payment.semanticPublic.transition
 
