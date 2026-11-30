@@ -52,7 +52,7 @@ The build compiles the privacy modules together with the soundness and fund-safe
 
 ## 4. What is still to do
 
-**Many spends.** A wallet makes many spends, and an observer may choose which ones to provoke. The general step from one spend to many is proved: if one honest spend can be replaced by a simulated one in the middle of an arbitrary interaction, then n spends are private with a loss equal to the sum of the n individual losses plus two terms for hash values reused across spends. Showing that the Aspis prover meets that one-spend condition, with earlier spends having left state behind, is in progress. An observed honest spend counts as one unit of the observer's work.
+**Many spends.** A wallet makes many spends, and an observer may choose which ones to provoke. The theorem above is about one spend, and privacy across many is not yet proved. A composition lemma compiled on 26 November reduces it to a condition on a single spend inside a longer interaction, but that condition was stated for simulators that leave the hash oracle untouched, and the Aspis simulator works by reprogramming it, so the lemma does not apply as it stands. An observed honest spend counts as one unit of the observer's work.
 
 **Model and code.** The model's attempt is not yet proved equal to the Rust prover's attempt. The code-attached results of section 2 establish several of the model's premises from the translated client, and the remaining link is part of the Rust-to-Lean work that follows this release.
 
