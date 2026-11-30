@@ -40,7 +40,9 @@ theorem publication_TR_law {C D : Type} (s : CallInputs21 C D) (st : Store)
     (hc : CoversTR (guarded33 s st) (publicTRPositions (decodePublic40 tc).queries)) :
     push uniform (fun t => publicPublish g rep ext v publish0 pv nonce tc (trAt50 s st t) fields) =
     push uniform (publicPublication g rep ext v publish0 pv nonce tc fields) := by
-  apply tr_algorithm_law s st (publicTRPositions (decodePublic40 tc).queries) hc
+  unfold publicPublication
+  refine tr_algorithm_law s st (publicTRPositions (decodePublic40 tc).queries) hc
+    (fun r => publicPublish g rep ext v publish0 pv nonce tc r fields) ?_
   intro r r' hr
   apply fullPublication_congr g rep ext _ r r' _ publish0 v.publicInput v.variant pv nonce tc tc rfl
   intro q hq

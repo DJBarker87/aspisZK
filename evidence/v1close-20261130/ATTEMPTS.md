@@ -128,3 +128,6 @@ j071 V1CallExpectation: expect_callLaw_succ and callExpectation_map passed. In e
 
 j072 V1PublicPublicationLaw: missing Bytes namespace caused malformed definition, publishX_public required its inherited Fintype F, and Prod.ext rfl fixed the pair prematurely. Added the namespace/type instance, supplied the explicit footprint-membership unfolding, and separated pair projections. Underlying public footprint and TR-law cores remain compiled. Replacement j075.
 j073 V1CallExpectation: induction reduced to equality of the same tail with expect expanded on just one side. Added expect to the final scalar simplification, without unfolding callExpectation. One-step sum and map cores remain unchanged. Replacement j074.
+
+j074 V1CallExpectation: simplification still unfolded expect only in the tail's function argument. Replaced that induction arithmetic entirely by a separately stated expect_retry_split with tail : ℚ. It proves the scalar sum split independently; the recursive theorem now applies it without unfolding the tail. Replacement j076.
+j075 V1PublicPublicationLaw: higher-order unification could not infer the reader algorithm through the publicPublication wrapper. Unfolded only that wrapper and supplied the explicit algorithm to the already compiled tr_algorithm_law. Full-publication congruence remains the separate core. Replacement j077.

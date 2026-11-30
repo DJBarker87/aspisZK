@@ -30,6 +30,17 @@ theorem expect_callLaw_succ {O : Type} [Fintype O] (v : Nat → O → ℚ) (retr
   simp only [Finset.mul_sum,mul_add,mul_assoc]
   ring
 
+/-- Pure scalar step, with the recursive tail kept as a rational parameter. -/
+theorem expect_retry_split {O : Type} [Fintype O] (v : O → ℚ) (retry : O → Prop)
+    (tail : ℚ) (test : O → ℚ) :
+    (∑ o, if retry o then 0 else v o * test o) + rho v retry * tail =
+      expect v (fun o => if retry o then tail else test o) := by
+  unfold expect rho mass
+  rw [Finset.sum_mul,← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro o ho
+  by_cases hr : retry o <;> simp [hr]
+
 theorem expect_callLaw {O : Type} [Fintype O] (v : Nat → O → ℚ) (retry : O → Prop) :
     ∀ (n k : Nat) (test : PTOP.CallLawPivot.Publication O n → ℚ),
     expect (callLaw31 v retry n k) test = callExpectation (fun j => expect (v j)) retry n k test := by
@@ -43,14 +54,9 @@ theorem expect_callLaw {O : Type} [Fintype O] (v : Nat → O → ℚ) (retry : O
     intro k test
     rw [expect_callLaw_succ,ih]
     conv_rhs => rw [callExpectation]
-    let tail := callExpectation (fun j => expect (v j)) retry n (k+1)
-      (fun z => test (z.map (fun p => (p.1.succ,p.2))))
-    change (∑ o, if retry o then 0 else v k o * test (some (0,o))) + rho (v k) retry * tail = _
-    unfold expect rho mass
-    rw [Finset.sum_mul,← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro o ho
-    by_cases hr : retry o <;> simp [hr,tail,expect]
+    exact expect_retry_split (v k) retry
+      (callExpectation (fun j => expect (v j)) retry n (k+1)
+        (fun z => test (z.map (fun p => (p.1.succ,p.2))))) (fun o => test (some (0,o)))
 
 /-- A pointwise outcome map commutes with the complete retry composition. -/
 theorem callExpectation_map {O P : Type} (f : O → P)
@@ -79,6 +85,7 @@ theorem callExpectation_map {O P : Type} (f : O → P)
       cases z <;> rfl
     · simp only [h,not_iff_not.mpr (hr o) |>.mp h,ite_false]
 
+#print axioms expect_retry_split
 #print axioms expect_callLaw_succ
 #print axioms expect_callLaw
 #print axioms callExpectation_map
