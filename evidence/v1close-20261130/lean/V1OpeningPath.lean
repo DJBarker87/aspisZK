@@ -10,7 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 set_option maxRecDepth 2048
-attribute [local irreducible] saltsCode foldedTreeCode6
+attribute [local irreducible] saltsCode foldedTreeCode6 PModel.offset
 
 theorem block_path (s : State) (r : Nat) (payload : Bytes) :
     PPath (blockCode5 s r payload) 3 (⟨s,r,payload,0,0,0⟩ : Block5) :=
@@ -18,10 +18,10 @@ theorem block_path (s : State) (r : Nat) (payload : Bytes) :
 
 theorem after_tree_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
     (q1 w1 : Vector5 256) (x : AspisRR.Public) (b0 : Block5) (o : OpeningResult6)
-    (t : State × List PVSim.Round23.SEvent) :
+    (t : State × List PVSim.Round23.Provenance.SEvent) :
     ∃ result, PPath (afterTree6 a m q1 w1 x b0 o t) 23 result ∧ result.cut = .success := by
   let b1 : Block5 := ⟨b0.advanced,30,bytes t.1 ++ (a.encode (a.round q1 w1)).1,0,0,0⟩
-  let finalMessage := a.fold q1 (ordinarySample5 b1.squeezed) false
+  let finalMessage := a.fold (n := 64) q1 (ordinarySample5 b1.squeezed) false
   let newer := {o with tree := t.2,second := some b1,finalMessage := some finalMessage}
   obtain ⟨qr,hq,qs,selected,accepted⟩ := query_success_path b1.advanced (a.encode finalMessage).1
   let rho : Block5 := ⟨selected,32,[],0,0,0⟩
@@ -32,7 +32,8 @@ theorem after_tree_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
   apply PPath_bind44 hq
   unfold finishQuery6
   rw [accepted]
-  simpa only [Nat.add_zero] using PPath_bind44 (block_path selected 32 []) (PPath.done result)
+  simpa only [Nat.add_zero] using PPath_bind44 (f := fun rho => .done {newer with queries := some qr,rho := some rho,cut := OpeningCut6.success})
+    (block_path selected 32 []) (PPath.done result)
 
 theorem after_alpha_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
     (x : AspisRR.Public) (attempt : Nat) (ctx : Context) (seed : State)
@@ -40,8 +41,8 @@ theorem after_alpha_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
     (total : ∀ v, ∃ word, a.evaluate v = some word) :
     ∃ result, PPath (afterAlpha06 a m x attempt ctx seed q w o b0)
       (2*2^18 + PModel.offset 18 19 + 23) result ∧ result.cut = .success := by
-  let q1 := a.fold q (ordinarySample5 b0.squeezed) false
-  let w1 := a.fold w (ordinarySample5 b0.squeezed) true
+  let q1 := a.fold (n := 256) q (ordinarySample5 b0.squeezed) false
+  let w1 := a.fold (n := 256) w (ordinarySample5 b0.squeezed) true
   let newer := {o with first := o.first ++ [b0],q1 := some q1}
   obtain ⟨word,hw⟩ := total q1
   let H : Hash := fun _ => 0
@@ -87,10 +88,10 @@ theorem opening_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
   obtain ⟨result,pr,cut⟩ := after_alpha_success_path a material x attempt ctx seed q w o b0 evaluation
   refine ⟨result,?_,cut⟩
   have hp : PPath (openingCode a m x 2 semanticState attempt ctx seed)
-      (1+(3+(3+(3+(2*2^18+PModel.offset 18 19+23))))) result := by
+      ((3+(3+(3+(2*2^18+PModel.offset 18 19+23))))+1) result := by
     unfold openingCode
     rw [if_neg (by simp)]
-    apply PPath.ask
+    apply PPath.ask _ _ (0 : State)
     apply PPath_bind44 (block_path _ _ _)
     apply PPath_bind44 (block_path _ _ _)
     rw [hw]
