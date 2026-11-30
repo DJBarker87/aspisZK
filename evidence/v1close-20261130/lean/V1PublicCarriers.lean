@@ -47,13 +47,13 @@ def observationIn {Pi : Type} (build : PublicView → W → CallInputs21 C D)
 theorem addressIn_injective (build : PublicView → W → CallInputs21 C D) (v : PublicView) (w : W) :
     Function.Injective (addressIn build v w) := by
   intro x y h
-  exact Subtype.ext (congrArg Subtype.val h)
+  exact Subtype.ext (congrArg (fun a : PublicAddress build v => a.val) h)
 
 theorem observationIn_injective {Pi : Type} (build : PublicView → W → CallInputs21 C D)
     (v : PublicView) (publish0 : Publication → Pi) (w : W) :
     Function.Injective (observationIn build v publish0 w) := by
   intro x y h
-  exact Subtype.ext (congrArg Subtype.val h)
+  exact Subtype.ext (congrArg (fun a : PublicObservation build v publish0 => a.val) h)
 
 theorem anchors_equal (build : PublicView → W → CallInputs21 C D) (v : PublicView)
     (hpublic : ∀ w, (build v w).publicInput = v.publicInput) (w0 w1 : W) :

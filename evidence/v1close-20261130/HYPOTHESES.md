@@ -1,0 +1,40 @@
+# Complete hypothesis ledger
+
+Every row below is a premise of `privacy_one_spend_final_eps`, or a bundled premise expanded here. “Discharged” refers to the **Lean model value**, conditional on the three explicit library/platform rows; it never means inferred from a devnet acceptance event. A verifier does not inspect most of these properties. The theorem is sufficient for privacy, not a theorem that accepted payments necessarily meet its hypotheses.
+
+| Premise | Full mathematical content and responsible party | Real-payment discharge / could devnet acceptance coexist with failure? |
+|---|---|---|
+| `terminalShape` | Protocol: `lastRow` is in pivot plus inactive rows; shifting each physical Boolean row matches the public claim-point map; every row in that inactive set is copy-inactive. These are the inherited `PublicShape`, `SelectedShape`, `TerminalShape` fields. | `Native.terminal_shape`. Yes if an implementation/model record is misbound; acceptance alone does not prove this binding. No counterexample to the pinned record found. |
+| `hfacts` | Protocol: pivot is absent from `g.inactive`; inserting it yields `Code`. | `Native.family`. Same binding qualification. |
+| `hcode` | Protocol: `Code.card=810`. | `Native.code_card`; matches 810 exported inactive rows. Same qualification. |
+| `instance_added` | Protocol/model: the entire supplied call equals `I52` built from the displayed arguments, including encoders, sampling/control callbacks, terminal and trace. | `instance_binding` is definitional. Not a Rust execution equality. A modified prover could still have accepted outputs while failing this correspondence. |
+| `guard` | Payment public bytes: length divisible by four, first byte (default zero) is 0 or 1, in addition to the bounded byte/type fields. | `Payment.guard`, length 1,520, first byte 0. A nonconforming interface can fail; pinned fixture does not. |
+| `w26` | Protocol: public weight function 26 is identically zero on every list of field values. | `Native.w26`. A misbound protocol record could fail; not a wallet condition. |
+| `hpre` | Payment/compiler: columns numbered below 26 are base-subfield-valued at all 1,024 rows. | `Payment.hpre`; the sixteen columns are natural casts, other input columns zero. No all-payments compiler correctness inferred. |
+| `geometry` | Protocol: for every query index below `2^18`, all four fibre-opening coefficients of every coefficient basis column belong to the base subfield. | `Native.native_geometry`. A wrong domain map can fail independently of on-chain acceptance of some bytes. |
+| `chart` | Protocol: `domain(4n+k)=fibrePoint24(queryPoint(n),k)` for `n<2^18`, `k<4`. | `Native.native_chart`. Same scope. |
+| `degree` | Protocol/terminal: for every oracle/coin pair and every issued challenge passing `specPassT`, the terminal oracle for **all** columns has degree <28 in each successive suffix-sum polynomial, after fixing earlier challenges. `Degree27 0` is True; its successor requires a polynomial of natural degree <28 agreeing at every field value, then the remaining suffix condition. | `Payment.issued_degree` actually proves this without the pass restriction. Runtime acceptance only tests sampled relations, not the universal algebraic property. |
+| `valid` | Payment: for every oracle/coin pair and challenge, if both prefix squeeze coordinates are in the call’s index coverage, helper is clear, and `specPassT` passes, then for **every** A/B mask pair the sum over the Boolean cube of the terminal constraint on source columns is zero. This is `validCov` → `boundaryValid`; not just successful-run validity. | `Close.valid_of_bank` via `payment_bank`. All-clear, all-mask property checked for this bank. Some accepted malformed proof need not satisfy it; no inference from acceptance. |
+| `nodes_distinct_added` | Protocol: injectivity of 28 interpolation nodes. | `Native.native_nodes`. Not an observer restriction. |
+| `helper_balance_added` | Payment: at every lambda/chi for which every active producer/consumer denominator is nonzero, the sum of helper residuals over all rows is zero. | Real-payment helper balance from bank facts. Degenerate values are explicitly excluded; the old unconditional identity is not required. |
+| `material_degree_added` | Protocol/payment: every `Material4`, every ten-round challenge vector gives an arithmetic oracle with the `Degree27` property above. | `Payment.material_degree`; symbolic algebra, not enumerated challenge values. |
+| `material_cube_clear_added` | Payment: for every material, if its lambda/chi have no active helper pole, public row14 equals the Boolean-cube sum of the arithmetic oracle. | `Close.material_cube_clear_of_bank`. This is the repaired clear-only premise; no incompatible all-challenges identity used. |
+| `padding_support_added` | Protocol padding: for every ready state, each active padding entry decodes to zero. | `real_payment_padding.1`. The callback is a specified mathematical function, not a claim about all host allocator states. |
+| `padding_total_added` | Protocol padding: every ready state’s decoded padding entries sum to zero. | `real_payment_padding.2`. Same qualification. |
+| `weights_total` | Platform/model: every allocation callback input returns true. | `weights_total`, because callback is defined true. Real memory allocation can fail; a successful payment does not prove this all-input/platform condition. |
+| `evaluation_total` | Platform/model: every evaluation allocation callback returns true. | `evaluation_total`, same modeling exclusion and limitation. |
+| `walletKeys_added` | Wallet: five `KeysProduct55` fields expanded in C2, 264-coordinate product, 256 uniform coordinates and eight 190-bit coordinates. | `wallet_product` for defined `walletMu/walletNu`; no proof it is the Rust entropy law. Devnet can accept a payment made with deterministic or correlated coins. |
+| `hEps` | Analyst: `epsPole≥0`; the general theorem includes `8*epsPole`. | Set to zero and discharged by reflexivity. To use the arithmetic corollary with nonzero epsilon additionally require `8*epsPole≤2^-109+2^-137`. |
+
+There are twenty bundled payment/protocol premises before the free epsilon choice. `hfacts` and shape each contain multiple clauses; counting bundles must not hide them. Additional data/type assumptions: finite fields and their full field laws; finite enumerations; a subfield (closed under field operations); canonical word bijection/value law; tower laws listed above; encoded-wide bijection; finite `Pi`; arbitrary retained `R`; natural budgets; and all fixed functions/records in the simulator signature. Classical decidability is supplied locally, not a cryptographic assumption. Nonemptiness for fields, state and product tapes follows from their structures. Zero-length observer phases remain inhabited (`done`).
+
+The only explicit propositions retained by `real_payment_privacy_100` are:
+
+- `I1.PlatformWord64`: `System.Platform.numBits = 64`.
+- `I2.StdRangeInclusiveContains`: for every native lo, hi, x, constructing the inclusive range then applying the adopted `contains` returns `Result.ok (decide (lo≤x ∧ x≤hi))`.
+- `I3.StdU16TrailingZerosAdopted16Nov`: every native U16 returns an `ok` count; zero yields 16; nonzero yields a count below 16, that bit is set, and all lower bits are clear.
+
+These are platform/library obligations, not payment checks. They are standard satisfiable behaviors on the intended platform, but they are assumed, not implemented by Lean here. No new unmeetable hypothesis was established. The explicit `helperClear` restriction, inspected and exercised by the compiled satisfier applications, avoids claiming the cube identity at poles. A failed probe attempt is not counted as a counterexample.
+
+
+Reuse provenance: audit report at a7bfc368c98dcddf7972c067e2a9428ecc67a674. The fixed full-publication restatement uses audit_payment_any_publication, which applies these same twenty premises. B/C have not yet discharged them for a second witness.
