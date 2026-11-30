@@ -14,6 +14,7 @@ cmd=['timeout','300','ssh','-o','ConnectTimeout=15','-o','ServerAliveInterval=15
 p=subprocess.run(cmd,input=remote,capture_output=True,text=True,check=True)
 result=json.loads(p.stdout);rows=[];axioms={}
 for label,r in sorted(result.items()):
+ if 'ledger.tsv' not in r: continue  # Preflight failure: no Lean process was launched.
  row=list(csv.DictReader(r['ledger.tsv'].splitlines(),delimiter='\t'))[0]
  rev=row['source_revision']
  full=subprocess.check_output(['git','rev-parse',rev],cwd=root,text=True).strip()
