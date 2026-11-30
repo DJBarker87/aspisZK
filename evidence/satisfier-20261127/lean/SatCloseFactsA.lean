@@ -1,4 +1,5 @@
 import SatCloseBank
+import SatCloseTree
 
 /-! Route C small bank facts at the auxiliary payment bank: consistency, asset,
 occupancy, value range, path, schedule and node-zero rows. Each is a Nat
@@ -13,11 +14,12 @@ set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option maxRecDepth 8192
 
-/-- The exported cell at column i and physical row r. -/
-@[irreducible] noncomputable def cell (i r : Nat) : Nat := (PTOP.Satisfier.Payment.columns.getD i []).getD r 0
+/-- The exported cell at column i and physical row r, read through the row tree. -/
+@[irreducible] def cell (i r : Nat) : Nat := treeCell i r
 
 theorem val_bank (i r : Nat) (hi : i < 16) (hr : r < 1024) :
-    (I2.bankWord9 bankCompilation i r).val = cell i r := bank_cells i r hi hr
+    (I2.bankWord9 bankCompilation i r).val = cell i r := by
+  rw [bank_cells i r hi hr, cell_tree i r hi hr, cell]
 
 theorem abs_bank (i r : Nat) (hi : i < 16) (hr : r < 1024) :
     absM31 (I2.bankWord9 bankCompilation i r) = ((cell i r : Nat) : M31Exact) := by

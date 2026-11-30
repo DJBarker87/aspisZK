@@ -87,22 +87,23 @@ theorem cell_tree (i r : Nat) (hi : i < 16) (hr : r < 1024) :
   unfold treeCell
   rw [dif_pos hr]
   match i, hi with
-  | 0 => rw [column_tree_0]; exact ofFn_getD _ r hr
-  | 1 => rw [column_tree_1]; exact ofFn_getD _ r hr
-  | 2 => rw [column_tree_2]; exact ofFn_getD _ r hr
-  | 3 => rw [column_tree_3]; exact ofFn_getD _ r hr
-  | 4 => rw [column_tree_4]; exact ofFn_getD _ r hr
-  | 5 => rw [column_tree_5]; exact ofFn_getD _ r hr
-  | 6 => rw [column_tree_6]; exact ofFn_getD _ r hr
-  | 7 => rw [column_tree_7]; exact ofFn_getD _ r hr
-  | 8 => rw [column_tree_8]; exact ofFn_getD _ r hr
-  | 9 => rw [column_tree_9]; exact ofFn_getD _ r hr
-  | 10 => rw [column_tree_10]; exact ofFn_getD _ r hr
-  | 11 => rw [column_tree_11]; exact ofFn_getD _ r hr
-  | 12 => rw [column_tree_12]; exact ofFn_getD _ r hr
-  | 13 => rw [column_tree_13]; exact ofFn_getD _ r hr
-  | 14 => rw [column_tree_14]; exact ofFn_getD _ r hr
-  | 15 => rw [column_tree_15]; exact ofFn_getD _ r hr
+  | 0, _ => rw [column_tree_0]; exact ofFn_getD _ r hr
+  | 1, _ => rw [column_tree_1]; exact ofFn_getD _ r hr
+  | 2, _ => rw [column_tree_2]; exact ofFn_getD _ r hr
+  | 3, _ => rw [column_tree_3]; exact ofFn_getD _ r hr
+  | 4, _ => rw [column_tree_4]; exact ofFn_getD _ r hr
+  | 5, _ => rw [column_tree_5]; exact ofFn_getD _ r hr
+  | 6, _ => rw [column_tree_6]; exact ofFn_getD _ r hr
+  | 7, _ => rw [column_tree_7]; exact ofFn_getD _ r hr
+  | 8, _ => rw [column_tree_8]; exact ofFn_getD _ r hr
+  | 9, _ => rw [column_tree_9]; exact ofFn_getD _ r hr
+  | 10, _ => rw [column_tree_10]; exact ofFn_getD _ r hr
+  | 11, _ => rw [column_tree_11]; exact ofFn_getD _ r hr
+  | 12, _ => rw [column_tree_12]; exact ofFn_getD _ r hr
+  | 13, _ => rw [column_tree_13]; exact ofFn_getD _ r hr
+  | 14, _ => rw [column_tree_14]; exact ofFn_getD _ r hr
+  | 15, _ => rw [column_tree_15]; exact ofFn_getD _ r hr
+  | n+16, h => absurd h (by omega)
 
 #print axioms column_tree_0
 #print axioms cell_tree
