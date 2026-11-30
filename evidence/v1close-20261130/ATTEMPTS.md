@@ -111,3 +111,5 @@ publicEntry fails. j055's extra allocation binding lemmas omitted their
 section-only hw/he assumptions from elaboration; explicitly include hw he.
 The pure extensional callback equalities already elaborated. No totality
 condition is weakened or dropped.
+
+Round 2 preflight j058: missing committed source after sparse-checkout git add rejection. No Lean invocation and no resource retry. Replaced with git add --sparse and committed source; j059 compiled the pure field-expectation lemma successfully.

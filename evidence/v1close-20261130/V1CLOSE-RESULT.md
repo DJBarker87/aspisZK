@@ -1,6 +1,14 @@
-A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public residual (public terminal branch, installed normalization, public J law compiled); C two-witness and simulator theorems residual; D full-publication fixed-payment instance restated, controls rejected 2 of 2 at shared-protocol binding (B/C integration residual); E 4444-module selected manifest, clean replay pending; compiles used 57/300; tip: HEAD for receipts/report, final Lean-source revision 3c4b40717fe0638d6cd009c255cb377a2ffdee9d.
+A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public residual (public terminal/J law; field kernel and full replay-TC joint law compiled); C two-witness and simulator theorems residual; D full-publication fixed-payment instance restated, controls rejected 2 of 2 at shared-protocol binding (B/C integration residual); E 4444-module selected manifest, clean replay pending; compiles used 59/300; tip: HEAD for receipts/report, final Lean-source revision 3c4b40717fe0638d6cd009c255cb377a2ffdee9d.
 
 V1 remains open. Round 1 makes substantive progress on B but does not establish the published public-only simulator sentence. All 29 current authored Lean files compile; their current SHA-256 values match successful ledger entries. The first unfinished step is the challenge/publication reader law on entering, continuing calls. CONTINUE.md gives the exact remaining proof obligations and commands. This handoff is for context length, not a six-attempt blocker or a request for a lead ruling.
+
+## Round 2 — work in progress
+
+j059 compiles V1FieldKernel.field_expect_delta: exact elimination of the witness-dependent challenge-carrier label from the public field expectation. The resulting publicFieldExpect takes only one issued public record and a test on the field records. It requires no validity premise, including at empty equation supports.
+
+j060 compiles V1ReplayTC.replayTC_joint_law: one joint law for the challenge decoder AND all 115 retained transcript answers, on a fixed protocol-only finite footprint. This corrects the narrower reads40 footprint's insufficiency for the full observation. The new CoversReplayTC coverage condition is explicit and remains unresolved for all entering admissible calls; it is not added to PublicView or accepted as a new headline premise. Both compiles print only propext, Classical.choice and Quot.sound.
+
+j058 was a preflight failure (a sparse-checkout add had not staged the source); no Lean process ran and no compile is charged. The source was committed with git add --sparse before j059. No previous successful target was rerun. Current manifest still describes the preceding round and will be regenerated after the next source milestone.
 
 ## Latest round: compiled results and remaining semantic boundary
 
