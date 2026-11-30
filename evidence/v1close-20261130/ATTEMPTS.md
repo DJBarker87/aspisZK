@@ -293,3 +293,19 @@ No unchanged successful target or full regression was repeated.
 
 - j158: circle_of_zero_sample reduced the zero limbs but retained the pure guard `decide (True ∧ True)`. Isolated Boolean core resolved by `true_and`; j160 succeeds. No circle exponentiation unfolded.
 - j161: passing_suffix_extension retained the sumcheck expression because the preserved equality had a local `sum` alias. Pure rewriting core: unfold only this alias in hsum, then rewrite the successful cut; j162 succeeds. No changed statement or added premise.
+- j164: installed arithmetic wrapper could not resolve local R52 notation. Replaced it with canonicalRep22; j166 passed.
+- j165: scanner-cons continuation inference failed. Supplied the continuation/count explicitly; j167 passed.
+- j168: opening material recovery retained code3/code4 aliases. Isolated the two boundary recovery equalities and unfolded only aliases; j169 passed.
+- j170: opening PPath had a wrong event namespace, implicit fold argument and unresolved path count. Split the scanner/tail subpath; j171 exposed only count/alias rewriting goals.
+- j171: supplied symbolic path counts and isolated the recorded salt/tree subpath. j173 then hit Lean memory limit (exit 134, 23.59 s, 5120848 KiB), without a cap increase.
+- j172: opening-role attachment used an extra reflexivity goal and omitted a continuation argument. Isolated the roleSet_bind_cont44 application; j174 passed.
+- j173 replacement: split the opening proof into V1OpeningTail, V1OpeningTreePath and V1OpeningPath. Tail j175 passed. The concrete salt recording in the tree-path file still hit memory in j176 (exit 134, 20.51 s, 5120796 KiB). Replaced concrete recording evaluation by record_program_path (generic structural induction), salts_record_path with symbolic n, and folded_tree_path with symbolic height. j178 and final opening path j180 passed at the SAME cap. No unchanged memory retry.
+- j177: TranscriptRange wrapper used reserved binder `prefix`. Renamed it hpref; j179 passed.
+- j182: late coverage retained let projections, missing env_none44 arguments and Boolean conjunction conversion. Isolated arithmetic success and opening-path attachment separately. j183 retained an explicit result hole; j185 then exposed fixed.publicInput versus s.publicInput and prior-code alias mismatches. Matched both sides of the equality and unfolded only the prior alias; j187 passed. No extra visibility premise was added.
+- j184: generic full TR footprint retained 0+j. Added the elementary zero-add simplification; j186 passed.
+- j188: TR partition proof retained the sourceBinding1 conditional. Simplified that site alone; j189 passed.
+- j190: installed TC coverage could not infer the data argument, which precheck52 does not consume. Supplied data explicitly; j191 passed.
+- j194: installed publisher law lacked the T1AssemblyPivot namespace for push. j195 then reached a recursion-depth failure at law application. Isolated hTR before applying the law in j197; the remaining issue was reducibility of finite coordinate carriers. Marked those carriers locally irreducible and removed the subtype decidable-equality instance, as in the predecessor law. j198 passed without raising any resource limit.
+- j196: generic kernel transport had the same reducibility recursion and an uninferred downstream kernel. Isolated tr_algorithm_average, kept its carriers opaque and supplied the kernel explicitly. j199 proved both declarations but rejected duplicate local attributes; removed the duplicates, j200 passed.
+- j202: joint visible-kernel transport left the table element type unbound at average_coordinates. Supplied State and the explicit downstream lambda; j204 passed.
+- j205: finite-attempt assembly rewrote decoded control under unreduced record projections, leaving the five gate fields unchanged. Reduced only the kernel/public-gate projections before rewriting the decoder equality; j206 passed.
