@@ -33,6 +33,7 @@ theorem complete_arithmetic_coverage {C D : Type} (s : CallInputs21 C D) (store 
     (backbone21 s).encodeC2 (backbone21 s).maskSum
     (eval H (honestCode3 (fun _ : Unit => d) () s.publicInput s.history s.helper pad
       (backbone21 s).encodeC2 (backbone21 s).maskSum))).1
+  dsimp only at success
   rw [honestCode4_eval] at success
   rw [count,addedSlots4,success]
 
@@ -45,13 +46,16 @@ theorem complete_opening_coverage {C D : Type} (s : CallInputs21 C D) (store : S
   obtain ⟨H,success⟩ := reached
   let d := attemptData7 (backbone21 s).data 0 store
   let fixed := {backbone21 s with padding := paddingAt14m H (backbone21 s) (padding21 s) d}
-  obtain ⟨sec,hsec,_⟩ := env_none44 s store 0 entry
+  obtain ⟨sec,hsec,_⟩ := env_none44 _ _ _ entry
   obtain ⟨⟨m,ctx,seed,state⟩,hm⟩ := arithmetic_success_opening_material H fixed d sec hsec success
   have variant : d.variant = 2 := by
-    have hv := (Bool.and_eq_true.mp hpre).1
-    exact of_decide_eq_true hv
+    have hv := hpre
+    simp only [publicPrecheck21,Bool.and_eq_true,decide_eq_true_eq] at hv
+    exact hv.1
   apply opening_roles_of_path s store H hpre (B40+32)
-  dsimp only
+  change ∃ out, PPath (afterPrefix6 fixed.arith5 d fixed.publicInput fixed.helper fixed.padding
+    fixed.encodeC2 fixed.maskSum (eval H (honestCode4 (fun _ : Unit => d) () fixed.publicInput
+      fixed.history fixed.helper fixed.padding fixed.encodeC2 fixed.maskSum fixed.arith4))) (B40+32) out
   rw [afterPrefix6,hm,variant]
   obtain ⟨result,path,_⟩ := opening_success_path fixed.arith5 m s.publicInput state
     (nonceId d.coins.1) ctx seed weights evaluation
