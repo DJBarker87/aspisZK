@@ -1,4 +1,5 @@
 import V1PublicView
+import V1SubtypeCarrier
 import AspisPrivacyCertificate62t0
 
 /- PROVENANCE: mirrors and generalizes the union construction in codex/pv-ms-carriers-20261130,
@@ -44,22 +45,34 @@ def observationIn {Pi : Type} (build : PublicView → W → CallInputs21 C D)
     (o : Obs62 (build v w) v.walletLocal.store publish0) : PublicObservation build v publish0 :=
   ⟨o.val, Finset.mem_biUnion.mpr ⟨w, Finset.mem_univ _, o.property⟩⟩
 
+theorem addressIn_value (build : PublicView → W → CallInputs21 C D) (v : PublicView)
+    (w : W) (b : ↥(AD57 (build v w) v.walletLocal.store)) :
+    (addressIn build v w b).val = b.val :=
+  subtype_mk_value b (Finset.mem_biUnion.mpr ⟨w, Finset.mem_univ _, b.property⟩)
+
+theorem observationIn_value {Pi : Type} (build : PublicView → W → CallInputs21 C D)
+    (v : PublicView) (publish0 : Publication → Pi) (w : W)
+    (o : Obs62 (build v w) v.walletLocal.store publish0) :
+    (observationIn build v publish0 w o).val = o.val :=
+  subtype_mk_value o (Finset.mem_biUnion.mpr ⟨w, Finset.mem_univ _, o.property⟩)
+
+attribute [local irreducible] addressIn observationIn publicAddressUnion publicObservationUnion
+
 theorem addressIn_injective (build : PublicView → W → CallInputs21 C D) (v : PublicView) (w : W) :
-    Function.Injective (addressIn build v w) := by
-  intro x y h
-  exact Subtype.ext (congrArg (fun a : PublicAddress build v => a.val) h)
+    Function.Injective (addressIn build v w) :=
+  value_preserving_injective _ (addressIn_value build v w)
 
 theorem observationIn_injective {Pi : Type} (build : PublicView → W → CallInputs21 C D)
     (v : PublicView) (publish0 : Publication → Pi) (w : W) :
-    Function.Injective (observationIn build v publish0 w) := by
-  intro x y h
-  exact Subtype.ext (congrArg (fun a : PublicObservation build v publish0 => a.val) h)
+    Function.Injective (observationIn build v publish0 w) :=
+  value_preserving_injective _ (observationIn_value build v publish0 w)
 
 theorem anchors_equal (build : PublicView → W → CallInputs21 C D) (v : PublicView)
     (hpublic : ∀ w, (build v w).publicInput = v.publicInput) (w0 w1 : W) :
     addressIn build v w0 (anchor57 (build v w0) v.walletLocal.store) =
       addressIn build v w1 (anchor57 (build v w1) v.walletLocal.store) := by
   apply Subtype.ext
+  rw [addressIn_value, addressIn_value]
   change (build v w0).publicInput.pubBytes = (build v w1).publicInput.pubBytes
   rw [hpublic w0, hpublic w1]
 
@@ -67,6 +80,8 @@ def restrictOracle (build : PublicView → W → CallInputs21 C D) (v : PublicVi
     (w : W) (H : PublicAddress build v → State) : ↥(AD57 (build v w) v.walletLocal.store) → State :=
   H ∘ addressIn build v w
 
+#print axioms addressIn_value
+#print axioms observationIn_value
 #print axioms addressIn_injective
 #print axioms observationIn_injective
 #print axioms anchors_equal

@@ -13,3 +13,7 @@ D generic model support succeeds in j011 (source 1a8313eba8a) after shielding en
 B role-reader pure control j012: noRole_cover and present_role_reads_one elaborated. absent_role_reads_zero failed because rewriting a dependent subtype carrier is not type-correct, and the fallback zero function needed rfl. Isolate the byte-free index value as (.arithmetic,1) before rewriting the carrier.
 
 B public carrier j016: union membership and common anchors elaborated, but Subtype.ext inferred the source subtype for congrArg Subtype.val. Isolated the destination projection with its explicit PublicAddress/PublicObservation type. This is an inference repair; the underlying injectivity core is congrArg plus Subtype.ext.
+
+B carrier attempt 2 (j017): kernel memory guard (-M5000) rejected the concrete Subtype.ext proofs; their diagnostic self-axioms are NOT accepted results. The union predicates were being reduced during definitional equality checking. Replacement isolates value-preserving injection and subtype value identities in V1SubtypeCarrier, makes concrete union maps opaque, and applies the generic theorem. This follows the carrier lane proof pattern and does not raise either Lean or cgroup limits.
+
+D native emission j018 failed before proof checking because eval needed the MemoizedProgramLaw namespace. Added that open and autoImplicit=false; no theorem result from the failed file is claimed.

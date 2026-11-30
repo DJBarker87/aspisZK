@@ -3,10 +3,11 @@ import V1FullPublication
 noncomputable section
 open Classical
 set_option pp.fullNames true
+set_option autoImplicit false
 namespace V1Close.FixedPayment
 open PVSim.Causal PVSim.Prelude
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
-open AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleProgramOps AspisV8R19.MemoizedProgramLaw
 open PTOP.ComposeFactor33P PTOP.ComposeSeparation36sP
 open PTOP.AspisPrivacyCertificate50P PTOP.AspisPrivacyCertificate57cP
 open PTOP.AspisPrivacyCertificate62 PTOP.PrivacyGame.Chain
