@@ -75,3 +75,10 @@ footprint injection and pointwise decoder factorization but its concrete
 uniform-law specialization expands reducible decoders or subtype enumerators.
 Keep the fixed footprint, reader and decoder opaque and remove the competing
 subtype DecidableEq instance at that specialization. No recursion cap increase.
+
+j043 times out at 120.06 seconds (717568 KiB peak, zero swap), with no
+completed declaration output. It is not rerun unchanged. Split native emission
+input congruence into V1NativeEmitInputs; use explicit outcome cases and keep
+replayLogX opaque, so rfl is never attempted on the publishing branch before
+public-input/variant/nonce equalities are supplied. Compile that pure core first.
+j045 succeeds on the challenge law with fixed footprint coverage retained.
