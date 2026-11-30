@@ -1,31 +1,31 @@
 # Aspis ZK
 
-Aspis is a private payment system for Solana, built as a shielded pool. Tokens are deposited into a shared pool, and from then on they can be paid or withdrawn without revealing which funds were spent, how much moved or who received it. A payment is authorised by a zero-knowledge proof generated on the user's device, a Circle STARK over the Mersenne field M31 (p = 2^31 − 1), and a Solana program verifies that proof natively in a single transaction. The proof is 55,815 bytes, and verifying it uses about 1.27 million of the 1.4 million compute units a transaction is allowed. The system is transparent and hash-based, with no trusted setup and no pairing-based wrapper around the proof.
+Aspis is a private payment system for Solana, built as a shielded pool. Tokens are deposited into a shared pool, and from then on they can be paid or withdrawn without revealing which funds were spent, how much moved or who received it. A payment is authorised by a zero-knowledge proof generated on the user's device, a Circle STARK over the Mersenne field M31 (p = 2^31 − 1), and a Solana program verifies that proof natively in a single transaction. The proof is 55,815 bytes, and verifying it uses about 1.27 million of the 1.4 million compute units a transaction is allowed. The proof system is transparent and relies only on hash functions, which are SHA-256 for the transcript and the Merkle trees and Poseidon2 over M31 inside the statement. There is no trusted setup and no pairing-based wrapper around the proof.
 
 The security analysis is machine-checked in Lean 4, in a build of about seven thousand modules on top of Mathlib. Knowledge soundness is proved at 100 bits of classical security in the random-oracle model. An adversary that makes Q hash queries and adaptively submits k proofs gets a payment accepted, without an extractor recovering a valid spend from its queries, with probability at most (Q + k)/2^100, and the bound uses no proof-of-work. The zero-knowledge bound is proved at the same level. A distinguisher that makes Q hash queries separates a real payment's published data from simulated data with advantage at most (Q + 1)/2^100. That bound covers the prover's whole retry loop, and its hypotheses have been checked in Lean against the trace of a real payment.
 
 The pool program that holds the funds is translated from Rust into Lean with Charon and Aeneas and has custody theorems of its own. Completeness is partly proved, and the refinement proofs that tie the verifier's and prover's Rust to their Lean models are in progress. The sections below go through a payment step by step and then through each theorem, with the exact bounds.
 
-## What happens when you pay
+## How a payment works
 
-You start with a deposit. A deposit is an ordinary Solana transaction that moves your tokens into the pool, and in return the pool records a note for you. A note is a private record of how many tokens it is worth and which key owns it. The pool does not store the note itself. It stores a commitment, which is a hash of the note, and the hash pins down what the note says without showing it to anyone. Deposits and withdrawals are public, so anyone can see how much went in and how much came out, and everything between the two is hidden.
+A user starts with a deposit. A deposit is an ordinary Solana transaction that transfers tokens into the pool, and in return the pool records a note for the user. A note is a private record that states how many tokens it is worth and which key owns it. The pool does not store the note itself. It stores a commitment, which is a hash of the note. Nobody can work out a note from its hash, and nobody can later claim that the hash belongs to a different note. Deposits and withdrawals are public, so anyone can see how much went in and how much came out, and everything between the two is hidden.
 
-To pay someone, your wallet picks one of your notes and makes a proof about it. The proof shows four things without revealing the note. The note is in the pool, you hold its key, it has not been spent already, and the amounts add up, meaning the note is worth exactly the payment plus the fee plus your change. Making the proof takes about sixteen seconds in a browser.
+To make a payment, the wallet selects one of the user's notes and computes a proof about it. The proof establishes four things without revealing the note. The note is in the pool, the user holds its key, the note has not been spent already, and value is conserved, which means the note is worth exactly the payment plus the fee plus the change. Computing the proof takes about sixteen seconds in a browser.
 
-Your wallet does not send the payment to Solana itself. It gives the proof to a relayer, and the relayer sends it and pays the Solana fees. This keeps your own Solana account off the payment, so your account never appears and never signs anything. The relayer charges a fee for the service, in the token you are paying with. The verifier hashes the fee, the account it is paid to, the amount and the recipient together with the rest of the payment's details, and that hash chooses the random checks the proof has to pass. If a relayer changes any of them, the checks change and the proof it holds was not made to pass them. The section on copied proofs below gives the numbers and says how much of this argument is machine-checked. A relayer can also refuse to send your payment, and then you use a different one.
+The wallet does not send the payment to Solana itself. It sends the proof to a relayer, and the relayer submits every transaction and pays the Solana fees. Because the relayer sends every transaction, the user's own Solana account does not appear on the payment and signs nothing. The relayer charges a fee for the service, in the token being paid. The verifier hashes the fee, the account it is paid to, the amount and the recipient together with the other details of the payment, and it uses that hash to choose the random checks the proof must pass. If a relayer changed any of those values, the verifier would choose different checks, and the proof was not computed to pass those. The section on copied proofs below gives the numbers and says how much of this argument is machine-checked. A relayer can refuse to send a payment, and in that case the wallet sends it through a different relayer.
 
-The proof is 55,815 bytes, which is too big for one Solana transaction, so the relayer first uploads it to a temporary account in fifteen pieces. One transaction then does everything that matters. The verifier program checks the proof, which uses about 1.27 million of the 1.4 million compute units Solana allows a transaction, and in the same transaction the pool does four things.
+The proof is 55,815 bytes, which is more than one Solana transaction can hold, so the relayer first uploads it to a temporary account in fifteen pieces. One transaction then verifies the proof and settles the payment. The verifier program uses about 1.27 million of the 1.4 million compute units that Solana allows a transaction, and in the same transaction the pool performs four actions.
 
-- It records the nullifier of the note you spent. Every note has a nullifier, a serial number that is revealed only when the note is spent and that does not say which note it belongs to. The pool refuses a nullifier it has seen before, so no note can be spent twice.
-- It adds two new notes, one for the person you paid and one for your change.
-- It pays the relayer its fee out of the note you spent.
-- For a withdrawal, it sends the tokens out of the pool.
+- It records the nullifier of the spent note. A nullifier is a serial number derived from a note and its key. It stays secret until the note is spent, and it does not reveal which note it belongs to. The pool rejects a payment whose nullifier it has already recorded, so no note can be spent twice.
+- It creates two new notes, one for the recipient and one for the change.
+- It pays the relayer its fee out of the spent note.
+- For a withdrawal, it transfers the tokens out of the pool.
 
-Either all of this happens or none of it does. The person you paid has to learn about their new note, so the note is sent to them in the same transaction as an encrypted message that only their key can open. A hash of that message is part of what the proof covers, so nobody can swap in a different message on the way. From start to finish a payment is nineteen transactions, and the relayer sends all of them.
+Settlement is atomic, which means the transaction performs all of these actions or none of them. The same transaction delivers the recipient's note to them as a message encrypted with X25519, which only the recipient's key can decrypt. A hash of that message is one of the values the proof covers, so nobody can substitute a different message on the way. A complete payment is nineteen transactions, and the relayer sends all of them.
 
 ### Why a Circle STARK over M31
 
-The proof system was chosen so that the check fits in one transaction. A STARK does its arithmetic in a finite field, and the cost of checking a proof depends on how cheap that arithmetic is. In M31 a number fits in a single machine word and reduces with a shift and an add, which is what brings the verifier inside Solana's compute limit.
+The proof system was chosen so that the check fits in one transaction. A STARK does its arithmetic in a finite field, and the cost of checking a proof depends on how cheap that arithmetic is. In M31 a number fits in a single machine word and is reduced with a shift and an add, so each operation is cheap and the verifier uses fewer compute units than Solana allows one transaction.
 
 M31 has one drawback. A STARK needs large sets of points whose size is a power of two, and the ordinary multiplicative structure of M31 does not provide them. The circle x^2 + y^2 = 1 over M31 has exactly 2^31 points, so Aspis takes its points from the circle, and that is what the name Circle STARK refers to. A field of two billion elements is also too small for the verifier's random challenges, because a cheating prover could guess them, so the challenges are drawn from larger fields built on top of M31, with about 2^124 and 2^248 elements.
 
@@ -49,13 +49,13 @@ The figure does not rely on proof-of-work. Some systems reach their security lev
 
 ### Nobody learns what you paid
 
-A payment puts a proof on chain along with a few other values, and the privacy question is whether any of that tells an observer something about your note, the amount or the recipient.
+A payment publishes a proof and a few other values on chain, and the privacy question is whether any of that data tells an observer something about the note, the amount or the recipient.
 
 The theorem answers with a comparison. Lean constructs a simulation of the data a payment publishes, and then shows that an observer cannot tell a real payment's data from the simulated data, except by a very small margin. The observer is limited only by hashing. It makes Q1 hash queries before the payment appears and Q2 afterwards, and the margin, which cryptographers call the observer's advantage, is at most
 
     Q1/2^186 + (Q2 + 1,256)/2^159 + 2^-108 + 2^-200 + 56/2^190
 
-This is always below (Q1 + Q2 + 1)/2^100, and for an observer who computes no hashes it is about 2^-108. In plain language, looking at a real payment tells you almost exactly as much as looking at the simulation. Each hash you compute improves your odds of telling them apart by at most one part in 2^100, so a billion billion hashes would give you an edge of less than one in a trillion.
+This is always below (Q1 + Q2 + 1)/2^100, and for an observer who computes no hashes it is about 2^-108. In plain language, an observer learns almost exactly as much from a real payment as from the simulation. Each hash query improves the observer's advantage by at most one part in 2^100, so a billion billion hash queries would give an advantage of less than one in a trillion.
 
 Each part of the formula has a simple meaning. The first two parts are the chance that the observer guesses one of the prover's hidden values by hashing. The third is the chance that a random challenge lands on a degenerate value. The fourth is the chance that two unrelated hash inputs collide by accident, and the fifth is the chance that two of the wallet's keys coincide.
 
@@ -75,7 +75,7 @@ In testing, more than four hundred honest proofs have been made and verified, an
 
 The pool program holds the tokens. It is written in Rust, and two tools called Charon and Aeneas translate that Rust into Lean, so the theorems about the pool are theorems about the code that runs.
 
-Over any sequence of pool transactions, tokens leave the pool's vault only through payments that the pool itself records. In numbers, what the vault held at the start plus everything deposited is never more than what it holds at the end plus everything it paid out. Each kind of instruction, run once, is also proved to move exactly the amounts it says it moves.
+Over any sequence of pool transactions, tokens leave the pool's vault only through payments that the pool itself records. In numbers, what the vault held at the start plus everything deposited is never more than what it holds at the end plus everything it paid out. Each kind of instruction is also proved, for a single execution, to transfer exactly the amounts it specifies.
 
 These theorems assume that the Solana and Rust library functions the pool calls behave as documented. The case of withdrawals within a sequence of transactions is still being finished.
 
