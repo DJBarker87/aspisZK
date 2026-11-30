@@ -45,7 +45,7 @@ theorem query_slots_property (Good : Block33 × Nat → Prop) (blocks : TRFootpr
     · exact blocks.salt1 _ (by omega)
     · exact blocks.salt2 _ (by omega)
     · exact blocks.saltFold _ (by omega)
-  · exact path_slots_property Good .prefixTranscript 0 pos blocks.c1 hp q hq
+  · exact path_slots_property Good .prefixTranscript 0 pos (by simpa only [Nat.zero_add] using blocks.c1) hp q hq
   · exact path_slots_property Good .prefixTranscript (2*2^18+6) pos blocks.c2 hp q hq
   · exact path_slots_property Good .opening (10+2*2^18) (pos/4) blocks.folded (by omega) q hq
 
@@ -57,7 +57,7 @@ theorem query_parent_slots_property (Good : Block33 × Nat → Prop) (blocks : T
   intro q hq
   rcases List.mem_append.mp hq with hq | hq
   · rcases List.mem_append.mp hq with hq | hq
-    · exact parent_slots_property Good .prefixTranscript 0 pos blocks.c1 hp q hq
+    · exact parent_slots_property Good .prefixTranscript 0 pos (by simpa only [Nat.zero_add] using blocks.c1) hp q hq
     · exact parent_slots_property Good .prefixTranscript (2*2^18+6) pos blocks.c2 hp q hq
   · exact parent_slots_property Good .opening (10+2*2^18) (pos/4) blocks.folded (by omega) q hq
 
