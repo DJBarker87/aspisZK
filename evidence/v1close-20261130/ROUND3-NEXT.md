@@ -8,11 +8,13 @@ showing that reconstruction agrees.
 
 New V1PrefixCoverage isolates all prefixTranscript coordinates under entry,
 precheck, pivot-not-inactive and helper balance. Its intermediate
-HelperReachable condition is intended to be discharged by the installed
-helper/padding theorems, not added to the headline. It covers BOTH full trees
+HelperReachable condition IS discharged by installed_helperReachable using
+existing helper/padding theorems; it is not added to the headline. It covers BOTH full trees
 and the 15 semantic rows, not arithmetic/opening or salts/source heads.
 
-Useful existing route for actual consistent-prefix existence:
+The actual consistent-prefix route below is NOW COMPILED in
+V1ConsistentHelper and V1EnteredPrefix (j102/j103). Reuse it; begin with
+prefixMaterial4 identification and later arithmetic/opening extension:
 - ComposeCheckZeroSafePrelude.exists_safe_source_accepted_prelude supplies an
   actual source Hash, accepted prelude and zero expansion answers.
 - ComposeCheckZeroSuffixOracle.exists_two_draw_oracle supplies both arbitrary
@@ -21,11 +23,11 @@ Useful existing route for actual consistent-prefix existence:
 - ComposeCheckZeroPrefixLengths.programmed_prelude_unchanged and
   ComposeCheckZeroC1Lengths.programmed_c1_unchanged preserve prelude and C1
   exactly under such programming. These carry explicit public length 33/39
-  exclusions; derive those from the published public-input guard (divisibility
-  by four), rather than adding a new premise.
+  exclusions; these were derived from the published public-input guard (divisibility
+  by four), without a new premise.
 - The programming theorem currently states equality off the six addresses;
-  derive its length-based unchanged condition from the existing semantic and
-  phase address length lemmas.
+  two_draw_address_lengths and two_draws_preserving_long now derive the
+  length-based unchanged condition from semantic and phase length lemmas.
 - prefixMaterial4 identification in CausalPrefixRecovery9 is available for
   genuine eval H executions; thus the above path avoids the PPath consistency
   gap. Then material-degree/cube-clear premises supply the ten boundary and

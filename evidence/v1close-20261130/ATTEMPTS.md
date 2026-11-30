@@ -194,3 +194,23 @@ factorization rewrite was redundant because the target was already
 (1-failure) * sum_x sum_i (...) = (1-failure) * sum_i (...).
 Removed only that rewrite; j097 retries the isolated scalar core and its
 consumer. No probability normalization or coverage hypothesis is added.
+
+
+j097 successfully compiled the isolated scalar expectation core and its attempt-law
+consumer, wall 9.97 seconds. j096 compiled installed helper reachability, and
+j098 compiled installed prefix coverage with HelperReachable discharged. j099
+compiled public-field constant normalization, and j100 compiled the generic
+always-refusing branch. Their exact measurements and source hashes are in LEDGER.
+
+j101 V1ConsistentHelper: the isolated address-length census used an ambiguous
+frameAddress name (Fixed versus Repaired). No semantic preservation premise
+changed. Qualified AspisRR.Repaired.frameAddress; j102 passed in 7.41 seconds.
+j103 then connected public entry to an actual consistent accepted prelude and
+successful semantic prefix in 4.27 seconds. These are helper-boundary results,
+not whole-attempt arithmetic/opening reachability.
+
+j104 V1Round3Axioms passed, wall 7.29 seconds, peak RSS 4836628 KiB, swap zero.
+All 20 audited new declarations use only standard axioms. All 52 current
+source files match successful receipts. Round 3 used 24 invocations (12 success,
+12 failure); cumulative 103 (52 success, 51 failure). No unchanged successful
+compile or full regression was repeated. The next unused label is j105.
