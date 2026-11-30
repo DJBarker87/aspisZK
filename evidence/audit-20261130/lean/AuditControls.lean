@@ -100,6 +100,7 @@ theorem retry_rejected_by_T1 (pub : (↥(∅ : Finset Unit) → Bool) → Bool �
   simp [SameLaw, retryFamily, retries_visible, fresh, mass_uniform_average, average_const] at a b
   linarith
 
+#print axioms leakPublish_reveals
 #print axioms no_public_only_serializer
 #print axioms headline_accepts_leak
 #print axioms clear_rejected_by_T1

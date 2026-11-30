@@ -4,6 +4,7 @@ import csv,hashlib,json,os,pathlib,re,subprocess,sys
 E=pathlib.Path(__file__).resolve().parents[1];root=E.parents[1]
 revisions=['e5f4584e4fe','e5f4584e4fe','da7eaab37e9','f4bbe113d63','f4bbe113d63','92f3b5df22a','92f3b5df22a','fe3498bd819','bd51f41e52f','e82aa6b9cb7']
 if len(sys.argv)>1: revisions += [sys.argv[1]]*7
+revisions += sys.argv[2:]
 remote='''import pathlib,json
 w=pathlib.Path.home()/'project-offloads/codex-pv-audit'
 out={}

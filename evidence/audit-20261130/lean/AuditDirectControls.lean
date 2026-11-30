@@ -29,12 +29,12 @@ def publishedBit : Observation31 (Bool × List (Bytes × State)) → Option Bool
   | _ => none
 
 theorem native_publication_leaks {C D : Type} (s : PVSim.Causal.CallInputs21 C D)
-    (H : AspisV8R19.MemoizedProgramLaw.Hash) (trace : Trace62)
+    (H : Bytes → State) (trace : Trace62)
     (store : PVSim.Prelude.Store) (k : Nat) (p : PVSim.Causal.Publication)
     (hk : k < PTOP.CallLawPivot.K) (secret : Bool) :
     publishedBit (nativeEmitX62 s (leakPublish secret) H
       (trace, ⟨store, .published k p, []⟩)) = some secret := by
-  simp only [nativeEmitX62, hk, dif_pos, publishedBit, leakPublish]
+  simp only [nativeEmitX62, hk, dite_eq_left, publishedBit, leakPublish]
 
 #print axioms constant_mask_prover_rejected
 #print axioms native_publication_leaks
