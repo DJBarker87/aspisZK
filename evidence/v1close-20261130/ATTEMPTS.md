@@ -32,3 +32,8 @@ variant/store and overwritten coins. j027 isolated material33_encoder_congr
 successfully but congr descended into the prelude's concrete continuation and
 hit elaborator recursion. Replace generic congr with congrArg on the symbolic
 bind function, and add the missing Bytes namespace. No bound or cap increase.
+
+j028: explicit bind congruence removes the recursion problem. Residual is
+material33 congruence under a let context and a match on some ns; close it
+using simp only with the already isolated symbolic material theorem. The
+prefix-recovery lemmas elaborate but are not accepted until the import is clean.

@@ -1,6 +1,6 @@
-A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public residual; C two-witness and simulator theorems residual; D fixed-payment full-publication instance restated, controls rejected 2 of 2 at shared-protocol binding (B/C integration residual); E 4428-module manifest, clean replay pending; compiles used 24/300; tip: final Lean-source revision 1461ae55f36; this report and manifest are the following committed milestone (resolve branch HEAD).
+A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public residual; C two-witness and simulator theorems residual; D fixed-payment full-publication instance restated, controls rejected 2 of 2 at shared-protocol binding (B/C integration residual); E 4428-module manifest, clean replay pending; compiles used 28/300; tip: round 1 in progress; normalization compiled at 75850d75b89; latest source at branch HEAD.
 
-V1 remains open. This is a committed continuation, not a landing claim. All thirteen current authored Lean files compile, and the combined axioms audit succeeds. The unfinished semantic step is equality of the comparison law across private witnesses, including its role-index readers and observer-carrier transport. No theorem named baseline_public, privacy_one_spend_simulated or privacy_one_spend_two_witness has been declared without proof. CONTINUE.md gives the exact next obligations and available compiled components.
+V1 remains open. This is a committed continuation, not a landing claim. The thirteen previous Lean files and new V1NormalizeData compile. V1WitnessPrelude is under focused repair; V1WitnessSuffix has not yet compiled. The prior combined axioms audit is reused, with successful new declarations recorded in AXIOMS.tsv. The unfinished semantic step is equality of the comparison law across private witnesses, including its role-index readers and observer-carrier transport. No theorem named baseline_public, privacy_one_spend_simulated or privacy_one_spend_two_witness has been declared without proof. CONTINUE.md gives the exact next obligations and available compiled components.
 
 A — definition-first result
 
@@ -70,3 +70,11 @@ j017 hit Lean's kernel memory guard while checking a concrete subtype injectivit
 No selected source, emission, program, wallet or key was changed. No push or full regression occurred. All work is in evidence/v1close-20261130/. The external V1CLOSE-RESULT.md is a byte-for-byte mirror. Continuation is for context length with a committed, compiled state and exact remaining semantic goals; this is not a six-attempt blocker or a request for a lead ruling.
 
 Measured across all attempts: peak RSS 5,120,584 KiB; total reported swap 0.
+
+Round 1 progress: j026 compiles V1NormalizeData's exact equality of the
+labelled guarded tree and native source after resetting raw attempt variant,
+raw starting store and original coins (then applying withCoins50). These fields
+are not needed in a public witness-universe builder. The next focused target
+is byte-witness erasure, retaining the pre columns as the actual private input.
+No manifest replay or prior successful file was rerun. j025, j027 and j028
+are local proof/elaboration failures, recorded in ATTEMPTS.md.

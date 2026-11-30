@@ -33,7 +33,7 @@ theorem prelude33_encoder_congr (a : Nat) (e0 e1 : Encoder480) (w0 w1 : Witness)
     funext bv
     cases reserve (answerAt pv 0) sec.nonce st with
     | none => rfl
-    | some ns => rw [material33_encoder_congr a e0 e1 w0 w1 he]
+    | some ns => simp only [material33_encoder_congr a e0 e1 w0 w1 he]
 
 theorem preludeCode_encoder_congr (e0 e1 : Encoder480) (w0 w1 : Witness)
     (he : eraseEncoder e0 w0 = eraseEncoder e1 w1)
