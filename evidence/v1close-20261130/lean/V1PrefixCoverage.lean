@@ -48,6 +48,7 @@ theorem prefix_coverage_of_helper {C D : Type} (s : CallInputs21 C D) (store : S
     lambda chi raw hs hh hpad' hlen hsum
   intro i hi
   have hm := mark_roles44 0 .prefixTranscript hout 0 i hi
+  simp only [Nat.zero_add] at hm
   have ha : (0,Block33.prefixTranscript,i) ∈ roleSet33
       (afterPrelude33 0 d s.publicInput s.history s.helper pad
         (backbone21 s).encodeC2 (backbone21 s).maskSum (backbone21 s).arith4 (backbone21 s).arith5

@@ -172,3 +172,25 @@ result. A read-only admitted 2G metadata check found the cached sampler,
 sparsity and witness objects present (425320, 136544 and 113624 bytes);
 V1FieldCard is 23976 bytes. No cache copied, rebuilt or deleted. j089 tests
 the isolated sampled core; the dependent file waits for that result.
+
+j088 successfully compiled the complete symbolic semantic/prefix path, wall
+103.45 seconds, peak 4403832 KiB, swap 0. Standard axioms only. It is reused.
+
+j089 V1SampledHelper timed out at 120.05 seconds with no output (712836 KiB,
+swap 0). Missing output alone does not identify import versus elaboration.
+Isolated the sampler import as V1SamplerImport: j090 succeeded in 7.62 seconds.
+Changed the pure sampled core to keep helperClear23, canonicalRep22 and
+challengeState opaque and replace simpa with explicit sampling/Equiv rewrites;
+reduced the heartbeat limit. j092's mathematical core elaborated with standard
+axioms, but its temporary stdout-flush diagnostic mixed BaseIO with IO. Removed
+the diagnostic. j094 compiled the final core in 6.55 seconds. No unchanged
+memory/time-limited job or enlarged resource cap was used.
+
+j091 V1AttemptExpectation: expect_average passed. The pure mixture sum had a
+scalar between the outer and inner sums, so sum_comm did not match. j093 tried
+distributing that scalar, but still left it between the sums. j095 instead
+retained the outer factor and distributed the test multiplication; its extra
+factorization rewrite was redundant because the target was already
+(1-failure) * sum_x sum_i (...) = (1-failure) * sum_i (...).
+Removed only that rewrite; j097 retries the isolated scalar core and its
+consumer. No probability normalization or coverage hypothesis is added.
