@@ -14,7 +14,7 @@ set_option maxHeartbeats 800000
 set_option maxRecDepth 8192
 
 /-- The exported cell at column i and physical row r. -/
-noncomputable def cell (i r : Nat) : Nat := (PTOP.Satisfier.Payment.columns.getD i []).getD r 0
+@[irreducible] noncomputable def cell (i r : Nat) : Nat := (PTOP.Satisfier.Payment.columns.getD i []).getD r 0
 
 theorem val_bank (i r : Nat) (hi : i < 16) (hr : r < 1024) :
     (I2.bankWord9 bankCompilation i r).val = cell i r := bank_cells i r hi hr
@@ -23,6 +23,7 @@ theorem abs_bank (i r : Nat) (hi : i < 16) (hr : r < 1024) :
     absM31 (I2.bankWord9 bankCompilation i r) = ((cell i r : Nat) : M31Exact) := by
   change ((I2.bankWord9 bankCompilation i r).val : M31Exact) = _
   rw [val_bank i r hi hr]
+#print axioms abs_bank
 
 theorem bank_eq (i r : Nat) (hi : i < 16) (hr : r < 1024) (y : Std.U32) (h : cell i r = y.val) :
     I2.bankWord9 bankCompilation i r = y :=
@@ -36,6 +37,7 @@ theorem bank_eq_bank (i r j s : Nat) (hi : i < 16) (hr : r < 1024) (hj : j < 16)
 
 theorem cons_nat : cell 0 1014 = cell 1 1014 + cell 2 1014 ∧ cell 0 1015 = cell 1 1015 := by
   decide +kernel
+#print axioms cons_nat
 
 theorem cons_fact :
     absM31 (I2.bankWord9 bankCompilation 0 1014) - absM31 (I2.bankWord9 bankCompilation 1 1014) -
@@ -51,6 +53,7 @@ theorem cons_fact :
 
 theorem asset_nat : cell 1 44 = 77 ∧ cell 1 508 = 77 ∧ cell 1 460 = 77 := by
   decide +kernel
+#print axioms asset_nat
 
 theorem asset_fact : I2.AssetBank26 bankCompilation true PTOP.Satisfier.Payment.semanticPublic.asset_id := by
   have ha : PTOP.Satisfier.Payment.semanticPublic.asset_id = 77#u32 := rfl
@@ -78,6 +81,7 @@ theorem occ_nat : OccRow27 (fun j => cell j 1017) ∧ (cell 10 1017 = 0 ∨ cell
     OccRow27 (fun j => cell j 1018) ∧ cell 0 1018 = 1 := by
   unfold OccRow27
   decide +kernel
+#print axioms occ_nat
 
 theorem occ_fact : OccBank27 bankCompilation true := by
   obtain ⟨o1, o2, o3, o4⟩ := occ_nat
@@ -98,14 +102,16 @@ theorem range_nat (j : Nat) (hj : j < 3) :
       (∑ i ∈ Finset.range 10, cell i (1008 + ((2*j) ^^^ 12)) * 2^i) * 2^20 ∧
     cell 10 (1008 + (2*j+1)) = 0 ∧ cell 10 (1008 + ((2*j) ^^^ 12)) = 0 := by
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  interval_cases j <;> decide +kernel
+  rcases (show j = 0 ∨ j = 1 ∨ j = 2 by omega) with rfl | rfl | rfl <;> decide +kernel
+#print axioms range_nat
 
 theorem bool_sq (x : Nat) (h : x ≤ 1) : ((x : M31Exact)) * (x : M31Exact) - (x : M31Exact) = 0 := by
-  interval_cases x <;> simp
+  rcases (show x = 0 ∨ x = 1 by omega) with rfl | rfl <;> simp
 
 theorem range_fact (j : Nat) (hj : j < 3) : I2.ValueRangeRows22 bankCompilation j := by
   obtain ⟨b0, b1, b2, rec, z1, z2⟩ := range_nat j hj
-  have x12 : (2*j) ^^^ 12 < 16 := by interval_cases j <;> decide
+  have x12 : (2*j) ^^^ 12 < 16 := by
+    rcases (show j = 0 ∨ j = 1 ∨ j = 2 by omega) with rfl | rfl | rfl <;> decide
   have ab : ∀ i r, i < 16 → r < 1024 → absM31 (I2.bankWord9 bankCompilation i r) = ((cell i r : Nat) : M31Exact) :=
     abs_bank
   refine ⟨fun i hi => ?_, fun i hi => ?_, fun i hi => ?_, ?_, ?_, ?_⟩
@@ -131,6 +137,7 @@ theorem path_nat : ∀ l, l < 24 →
       cell (8 + k) (912 + I2.pathRow l + 1) = cell (1 + k) (912 + I2.pathRow l)) := by
   unfold I2.pathRow
   decide +kernel
+#print axioms path_nat
 
 theorem path_fact : I2.PathBank26 bankCompilation := by
   intro l hl
@@ -195,6 +202,7 @@ theorem node_kind_range (std : I2.StdRangeInclusiveContains) (h : Usize)
 theorem node_nat : ∀ n, n < 57 → ((4 ≤ n ∧ n ≤ 24) ∨ (33 ≤ n ∧ n ≤ 56)) →
     (∀ k, k < 8 → cell k (16 * n) = 0) ∧ (∀ k, k < 16 → 8 ≤ k → cell k (16 * n + 12) = 0) := by
   decide +kernel
+#print axioms node_nat
 
 theorem nz_fact (std : I2.StdRangeInclusiveContains) : I2.NodeZeroRows25 bankCompilation := by
   intro n hn hk
