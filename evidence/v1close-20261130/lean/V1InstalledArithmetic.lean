@@ -53,7 +53,7 @@ theorem installed_arithmetic_success (pc : PC50) (store : Store)
     (installed_clear_terminal pivot g base layout words tower ext pre index variant terminal data
       publicInput history domain queryPoint foldPoint early trace guard weights evaluation pc facts)
     _ alpha length pass
-  exact c2width52 pivot g base layout words tower (R52 base words tower) ext pre index variant terminal
+  exact c2width52 pivot g base layout words tower (canonicalRep22 base words tower) ext pre index variant terminal
     data publicInput history domain queryPoint foldPoint early trace guard weights evaluation
 end Installed
 

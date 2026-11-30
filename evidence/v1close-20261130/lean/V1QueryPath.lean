@@ -19,7 +19,7 @@ theorem pairs_cons_path (n L : Nat) (s v u : State) (ps : List Pair5)
   unfold pairsCode5
   apply PPath.ask
   apply PPath.ask
-  simpa only [Nat.add_zero] using PPath_bind44 tail (PPath.done (⟨s,u,v⟩::ps))
+  simpa only [Nat.add_zero] using PPath_bind44 (f := fun ps => .done (⟨s,u,v⟩::ps)) tail (PPath.done (⟨s,u,v⟩::ps))
 
 /-- The native scanner has a full successful answer path from EVERY state
 and payload. This proves syntactic occurrence coverage, not Hash consistency. -/
@@ -41,7 +41,7 @@ theorem query_success_path (s : State) (payload : Bytes) :
   refine ⟨q,?_,?_⟩
   · unfold queryCode5
     apply PPath.ask
-    simpa only [Nat.add_zero] using PPath_bind44 hp (PPath.done q)
+    simpa only [Nat.add_zero] using PPath_bind44 (f := fun ps => .done (⟨s,payload,0,ps⟩ : QueryReceipt5)) hp (PPath.done q)
   · obtain ⟨qs,hq⟩ := scanPairs_wide_success68 0 (by norm_num) p0 p1 p2 ps 0 rfl rfl rfl
     exact ⟨qs,0,hq⟩
 
