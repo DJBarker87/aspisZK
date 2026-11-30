@@ -29,6 +29,6 @@ for label,r in sorted(result.items()):
 with (E/'LEDGER.tsv').open('w') as f:
  w=csv.DictWriter(f,fieldnames=list(rows[0]),delimiter='\t',lineterminator='\n');w.writeheader();w.writerows(rows)
 with (E/'AXIOMS.tsv').open('w') as f:
- w=csv.writer(f,delimiter='\t',lineterminator='\n');w.writerow(['declaration','successful_run','axioms'])
+ w=csv.writer(f,delimiter='\t',lineterminator='\n',quoting=csv.QUOTE_ALL);w.writerow(['declaration','successful_run','axioms'])
  for n,(label,ax) in sorted(axioms.items()):w.writerow([n,label,ax])
 print('Summary receipts:',len(rows),'successful axiom sets:',len(axioms))

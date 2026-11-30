@@ -1,21 +1,72 @@
-A: law reads a private field yes (secret-capturing arith4.extraMaskOk; unrestricted interface); B baseline_public residual (public components and universe carriers proved); C two-witness/simulator residual (numerical core proved); D fixed-payment full-publication instance restated, binding controls rejected 2 of 2 (B/C integration residual); E source manifest prepared, clean replay pending; compiles used 23/300; tip: this milestone, last compiled source 346d1cc3288.
+A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public residual; C two-witness and simulator theorems residual; D fixed-payment full-publication instance restated, controls rejected 2 of 2 at shared-protocol binding (B/C integration residual); E 4428-module manifest, clean replay pending; compiles used 24/300; tip: final Lean-source revision 1461ae55f36; this report and manifest are the following committed milestone (resolve branch HEAD).
 
-Definition-first dependency decision is in DEPENDENCY.md. No claim of closure. The field sampler is witness-free once its inputs are fixed, but call-dependent role-cover readers remain. The arbitrary guard and publication controls already accepted by the audit must be excluded by a single fixed protocol binding, not declared public after the fact.
+V1 remains open. This is a committed continuation, not a landing claim. All thirteen current authored Lean files compile, and the combined axioms audit succeeds. The unfinished semantic step is equality of the comparison law across private witnesses, including its role-index readers and observer-carrier transport. No theorem named baseline_public, privacy_one_spend_simulated or privacy_one_spend_two_witness has been declared without proof. CONTINUE.md gives the exact next obligations and available compiled components.
 
-Next: compile the smallest symbolic surviving-read lemmas, define PublicView and prove the environment factorization, then attack the role-cover dependency. Full-publication instance restatement and fixed-control rejection can proceed independently of that remaining equality.
+A — definition-first result
 
-A compiled: V1Dependency (j001) exit 0, 9.00 seconds, 4,322,528 KiB peak RSS, swap 0. The pure surviving-read lemmas use only propext, Classical.choice, Quot.sound; render lemmas use no axioms. Full names will be printed in the final audit. Dependency decision was committed before this compile.
+DEPENDENCY.md was written and committed before the first compile. The accepted secret guard is read through s.arith4.extraMaskOk by sourceGates32/gates42 and changes render32's refusal/publication branch. V1Dependency proves this read and its survival in the pure rendering core. This refutes the unrestricted interface's public-only description; it does not assert that Payment.earlyGuard reads pre. The other audit control closes publish0 over a bit; publish0 is an external argument, not a call-record field.
 
-Development LEAN_PATH: lane objects, audit lane objects, unified-20261126/objects, toolchain package roots under the pinned native Lean library, then x20/aeneas-objs. No cross-branch objects used. Compilation uses lake env lean -j1 -M5000 -DElab.async=false, a 120-second limit, and admitted MemoryHigh=5G/MemoryMax=6G/MemorySwapMax=0 scope. These cached focused compiles are development evidence; E remains the clean source replay obligation.
+No direct private pre-column read occurs inside the field sampler itself. However, issued42/joint42/publishX read tape coordinates using indexCover33 (guarded33 s store). That cover is derived from the source call. V1RoleCover proves that absent/present coverage changes tcReader40 even on a constant tape. The pure control is not a fixed-Aspis execution. Neither carrying an argument unused nor a type-level occurrence is being counted as a demonstrated payment leak.
 
-B partial: V1PublicView compiled in j003 (exit 0, 7.30 seconds, 4,381,824 KiB, swap 0). PublicView has only publicInput, variant, and named walletLocal availability/store/history. environment_public proves exact factorization of env42 for each of the eight attempts through this view and freshly supplied coins/digest. All six printed lemmas use only propext, Classical.choice, Quot.sound. baseline_public remains open, specifically the live role-cover readers and the common oracle/observation carrier transport.
+B — compiled public components; residual simulator
 
-C partial: V1TwoWitnessCore compiles the triangle inequality for a genuinely common baseline and the doubled 100-bit expression (j006). These are not the requested privacy_one_spend_two_witness or privacy_one_spend_simulated theorems. Their probability/carrier/public-dependency hypotheses have not been discharged.
+* V1PublicView.PublicView contains publicInput, variant, and a separately named WalletLocalState containing availability, starting store and history. No witness bytes, pre columns, private coins, arithmetic callbacks or role covers are included. WalletLocalState is not on-chain public data.
+* environment_public proves that every one of the eight baseline environments factors exactly through that view, fresh simulator coins and a supplied public digest. It includes the complete threaded reservation store, not merely the first attempt.
+* V1PublicOutputs.gates42_public factors the gates through fixed guard functions and an explicit reader. issued42_public and publishX_public isolate their public cores and supplied readers.
+* V1PublicCarriers defines address/observation unions over an entire finite witness universe generated by a fixed build function of PublicView; the selected witness is absent from the carrier arguments. Inclusion preserves values, is injective, and has common anchors for a public-preserving builder. This mirrors the ms-carriers construction with recorded provenance. The actual I52 builder, normalization and observer-law transport are not yet instantiated.
 
-D partial: V1FixedControls compiles both accepted audit controls against explicit shared-function bindings (j010). A single earlyGuard cannot equal both auditEarly false and true; a single publication function cannot equal both leakPublish false and true. Equal PublicView alone does not exclude the guard control, as equal_view_does_not_fix_guard proves. These bindings must be integrated into the eventual B/C statement; counting them as closure now would be incorrect.
+The remaining baseline_public target cannot be discharged by putting the cover or callbacks into PublicView. It needs the reader-law/coverage proof for the installed fixed protocol, then transport of baselineInput62 and the two-phase observer onto the common carrier. simLaw remains to be defined once that public kernel is fixed. A single fixed wallet law is also needed; separately satisfying the min-entropy/product premise does not identify two nonce distributions.
 
-D full publication attempt: a lossless finite encoding of the fixed payment real/model supports is being checked. It retains all Publication fields but its support is call-dependent; it is solely a fixed-payment restatement and cannot serve as the PublicView-only carrier. Two local dependent-image proof failures and a namespace failure are recorded in ATTEMPTS.md; no failed axiom audit is counted as evidence.
+C — numerical core only
 
-D update: V1FullPublication compiles (j014), including lossless real/model publication decoding and real_payment_full_privacy_100 with publish0 fixed to fullPublish. All Publication fields are retained, not Unit. The carrier is explicitly the finite support of the fixed payment and model; it does not establish a uniform public-only carrier. The existing baseline remains the comparison law. Axioms are recorded in AXIOMS.tsv.
+V1TwoWitnessCore.two_witness_acceptance_triangle proves |r0-r1|≤2*eps from |r0-b|≤eps and |r1-b|≤eps for one common b. two_witness_acceptance_100 derives the doubled (Q1+Q2+1)/2^100 bound under 8*epsPole≤2^-109+2^-137. These numerical lemmas are not the requested privacy statements. No common-baseline equality, second-witness premise discharge, or arbitrary common-carrier observer result is hidden in them.
 
-B update: V1RoleCover compiles (j015). Two one-node-or-less symbolic programs with the same supplied constant tape give different tcReader40 answers when an arithmetic role is absent/present. This is a pure decoder control, not a claim of a fixed Aspis execution. It proves that ignoring the cover argument as unused is invalid.
+D — fixed payment, full publication, controls
+
+V1FullPublication.real_payment_full_privacy and real_payment_full_privacy_100 fix Native.g, Payment.terminal, all three Payment guards, geometry, allocation model, wallet law and the fixed call. They retain the entire semantic Publication via fullPublish, rather than Unit. fullPublish_decode, real_publication_decodes, model_publication_decodes and V1NativeFullPublication.native_publication_decodes prove recovery of every field on the corresponding support. No existence of a publishing run is assumed silently.
+
+This finite support is deliberately the support of the FIXED payment and its staged model. It is call-dependent and is not offered as B's public-only carrier. The comparison remains baselineInput62. FIXED-PROTOCOL.md cites each pinned definition and states this limitation. HYPOTHESES.md reproduces all twenty premises in full and identifies their model discharges and runtime limitations. The three explicit platform/library propositions remain I1.PlatformWord64, I2.StdRangeInclusiveContains and I3.StdU16TrailingZerosAdopted16Nov. The separate runtime/refinement finding C1 is not closed.
+
+V1FixedControls recompiles the exact audit earlyGuard and publication controls against shared-function bindings. Neither pair can satisfy one fixed function. equal_view_does_not_fix_guard proves that equal PublicView alone does not exclude the guard defect. These two binding rejections must still be integrated with the completed B/C statement. Therefore D is not reported as completion of the new two-witness theorem.
+
+E — source closure and replay status
+
+CLOSURE.tsv and dependency-first REPLAY-ORDER.tsv select one source path per module through artefact/selection/SELECTION.tsv plus the new/audit sources. On final Lean-source revision 1461ae55f36:
+
+    Selected import closure: 4428 modules
+    MISSING: 0
+    AMBIGUOUS on selected module path: 0; stale selection hashes: 0
+
+Official checker command: `python3 /Users/dominic/aspis-streamb-infra/closure-check.py HEAD evidence/v1close-20261130/lean/V1CloseAxioms.lean`, with HEAD resolved to 1461ae55f36536620eba6048edd212399c1e2f4e. Exit 3; its three summary lines (OFFICIAL-CLOSURE.txt) are:
+
+    commit 1461ae55f36536620eba6048edd212399c1e2f4e: roots 1, closure modules found 4400
+    MISSING from the commit: 0
+    AMBIGUOUS (more than one copy): 4
+
+The four archival collisions are BinMerkle32Path, BinMerkleNodeCodec, EmptyRoots and Occupancy. The selected build uses the first two from evidence/aspis-extraction-20261112/x6-ported-src and the latter two from evidence/pv-i1-20261117/lean; namespaced R0P.EmptyRoots/R0P.Occupancy are distinct modules. The selected manifest is unambiguous on the actual compiler path. No archival or selected source was edited or deleted. LEAD TO CONFIRM the existing published selection binding; work proceeds with the binding the compiler uses.
+
+The clean replay has NOT been launched. tools/clean_replay.py is prepared and Python-syntax checked, but its runtime is untested. It checks every source hash, uses an empty project object directory, rejects project objects in external library roots, creates one source symlink per module, admits one 5G/6G/no-swap scope at a time, checks disk and aggregate reservations, and stops on failure or a ten-minute target timeout. Run the complete replay once after B/C and focused targets are green; the manifest alone does not satisfy E.
+
+Compilation and axioms
+
+LEDGER.tsv records all 24 exact targets, exit statuses, wall times, peak RSS, swap, full source revisions and SHA-256 values. Thirteen attempts succeed and eleven fail; all failures have replacements or local inference fixes in ATTEMPTS.md. There are no uncompiled current Lean sources. j024 (1461ae55f36) is the one combined audit, V1CloseAxioms.lean, importing every new module and printing all 38 claimed declaration axiom sets. It exits zero. AXIOMS.tsv includes only successful audits; diagnostic sorryAx/self-axiom outputs from failed elaborations are excluded.
+
+The only extra axioms in the fixed-payment statements are the already-named translated-library constants:
+
+* alloc.collections.TryReserveError
+* alloc.vec.Vec.dedup, alloc.vec.Vec.reserve, alloc.vec.Vec.try_reserve_exact
+* core.num.U16.count_ones, core.num.U16.trailing_zeros, core.num.U32.reverse_bits
+* core.ops.range.RangeInclusive.contains
+* core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
+* core.option.Option.Insts.CoreOpsTry_traitTry.branch
+* core.slice.Slice.sort_unstable
+
+The new generic/public-component results use only propext, Classical.choice and Quot.sound, or no axioms. No authored source adds an axiom, sorry or native_decide. The inherited constants are dependencies of the model statement, not proofs of their runtime behavior.
+
+Development host lane: project-offloads/codex-pv-v1close/. LEAN_PATH order: lane objects; audit lane objects; unified-20261126/objects; pinned package roots for Cli, batteries, Qq, aesop, proofwidgets, importGraph, LeanSearchClient, plausible, mathlib; pinned x20/aeneas-objs. Every new source target is compiled with lake env lean --root=<new evidence lean directory> -j1 -M5000 -DElab.async=false, in a turn.sh-admitted MemoryHigh=5G/MemoryMax=6G/MemorySwapMax=0 scope, with a 120-second development timeout. At most two lane scopes were active. These cached compiles are development evidence, not a clean replay.
+
+j017 hit Lean's kernel memory guard while checking a concrete subtype injectivity proof. It was not retried unchanged or with larger limits. The proof was split into generic subtype-value/injectivity lemmas and applied with opaque concrete maps; j021 succeeds. Other dependent-image elaborator recursion was removed by keeping Finset.univ opaque and disabling the competing subtype DecidableEq instance locally. No concrete recurrence or large generated certificate was normalized.
+
+No selected source, emission, program, wallet or key was changed. No push or full regression occurred. All work is in evidence/v1close-20261130/. The external V1CLOSE-RESULT.md is a byte-for-byte mirror. Continuation is for context length with a committed, compiled state and exact remaining semantic goals; this is not a six-attempt blocker or a request for a lead ruling.
+
+Measured across all attempts: peak RSS 5,120,584 KiB; total reported swap 0.
