@@ -103,7 +103,7 @@ theorem cell_tree (i r : Nat) (hi : i < 16) (hr : r < 1024) :
   | 13, _ => rw [column_tree_13]; exact ofFn_getD _ r hr
   | 14, _ => rw [column_tree_14]; exact ofFn_getD _ r hr
   | 15, _ => rw [column_tree_15]; exact ofFn_getD _ r hr
-  | n+16, h => absurd h (by omega)
+  | n+16, h => by omega
 
 #print axioms column_tree_0
 #print axioms cell_tree

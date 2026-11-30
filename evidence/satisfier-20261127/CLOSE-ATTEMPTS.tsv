@@ -9,3 +9,5 @@ j153	SatCloseProbeB	passed in 5.9 s: a direct kernel cell read is cheap; the abo
 j154	SatCloseFactsA	same abort without the imports; suspected elaborator-side unfolding of cell under Mathlib tactics (interval_cases on goals containing cell reads)	cell irreducible for the elaborator, rcases instead of interval_cases, progress prints after each check
 j155	SatCloseFactsA	same abort; stdout lost at abort so no progress lines. Diagnosis: about a million kernel getD steps (node and path checks walk up to 1000 list cells per read, 400+ reads per declaration)	SatCloseTree: prove the SatTreeData row tree equal to the columns (16 bounded comparisons) and read cells in ten branches
 j156	SatCloseTree	sixteen column comparisons passed (1.9 GB peak); only the final match lacked the second pattern	match alternatives with both patterns and an exhaustive tail
+j157	SatCloseTree	absurd applied with the wrong argument order in the exhaustive tail	tail closed by omega
+j158	SatCloseFactsA	launched in the same chain although j157 failed: missing import object	chain the dependent compile only after success

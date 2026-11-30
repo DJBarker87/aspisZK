@@ -6,7 +6,7 @@ cols=''.join('''theorem column_tree_%d : PTOP.Satisfier.Payment.columns.getD %d 
   decide +kernel
 
 ''' % (i,i,i) for i in range(16))
-cases='\n'.join('  | %d, _ => rw [column_tree_%d]; exact ofFn_getD _ r hr' % (i,i) for i in range(16))+'\n  | n+16, h => absurd h (by omega)'
+cases='\n'.join('  | %d, _ => rw [column_tree_%d]; exact ofFn_getD _ r hr' % (i,i) for i in range(16))+'\n  | n+16, h => by omega'
 src='''import SatPaymentData
 import SatTreeData
 
