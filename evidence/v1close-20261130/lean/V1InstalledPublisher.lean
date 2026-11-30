@@ -4,7 +4,7 @@ noncomputable section
 open Classical
 namespace V1Close
 open PTOP.PrivacyGame PTOP.PrivacyGame.Chain PTOP.ComposeReplayX PTOP.ComposeInstance42P
-open PTOP.LateRowsPivot PTOP.SpecAttemptPivot
+open PTOP.LateRowsPivot PTOP.SpecAttemptPivot PTOP.T1AssemblyPivot
 open PTOP.ComposeChallenge40P PTOP.ComposeSeparation36sP
 open PTOP PTOP.ComposeCheckZero PTOP.ComposeInstance44P PTOP.ComposeFactor33P
 open PTOP.ComposeArithmetic23P PTOP.ComposeArithmetic22P PTOP.ComposeArithmetic18P
