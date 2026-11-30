@@ -103,7 +103,7 @@ theorem replaySlots_public {F E : Type} [Field F] [Field E]
     (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E) (qs : List Nat) (r : Block33 → Nat → State)
     (dd : Full F E 10 64 22) : replaySlots (pubOf50 g rep ext qs r dd) = publicReplaySlots qs := by
   change ((openingsOf50 rep ext qs r dd).map queryReplaySlots).flatten ++ headSlots = _
-  simp only [openingsOf50,List.map_ofFn,queryReplaySlots,pathReplaySlots,
+  simp only [openingsOf50,List.map_ofFn,Function.comp_def,queryReplaySlots,pathReplaySlots,
     List.length_map,List.length_range,publicReplaySlots]
 
 def fullPublicationSlots (qs : List Nat) : List (Block33 × Nat) :=
