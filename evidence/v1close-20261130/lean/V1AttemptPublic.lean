@@ -63,7 +63,7 @@ theorem finite_attempt_public {F E A B C D J Pi : Type}
         (fun y => test (render32 e gates (fun fields (_ : Unit) => emit fields) () () () (some y)))
     have hK : ∀ r r', decodeControl40 r = decodeControl40 r' → ∀ emit, K r emit = K r' emit := by
       intro r r' hr emit
-      unfold K publicIssued publicChallengeGates gatesAt
+      dsimp only [K,publicIssued,publicChallengeGates,gatesAt]
       rw [hr]
     have law := visible_kernel_public g rep ext publish0 pv (s.data k).coins.1 s st hTC hTR K hK
     exact law
