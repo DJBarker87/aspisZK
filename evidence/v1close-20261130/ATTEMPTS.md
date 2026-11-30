@@ -133,3 +133,27 @@ j074 V1CallExpectation: simplification still unfolded expect only in the tail's 
 j075 V1PublicPublicationLaw: higher-order unification could not infer the reader algorithm through the publicPublication wrapper. Unfolded only that wrapper and supplied the explicit algorithm to the already compiled tr_algorithm_law. Full-publication congruence remains the separate core. Replacement j077.
 
 j078 V1Simulator: missing namespace openings for CanonicalWords18 and TowerBasis caused cascading malformed signatures. Added PTOP.ComposeArithmetic18P and PTOP.LinkModel. The pure attempt/call/publication components were already separately compiled. Replacement j079.
+
+Round 3 j081 V1SemanticPath: the pure step existential did not determine its
+output before projecting value; the C2 count application omitted its tree
+flavour; a let prevented rewriting the accepted prelude. No mathematical
+hypothesis changed. Split output/continuation construction explicitly and
+simplified the prelude match. Replacement j082.
+
+j082 V1SemanticPath: existential output inference still unresolved; allowing
+C2 unfolding reached the recursion limit before selecting its flavour; a
+nested bind inferred the wrong split of the path length. Kept the step as a
+separate pure lemma, supplied its full three-answer result, restored opaque
+C2 and selected TreeFlavour36s.c2 explicitly. Replacement j084.
+
+j084 V1SemanticPath: step_prescribed_path passed. Semantic.Success and the
+final JointCall still had undetermined existential projections, and bind
+lengths needed explicit association. Supplied the complete symbolic Run and
+Success records, named the prefix event list and separated a typed path from
+its natural-number length equality. Replacement j085. No tree evaluated.
+
+j083 V1HelperReachability: timeout 124 at 120.03 seconds, peak 719456 KiB,
+swap 0, no declaration output. It was NOT retried unchanged. Split the field
+cardinality argument into V1FieldCard, replacing broad norm_num over Q4 with
+card_congr followed by a symbolic Fintype.card_fun equality. j086 compiled
+that pure core. The dependent helper module now imports it (j087).
