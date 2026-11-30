@@ -55,3 +55,39 @@ Round 2 component hypotheses (not new headline premises):
 - simLaw and simLawOnPublicOracle are definitions, not proofs of baseline_public
   or normality/privacy under the original hypotheses. The common-oracle wrapper
   takes a raw event; the TwoPhase observer transport remains required.
+
+## Round 3 intermediate theorem boundaries
+
+`installed_prefix_coverage` uses only public precheck, initial public entry,
+pivot not in the inactive set, and helper balance at every non-pole pair.
+The latter two are already `hfacts.pv_notin` and `helper_balance_added` from
+the headline. No new cover premise survives in this installed theorem.
+The theorem covers every `prefixTranscript` index below
+`A40 + (6 + PModel.offset 18 19 + 3*13)`. It does not cover arithmetic,
+opening, salts, or source-binding blocks. Its generic predecessor's
+`HelperReachable` is explicitly discharged by `installed_helperReachable`.
+
+`canonical_field_large` is derived from the canonical Q4/F equivalence; it is
+not an added field-size assumption. `helper_clear_answers` uses the existing
+4096-pole-per-witness bound and actual challengeState preimages.
+`installed_helper_reachable` uses the same helper balance and pivot facts;
+padding support/total are discharged by the existing symbolic padding theorem
+for every Ready21, including defaults. No valid witness is replaced by zero.
+
+`consistent_helper_after_prelude` has an accepted-prelude hypothesis; it
+retains that exact prelude and C1 evaluation while programming actual helper
+draws. `entered_consistent_prefix` derives such a prelude from original public
+entry and the existing zero-expansion/safe-oracle construction. It requires
+only `sourcePublicCheck` and `HelperReachable`; the installed helper theorem
+discharges the latter. Both short public-length exclusions (33 and 39) are
+derived from the existing guard's divisibility by four. No new length rule.
+Neither theorem yet identifies prefixMaterial4 on the whole recorded attempt
+or proves arithmetic/opening coverage.
+
+`expect_attemptLaw` and `publicFieldExpect_const` add no validity, probability
+normalization, or coverage premise. `expect_attemptLaw_declines` is explicitly
+a branch theorem under `forall c, g.extraMask9 c = false`; this is not a
+headline assumption or a statement that Payment.earlyGuard always refuses.
+It proves that uncovered later reads have no effect in that branch. The
+weaker condition needed for source guards is refusal on ten-element alpha
+lists; connect that to the fixed decoder before applying this branch result.
