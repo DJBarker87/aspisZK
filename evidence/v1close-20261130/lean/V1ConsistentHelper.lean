@@ -18,7 +18,7 @@ attribute [local irreducible] treeCode preludeCode semanticCode
 theorem two_draw_address_lengths (x : AspisRR.Public) (s u0 s1 u1 : State) (i : Fin 6) :
     (twoDrawAddresses x s u0 s1 u1 i).length = 33 ∨
       (twoDrawAddresses x s u0 s1 u1 i).length = 39 := by
-  fin_cases i <;> simp [twoDrawAddresses,frameAddress,semantic_length35,
+  fin_cases i <;> simp [twoDrawAddresses,AspisRR.Repaired.frameAddress,semantic_length35,
     challengeInput,advanceInput,bytes_length]
 
 /-- The existing six-address programming leaves every other address length
