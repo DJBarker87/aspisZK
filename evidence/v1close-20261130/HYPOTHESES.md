@@ -91,3 +91,53 @@ headline assumption or a statement that Payment.earlyGuard always refuses.
 It proves that uncovered later reads have no effect in that branch. The
 weaker condition needed for source guards is refusal on ten-element alpha
 lists; connect that to the fixed decoder before applying this branch result.
+
+
+## Round 4 intermediate theorem boundaries
+
+`entered_material` reconstructs prefixMaterial4 for BOTH code3 and code4
+traces from public entry, sourcePublicCheck and HelperReachable. It preserves
+the selected padding and derives helper success for that material. The existing
+installed helper theorem discharges HelperReachable.
+
+`installed_arithmetic_coverage` covers exactly all .arithmetic indices below
+30, including the always-refusing final guard branch. Its ClearBoundaries
+intermediate predicate is discharged by installed_clear_boundaries using the
+original nodes-distinct, helper-clear, material-degree and cube-clear facts.
+`installed_clear_terminal` analogously discharges ClearTerminal. Neither adds
+an arithmetic equality to the requested headline.
+
+`entered_prelude_publication_coverage` covers precommit index 0, sourceBinding
+indices below 2 and both salt blocks below 2*2^18 using public precheck and entry.
+Its symbolic material helper has abstract sampler/salt counts; material_symbolic
+proves exact specialization to the existing pinned 21375, 4096 and 2^18 counts.
+No sampler success or salt-cover premise survives in the entered theorem.
+
+`guard_pass_or_refuses` splits on the existence of a length-ten alpha passing
+the fixed early guard. `received_alpha_length`, source_guard_refuses,
+installed_guard_refuses and public_guard_refuses discharge decoder-level
+always-refusal from refusal only on length-ten lists. This bridges the old
+expect_attemptLaw_declines premise. It does not assert Payment.earlyGuard is
+constant. The passing branch must still establish later visible coverage.
+
+`BeforeSemanticRow r rs` excludes future semantic absorbs only at the PROTOCOL
+payload width for their row. This restriction matters: arbitrary-length public
+frames need not be disjoint from arbitrary-shaped semantic byte strings.
+`honest_prefix_before_arithmetic` derives BeforeSemanticRow 15 for the entire
+honestCode3 trace using sourcePublicCheck and the fixed C2 encoding width 128.
+The width is an intermediate encoding fact, not a PublicView field.
+
+`extend_row_preserving` derives fresh phase keys from the old trace cardinality
+and programs three answers while preserving eval of the whole earlier program.
+`consistent_challenge_rows` composes these extensions with adaptive payloads.
+`consistent_passing_sumcheck` realizes ANY length-ten alpha passing the fixed
+extraMaskOk, preserving the earlier eval. Its explicit intermediate premises
+are boundary/terminal equalities, BeforeSemanticRow 15 and
+2*(earlier trace length+30)<2^128. The installed clear lemmas and complete-prefix
+freshness are now available; the pinned trace bound and complete installed
+composition are not yet assembled. SumPath and Hash consistency are both proved;
+no use of an inconsistent PPath is hidden in this result.
+
+`callExpectation_map_bounded` needs per-attempt equality only for indices below
+a limit with k+n≤limit. Specialize limit=8 for the installed public environment
+lemma. It does not assert the per-attempt baseline equality, which remains open.

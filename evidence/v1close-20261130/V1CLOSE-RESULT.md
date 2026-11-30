@@ -1,8 +1,31 @@
-A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public residual (public-only simLaw, installed prefix coverage and consistent prefix compiled); C two-witness and simulator theorems residual; D full-publication fixed-payment instance restated, controls rejected 2 of 2 at shared-protocol binding (B/C integration residual); E 4480-module selected manifest, clean replay pending; compiles used 103/300; tip: HEAD for receipts/report, final Lean-source revision df4271c701535f0cc8f2e3aab30e4126e33112e5.
+A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public residual (public-only simLaw; prefix/arithmetic/prelude coverage and consistent passing sumcheck compiled); C two-witness and simulator theorems residual; D full-publication fixed-payment instance restated, controls rejected 2 of 2 at shared-protocol binding (B/C integration residual); E 4503-module selected manifest, clean replay pending; compiles used 154/300; tip: HEAD for receipts/report, final Lean-source revision 7288bec045d636c0685112b3c2a7dcd753a4ed05.
 
-V1 remains open. Round 3 proves installed prefix coverage and constructs one actual consistent hash execution through an accepted prelude and successful semantic prefix. It also extends the attempt law to arbitrary rational expectations and proves the always-refusing branch. It does not prove baseline_public. All 52 current authored Lean files match successful source-hash receipts. The first unfinished step is material reconstruction and arithmetic/opening coverage, followed by whole-call baseline equality and observer transport. CONTINUE.md records the precise route. This handoff is for context length, not a six-attempt blocker or lead-ruling request.
+V1 remains open. Round 4 proves material recovery, all thirty arithmetic coordinates, all prelude publication coordinates, complete-prefix freshness and a consistent passing sumcheck. It does not prove baseline_public. All 75 current authored Lean files match successful source-hash receipts. The first unfinished step is composing the installed prefix with the passing sumcheck and extending through circles/openings, then completing baseline equality and observer transport. CONTINUE.md gives the precise route. This is a context-length handoff, not a current six-attempt blocker or lead-ruling request.
 
-## Round 3: exact progress
+## Round 4: exact progress
+
+The 56 new audited declarations use only standard axioms. The principal results are:
+
+| Source / main result | Exact scope |
+| --- | --- |
+| V1MaterialRecovery.entered_material | Reconstructs the SAME material at both recorded code3/code4 arithmetic boundaries from public entry and the already derived helper reachability. Retains accepted padding and helper-success evidence. |
+| V1ArithmeticCoverage.installed_arithmetic_coverage | All .arithmetic indices below 30, even if the public final guard always refuses. Boundary checks are derived from the original clear/degree/node facts. |
+| V1ClearTerminal.installed_clear_terminal | Terminal equality from those same original witness facts, under the already recovered helper success. |
+| V1PreludeCoverage.entered_prelude_publication_coverage | Precommit 0, both source-binding reads, and BOTH full salt arrays, from precheck/entry. No additional sampler/coverage premise. |
+| V1GuardRefusal | The fixed early guard either passes some length-ten alpha or refuses every such alpha. Decoder bridges turn the latter into the exact always-refusing gate premise used by expect_attemptLaw_declines. |
+| V1HonestPrefixFreshness.honest_prefix_before_arithmetic | Every honestCode3 trace excludes future protocol-shaped arithmetic absorbs, using the source public check and fixed C2 encoding width. Includes rejected/stopped branches. |
+| V1RowExtension.extend_row_preserving | Programs one row challenge and next state while preserving the COMPLETE earlier eval; derives fresh phase keys from a finite trace-size bound. |
+| V1ConsistentRows.consistent_challenge_rows | Composes adaptive rows under ONE consistent Hash while preserving the earlier eval. Handles repeated earlier addresses by oracle consistency. |
+| V1SumcheckConsistency.consistent_passing_sumcheck | Realizes ANY length-ten alpha passing the fixed guard with an actual successful SumPath4 under that same Hash, preserving the earlier program. Generic freshness/room and arithmetic-equality obligations are explicit. |
+| V1BoundedRetry.callExpectation_map_bounded | Retry transport needs attempt-law equality only below the used limit; specialize to eight attempts, matching environment_public. |
+
+The passing-sumcheck theorem still needs its COMPLETE installed composition. ClearBoundaries/ClearTerminal are discharged by installed lemmas; complete-prefix freshness is proved. The pinned trace-size bound and preservation of selected padding/material under extension must be assembled, followed by distinct circle samples, reached opening stage, and the remaining TC/TR coordinates. No generic freshness, room, coverage or passing-guard premise has been added to a claimed headline. The refusing branch remains separately available. Payment.earlyGuard is not assumed constant.
+
+The salt proof exposed a real reduction trap: concrete material substitution exhausted the Lean memory limit in five attempts. Each replacement isolated a different pure core, without increasing the cap. The successful replacement, V1SymbolicMaterial, proves both role inclusions with ALL sampler/salt counts abstract. V1MaterialTail.material_symbolic identifies the original pinned material with its specialization (21375, 4096, 2^18); named symbolic applications then pass. The final prelude coverage passes too. ATTEMPTS.md records the failed forms and exact replacement; this goal is resolved, not blocked. No large stream, salt array, tree or circle exponentiation was normalized.
+
+The common oracle/public candidate, earlier law/footprint proofs, fixed-payment statement and two controls are reused unchanged. There is no full two-phase observer transport or requested headline yet. No new many-payment source/object was imported. HYPOTHESES.md distinguishes every intermediate assumption from the original twenty premises.
+
+## Round 3: historical progress (superseded where round 4 completes it)
 
 The new compiled results have standard axioms only:
 
@@ -56,7 +79,7 @@ PublicView contains publicInput, the public call variant and the separately name
 
 Round 1's completed normalization, address carriers, public J law and initial-terminal baseline are reused unchanged. In particular, publicI52_canonical_total discharges raw data/allocation normalization from the headline's existing totality premises; canonicalCall_native preserves the full native publication and replay; joint42_public_law includes the sampler failure atom; baseline_public_terminal handles initial entropy/reservation failure exactly.
 
-The new law assumptions are deliberately NOT claimed as discharged:
+The full reader-law coverage assumptions are deliberately NOT claimed as discharged; round 4 discharges the specific prefix, arithmetic and prelude components described above:
 
 * CoversReplayTC p means every coordinate in replayTCPositions belongs to indexCover33 p. replayTCPositions is the TC-filtered union of reads40 and the 115 transcriptCoordinateX positions.
 * CoversTR p Q means every q in Q belongs to indexCover33 p, with both not tcIndex33 q and not jIndex33 q. Here Q is publicTRPositions of the decoded public query list, obtained from fullPublicationSlots.
@@ -80,34 +103,34 @@ FIXED-PROTOCOL.md cites every binding. V1FixedControls rejects both exact old le
 
 ## E: source closure, not a completed release replay
 
-The selected closure at Lean-source revision df4271c701535f0cc8f2e3aab30e4126e33112e5 is:
+The selected closure at Lean-source revision 7288bec045d636c0685112b3c2a7dcd753a4ed05 is:
 
-    Selected import closure: 4480 modules
+    Selected import closure: 4503 modules
     MISSING: 0
     AMBIGUOUS on selected module path: 0; stale selection hashes: 0
 
-CLOSURE.tsv and dependency-first REPLAY-ORDER.tsv select one source per module through the published SELECTION.tsv plus audit/lane sources. The root is evidence/v1close-20261130/lean/V1Round3Axioms.lean, importing the prior audit roots and the new round-three chains. Every manifest source/hash is present in that commit.
+CLOSURE.tsv and dependency-first REPLAY-ORDER.tsv select one source per module through the published SELECTION.tsv plus audit/lane sources. Root evidence/v1close-20261130/lean/V1Round4Axioms.lean imports the previous audit roots and every new round-four chain. All manifest source hashes are present in that source commit.
 
-Official checker command: `python3 /Users/dominic/aspis-streamb-infra/closure-check.py df4271c7015 evidence/v1close-20261130/lean/V1Round3Axioms.lean`. Exit 3; its three summary lines are:
+Official checker command: `python3 /Users/dominic/aspis-streamb-infra/closure-check.py 7288bec045d evidence/v1close-20261130/lean/V1Round4Axioms.lean`. Exit 3; its three summary lines are:
 
-    commit df4271c7015: roots 1, closure modules found 4452
+    commit 7288bec045d: roots 1, closure modules found 4475
     MISSING from the commit: 0
     AMBIGUOUS (more than one copy): 4
 
 The same four archival collisions are BinMerkle32Path, BinMerkleNodeCodec, EmptyRoots and Occupancy. The selected path uses the first two from evidence/aspis-extraction-20261112/x6-ported-src and the latter two from evidence/pv-i1-20261117/lean. Namespaced R0P.EmptyRoots/R0P.Occupancy are distinct modules. No archival or selected source was changed/deleted. LEAD TO CONFIRM the existing published selection binding; work continues under the binding used by the compiler.
 
-The empty-project-object replay has NOT been launched because B/C are not green. tools/clean_replay.py remains prepared and Python-syntax checked, with runtime untested. It checks source hashes, excludes project cache objects, admits one 5G/6G/no-swap scope, checks disk/reservations and stops on failure or a ten-minute target timeout. Archive every manifest source and run it ONCE after the semantic proof and focused targets finish. Cached development compiles and a manifest do not satisfy E.
+The empty-project-object replay has NOT been launched because B/C are not green. tools/clean_replay.py remains prepared and Python-syntax checked, runtime untested. It checks source hashes, excludes project cache objects, admits one 5G/6G/no-swap scope, checks disk/reservations and stops on failure or a ten-minute target timeout. Archive every manifest source and run it ONCE after semantic and focused targets finish. Cached development compiles and a manifest do not satisfy E.
 
 ## Compiles, axioms and resources
 
-LEDGER.tsv has 103 actual Lean invocations: 52 successes and 51 failed attempts. All 52 current Lean source hashes match successful receipts. Round 3 used 24 compiles: 12 successful current files and 12 failed attempts. No unchanged successful target or regression was repeated. j058 failed before Lean and is not charged. ATTEMPTS.md records failures and isolated replacements; focused_status.py uses only read-only grep, creating no extra build scope.
+LEDGER.tsv has 154 actual Lean invocations: 76 successes and 78 failed attempts. All 75 CURRENT Lean source hashes match successful receipts. Round 4 used 51 compiles: 24 successes and 27 failures; one success was an earlier freshness invariant, subsequently changed to protocol-shaped widths and recompiled. The other 23 successes cover the 23 new current files including the audit root. No unchanged successful target or full regression was repeated. j058 failed before Lean and is not charged. ATTEMPTS.md records each failure and isolated replacement.
 
-j104 audits all 20 new declarations on df4271c7015: exit 0, wall 7.29 seconds, peak RSS 4,836,628 KiB, swap 0. They use only propext, Classical.choice and Quot.sound, or subsets. Together with prior audits and the sampler import check, AXIOMS.tsv records 157 declarations. No authored source adds sorry, native_decide or an axiom; failed-elaboration diagnostic axioms are excluded from the successful ledger. The three requested headline declarations remain absent, so no audit of them is claimed.
+j155 audits all 56 new declarations on 7288bec045d: exit 0, wall 10.70 seconds, peak RSS 4,854,048 KiB, swap 0. They use only propext, Classical.choice and Quot.sound, or subsets. Together with prior audits, AXIOMS.tsv records 213 declarations. No authored source adds sorry, native_decide or an axiom; failed-elaboration diagnostic axioms are excluded from successful records. The requested headline declarations remain absent, so no audit of them is claimed.
 
 The older fixed-payment results retain only their already named translated-library constants: alloc.collections.TryReserveError; alloc.vec.Vec.dedup/reserve/try_reserve_exact; core.num.U16.count_ones/trailing_zeros; core.num.U32.reverse_bits; core.ops.range.RangeInclusive.contains; core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual; core.option.Option.Insts.CoreOpsTry_traitTry.branch; core.slice.Slice.sort_unstable. These inherited dependencies do not establish runtime behavior.
 
-All compiles ran in project-offloads/codex-pv-v1close/, through turn.sh-admitted MemoryHigh=5G, MemoryMax=6G, MemorySwapMax=0 scopes, after the 64 GiB free-disk check. At most two compile scopes were launched together. LEAN_PATH order: lane objects; audit lane objects; unified-20261126/objects; pinned package roots for Cli, batteries, Qq, aesop, proofwidgets, importGraph, LeanSearchClient, plausible, mathlib; pinned x20/aeneas-objs. Exact command template in tools/host_probe.py: lake env env LEAN_PATH=<ordered roots> lean --root=<revision evidence lean> -j1 -M5000 -DElab.async=false -o <lane object> <target>, under /usr/bin/time and a 120-second timeout. Each exact target, status, wall time, RSS, swap, revision and source hash is in the ledger.
+All compiles ran in project-offloads/codex-pv-v1close/, through turn.sh-admitted MemoryHigh=5G, MemoryMax=6G, MemorySwapMax=0 scopes, after the 64 GiB free-disk check. At most two compile scopes were launched together. LEAN_PATH order: lane objects; audit lane objects; unified-20261126/objects; pinned package roots for Cli, batteries, Qq, aesop, proofwidgets, importGraph, LeanSearchClient, plausible, mathlib; pinned x20/aeneas-objs. Exact command template in tools/host_probe.py: lake env env LEAN_PATH=<ordered roots> lean --root=<revision evidence lean> -j1 -M5000 -DElab.async=false -o <lane object> <target>, under /usr/bin/time and a 120-second timeout. Each exact target, status, wall time, RSS, swap, revision and source hash is in LEDGER.tsv.
 
-Round 3 peak RSS is 4,836,628 KiB. Three attempts timed out at 120 seconds (j083, j087, j089); each was split and changed before retry, ultimately passing through symbolic cardinality and opaque sampling lemmas. No round-three memory kill occurred. Aggregate peak across all rounds remains 5,120,584 KiB, with total reported swap zero. Earlier j017's memory failure and j043's timeout/replacement remain recorded; neither was repeated unchanged or with a larger cap. No scope remains running.
+Round-four and cumulative peak RSS is 5,121,964 KiB, with total reported swap zero. Five changed concrete material proofs reached Lean's memory limit (j124/j127/j132/j134/j138), resolved by symbolicMaterial before specialization. j121 exhausted its heartbeat budget in 97.79 seconds and was split into the named three-answer core before retry. No round-four timeout occurred, no larger cap was used, and no memory-limited job was rerun unchanged. Earlier timeouts/failures and their replacements remain recorded. No scope remains running.
 
-Everything remains under evidence/v1close-20261130/. No selected source, emission, program, wallet or key was changed. No push occurred. The external V1CLOSE-RESULT.md is a byte-for-byte mirror. Continue with material reconstruction, arithmetic/opening coverage and baseline/observer transport targets in CONTINUE.md.
+Everything remains under evidence/v1close-20261130/. No selected source, emission, program, wallet or key was changed. No push occurred. The external V1CLOSE-RESULT.md is a byte-for-byte mirror. Continue with installed passing-sumcheck composition, circles/openings and baseline/observer transport in CONTINUE.md.

@@ -214,3 +214,77 @@ All 20 audited new declarations use only standard axioms. All 52 current
 source files match successful receipts. Round 3 used 24 invocations (12 success,
 12 failure); cumulative 103 (52 success, 51 failure). No unchanged successful
 compile or full regression was repeated. The next unused label is j105.
+
+
+## Round 4: j105–j155
+
+j105/j106 isolated material-recovery failures were projection/padding rewriting:
+select the accepted padding before expanding the backbone/prelude wrapper.
+The changed V1MaterialRecovery passed j108. It reconstructs the same material
+at code3 and code4 and retains the helper-success witness.
+
+j107/j109/j110/j111 were namespace/type-name errors in the symbolic arithmetic
+length core (JointCall, SRun). j112 used reserved `prefix` as a local name.
+After local qualification/renaming, the independent length and role cores
+passed j113/j114, and installed arithmetic coverage passed j115. No arithmetic
+coverage hypothesis was added to the installed result. j116 applied an extra
+argument to List.length_ofFn; corrected decoder-length/refusal bridge passed
+j117. j118 fixed nil-length and Boolean-guard rewriting in the abstract path
+core; j119 passed. The PPath result alone was never treated as a Hash execution.
+
+j120/j121 tested the isolated one-row consistent extension: reserved `at`, a
+let-bound finite set/cardinality, and then 500000-heartbeat exhaustion while
+reducing finiteOracle through sampler code (97.79 seconds). Split generic
+three-answer computation into V1RowExtensionCore, keep concrete oracle abstract,
+and qualify frameAddress. Core passed j123 and extension passed j125. No
+heartbeat or memory increase was used.
+
+The concrete material/salt proof produced repeated reduction failures. Each
+replacement isolated a different pure core BEFORE the next attempt:
+- j122: direct concrete role proof exceeded recursion depth when substituting
+  sampler outputs; also corrected role-set composition notation.
+- j124: sealed saltsCode but concrete material substitution reached the kernel
+  memory limit (peak 5120544 KiB).
+- j126: symbolic salts_path core passed; j127 used its existential output in
+  concrete material, but interpreter reduction exhausted memory (5121388 KiB).
+- j130: abstract two-salt-block core needed Bytes namespace; j131 passed.
+  j132 applied that abstract core to concrete material, still exhausting memory
+  (5121964 KiB).
+- j134: abstract return continuation still unfolded concrete sampler counts;
+  binding proof exceeded kernel recursion and the tail exhausted memory
+  (5120312 KiB).
+- j136: normalized-cursor initial_stream_path core passed. j138 used this
+  symbolic path but still specialized material before proof checking; kernel
+  recursion/memory failure remained (5120356 KiB).
+- j140: changed the pure material definition to carry ALL three counts as
+  variables, proved source-binding and salt-continuation roles symbolically.
+  This passed in 10.30 seconds. j141 specialized by the definitional equality
+  material_symbolic and passed in 10.32 seconds. This resolves that reduction
+  goal; no higher cap, unchanged memory rerun, or six-attempt blocker remains.
+
+j128 corrected membership/namespaces in row freshness; j129 passed the original
+stronger invariant. Public-frame analysis showed that the invariant should
+quantify only protocol-shaped payload widths, so the source changed and j133
+compiled the final invariant. This was not an unchanged repeat. j135 corrected
+namespace/simp issues in prefix freshness; j137 passed. j142's semantic freshness
+failure was unqualified Fixed.challengeInput/advanceInput; j144 passed. j139
+independently passed bounded retry transport for the used attempt indices.
+
+j143/j145's precommit membership needed a named mark_roles44 application and
+small path-length simplification instead of unfolding the opaque role set.
+The final full prelude-publication coverage passed j148. j146 fixed a malformed
+payload-length expression; j150 then exposed ready_width35/input explicitly
+for omega. Complete honest-prefix freshness passed j152. j151 independently
+passed the installed terminal equality from the original witness facts.
+
+j147 isolated the consistent-row induction: corrected eval_answers8 equality
+direction, removed a solved extra tactic, and generalized the earlier program's
+return type across recursive extensions. j149 passed. j153's sumcheck bridge
+needed the ComposeCheckZero namespace. j154 passed both the same-oracle
+SumPath bridge and consistent_passing_sumcheck. The generic latter still names
+freshness and room obligations; the complete installed composition is next.
+
+j155 is the single round-four axioms audit of 56 declarations: exit 0, wall
+10.70 seconds, peak 4854048 KiB, swap zero. All use standard axioms only.
+Exact source revisions, hashes, status and measurements are in LEDGER.tsv.
+No unchanged successful target or full regression was repeated.

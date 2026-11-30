@@ -1,154 +1,135 @@
 Resume on codex/pv-audit-20261130 in this worktree; only writer. Read
 V1CLOSE-RESULT.md and LEDGER.tsv FIRST, then sprint-common and current notes.
-No lane-specific lead notes were named; notes/ms-LEAD-NOTES.md was read again
-in round 3 and still assigns baseline_public to this lane.
+notes/ms-LEAD-NOTES.md was read; baseline_public belongs to this lane.
 
-Round 3 ends after a context-length handoff, not a six-attempt blocker. All
-current authored Lean files must match successful SHA-256 entries in LEDGER;
-see the report for the final audit receipt and compile count. Do not repeat
-unchanged successful targets. Next unused job label is j105 (j058 was a
-preflight-only failure; no Lean process ran).
+Round 4 ends for context length, not a blocker or lead-ruling request.
+154/300 actual Lean invocations. Next unused label j156. j058 was preflight-only
+and is not charged. All 75 CURRENT authored Lean hashes match successful
+receipts; do not repeat those compiles. Final Lean source revision and audit:
+7288bec045d636c0685112b3c2a7dcd753a4ed05, V1Round4Axioms, j155 exit 0.
+The report/ledger commit follows that source commit. No build is pending.
 
-FIRST UNFINISHED STEP: prove the entering-call VISIBLE reader-law invariance
-from the original premises, without adding source coverage as a headline
-hypothesis. Round 2 supplied the full observation footprint
-and public-only candidate. Round 3 supplied installed prefix coverage AND an
-actual consistent accepted prelude/successful semantic prefix. Start by reading
-V1EnteredPrefix and V1PrefixCoverage, then reconstruct prefixMaterial4 for the
-recorded attempt using CausalPrefixRecovery9. Extend through the arithmetic
-suffix using the original material-degree and cube-clear premises. Do not redo
-any compiled prefix, helper, expectation or normalization result. The exact pieces are:
+FIRST UNFINISHED STEP: finish the entering-call visible reader-law proof.
+Read V1SumcheckConsistency, V1HonestPrefixFreshness, V1MaterialRecovery and
+V1ClearTerminal. The consistent passing sumcheck is now proved. Compose it
+with the installed prefix, then extend through circles/openings and derive
+visible coverage. Do not redo any prefix/helper/arithmetic/salt core.
 
-1. V1Simulator.simLaw is now DEFINED AND COMPILED. It takes PublicView, fixed
-   protocol g/base/words/layout/tower/ext/terminal/geometry/guards, fresh PC50,
-   public anchor answer, publish0 and a raw observation event. It takes no
-   selected pre, call record, raw data, or source cover. simLawOnPublicOracle
-   wraps it on the InstalledAddress/publicAddressUnion from round 1. Its
-   publicAnchor uses the fixed zero column array ONLY to witness membership;
-   publicAnchor_value proves its bytes are v.publicInput.pubBytes. This is a
-   definition candidate, NOT baseline_public. Observer transport is unfinished.
-   The event version parallels baselineInput62. The common-oracle version takes
-   a raw event parameter; it is not yet the requested TwoPhase headline.
+Completed round-four pieces:
+- entered_material: actual consistent Hash, accepted prelude, successful
+  semantic prefix, same recovered prefixMaterial4 on code3 AND code4, helper
+  success. Uses source guard, entry and HelperReachable; installed helper
+  reachability already discharges the last.
+- installed_arithmetic_coverage: all .arithmetic i for i<30, regardless of
+  whether the final extraMask guard passes. ClearBoundaries is discharged
+  from original witness facts. installed_clear_terminal discharges the
+  terminal equality from the same clear/degree/node facts.
+- entered_prelude_publication_coverage: precommit 0, sourceBinding i<2 and
+  BOTH salt blocks i<2*2^18. No extra coverage/sampler premise.
+- guard_pass_or_refuses and the three decoder bridges: branch on a passing
+  length-ten alpha OR refusal on every such list. The latter now discharges
+  the stronger decoder-level premise of expect_attemptLaw_declines. NEVER
+  assume Payment.earlyGuard is constant; it includes emitted guards.
+- honest_prefix_before_arithmetic: BeforeSemanticRow 15 for ANY honestCode3
+  execution, under source guard and C2 encoding width 128. Its accepted C1
+  width is derived from accepted_width35. It includes prelude, both trees,
+  all 15 semantic rows and stopped branches.
+- extend_row_preserving, contained_eval_preserved, consistent_challenge_rows:
+  actual consistent Hash extensions preserving earlier eval, for adaptive
+  protocol-shaped payloads and a trace-size bound.
+- consistent_passing_sumcheck: ANY length-ten alpha passing fixed extraMaskOk
+  can be realized by one Hash preserving an earlier program. Returns an
+  actual SumPath4, cut=none and cursor.alpha=alpha. Intermediate obligations
+  are boundary/terminal equalities, BeforeSemanticRow 15, and
+  2*(earlier trace length+30)<2^128. The first two installed clear lemmas and
+  complete-prefix freshness are now available. Compose them; discharge room
+  from existing pinned trace bounds. No new premise belongs in a headline.
+- callExpectation_map_bounded: per-attempt law equality only for k<limit;
+  k+n≤limit. Use limit=8 with environment_public. This fixes the old all-Nat
+  mismatch without adding an unused-attempt hypothesis.
 
-2. V1FieldKernel.field_expect_delta eliminates the challenge-carrier label
-   exactly from publicLawT at a point mass. V1AttemptKernel.attemptLaw_kernel
-   rewrites each atom of attemptLaw32 as an average of publicAttemptKernel:
-   one issued public record, sampler-failure scalar, environment, five gate
-   values, and the field-record publisher. No validity or nonempty-support
-   assumption is added. average_two_coordinates restricts independent tapes.
+Exact next proof route:
+1. Instantiate p=honestCode3 in consistent_passing_sumcheck using the material
+   from entered_material. Preserve the entire prefix eval so prefixMaterial4
+   continues to identify the SAME semantic/material data. Fixed padding was
+   selected before extension: accepted_padding plus preserved prefix is needed
+   to identify the source-selected padding under the new oracle.
+   Bound p's trace via prelude bound + prefix_len_le40/semantic_len_le40,
+   A40_eq/B40_eq and height18_count36s. These constants are small symbolic
+   counts, not concrete trees. Do not normalize tree/stream/salt executions.
+   The installed encodeC2 has the fixed width required by freshness.
+2. Extend rows 25/26 while preserving prefix AND actual successful sumcheck.
+   BeforeSemanticRow advances through rows using row_reads_before_next;
+   row lengths are 3. Program circle samples to the existing distinct fallback
+   outputs (circle_sample_low68/fallback_circles_distinct68). Reuse those
+   symbolic circle theorems; do not evaluate circleMap4 exponentiation.
+   The generic row extension gives challenge q; circleSample4 depends only on
+   Semantic.sample of the squeezed answer, so connect that explicitly.
+3. Recover material/stage on the whole consistent trace, then reach the
+   opening scanner/folded tree. Existing reads40_cover requires a reached
+   Stage27 and Glob38; it is not a reachability theorem. Derive the necessary
+   TC and TR coordinates, including scanner/circle/opening and replay parents.
+   Public guards can refuse: split at the exact visibility point, don't demand
+   unconditional successful coverage in an unobservable branch.
+4. Compose the existing public reader laws with attempt expectation, decode
+   finitePublishX on its actual image, then bounded retry transport. Baseline
+   normalization from raw data/allocation model and common observation-support
+   encoding still need explicit equalities. A zero-witness valid call cannot
+   substitute for universal reader-law invariance.
 
-3. V1ReplayTC defines replayTCReads = reads40 union all 115 transcriptCoordinateX
-   positions, filtered by tcIndex33 into replayTCPositions. publicTCReader is
-   zero outside this fixed public footprint; tcReader_nonTC proves matching
-   behavior for non-TC slots. CoversReplayTC p is explicit coordinate coverage.
-   V1PublicTC.publicTC_joint_law preserves jointly decodeControl40, the FULL
-   decodePublic40 list (including scanner failures), and transcriptAnswersX.
-   average_publicTC applies to any rational kernel factoring through all three.
-   Do not use the older challenge-only footprint to claim full replay equality.
+Round-two law/footprint pieces to reuse:
+- V1Simulator.simLaw and simLawOnPublicOracle are compiled PUBLIC-ONLY candidate
+  definitions: PublicView, fixed protocol, fresh PC50, public anchor, publish0,
+  raw observation event. No pre/call/source cover. Oracle uses InstalledAddress
+  / publicAddressUnion over all finite column arrays; zero columns only witness
+  anchor membership, with publicAnchor_value proving its public bytes.
+- V1FieldKernel.field_expect_delta, V1AttemptExpectation.expect_attemptLaw:
+  exact rational expectations, issued public record + failure + environment +
+  gates + field publisher. V1FieldNormalization.publicFieldExpect_const gives
+  normalization from the existing nonempty support construction.
+- V1ReplayTC/V1PublicTC: ONE joint distribution for control, complete scanner
+  list and all 115 transcript answers, conditional on CoversReplayTC.
+- V1PublicationFootprint/V1ReplayFootprint: entire publication and replay factor
+  through fullPublicationSlots qs, including roots, salts, leaves/siblings,
+  parent replay and source heads. Coordinates depend on query positions only.
+- V1TRCoordinates/V1PublicPublicationLaw: finite tape restriction preserving
+  repeated-coordinate correlations. CoversTR includes coverage and non-TC/J
+  partition. Do not add either cover predicate to PublicView or the headline.
+- publicI52_canonical_total and canonicalCall_native normalize the raw model
+  using the original totality premises; whole baseline transport still open.
+- expect_callLaw and callExpectation_map_bounded transport raw full Publication
+  without requiring a Fintype on that raw type. Publish0 can be identity.
 
-4. V1PublicationFootprint.pubOf50_congr and
-   V1ReplayFootprint.fullPublication_congr factor the ENTIRE semantic Publication
-   and replay log through fullPublicationSlots qs. This finite list depends on
-   query positions only, not the field values, tree answers or source call.
-   It includes roots, salts, leaf/sibling values, all parent replay coordinates,
-   and the precommit/source-binding heads. Parent recursion is symbolic. The
-   pinned dimensions match original pubOf50/replayLogX: 22 openings, height 18,
-   offsets 2*2^18+6 and 10+2^18*2, transcript length 115. No large tree reduced.
-   The selected chain already contains related dependency lemmas in
-   AspisPrivacyCertificate63_70b-e; these do not establish reachability either.
+Common observer/carrier transport remains. ms-carriers branch was read only;
+AdaptiveAspisPublicProof STILL assumes BaselinePublic. Its source 3727b02ba11
+and prior 42/42 replay do not prove this lane's obligation. No new ms-carriers
+objects imported. Copy sources with pinned provenance before importing objects,
+or mirror pure carrier constructions. Preserve out-of-local-carrier observer
+queries and their answers; don't drop them.
 
-5. V1TRCoordinates.tr_algorithm_law restricts a uniform TR table to any finite
-   footprint Q if CoversTR p Q (coverage and non-TC/non-J partition) holds.
-   The subtype uses COORDINATES, so repeated queries stay correlated.
-   V1PublicPublicationLaw.publication_TR_law and publishX_public_law compose
-   the actual full publisher with fixed TC and query-dependent PublicTR tapes.
-   They retain CoversReplayTC and CoversTR as explicit antecedents. These are
-   NOT discharged by the original twenty premises in this work yet. They must
-   not be added to PublicView or renamed baseline_public.
+C still needs the unchanged-bound privacy_one_spend_simulated, twice-bound
+privacy_one_spend_two_witness, and its 100-bit corollary, each with both original
+premise lists where applicable. A SHARED wallet law and fixed protocol functions
+are required. Independent entropy/product bounds do not equate wallet laws.
+V1TwoWitnessCore is only the numerical triangle, not the requested theorem.
+D's full-publication fixed-payment theorems and 2 exact leak controls remain
+compiled; integrate them with eventual B/C. C1/runtime refinement stays open.
 
-6. Round-three coverage and remaining shape:
-   V1PrefixCoverage.installed_prefix_coverage derives every prefixTranscript
-   coordinate below prefixLength from public entry/precheck, pivot-not-inactive
-   and helper balance. HelperReachable is discharged by installed_helperReachable;
-   no new coverage premise is required. Both full trees and all 15 semantic rows
-   are covered. It DOES NOT cover arithmetic/opening/salts/source heads.
-   V1EnteredPrefix.entered_consistent_prefix gives ONE actual Hash with an
-   accepted prelude and successful semantic prefix, using sourcePublicCheck,
-   EntersMaterial44 and HelperReachable. The installed helper facts discharge
-   the latter. V1ConsistentHelper preserves the prelude and C1 while programming
-   helper challenges; six changed byte addresses have lengths 33 or 39, excluded
-   from public inputs by the original guard's divisibility by four. The theorem
-   has not yet identified prefixMaterial4 in a recorded whole attempt or
-   programmed the later arithmetic challenge answers. PPath alone can give
-   different answers at one address; do not silently equate it with eval H.
-   NEXT PURE CORE: use CausalPrefixRecovery9 on the actual consistent prefix to
-   recover the installed material. Then derive ten boundary and terminal checks
-   from material_degree_added and material_cube_clear_added. Existing
-   ComposeCheckZeroSum/Spend/WitnessSpend and clear variants are relevant.
-   All ten arithmetic challenge slots precede the extraMask test and need
-   coverage even for an always-refusing early guard. Later circle/opening slots
-   can use a passing ten-element alpha; if none exists, show the rendered law
-   refuses without them. V1RefusalKernel.expect_attemptLaw_declines proves the
-   latter under the STRONGER generic forall c, g.extraMask9 c=false condition;
-   connect source guard refusal on ten-element alpha lists to its decoder, or
-   weaken the branch lemma precisely. Do not assume Payment.earlyGuard is false.
-   Remaining salts/precommit/source-binding coverage is also unfinished.
-   Existing reads40_cover requires reached Stage27 and Glob38, not mere entry.
-   ROUND3-NEXT.md records source route details; HYPOTHESES.md records boundaries.
+E: selected source closure 4503, missing 0, selected ambiguity/stale hashes 0.
+Root V1Round4Axioms. Official checker retains four known archival collisions;
+compiler uses the published SELECTION.tsv binding, LEAD TO CONFIRM. See report.
+Clean replay UNRUN pending B/C. tools/clean_replay.py is prepared, runtime
+untested. Archive all manifest sources, then ONE empty-project-object replay
+when semantic and focused targets are green. Do not substitute cached compiles.
 
-7. Compose finite baseline transport with the candidate. V1CallExpectation
-   provides expect_callLaw (same retry law by finite expectations) and
-   callExpectation_map (transport full outcomes through all retries). This is
-   why simLaw retains raw full Publication without a Fintype instance on it.
-   V1AttemptExpectation.expect_attemptLaw now extends the atom kernel to any
-   rational expectation; V1FieldNormalization.publicFieldExpect_const derives
-   normalization from existing supportT_nonemptyW. Reuse both. Next decode
-   finitePublishX using encodeReplay_valueX/encode_publishX on its actual image. Combine public J failure, environment_public,
-   gates42_public/issued42_public and the FULL TC/TR visible-law proof.
-   Do not forget normalization: publicI52_canonical_total and canonicalCall_native
-   preserve the original installed call, but baseline and observation-support
-   normalization/encoding are not yet composed. A separate valid call at pre=0
-   is NOT an admissible substitute for the needed universal proof.
-   callExpectation_map presently requires all natural k, while the installed
-   public environment lemma only covers k<8. Prove a range-local transport or
-   extend outside unused attempts consistently; do not add an undisclosed premise.
-
-8. Common observer/carrier transport remains. Read ms-carriers branch (read only):
-   AdaptiveAspisPublicProof retains BaselinePublic as an assumption. Its
-   CarrierTransport/ObserverRestriction/CarrierIdealTransport/UnionApprox
-   components are relevant. Copy required sources at a pinned commit with
-   provenance BEFORE using objects, or mirror pure constructions. Current read
-   of its result cited source 3727b02ba11, final replay 42/42, conditional
-   baseline_public. No new ms-carriers objects were imported in rounds 2 or 3.
-   Equal raw observation bytes must be shared; observer queries outside a
-   selected local carrier keep their slots and answers, not be discarded.
-
-9. C still needs privacy_one_spend_simulated with the unchanged bound,
-   privacy_one_spend_two_witness with twice the bound, and its 100-bit corollary,
-   both original twenty-premise lists, SHARED protocol functions and wallet law.
-   The older V1TwoWitnessCore only supplies the numerical triangle. No theorem
-   with these requested names is asserted conditionally on baseline equality.
-   D's full-payment publication/restatement and two exact old controls are
-   compiled and reused; integrate them with the eventual B/C theorem. C1 and
-   runtime refinement remain open. HYPOTHESES.md retains all original premises.
-
-10. E manifest is refreshed to V1Round3Axioms (4480 selected modules); official checker still detects
-    the same four archival duplicate names, selected compiler path unambiguous.
-    No missing source. See report's exact hash/root/path. Clean replay remains
-    UNRUN because B/C are not green. tools/clean_replay.py is prepared but not
-    runtime tested. Archive every manifest source and perform ONE empty-project-
-    object replay after semantic and focused targets finish. Never reuse project
-    cache for that release replay; never rerun unchanged full regression.
-
-Host: project-offloads/codex-pv-v1close/, at most two 5G/6G/no-swap scopes.
-submit_focused.py takes label/module and live BUILD_SSH; committed source only.
-focused_status.py now uses read-only grep (no extra status scope) and sanitizes
-host paths in memory. collect_receipts.py runs in a 2G scope: use it once compile
-scopes have finished. j058 preflight-only record is deliberately skipped by
-ledger collection. Lean uses existing object roots in the report's order,
--j1 -M5000 -DElab.async=false, 120-second timeout, disk minimum 64 GiB.
-Round 3 had three 120-second timeouts (j083/j087/j089); the pure core was
-split and changed before each replacement, ultimately passing j094/j096.
-No larger cap or unchanged timeout retry was used. No selected source,
-emission, wallet/key, or program was changed. No push. All failures and their
-pure-core replacements are in ATTEMPTS.md; no current source is left failing.
+Host lane project-offloads/codex-pv-v1close/, at most TWO scopes. Focused jobs
+MemoryHigh=5G/MemoryMax=6G/MemorySwapMax=0, turn.sh admission, disk floor64GiB,
+-j1 -M5000 -DElab.async=false, 120-second timeout. No local Lean. Helpers:
+submit_focused.py(label,module) archives COMMITTED lane sources with live
+BUILD_SSH; focused_status.py is read-only and creates no scope;
+collect_receipts.py uses a 2G scope, so run only after build scopes end.
+No unchanged full regression or successful target rerun. Round-four concrete
+material proof exhausted memory repeatedly; all counts were abstracted BEFORE
+proof checking, then specialized by a named equality. j140/j141/j148 resolve
+that goal at the same cap. ATTEMPTS.md records every failed form and replacement.
+No selected source, emission, program, wallet/key changed. No push.
