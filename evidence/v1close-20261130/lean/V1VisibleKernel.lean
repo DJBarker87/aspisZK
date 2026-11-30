@@ -42,8 +42,10 @@ theorem visible_kernel_public {F E Pi C D : Type} [Field F] [Field E] [Fintype F
     exact publishX_kernel_average g rep ext publish0 pv nonce s st t hTC (hTR _)
       (K (publicTCReader (t ∘ replayTCIn (guarded33 s st) hTC)))
   simp_rw [restricted]
-  exact average_coordinates (replayTCIn (guarded33 s st) hTC)
-    (replayTCIn_injective (guarded33 s st) hTC) _
+  exact average_coordinates (B:=State) (replayTCIn (guarded33 s st) hTC)
+    (replayTCIn_injective (guarded33 s st) hTC)
+    (fun t => average (fun tr => K (publicTCReader t) (fun fields =>
+      publicPublication g rep ext (pubView s st) publish0 pv nonce (publicTCReader t) fields tr)))
 
 #print axioms visible_kernel_public
 end V1Close
