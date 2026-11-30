@@ -56,6 +56,7 @@ theorem gates42_public {C D : Type} (s : CallInputs21 C D) (store : Store)
       (tcReader40 (guarded33 s store)) := by
   unfold gates42 sourceGates32 pullGates publicChallengeGates decodeTC40
   rw [hearly, htrace, hguard]
+  rfl
 
 section PublicOutputs
 variable {F E : Type} [Field F] [Field E] [Fintype F]

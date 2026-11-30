@@ -17,3 +17,5 @@ B public carrier j016: union membership and common anchors elaborated, but Subty
 B carrier attempt 2 (j017): kernel memory guard (-M5000) rejected the concrete Subtype.ext proofs; their diagnostic self-axioms are NOT accepted results. The union predicates were being reduced during definitional equality checking. Replacement isolates value-preserving injection and subtype value identities in V1SubtypeCarrier, makes concrete union maps opaque, and applies the generic theorem. This follows the carrier lane proof pattern and does not raise either Lean or cgroup limits.
 
 D native emission j018 failed before proof checking because eval needed the MemoizedProgramLaw namespace. Added that open and autoImplicit=false; no theorem result from the failed file is claimed.
+
+B public output core j022: issued42_public and publishX_public elaborated; gates42_public retained only record projections and function composition after rewriting the three fixed guard equalities. Close this definitional residual with rfl.
