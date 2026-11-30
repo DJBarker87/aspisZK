@@ -20,7 +20,7 @@ theorem contained_eval_preserved {A B : Type} (H K : Hash)
   apply eval_agree8
   intro av hav
   have hm : av ∈ (eval K q).1 := keep ▸ sub av hav
-  exact (eval_answers8 K q av hm).trans (eval_answers8 H p av hav).symm
+  exact (eval_answers8 K q av hm).symm.trans (eval_answers8 H p av hav)
 
 def challengeRows (x : AspisRR.Public) (payload : Nat → List Q4 → Fin 256 × Bytes)
     (n r : Nat) (state : State) (alpha : List Q4) : Program Bytes State (List Q4) :=
@@ -48,14 +48,14 @@ theorem consistent_challenge_rows {O : Type} (x : AspisRR.Public)
     (room : 2*((eval H p).1.length + 3*rest.length) < 2^128) :
     ∃ K : Hash, eval K p = eval H p ∧
       (eval K (challengeRows x payload rest.length r state alpha)).2 = alpha ++ rest := by
-  induction rest generalizing r state alpha H p with
+  induction rest generalizing O r state alpha H p with
   | nil => exact ⟨H,rfl,by simp only [List.length_nil,challengeRows,eval,List.append_nil]⟩
   | cons q rest ih =>
     have hr : r < 27 := by simp only [List.length_cons] at limit; omega
     let row := rowCode4 x state r (payload r alpha).1 (payload r alpha).2
     obtain ⟨K,hp,hq,hs⟩ := extend_row_preserving H p x state 0 r
       (payload r alpha).1 (payload r alpha).2 q
-      (fresh r (by omega) hr state _ _ (width r alpha (by omega) (by simp; omega)))
+      (fresh r (by omega) hr state _ _ (width r alpha (by omega) (by simp)))
       (by omega)
     let prior := bind p (fun _ => row)
     have hf : BeforeSemanticRow (r+1) (eval K prior).1 := by
