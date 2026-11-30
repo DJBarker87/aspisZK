@@ -4,6 +4,7 @@ noncomputable section
 open Classical
 namespace V1Close
 open PVSim.Causal PVSim.Prelude PVSim.PreludeJoin AspisRR.Repaired
+open PVSim.Round23.Provenance
 open PTOP.ComposeFactor33P
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames AspisV8R19.OracleProgramOps
 set_option autoImplicit false
@@ -100,6 +101,7 @@ theorem afterPrefix6_eraseWitness {C : Type} (a : Arith5 C)
     rcases z with ⟨m,ctx,seed,s⟩
     simp only [Option.map_some]
     rw [openingCode_eraseWitness a hc hi hw]
+    rfl
 
 #print axioms afterPrefix4_eraseWitness
 #print axioms openingMaterial6_eraseWitness

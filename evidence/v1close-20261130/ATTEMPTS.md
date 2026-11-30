@@ -37,3 +37,9 @@ j028: explicit bind congruence removes the recursion problem. Residual is
 material33 congruence under a let context and a match on some ns; close it
 using simp only with the already isolated symbolic material theorem. The
 prefix-recovery lemmas elaborate but are not accepted until the import is clean.
+
+j029 succeeds on the five prelude/prefix-recovery declarations. j030 checks
+the isolated openingCode erasure core and opening-material map successfully;
+the file fails only on missing Provenance.SRun namespace and the final
+record-projection equality in afterPrefix6. Add the namespace and rfl to the
+remaining equality; no semantic goal is assumed.
