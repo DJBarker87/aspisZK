@@ -33,7 +33,7 @@ theorem early_step_before_arithmetic (x : AspisRR.Public) (H : Hash) (state : St
   rcases hav with rfl | rfl | rfl
   all_goals
     have len := congrArg List.length he
-    simp only [AspisRR.Repaired.frameAddress,semantic_length35,challengeInput,advanceInput,
+    simp only [AspisRR.Repaired.frameAddress,semantic_length35,AspisRR.Fixed.challengeInput,AspisRR.Fixed.advanceInput,
       List.length_append,bytes_length,List.length_singleton] at len
     omega
 
