@@ -15,7 +15,7 @@ open PTOP.PrivacyGame PTOP.PrivacyGame.Chain PTOP.T1AssemblyPivot
 open PTOP.AspisPrivacyCertificate50P PTOP.AspisPrivacyCertificate57cP
 open PTOP.ComposeChallenge40P PTOP.ComposeReplayX
 open PTOP.SpecAttempt (Public)
-open PVSim PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep
+open PVSim PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option synthInstance.maxSize 4096

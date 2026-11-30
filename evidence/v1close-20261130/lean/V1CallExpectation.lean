@@ -50,7 +50,7 @@ theorem expect_callLaw {O : Type} [Fintype O] (v : Nat → O → ℚ) (retry : O
     rw [Finset.sum_mul,← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro o ho
-    by_cases hr : retry o <;> simp [hr,tail]
+    by_cases hr : retry o <;> simp [hr,tail,expect]
 
 /-- A pointwise outcome map commutes with the complete retry composition. -/
 theorem callExpectation_map {O P : Type} (f : O → P)

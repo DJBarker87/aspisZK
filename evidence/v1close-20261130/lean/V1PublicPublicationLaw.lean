@@ -9,7 +9,7 @@ open PTOP.PrivacyGame PTOP.PrivacyGame.Chain PTOP.T1AssemblyPivot
 open PTOP.ProtocolRecords PTOP.EarlyRows PTOP.LateRowsPivot PTOP.SpecAttemptPivot
 open PTOP.ComposeReadback50P PTOP.ComposeFactor33P PTOP.ComposeArithmetic22P
 open PTOP.ComposeReplayX PTOP.ComposeChallenge40P PTOP.ComposeInstance42P
-open PVSim PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep
+open PVSim PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 
@@ -20,7 +20,7 @@ def publicTRPositions (qs : List Nat) : Finset (Block33 × Nat) :=
 abbrev PublicTR (qs : List Nat) := ↥(publicTRPositions qs)
 
 section Law
-variable {F E Pi : Type} [Field F] [Field E]
+variable {F E Pi : Type} [Field F] [Field E] [Fintype F]
     (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22)
     (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E)
     (v : PublicView) (publish0 : Publication → Pi) (pv nonce : State)
@@ -44,7 +44,9 @@ theorem publication_TR_law {C D : Type} (s : CallInputs21 C D) (st : Store)
   intro r r' hr
   apply fullPublication_congr g rep ext _ r r' _ publish0 v.publicInput v.variant pv nonce tc tc rfl
   intro q hq
-  exact hr q (List.mem_toFinset.mpr hq)
+  apply hr q
+  unfold publicTRPositions
+  exact List.mem_toFinset.mpr hq
 
 /-- The challenge tape is first restricted, then TR is restricted to the
 query-dependent footprint. This preserves the full publication/replay law. -/
@@ -64,10 +66,11 @@ theorem publishX_public_law {C D : Type} (s : CallInputs21 C D) (st : Store)
     rw [publishX_public]
     unfold publicPublish
     rw [hq]
-    apply Prod.ext rfl
-    apply replayLog_congr _ _ _ _ _ _ _ _ _ (transcript_replayTC (guarded33 s st) hTC t)
-    intro q hmem
-    rfl
+    apply Prod.ext
+    · rfl
+    · apply replayLog_congr _ _ _ _ _ _ _ _ _ (transcript_replayTC (guarded33 s st) hTC t)
+      intro q hmem
+      rfl
   rw [he]
   exact publication_TR_law g rep ext (pubView s st) publish0 pv nonce tc' fields s st hTR
 
