@@ -5,7 +5,7 @@ open Classical
 namespace V1Close
 open PVSim.Causal PVSim.Prelude
 open PTOP.ComposeFactor33P
-open AspisV8R19.SourceDuplexStep AspisV8R19.OracleProgramOps
+open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames AspisV8R19.OracleProgramOps
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 attribute [local irreducible] preludeCode treeCode semanticCode
@@ -27,9 +27,9 @@ theorem prelude33_encoder_congr (a : Nat) (e0 e1 : Encoder480) (w0 w1 : Witness)
   cases getSecrets coins avail with
   | error os => rfl
   | ok sec =>
-    congr 1
+    apply congrArg (bind _)
     funext pv
-    congr 1
+    apply congrArg (bind _)
     funext bv
     cases reserve (answerAt pv 0) sec.nonce st with
     | none => rfl

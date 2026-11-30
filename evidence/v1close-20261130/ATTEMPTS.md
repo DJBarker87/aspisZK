@@ -26,3 +26,9 @@ attempt-data equality compiled. Replace the local proof by simp only on
 attempt33 and the supplied equality (zeta reduction); no recursive execution
 or large numeral is normalized. Dependent declarations from this failed file
 are not accepted evidence.
+
+j026 succeeds: exact labelled-tree and native-program normalization of raw
+variant/store and overwritten coins. j027 isolated material33_encoder_congr
+successfully but congr descended into the prelude's concrete continuation and
+hit elaborator recursion. Replace generic congr with congrArg on the symbolic
+bind function, and add the missing Bytes namespace. No bound or cap increase.
