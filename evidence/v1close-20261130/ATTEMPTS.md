@@ -117,3 +117,5 @@ Round 2 preflight j058: missing committed source after sparse-checkout git add r
 j061 V1AttemptKernel: duplicate local instance declaration name outputFiniteKernel inherited from V1FieldKernel. The pure render label/no-sample core and field-expectation specialization had no residual goals; renamed the local instance outputFiniteAttemptKernel, preserving the symbolic proofs. Replacement j063.
 
 j064 V1PublicationFootprint: namespace PModel was not opened, the Equiv notation was ambiguous, and unnamed coordinate metavariables remained in path/salt list membership. The core was split into pathValues_congr and openingsOf50_congr from the start. Opened PVSim, used _root_.Equiv, and supplied the exact coordinate at each membership application. No recurrence/numeric reduction or added premise. Replacement j065.
+
+j065 V1PublicationFootprint: pure pathValues_congr passed; the remaining salt membership goals compared local q with qs.getD i 0 after simp. Isolated by giving hq the local q type before splitting its lists; no mathematical change or larger tactic/resource budget. Replacement j066.

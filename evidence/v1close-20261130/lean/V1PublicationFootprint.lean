@@ -58,7 +58,7 @@ theorem openingsOf50_congr {F E : Type} [Field F] [Field E]
   congr 1
   funext i
   let q := qs.getD i.val 0
-  have hq := h i
+  have hq : AgreeSlots (queryValueSlots q) r r' := h i
   have hp1 : AgreeSlots (pathValueSlots .prefixTranscript 0 q) r r' := by
     apply agreeSlots_mono hq
     intro z hz
