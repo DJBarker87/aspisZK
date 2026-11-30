@@ -31,7 +31,7 @@ def headline_accepts_secret_guard (secret : Bool) {Pi : Type} [Fintype Pi]
     data publicInput initialHistory PTOP.Satisfier.Native.domain PTOP.Satisfier.Native.queryPoint
     PTOP.Satisfier.Native.foldPoint (auditEarly secret) traceGuard guard4
     (privacy_one_spend_inhabited platform std trailing).1.1.1.1.1 PTOP.Satisfier.Native.code (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.1 initialStore (auditCall secret)
-    (by rfl) publish0 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.1
+    (by unfold auditCall; rfl) publish0 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.1
     (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.2.1 (fun _ c _ => issued_degree _ _ c) (fun pc => PTOP.Satisfier.Close.valid_general platform std trailing _ (payment_bank platform std)
       Native.pivot Native.g Native.terminal_shape PTOP.Satisfier.Close.native_shift_on10
       rep ext Native.queryPoint Native.foldPoint (withCoins50 (auditCall secret) pc.2) initialStore)
