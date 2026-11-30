@@ -117,7 +117,7 @@ issued record satisfies terminal cube validity at the W42 witness. -/
 theorem valid_general (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : StdU16TrailingZerosAdopted16Nov)
     (cc : I1.Compilation) (bank : PaymentBank cc) {C D : Type} (s : CallInputs21 C D)
-    (store : Store) :
+    (store : PVSim.Prelude.Store) :
     PTOP.ComposeFinalW.validCov PTOP.Satisfier.Native.pivot PTOP.Satisfier.base
       (PTOP.ConcreteSources.aSource PTOP.Satisfier.base 10)
       (PTOP.ConcreteSources2Pivot.bSource2 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
