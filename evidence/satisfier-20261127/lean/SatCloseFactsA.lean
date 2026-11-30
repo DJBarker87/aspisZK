@@ -201,8 +201,11 @@ theorem node_kind_range (std : I2.StdRangeInclusiveContains) (h : Usize)
   by_cases h1 : (4#usize ≤ h ∧ h ≤ 24#usize)
   · exact Or.inl ⟨h1.1, h1.2⟩
   · right
-    simp [h1] at hk
-    exact ⟨hk.1, hk.2⟩
+    simp at hk
+    have hk' := hk (fun a => by
+      by_contra hc
+      exact h1 ⟨a, Nat.le_of_not_lt hc⟩)
+    exact ⟨hk'.1, hk'.2⟩
 
 theorem node_nat : ∀ n, n < 57 → ((4 ≤ n ∧ n ≤ 24) ∨ (33 ≤ n ∧ n ≤ 56)) →
     (∀ k, k < 8 → cell k (16 * n) = 0) ∧ (∀ k, k < 16 → 8 ≤ k → cell k (16 * n + 12) = 0) := by
