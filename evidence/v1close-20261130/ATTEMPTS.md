@@ -5,3 +5,5 @@ Goal D full publication, attempt 1 (j004, source 04bb0e051ac): an invalid redund
 Goal D full publication, attempt 2 (j007, source 0b52d36dbcc): pure member_dependent_image compiled (j005), but its concrete Payment application still hits elaborator maxRecDepth while resolving the dependent image family. Replacement isolates the entire generic model-publication support and membership in V1PublicationModelSupport before specialization. No cap or recursion-depth increase.
 
 D generic support preflight j008 failed on namespace resolution before its pure core could be tested: the extracted namespace context needed `open PTOP` after moving into V1Close. Corrected that scope; no proof-strategy retry or result claimed.
+
+D model support attempt 3 (j009, source 5430696c65d): after correcting namespace resolution, the fully generic application still expands finite-enumeration/DecidableEq terms to maxRecDepth. The next isolation keeps Finset.univ opaque and removes the competing subtype DecidableEq instance, matching the already compiled carrier lane technique; no large recurrence is evaluated and no cap is raised.

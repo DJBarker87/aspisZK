@@ -42,7 +42,8 @@ variable {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
   (g : Public F E (SemanticChallenges22 F) 10 64 22)
   (rep : Q4 ≃ₑ F) (ext : E5 ≃ₑ E) {C D : Type} (s : CallInputs21 C D) (store : Store)
 open PTOP.AspisPrivacyCertificate50P
-attribute [local irreducible] ReplayImageX withCoins50
+attribute [local irreducible] ReplayImageX withCoins50 Finset.univ
+attribute [-instance] Subtype.instDecidableEq
 
 def publicationModelSupport : Finset Publication :=
   (Finset.univ : Finset (PC50 × State)).biUnion (fun cp =>
