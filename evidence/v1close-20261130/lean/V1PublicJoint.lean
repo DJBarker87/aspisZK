@@ -1,4 +1,5 @@
 import V1PublicView
+import V1FiniteLaw
 import ComposeInstance44P
 import ComposeFinalWn
 
@@ -37,7 +38,7 @@ local infix:25 " ≃ₑ " => _root_.Equiv
 
 
 
-open PTOP.AspisPrivacyCertificate50P PTOP.ComposePathW
+open PTOP.AspisPrivacyCertificate50P PTOP.ComposePathW PTOP.ComposeStopV
 
 def publicPrecheck (v : PublicView) : Bool :=
   decide (v.variant = 2) && sourcePublicCheck v.publicInput
@@ -61,6 +62,8 @@ theorem early_coverage_public {C D : Type} (s : CallInputs21 C D) (st : Store) (
     CovPrefix37 (withCoins50 s pc) st :=
   enter_coverW _ _ ((precheck_public s st pc).trans hpre) ((entry_public s st pc).mpr hentry)
 
+attribute [local irreducible] jointOf23
+
 section Joint
 variable {F E : Type} [Field F] [Field E] [Fintype F]
   (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
@@ -79,13 +82,12 @@ theorem joint42_public_law {C D : Type} (s : CallInputs21 C D) (st : Store) (pc 
     (hpre : publicPrecheck (pubView s st) = true) (hentry : publicEntry (pubView s st) pc) :
     push uniform (joint42 pivot g base words layout tower (withCoins50 s pc) st) =
       push uniform (publicJoint pivot g base words layout tower) := by
-  let e := Equiv.ofBijective (jTape42 (withCoins50 s pc) st)
-    (jTape_bijective43 _ _
-      (cover_lower44 _ _ ((precheck_public s st pc).trans hpre) ((entry_public s st pc).mpr hentry))
-      (cover_upper44 _ _))
-  funext result
-  simp only [push, mass_uniform_average]
-  exact average_equiv e (fun u => if publicJoint pivot g base words layout tower u = result then 1 else 0)
+  have bij := jTape_bijective43 (withCoins50 s pc) st
+    (cover_lower44 _ _ ((precheck_public s st pc).trans hpre) ((entry_public s st pc).mpr hentry))
+    (cover_upper44 _ _)
+  simpa only [Function.comp_def, joint42, publicJoint] using
+    push_uniform_bijective (jTape42 (withCoins50 s pc) st) bij
+      (publicJoint pivot g base words layout tower)
 
 theorem joint42_failure_public {C D : Type} (s : CallInputs21 C D) (st : Store) (pc : PC50)
     (hpre : publicPrecheck (pubView s st) = true) (hentry : publicEntry (pubView s st) pc) :

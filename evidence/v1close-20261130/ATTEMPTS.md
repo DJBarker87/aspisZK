@@ -48,3 +48,9 @@ j033 succeeds on the installed finite-witness builder and exact address-set
 normalization. j034 elaborates all original-address embeddings and injectivity
 but fails on a missing section opener paired with end Installed. Add that
 section delimiter; no mathematical proof changes.
+
+j035 succeeds for all installed-carrier embeddings. j036 fails on the missing
+ComposeStopV namespace for CovPrefix37 and on definitional equality expanding
+the concrete joint decoder at average_equiv. Isolate uniform pushforward under
+a bijection as V1FiniteLaw, keep jointOf23 opaque, then specialize it. This
+retains the none atom and does not condition on sampler success.
