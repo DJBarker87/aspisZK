@@ -110,6 +110,11 @@ theorem range_nat (j : Nat) (hj : j < 3) :
 theorem bool_sq (x : Nat) (h : x ≤ 1) : ((x : M31Exact)) * (x : M31Exact) - (x : M31Exact) = 0 := by
   rcases (show x = 0 ∨ x = 1 by omega) with rfl | rfl <;> simp
 
+theorem sum_abs (r : Nat) (hr : r < 1024) :
+    (∑ i ∈ Finset.range 10, absM31 (I2.bankWord9 bankCompilation i r) * 2^i) =
+      ∑ i ∈ Finset.range 10, ((cell i r : Nat) : M31Exact) * 2^i :=
+  Finset.sum_congr rfl (fun i hi => by rw [abs_bank i r (by simp at hi; omega) hr])
+
 theorem range_fact (j : Nat) (hj : j < 3) : I2.ValueRangeRows22 bankCompilation j := by
   obtain ⟨b0, b1, b2, rec, z1, z2⟩ := range_nat j hj
   have x12 : (2*j) ^^^ 12 < 16 := by
@@ -121,9 +126,8 @@ theorem range_fact (j : Nat) (hj : j < 3) : I2.ValueRangeRows22 bankCompilation 
   · rw [ab i _ (by omega) (by omega)]; exact bool_sq _ (b1 i hi)
   · rw [ab i _ (by omega) (by omega)]; exact bool_sq _ (b2 i hi)
   · rw [ab 10 _ (by decide) (by omega)]
-    rw [Finset.sum_congr rfl (fun i hi => by rw [ab i (1008 + 2*j) (by simp at hi; omega) (by omega)])]
-    rw [Finset.sum_congr rfl (fun i hi => by rw [ab i (1008 + (2*j+1)) (by simp at hi; omega) (by omega)])]
-    rw [Finset.sum_congr rfl (fun i hi => by rw [ab i (1008 + ((2*j) ^^^ 12)) (by simp at hi; omega) (by omega)])]
+    rw [sum_abs (1008 + 2*j) (by omega), sum_abs (1008 + (2*j+1)) (by omega),
+      sum_abs (1008 + ((2*j) ^^^ 12)) (by omega)]
     rw [rec]
     push_cast
     ring
@@ -197,9 +201,8 @@ theorem node_kind_range (std : I2.StdRangeInclusiveContains) (h : Usize)
   by_cases h1 : (4#usize ≤ h ∧ h ≤ 24#usize)
   · exact Or.inl ⟨h1.1, h1.2⟩
   · right
-    simp only [h1, decide_false, Bool.false_eq_true, ↓reduceIte] at hk
-    injection hk with e
-    exact of_decide_eq_true e
+    simp [h1] at hk
+    exact ⟨hk.1, hk.2⟩
 
 theorem node_nat : ∀ n, n < 57 → ((4 ≤ n ∧ n ≤ 24) ∨ (33 ≤ n ∧ n ≤ 56)) →
     (∀ k, k < 8 → cell k (16 * n) = 0) ∧ (∀ k, k < 16 → 8 ≤ k → cell k (16 * n + 12) = 0) := by
