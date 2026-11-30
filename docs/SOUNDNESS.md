@@ -61,4 +61,4 @@ We have not yet proven a bound on the running time of the extractor.
 
 The theorem is `AspisRR.RoundKSC5.campaign_D4_final`, in `docs/research/future-version/lean/refine/AspisRRKSC5Final.lean`. The finer bound is `campaign_count_final` in the same file. The definition of a valid spend is in `evidence/aspis-extraction-20261112/x6-ported-src/SpendRelation.lean`, and the theorem that every witness the extractor returns is valid is `returned_valid` in `GSByteJointSpendExtractor.lean` in the same folder.
 
-The files `CampaignAudit.out` and `ExtractorCheck.out` in `artefact/build/unified/audit/` are the output of the build for these theorems. They show each statement exactly as Lean checked it, together with the axioms it depends on. `artefact/build/unified/` contains the recipe that rebuilds every proof in the repository.
+The files `CampaignAudit.out` and `ExtractorCheck.out` in `artefact/build/unified/audit/` are the output of the build for these theorems. They show each statement exactly as Lean checked it, together with the axioms it depends on. `artefact/build/unified/` contains the recipe that rebuilds these theorems and the others that the README describes.
