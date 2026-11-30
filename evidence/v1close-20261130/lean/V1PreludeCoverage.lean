@@ -1,4 +1,4 @@
-import V1SaltPath
+import V1SaltRoles
 
 noncomputable section
 open Classical
@@ -10,7 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 set_option autoImplicit false
 set_option maxHeartbeats 700000
 set_option maxRecDepth 2048
-attribute [local irreducible] preludeCode treeCode semanticCode saltsCode
+attribute [local irreducible] preludeCode treeCode semanticCode saltsCode roleSet33
 
 def MaterialPublicationSlot (b : Block33) (i : Nat) : Prop :=
   (b = .sourceBinding ∧ i < 2) ∨ ((b = .c1Salts ∨ b = .c2Salts) ∧ i < 2*2^18)
@@ -39,14 +39,9 @@ theorem material_publication_roles (a : Nat) (enc : Encoder480) (w : Witness)
     obtain ⟨ds,hds⟩ := Option.isSome_iff_exists.mp hdSome
     apply roleSet_bind_cont44 (PPath_mark44 a .dStream hd 0)
     simp only [hds]
-    obtain ⟨c1,hc1⟩ := salts_path c s.saltSeed 0x71 (2^18)
-    obtain ⟨c2,hc2⟩ := salts_path c s.saltSeed 0xf1 (2^18)
-    rcases hb with rfl | rfl
-    · apply roleSet_bind_left44
-      simpa only [Nat.zero_add] using mark_roles44 a .c1Salts hc1 0 i hi
-    · apply roleSet_bind_cont44 (PPath_mark44 a .c1Salts hc1 0)
-      apply roleSet_bind_left44
-      simpa only [Nat.zero_add] using mark_roles44 a .c2Salts hc2 0 i hi
+    exact two_salt_block_roles a _ _ _ (2*2^18)
+      (salts_path c s.saltSeed 0x71 (2^18)) (salts_path c s.saltSeed 0xf1 (2^18)) b i hb hi
+
 
 def PreludePublicationSlot (b : Block33) (i : Nat) : Prop :=
   (b = .precommit ∧ i = 0) ∨ MaterialPublicationSlot b i
