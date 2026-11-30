@@ -5,7 +5,7 @@ noncomputable section
 open Classical
 namespace V1Close
 open PTOP.ComposeWidths35P PTOP.ComposeSeparation36sP PTOP.ComposeSeparation34P
-open PVSim PVSim.Causal PVSim.Prelude PVSim.PreludeJoin
+open PVSim PVSim.Causal PVSim.Prelude PVSim.PreludeJoin PVSim.ConsumerBridge
 open AspisRR.Repaired AspisRR.Fixed
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw
@@ -18,8 +18,11 @@ theorem later_semantic_kinds (j : Nat) (hj : 15 ≤ j) :
     semanticKind35 j = .semRound ∨ semanticKind35 j = .semClaims ∨ semanticKind35 j = .semEndpoint := by
   simp only [semanticKind35,if_neg (by omega : j ≠ 2),if_neg (by omega : ¬j < 14),
     if_neg (by omega : j ≠ 14)]
-  split <;> simp_all only [true_or,or_true,or_self]
-  split <;> simp
+  split
+  · exact Or.inl rfl
+  · split
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr rfl)
 
 theorem later_semantic_width (j : Nat) (hj : 15 ≤ j) : 896 ≤ semanticPayloadWidth35 j := by
   simp only [semanticPayloadWidth35,if_neg (by omega : j ≠ 2),if_neg (by omega : ¬j < 14),

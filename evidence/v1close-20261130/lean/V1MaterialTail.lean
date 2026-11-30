@@ -1,4 +1,4 @@
-import V1SaltRoles
+import V1InitialStreamPath
 
 noncomputable section
 open Classical
@@ -16,7 +16,7 @@ theorem material_binding_roles (a : Nat) (enc : Encoder480) (w : Witness)
     (c : Context) (s : Secrets) (store : Store) (i : Nat) (hi : i < 2) :
     (a,Block33.sourceBinding,i) ∈ roleSet33 (material33 a enc w c s store) := by
   let z : State := zero44
-  obtain ⟨om,hm,hmSome,_,_⟩ := stream_path44 false (answerAt [z] 0) 21375 0 z (by norm_num)
+  obtain ⟨om,hm,hmSome⟩ := initial_stream_path false (answerAt [z] 0) 21375 (by norm_num)
   obtain ⟨ms,hms⟩ := Option.isSome_iff_exists.mp hmSome
   have two : PPath (askAll [(Prelude.sourceFrame c s.root).address,(bindingFrame c).address]
       Program.done) 2 [z,z] := PPath_askAll44 _ Program.done [z,z] rfl (PPath.done [z,z])
@@ -36,9 +36,9 @@ theorem material_salt_continuation (a : Nat) (enc : Encoder480) (w : Witness)
         (fun x => bind (mark33 a .c2Salts (saltsCode c s.saltSeed 0xf1 (List.range (2^18))) 0)
           (fun y => .done (f x y)))) ⊆ roleSet33 (material33 a enc w c s store) := by
   let z : State := zero44
-  obtain ⟨om,hm,hmSome,_,_⟩ := stream_path44 false (answerAt [z] 0) 21375 0 z (by norm_num)
+  obtain ⟨om,hm,hmSome⟩ := initial_stream_path false (answerAt [z] 0) 21375 (by norm_num)
   obtain ⟨ms,hms⟩ := Option.isSome_iff_exists.mp hmSome
-  obtain ⟨od,hd,hdSome,_,_⟩ := stream_path44 true (answerAt [z] 0) 4096 0 z (by norm_num)
+  obtain ⟨od,hd,hdSome⟩ := initial_stream_path true (answerAt [z] 0) 4096 (by norm_num)
   obtain ⟨ds,hds⟩ := Option.isSome_iff_exists.mp hdSome
   have two : PPath (askAll [(Prelude.sourceFrame c s.root).address,(bindingFrame c).address]
       Program.done) 2 [z,z] := PPath_askAll44 _ Program.done [z,z] rfl (PPath.done [z,z])
