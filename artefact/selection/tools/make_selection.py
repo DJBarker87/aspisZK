@@ -154,6 +154,13 @@ for i, line in enumerate(show(QPC[0], QPC[1]).splitlines()):
         continue
     c = line.split("\t")
     unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
+# The one-payment privacy bound at a real payment (privacy lead, 1 December 2026): 73 modules.
+SAT = ("e2284748bea", "evidence/satisfier-20261127/MANIFEST-ADD-SAT-66.tsv")
+for i, line in enumerate(show(SAT[0], SAT[1]).splitlines()):
+    if i == 0:
+        continue
+    c = line.split("\t")
+    unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
 for m, cand in unify.items():
     if PRIVACY_PICKS.get(m, "unify") == "unify":
         pv[m] = dict(cand)
