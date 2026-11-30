@@ -15,8 +15,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 200000
 set_option maxRecDepth 2048
 
-#check PTOP.ComposeCheckZero.sample_challengeState
-#eval (IO.getStdout >>= fun out => out.flush)
 attribute [local irreducible] helperClear23 canonicalRep22 challengeState
 
 /-- A clear helper input is reachable by actual 32-byte squeeze answers.

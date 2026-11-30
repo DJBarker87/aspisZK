@@ -32,7 +32,9 @@ theorem expect_render_mixture {Y O : Type} [Fintype Y] [Fintype O]
   simp only [add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
   congr 1
   · simp [indicator]
-  · simp_rw [Finset.mul_sum, Finset.sum_mul]
+  · simp_rw [Finset.sum_mul]
+    rw [← Finset.mul_sum]
+    congr 1
     rw [Finset.sum_comm]
     simp [indicator, Function.comp_def, mul_assoc]
 
