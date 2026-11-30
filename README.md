@@ -47,7 +47,7 @@ The proof works by showing that an attacker who succeeds must already know a val
 
 Of the results on this page, this is the one I consider most settled. The finer form of the bound, given in [`docs/SOUNDNESS.md`](docs/SOUNDNESS.md), shows that each hash query is really worth about one chance in 2^105, so the headline has a margin of about five bits.
 
-The figure does not rely on proof-of-work. Some systems reach their security level partly by making each attempt expensive for the attacker, and Aspis reaches 100 bits without that. The hash function is treated as a random function, which is the standard assumption in proofs of this kind, and apart from that the proof uses only Lean's three standard axioms.
+The figure does not rely on proof-of-work. Some systems reach their security level partly through proof-of-work, which makes each attempt expensive for the attacker. Aspis reaches 100 bits without proof-of-work. The hash function is treated as a random function, which is the standard assumption in security proofs of hash-based proof systems, and apart from that the proof uses only Lean's three standard axioms.
 
 ### Privacy: what a payment reveals
 
