@@ -93,3 +93,9 @@ j048 succeeds for the native emission-input pure core. j049 leaves only
 if retry o then 0 else 0 and a finite singleton sum in callLaw_first_point;
 add ite_self and simplify the generic singleton sum with equality orientation
 normalized. This is over an abstract finite O, with no concrete recurrence.
+
+j051 succeeds on the generic terminal point-mass law. j050's native
+specialization gave s0 and s1 as metavariables before rfl, so elaboration
+incorrectly unified the two call records; pass both calls explicitly before
+the public-field reflexivity proofs. The downstream native equality is already
+structured as guarded-tree equality followed by this isolated emitter lemma.

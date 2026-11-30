@@ -16,7 +16,7 @@ theorem canonicalCall_nativeEmit {C D Pi : Type} (s : CallInputs21 C D)
     (pc : PC50) (publish0 : Publication → Pi) (H : Hash) (r : Trace62 × CallResult21) :
     nativeEmitX62 (withCoins50 (canonicalCall s) pc) publish0 H r =
       nativeEmitX62 (withCoins50 s pc) publish0 H r := by
-  apply nativeEmit_inputs _ _ rfl rfl
+  apply nativeEmit_inputs (withCoins50 (canonicalCall s) pc) (withCoins50 s pc) rfl rfl
   intro k hk
   rw [withCoins_publicCoins _ pc k hk, withCoins_publicCoins _ pc k hk]
 
