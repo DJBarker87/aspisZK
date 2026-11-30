@@ -45,6 +45,8 @@ In plain language, each hash query and each submitted proof gives the attacker a
 
 The proof works by showing that an attacker who succeeds must already know a valid note. Lean constructs a procedure, called an extractor, that looks at the hash queries the attacker made and reads a note and its key out of them. When a payment is accepted, the extractor finds a note under the tree root that the payment's statement names, the key that owns the note, and amounts that add up. The bound above is the probability that the verifier accepts a payment and the extractor fails. The pool program checks separately that the tree root is one of the pool's own past roots. The amounts add up as whole numbers, each below 2^30, so nobody can create tokens by making a sum wrap around. The theorem proved today is for a payment without the relayer's fee. With the fee, the circuit checks the balance in two steps with a range-checked intermediate value, and that version of the theorem is among the proofs being redone.
 
+Of the results on this page, this is the one I consider most settled. The finer form of the bound, given in [`docs/SOUNDNESS.md`](docs/SOUNDNESS.md), shows that each hash query is really worth about one chance in 2^105, so the headline has a margin of about five bits.
+
 The figure does not rely on proof-of-work. Some systems reach their security level partly by making each attempt expensive for the attacker, and Aspis reaches 100 bits without that. The hash function is treated as a random function, which is the standard assumption in proofs of this kind, and apart from that the proof uses only Lean's three standard axioms.
 
 ### Privacy: what a payment reveals
@@ -95,15 +97,25 @@ It remains to prove that each Rust function computes what its model specifies. O
 
 The verifier on devnet cannot be changed by anyone, and it can be rebuilt byte for byte from the source in this repository. The pool program can still be changed by one project key while development goes on, and it will be locked when development is finished.
 
-## What is left
+## What is left, hardest first
 
-The goal is at least 100 bits of security for everything on the path of a real payment.
+The goal is at least 100 bits of security for everything on the path of a real payment. The remaining work is listed in the order I expect it to be difficult, with the reason for each.
 
-The relayer is built and has been tested end to end on a local Solana validator, and it goes to devnet next. The relayer adds a fee to every payment. The soundness and privacy proofs were written before the fee existed, so they are being redone with the fee included.
+**Matching the Rust to the models.** This is the largest piece, and every other result depends on it. The verifier and the prover are more than two thousand Rust functions, and each one needs a proof that it computes what its model specifies. It is also the place where real differences are found. The work so far has found one. For one particular pair of challenge values, which occurs with probability about 2^-248, the Rust prover refuses and retries where its model continues. Until this work is finished, the soundness and privacy theorems are statements about models.
 
-One step of the privacy proof is left. The simulation has to be built from public information only, with none of the payment's secrets. Most of this is proved and the last part is being proved now. Once it is proved, the theorem states that a payment reveals nothing beyond what is already public. After that comes privacy across many payments, because the current theorem is about one payment and a wallet makes many.
+**A copied proof of a real payment.** The soundness theorem gives the attacker no proofs to copy, and the argument about copied proofs is machine-checked only for a fixed test statement. Proving it for real payments needs a different kind of theorem, in which the attacker watches honest users and chooses which payments to watch. I regard this as the hardest mathematics left.
 
-The proof that honest payments are accepted needs finishing, and the theorem that a copied proof of a real payment cannot be redirected has still to be proved. The soundness proof works by reading the note's secret back out of the attacker's own hash queries. We have not yet proven a bound on the running time. The Rust code needs matching to the models, as described above. An independent audit comes before Aspis holds real funds.
+**Privacy across many payments.** The current theorem is about one payment. A wallet makes many, and an observer can compare them. The step from one payment to many is hard here because the simulation of each payment has to stay consistent with everything the observer has already learned from the hash function. The general argument is proved, and applying it to Aspis is in progress.
+
+**The last step of the one-payment privacy proof.** The simulation has to be built from public information only, with none of the payment's secrets. Most of this is proved. The remaining part is delicate, because the simulation is defined by following the real prover's program, and the proof has to show that nothing secret reaches it on the way. Once it is proved, the theorem states that a payment reveals nothing beyond what is already public.
+
+**Completeness.** The proof needs facts about the prover that the Rust-matching work supplies, and it needs bounds on how often the prover rejects one of its own attempts. The bounds are the hard part. In testing the prover has never rejected an attempt, which suggests the bounds are small and does not prove it.
+
+**The relayer's fee.** The relayer is built and has been tested end to end on a local Solana validator, and it goes to devnet next. The relayer adds a fee to every payment. The soundness and privacy proofs were written before the fee existed, so they are being redone with the fee included. This is a large amount of work, and almost all of it is mechanical.
+
+**The extractor's running time.** The soundness proof works by reading the note's secret back out of the attacker's own hash queries. We have not yet proven a bound on the running time.
+
+An independent audit comes before Aspis holds real funds.
 
 ## Earlier versions
 
