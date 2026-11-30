@@ -1,10 +1,10 @@
 # For the landing lead: the one-payment privacy bound at the real payment
 
-Branch codex/pv-satisfier-20261127. Source of the packaged result: the commit that records this note (its parent is the manifest commit 3c18fed6fc6d2c30679b586ba53095459f957371, which holds every file named below). Composition record, target not established.
+Branch codex/pv-satisfier-20261127. Source of the packaged result: the commit that records this note (its parent is the manifest commit 6dbf0a1258bb76144cfdea91c4fb5350c4e737f1, which holds every file named below; supersedes the earlier packaging at 3c18fed6fc6, whose SatPayment lacked an import). Composition record, target not established.
 
 ## Files (all under evidence/satisfier-20261127/)
 
-- MANIFEST-ADD-SAT-66.tsv: 73 modules, exactly the local modules in the import closure of lean/SatBoundAudit.lean that are not in artefact/selection/SELECTION.tsv. Each has a successful compile receipt at its current bytes (LEDGER.tsv, EPS-LEDGER.tsv, CLOSE-LEDGER.tsv).
+- MANIFEST-ADD-SAT-66.tsv: 73 modules, exactly the local modules in the import closure of lean/SatBoundAudit.lean that are not in artefact/selection/SELECTION.tsv. Each has a successful receipt at its current bytes in CLEAN-LEDGER.tsv (clean replay, below); the older ledgers are no longer the evidence.
 - ORDER-ADD-SAT-66.tsv: the same 73 modules in dependency order.
 - Closure check (tools/manifest_final.py, mechanical): every import of every new module is a toolchain/Mathlib/Aeneas library, another new module, or a selected module whose bytes at its tip_path match the selection hash; 4,343 selected modules were reached, 0 problems. Closed: yes. closure-check.py on the manifest commit with root SatBoundAudit: 4,388 modules, MISSING 0, AMBIGUOUS 4 (the inherited pairs BinMerkle32Path, BinMerkleNodeCodec, EmptyRoots, Occupancy).
 - NOT-IN-MANIFEST.tsv: the 26 other files in lean/ with the reason (probes, superseded audits, earlier-pass modules the final chain does not import).
@@ -54,6 +54,12 @@ which executes, in a capped scope (MemoryHigh=3G, MemoryMax=4G, swap 0):
 
 then tools/fetch_export.py <label> <revision> retrieves and hash-checks the artefacts. The manifest-validation form is `-- --check $EXPORT`. Toolchain 1.94.1; details in BUILD-RECORD.md.
 
-## Validation that ran
+## Correction after the landing lead's clean build, and the clean replay
 
-Lean only, on the build host through tools/run.sh (turn.sh admission, MemoryHigh=5G, MemoryMax=6G, MemorySwapMax=0, 600 s limit, 62 GiB disk floor), five compiles j181 to j185 (two failed shapes, SatBoundReal, SatBoundHundred, SatBoundAudit); peak RSS at most 4.8 GiB, swap 0. All other module receipts were reused at unchanged bytes; no module was rerun, no full manifest replay, Rust, SBF or Aeneas job ran. The full frozen replay of the 73 modules in order remains the landing lead's one run.
+The landing lead's build failed at SatPayment (line 110, unknown identifier PTOP.Satisfier.F): SatPayment used SatFields without importing it, and the lane's earlier receipt had found SatFields through a stale object in the lane's own object directory. Fix: one added line, `import SatFields`, in lean/SatPayment.lean (sha256 36f1e783... to 363651da85ba85b7bdc4da4aaf86fb2315851549a54235a5f3edd04c9ab59a62). No statement or proof changed. IMPORT-FIXES.tsv records it; it is the only import fix, because the clean replay exposed no other. Source commit of all replayed bytes: 4362e3ea4821da870bc5264b08e5e77121e55854.
+
+All 73 manifest modules were compiled in the order of ORDER-ADD-SAT-66.tsv in a fresh, empty object directory, with a search path made of that directory followed only by the selection and carried object directories (the same non-lane entries and order as BUILD-RECORD.md) and the library directories, and no directory of this lane's earlier outputs on the path. Result: 73 of 73 exit 0, 0 failed, 0 blocked; longest 105 s (limit 600 s); peak RSS at most 4.75 GiB; swap 0; per-module values in CLEAN-LEDGER.tsv; the path used is recorded as relative names in the replay (no host paths here). The audit output of SatBoundAudit from this clean directory is byte-identical to AUDIT-SAT-66.txt, so the statement texts and axiom lists, and AUDIT-SAT-66.tsv, are unchanged. Closure check on the manifest commit with root SatBoundAudit: 4,388 modules, MISSING 0, AMBIGUOUS 4 (same inherited pairs); manifest_final.py: 73 new modules, 4,343 selected reached, 0 problems. Tool: tools/clean_replay.py (runs on the build host, three compiles at a time, same scope caps).
+
+## Validation that ran (before the correction)
+
+Lean only, on the build host through tools/run.sh (turn.sh admission, MemoryHigh=5G, MemoryMax=6G, MemorySwapMax=0, 600 s limit, 62 GiB disk floor), five compiles j181 to j185 (two failed shapes, SatBoundReal, SatBoundHundred, SatBoundAudit); peak RSS at most 4.8 GiB, swap 0. All other module receipts were reused at unchanged bytes then; that reuse is superseded by the clean replay above. No Rust, SBF or Aeneas job ran. The landing lead's frozen replay of the 73 modules remains their own run.
