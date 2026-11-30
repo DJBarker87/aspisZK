@@ -88,9 +88,10 @@ theorem installed_attempt_public_passing (pc : PC50) (store : Store)
       data publicInput history domain queryPoint foldPoint early trace guard weights evaluation hguard
   have joint := joint42_failure_public pivot g base words layout tower S store pc hpre
     ((entry_public S store pc).mp entry)
-  rw [joint,environment_public S store pc pv ⟨k,hk⟩,withCoins_publicCoins S pc k hk,
-    pubView_withCoins S store pc] at law
-  exact law
+  rw [law]
+  simp only [joint,environment_public S store pc pv ⟨k,hk⟩,withCoins_publicCoins S pc k hk,
+    pubView_withCoins S store pc]
+  rfl
 end Installed
 #print axioms pubView_withCoins
 #print axioms installed_attempt_public_passing
