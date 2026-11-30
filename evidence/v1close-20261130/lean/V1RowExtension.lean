@@ -82,6 +82,7 @@ theorem extend_row_preserving {O : Type} (H : Hash) (p : Program Bytes State O)
       (eval K (rowCode4 x state r tag payload)).2.advanced = next := by
   let old := ((eval H p).1.map Prod.fst).toFinset
   have hc : 2*old.card < 2^128 := by
+    dsimp only [old]
     have hl := List.toFinset_card_le ((eval H p).1.map Prod.fst)
     simp only [List.length_map] at hl
     omega
@@ -89,7 +90,7 @@ theorem extend_row_preserving {O : Type} (H : Hash) (p : Program Bytes State O)
   let addr := rowAddresses state u r tag payload
   let answers : Fin 3 → State := ![u,challengeState q 0,next]
   let K := finiteOracle addr answers H
-  have at := finiteOracle_at addr answers H (rowAddresses_injective state u r tag payload)
+  have assigned :=  finiteOracle_at addr answers H (rowAddresses_injective state u r tag payload)
   have keep : ∀ av ∈ (eval H p).1, K av.1 = H av.1 := by
     intro av hav
     apply finiteOracle_else
@@ -99,9 +100,9 @@ theorem extend_row_preserving {O : Type} (H : Hash) (p : Program Bytes State O)
     · exact fresh av hav he.symm
     · exact hc (he.symm ▸ hm)
     · exact ha (he.symm ▸ hm)
-  have h0 : K (semanticAbsorbAddress state r tag payload) = u := at 0
-  have h1 : K (challengeInput u) = challengeState q 0 := at 1
-  have h2 : K (advanceInput u) = next := at 2
+  have h0 : K (semanticAbsorbAddress state r tag payload) = u := assigned 0
+  have h1 : K (challengeInput u) = challengeState q 0 := assigned 1
+  have h2 : K (advanceInput u) = next := assigned 2
   refine ⟨K,eval_agree8 H K p keep,?_,?_⟩
   · simp only [rowCode4_eval,rowAnswers4,frameAddress,h0,h1,Row4.challenge]
     exact sample_challengeState q 0
