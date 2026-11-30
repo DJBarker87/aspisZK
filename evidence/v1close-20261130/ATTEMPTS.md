@@ -65,3 +65,7 @@ j039 succeeds: joint42's complete law, including failure, equals the fixed
 publicJoint law on public entry. j040 fails before the coordinate-split proof
 because imported notations make ≃ ambiguous; use _root_.Equiv explicitly.
 The later inference errors depend on that missing definition.
+
+j041: the coordinate-split left inverse retains beta-redexes around the if;
+split cannot see it. Add dsimp only before splitting. The right inverse and
+averaging steps elaborate; no concrete table is evaluated.

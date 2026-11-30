@@ -13,6 +13,7 @@ def coordinateSplit {I J B : Type} (e : I → J) (he : Function.Injective e) :
   invFun h j := if hj : ∃ i, e i = j then h.1 hj.choose else h.2 ⟨j,hj⟩
   left_inv h := by
     funext j
+    dsimp only
     split
     · rename_i hj
       exact congrArg h hj.choose_spec
