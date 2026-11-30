@@ -25,19 +25,18 @@ def real_payment_privacy (platform : I1.PlatformWord64)
     (d : PTOP.PrivacyGame.Chain.TwoPhase
       ↥(PTOP.AspisPrivacyCertificate57cP.AD57 call initialStore) AspisV8R19.SourceDuplexStep.State
       (PTOP.AspisPrivacyCertificate62.Obs62 call initialStore (fun _ => ())) R Q1 Q2) :=
-  have H := privacy_one_spend_inhabited platform std trailing
   PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_eps PTOP.Satisfier.Native.pivot
     PTOP.Satisfier.Native.g PTOP.Satisfier.base PTOP.Satisfier.words PTOP.Satisfier.ext PTOP.Satisfier.tower
     pre 0 .privateTransfer terminal PTOP.Satisfier.allocateWeights PTOP.Satisfier.allocateEvaluation
     data publicInput initialHistory PTOP.Satisfier.Native.domain PTOP.Satisfier.Native.queryPoint
     PTOP.Satisfier.Native.foldPoint earlyGuard traceGuard guard4
-    H.1.1.1.1.1 PTOP.Satisfier.Native.code H.1.1.1.1.2.1 H.1.1.1.1.2.2.1 initialStore call
-    H.1.1.1.2 (fun _ => ()) H.1.1.1.1.2.2.2.1 H.1.1.1.1.2.2.2.2.1 H.1.1.1.1.2.2.2.2.2.1
-    H.1.1.1.1.2.2.2.2.2.2.1 H.1.1.1.1.2.2.2.2.2.2.2.1 H.1.1.2.1 H.2.1
-    H.1.1.1.1.2.2.2.2.2.2.2.2.1 H.1.2 H.1.1.2.2 H.2.2
-    H.1.1.1.1.2.2.2.2.2.2.2.2.2.1 H.1.1.1.1.2.2.2.2.2.2.2.2.2.2.1
-    H.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.1 H.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.2.1
-    d PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu H.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.2.2 0 le_rfl
+    (privacy_one_spend_inhabited platform std trailing).1.1.1.1.1 PTOP.Satisfier.Native.code (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.1 initialStore call
+    (privacy_one_spend_inhabited platform std trailing).1.1.1.2 (fun _ => ()) (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.1
+    (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.2.1 (privacy_one_spend_inhabited platform std trailing).2.1
+    (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.2 (privacy_one_spend_inhabited platform std trailing).1.1.2.2 (privacy_one_spend_inhabited platform std trailing).2.2
+    (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.2.2.2.2.1
+    (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.1 (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.2.1
+    d PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu (privacy_one_spend_inhabited platform std trailing).1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.2.2 0 le_rfl
 
 #print axioms real_payment_privacy
 end PTOP.Satisfier.Payment
