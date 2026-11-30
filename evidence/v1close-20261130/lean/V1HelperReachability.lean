@@ -1,3 +1,4 @@
+import V1FieldCard
 import ComposeCheckZeroSampler
 import ComposeCheckZeroSparse
 import ComposeCheckZeroWitness
@@ -14,14 +15,6 @@ open AspisV8R19.SourceDuplexStep
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 set_option maxRecDepth 2048
-
-/-- The installed canonical representation forces the field to be much larger
-than both witnesses' finite sets of helper poles. -/
-theorem canonical_field_large {F : Type} [Field F] [Fintype F]
-    (base : Subfield F) (words : CanonicalWords18 base) (tower : TowerBasis base) :
-    8192 < Fintype.card F := by
-  rw [← Fintype.card_congr (canonicalRep22 base words tower)]
-  norm_num [Q4, Fintype.card_fun]
 
 /-- A clear helper input is reachable by actual 32-byte squeeze answers.
 This discharges existence, rather than assuming a successful helper test. -/
