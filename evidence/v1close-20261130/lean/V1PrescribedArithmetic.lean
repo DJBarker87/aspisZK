@@ -42,7 +42,7 @@ theorem sumcheck_prescribed_path {Z : Type} (a : Arith421 Z) (z : Z)
       (3*rest.length) o ∧ o.cut = none ∧ o.cursor.alpha = c.alpha ++ rest := by
   induction rest generalizing r c with
   | nil =>
-    have ht := terminal c.alpha (by simpa using total ▸ length)
+    have ht := terminal c.alpha (by simp only [List.length_nil] at total; omega)
     simp only [List.length_nil,sumcheckCode,running,ht,ite_true,Nat.mul_zero,List.append_nil]
     exact ⟨_,PPath.done _,rfl,rfl⟩
   | cons q rest ih =>
@@ -77,7 +77,7 @@ theorem sumcheck_prescribed_path {Z : Type} (a : Arith421 Z) (z : Z)
             (acceptedRound4 (liftArith421 a) c (roundPolynomial4 (liftArith421 a) z c r) v))
             (fun result => .done (prepend4 v result))
         else .done ⟨challenged4 c v,[v],some (.extraMask r)⟩)
-        (by rw [he,ite_true]; exact PPath_bind44 ho (PPath.done _))
+        (by rw [if_pos he]; exact PPath_bind44 ho (PPath.done _))
       convert hp using 1 <;> omega
     · simpa only [prepend4,hn,List.append_assoc,List.singleton_append] using halpha
 
