@@ -1,4 +1,4 @@
-import V1ArithmeticRoles
+import V1SaltPath
 
 noncomputable section
 open Classical
@@ -39,16 +39,14 @@ theorem material_publication_roles (a : Nat) (enc : Encoder480) (w : Witness)
     obtain ⟨ds,hds⟩ := Option.isSome_iff_exists.mp hdSome
     apply roleSet_bind_cont44 (PPath_mark44 a .dStream hd 0)
     simp only [hds]
+    obtain ⟨c1,hc1⟩ := salts_path c s.saltSeed 0x71 (2^18)
+    obtain ⟨c2,hc2⟩ := salts_path c s.saltSeed 0xf1 (2^18)
     rcases hb with rfl | rfl
     · apply roleSet_bind_left44
-      have hp := ppath_eval44 (fun _ => z) (saltsCode c s.saltSeed 0x71 (List.range (2^18)))
-      rw [salts_native_length36s] at hp
-      simpa only [Nat.zero_add] using mark_roles44 a .c1Salts hp 0 i hi
-    · apply roleSet_bind_cont44 (PPath_mark44 a .c1Salts (ppath_eval44 (fun _ => z) _) 0)
+      simpa only [Nat.zero_add] using mark_roles44 a .c1Salts hc1 0 i hi
+    · apply roleSet_bind_cont44 (PPath_mark44 a .c1Salts hc1 0)
       apply roleSet_bind_left44
-      have hp := ppath_eval44 (fun _ => z) (saltsCode c s.saltSeed 0xf1 (List.range (2^18)))
-      rw [salts_native_length36s] at hp
-      simpa only [Nat.zero_add] using mark_roles44 a .c2Salts hp 0 i hi
+      simpa only [Nat.zero_add] using mark_roles44 a .c2Salts hc2 0 i hi
 
 def PreludePublicationSlot (b : Block33) (i : Nat) : Prop :=
   (b = .precommit ∧ i = 0) ∨ MaterialPublicationSlot b i
