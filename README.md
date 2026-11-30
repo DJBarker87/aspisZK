@@ -1,6 +1,6 @@
 # Aspis ZK
 
-Aspis is a private payment system for Solana, built as a shielded pool. Tokens are deposited into a shared pool, and from then on they can be paid or withdrawn without revealing which funds were spent, how much moved or who received it. A payment is authorised by a zero-knowledge proof generated on the user's device, a Circle STARK over the Mersenne field M31 (p = 2^31 − 1), and a Solana program verifies that proof natively in a single transaction. The proof is 55,815 bytes, and verifying it uses about 1.27 million of the 1.4 million compute units a transaction is allowed. The proof system is transparent and relies only on hash functions, which are SHA-256 for the transcript and the Merkle trees and Poseidon2 over M31 inside the statement. There is no trusted setup and no pairing-based wrapper around the proof.
+Aspis is a private payment system for Solana, built as a shielded pool. Tokens are deposited into a shared pool, and from then on they can be paid privately without revealing which funds were spent, how much moved or who received it, or withdrawn to any account. A payment is authorised by a zero-knowledge proof generated on the user's device, a Circle STARK over the Mersenne field M31 (p = 2^31 − 1), and a Solana program verifies that proof natively in a single transaction. The proof is 55,815 bytes, and verifying it uses about 1.27 million of the 1.4 million compute units a transaction is allowed. The proof system is transparent and relies only on hash functions, which are SHA-256 for the transcript and the Merkle trees and Poseidon2 over M31 inside the statement. There is no trusted setup and no pairing-based wrapper around the proof.
 
 The security analysis is machine-checked in Lean 4, in a build of about seven thousand modules on top of Mathlib. Knowledge soundness is proved at 100 bits of classical security in the random-oracle model. An adversary that makes Q hash queries and adaptively submits k proofs gets a payment accepted, without an extractor recovering a valid spend from its queries, with probability at most (Q + k)/2^100, and the bound uses no proof-of-work. The zero-knowledge bound is proved at the same level. A distinguisher that makes Q hash queries separates a real payment's published data from simulated data with advantage at most (Q + 1)/2^100. That bound covers the prover's whole retry loop, and its hypotheses have been checked in Lean against the trace of a real payment.
 
@@ -17,7 +17,7 @@ The wallet does not send the payment to Solana itself. It sends the proof to a r
 The proof is 55,815 bytes, which is more than one Solana transaction can hold, so the relayer first uploads it to a temporary account in fifteen pieces. One transaction then verifies the proof and settles the payment. The verifier program uses about 1.27 million of the 1.4 million compute units that Solana allows a transaction, and in the same transaction the pool performs four actions.
 
 - It records the nullifier of the spent note. A nullifier is a serial number derived from a note and its key. It stays secret until the note is spent, and it does not reveal which note it belongs to. The pool rejects a payment whose nullifier it has already recorded, so no note can be spent twice.
-- It creates two new notes, one for the recipient and one for the change.
+- It creates the new notes: for a transfer one for the recipient and one for the change, for a withdrawal the change.
 - It pays the relayer its fee out of the spent note.
 - For a withdrawal, it transfers the tokens out of the pool.
 
@@ -61,23 +61,23 @@ The first two terms of the formula are the chance that the observer guesses one 
 
 Sometimes the prover rejects its own first attempt and tries again with new randomness. It can do this up to eight times, and the theorem covers every attempt, including the rejected ones. The theorem applies to payments that meet certain conditions, so those conditions were checked in Lean against a real payment made by the prover. All of them hold, across every one of the 1,024 rows of that payment's data.
 
-The theorem makes two assumptions beyond the random hash function. The wallet's random numbers must really be random, so the keys and seeds it draws for each attempt have to be unpredictable and independent of each other. The check against the real payment also assumes that three functions from Rust's standard library do what their documentation says. One step of the privacy proof is still being finished, and it is described under what is left.
+The theorem makes two assumptions beyond the random hash function. The wallet's random numbers must really be random, so the keys and seeds it draws for each attempt have to be unpredictable and independent of each other. The check against the real payment also assumes that the machine has 64-bit words and that two functions from Rust's standard library do what their documentation says. One step of the privacy proof is still being finished, and it is described under what is left.
 
 ### Completeness: honest payments are accepted
 
 A verifier that rejected every payment would satisfy the soundness theorem, so a third property has to be proved as well. It says that when an honest user makes a payment from a valid note, the verifier accepts it, and it is called completeness.
 
-Part of it is proved. The verifier opens a set of positions in the proof and checks them against Merkle trees, and those checks are proved to pass for every payment and every hash function. Choosing the positions can fail, with probability at most 2^-454. The rest of the verifier is arithmetic checks, and they are proved to pass as long as a short list of facts about the prover holds. Those facts are being proved now.
+Completeness is the newest part of the work, and its proof is well advanced. The verifier does two kinds of checking. It opens a set of positions in the proof and checks them against Merkle trees, and it checks arithmetic relations between the opened values. Both kinds are proved to pass for every honest payment and every hash function, from a short list of facts about the prover: that it lays the proof out in the format the verifier reads, and that the values it writes satisfy the payment's constraints. Those facts are being proved now, as part of matching the prover's Rust to its model, and the completeness proof joins the main build when they are done. The verifier's choice of positions to open fails with probability at most 2^-454.
 
-In testing, more than four hundred honest proofs have been made and verified, and every one was accepted on the first attempt.
+In testing, the prover has made more than four hundred honest proofs without once needing a second attempt, and the verifier has accepted every proof submitted to it.
 
 ### Custody: the pool program
 
-The pool program holds the tokens. It is written in Rust, and two tools called Charon and Aeneas translate that Rust into Lean, so the theorems about the pool are theorems about the code that runs.
+The pool program holds the tokens. It is written in Rust, and two tools called Charon and Aeneas translate that Rust into Lean, so the theorems about the pool are theorems about the program's own Rust code.
 
-Over any sequence of pool transactions, tokens leave the pool's vault only through payments that the pool itself records. In numbers, what the vault held at the start plus everything deposited is never more than what it holds at the end plus everything it paid out. Each kind of instruction is also proved, for a single execution, to transfer exactly the amounts it specifies.
+The main theorem is about sequences of pool transactions. For each kind of transaction it states the conditions under which that kind executes, and it proves that over any sequence of such transactions tokens leave the pool's vault only through payments that the pool itself records. In numbers, what the vault held at the start plus everything deposited is never more than what it holds at the end plus everything it paid out. Each kind of instruction is also proved, for a single execution, to transfer exactly the amounts it specifies.
 
-These theorems assume that the Solana and Rust library functions the pool calls behave as documented. The case of withdrawals within a sequence of transactions is still being finished.
+The theorems take the documented behaviour of the Solana and Rust library functions the pool calls as given, and the withdrawal case of the sequence theorem is the part still in progress.
 
 ### Copied proofs
 
