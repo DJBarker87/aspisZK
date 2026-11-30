@@ -4,7 +4,7 @@ noncomputable section
 open Classical
 namespace V1Close
 open PTOP.ComposeWidths35P
-open PVSim PVSim.Causal
+open PVSim PVSim.Causal PVSim.Prelude
 open AspisRR.Repaired AspisRR.Fixed
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
@@ -35,7 +35,7 @@ cannot equal any semantic absorb. No assumption on answer values is needed. -/
 theorem row_reads_before_next (x : AspisRR.Public) (z : Row4) (hr : z.row < 27) :
     BeforeSemanticRow (z.row+1) (z.reads x) := by
   intro j hj hb s tag payload av hav
-  simp only [Row4.reads,List.mem_cons,List.mem_singleton] at hav
+  simp only [Row4.reads,List.mem_cons,List.not_mem_nil,or_false] at hav
   rcases hav with rfl | rfl | rfl
   · intro he
     have he' : semanticAbsorbAddress z.before z.row z.tag z.payload =
