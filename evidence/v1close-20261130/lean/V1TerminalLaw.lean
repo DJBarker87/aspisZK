@@ -3,6 +3,7 @@ import CallLaw31V
 noncomputable section
 open Classical
 namespace V1Close
+open PTOP.T1AssemblyPivot
 open PTOP.PrivacyGame PTOP.PrivacyGame.Chain PTOP.CallLawPivot PTOP.CallLaw31V
 open scoped BigOperators
 set_option autoImplicit false

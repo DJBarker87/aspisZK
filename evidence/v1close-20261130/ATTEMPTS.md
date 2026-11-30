@@ -82,3 +82,9 @@ input congruence into V1NativeEmitInputs; use explicit outcome cases and keep
 replayLogX opaque, so rfl is never attempted on the publishing branch before
 public-input/variant/nonce equalities are supplied. Compile that pure core first.
 j045 succeeds on the challenge law with fixed footprint coverage retained.
+
+j046 reduces in seconds after the split, but split still sees the outer
+outcome match in its publishing case. Add dsimp only before splitting the
+index guard. j047 fails on the missing T1AssemblyPivot.indicator namespace;
+subsequent displayed goals depend on that unresolved identifier. Add the open
+before retrying the already isolated finite point-mass core.

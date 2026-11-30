@@ -25,6 +25,7 @@ theorem nativeEmit_inputs {C D Pi : Type} (s0 s1 : CallInputs21 C D)
   | exhausted => rfl
   | terminal tag => rfl
   | published k p =>
+    dsimp only
     split
     · rename_i hk
       rw [hp, hv, hc k hk]
