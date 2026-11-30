@@ -88,3 +88,8 @@ outcome match in its publishing case. Add dsimp only before splitting the
 index guard. j047 fails on the missing T1AssemblyPivot.indicator namespace;
 subsequent displayed goals depend on that unresolved identifier. Add the open
 before retrying the already isolated finite point-mass core.
+
+j048 succeeds for the native emission-input pure core. j049 leaves only
+if retry o then 0 else 0 and a finite singleton sum in callLaw_first_point;
+add ite_self and simplify the generic singleton sum with equality orientation
+normalized. This is over an abstract finite O, with no concrete recurrence.
