@@ -157,3 +157,18 @@ swap 0, no declaration output. It was NOT retried unchanged. Split the field
 cardinality argument into V1FieldCard, replacing broad norm_num over Q4 with
 card_congr followed by a symbolic Fintype.card_fun equality. j086 compiled
 that pure core. The dependent helper module now imports it (j087).
+
+j085 V1SemanticPath: step core passed; supplied Run retained z0.value/z1.value
+while the simplified continuation used their sampled values. The final bind
+was also missing an expected continuation type. Normalize only these record
+fields and give the final continuation explicitly (j088); the output lengths
+and tree-count lemmas are unchanged.
+
+j087 V1HelperReachability: timeout 124 at 120.06 seconds, peak 709776 KiB,
+swap 0, still no declaration output. Split AGAIN, not rerun unchanged:
+V1SampledHelper isolates only sampled non-pole existence, prints its imported
+sampler theorem before the proof, and V1HelperReachability consumes that
+result. A read-only admitted 2G metadata check found the cached sampler,
+sparsity and witness objects present (425320, 136544 and 113624 bytes);
+V1FieldCard is 23976 bytes. No cache copied, rebuilt or deleted. j089 tests
+the isolated sampled core; the dependent file waits for that result.
