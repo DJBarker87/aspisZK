@@ -45,7 +45,6 @@ theorem opening_roles_of_path {C D : Type} (s : CallInputs21 C D)
   have p4_eq : p4 = eval H (honestCode4 (fun _ : Unit => d) () s.publicInput s.history
       s.helper pad (backbone21 s).encodeC2 (backbone21 s).maskSum (backbone21 s).arith4) := by
     rw [honestCode4_eval,←p3_eq]
-    rfl
   have path' : ∃ out, PPath (afterPrefix6 (backbone21 s).arith5 d s.publicInput s.helper pad
       (backbone21 s).encodeC2 (backbone21 s).maskSum p4) L out := by
     rw [p4_eq]
@@ -66,7 +65,7 @@ theorem opening_roles_of_path {C D : Type} (s : CallInputs21 C D)
         (backbone21 s).maskSum (backbone21 s).arith4 (backbone21 s).arith5 r) := by
     unfold afterPrelude33
     apply roleSet_bind_cont44 hq
-    exact roleSet_bind_cont44 h4 hm
+    exact roleSet_bind_cont44 h4 _ hm
   have ht : (0,Block33.opening,i) ∈ roleSet33 (attempt33 s 0 store) := by
     unfold attempt33
     apply roleSet_bind_cont44 hp

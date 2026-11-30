@@ -28,8 +28,8 @@ theorem after_tree_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
   let result := {newer with queries := some qr,rho := some rho,cut := OpeningCut6.success}
   refine ⟨result,?_,rfl⟩
   unfold afterTree6
-  apply PPath_bind44 (block_path _ _ _)
-  apply PPath_bind44 hq
+  apply PPath_bind44 (L2 := 20) (block_path _ _ _)
+  apply PPath_bind44 (L2 := 3) hq
   unfold finishQuery6
   rw [accepted]
   simpa only [Nat.add_zero] using PPath_bind44 (f := fun rho => .done {newer with queries := some qr,rho := some rho,cut := OpeningCut6.success})
@@ -51,7 +51,9 @@ theorem after_alpha_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
   have ps : PPath (record salts) (2*2^18) sv := by
     have h := ppath_eval44 H (record salts)
     rw [record_eval] at h
-    simpa only [salts_native_length36s] using h
+    have length : (eval H salts).1.length = 2*2^18 := salts_native_length36s H ctx seed 0x72
+    rw [length] at h
+    exact h
   let d : PModel.Input := ⟨attempt,fun i => (foldedPayload5 a word i).1,answerAt sv.2.1⟩
   let tree := foldedTreeCode6 x d 18
   have pt := ppath_eval44 H tree
@@ -63,6 +65,8 @@ theorem after_alpha_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
   have hp : PPath (afterAlpha06 a m x attempt ctx seed q w o b0)
       (2*2^18 + (PModel.offset 18 19 + 23)) result := by
     unfold afterAlpha06
+    dsimp only
+    dsimp only [q1] at hw
     rw [hw]
     exact PPath_bind44 ps (PPath_bind44 pt pr)
   convert hp using 1 <;> omega
