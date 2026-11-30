@@ -51,7 +51,7 @@ def publicAttemptKernel (record : Public F E Ch n m nq) (failure : ℚ)
     (1-failure) * publicFieldExpect pivot base aSource bSource terminal bTyped record
       (fun y => indicator (render32 e g publish pc () r (some y) = o))
 
-local instance outputFiniteKernel : Fintype
+local instance outputFiniteAttemptKernel : Fintype
     (SpecAttemptPivot.Output (F:=F) (E:=E) (n:=n) (m:=m) (nq:=nq) (C:=C)) := by
   unfold SpecAttemptPivot.Output SpecAttemptPivot.V LateRowsPivot.URecord LateRowsPivot.Full LateRowsPivot.Late LateRowsPivot.Tail
     LateRowsPivot.Endpoints LateRowsPivot.Originals EarlyRows.Chart EarlyRows.Early EarlyRows.Rounds
