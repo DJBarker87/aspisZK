@@ -42,7 +42,7 @@ theorem expect_callLaw {O : Type} [Fintype O] (v : Nat → O → ℚ) (retry : O
   | succ n ih =>
     intro k test
     rw [expect_callLaw_succ,ih]
-    unfold callExpectation
+    conv_rhs => rw [callExpectation]
     let tail := callExpectation (fun j => expect (v j)) retry n (k+1)
       (fun z => test (z.map (fun p => (p.1.succ,p.2))))
     change (∑ o, if retry o then 0 else v k o * test (some (0,o))) + rho (v k) retry * tail = _

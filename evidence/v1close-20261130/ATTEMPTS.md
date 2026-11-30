@@ -123,3 +123,5 @@ j065 V1PublicationFootprint: pure pathValues_congr passed; the remaining salt me
 j068 V1ReplayFootprint: parentReads_congr, pathReads_congr and queryPaths_congr passed. Residuals were unavailable List.flatMap_congr_left / flatMap_eq_flatten_map names and ambiguous Byte. Replaced flatMap proofs by its definitional map/flatten form (already used in the selected AspisPrivacyCertificate63_70c proof) plus List.map_congr_left, and qualified Prelude.Byte. Pure parent/path cores remain unchanged. Replacement j069.
 
 j069 V1ReplayFootprint: all replay congruence cores passed. Only replaySlots_public retained List.ofFn (queryReplaySlots ∘ ...), preventing projection simplification. Added Function.comp_def at that isolated list-shape lemma so the pointwise path lengths reduce; parent recursion stays opaque. Replacement j070.
+
+j071 V1CallExpectation: expect_callLaw_succ and callExpectation_map passed. In expect_callLaw induction, broad unfold expanded the symbolic predecessor recursion on the left into a match, so change could not recognize tail. Replaced with a single right-hand-side recursion rewrite; the proven pure one-step sum core is reused. Replacement j073.
