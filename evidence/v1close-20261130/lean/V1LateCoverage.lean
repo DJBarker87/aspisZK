@@ -57,12 +57,12 @@ theorem complete_opening_coverage {C D : Type} (s : CallInputs21 C D) (store : S
     fixed.encodeC2 fixed.maskSum (eval H (honestCode4 (fun _ : Unit => d) () fixed.publicInput
       fixed.history fixed.helper fixed.padding fixed.encodeC2 fixed.maskSum fixed.arith4))) (B40+32) out
   rw [afterPrefix6,hm,variant]
-  obtain ⟨result,path,_⟩ := opening_success_path fixed.arith5 m s.publicInput state
+  obtain ⟨result,path,_⟩ := opening_success_path fixed.arith5 m fixed.publicInput state
     (nonceId d.coins.1) ctx seed weights evaluation
   let prior := (eval H (honestCode4 (fun _ : Unit => d) () fixed.publicInput fixed.history
     fixed.helper fixed.padding fixed.encodeC2 fixed.maskSum fixed.arith4)).2
   refine ⟨⟨prior,some result⟩,?_⟩
-  simpa only [Nat.add_zero] using PPath_bind44
+  simpa only [Nat.add_zero,prior] using PPath_bind44
     (f := fun o => .done (⟨prior,some o⟩ : Result6)) path (PPath.done (⟨prior,some result⟩ : Result6))
 
 #print axioms complete_arithmetic_coverage
