@@ -22,7 +22,6 @@ set_option maxRecDepth 2048
 attribute [local irreducible] treeCode preludeCode semanticCode
 
 attribute [local irreducible] publicTRPositions finiteReader publicTCReader Finset.univ
-attribute [-instance] Subtype.instDecidableEq
 
 section Installed
 variable {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
