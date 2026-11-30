@@ -58,11 +58,15 @@ theorem installed_fullPublication_law (pc : PC50) (store : Store)
     pc store hguard entry hpivot facts hw he alpha length pass
   refine ⟨hTC,?_⟩
   intro t fields
-  apply publishX_public_law g (canonicalRep22 base words tower) ext publish0 pv nonce fields
-    (withCoins50 S pc) store t hTC
-  exact installed_TR_coverage pivot g base layout words tower ext pre index variant terminal
-    data publicInput history domain queryPoint foldPoint early trace guard weights evaluation
-    pc store hguard entry hpivot facts hw he alpha length pass _
+  have hTR : CoversTR (guarded33 (withCoins50 S pc) store)
+      (publicTRPositions (decodePublic40 (publicTCReader
+        (t ∘ replayTCIn (guarded33 (withCoins50 S pc) store) hTC))).queries) :=
+    installed_TR_coverage pivot g base layout words tower ext pre index variant terminal
+      data publicInput history domain queryPoint foldPoint early trace guard weights evaluation
+      pc store hguard entry hpivot facts hw he alpha length pass _
+  exact publishX_public_law g (canonicalRep22 base words tower) ext publish0 pv nonce fields
+    (withCoins50 S pc) store t hTC hTR
+
 end Installed
 
 #print axioms installed_fullPublication_law
