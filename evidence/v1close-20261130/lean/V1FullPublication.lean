@@ -1,5 +1,5 @@
 import AuditSimulator
-import V1FiniteImage
+import V1PublicationModelSupport
 
 noncomputable section
 open Classical
@@ -30,9 +30,7 @@ It is used only to restate the existing one-fixed-payment bound losslessly. -/
 def fullSupport : Finset Publication :=
   insert emptyPublication
     ((observationSupport62 call initialStore id).biUnion publicationsIn ∪
-    (Finset.univ : Finset (PC50 × State)).biUnion (fun cp =>
-      (Finset.univ : Finset (ReplayImageX Native.g rep ext (withCoins50 call cp.1) initialStore id cp.2)).image
-        (fun p => p.val.1)))
+    publicationModelSupport Native.g rep ext call initialStore)
 
 abbrev FullPublication := ↥fullSupport
 
@@ -59,9 +57,7 @@ theorem model_publication_mem (pc : PC50) (pv : State)
   unfold fullSupport
   apply Finset.mem_insert_of_mem
   apply Finset.mem_union_right
-  exact member_dependent_image
-    (P := fun cp : PC50 × State => ReplayImageX Native.g rep ext (withCoins50 call cp.1) initialStore id cp.2)
-    (fun _ p => p.val.1) (pc,pv) p
+  exact publicationModelSupport_mem Native.g rep ext call initialStore pc pv p
 
 theorem real_publication_decodes (pc : PC50) (H : ↥(AD57 call initialStore) → State)
     (k : Fin 8) (p : Publication) (log : List (Bytes × State))
