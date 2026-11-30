@@ -112,52 +112,39 @@ theorem material_cube_clear_of_bank (platform : I1.PlatformWord64)
   intro mat _ hclear
   exact material_cube_clear_m platform std trailing cc bank (restrictMaterial21 mat) hclear
 
-/-- H1 for an arbitrary call record and store: every covered clear passing
-issued record satisfies terminal cube validity at the W42 witness. -/
-theorem valid_general (platform : I1.PlatformWord64)
+/-- H1 for an arbitrary public record family, call record and store, at the
+payment's witness columns: every covered clear passing issued record is valid. -/
+theorem valid_general {E : Type} [Field E] (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : StdU16TrailingZerosAdopted16Nov)
-    (cc : I1.Compilation) (bank : PaymentBank cc) {C D : Type} (s : CallInputs21 C D)
-    (store : PVSim.Prelude.Store) :
-    PTOP.ComposeFinalW.validCov PTOP.Satisfier.Native.pivot PTOP.Satisfier.base
+    (cc : I1.Compilation) (bank : PaymentBank cc)
+    (pivot : Fin 10 → Bool) (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
+    (shape : PTOP.TraceReadsP.TerminalShape pivot g) (hshift : PublicShiftOn10_45 g.shift)
+    (rep : _root_.Equiv Q4 QM31Exact) (ext : _root_.Equiv E5 E)
+    (queryPoint : Nat → QM31Exact × QM31Exact) (foldPoint : Nat → E × E)
+    {C D : Type} (s : CallInputs21 C D) (store : PVSim.Prelude.Store) :
+    PTOP.ComposeFinalW.validCov pivot PTOP.Satisfier.base
       (PTOP.ConcreteSources.aSource PTOP.Satisfier.base 10)
-      (PTOP.ConcreteSources2Pivot.bSource2 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
-        PTOP.Satisfier.base (PTOP.TraceModelP.elig PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g)
-        (PTOP.TraceModelP.depR PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g))
-      PTOP.Satisfier.Payment.terminal
-      (PTOP.ConcreteSources2Pivot.bTyped PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
-        PTOP.Satisfier.base (PTOP.TraceModelP.elig PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g)
-        (PTOP.TraceModelP.depR PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g))
-      (PTOP.ComposeInstance42P.issued42 PTOP.Satisfier.Native.g PTOP.Satisfier.Payment.rep
-        PTOP.Satisfier.ext PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
-        s
-        store)
-      (PTOP.ComposeStopV.CovPrefix37
-        s
-        store)
-      (fun tc => ¬ PTOP.ComposeStop45P.poleTC45
-        s
-        store PTOP.Satisfier.Payment.rep PTOP.Satisfier.Payment.pre 0
-        .privateTransfer tc)
-      (PTOP.ComposeInstance42P.W42 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
-        PTOP.Satisfier.Payment.rep PTOP.Satisfier.ext PTOP.Satisfier.Payment.pre 0 .privateTransfer
-        PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
-        s
-        store) := by
+      (PTOP.ConcreteSources2Pivot.bSource2 pivot g PTOP.Satisfier.base (PTOP.TraceModelP.elig pivot g)
+        (PTOP.TraceModelP.depR pivot g))
+      (terminal40 (terminalTransport42 PTOP.Satisfier.base (canonicalEmbedding42 PTOP.Satisfier.base))
+        PTOP.Satisfier.Payment.semanticPublic)
+      (PTOP.ConcreteSources2Pivot.bTyped pivot g PTOP.Satisfier.base (PTOP.TraceModelP.elig pivot g)
+        (PTOP.TraceModelP.depR pivot g))
+      (PTOP.ComposeInstance42P.issued42 g rep ext queryPoint foldPoint s store)
+      (PTOP.ComposeStopV.CovPrefix37 s store)
+      (fun tc => ¬ PTOP.ComposeStop45P.poleTC45 s store rep PTOP.Satisfier.Payment.pre 0 .privateTransfer tc)
+      (PTOP.ComposeInstance42P.W42 pivot g rep ext PTOP.Satisfier.Payment.pre 0 .privateTransfer
+        queryPoint foldPoint s store) := by
   intro tc _ hclear hp
-  rw [issued_witness44]
+  let pub := PTOP.ComposeInstance42P.issued42 g rep ext queryPoint foldPoint s store tc
   have hc := Classical.not_not.mp hclear
-  have hpivot : PTOP.Satisfier.Native.pivot ∉ (PTOP.ComposeInstance42P.issued42 PTOP.Satisfier.Native.g
-      PTOP.Satisfier.Payment.rep PTOP.Satisfier.ext PTOP.Satisfier.Native.queryPoint
-      PTOP.Satisfier.Native.foldPoint
-      s
-      store tc).inactive := by
+  have hpivot : pivot ∉ pub.inactive := by
     rcases hp with ⟨_, _, _, hgeo, _⟩
     exact hgeo.1
-  exact payment_boundary platform std trailing PTOP.Satisfier.Native.pivot _
-    (issued_terminal_shape44 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
-      PTOP.Satisfier.Native.terminal_shape PTOP.Satisfier.Payment.rep PTOP.Satisfier.ext
-      PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint _ _ tc)
-    hpivot native_shift_on10 cc bank hc
+  rw [issued_witness44]
+  exact payment_boundary platform std trailing pivot pub
+    (issued_terminal_shape44 pivot g shape rep ext queryPoint foldPoint s store tc)
+    hpivot hshift cc bank hc
 
 /-- H1 at the real payment, in the target's displayed form. -/
 theorem valid_of_bank (platform : I1.PlatformWord64)
@@ -190,7 +177,10 @@ theorem valid_of_bank (platform : I1.PlatformWord64)
         PTOP.Satisfier.Payment.rep PTOP.Satisfier.ext PTOP.Satisfier.Payment.pre 0 .privateTransfer
         PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
         (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
-        PTOP.Satisfier.Payment.initialStore) := fun pc => valid_general platform std trailing cc bank
+        PTOP.Satisfier.Payment.initialStore) := fun pc => valid_general platform std trailing cc bank PTOP.Satisfier.Native.pivot
+  PTOP.Satisfier.Native.g PTOP.Satisfier.Native.terminal_shape native_shift_on10
+  PTOP.Satisfier.Payment.rep PTOP.Satisfier.ext PTOP.Satisfier.Native.queryPoint
+  PTOP.Satisfier.Native.foldPoint
   (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
   PTOP.Satisfier.Payment.initialStore
 
