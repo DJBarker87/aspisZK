@@ -17,7 +17,7 @@ The wallet does not send the payment to Solana itself. It sends the proof to a r
 The proof is 55,815 bytes, which is more than one Solana transaction can hold, so the relayer first uploads it to a temporary account in fifteen pieces. One transaction then verifies the proof and settles the payment. The verifier program uses about 1.27 million of the 1.4 million compute units that Solana allows a transaction, and in the same transaction the pool performs four actions.
 
 - It records the nullifier of the spent note. A nullifier is a serial number derived from a note and its key. It stays secret until the note is spent, and it does not reveal which note it belongs to. The pool rejects a payment whose nullifier it has already recorded, so no note can be spent twice.
-- It creates the new notes: for a transfer one for the recipient and one for the change, for a withdrawal the change.
+- It creates a note for the change and, for a transfer, a note for the recipient.
 - It pays the relayer its fee out of the spent note.
 - For a withdrawal, it transfers the tokens out of the pool.
 
@@ -61,13 +61,13 @@ The first two terms of the formula are the chance that the observer guesses one 
 
 Sometimes the prover rejects its own first attempt and tries again with new randomness. It can do this up to eight times, and the theorem covers every attempt, including the rejected ones. The theorem applies to payments that meet certain conditions, so those conditions were checked in Lean against a real payment made by the prover. All of them hold, across every one of the 1,024 rows of that payment's data.
 
-The theorem makes two assumptions beyond the random hash function. The wallet's random numbers must really be random, so the keys and seeds it draws for each attempt have to be unpredictable and independent of each other. The check against the real payment also assumes that the machine has 64-bit words and that two functions from Rust's standard library do what their documentation says. One step of the privacy proof is still being finished, and it is described under what is left.
+The theorem makes two assumptions beyond the random hash function. The wallet's random numbers must really be random, so the keys and seeds it draws for each attempt have to be unpredictable and independent of each other. The check against the real payment also assumes three facts about the machine and Rust's standard library, namely the word size and the documented behaviour of two library functions. One step of the privacy proof is still being finished, and it is described under what is left.
 
 ### Completeness: honest payments are accepted
 
 A verifier that rejected every payment would satisfy the soundness theorem, so a third property has to be proved as well. It says that when an honest user makes a payment from a valid note, the verifier accepts it, and it is called completeness.
 
-Completeness is the newest part of the work. The verifier does two kinds of checking. It opens a set of positions in the proof and checks them against Merkle trees, and it checks arithmetic relations between the opened values. Both kinds are proved to pass for every honest payment and every hash function, from a short list of facts about the prover: that it lays the proof out in the format the verifier reads, that the verifier reads the payment's public details back exactly as the wallet wrote them, and that the values the prover writes satisfy the payment's constraints. Those facts are being proved now, as part of matching the prover's Rust to its model, and the completeness proof joins the main build when they are done. The verifier's choice of positions to open fails with probability at most 2^-454.
+Completeness is the newest part of the work. The verifier does two kinds of checking. It opens a set of positions in the proof and checks them against Merkle trees, and it checks arithmetic relations between the opened values. Both kinds are proved to pass for every honest payment and every hash function, from a short list of facts about how the prover writes the proof and how the verifier reads it. Those facts are being proved now, as part of matching the prover's Rust to its model, and the completeness proof joins the main build when they are done. The verifier's choice of positions to open fails with probability at most 2^-454.
 
 In testing, the prover has made more than four hundred honest proofs without once needing a second attempt, and the verifier has accepted every proof submitted to it.
 
