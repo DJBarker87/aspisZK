@@ -29,7 +29,7 @@ def imports(s):
         m=re.match(r'(?:public\s+|private\s+|meta\s+)*import\s+(?:all\s+)?(\S+)',t)
         if not m:break
         yield m[1]
-seen={}; missing=[]; stale=[]
+seen={}; missing=[]; stale=[]; deps={}
 stack=[Path(p).stem for p in paths if p.startswith('evidence/v1close-20261130/lean/') and p.endswith('.lean')]
 while stack:
     mod=stack.pop()
@@ -38,12 +38,26 @@ while stack:
     row=selection[mod];p=row['source_path'];b=blob(p);h=hashlib.sha256(b).hexdigest()
     if row.get('sha256',h)!=h:stale.append(mod)
     seen[mod]=(p,h)
-    stack.extend(imports(b.decode()))
+    deps[mod]=list(imports(b.decode()))
+    stack.extend(deps[mod])
 assert not missing,(missing)
 assert not stale,('selection hashes differ',stale)
 with (E/'CLOSURE.tsv').open('w') as f:
     w=csv.writer(f,delimiter='\t',lineterminator='\n');w.writerow(['module','source_path','sha256'])
     for mod,(p,h) in sorted(seen.items()):w.writerow([mod,p,h])
+sys.setrecursionlimit(20000)
+order=[]; visited=set(); active=set()
+def visit(m):
+    if m not in seen or m in visited:return
+    assert m not in active,('import cycle',m)
+    active.add(m)
+    for d in deps[m]:visit(d)
+    active.remove(m);visited.add(m);order.append(m)
+for m in sorted(seen):visit(m)
+with (E/'REPLAY-ORDER.tsv').open('w') as f:
+    w=csv.writer(f,delimiter='\t',lineterminator='\n')
+    w.writerow(['ordinal','module','source_path','sha256'])
+    for i,m in enumerate(order,1):w.writerow([i,m,*seen[m]])
 summary=f'Selected import closure: {len(seen)} modules\nMISSING: {len(missing)}\nAMBIGUOUS on selected module path: 0; stale selection hashes: {len(stale)}\n'
 (E/'CLOSURE-SUMMARY.txt').write_text(summary)
 print(summary,end='')
