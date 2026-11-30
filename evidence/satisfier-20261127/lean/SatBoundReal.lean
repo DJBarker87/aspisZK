@@ -24,9 +24,9 @@ def real_payment_privacy (platform : I1.PlatformWord64)
     {R : Type} {Q1 Q2 : Nat}
     (d : PTOP.PrivacyGame.Chain.TwoPhase
       ↥(PTOP.AspisPrivacyCertificate57cP.AD57 call initialStore) AspisV8R19.SourceDuplexStep.State
-      (PTOP.AspisPrivacyCertificate62.Obs62 call initialStore (fun _ => ())) R Q1 Q2) := by
+      (PTOP.AspisPrivacyCertificate62.Obs62 call initialStore (fun _ => ())) R Q1 Q2) :=
   have H := privacy_one_spend_inhabited platform std trailing
-  exact PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_eps PTOP.Satisfier.Native.pivot
+  PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_eps PTOP.Satisfier.Native.pivot
     PTOP.Satisfier.Native.g PTOP.Satisfier.base PTOP.Satisfier.words PTOP.Satisfier.ext PTOP.Satisfier.tower
     pre 0 .privateTransfer terminal PTOP.Satisfier.allocateWeights PTOP.Satisfier.allocateEvaluation
     data publicInput initialHistory PTOP.Satisfier.Native.domain PTOP.Satisfier.Native.queryPoint
