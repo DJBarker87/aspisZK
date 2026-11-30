@@ -1,0 +1,372 @@
+PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_eps : ∀ (pivot : Fin 10 → Bool) {F E : Type} [inst : Field F]
+  [inst_1 : Field E] [inst_2 : Fintype F] [inst_3 : Fintype E]
+  (g : PTOP.SpecAttempt.Public F E (PTOP.ComposeArithmetic22P.SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+  (words : PTOP.ComposeArithmetic18P.CanonicalWords18 base) (ext : PVSim.Causal.E5 ≃ E)
+  (tower : PTOP.LinkModel.TowerBasis base) (pre : PTOP.EarlyRows.Columns F 10) (index : ℕ) (variant : R0P.Variant)
+  (terminal : (Fin 3 → Fin 17 → F) → List F → PTOP.ComposeArithmetic22P.SemanticChallenges22 F → F)
+  (allocateWeights : PVSim.Causal.OpeningMaterial21 → PVSim.Causal.E5 → Bool)
+  (allocateEvaluation : PVSim.Causal.Vector5 256 → Bool) (data : ℕ → PVSim.Causal.AttemptData)
+  (publicInput : AspisRR.Public) (history : AspisRR.History) (domain queryPoint : ℕ → F × F) (foldPoint : ℕ → E × E)
+  (earlyGuard : List PVSim.Causal.Q4 → Bool) (traceGuard guard4 : PVSim.Causal.PublicChallenges7 → Bool)
+  (terminalShape : PTOP.TraceReadsP.TerminalShape pivot g) (Code : Finset (Fin 10 → Bool))
+  (hfacts : PTOP.ComposeFinal53.FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+  (store : PVSim.Prelude.Store)
+  (s : PVSim.Causal.CallInputs21 (PTOP.ComposeArithmetic23P.ArithmeticColumns23 F) (PTOP.EarlyRows.Columns F 10)),
+  s =
+      PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre index
+        variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+        allocateWeights allocateEvaluation →
+    ∀ {Pi : Type} [inst_4 : Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi),
+      PVSim.Causal.sourcePublicCheck publicInput = Bool.true →
+        (∀ (x : List F), g.w 26 x = 0) →
+          pre ∈ PTOP.TypedSpecPivot.typedColumns base →
+            PTOP.ComposeFinal52P.GeoPoint52 g base queryPoint →
+              PTOP.ComposeFinal52P.ChartPoint52 domain queryPoint →
+                (∀
+                    (pc :
+                      (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store) → AspisV8R19.SourceDuplexStep.State) ×
+                        PTOP.AspisPrivacyCertificate50P.PC50)
+                    (c : PTOP.ComposeInstance42P.TCs42 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store),
+                    PTOP.TypedSpecPivot.specPassT pivot base (PTOP.ConcreteSources.aSource base 10)
+                        (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g)
+                          (PTOP.TraceModelP.depR pivot g))
+                        (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower)
+                          ext queryPoint foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store c)
+                        ⋯ →
+                      PTOP.SpecAttemptPivot.terminalDegree terminal
+                        (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower)
+                          ext queryPoint foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store c)) →
+                  (∀
+                      (pc :
+                        (↥(PTOP.AspisPrivacyCertificate57cP.AD57 s store) → AspisV8R19.SourceDuplexStep.State) ×
+                          PTOP.AspisPrivacyCertificate50P.PC50),
+                      PTOP.ComposeFinalW.validCov pivot base (PTOP.ConcreteSources.aSource base 10)
+                        (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g)
+                          (PTOP.TraceModelP.depR pivot g))
+                        terminal ⋯
+                        (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower)
+                          ext queryPoint foldPoint (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store)
+                        (PTOP.ComposeStopV.CovPrefix37 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store)
+                        (fun tc =>
+                          ¬PTOP.ComposeStop45P.poleTC45 (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store
+                              (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant tc)
+                        (PTOP.ComposeInstance42P.W42 pivot g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower)
+                          ext pre index variant queryPoint foldPoint
+                          (PTOP.AspisPrivacyCertificate50P.withCoins50 s pc.2) store)) →
+                    Function.Injective g.nodes →
+                      (∀ (lambda chi : F),
+                          PTOP.ComposeArithmetic23P.helperClear23 pre index variant lambda chi →
+                            ∑ r, PTOP.TraceValidityP.helperR pre index variant lambda chi r = 0) →
+                        (∀ (mat : PVSim.Causal.Material4) (alpha : Fin 10 → F),
+                            PTOP.EarlyRows.Degree27 10 alpha
+                              (PTOP.ComposeArithmetic23P.oracle23 g
+                                (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) terminal
+                                (PTOP.ComposeArithmetic23P.arithmeticColumns23 pivot g base
+                                  (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower
+                                  (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant
+                                  (PVSim.Causal.restrictMaterial21 mat)))) →
+                          (∀ (mat : PVSim.Causal.Material4),
+                              have z :=
+                                PTOP.ComposeArithmetic23P.arithmeticColumns23 pivot g base
+                                  (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower
+                                  (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant
+                                  (PVSim.Causal.restrictMaterial21 mat);
+                              PTOP.ComposeArithmetic23P.helperClear23 pre index variant
+                                  ((PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) z.2.lambda)
+                                  ((PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) z.2.chi) →
+                                PTOP.EarlyRows.row14 g.w (PTOP.LateRowsPivot.extraCoefficients g.order g.first) z.1 =
+                                  PTOP.EarlyRows.cube 10
+                                    (PTOP.ComposeArithmetic23P.oracle23 g
+                                      (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) terminal z)) →
+                            (∀ (ready : PVSim.Causal.Ready21) (i : Fin 1024),
+                                ⋯.active i = Bool.true →
+                                  (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ⋯ = 0) →
+                              (∀ (ready : PVSim.Causal.Ready21),
+                                  ∑ i, (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ⋯ = 0) →
+                                (∀ (m : PVSim.Causal.OpeningMaterial21) (k : PVSim.Causal.E5),
+                                    allocateWeights m k = Bool.true) →
+                                  (∀ (q : PVSim.Causal.Vector5 256), allocateEvaluation q = Bool.true) →
+                                    ∀ {R : Type} {Q1 Q2 : ℕ}, ⋯
+PTOP.AspisPrivacyCertificate62.privacy_one_spend_eps_100 : ∀ (Q1 Q2 : ℕ) (epsPole : ℚ),
+  8 * epsPole ≤ 1 / 2 ^ 109 + 1 / 2 ^ 137 →
+    ↑Q1 / 2 ^ 186 + (↑Q2 + 1256) / 2 ^ 159 + 1 / 2 ^ 108 + 1 / 2 ^ 200 + 8 * epsPole + 56 / 2 ^ 190 ≤
+      (↑Q1 + ↑Q2 + 1) / 2 ^ 100
+PTOP.Satisfier.Payment.privacy_one_spend_inhabited : I1.PlatformWord64 →
+  I2.StdRangeInclusiveContains →
+    I3.StdU16TrailingZerosAdopted16Nov →
+      ((((PTOP.TraceReadsP.TerminalShape PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g ∧
+                PTOP.ComposeFinal53.FamilyInactiveFacts PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g.inactive
+                    PTOP.Satisfier.Native.code ∧
+                  PTOP.Satisfier.Native.code.card = 810 ∧
+                    PVSim.Causal.sourcePublicCheck PTOP.Satisfier.Payment.publicInput = Bool.true ∧
+                      (∀ (x : List PTOP.Satisfier.F), PTOP.Satisfier.Native.g.w 26 x = 0) ∧
+                        PTOP.Satisfier.Payment.pre ∈ PTOP.TypedSpecPivot.typedColumns PTOP.Satisfier.base ∧
+                          PTOP.ComposeFinal52P.GeoPoint52 PTOP.Satisfier.Native.g PTOP.Satisfier.base
+                              PTOP.Satisfier.Native.queryPoint ∧
+                            PTOP.ComposeFinal52P.ChartPoint52 PTOP.Satisfier.Native.domain
+                                PTOP.Satisfier.Native.queryPoint ∧
+                              Function.Injective PTOP.Satisfier.Native.g.nodes ∧
+                                (∀ (ready : PVSim.Causal.Ready21) (i : Fin 1024),
+                                    (PTOP.ComposeArithmetic23P.padding23 PTOP.Satisfier.Native.pivot
+                                              PTOP.Satisfier.Native.g PTOP.Satisfier.base PTOP.Satisfier.paymentLayout
+                                              PTOP.Satisfier.words PTOP.Satisfier.tower
+                                              (PTOP.ComposeArithmetic22P.canonicalRep22 PTOP.Satisfier.base
+                                                PTOP.Satisfier.words PTOP.Satisfier.tower)
+                                              ready).active
+                                          i =
+                                        Bool.true →
+                                      (PTOP.ComposeArithmetic22P.canonicalRep22 PTOP.Satisfier.base PTOP.Satisfier.words
+                                            PTOP.Satisfier.tower)
+                                          ((PTOP.ComposeArithmetic23P.padding23 PTOP.Satisfier.Native.pivot
+                                                PTOP.Satisfier.Native.g PTOP.Satisfier.base PTOP.Satisfier.paymentLayout
+                                                PTOP.Satisfier.words PTOP.Satisfier.tower
+                                                (PTOP.ComposeArithmetic22P.canonicalRep22 PTOP.Satisfier.base
+                                                  PTOP.Satisfier.words PTOP.Satisfier.tower)
+                                                ready).values
+                                            i) =
+                                        0) ∧
+                                  (∀ (ready : PVSim.Causal.Ready21),
+                                      ∑ i,
+                                          (PTOP.ComposeArithmetic22P.canonicalRep22 PTOP.Satisfier.base
+                                              PTOP.Satisfier.words PTOP.Satisfier.tower)
+                                            ((PTOP.ComposeArithmetic23P.padding23 PTOP.Satisfier.Native.pivot
+                                                  PTOP.Satisfier.Native.g PTOP.Satisfier.base
+                                                  PTOP.Satisfier.paymentLayout PTOP.Satisfier.words PTOP.Satisfier.tower
+                                                  (PTOP.ComposeArithmetic22P.canonicalRep22 PTOP.Satisfier.base
+                                                    PTOP.Satisfier.words PTOP.Satisfier.tower)
+                                                  ready).values
+                                              i) =
+                                        0) ∧
+                                    (∀ (m : PVSim.Causal.OpeningMaterial21) (k : PVSim.Causal.E5),
+                                        PTOP.Satisfier.allocateWeights m k = Bool.true) ∧
+                                      (∀ (q : PVSim.Causal.Vector5 256),
+                                          PTOP.Satisfier.allocateEvaluation q = Bool.true) ∧
+                                        PTOP.AspisPrivacyCertificate55fP.KeysProduct55
+                                          (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+                                          PTOP.AspisPrivacyCertificate62.nonceKey63 PTOP.Satisfier.walletMu 190
+                                          PTOP.Satisfier.walletNu) ∧
+              PTOP.Satisfier.Payment.call =
+                PTOP.ComposeFinal52P.I52 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g PTOP.Satisfier.base
+                  PTOP.Satisfier.paymentLayout PTOP.Satisfier.words PTOP.Satisfier.tower PTOP.Satisfier.ext
+                  PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer PTOP.Satisfier.Payment.terminal
+                  PTOP.Satisfier.Payment.data PTOP.Satisfier.Payment.publicInput PTOP.Satisfier.Payment.initialHistory
+                  PTOP.Satisfier.Native.domain PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
+                  PTOP.Satisfier.Payment.earlyGuard PTOP.Satisfier.Payment.traceGuard PTOP.Satisfier.Payment.guard4
+                  PTOP.Satisfier.allocateWeights PTOP.Satisfier.allocateEvaluation) ∧
+            (∀
+                (pc :
+                  (↥(PTOP.AspisPrivacyCertificate57cP.AD57 PTOP.Satisfier.Payment.call
+                          PTOP.Satisfier.Payment.initialStore) →
+                      AspisV8R19.SourceDuplexStep.State) ×
+                    PTOP.AspisPrivacyCertificate50P.PC50)
+                (c :
+                  PTOP.ComposeInstance42P.TCs42
+                    (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
+                    PTOP.Satisfier.Payment.initialStore),
+                PTOP.TypedSpecPivot.specPassT PTOP.Satisfier.Native.pivot PTOP.Satisfier.base
+                    (PTOP.ConcreteSources.aSource PTOP.Satisfier.base 10)
+                    (PTOP.ConcreteSources2Pivot.bSource2 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
+                      PTOP.Satisfier.base (PTOP.TraceModelP.elig PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g)
+                      (PTOP.TraceModelP.depR PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g))
+                    (PTOP.ComposeInstance42P.issued42 PTOP.Satisfier.Native.g PTOP.Satisfier.Payment.rep
+                      PTOP.Satisfier.ext PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
+                      (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
+                      PTOP.Satisfier.Payment.initialStore c)
+                    ⋯ →
+                  PTOP.SpecAttemptPivot.terminalDegree PTOP.Satisfier.Payment.terminal
+                    (PTOP.ComposeInstance42P.issued42 PTOP.Satisfier.Native.g PTOP.Satisfier.Payment.rep
+                      PTOP.Satisfier.ext PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
+                      (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
+                      PTOP.Satisfier.Payment.initialStore c)) ∧
+              ∀ (mat : PVSim.Causal.Material4) (alpha : Fin 10 → PTOP.Satisfier.F),
+                PTOP.EarlyRows.Degree27 10 alpha
+                  (PTOP.ComposeArithmetic23P.oracle23 PTOP.Satisfier.Native.g PTOP.Satisfier.Payment.rep
+                    PTOP.Satisfier.Payment.terminal
+                    (PTOP.ComposeArithmetic23P.arithmeticColumns23 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
+                      PTOP.Satisfier.base PTOP.Satisfier.paymentLayout PTOP.Satisfier.words PTOP.Satisfier.tower
+                      PTOP.Satisfier.Payment.rep PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer
+                      (PVSim.Causal.restrictMaterial21 mat)))) ∧
+          ∀ (lambda chi : PTOP.Satisfier.F),
+            PTOP.ComposeArithmetic23P.helperClear23 PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer lambda
+                chi →
+              ∑ r, PTOP.TraceValidityP.helperR PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer lambda chi r =
+                0) ∧
+        (∀
+            (pc :
+              (↥(PTOP.AspisPrivacyCertificate57cP.AD57 PTOP.Satisfier.Payment.call
+                      PTOP.Satisfier.Payment.initialStore) →
+                  AspisV8R19.SourceDuplexStep.State) ×
+                PTOP.AspisPrivacyCertificate50P.PC50),
+            PTOP.ComposeFinalW.validCov PTOP.Satisfier.Native.pivot PTOP.Satisfier.base
+              (PTOP.ConcreteSources.aSource PTOP.Satisfier.base 10)
+              (PTOP.ConcreteSources2Pivot.bSource2 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
+                PTOP.Satisfier.base (PTOP.TraceModelP.elig PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g)
+                (PTOP.TraceModelP.depR PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g))
+              PTOP.Satisfier.Payment.terminal ⋯
+              (PTOP.ComposeInstance42P.issued42 PTOP.Satisfier.Native.g PTOP.Satisfier.Payment.rep PTOP.Satisfier.ext
+                PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
+                (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
+                PTOP.Satisfier.Payment.initialStore)
+              (PTOP.ComposeStopV.CovPrefix37
+                (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
+                PTOP.Satisfier.Payment.initialStore)
+              (fun tc =>
+                ¬PTOP.ComposeStop45P.poleTC45
+                    (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
+                    PTOP.Satisfier.Payment.initialStore PTOP.Satisfier.Payment.rep PTOP.Satisfier.Payment.pre 0
+                    R0P.Variant.privateTransfer tc)
+              (PTOP.ComposeInstance42P.W42 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
+                PTOP.Satisfier.Payment.rep PTOP.Satisfier.ext PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer
+                PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
+                (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
+                PTOP.Satisfier.Payment.initialStore)) ∧
+          ∀ (mat : PVSim.Causal.Material4),
+            have z :=
+              PTOP.ComposeArithmetic23P.arithmeticColumns23 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
+                PTOP.Satisfier.base PTOP.Satisfier.paymentLayout PTOP.Satisfier.words PTOP.Satisfier.tower
+                PTOP.Satisfier.Payment.rep PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer
+                (PVSim.Causal.restrictMaterial21 mat);
+            PTOP.ComposeArithmetic23P.helperClear23 PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer
+                (PTOP.Satisfier.Payment.rep z.2.lambda) (PTOP.Satisfier.Payment.rep z.2.chi) →
+              PTOP.EarlyRows.row14 PTOP.Satisfier.Native.g.w
+                  (PTOP.LateRowsPivot.extraCoefficients PTOP.Satisfier.Native.g.order PTOP.Satisfier.Native.g.first)
+                  z.1 =
+                PTOP.EarlyRows.cube 10
+                  (PTOP.ComposeArithmetic23P.oracle23 PTOP.Satisfier.Native.g PTOP.Satisfier.Payment.rep
+                    PTOP.Satisfier.Payment.terminal z)
+PTOP.Satisfier.Payment.privacy_one_spend_plugs : I1.PlatformWord64 →
+  I2.StdRangeInclusiveContains →
+    I3.StdU16TrailingZerosAdopted16Nov →
+      ∀ {R : Type} {Q1 Q2 : ℕ}
+        (d :
+          PTOP.PrivacyGame.Chain.TwoPhase
+            (↥(PTOP.AspisPrivacyCertificate57cP.AD57 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore))
+            AspisV8R19.SourceDuplexStep.State
+            (PTOP.AspisPrivacyCertificate62.Obs62 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore
+              fun x => ())
+            R Q1 Q2)
+        (epsPole : ℚ), 0 ≤ epsPole → True
+PTOP.Satisfier.Payment.real_payment_privacy : ∀ (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) {R : Type} {Q1 Q2 : ℕ}
+  (d :
+    PTOP.PrivacyGame.Chain.TwoPhase
+      (↥(PTOP.AspisPrivacyCertificate57cP.AD57 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore))
+      AspisV8R19.SourceDuplexStep.State
+      (PTOP.AspisPrivacyCertificate62.Obs62 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore fun x => ())
+      R Q1 Q2),
+  |(PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate51P.weightK51 PTOP.Satisfier.walletMu) fun v =>
+          PTOP.AspisPrivacyCertificate62.nativeG063 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore
+              (fun x => ()) d v =
+            Bool.true) -
+        ∑ pc,
+          PTOP.PrivacyGame.uniform pc.1 * PTOP.Satisfier.walletMu pc.2 *
+            (fun pc =>
+                PTOP.AspisPrivacyCertificate62.baselineInput62 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
+                  PTOP.Satisfier.base PTOP.Satisfier.words PTOP.Satisfier.ext PTOP.Satisfier.tower
+                  PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer PTOP.Satisfier.Payment.terminal
+                  PTOP.Satisfier.allocateWeights PTOP.Satisfier.allocateEvaluation PTOP.Satisfier.Payment.data
+                  PTOP.Satisfier.Payment.publicInput PTOP.Satisfier.Payment.initialHistory PTOP.Satisfier.Native.domain
+                  PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint PTOP.Satisfier.Payment.earlyGuard
+                  PTOP.Satisfier.Payment.traceGuard PTOP.Satisfier.Payment.guard4 ⋯ PTOP.Satisfier.Native.code ⋯ ⋯
+                  PTOP.Satisfier.Payment.initialStore PTOP.Satisfier.Payment.call pc (fun x => ()) fun o =>
+                  PTOP.PrivacyGame.Chain.G4
+                      (PTOP.AspisPrivacyCertificate62.detFinite62 PTOP.Satisfier.Payment.call
+                        PTOP.Satisfier.Payment.initialStore fun x => ())
+                      d
+                      (pc.1,
+                        PTOP.AspisPrivacyCertificate62.encodeObs62 PTOP.Satisfier.Payment.call
+                          PTOP.Satisfier.Payment.initialStore (fun x => ()) o) =
+                    Bool.true)
+              pc| ≤
+    ↑Q1 / 2 ^ 186 + (↑Q2 + 1256) / 2 ^ 159 + 1 / 2 ^ 108 + 1 / 2 ^ 200 + 8 * 0 + 56 / 2 ^ 190
+PTOP.Satisfier.Payment.real_payment_privacy_100 : ∀ (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) {R : Type} {Q1 Q2 : ℕ}
+  (d :
+    PTOP.PrivacyGame.Chain.TwoPhase
+      (↥(PTOP.AspisPrivacyCertificate57cP.AD57 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore))
+      AspisV8R19.SourceDuplexStep.State
+      (PTOP.AspisPrivacyCertificate62.Obs62 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore fun x => ())
+      R Q1 Q2),
+  |(PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate51P.weightK51 PTOP.Satisfier.walletMu) fun v =>
+          PTOP.AspisPrivacyCertificate62.nativeG063 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore
+              (fun x => ()) d v =
+            Bool.true) -
+        ∑ pc,
+          PTOP.PrivacyGame.uniform pc.1 * PTOP.Satisfier.walletMu pc.2 *
+            (fun pc =>
+                PTOP.AspisPrivacyCertificate62.baselineInput62 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
+                  PTOP.Satisfier.base PTOP.Satisfier.words PTOP.Satisfier.ext PTOP.Satisfier.tower
+                  PTOP.Satisfier.Payment.pre 0 R0P.Variant.privateTransfer PTOP.Satisfier.Payment.terminal
+                  PTOP.Satisfier.allocateWeights PTOP.Satisfier.allocateEvaluation PTOP.Satisfier.Payment.data
+                  PTOP.Satisfier.Payment.publicInput PTOP.Satisfier.Payment.initialHistory PTOP.Satisfier.Native.domain
+                  PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint PTOP.Satisfier.Payment.earlyGuard
+                  PTOP.Satisfier.Payment.traceGuard PTOP.Satisfier.Payment.guard4 ⋯ PTOP.Satisfier.Native.code ⋯ ⋯
+                  PTOP.Satisfier.Payment.initialStore PTOP.Satisfier.Payment.call pc (fun x => ()) fun o =>
+                  PTOP.PrivacyGame.Chain.G4
+                      (PTOP.AspisPrivacyCertificate62.detFinite62 PTOP.Satisfier.Payment.call
+                        PTOP.Satisfier.Payment.initialStore fun x => ())
+                      d
+                      (pc.1,
+                        PTOP.AspisPrivacyCertificate62.encodeObs62 PTOP.Satisfier.Payment.call
+                          PTOP.Satisfier.Payment.initialStore (fun x => ()) o) =
+                    Bool.true)
+              pc| ≤
+    (↑Q1 + ↑Q2 + 1) / 2 ^ 100
+'PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_eps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTOP.AspisPrivacyCertificate62.privacy_one_spend_eps_100' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTOP.Satisfier.Payment.privacy_one_spend_inhabited' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.sort_unstable,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch]
+'PTOP.Satisfier.Payment.privacy_one_spend_plugs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.sort_unstable,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch]
+'PTOP.Satisfier.Payment.real_payment_privacy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.sort_unstable,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch]
+'PTOP.Satisfier.Payment.real_payment_privacy_100' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.sort_unstable,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch]
