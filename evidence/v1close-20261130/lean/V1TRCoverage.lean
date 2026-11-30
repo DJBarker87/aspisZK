@@ -40,9 +40,9 @@ theorem TR_coverage_from_blocks {C D : Type} (s : CallInputs21 C D) (store : Sto
     · intro j hj
       exact ⟨hopen _ (by omega),tr_openSalt50 j hj⟩
     · exact ⟨hmat .precommit 0 (Or.inl ⟨rfl,rfl⟩),by
-        simp only [tcIndex33,jIndex33,site33]; trivial⟩
+        simp [tcIndex33,jIndex33,site33]⟩
     · exact ⟨hmat .sourceBinding 1 (Or.inr (Or.inl ⟨rfl,by omega⟩)),by
-        simp only [tcIndex33,jIndex33,site33]; trivial⟩
+        simp [tcIndex33,jIndex33,site33]⟩
   intro q hq
   exact full_publication_slots_property Good blocks qs bounds q (List.mem_toFinset.mp hq)
 
