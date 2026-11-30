@@ -1,12 +1,12 @@
 import SatCloseTargets
 import SatCloseDigest
+import SatClosePoseidon
 
 /-! Route C assembly. The bank bundle at the auxiliary payment bank from the
 discharged facts; H2 and H1 at the real payment; and the full application of
 privacy_one_spend_final_eps to the real payment's values, so that the kernel
 checks every one of its hypotheses at those values. Retained explicitly:
-PlatformWord64, StdRangeInclusiveContains, StdU16TrailingZerosAdopted16Nov and
-(until SatClosePoseidon) the Poseidon-row fact of the auxiliary bank. -/
+PlatformWord64, StdRangeInclusiveContains and StdU16TrailingZerosAdopted16Nov. -/
 noncomputable section
 namespace PTOP.Satisfier.Close
 open Aeneas Aeneas.Std ProverAspis I3
@@ -19,13 +19,17 @@ theorem payment_bank_of (platform : I1.PlatformWord64) (std : I2.StdRangeInclusi
   ⟨bank_cells, ⟨nz_fact std, sched_fact, path_fact, cons_fact, range_fact, occ_fact, asset_fact,
     digest_fact platform, rfl, poseidon⟩⟩
 
+theorem payment_bank (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains) :
+    PaymentBank bankCompilation :=
+  payment_bank_of platform std poseidon_fact
+
 /-- Every hypothesis of privacy_one_spend_final_eps, instantiated at the real
 payment (Payment.pre, index 0, privateTransfer, Native.g, Payment.terminal,
 Payment.call, the empty initial store and history, the payment's charts and
 guards, the product wallet law, any observer and any epsPole ≥ 0). The type
 of this term is the target conclusion at those values; `#check` prints it. -/
 def privacy_one_spend_inhabited (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
-    (trailing : StdU16TrailingZerosAdopted16Nov) (poseidon : I2.PoseidonRows25 bankCompilation)
+    (trailing : StdU16TrailingZerosAdopted16Nov)
     {R : Type} {Q1 Q2 : Nat}
     (d : PTOP.PrivacyGame.Chain.TwoPhase
       ↥(PTOP.AspisPrivacyCertificate57cP.AD57 PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.initialStore)
@@ -51,10 +55,10 @@ def privacy_one_spend_inhabited (platform : I1.PlatformWord64) (std : I2.StdRang
       (store := PTOP.Satisfier.Payment.initialStore) (s := PTOP.Satisfier.Payment.call)
       (instance_added := hcall) (publish0 := fun _ => ()) (guard := hguard) (w26 := hw26) (hpre := hpre)
       (geometry := hgeo) (chart := hchart) (degree := hdeg)
-      (valid := valid_of_bank platform std trailing bankCompilation (payment_bank_of platform std poseidon))
+      (valid := valid_of_bank platform std trailing bankCompilation (payment_bank platform std))
       (nodes_distinct_added := hnodes) (helper_balance_added := hbal) (material_degree_added := hmdeg)
       (material_cube_clear_added :=
-        material_cube_clear_of_bank platform std trailing bankCompilation (payment_bank_of platform std poseidon))
+        material_cube_clear_of_bank platform std trailing bankCompilation (payment_bank platform std))
       (padding_support_added := hpad1) (padding_total_added := hpad2)
       (weights_total := hwt) (evaluation_total := hev)
       (d := d) (mu := PTOP.Satisfier.walletMu) (nu := PTOP.Satisfier.walletNu) (walletKeys_added := hkeys)
@@ -62,6 +66,7 @@ def privacy_one_spend_inhabited (platform : I1.PlatformWord64) (std : I2.StdRang
 
 #check @privacy_one_spend_inhabited
 #print axioms payment_bank_of
+#print axioms payment_bank
 #print axioms privacy_one_spend_inhabited
 end PTOP.Satisfier.Close
 end
