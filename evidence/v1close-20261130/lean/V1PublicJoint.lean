@@ -85,9 +85,11 @@ theorem joint42_public_law {C D : Type} (s : CallInputs21 C D) (st : Store) (pc 
   have bij := jTape_bijective43 (withCoins50 s pc) st
     (cover_lower44 _ _ ((precheck_public s st pc).trans hpre) ((entry_public s st pc).mpr hentry))
     (cover_upper44 _ _)
-  simpa only [Function.comp_def, joint42, publicJoint] using
-    push_uniform_bijective (jTape42 (withCoins50 s pc) st) bij
-      (publicJoint pivot g base words layout tower)
+  have hj : joint42 pivot g base words layout tower (withCoins50 s pc) st =
+      (publicJoint pivot g base words layout tower ∘ jTape42 (withCoins50 s pc) st) := rfl
+  rw [hj]
+  exact push_uniform_bijective (jTape42 (withCoins50 s pc) st) bij
+    (publicJoint pivot g base words layout tower)
 
 theorem joint42_failure_public {C D : Type} (s : CallInputs21 C D) (st : Store) (pc : PC50)
     (hpre : publicPrecheck (pubView s st) = true) (hentry : publicEntry (pubView s st) pc) :

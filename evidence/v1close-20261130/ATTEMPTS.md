@@ -54,3 +54,9 @@ ComposeStopV namespace for CovPrefix37 and on definitional equality expanding
 the concrete joint decoder at average_equiv. Isolate uniform pushforward under
 a bijection as V1FiniteLaw, keep jointOf23 opaque, then specialize it. This
 retains the none atom and does not condition on sampler success.
+
+j037 compiles the pure finite-law bijection lemma. j038 specializes it without
+recursion, but simp did not unfold the unapplied joint42 function. Replace
+that conversion with an explicit function equality proved by rfl and rewrite
+it before applying the generic lemma. This is a local definitional mismatch,
+not a new coverage assumption.
