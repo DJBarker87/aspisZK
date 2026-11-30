@@ -23,9 +23,9 @@ theorem after_alpha_success_path {Z : Type} (a : Arith5 Z) (m : Material5)
   let w1 := a.fold (n := 256) w (ordinarySample5 b0.squeezed) true
   let newer := {o with first := o.first ++ [b0],q1 := some q1}
   obtain ⟨word,hw⟩ := total q1
-  obtain ⟨sv,ps⟩ := salts_record_path ctx seed 0x72
+  obtain ⟨sv,ps⟩ := salts_record_path ctx seed 0x72 (2^18)
   let d : PModel.Input := ⟨attempt,fun i => (foldedPayload5 a word i).1,answerAt sv.2.1⟩
-  obtain ⟨tv,pt⟩ := folded_tree_path x d
+  obtain ⟨tv,pt⟩ := folded_tree_path x d 18
   obtain ⟨result,pr,cut⟩ := after_tree_success_path a m q1 w1 x b0
     {newer with saltReads := sv.1} tv
   refine ⟨result,?_,cut⟩

@@ -62,7 +62,7 @@ theorem transcript_positions_range (i : Nat) (hi : i < 115) :
 /-- Complete joint TC coverage follows from three explicit occurrence blocks.
 The installed late-coverage theorem supplies these in the passing-guard branch. -/
 theorem replayTC_coverage_from_blocks {O : Type} (p : Code33 O)
-    (prefix : ∀ i, i < B40+44 → (.prefixTranscript,i) ∈ indexCover33 p)
+    (hpref : ∀ i, i < B40+44 → (.prefixTranscript,i) ∈ indexCover33 p)
     (arith : ∀ i, i < 36 → (.arithmetic,i) ∈ indexCover33 p)
     (opening : ∀ i, i < B40+32 → (.opening,i) ∈ indexCover33 p) : CoversReplayTC p := by
   intro q hq
@@ -74,7 +74,7 @@ theorem replayTC_coverage_from_blocks {O : Type} (p : Code33 O)
       exact transcript_positions_range i (Finset.mem_range.mp hi)
   rcases q with ⟨b,i⟩
   cases b <;> simp only [TranscriptRange] at hr
-  all_goals first | exact (False.elim hr) | exact prefix i hr | exact arith i hr | exact opening i hr
+  all_goals first | exact (False.elim hr) | exact hpref i hr | exact arith i hr | exact opening i hr
 
 #print axioms decoder_positions_range
 #print axioms transcript_positions_range
