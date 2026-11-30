@@ -26,6 +26,8 @@ sel={r['module']:r for r in csv.DictReader(open('artefact/selection/SELECTION.ts
 ledger=[]
 for f in ('LEDGER.tsv','EPS-LEDGER.tsv','CLOSE-LEDGER.tsv'):
  ledger+=list(csv.DictReader((E/f).open(),delimiter='\t'))
+for r in csv.DictReader((E/'CLEAN-LEDGER.tsv').open(),delimiter='\t'):
+ r['target']=str(L/(r['module']+'.lean'));ledger.append(r)
 new={};order=[];state={};problems=[];sel_seen=set()
 def walk(n,chain=()):
  if n.split('.')[0] in external:return
