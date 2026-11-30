@@ -111,9 +111,9 @@ An earlier version of Aspis verified a private spend on Solana mainnet in July 2
 
 ## Rebuilding and where to look
 
-Lean, Mathlib and the Aeneas library are rebuilt at their pinned versions by the recipe in `artefact/build/base/`, and `artefact/build/unified/` then compiles every project module once against them from the sources listed in `artefact/selection/SELECTION.tsv`. Its `RESULT.md` records each run and compares the main theorems with their expected statements.
+Every proof in the repository can be rebuilt. The recipe in `artefact/build/base/` rebuilds Lean, Mathlib and the Aeneas library at their pinned versions. The recipe in `artefact/build/unified/` then compiles every project module against them, from the sources listed in `artefact/selection/SELECTION.tsv`.
 
-The game behind the soundness theorem is set out in `docs/research/future-version/ONE-TRANSACTION-GAME.md`. The privacy theorem, its assumptions and the check against a real payment are described in `evidence/pv-ptheory-20261118/artefact/PRIVACY-CLAIMS-AND-GAPS.md`. The theorems about the pool program are in `docs/research/future-version/JOIN-STATEMENT-20261118.md`, and the work on copied proofs in `docs/research/future-version/REDIRECT-RESISTANCE-STATUS-20261126.md`. Corrections to earlier statements are kept in `docs/research/future-version/refine/LANDING-CORRECTIONS.md`. The Rust workspace under `crates/`, `programs/` and `xtask/` is byte-identical to the source revision the proofs refer to.
+The soundness theorem is stated and explained in [`docs/SOUNDNESS.md`](docs/SOUNDNESS.md). The privacy theorem, its assumptions and the check against a real payment are described in [`evidence/pv-ptheory-20261118/artefact/PRIVACY-CLAIMS-AND-GAPS.md`](evidence/pv-ptheory-20261118/artefact/PRIVACY-CLAIMS-AND-GAPS.md). The Rust workspace under `crates/`, `programs/` and `xtask/` is the source code that the proofs refer to. Corrections to earlier statements are recorded in `docs/research/future-version/refine/LANDING-CORRECTIONS.md`.
 
 ## About
 
