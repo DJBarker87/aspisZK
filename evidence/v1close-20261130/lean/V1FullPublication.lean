@@ -1,4 +1,5 @@
 import AuditSimulator
+import V1FiniteImage
 
 noncomputable section
 open Classical
@@ -14,7 +15,7 @@ open PTOP.AspisPrivacyCertificate62 PTOP.PrivacyGame PTOP.PrivacyGame.Chain
 namespace FixedPayment
 open PTOP.Satisfier PTOP.Satisfier.Payment
 attribute [local irreducible] call pre Native.g baselineInput62 nativeG063
-  observationSupport62 ReplayImageX publishX gameTree62
+  ReplayImageX publishX gameTree62 withCoins50
 
 /-- Extract the entire semantic publication; no projection of its fields. -/
 def publicationsIn (o : Observation31 (Publication × List (Bytes × State))) : Finset Publication :=
@@ -58,8 +59,9 @@ theorem model_publication_mem (pc : PC50) (pv : State)
   unfold fullSupport
   apply Finset.mem_insert_of_mem
   apply Finset.mem_union_right
-  apply Finset.mem_biUnion.mpr
-  exact ⟨(pc,pv), Finset.mem_univ _, Finset.mem_image.mpr ⟨p, Finset.mem_univ _, rfl⟩⟩
+  exact member_dependent_image
+    (P := fun cp : PC50 × State => ReplayImageX Native.g rep ext (withCoins50 call cp.1) initialStore id cp.2)
+    (fun _ p => p.val.1) (pc,pv) p
 
 theorem real_publication_decodes (pc : PC50) (H : ↥(AD57 call initialStore) → State)
     (k : Fin 8) (p : Publication) (log : List (Bytes × State))
