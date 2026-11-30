@@ -60,3 +60,8 @@ recursion, but simp did not unfold the unapplied joint42 function. Replace
 that conversion with an explicit function equality proved by rfl and rewrite
 it before applying the generic lemma. This is a local definitional mismatch,
 not a new coverage assumption.
+
+j039 succeeds: joint42's complete law, including failure, equals the fixed
+publicJoint law on public entry. j040 fails before the coordinate-split proof
+because imported notations make ≃ ambiguous; use _root_.Equiv explicitly.
+The later inference errors depend on that missing definition.

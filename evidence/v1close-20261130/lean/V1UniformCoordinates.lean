@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 /-- Split a table into named coordinates and its unused complement. -/
 def coordinateSplit {I J B : Type} (e : I → J) (he : Function.Injective e) :
-    (J → B) ≃ ((I → B) × ({j : J // ¬∃ i, e i = j} → B)) where
+    _root_.Equiv (J → B) ((I → B) × ({j : J // ¬∃ i, e i = j} → B)) where
   toFun h := (h ∘ e,fun j => h j.val)
   invFun h j := if hj : ∃ i, e i = j then h.1 hj.choose else h.2 ⟨j,hj⟩
   left_inv h := by
