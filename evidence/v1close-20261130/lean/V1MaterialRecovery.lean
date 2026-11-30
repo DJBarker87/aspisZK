@@ -52,7 +52,7 @@ theorem entered_material {C D : Type} (s : CallInputs21 C D) (store : Store)
     (eval H (treeCode s.publicInput (input (nonceId d.coins.1) ready) 18)).2.events.map
       (fun e => .structured (relocate (preludeRun26 H fixed d).2.trace.length e)))
   have hsem' : (semanticRun26 H fixed d ready).2.outcome = .success sem := by
-    simpa only [semanticRun26,fixed,hp] using hsem
+    simpa only [semanticRun26,fixed,hp,preludeRun26,backbone21,preludeProgram14m,d] using hsem
   have ha' : (preludeRun26 H fixed d).2.outcome = .Accepted ready := ha
   obtain ⟨hm3,hm4⟩ := prefix_materials26 H fixed d ready sem ha' hsem'
   refine ⟨H,ready,sem,ha',hsem',hm3,hm4,?_⟩
