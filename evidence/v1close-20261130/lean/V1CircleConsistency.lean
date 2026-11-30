@@ -20,7 +20,7 @@ theorem circle_of_zero_sample (b : State) (second : Bool)
     unfold circleTry4
     split
     · rfl
-    · simp only [Semantic.zero,decide_true,ite_true]
+    · simp only [Semantic.zero,true_and,decide_true,ite_true]
   rw [circleSample4,h,hz,Option.getD_none,fallback_try68,Option.getD_some]
 
 /-- Program the two distinct source fallback circles while preserving the
