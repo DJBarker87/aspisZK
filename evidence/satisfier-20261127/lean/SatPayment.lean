@@ -1,3 +1,4 @@
+import SatFields
 import SatPaymentData
 import SatWallet
 import SatAllocation
