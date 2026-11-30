@@ -99,3 +99,9 @@ specialization gave s0 and s1 as metavariables before rfl, so elaboration
 incorrectly unified the two call records; pass both calls explicitly before
 the public-field reflexivity proofs. The downstream native equality is already
 structured as guarded-tree equality followed by this isolated emitter lemma.
+
+j052 succeeds for the complete native observation normalization. j053's
+terminal baseline application reaches a Fintype instance mismatch: the imported
+baseline/attempt law retains Subtype.instDecidableEq, while the local file had
+disabled it for earlier carrier work. Remove that unrelated local setting in
+this file, preserving the original baseline's finite enumeration instance.

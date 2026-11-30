@@ -39,7 +39,6 @@ local infix:25 " ≃ₑ " => _root_.Equiv
 open PTOP.AspisPrivacyCertificate50P PTOP.AspisPrivacyCertificate57cP
 open PTOP.AspisPrivacyCertificate62 PTOP.ComposeFinal53 PTOP.ComposeFinal52P PTOP.CallLaw31V
 attribute [local irreducible] replayLogX publishX pubOf50 Finset.univ
-attribute [-instance] Subtype.instDecidableEq
 
 
 /-- The public simulator on the initial entropy/reservation-failure branch.
