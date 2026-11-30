@@ -51,7 +51,7 @@ theorem body_sum_checks_absent_clear {Z D : Type} (s : CallInputs7 Z D) (d : Att
     rw [hm] at hc
     obtain ⟨o,path,ev⟩ := hc
     have good := sum_path_no_checks s.arith4 _ mat.semantic s.publicInput H
-      (boundaries_added mat · hok) (terminal_added mat · hok) path rfl rfl rfl
+      (fun alpha hl => boundaries_added mat alpha hok hl) (fun alpha hl => terminal_added mat alpha hok hl) path rfl rfl rfl
     rw [ev]
     rcases good with hn | ⟨k,hk⟩
     · simp only [closedSuffix4,hn,finishCircle4]
