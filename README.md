@@ -89,6 +89,18 @@ If someone changes the destination, the checks change too. To pass the new check
 
 Part of this is machine-checked. In a simplified setting where every watched proof is for one fixed test statement, watching proofs is proved not to help an attacker forge. The theorem that a copy of a real payment cannot be redirected comes next.
 
+## What was hard
+
+Four parts of this work were harder than the rest, and they are the parts I would point a reader to first.
+
+**Fitting the verifier into one transaction.** Solana allows a transaction 1.4 million compute units, and a STARK verifier normally needs far more than that. An earlier design of Aspis needed two transactions, with a checkpoint written between them, which meant a payment could be half verified. The current verifier does everything in one transaction, using about 1.25 million units. Getting there took a field with the cheapest possible arithmetic, a proof with only 22 queries, and a redesign of the last stage of the proof so that the verifier finishes with a short sumcheck.
+
+**Reaching 100 bits with 22 queries and no proof-of-work.** Fewer queries make a proof cheaper to verify and weaker. Most STARK systems recover the lost security in one of two ways. Some add proof-of-work, which makes each forgery attempt expensive. Others state their security under a conjecture about error-correcting codes that is widely believed and not proved. Aspis does neither. At its parameters a cheating prover's committed word can be close to several valid codewords at once, so the usual analysis, which assumes it is close to only one, does not apply. The soundness proof instead bounds how many codewords can be close, and then counts the bad challenges for every one of them. The result is a proved 100 bits, with no conjecture and no proof-of-work.
+
+**Proving privacy for the prover as it really behaves.** A textbook zero-knowledge proof is about an idealised prover. The real prover checks its own work, sometimes rejects an attempt and starts again with new randomness, and which attempt succeeded is visible on chain. The privacy theorem covers all of that. Checking the theorem against a real payment also turned out to matter. An earlier version of the theorem required a condition that looked harmless, and the check showed that no real payment could meet it at one particular challenge value. The condition was restated, the proof was repaired, and the correction is recorded in this repository.
+
+**Doing it in Lean, at this size.** The proofs are about seven thousand Lean modules. Some steps are finite computations that are too large for Lean to evaluate directly, such as the rank of a matrix with a thousand columns. For those the Rust code produces a certificate, which is a list of intermediate results, and a small Lean program that is itself proved correct checks the certificate. The soundness theorem also had to be proved for an attacker who submits many proofs and learns from each verdict, which a bound for a single proof does not give.
+
 ## How the proofs connect to the code
 
 The soundness and privacy theorems are proved about models. A model is a description of the verifier or the prover written in Lean's own language, while the programs that actually run are written in Rust.
