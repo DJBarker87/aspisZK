@@ -61,8 +61,10 @@ theorem semantic_success_path (x : AspisRR.Public) (attempt : Nat) (coins : Coin
     unfold semanticCode
     apply PPath_bind44 p0
     apply PPath_bind44 p1
-    simp only [e0,e1,hhelper,hpad,hlen,hsum,ne_eq,not_true_eq_false,if_false]
-    exact PPath_bind44 pt (PPath_bind44 pr (PPath.done run))
+    simp only [e0,e1,hhelper,hpad,hlen,hsum,ne_eq,not_true_eq_false,ite_false]
+    apply PPath_bind44 pt
+    apply PPath_bind44 pr
+    simpa only [run,sem,before,e0,e1] using PPath.done run
   convert path using 1 <;> omega
 
 /-- Every prefix coordinate is reachable once the two helper challenges have
@@ -91,8 +93,9 @@ theorem afterPrelude_full_path (d : AttemptData) (x : AspisRR.Public) (history :
   simp only [afterPrelude314m, accepted]
   let out := call3 x history (received r.1) r.2.trace.length run
   refine ⟨out, ?_⟩
-  have path := PPath_bind44 pt (PPath_bind44 ps (PPath.done out))
-  simpa only [Nat.add_zero] using path
+  apply PPath_bind44 pt
+  simpa only [Nat.add_zero] using (PPath_bind44
+    (f := fun v => .done (call3 x history (received r.1) r.2.trace.length v)) ps (PPath.done out))
 
 #print axioms step_prescribed_path
 #print axioms semantic_success_path
