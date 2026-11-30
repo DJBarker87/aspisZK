@@ -71,11 +71,13 @@ theorem forestReads_congr (x : AspisRR.Public) (r r' : Block33 → Nat → State
     (p : Publication) (h : AgreeSlots (forestReplaySlots p) r r') :
     forestReadsX x r p = forestReadsX x r' p := by
   unfold forestReadsX
-  apply List.flatMap_congr_left
+  change (p.openings.map (queryPathsX x r)).flatten = (p.openings.map (queryPathsX x r')).flatten
+  apply congrArg List.flatten
+  apply List.map_congr_left
   intro q hq
   exact queryPaths_congr x r r' q (fun z hz => h z (List.mem_flatMap.mpr ⟨q,hq,hz⟩))
 
-theorem replayLog_congr (x : AspisRR.Public) (p : Publication) (variant : Byte) (pv nonce : State)
+theorem replayLog_congr (x : AspisRR.Public) (p : Publication) (variant : PVSim.Prelude.Byte) (pv nonce : State)
     (tc tc' : Reader40) (r r' : Block33 → Nat → State)
     (ht : transcriptAnswersX tc = transcriptAnswersX tc') (h : AgreeSlots (replaySlots p) r r') :
     replayLogX x p variant pv nonce tc r = replayLogX x p variant pv nonce tc' r' := by
@@ -100,8 +102,8 @@ theorem replaySlots_public {F E : Type} [Field F] [Field E]
     (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22)
     (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E) (qs : List Nat) (r : Block33 → Nat → State)
     (dd : Full F E 10 64 22) : replaySlots (pubOf50 g rep ext qs r dd) = publicReplaySlots qs := by
-  simp only [replaySlots,forestReplaySlots,pubOf50,openingsOf50,
-    List.flatMap_eq_flatten_map,List.map_ofFn,queryReplaySlots,pathReplaySlots,
+  change ((openingsOf50 rep ext qs r dd).map queryReplaySlots).flatten ++ headSlots = _
+  simp only [openingsOf50,List.map_ofFn,queryReplaySlots,pathReplaySlots,
     List.length_map,List.length_range,publicReplaySlots]
 
 def fullPublicationSlots (qs : List Nat) : List (Block33 × Nat) :=
@@ -111,7 +113,7 @@ theorem fullPublication_congr {F E Pi : Type} [Field F] [Field E]
     (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22)
     (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E) (qs : List Nat) (r r' : Block33 → Nat → State)
     (dd : Full F E 10 64 22) (publish0 : Publication → Pi)
-    (x : AspisRR.Public) (variant : Byte) (pv nonce : State) (tc tc' : Reader40)
+    (x : AspisRR.Public) (variant : PVSim.Prelude.Byte) (pv nonce : State) (tc tc' : Reader40)
     (ht : transcriptAnswersX tc = transcriptAnswersX tc')
     (h : AgreeSlots (fullPublicationSlots qs) r r') :
     (publish0 (pubOf50 g rep ext qs r dd),replayLogX x (pubOf50 g rep ext qs r dd) variant pv nonce tc r) =
