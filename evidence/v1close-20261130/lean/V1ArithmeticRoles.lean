@@ -37,9 +37,9 @@ theorem arithmetic_roles_of_length {C D : Type} (s : CallInputs21 C D)
   let d := attemptData7 (backbone21 s).data 0 store
   let r := eval H (preludeProgram14m d s.publicInput)
   let pad := selectPadding14m s.fallbackPadding (padding21 s) r.2
-  let prefix := afterPrelude314m d s.publicInput s.history s.helper pad
+  let prefProg := afterPrelude314m d s.publicInput s.history s.helper pad
     (backbone21 s).encodeC2 (backbone21 s).maskSum r
-  let q := eval H prefix
+  let q := eval H prefProg
   let p3 := (r.1 ++ q.1,q.2)
   have p3_eq : p3 = eval H (honestCode3 (fun _ : Unit => d) () s.publicInput s.history
       s.helper pad (backbone21 s).encodeC2 (backbone21 s).maskSum) := by
@@ -57,7 +57,7 @@ theorem arithmetic_roles_of_length {C D : Type} (s : CallInputs21 C D)
   have hp := recorded_erasure_path H
     (prelude33 0 ⟨s.publicInput,d.variant⟩ d.witness d.coins d.encoder d.available d.store)
   rw [erase_prelude33] at hp
-  have hq := recorded_erasure_path H (mark33 0 .prefixTranscript prefix 0)
+  have hq := recorded_erasure_path H (mark33 0 .prefixTranscript prefProg 0)
   rw [erase_mark33] at hq
   intro i hi
   have hm := mark_roles44 0 .arithmetic (ppath_eval44 H suffix) 0 i (lt_of_lt_of_le hi hlen)

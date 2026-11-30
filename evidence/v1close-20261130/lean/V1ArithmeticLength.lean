@@ -7,6 +7,7 @@ namespace V1Close
 open PTOP.ComposeCheckZero
 open PVSim PVSim.Causal PVSim.Prelude PVSim.PreludeJoin
 open AspisRR.Repaired
+open PVSim.Round23 PVSim.Round23.Provenance
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 set_option autoImplicit false
