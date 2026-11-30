@@ -12,7 +12,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option maxRecDepth 2048
-attribute [local irreducible] treeCode c2Code3 semanticCode
+attribute [local irreducible] treeCode semanticCode
 
 /-- Answer paths can prescribe a squeeze independently of its address. This
 is a role-cover fact, not a claim of consistency with one hash function. -/
@@ -20,8 +20,9 @@ theorem step_prescribed_path (x : AspisRR.Public) (state : State) (row : Nat)
     (tag : Fin 256) (payload : Bytes) (squeeze : State) :
     ∃ z : Semantic.Step, PPath (stepCode3 x state row tag payload) 3 z ∧
       z.value = Semantic.sample squeeze := by
-  refine ⟨_, ?_, rfl⟩
-  exact PPath.ask _ _ 0 (PPath.ask _ _ squeeze (PPath.ask _ _ 0 (PPath.done _)))
+  refine ⟨_, ?_, ?_⟩
+  · exact PPath.ask _ _ 0 (PPath.ask _ _ squeeze (PPath.ask _ _ 0 (PPath.done _)))
+  · rfl
 
 /-- Successful helper and padding values produce a complete symbolic semantic
 path. Tree lengths use existing count lemmas; no tree is normalized. -/
@@ -75,8 +76,7 @@ theorem afterPrelude_full_path (d : AttemptData) (x : AspisRR.Public) (history :
   obtain ⟨run,ps,_⟩ := semantic_success_path x (nonceId d.coins.1) d.coins r.2.store ready
     (lastState3 (eval H tree).2) _ helper (Semantic.applyPadding padding) enc mask lambda chi raw hs
     hhelper hpad hlen hsum
-  unfold afterPrelude314m
-  rw [accepted]
+  simp only [afterPrelude314m, accepted]
   exact ⟨_, PPath_bind44 pt (PPath_bind44 ps (PPath.done _))⟩
 
 #print axioms step_prescribed_path
