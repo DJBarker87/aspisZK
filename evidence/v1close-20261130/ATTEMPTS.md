@@ -43,3 +43,8 @@ the isolated openingCode erasure core and opening-material map successfully;
 the file fails only on missing Provenance.SRun namespace and the final
 record-projection equality in afterPrefix6. Add the namespace and rfl to the
 remaining equality; no semantic goal is assumed.
+
+j033 succeeds on the installed finite-witness builder and exact address-set
+normalization. j034 elaborates all original-address embeddings and injectivity
+but fails on a missing section opener paired with end Installed. Add that
+section delimiter; no mathematical proof changes.
