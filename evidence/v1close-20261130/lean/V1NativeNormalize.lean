@@ -10,6 +10,7 @@ open PTOP.AspisPrivacyCertificate50P PTOP.AspisPrivacyCertificate62
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames AspisV8R19.MemoizedProgramLaw
 set_option autoImplicit false
 set_option maxHeartbeats 800000
+attribute [local irreducible] PTOP.ComposeReplayX.replayLogX
 
 /-- A complete native observation uses only public input, call variant and
 fresh attempt nonces from the call record once the labelled result is fixed. -/
@@ -19,12 +20,16 @@ theorem nativeEmit_inputs {C D Pi : Type} (s0 s1 : CallInputs21 C D)
     (publish0 : Publication → Pi) (H : Hash) (r : Trace62 × CallResult21) :
     nativeEmitX62 s0 publish0 H r = nativeEmitX62 s1 publish0 H r := by
   unfold nativeEmitX62
-  cases r.2.outcome <;> try rfl
-  rename_i k p
-  split
-  · rename_i hk
-    rw [hp, hv, hc k hk]
-  · rfl
+  cases r.2.outcome with
+  | invalidPublic => rfl
+  | invalidVariant => rfl
+  | exhausted => rfl
+  | terminal tag => rfl
+  | published k p =>
+    split
+    · rename_i hk
+      rw [hp, hv, hc k hk]
+    · rfl
 
 theorem canonicalCall_nativeEmit {C D Pi : Type} (s : CallInputs21 C D)
     (pc : PC50) (publish0 : Publication → Pi) (H : Hash) (r : Trace62 × CallResult21) :

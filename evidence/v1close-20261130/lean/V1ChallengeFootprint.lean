@@ -41,6 +41,9 @@ theorem challenge_factors_footprint {O : Type} (p : Code33 O) (hc : CoversChalle
   rw [tcReader40_eq p t q.1 q.2 (hc q hq).1 (hc q hq).2]
   simp only [footprintReader, dif_pos hmem, Function.comp_apply, footprintIn]
 
+attribute [local irreducible] footprintIn footprintReader decodeControl40 reads40 Finset.univ
+attribute [-instance] Subtype.instDecidableEq
+
 /-- Full challenge law on one fixed tape, provided all its coordinates are
 covered. No equality of unused role coordinates or whole covers is needed. -/
 theorem challenge_law_of_coverage {O : Type} (p : Code33 O) (hc : CoversChallenge p) :

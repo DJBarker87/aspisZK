@@ -69,3 +69,9 @@ The later inference errors depend on that missing definition.
 j041: the coordinate-split left inverse retains beta-redexes around the if;
 split cannot see it. Add dsimp only before splitting. The right inverse and
 averaging steps elaborate; no concrete table is evaluated.
+
+j042 succeeds for the coordinate splitting/averaging core. j044 compiles the
+footprint injection and pointwise decoder factorization but its concrete
+uniform-law specialization expands reducible decoders or subtype enumerators.
+Keep the fixed footprint, reader and decoder opaque and remove the competing
+subtype DecidableEq instance at that specialization. No recursion cap increase.
