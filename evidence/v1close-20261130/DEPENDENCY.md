@@ -37,3 +37,27 @@ Plan for the public part: PublicView contains publicInput, public variant, and a
 Carrier inspection: branch codex/pv-ms-carriers-20261130 defines addressUnion/observationUnion and transport lemmas. Its carriers are unions over a supplied finite family a : I → AspisData. They are common across members of that family, but their definition still depends on the supplied family (including its witnesses). They alone do not give a PublicView-only simulator uniform over unrestricted witnesses. A fixed finite witness universe, or a proved public envelope, is needed. No imported object from that branch is being used without source.
 
 Further traced history detail (after the initial definition-first decision): BridgeCall.toCall reads only h.table through afterReads, placing it in JointCall.table. h.log and h.replies are not read. CausalHonest4.finishSum4/finishCircle4 carry the prior call unchanged; afterPrefix4/6 branch on reconstructed materials and current cut/challenge data; assemble8 reads only priorCall.privateRun.events, which toCall sets to projected n j independently of h. Thus no history component survives in the baseline readers/publication/env; the initial conservative table correctly did not treat the passed history argument as a demonstrated leak. A source-tree equality erasing history has not yet been formalized. It remains in WalletLocalState as explicitly requested.
+
+Round 1 compiled dependency refinement (source 3c4b40717fe):
+
+- Raw data.variant, data.store, original coins and data.witness are now formally
+  normalized out of the complete installed call, including its labelled reads
+  and full native publication/replay log. The actual private pre columns remain
+  captured by the arithmetic functions. ByteWitnessSafe's encoder/column/weight
+  conditions are discharged for I52 from the existing all-true allocation
+  premise; total allocation functions are fixed extensionally, not newly assumed.
+- The PublicView-indexed union carrier is instantiated with publicI52 over ALL
+  Columns F 10. This is a finite universe. Original address sets are exactly
+  those of their normalized calls, and embed by bytes into the common carrier.
+- joint42's complete law, including sampler failure, is independent of private
+  fields on the publicly determined entry branch. V1PublicJoint uses the proved
+  lower/upper J coverage and a tape bijection; balanced successful fibres alone
+  were not substituted for this law equality.
+- Initial failure is completely public: baseline_public_terminal proves equality
+  to terminalSimLaw for every observation event if publicEntry fails.
+- issued42/gates42 still require the challenge-reader law on continuing paths.
+  V1ChallengeFootprint proves it under explicit fixed-footprint coverage, which
+  remains an open reachability/branch obligation. finitePublishX also requires
+  the TR reader/publication-law proof. Thus the full fixed-protocol baseline's
+  pre-column independence remains unproved. The unrestricted secret-capturing
+  guard counterexample and original A result are unchanged.
