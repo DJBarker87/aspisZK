@@ -40,7 +40,7 @@ theorem honest_prefix_before_arithmetic (d : AttemptData) (x : AspisRR.Public)
     · apply c1_before_arithmetic x guard H _ 18
       intro i hi
       have hw := accepted_width35 H d x guard ready ha i
-      change (input (nonceId d.coins.1) ready).payload i |>.length ≤ 480
+      change ((input (nonceId d.coins.1) ready).payload i).length ≤ 480
       omega
     · rw [eval_bind]
       apply beforeSemanticRow_append

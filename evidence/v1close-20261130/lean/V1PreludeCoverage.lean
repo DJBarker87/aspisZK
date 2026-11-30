@@ -46,7 +46,7 @@ theorem prelude_publication_roles (a : Nat) (st : Statement) (w : Witness)
   rcases slot with ⟨rfl,rfl⟩ | slot
   · apply roleSet_bind_left44
     simpa only [Nat.zero_add] using mark_roles44 a .precommit
-      (PPath_askAll44 [_] Program.done [zero44] rfl (PPath.done [zero44])) 0 0 (by omega)
+      (PPath_askAll44 [_] Program.done [zero44] rfl (PPath.done [zero44])) 0 0 (by simp)
   · apply roleSet_bind_cont44 (ask_one_path44 a .precommit _)
     simp only [answerAt,List.getElem?_cons_zero,Option.getD_some,hr]
     exact roleSet_bind_left44 _ _ (material_publication_roles _ _ _ _ _ _ b i slot)
