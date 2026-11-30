@@ -11,7 +11,7 @@ receipt.mkdir(parents=True)
 objects=W/'objects'; objects.mkdir(exist_ok=True)
 LIB=H/'project-offloads/future-version-20261111/x3/aeneas-src/backends/lean'
 env=dict(os.environ,PATH=str(H/'.elan/bin')+':'+os.environ['PATH'],ELAN_TOOLCHAIN='leanprover/lean4:v4.36.0-rc2',STREAMB_CAP_G='6')
-paths=[objects,H/'project-offloads/satisfier-20261127/objects',H/'project-offloads/unified-20261126/objects']
+paths=[objects,H/'project-offloads/unified-20261126/objects']
 paths += [q for p in ('Cli','batteries','Qq','aesop','proofwidgets','importGraph','LeanSearchClient','plausible','mathlib') if (q := LIB/'.lake/packages'/p/'.lake/build/lib/lean').is_dir()]
 paths += [H/'project-offloads/future-version-20261111/x20/aeneas-objs']
 try:
