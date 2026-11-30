@@ -59,6 +59,8 @@ theorem arithmetic_success_opening_material {C D : Type} (H : Hash) (s : CallInp
     rw [he,afterPrefix4,hm] at success
     cases success
   | some m =>
+    dsimp only [p3] at hm
+    have success4 : p4.2.cut = .success := success
     have hm4 : prefixMaterial4 d s.publicInput p4.1 s.helper s.padding s.encodeC2 s.maskSum = some m :=
       same.trans hm
     have hs : (eval H (suffixCode4 s.arith4 (s.arith4.columns (restrictMaterial4 m)) m.semantic
@@ -68,7 +70,7 @@ theorem arithmetic_success_opening_material {C D : Type} (H : Hash) (s : CallInp
     change ∃ z, openingMaterial6 d s.publicInput p4.1 s.helper s.padding s.encodeC2 s.maskSum p4.2 = some z
     have sc4 : p4.2.sumcheck = some sc := by simpa only [p4,he,afterPrefix4,hm] using hsc
     have circ4 : p4.2.circle = some circ := by simpa only [p4,he,afterPrefix4,hm] using hcirc
-    simp only [openingMaterial6,success,sc4,circ4,hm4,secrets]
+    simp only [openingMaterial6,success4,sc4,circ4,hm4,secrets]
     exact ⟨_,rfl⟩
 
 #print axioms material_at_both_boundaries
