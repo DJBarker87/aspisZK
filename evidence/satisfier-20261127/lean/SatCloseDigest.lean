@@ -55,8 +55,9 @@ theorem empty_choice (m : Nat) :
   rw [UScalar.val_and]
   have hz : (U64.wrapping_shr 0#u64 (digestShiftWord m)).val = 0 := by
     change ((0#u64 : U64).bv.ushiftRight ((digestShiftWord m).val % 64)).toNat = 0
-    rw [BitVec.toNat_ushiftRight]
-    simp [UScalar.bv_toNat]
+    rw [BitVec.ushiftRight_eq, BitVec.toNat_ushiftRight]
+    have h0 : (0#u64 : U64).bv.toNat = 0 := by first | rfl | decide
+    rw [h0, Nat.zero_shiftRight]
   rw [hz]
   rfl
 
