@@ -7,7 +7,7 @@ namespace V1Close
 open PTOP.ProtocolRecords PTOP.EarlyRows PTOP.LateRowsPivot PTOP.SpecAttemptPivot
 open PTOP.ComposeReadback50P PTOP.ComposeFactor33P PTOP.ComposeArithmetic22P
 open PTOP.ComposeReplayX PTOP.ComposeChallenge40P
-open PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep
+open PVSim PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option linter.deprecated false
@@ -42,7 +42,7 @@ theorem parentReads_congr (x : AspisRR.Public) (r r' : Block33 → Nat → State
   | nil => intro level pos current h; rfl
   | cons sibling rest ih =>
     intro level pos current h
-    have hh := h _ (List.mem_cons_self)
+    have hh := h (b,base + PModel.offset treeHeightX (level+1) + pos/2) (List.mem_cons_self)
     have ht : AgreeSlots (parentSlots b base (level+1) (pos/2) rest.length) r r' :=
       fun q hq => h q (List.mem_cons_of_mem _ hq)
     dsimp only at hh
@@ -98,7 +98,7 @@ def publicReplaySlots (qs : List Nat) : List (Block33 × Nat) :=
 
 theorem replaySlots_public {F E : Type} [Field F] [Field E]
     (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22)
-    (rep : Q4 ≃ F) (ext : E5 ≃ E) (qs : List Nat) (r : Block33 → Nat → State)
+    (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E) (qs : List Nat) (r : Block33 → Nat → State)
     (dd : Full F E 10 64 22) : replaySlots (pubOf50 g rep ext qs r dd) = publicReplaySlots qs := by
   simp only [replaySlots,forestReplaySlots,pubOf50,openingsOf50,
     List.flatMap_eq_flatten_map,List.map_ofFn,queryReplaySlots,pathReplaySlots,
@@ -109,7 +109,7 @@ def fullPublicationSlots (qs : List Nat) : List (Block33 × Nat) :=
 
 theorem fullPublication_congr {F E Pi : Type} [Field F] [Field E]
     (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22)
-    (rep : Q4 ≃ F) (ext : E5 ≃ E) (qs : List Nat) (r r' : Block33 → Nat → State)
+    (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E) (qs : List Nat) (r r' : Block33 → Nat → State)
     (dd : Full F E 10 64 22) (publish0 : Publication → Pi)
     (x : AspisRR.Public) (variant : Byte) (pv nonce : State) (tc tc' : Reader40)
     (ht : transcriptAnswersX tc = transcriptAnswersX tc')

@@ -5,7 +5,7 @@ open Classical
 namespace V1Close
 open PTOP.ProtocolRecords PTOP.EarlyRows PTOP.LateRowsPivot PTOP.SpecAttemptPivot
 open PTOP.ComposeReadback50P PTOP.ComposeFactor33P PTOP.ComposeArithmetic22P
-open PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep
+open PVSim PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option linter.deprecated false
@@ -44,13 +44,13 @@ theorem pathValues_congr (b : Block33) (base q : Nat) (r r' : Block33 → Nat �
     (List.range 18).map (fun l => r b (base+(PModel.offset 18 l + siblingIndex8 (q / 2^l)))) =
     (List.range 18).map (fun l => r' b (base+(PModel.offset 18 l + siblingIndex8 (q / 2^l)))) := by
   constructor
-  · exact h _ (List.mem_append_left _ (by simp))
+  · exact h (b,base+q) (List.mem_append_left _ (by simp))
   · apply List.map_congr_left
     intro l hl
     exact h _ (List.mem_append_right _ (List.mem_map.mpr ⟨l,hl,rfl⟩))
 
 theorem openingsOf50_congr {F E : Type} [Field F] [Field E]
-    (rep : Q4 ≃ F) (ext : E5 ≃ E) (qs : List Nat) (r r' : Block33 → Nat → State)
+    (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E) (qs : List Nat) (r r' : Block33 → Nat → State)
     (dd : Full F E 10 64 22)
     (h : ∀ i : Fin 22, AgreeSlots (queryValueSlots (qs.getD i.val 0)) r r') :
     openingsOf50 rep ext qs r dd = openingsOf50 rep ext qs r' dd := by
@@ -72,11 +72,11 @@ theorem openingsOf50_congr {F E : Type} [Field F] [Field E]
     intro z hz
     exact List.mem_append_right _ hz
   have hs1 : r .c1Salts (2*q+1) = r' .c1Salts (2*q+1) :=
-    hq _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (by simp))))
+    hq (.c1Salts,2*q+1) (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (by simp))))
   have hs2 : r .c2Salts (2*q+1) = r' .c2Salts (2*q+1) :=
-    hq _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (by simp))))
+    hq (.c2Salts,2*q+1) (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (by simp))))
   have hs3 : r .opening (10+(2*(q/4)+1)) = r' .opening (10+(2*(q/4)+1)) :=
-    hq _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (by simp))))
+    hq (.opening,10+(2*(q/4)+1)) (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (by simp))))
   obtain ⟨hv1,hl1⟩ := pathValues_congr _ _ _ r r' hp1
   obtain ⟨hv2,hl2⟩ := pathValues_congr _ _ _ r r' hp2
   obtain ⟨hv3,hl3⟩ := pathValues_congr _ _ _ r r' hp3
@@ -86,7 +86,7 @@ theorem openingsOf50_congr {F E : Type} [Field F] [Field E]
 
 theorem pubOf50_congr {F E : Type} [Field F] [Field E]
     (g : PTOP.SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22)
-    (rep : Q4 ≃ F) (ext : E5 ≃ E) (qs : List Nat) (r r' : Block33 → Nat → State)
+    (rep : _root_.Equiv Q4 F) (ext : _root_.Equiv E5 E) (qs : List Nat) (r r' : Block33 → Nat → State)
     (dd : Full F E 10 64 22) (h : AgreeSlots (publicationSlots qs) r r') :
     pubOf50 g rep ext qs r dd = pubOf50 g rep ext qs r' dd := by
   have hr : AgreeSlots rootValueSlots r r' := by
