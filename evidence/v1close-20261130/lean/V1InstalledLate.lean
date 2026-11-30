@@ -50,7 +50,7 @@ theorem installed_late_coverage (pc : PC50) (store : Store)
       pc store hguard entry hpivot facts alpha length pass
   have hpre : publicPrecheck21 (withCoins50 S pc) = true :=
     precheck52 pivot g base layout words tower (canonicalRep22 base words tower) ext pre index variant terminal
-      _ publicInput history domain queryPoint foldPoint early trace guard weights evaluation hguard
+      data publicInput history domain queryPoint foldPoint early trace guard weights evaluation hguard
   refine ⟨complete_arithmetic_coverage _ _ hpre reached,?_⟩
   apply complete_opening_coverage _ _ hpre entry reached
   · intro m k
@@ -76,7 +76,7 @@ theorem installed_replayTC_coverage (pc : PC50) (store : Store)
   apply replayTC_coverage_from_blocks _ _ arithmetic opening
   have hpre : publicPrecheck21 (withCoins50 S pc) = true :=
     precheck52 pivot g base layout words tower (canonicalRep22 base words tower) ext pre index variant terminal
-      _ publicInput history domain queryPoint foldPoint early trace guard weights evaluation hguard
+      data publicInput history domain queryPoint foldPoint early trace guard weights evaluation hguard
   intro i hi
   apply installed_prefix_coverage pivot g base layout words tower ext pre index variant terminal data
     publicInput history domain queryPoint foldPoint early trace guard weights evaluation pc store
