@@ -19,3 +19,10 @@ B carrier attempt 2 (j017): kernel memory guard (-M5000) rejected the concrete S
 D native emission j018 failed before proof checking because eval needed the MemoizedProgramLaw namespace. Added that open and autoImplicit=false; no theorem result from the failed file is claimed.
 
 B public output core j022: issued42_public and publishX_public elaborated; gates42_public retained only record projections and function composition after rewriting the three fixed guard equalities. Close this definitional residual with rfl.
+
+Round 1, j025: attempt33_replaceData retained local let-bindings after unfold,
+so rw could not see the installed attemptData7 term. The pure normalized
+attempt-data equality compiled. Replace the local proof by simp only on
+attempt33 and the supplied equality (zeta reduction); no recursive execution
+or large numeral is normalized. Dependent declarations from this failed file
+are not accepted evidence.

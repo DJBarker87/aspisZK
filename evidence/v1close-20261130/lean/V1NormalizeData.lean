@@ -19,8 +19,7 @@ theorem attempt33_replaceData {C D : Type} (s : CallInputs21 C D)
     (hd : attemptData7 (backbone21 (replaceData s data)).data k st =
       attemptData7 (backbone21 s).data k st) :
     attempt33 (replaceData s data) k st = attempt33 s k st := by
-  unfold attempt33
-  rw [hd]
+  simp only [attempt33, hd]
   rfl
 
 theorem call33_replaceData {C D : Type} (s : CallInputs21 C D)
