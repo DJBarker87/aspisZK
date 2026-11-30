@@ -3,6 +3,7 @@ import AspisPrivacyCertificate50P
 
 noncomputable section
 open Classical
+set_option pp.fullNames true
 namespace V1Close
 open PVSim.Causal PVSim.Prelude
 open AspisV8R19.SourceDuplexStep
@@ -50,7 +51,7 @@ theorem withCoins_available {C D : Type} (s : CallInputs21 C D) (pc : PC50) (k :
 
 theorem withCoins_publicCoins {C D : Type} (s : CallInputs21 C D) (pc : PC50)
     (k : Nat) (hk : k < 8) : ((withCoins50 s pc).data k).coins = publicCoins pc k := by
-  simp only [withCoins50, dif_pos hk, publicCoins, Nat.mod_eq_of_lt hk]
+  simp only [withCoins50, dite_eq_left hk, publicCoins, Nat.mod_eq_of_lt hk]
 
 theorem nextStore_public {C D : Type} (s : CallInputs21 C D) (store : Store)
     (pc : PC50) (dig : State) (k : Nat) (hk : k < 8) (st : Store) :
@@ -75,6 +76,7 @@ theorem environment_public {C D : Type} (s : CallInputs21 C D) (store : Store)
   change Environment32.mk _ _ _ = Environment32.mk _ _ _
   congr 1
   funext u
+  simp only [dig38]
   rw [withCoins_available, withCoins_publicCoins s pc j.val j.isLt,
     storeAt_public s store pc dig j.val (Nat.le_of_lt j.isLt)]
   rfl
