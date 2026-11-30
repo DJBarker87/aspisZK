@@ -50,12 +50,20 @@ theorem semantic_success_path (x : AspisRR.Public) (attempt : Nat) (coins : Coin
   have lr : (eval H rows).1.length = 3*13 := rowsCode3_slots _ _ _ _ _ _
   rw [lt] at pt
   rw [lr] at pr
-  unfold semanticCode
-  refine ⟨_, ?_, _, rfl, e0, e1, rows_len40 _ _ _ _ _ _⟩
-  apply PPath_bind44 p0
-  apply PPath_bind44 p1
-  simp only [e0,e1,hhelper,hpad,hlen,hsum,ne_eq,not_true_eq_false,if_false]
-  convert PPath_bind44 pt (PPath_bind44 pr (PPath.done _)) using 1 <;> omega
+  let sem : Semantic.Success := ⟨z0.value,z1.value,(eval H rows).2.values,hs,
+    (eval H tree).2.1,(eval H rows).2.state,(eval H rows).2.nextRow⟩
+  let before := prior ++ z0.events ++ z1.events
+  let run : Semantic.Run := ⟨coins,store,before ++ (eval H tree).2.2.map
+    (fun e => .structured (relocate before.length e)) ++ (eval H rows).2.events,.success sem⟩
+  refine ⟨run, ?_, sem, rfl, e0, e1, rows_len40 x H _ 13 2 z1.state⟩
+  have path : PPath (semanticCode x attempt coins store ready state prior helper pad enc mask)
+      (3 + (3 + (PModel.offset 18 19 + (3*13 + 0)))) run := by
+    unfold semanticCode
+    apply PPath_bind44 p0
+    apply PPath_bind44 p1
+    simp only [e0,e1,hhelper,hpad,hlen,hsum,ne_eq,not_true_eq_false,if_false]
+    exact PPath_bind44 pt (PPath_bind44 pr (PPath.done run))
+  convert path using 1 <;> omega
 
 /-- Every prefix coordinate is reachable once the two helper challenges have
 a successful padding result. The hypothesis is explicit and is not yet a
@@ -76,11 +84,15 @@ theorem afterPrelude_full_path (d : AttemptData) (x : AspisRR.Public) (history :
     rw [c1_full_count36s, height18_count36s, A40_eq]
   rw [lt] at pt
   obtain ⟨run,ps,_⟩ := semantic_success_path x (nonceId d.coins.1) d.coins r.2.store ready
-    (lastState3 (eval H tree).2) _ helper (Semantic.applyPadding padding) enc mask lambda chi raw hs
+    (lastState3 (eval H tree).2)
+    (r.2.trace.map EEvent.read ++ (eval H tree).2.events.map
+      (fun e => .structured (relocate r.2.trace.length e))) helper (Semantic.applyPadding padding) enc mask lambda chi raw hs
     hhelper hpad hlen hsum
   simp only [afterPrelude314m, accepted]
-  refine ⟨_, ?_⟩
-  convert PPath_bind44 pt (PPath_bind44 ps (PPath.done _)) using 1 <;> omega
+  let out := call3 x history (received r.1) r.2.trace.length run
+  refine ⟨out, ?_⟩
+  have path := PPath_bind44 pt (PPath_bind44 ps (PPath.done out))
+  simpa only [Nat.add_zero] using path
 
 #print axioms step_prescribed_path
 #print axioms semantic_success_path
