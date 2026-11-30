@@ -33,7 +33,7 @@ M31 has one drawback. A STARK needs large sets of points whose size is a power o
 
 Lean checks the soundness theorem, the privacy theorem and the theorems about the pool together, in one build of about seven thousand modules. Anyone can repeat that build from this repository.
 
-### Nobody can forge a payment
+### Soundness: nobody can forge a payment
 
 If the verifier accepts a payment, then except with the small probability given below, the person who made it really did hold a note and the key to it. That is what soundness means here.
 
@@ -47,7 +47,7 @@ The proof works by showing that an attacker who succeeds must already know a val
 
 The figure does not rely on proof-of-work. Some systems reach their security level partly by making each attempt expensive for the attacker, and Aspis reaches 100 bits without that. The hash function is treated as a random function, which is the standard assumption in proofs of this kind, and apart from that the proof uses only Lean's three standard axioms.
 
-### Nobody learns what you paid
+### Privacy: what a payment reveals
 
 A payment publishes a proof and a few other values on chain, and the privacy question is whether any of that data tells an observer something about the note, the amount or the recipient.
 
@@ -63,15 +63,15 @@ Sometimes the prover rejects its own first attempt and tries again with new rand
 
 The theorem makes two assumptions beyond the random hash function. The wallet's random numbers must really be random, so the keys and seeds it draws for each attempt have to be unpredictable and independent of each other. The check against the real payment also assumes that three functions from Rust's standard library do what their documentation says. One step of the privacy proof is still being finished, and it is described under what is left.
 
-### Honest payments are accepted
+### Completeness: honest payments are accepted
 
-A verifier that rejected everything would be perfectly sound and perfectly useless, so there is a third property to prove. When an honest user makes a payment from a valid note, the verifier accepts it. Cryptographers call this completeness.
+A verifier that rejected every payment would satisfy the soundness theorem, so a third property has to be proved as well. It says that when an honest user makes a payment from a valid note, the verifier accepts it, and it is called completeness.
 
 Part of it is proved. The verifier opens a set of positions in the proof and checks them against Merkle trees, and those checks are proved to pass for every payment and every hash function. Choosing the positions can fail, with probability at most 2^-454. The rest of the verifier is arithmetic checks, and they are proved to pass as long as a short list of facts about the prover holds. Those facts are being proved now.
 
 In testing, more than four hundred honest proofs have been made and verified, and every one was accepted on the first attempt.
 
-### The pool handles funds correctly
+### Custody: the pool program
 
 The pool program holds the tokens. It is written in Rust, and two tools called Charon and Aeneas translate that Rust into Lean, so the theorems about the pool are theorems about the code that runs.
 
