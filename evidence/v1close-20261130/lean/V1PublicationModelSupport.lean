@@ -6,6 +6,7 @@ noncomputable section
 open Classical
 open scoped BigOperators
 namespace V1Close
+open PTOP
 open PTOP.ComposeReplayX
 variable (pivot : Fin 10 → Bool)
 open PTOP.ComposeReadback50P PTOP.ComposeSeparation36sP PTOP.ComposeFactor37P PTOP.ComposeFactor38P PTOP.ComposeFactor39P

@@ -3,3 +3,5 @@ Goal B environment_public, attempt 1 (j002, source 2596113a9fe): failed at final
 Goal D full publication, attempt 1 (j004, source 04bb0e051ac): an invalid redundant irreducibility attribute on observationSupport62, plus elaborator recursion at dependent image membership. Full bound applications themselves elaborated without sorryAx, but the file failed. Isolated the pure dependent finite-image membership as V1FiniteImage.member_dependent_image before retrying the concrete application; protected withCoins50 from unintended expansion.
 
 Goal D full publication, attempt 2 (j007, source 0b52d36dbcc): pure member_dependent_image compiled (j005), but its concrete Payment application still hits elaborator maxRecDepth while resolving the dependent image family. Replacement isolates the entire generic model-publication support and membership in V1PublicationModelSupport before specialization. No cap or recursion-depth increase.
+
+D generic support preflight j008 failed on namespace resolution before its pure core could be tested: the extracted namespace context needed `open PTOP` after moving into V1Close. Corrected that scope; no proof-strategy retry or result claimed.
