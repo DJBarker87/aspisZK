@@ -10,7 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 set_option autoImplicit false
 set_option maxHeartbeats 700000
 set_option maxRecDepth 2048
-attribute [local irreducible] preludeCode treeCode semanticCode
+attribute [local irreducible] preludeCode treeCode semanticCode saltsCode
 
 def MaterialPublicationSlot (b : Block33) (i : Nat) : Prop :=
   (b = .sourceBinding ∧ i < 2) ∨ ((b = .c1Salts ∨ b = .c2Salts) ∧ i < 2*2^18)
@@ -86,7 +86,7 @@ theorem entered_prelude_publication_coverage {C D : Type} (s : CallInputs21 C D)
   rw [if_pos hpre]
   change (0,b,i) ∈ roleSet33 (call33 s (7+1) 0 store)
   unfold call33
-  apply roleSet_bind_left44 _ _ ∘ roleSet_record44 _
+  refine roleSet_bind_left44 _ _ (roleSet_record44 _ ?_)
   unfold attempt33
   exact roleSet_bind_left44 _ _ (roleSet_record44 _ hm)
 
