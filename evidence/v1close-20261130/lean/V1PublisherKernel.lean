@@ -11,6 +11,9 @@ open PVSim.Causal PVSim.Prelude AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFra
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 
+attribute [local irreducible] finiteReader trFootprintIn Finset.univ
+attribute [-instance] Subtype.instDecidableEq
+
 /-- Footprint restriction for an arbitrary rational kernel, without a finite
 output carrier or a normalization hypothesis on that kernel. -/
 theorem tr_algorithm_average {C D : Type} (s : CallInputs21 C D) (st : Store)
@@ -65,6 +68,7 @@ theorem publishX_kernel_average {C D : Type} (s : CallInputs21 C D) (st : Store)
   rw [he]
   unfold publicPublication
   apply tr_algorithm_average s st _ hTR
+    (fun r => K (fun fields => publicPublish g rep ext (pubView s st) publish0 pv nonce tc' r fields))
   intro r r' hr
   apply congrArg K
   funext fields
