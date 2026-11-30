@@ -1,4 +1,4 @@
-import V1SaltRoles
+import V1MaterialTail
 
 noncomputable section
 open Classical
@@ -21,26 +21,11 @@ theorem material_publication_roles (a : Nat) (enc : Encoder480) (w : Witness)
     (c : Context) (s : Secrets) (store : Store) (b : Block33) (i : Nat)
     (slot : MaterialPublicationSlot b i) :
     (a,b,i) ∈ roleSet33 (material33 a enc w c s store) := by
-  let z : State := zero44
-  obtain ⟨om,hm,hmSome,_,_⟩ := stream_path44 false (answerAt [z] 0) 21375 0 z (by norm_num)
-  obtain ⟨ms,hms⟩ := Option.isSome_iff_exists.mp hmSome
-  have two : PPath (askAll [(Prelude.sourceFrame c s.root).address,(bindingFrame c).address]
-      Program.done) 2 [z,z] := PPath_askAll44 _ Program.done [z,z] rfl (PPath.done [z,z])
-  unfold material33
-  apply roleSet_bind_cont44 (ask_one_path44 a .maskSeed _)
-  apply roleSet_bind_cont44 (PPath_mark44 a .maskStream hm 0)
-  simp only [hms]
   rcases slot with ⟨rfl,hi⟩ | ⟨hb,hi⟩
-  · apply roleSet_bind_left44
-    simpa only [Nat.zero_add] using mark_roles44 a .sourceBinding two 0 i hi
-  · apply roleSet_bind_cont44 (PPath_mark44 a .sourceBinding two 0)
-    apply roleSet_bind_cont44 (ask_one_path44 a .dSeed _)
-    obtain ⟨od,hd,hdSome,_,_⟩ := stream_path44 true (answerAt [z] 0) 4096 0 z (by norm_num)
-    obtain ⟨ds,hds⟩ := Option.isSome_iff_exists.mp hdSome
-    apply roleSet_bind_cont44 (PPath_mark44 a .dStream hd 0)
-    simp only [hds]
-    exact two_salt_block_roles a _ _ _ (2*2^18)
-      (salts_path c s.saltSeed 0x71 (2^18)) (salts_path c s.saltSeed 0xf1 (2^18)) b i hb hi
+  · exact material_binding_roles a enc w c s store i hi
+  · obtain ⟨f,hf⟩ := material_salt_continuation a enc w c s store
+    exact hf (two_salt_block_roles a _ _ f (2*2^18)
+      (salts_path c s.saltSeed 0x71 (2^18)) (salts_path c s.saltSeed 0xf1 (2^18)) b i hb hi)
 
 
 def PreludePublicationSlot (b : Block33) (i : Nat) : Prop :=
