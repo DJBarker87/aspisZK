@@ -67,17 +67,17 @@ The theorem makes two assumptions beyond the random hash function. The wallet's 
 
 A verifier that rejected every payment would satisfy the soundness theorem, so a third property has to be proved as well. It says that when an honest user makes a payment from a valid note, the verifier accepts it, and it is called completeness.
 
-Part of it is proved, in work that has not yet joined the build described above. The verifier opens a set of positions in the proof and checks them against Merkle trees, and those checks are proved to pass for every payment and every hash function, given that the proof is laid out as the prover wrote it. Choosing the positions can fail, with probability at most 2^-454. The rest of the verifier is arithmetic checks, and they are proved to pass as long as a short list of facts about the prover holds. Those facts are being proved now.
+Completeness is the newest part of the work. The verifier does two kinds of checking. It opens a set of positions in the proof and checks them against Merkle trees, and it checks arithmetic relations between the opened values. Both kinds are proved to pass for every honest payment and every hash function, from a short list of facts about the prover: that it lays the proof out in the format the verifier reads, that the verifier reads the payment's public details back exactly as the wallet wrote them, and that the values the prover writes satisfy the payment's constraints. Those facts are being proved now, as part of matching the prover's Rust to its model, and the completeness proof joins the main build when they are done. The verifier's choice of positions to open fails with probability at most 2^-454.
 
-In testing, more than four hundred honest proofs have been made, none needed a second attempt, and every one that was submitted to the verifier was accepted.
+In testing, the prover has made more than four hundred honest proofs without once needing a second attempt, and the verifier has accepted every proof submitted to it.
 
 ### Custody: the pool program
 
 The pool program holds the tokens. It is written in Rust, and two tools called Charon and Aeneas translate that Rust into Lean, so the theorems about the pool are theorems about the program's own Rust code.
 
-Over any sequence of pool transactions, each meeting the conditions stated for its kind, tokens leave the pool's vault only through payments that the pool itself records. In numbers, what the vault held at the start plus everything deposited is never more than what it holds at the end plus everything it paid out. Each kind of instruction is also proved, for a single execution, to transfer exactly the amounts it specifies.
+The main theorem is about sequences of pool transactions. For each kind of transaction it states the conditions under which that kind executes, and it proves that over any sequence of such transactions tokens leave the pool's vault only through payments that the pool itself records. In numbers, what the vault held at the start plus everything deposited is never more than what it holds at the end plus everything it paid out. Each kind of instruction is also proved, for a single execution, to transfer exactly the amounts it specifies.
 
-These theorems assume that the Solana and Rust library functions the pool calls behave as documented. The case of withdrawals within a sequence of transactions is still being finished.
+The theorems take the documented behaviour of the Solana and Rust library functions the pool calls as given, and the withdrawal case of the sequence theorem is the part still in progress.
 
 ### Copied proofs
 
