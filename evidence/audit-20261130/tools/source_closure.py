@@ -4,8 +4,13 @@ import csv,hashlib,re,subprocess,sys
 from pathlib import Path
 E=Path(__file__).resolve().parents[1]; root=E.parents[1]
 rev=sys.argv[1] if len(sys.argv)>1 else 'HEAD'
+reader=subprocess.Popen(['git','cat-file','--batch'],cwd=root,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
 def blob(p):
-    return subprocess.check_output(['git','show',f'{rev}:{p}'],cwd=root)
+    reader.stdin.write((f'{rev}:{p}\n').encode());reader.stdin.flush()
+    header=reader.stdout.readline().decode().split()
+    assert len(header)==3 and header[1]=='blob',(p,header)
+    b=reader.stdout.read(int(header[2]));assert reader.stdout.read(1)==b'\n'
+    return b
 selection={r['module']:r for r in csv.DictReader(blob('artefact/selection/SELECTION.tsv').decode().splitlines(),delimiter='\t')}
 paths=subprocess.check_output(['git','ls-tree','-r','--name-only',rev],cwd=root,text=True).splitlines()
 for p in paths:
@@ -42,3 +47,5 @@ with (E/'CLOSURE.tsv').open('w') as f:
 summary=f'Selected import closure: {len(seen)} modules\nMISSING: {len(missing)}\nAMBIGUOUS on selected module path: 0; stale selection hashes: {len(stale)}\n'
 (E/'CLOSURE-SUMMARY.txt').write_text(summary)
 print(summary,end='')
+
+reader.stdin.close();reader.wait()
