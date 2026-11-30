@@ -62,7 +62,7 @@ theorem constant_masks_rejected (nu : CoinCoord50 → State → ℚ) :
     · intro b _ hb
       simp [constantMu, hb]
     · intro hn
-      exact False.elim (hn (Finset.mem_univ _))
+      simp only [Finset.mem_univ, not_true_eq_false] at hn
   rw [hm, AspisV8R19.UniformStateFirstHit.state_card] at hb
   norm_num at hb
 

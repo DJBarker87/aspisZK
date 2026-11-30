@@ -1,7 +1,6 @@
 import SatBoundHundred
 set_option pp.fullNames true
 set_option pp.deepTerms true
-set_option pp.maxDepth 1000
 #print alloc.collections.TryReserveError
 #print alloc.vec.Vec.dedup
 #print alloc.vec.Vec.reserve
