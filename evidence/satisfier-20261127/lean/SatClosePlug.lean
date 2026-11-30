@@ -13,8 +13,7 @@ set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 1600000
 attribute [local irreducible] PTOP.AspisPrivacyCertificate62.baselineInput62
-  PTOP.AspisPrivacyCertificate62.nativeG063 Finset.sum PTOP.AspisPrivacyCertificate51P.mass
-  PTOP.AspisPrivacyCertificate51P.weightK51 Fintype.card Finset.univ
+  PTOP.AspisPrivacyCertificate62.nativeG063
   PTOP.Satisfier.Payment.call PTOP.Satisfier.Payment.pre PTOP.Satisfier.Payment.semanticPublic
   PTOP.Satisfier.Native.g
 
@@ -31,13 +30,13 @@ theorem privacy_one_spend_plugs (platform : I1.PlatformWord64)
     pre 0 .privateTransfer terminal PTOP.Satisfier.allocateWeights PTOP.Satisfier.allocateEvaluation
     data publicInput initialHistory PTOP.Satisfier.Native.domain PTOP.Satisfier.Native.queryPoint
     PTOP.Satisfier.Native.foldPoint earlyGuard traceGuard guard4
-    H.1.1.1.1.1.1 PTOP.Satisfier.Native.code H.1.1.1.1.1.2.1 H.1.1.1.1.1.2.2.1 initialStore call
-    H.1.1.1.1.2 (fun _ => ()) H.1.1.1.1.1.2.2.2.1 H.1.1.1.1.1.2.2.2.2.1 H.1.1.1.1.1.2.2.2.2.2.1
-    H.1.1.1.1.1.2.2.2.2.2.2.1 H.1.1.1.1.1.2.2.2.2.2.2.2.1 H.1.1.1.2 H.2.1
-    H.1.1.1.1.1.2.2.2.2.2.2.2.2.1 H.1.2 H.1.1.2 H.2.2
-    H.1.1.1.1.1.2.2.2.2.2.2.2.2.2.1 H.1.1.1.1.1.2.2.2.2.2.2.2.2.2.2.1
-    H.1.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.1 H.1.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.2.1
-    d PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu H.1.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.2.2 epsPole hEps
+    H.1.1.1.1.1 PTOP.Satisfier.Native.code H.1.1.1.1.2.1 H.1.1.1.1.2.2.1 initialStore call
+    H.1.1.1.2 (fun _ => ()) H.1.1.1.1.2.2.2.1 H.1.1.1.1.2.2.2.2.1 H.1.1.1.1.2.2.2.2.2.1
+    H.1.1.1.1.2.2.2.2.2.2.1 H.1.1.1.1.2.2.2.2.2.2.2.1 H.1.1.2.1 H.2.1
+    H.1.1.1.1.2.2.2.2.2.2.2.2.1 H.1.2 H.1.1.2.2 H.2.2
+    H.1.1.1.1.2.2.2.2.2.2.2.2.2.1 H.1.1.1.1.2.2.2.2.2.2.2.2.2.2.1
+    H.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.1 H.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.2.1
+    d PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu H.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.2.2 epsPole hEps
   trivial
 
 #print axioms privacy_one_spend_plugs
