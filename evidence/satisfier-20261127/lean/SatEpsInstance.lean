@@ -1,5 +1,6 @@
 import SatEpsAttempt
 import ComposeCheckZeroInstance
+import ComposeCheckZeroMassBridge
 import ComposeCheckZeroWitnessSpend
 
 /-! Self-check bound, step 2c. The witness interface with `material_cube`
@@ -18,6 +19,7 @@ open AspisV8R19.MemoizedProgramLaw
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 set_option maxRecDepth 4096
+set_option linter.unusedSectionVars false
 attribute [local instance] Classical.propDecidable Classical.decEq
 attribute [local irreducible] PVSim.Causal.preludeCode PVSim.Causal.treeCode PVSim.Causal.semanticCode
 
