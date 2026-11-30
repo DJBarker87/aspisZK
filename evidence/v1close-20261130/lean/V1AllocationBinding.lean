@@ -67,6 +67,8 @@ set_option hygiene false in
 local notation "Build" => publicI52 pivot g base layout words tower ext index variant terminal domain
   queryPoint foldPoint earlyGuard traceGuard guard4
 
+include hw he
+
 /-- Existing headline totality premises fix these functions extensionally;
 no stronger allocation hypothesis is introduced by the public builder. -/
 theorem installed_allocations_fixed : Original =

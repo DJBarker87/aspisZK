@@ -105,3 +105,9 @@ terminal baseline application reaches a Fintype instance mismatch: the imported
 baseline/attempt law retains Subtype.instDecidableEq, while the local file had
 disabled it for earlier carrier work. Remove that unrelated local setting in
 this file, preserving the original baseline's finite enumeration instance.
+
+j054 succeeds on baseline_public_terminal for every observation event when
+publicEntry fails. j055's extra allocation binding lemmas omitted their
+section-only hw/he assumptions from elaboration; explicitly include hw he.
+The pure extensional callback equalities already elaborated. No totality
+condition is weakened or dropped.
