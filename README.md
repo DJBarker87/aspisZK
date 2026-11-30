@@ -25,7 +25,7 @@ Settlement is atomic, which means the transaction performs all of these actions 
 
 ### Why a Circle STARK over M31
 
-The proof system was chosen so that verification fits in one transaction. A STARK does its arithmetic in a finite field, and most of the cost of verifying a proof is the cost of that arithmetic. In M31 a number fits in one 32-bit machine word. The product of two such numbers has up to 62 bits and has to be reduced modulo p, and for most primes that needs a division. For p = 2^31 − 1 it does not, because 2^31 leaves remainder 1 when divided by p, so a product h·2^31 + l is congruent to h + l. The reduction is one shift to separate the two halves and one addition. Because each multiplication is this cheap, the verifier uses fewer compute units than Solana allows one transaction.
+The proof system was chosen so that verification fits in one transaction. A STARK does its arithmetic in a finite field, and most of the cost of verifying a proof is the cost of that arithmetic. In M31 a number fits in one 32-bit machine word. The product of two such numbers has up to 62 bits and has to be reduced modulo p, and for most primes that needs a division. For p = 2^31 − 1 it does not, because 2^31 leaves remainder 1 when divided by p, so a product h·2^31 + l is congruent to h + l. The reduction is one shift to separate the two halves, one addition, and at most one subtraction of p. Because each multiplication is this cheap, the verifier uses fewer compute units than Solana allows one transaction.
 
 A STARK also needs large sets of evaluation points whose size is a power of two. The nonzero elements of M31 form a group of size 2^31 − 2, which is divisible by 2 only once, so that group has no large subgroups of power-of-two size. The circle x^2 + y^2 = 1 over M31 has exactly 2^31 points, so Aspis takes its evaluation points from the circle, and that is what the name Circle STARK refers to. A field of two billion elements is also too small for the verifier's random challenges, because a cheating prover could guess them, so the challenges are drawn from larger fields built on top of M31, with about 2^124 and 2^248 elements.
 
@@ -111,7 +111,7 @@ An earlier version of Aspis verified a private spend on Solana mainnet in July 2
 
 ## Rebuilding and where to look
 
-Every proof in the repository can be rebuilt. The recipe in `artefact/build/base/` rebuilds Lean, Mathlib and the Aeneas library at their pinned versions. The recipe in `artefact/build/unified/` then compiles every project module against them, from the sources listed in `artefact/selection/SELECTION.tsv`.
+Every proof this README describes can be rebuilt. The recipe in `artefact/build/base/` rebuilds Lean, Mathlib and the Aeneas library at their pinned versions. The recipe in `artefact/build/unified/` then compiles every project module against them, from the sources listed in `artefact/selection/SELECTION.tsv`.
 
 The soundness theorem is stated and explained in [`docs/SOUNDNESS.md`](docs/SOUNDNESS.md). The privacy theorem, its assumptions and the check against a real payment are described in [`evidence/pv-ptheory-20261118/artefact/PRIVACY-CLAIMS-AND-GAPS.md`](evidence/pv-ptheory-20261118/artefact/PRIVACY-CLAIMS-AND-GAPS.md). The Rust workspace under `crates/`, `programs/` and `xtask/` is the source code that the proofs refer to. Corrections to earlier statements are recorded in `docs/research/future-version/refine/LANDING-CORRECTIONS.md`.
 
