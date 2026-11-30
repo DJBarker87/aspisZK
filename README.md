@@ -1,62 +1,109 @@
 # Aspis ZK
 
-Aspis is a private payment system for Solana. You put tokens into a shared pool, and from then on you can pay someone or take tokens back out without anyone who watches the chain being able to see which of the pool's funds were yours, how much moved or who received it. Each payment carries a zero-knowledge proof made on your own device, a Circle STARK over the field M31 of integers modulo 2^31 − 1, and the Solana program checks that proof itself, inside a single transaction. There is no trusted setup and the proof is not wrapped in a pairing-based SNARK, so the cryptography a user relies on comes down to a hash function.
+Aspis is a private payment system for Solana. You put tokens into a shared pool. After that you can pay someone, or take your tokens back out, and nobody watching the chain can see which tokens in the pool were yours, how much you paid or who you paid.
 
-What sets the project apart is that its security is proved in Lean 4, a proof checker that accepts a theorem only when every step has been verified by machine. Soundness is proved at the 100-bit level of classical security, which means a forged payment is accepted with probability at most (Q + k)/2^100 for an attacker who evaluates the hash function Q times and submits k proofs. The privacy bound is proved at the same level, at most (Q + 1)/2^100, and its conditions have been checked one by one against a real payment made by the prover. The program that holds the funds has its own theorems, and the proof that honest payments are always accepted is well under way.
+Every payment comes with a zero-knowledge proof. Your own device makes the proof, and it shows that the payment follows the rules without revealing anything about your money. The proof is a Circle STARK over M31, the field of integers modulo 2^31 − 1. A Solana program checks the proof directly, in a single transaction. There is no trusted setup and nothing is wrapped in a pairing-based SNARK, so the only cryptography you have to trust is a hash function.
+
+The security of Aspis is proved in Lean 4. Lean is a proof checker, which means it accepts a theorem only after a machine has verified every step. Two results are proved at 100 bits of classical security. The first is soundness, which says nobody can forge a payment. The second is the privacy bound, which limits what anyone can learn from the data a payment puts on chain, and it has been checked against a real payment made by the prover. There are also theorems about the program that holds the funds, and the proof that honest payments are always accepted is partly done.
 
 ## What happens when you pay
 
-A deposit is an ordinary transaction that moves tokens into the pool and creates a note, which is a private record of an amount and the key that owns it. The pool stores only a commitment to each note, a hash that fixes its contents without showing them. Deposits and withdrawals are the public edge of the system, so the amount going in or coming out is visible there, and what happens between them is hidden.
+You start with a deposit. A deposit is an ordinary Solana transaction that moves your tokens into the pool, and in return the pool records a note for you. A note is a private record of how many tokens it is worth and which key owns it. The pool does not store the note itself. It stores a commitment, which is a hash of the note, and the hash pins down what the note says without showing it to anyone. Deposits and withdrawals are public, so anyone can see how much went in and how much came out, and everything between the two is hidden.
 
-To pay someone, your wallet takes one of your notes and proves four things about it without revealing it: that the note is in the pool, that you hold its key, that it has not been spent before, and that the amounts add up, so that the note's value equals the payment plus the fee plus the change. Making the proof takes about sixteen seconds in a browser. The proof is 55,815 bytes, which is far more than one Solana transaction can carry, so it is first written to a temporary account in fifteen pieces.
+To pay someone, your wallet picks one of your notes and makes a proof about it. The proof shows four things without revealing the note. The note is in the pool, you hold its key, it has not been spent already, and the amounts add up, meaning the note is worth exactly the payment plus the fee plus your change. Making the proof takes about sixteen seconds in a browser.
 
-Your wallet does not send any of this to the chain itself. It hands the proof to a relayer, which submits it and pays the Solana fees, and the proof fixes both the relayer's fee and the account the fee is paid to. The fee is taken in the token being paid. Your own Solana account therefore never appears on a payment and signs nothing, and a relayer can deliver a payment or drop it but cannot change the amount, the recipient or its own fee.
+Your wallet does not send the payment to Solana itself. It gives the proof to a relayer, and the relayer sends it and pays the Solana fees. This keeps your own Solana account off the payment, so your account never appears and never signs anything. The relayer charges a fee for the service, in the token you are paying with. The fee and the account it is paid to are written into the proof, so the relayer cannot change them, and it cannot change the amount or the recipient either. The most a relayer can do is refuse to send your payment, and then you use a different one.
 
-One transaction then does everything that matters. The verifier program checks the proof, using about 1.27 million of the 1.4 million compute units Solana allows, and in the same transaction the pool records the spent note's nullifier, a serial number that stops the note being spent twice without identifying it, adds the two new notes for the recipient and the change, pays the relayer its fee out of the spent note, and for a withdrawal sends the tokens out. Either all of that happens or none of it does. The recipient's note travels in the same transaction as a message encrypted to their key, and a hash of that message is part of what the proof proves, so it cannot be swapped on the way. A payment is nineteen transactions from start to finish, all of them sent by the relayer.
+The proof is 55,815 bytes, which is too big for one Solana transaction, so the relayer first uploads it to a temporary account in fifteen pieces. One transaction then does everything that matters. The verifier program checks the proof, which uses about 1.27 million of the 1.4 million compute units Solana allows a transaction, and in the same transaction the pool does four things.
 
-The choice of proof system is what makes the single transaction possible. Arithmetic modulo 2^31 − 1 fits in one machine word and reduces with a shift and an add, which keeps the verifier inside Solana's compute limit, and the circle x^2 + y^2 = 1 over that field has exactly 2^31 points, which supplies the large power-of-two domains a STARK needs and that the field's own multiplicative group lacks. The verifier's random challenges are drawn from extensions of M31 with about 2^124 and 2^248 elements, since a field of two billion elements is far too small to hide a challenge in.
+- It records the nullifier of the note you spent. Every note has a nullifier, a serial number that is revealed only when the note is spent and that does not say which note it belongs to. The pool refuses a nullifier it has seen before, so no note can be spent twice.
+- It adds two new notes, one for the person you paid and one for your change.
+- It pays the relayer its fee out of the note you spent.
+- For a withdrawal, it sends the tokens out of the pool.
+
+Either all of this happens or none of it does. The person you paid has to learn about their new note, so the note is sent to them in the same transaction as an encrypted message that only their key can open. A hash of that message is part of what the proof covers, so nobody can swap in a different message on the way. From start to finish a payment is nineteen transactions, and the relayer sends all of them.
+
+### Why a Circle STARK over M31
+
+The proof system was chosen so that the check fits in one transaction. A STARK does its arithmetic in a finite field, and the cost of checking a proof depends on how cheap that arithmetic is. In M31 a number fits in a single machine word and reduces with a shift and an add, which is what brings the verifier inside Solana's compute limit.
+
+M31 has one drawback. A STARK needs large sets of points whose size is a power of two, and the ordinary multiplicative structure of M31 does not provide them. The circle x^2 + y^2 = 1 over M31 has exactly 2^31 points, so Aspis takes its points from the circle, and that is what the name Circle STARK refers to. A field of two billion elements is also too small for the verifier's random challenges, because a cheating prover could guess them, so the challenges are drawn from larger fields built on top of M31, with about 2^124 and 2^248 elements.
 
 ## What is proved
 
-The soundness and privacy theorems and the theorems about the pool are checked by Lean together, in one build of about seven thousand modules, and that build can be repeated from this repository.
+Lean checks the soundness theorem, the privacy theorem and the theorems about the pool together, in one build of about seven thousand modules. Anyone can repeat that build from this repository.
 
-### Nobody can spend what is not theirs
+### Nobody can forge a payment
 
-A payment the pool accepts can only have come from someone who holds a real note and its key. The theorem considers an attacker who can do anything at all, who may submit one proof after another and see each verdict before choosing the next, and who is limited only by the number of hash evaluations it makes. If it evaluates the hash Q times and submits k proofs, the probability that the verifier accepts a submission that is not backed by a valid spend is at most
+If the pool accepts a payment, the person who made it really did hold a note in the pool and the key to it. That is what soundness means here.
+
+The theorem is about an attacker who wants a payment accepted without holding a valid note. The attacker can do anything it likes. It can submit one forged proof after another, and it sees whether each one was accepted before it chooses the next. The only limit is how much work it does, and work is counted in two numbers. Q is how many hash queries the attacker makes, and k is how many proofs it submits. The theorem says the attacker succeeds with probability at most
 
     (Q + k) / 2^100
 
-In plain terms, every unit of work the attacker does, whether one hash evaluation or one submitted proof, buys at most one chance in 2^100 of forging a payment, and 2^100 is about a million million million million million. An attacker who managed a billion billion hash evaluations (2^60) and a million submissions would still succeed less than once in a trillion tries. That is what 100 bits of security means. Backed by a valid spend has a precise meaning here: from the attacker's own hash queries the proof recovers a note that is in the pool, the key that owns it, and amounts that add up as whole numbers, each below 2^30, so value cannot be created by wrapping around. The hash function is modelled as a random function, which is the standard setting for proofs of this kind, the figure takes no credit for proof-of-work, and Lean accepts the proof with its three standard axioms and nothing else.
+In plain language, each hash query and each submitted proof gives the attacker at most one chance in 2^100, and 2^100 is about a million million million million million. Suppose an attacker computed a billion billion hashes (2^60) and submitted a million forged proofs. It would still succeed less than once in a trillion tries. This is what 100 bits of security means.
+
+The proof works by showing that an attacker who succeeds must already know a valid note. Lean constructs a procedure, called an extractor, that looks at the hash queries the attacker made and reads a note and its key out of them. Whenever a payment is accepted, the extractor finds a note that is in the pool, the key that owns it, and amounts that add up. The amounts add up as whole numbers, each below 2^30, so nobody can create tokens by making a sum wrap around.
+
+The figure does not rely on proof-of-work. Some systems reach their security level partly by making each attempt expensive for the attacker, and Aspis reaches 100 bits without that. The hash function is treated as a random function, which is the standard assumption in proofs of this kind, and apart from that the proof uses only Lean's three standard axioms.
 
 ### Nobody learns what you paid
 
-What a payment publishes is the proof and a small amount of bookkeeping. The privacy theorem sets a real payment's published output beside a stand-in constructed in the proof, and bounds how well any observer can tell the two apart. For an observer who evaluates the hash Q1 times before the payment appears and Q2 times afterwards, the advantage is at most
+A payment puts a proof on chain along with a few other values, and the privacy question is whether any of that tells an observer something about your note, the amount or the recipient.
+
+The theorem answers with a comparison. Lean constructs a simulation of the data a payment publishes, and then shows that an observer cannot tell a real payment's data from the simulated data, except by a very small margin. The observer is limited only by hashing. It makes Q1 hash queries before the payment appears and Q2 afterwards, and the margin, which cryptographers call the observer's advantage, is at most
 
     Q1/2^186 + (Q2 + 1,256)/2^159 + 2^-108 + 2^-200 + 56/2^190
 
-which stays below (Q1 + Q2 + 1)/2^100 however the observer divides its effort, and is about 2^-108 for an observer who does no hashing at all. In plain terms, someone who studies everything a payment published learns no more from it than from the stand-in, except by a margin of at most one part in 2^100 for each hash they are able to compute, so the same billion billion hash evaluations would buy an edge of less than one in a trillion. The first two terms are the chance of guessing one of the prover's hidden values by hashing, the third is the chance that a challenge lands on a degenerate point, and the last two cover an accidental collision between unrelated hash inputs and a coincidence among the wallet's keys. The prover sometimes rejects its own attempt and tries again with fresh randomness, up to eight times, and the theorem covers that whole loop.
+This is always below (Q1 + Q2 + 1)/2^100, and for an observer who computes no hashes it is about 2^-108. In plain language, looking at a real payment tells you almost exactly as much as looking at the simulation. Each hash you compute improves your odds of telling them apart by at most one part in 2^100, so a billion billion hashes would give you an edge of less than one in a trillion.
 
-The theorem asks certain things of a payment, and every one of them has been checked in Lean against the data of a real payment produced by the prover, across all 1,024 rows of its trace, so its conditions are known to be met by a payment the prover really made. Beyond the random hash function, the theorem assumes that the wallet's randomness is sound, meaning that the keys and seeds it draws for each attempt are independent and unpredictable, and the check on the real payment takes as given that three functions of Rust's standard library behave as documented.
+Each part of the formula has a simple meaning. The first two parts are the chance that the observer guesses one of the prover's hidden values by hashing. The third is the chance that a random challenge lands on a degenerate value. The fourth is the chance that two unrelated hash inputs collide by accident, and the fifth is the chance that two of the wallet's keys coincide.
 
-### Honest payments go through
+Sometimes the prover rejects its own first attempt and tries again with new randomness. It can do this up to eight times, and the theorem covers every attempt, including the ones that were thrown away. The theorem applies to payments that meet certain conditions, so those conditions were checked in Lean against a real payment made by the prover. All of them hold, across every one of the 1,024 rows of that payment's data.
 
-A verifier that turned away honest payments would be safe and useless, so the third property is that a payment made by the real prover from a valid note is always accepted. This is stated in Lean and partly proved. The checks on the proof's Merkle openings pass for every payment and every hash function, and the verifier's choice of positions to open fails with probability at most 2^-454. The arithmetic checks are proved to pass given a short list of facts about what the prover writes into its trace, and those facts are being established now as part of matching the prover's code to its Lean model. In testing, more than four hundred honest proofs have been made and verified, and none of them needed a second attempt.
+The theorem makes two assumptions beyond the random hash function. The wallet's random numbers must really be random, so the keys and seeds it draws for each attempt have to be unpredictable and independent of each other. The check against the real payment also assumes that three functions from Rust's standard library do what their documentation says. One step of the privacy proof is still being finished, and it is described under what is left.
 
-### The pool keeps the funds straight
+### Honest payments are accepted
 
-The program that holds the pool's tokens is translated from its Rust source into Lean by the Charon and Aeneas tools, and the theorems about it are therefore about the code itself. Over any sequence of the pool's transactions, the tokens in the vault at the start plus everything deposited never exceed the tokens left at the end plus everything the pool paid out, which is to say that tokens leave the vault only through payments the pool itself records. Each kind of instruction is also proved, for a single execution, to move exactly the amounts it states. These results take the behaviour of the Solana and Rust library functions the program calls as stated assumptions, and the withdrawal case of the result about sequences is still being completed.
+A verifier that rejected everything would be perfectly sound and perfectly useless, so there is a third property to prove. When an honest user makes a payment from a valid note, the verifier accepts it. Cryptographers call this completeness.
 
-### A copied proof cannot be pointed somewhere else
+Part of it is proved. The verifier opens a set of positions in the proof and checks them against Merkle trees, and those checks are proved to pass for every payment and every hash function. Choosing the positions can fail, with probability at most 2^-454. The rest of the verifier is arithmetic checks, and they are proved to pass as long as a short list of facts about the prover holds. Those facts are being proved now.
 
-A proof is posted on chain before its payment settles, so anyone watching can copy it, and the question is whether a copy could be made to pay someone else. Every proof is bound to its whole statement, including the note's nullifier, the destination, the fee, the pool and the deployment, and that statement feeds every challenge the proof has to answer. A copy presented with a different destination faces new challenges, and answering them from the original would need 22 freshly drawn positions to fall among the few hundred, out of 262,144, that the original revealed, which happens with probability about 2^-220 on each try. The machine-checked argument is in place for watched proofs of one fixed test statement, and the theorem for real payments is the next stage.
+In testing, more than four hundred honest proofs have been made and verified, and every one was accepted on the first attempt.
 
-## From the theorems to the code
+### The pool handles funds correctly
 
-The soundness and privacy theorems are about mathematical models of the verifier and the prover, written in Lean. The programs themselves are Rust, and proving that each Rust function does what its model says, so that the theorems become statements about the deployed code, is the largest piece of work in progress. Both programs have already been translated into Lean mechanically, the verifier deployed on devnet is immutable and rebuilds byte for byte from the source in this repository, and the matching of functions to models has begun on both sides. The pool program can still be changed by one project key while development continues, and it will be locked when development is finished.
+The pool program holds the tokens. It is written in Rust, and two tools called Charon and Aeneas translate that Rust into Lean, so the theorems about the pool are theorems about the code that runs.
+
+Over any sequence of pool transactions, tokens leave the pool's vault only through payments that the pool itself records. In numbers, what the vault held at the start plus everything deposited is never more than what it holds at the end plus everything it paid out. Each kind of instruction, run once, is also proved to move exactly the amounts it says it moves.
+
+These theorems assume that the Solana and Rust library functions the pool calls behave as documented. The case of withdrawals within a sequence of transactions is still being finished.
+
+### A copied proof cannot be redirected
+
+Proofs are uploaded to the chain before the payment settles, so anyone can copy one. A copy cannot be used to send the money somewhere else, because every proof is tied to all the details of its payment. Those details are the note being spent, identified by its nullifier, the destination, the fee and the pool. They are hashed together, and the hash decides the random checks the proof has to pass.
+
+If someone changes the destination, the checks change too. To pass the new checks using only the copied proof, 22 randomly chosen positions would all have to land among the few hundred positions the original proof happened to reveal, out of 262,144. The chance of that is about 2^-220 per try.
+
+This argument is machine-checked so far for a simplified setting, in which every copied proof is for one fixed test payment. The theorem for real payments comes next.
+
+## How the proofs connect to the code
+
+The soundness and privacy theorems are proved about models. A model is a description of the verifier or the prover written in Lean's own language, while the programs that actually run are written in Rust.
+
+That leaves one more job, which is to prove that each Rust function does what its model says. Once that is done the theorems apply to the deployed code itself. This is the biggest piece of work still going on. Both programs have already been translated into Lean automatically, and the function-by-function proofs have started for both. The pool program does not need this step, because its theorems were proved about the translated code from the start.
+
+The verifier on devnet cannot be changed by anyone, and it can be rebuilt byte for byte from the source in this repository. The pool program can still be changed by one project key while development goes on, and it will be locked when development is finished.
 
 ## What is left
 
-The aim is at least 100 bits of security for the whole deployed payment path. The relayer is built and tested and is the next thing to go to devnet, and the proofs are being moved onto the payment statement that carries its fee. On privacy, the last step of the argument is to show in Lean that the stand-in is built from a payment's public data alone, which is what turns the bound into the statement that a payment reveals nothing else, and after it comes privacy across many payments by the same wallet. The rest is the completion of the honest-payment proof, the theorem on copied proofs for real payments, a bound on the running time of the procedure that recovers a spend from an attacker's queries, and the matching of the Rust code to the models. An independent audit comes before any use with real funds.
+The goal is at least 100 bits of security for everything on the path of a real payment.
+
+The relayer is built and has been tested end to end on a local Solana validator, and it goes to devnet next. The relayer adds a fee to every payment. The soundness and privacy proofs were written before the fee existed, so they are being redone with the fee included.
+
+One step of the privacy proof is left. The simulation has to be built from public information only, with none of the payment's secrets. Most of this is proved and the last part is being proved now. When it is done, the theorem says what a user wants it to say, that a payment gives away nothing beyond what is already public. After that comes privacy across many payments, because the current theorem is about one payment and a wallet makes many.
+
+The proof that honest payments are accepted needs finishing, and the copied-proof theorem needs extending to real payments. The soundness proof works by reading the note's secret back out of the attacker's own hash queries. We have not yet proven a bound on the running time. The Rust code needs matching to the models, as described above. An independent audit comes before Aspis holds real funds.
 
 ## Earlier versions
 
