@@ -288,3 +288,8 @@ j155 is the single round-four axioms audit of 56 declarations: exit 0, wall
 10.70 seconds, peak 4854048 KiB, swap zero. All use standard axioms only.
 Exact source revisions, hashes, status and measurements are in LEDGER.tsv.
 No unchanged successful target or full regression was repeated.
+
+## Round 5
+
+- j158: circle_of_zero_sample reduced the zero limbs but retained the pure guard `decide (True ∧ True)`. Isolated Boolean core resolved by `true_and`; j160 succeeds. No circle exponentiation unfolded.
+- j161: passing_suffix_extension retained the sumcheck expression because the preserved equality had a local `sum` alias. Pure rewriting core: unfold only this alias in hsum, then rewrite the successful cut; j162 succeeds. No changed statement or added premise.
