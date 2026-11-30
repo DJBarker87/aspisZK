@@ -38,3 +38,20 @@ These are platform/library obligations, not payment checks. They are standard sa
 
 
 Reuse provenance: audit report at a7bfc368c98dcddf7972c067e2a9428ecc67a674. The fixed full-publication restatement uses audit_payment_any_publication, which applies these same twenty premises. B/C have not yet discharged them for a second witness.
+
+Round 2 component hypotheses (not new headline premises):
+
+- CoversReplayTC p: every q in the TC-filtered union of reads40 and all 115
+  transcriptCoordinateX positions belongs to indexCover33 p. Not discharged
+  from the original twenty premises; may be too strong on early refusal paths.
+- CoversTR p Q: every q in Q belongs to indexCover33 p and satisfies both
+  not tcIndex33 q and not jIndex33 q. Q is the public query-dependent finite
+  full-publication/replay footprint. Reachability and partition are explicit.
+- tr_algorithm_law's functional-dependence premise is discharged for the actual
+  full publisher by fullPublication_congr. This does NOT discharge coverage.
+- field_expect_delta, attemptLaw_kernel, expect_callLaw and callExpectation_map
+  add no payment validity/coverage hypotheses; the last has the explicit generic
+  per-attempt expectation-map and retry-compatibility equations for its map.
+- simLaw and simLawOnPublicOracle are definitions, not proofs of baseline_public
+  or normality/privacy under the original hypotheses. The common-oracle wrapper
+  takes a raw event; the TwoPhase observer transport remains required.

@@ -61,3 +61,14 @@ Round 1 compiled dependency refinement (source 3c4b40717fe):
   the TR reader/publication-law proof. Thus the full fixed-protocol baseline's
   pre-column independence remains unproved. The unrestricted secret-capturing
   guard counterexample and original A result are unchanged.
+
+Round 2 dependency refinement (source 4d4fe6427f2): simLaw and its common-oracle
+wrapper are now compiled public-only definitions, with no selected pre/call/cover
+parameter. This is a candidate, not the missing baseline equality. The full
+publication/replay depends on the public query list's finite slot set; the TC
+joint view includes all 115 transcript answers AND the full scanner list, beyond
+the finite decoded challenge record. publishX_public_law transports its whole
+law to these public tapes under explicit CoversReplayTC/CoversTR conditions.
+Those coverage conditions remain unresolved from the original premises on
+observable branches. The witness-dependent source cover therefore remains the
+precise dependency boundary; it has not been removed by renaming a condition.
