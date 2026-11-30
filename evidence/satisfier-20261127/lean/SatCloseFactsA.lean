@@ -1,6 +1,4 @@
 import SatCloseBank
-import SelectorBoundary5
-import PathLayout
 
 /-! Route C small bank facts at the auxiliary payment bank: consistency, asset,
 occupancy, value range, path, schedule and node-zero rows. Each is a Nat
@@ -16,7 +14,7 @@ set_option maxHeartbeats 800000
 set_option maxRecDepth 8192
 
 /-- The exported cell at column i and physical row r. -/
-abbrev cell (i r : Nat) : Nat := (PTOP.Satisfier.Payment.columns.getD i []).getD r 0
+noncomputable def cell (i r : Nat) : Nat := (PTOP.Satisfier.Payment.columns.getD i []).getD r 0
 
 theorem val_bank (i r : Nat) (hi : i < 16) (hr : r < 1024) :
     (I2.bankWord9 bankCompilation i r).val = cell i r := bank_cells i r hi hr
@@ -181,15 +179,18 @@ theorem sched_fact : I2.SchedBank26 bankCompilation true := by
 theorem node_kind_range (std : I2.StdRangeInclusiveContains) (h : Usize)
     (hk : aspis_statement.pool_v1.pair_forest_copy_builder.node_kind h = ok true) :
     (4 ≤ h.val ∧ h.val ≤ 24) ∨ (33 ≤ h.val ∧ h.val ≤ 56) := by
-  have incl : ∀ lo hi x : Usize, I2.inclusiveRow lo hi x = ok (decide (lo ≤ x ∧ x ≤ hi)) := fun lo hi x => by
-    simpa only [core.ops.range.RangeInclusive.new, bind_ok, I2.inclusiveRow] using std lo hi x
-  rcases (I2.node_kind_true_boundary h).mp hk with h1 | ⟨_, h2⟩
-  · rw [incl] at h1
-    injection h1 with e
-    exact Or.inl (of_decide_eq_true e)
-  · rw [incl] at h2
-    injection h2 with e
-    exact Or.inr (of_decide_eq_true e)
+  have incl : ∀ lo hi x : Usize,
+      core.ops.range.RangeInclusive.contains core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize
+        core.cmp.PartialOrdUsize ⟨lo, hi, false⟩ x = ok (decide (lo ≤ x ∧ x ≤ hi)) := fun lo hi x => by
+    simpa only [core.ops.range.RangeInclusive.new, bind_ok] using std lo hi x
+  unfold aspis_statement.pool_v1.pair_forest_copy_builder.node_kind at hk
+  simp only [core.ops.range.RangeInclusive.new, bind_ok, incl] at hk
+  by_cases h1 : (4#usize ≤ h ∧ h ≤ 24#usize)
+  · exact Or.inl ⟨h1.1, h1.2⟩
+  · right
+    simp only [h1, decide_false, Bool.false_eq_true, ↓reduceIte] at hk
+    injection hk with e
+    exact of_decide_eq_true e
 
 theorem node_nat : ∀ n, n < 57 → ((4 ≤ n ∧ n ≤ 24) ∨ (33 ≤ n ∧ n ≤ 56)) →
     (∀ k, k < 8 → cell k (16 * n) = 0) ∧ (∀ k, k < 16 → 8 ≤ k → cell k (16 * n + 12) = 0) := by

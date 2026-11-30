@@ -5,3 +5,4 @@ j147	SatCloseTargets	valid_general whnf timeout with the concrete Native.g irred
 j149	SatCloseBank	getD case split, ofNat bound uses cMax, trace has 7 fields	separate getD_lt lemma, cMax bound, afterstate field from the payment transition
 j151	SatCloseFactsA	Lean -M5000 memory abort (exit 134, interpreter memory exception) with no message printed; not rerun unchanged	SatCloseProbe isolates the cell-read checks in increasing size
 j152	SatCloseProbe	same abort before the first message (first theorem reads five cells)	SatCloseProbeB: one read check without the two extra imports
+j153	SatCloseProbeB	passed in 5.9 s: a direct kernel cell read is cheap; the aborts came with the extra SelectorBoundary5/PathLayout imports and the compiled abbrev	FactsA without the extra imports, cell as a noncomputable def, node_kind unfolded against the range row directly
