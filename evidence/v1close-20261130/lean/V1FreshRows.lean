@@ -15,26 +15,27 @@ set_option maxRecDepth 2048
 /-- No received address can be the absorb of a remaining arithmetic row.
 This is a trace invariant, not a new premise on the requested headline. -/
 def BeforeSemanticRow (r : Nat) (rs : List (Bytes × State)) : Prop :=
-  ∀ j, r ≤ j → j < 27 → ∀ s tag payload av, av ∈ rs →
+  ∀ j, r ≤ j → j < 27 → ∀ s tag payload,
+    payload.length = semanticPayloadWidth35 j → ∀ av, av ∈ rs →
     av.1 ≠ semanticAbsorbAddress s j tag payload
 
 theorem beforeSemanticRow_mono {r t : Nat} {rs : List (Bytes × State)}
     (h : BeforeSemanticRow r rs) (ht : r ≤ t) : BeforeSemanticRow t rs := by
-  intro j hj hb s tag payload av hav
-  exact h j (le_trans ht hj) hb s tag payload av hav
+  intro j hj hb s tag payload width av hav
+  exact h j (le_trans ht hj) hb s tag payload width av hav
 
 theorem beforeSemanticRow_append {r : Nat} {xs ys : List (Bytes × State)}
     (hx : BeforeSemanticRow r xs) (hy : BeforeSemanticRow r ys) :
     BeforeSemanticRow r (xs ++ ys) := by
-  intro j hj hb s tag payload av hav
+  intro j hj hb s tag payload width av hav
   exact (List.mem_append.mp hav).elim
-    (hx j hj hb s tag payload av) (hy j hj hb s tag payload av)
+    (hx j hj hb s tag payload width av) (hy j hj hb s tag payload width av)
 
 /-- Row numbers separate absorbs; the phase addresses have length 33 and
 cannot equal any semantic absorb. No assumption on answer values is needed. -/
 theorem row_reads_before_next (x : AspisRR.Public) (z : Row4) (hr : z.row < 27) :
     BeforeSemanticRow (z.row+1) (z.reads x) := by
-  intro j hj hb s tag payload av hav
+  intro j hj hb s tag payload width av hav
   simp only [Row4.reads,List.mem_cons,List.not_mem_nil,or_false] at hav
   rcases hav with rfl | rfl | rfl
   · intro he

@@ -3,7 +3,7 @@ import V1SaltPath
 noncomputable section
 namespace V1Close
 open PTOP.ComposeInstance44P PTOP.ComposeFactor33P
-open AspisV8R19.SourceDuplexStep
+open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 set_option autoImplicit false
 attribute [local irreducible] roleSet33
