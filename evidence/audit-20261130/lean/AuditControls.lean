@@ -56,7 +56,13 @@ theorem constant_masks_rejected (nu : CoinCoord50 → State → ℚ) :
   have hb := (keysEntropy_of_product55 _ _ _ _ _ h).coinUniform
     (0, CoinField50.root 0) (by simp [PTOP.AspisPrivacyCertificate62.nonceKey63]) 0
   have hm : mass constantMu (fun pc => (Equiv.refl PC50 pc) (0, CoinField50.root 0) = 0) = 1 := by
-    simp [mass, constantMu, constantPC]
+    unfold mass
+    rw [Finset.sum_eq_single constantPC]
+    · simp [constantMu, constantPC]
+    · intro b _ hb
+      simp [constantMu, hb]
+    · intro hn
+      exact False.elim (hn (Finset.mem_univ _))
   rw [hm, AspisV8R19.UniformStateFirstHit.state_card] at hb
   norm_num at hb
 
@@ -78,7 +84,8 @@ theorem retryRun_true : retryRun true = some (1, .inr (some ())) := by
 def retryObservation (secret : Bool) : Observation31 Unit := modelOutput31 (retryRun secret)
 
 theorem retries_visible : retryObservation false ≠ retryObservation true := by
-  simp [retryObservation, retryRun_false, retryRun_true, modelOutput31]
+  simp only [retryObservation, retryRun_false, retryRun_true, modelOutput31]
+  decide
 
 -- Embed the observed bit in the same oracle-query Tree used by the theorem.
 def retryFamily (secret : Bool) (_ : Unit) : Tree Unit Bool Bool 0 :=
