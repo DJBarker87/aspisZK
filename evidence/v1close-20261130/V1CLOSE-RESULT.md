@@ -1,6 +1,10 @@
 Added modules 184; clean replay 0 of 184 green (waiting for safe host reservations; no Lean invoked); audit V1LandingAudit pending; tip: HEAD.
 
-## v1close2 continuation (current status)
+## v1close2 continuation round 1 (current status)
+
+The existing controller is alive and remains at its first resource admission gate; the replay ledger has no completed rows and no Lean invocation has started. Its latest recorded aggregate scope reservation is 89,120,571,392 bytes against 66,698,653,696 bytes of physical RAM; free disk is 224,090,169,344 bytes. The required 6 GiB reservation cannot safely be admitted while leaving 12 GiB for the OS and control path. No duplicate controller was started, no other lane was touched, and the gate remains intact. Continue by checking the existing controller and its receipts as described in CONTINUE-V1CLOSE2.md.
+
+## v1close2 initial handoff
 
 The lead authorized a separate selection-relative replay. MANIFEST-ADD-V1-66.tsv contains 184 modules in the previous closure order: 142 authored, 39 carried, and three earlier audit modules. SELECTION-CONFLICTS.tsv has no rows; all selected closure hashes match the published selection. IMPORT-FIXES.tsv has no rows. The new audit source uses fully qualified names and no `open`; it has not yet been compiled.
 
