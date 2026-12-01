@@ -322,3 +322,5 @@ No unchanged successful target or full regression was repeated.
 
 ## Round 6, j236: raw union bridge timeout
 The combined raw-observer definitions/approximation/unit file timed out at 120 seconds (721896 KiB, swap 0), before a theorem marker. Isolated the pure raw observer and model-output equality into V1RawUnionDefs, and removed high-priority Classical.decEq from that new header; the pending V1RawUnion now imports that core. No unchanged retry or larger resource cap.
+
+Round 6 j239: publicFamily_view and familyAnchor_value elaborated, but familyAnchor_shared exhausted 800000 heartbeats at rfl comparing source and zero-column anchor maps. Replaced concrete reduction with the carried address_val projection followed by the already-isolated familyAnchor_value; no cap increase.

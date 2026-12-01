@@ -1,6 +1,6 @@
 import V1BaselinePublic
 import V1AnchorTransport
-import AdaptiveAspisStatement
+import AdaptiveAspisCarriersBase
 
 noncomputable section
 open Classical
@@ -126,6 +126,7 @@ theorem familyAnchor_shared (P : PublicProtocol pivot F E) (v : PublicView) (pre
     AdaptiveAspis.addressIn (publicFamily P v) pre
       (anchor57 (publicFamily P v pre).s v.walletLocal.store) = familyAnchor P v := by
   apply Subtype.ext
+  rw [AdaptiveAspis.address_val, familyAnchor_value]
   rfl
 
 #print axioms publicFamily_view
