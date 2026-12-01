@@ -26,14 +26,14 @@ if a.check_only:
 if a.compile_budget < len(rows):
     raise RuntimeError(f'replay requires {len(rows)} compilations; authorized replay budget is {a.compile_budget}')
 R=W/('clean-'+a.label)
-O=R/'objects'; S=R/'src'; receipts=R/'receipts'
+O=R/'objects'; S=R/'src-copied'; receipts=R/'receipts'
+S.mkdir()
 assert R.is_dir() and O.is_dir() and not any(O.iterdir())
-assert (R/'LEDGER.tsv').stat().st_size == 0 and not (R/'DONE').exists()
+assert not (R/'DONE').exists()
 for r in rows:
     dest=S/(r['module'].replace('.','/')+'.lean');dest.parent.mkdir(parents=True,exist_ok=True)
-    
-    if dest.is_symlink(): assert dest.resolve() == (T/r['source_path']).resolve()
-    else: dest.symlink_to(T/r['source_path'])
+    shutil.copyfile(T/r['source_path'],dest)
+    assert hashlib.sha256(dest.read_bytes()).hexdigest()==r['sha256']
 LIB=H/'project-offloads/future-version-20261111/x3/aeneas-src/backends/lean'
 selected=H/'project-offloads/unified-20261126/objects'
 assert selected.is_dir()
@@ -69,7 +69,7 @@ for r in rows:
     assert all(int(byname[d]['ordinal']) < int(r['ordinal']) for d in deps[r['module']]), r['module']
 
 def compile_one(r):
-    receipt=receipts/('parallel-'+r['ordinal']); receipt.mkdir()
+    receipt=receipts/('parallel-copy-'+r['ordinal']); receipt.mkdir()
     while shutil.disk_usage(W).free < 64*1024**3:
         (receipt/'waiting').write_text('free disk below 64 GiB; no Lean launched\n'); time.sleep(30)
     with (receipt/'admission').open('w') as log:
@@ -86,9 +86,8 @@ def compile_one(r):
     return [a.label,r['source_path'],rc,*stats,a.revision,r['sha256']]
 
 pending={r['module'] for r in rows}; done=set(); running={}; failed=False
-with (R/'LEDGER.tsv').open('w') as f, ThreadPoolExecutor(max_workers=3) as pool:
+with (R/'LEDGER.tsv').open('a') as f, ThreadPoolExecutor(max_workers=3) as pool:
     writer=csv.writer(f,delimiter='\t',lineterminator='\n')
-    writer.writerow(['run','target','exit','wall_seconds','peak_rss_kib','swap','source_revision','source_sha256']); f.flush()
     while pending or running:
         for r in rows:
             m=r['module']
@@ -102,10 +101,10 @@ with (R/'LEDGER.tsv').open('w') as f, ThreadPoolExecutor(max_workers=3) as pool:
             m=running.pop(future)
             try: result=future.result()
             except Exception as e:
-                (R/'FAILED').write_text(m+': '+repr(e)+'\n'); failed=True; continue
+                (R/'FAILED-copy').write_text(m+': '+repr(e)+'\n'); failed=True; continue
             writer.writerow(result); f.flush()
             if result[2]:
-                (R/'FAILED').write_text(m+': exit '+str(result[2])+'\n'); failed=True
+                (R/'FAILED-copy').write_text(m+': exit '+str(result[2])+'\n'); failed=True
             else: done.add(m)
 if failed: raise SystemExit(1)
 assert len(done)==len(rows)
