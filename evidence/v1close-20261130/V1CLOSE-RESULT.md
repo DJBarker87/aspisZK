@@ -1,4 +1,13 @@
-A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public proved; C original-record two-witness, simulator and 100-bit theorems proved; D fixed full-publication instance restated and new-headline controls rejected 2 of 2; E 4609-module manifest complete, clean replay awaits compile-budget ruling; compiles used 286/300; tip: HEAD for report/receipts, final Lean-source revision ca6a6c9edfd.
+Added modules 184; clean replay 0 of 184 green (waiting for safe host reservations; no Lean invoked); audit V1LandingAudit pending; tip: HEAD.
+
+## v1close2 continuation (current status)
+
+The lead authorized a separate selection-relative replay. MANIFEST-ADD-V1-66.tsv contains 184 modules in the previous closure order: 142 authored, 39 carried, and three earlier audit modules. SELECTION-CONFLICTS.tsv has no rows; all selected closure hashes match the published selection. IMPORT-FIXES.tsv has no rows. The new audit source uses fully qualified names and no `open`; it has not yet been compiled.
+
+At source revision 4c586815264, all 184 manifest hashes passed host preflight. The clean-v1close2-r1 controller uses a fresh objects directory, the published unified objects, and pinned external libraries, without lane objects. It is waiting before its first Lean invocation because aggregate host reservations were 78,383,153,152 bytes against 66,698,653,696 bytes physical RAM. Its gate requires the requested 6 GiB reservation to leave 12 GiB for the OS and control path; free disk was 224,117,223,424 bytes. The controller remains running and will proceed only when safe. No replay compilation or clean audit is claimed. CONTINUE-V1CLOSE2.md records the remaining work.
+
+The historical report below predates this ruling; its pending-budget language is superseded by the authorization and status above.
+
 
 ## Current result and sole unfinished step
 
