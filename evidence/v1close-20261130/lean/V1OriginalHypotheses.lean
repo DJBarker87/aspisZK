@@ -151,7 +151,7 @@ theorem original_to_statement (a : AspisData pivot F E) (h : OriginalHypotheses 
         pivot a.g a.base (layout25 pivot a.g a.terminalShape.toSelectedShape.toPublicShape a.hfacts.pv_notin (countShape_of_family pivot a.g a.hfacts a.hcode)) a.words a.tower a.ext a.pre a.index a.variant a.terminal
         (fun k => if hk : k < 8 then { a.data k with coins := coinsOf50 pc.2 ⟨k,hk⟩ } else a.data k)
         a.publicInput a.history a.domain a.queryPoint a.foldPoint a.earlyGuard a.traceGuard a.guard4
-        a.allocateWeights a.allocateEvaluation witness allocation (a.store := a.store)
+        a.allocateWeights a.allocateEvaluation witness allocation (store := a.store)
         (sigma := fun _ => pc.1 (anchor57 a.s a.store)) (j := j.val))
     exact hz.le.trans hEps
   exact {
