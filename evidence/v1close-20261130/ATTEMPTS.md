@@ -330,3 +330,5 @@ Round 6 j240: raw approximation still timed out at 120 seconds (721912 KiB), wit
 Round 6 j244: conditioned composition completed up to the final inequality, where the outer Space mass used classical versus inherited decidable equality for the same finite oracle carrier. Isolated the outer mass equality with mass_fintype_congr62. Original-premise adapter compiled independently at j245.
 
 Round 6 j246: outer mass conversion is discharged; the remaining residual is equality of the two printed-identical oracle/coin sums under different Fintype enumerations. Isolate that pure core as V1OracleMean.oracleMean_enumeration before applying it. j247: factorization application needs a.store rather than v.walletLocal.store while publicFamily is opaque; corrected that argument.
+
+Round 6 j252: native observation encoding was removed using native_observation_supported; residual was the unchanged stmtOf before-phase projection, now explicitly simplified. The deconditioning boundary and outer conclusion had the same enumeration mismatch solved at j250: both now use the already-tested mass and oracle-mean lemmas.

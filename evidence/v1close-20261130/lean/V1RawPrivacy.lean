@@ -85,6 +85,7 @@ theorem nativeRaw_game {R : Type} {Q1 Q2 : Nat} (sel : R → I)
   unfold nativeAdaptive nativeRaw
   simp only [observeRaw, observation_val]
   rw [encodeObs_val62 _ _ _ _ (V1Close.native_observation_supported _ _ _ _ _)]
+  simp only [stmtOf]
 
 /-- All queries of the union observer are retained. The comparator tests RAW
 observations, without a witness-dependent observation encoder. -/
@@ -101,14 +102,23 @@ theorem privacy_raw_union {R : Type} {Q1 Q2 : Nat} (sel : R → I)
     (fun x : Space (AU a) State PC50 (callSlots a) => G0A sel (game a publish0) (observeRaw a publish0 d) x = true)
     (rawBaseline a publish0 sel d) (rawBaseline_unit a publish0 sel d)
     Q1 Q2 epsChk (epsChk_nonneg a publish0 sel (observeRaw a publish0 d) epsChk hyp) mu nu walletKeys
-    (privacy_conditioned_raw_union a publish0 sel d epsChk hyp mu nu walletKeys)
+    (by
+      convert privacy_conditioned_raw_union a publish0 sel d epsChk hyp mu nu walletKeys using 1
+      congr 2
+      · exact mass_fintype_congr62 _ _ _ _
+      · exact V1Close.oracleMean_enumeration _ _ _ _)
   have event : ∀ x : Space (AU a) State PC50 (callSlots a),
       (G0A sel (game a publish0) (observeRaw a publish0 d) x = true) ↔
       (nativeRaw a publish0 sel d x.1 x.2.1 = true) := by
     intro x
     exact Iff.of_eq (congrArg (fun b => b = true) (nativeRaw_game a publish0 sel d x))
-  rw [mass_event_congr62 _ _ _ event] at core
-  exact core
+  convert core using 1
+  congr 2
+  · trans mass (weightK51 (A := AU a) (B := State) (N := callSlots a) mu)
+      (fun x => G0A sel (game a publish0) (observeRaw a publish0 d) x = true)
+    · exact mass_event_congr62 _ _ _ (fun x => (event x).symm)
+    · exact mass_fintype_congr62 _ _ _ _
+  · exact V1Close.oracleMean_enumeration _ _ _ _
 
 #print axioms nativeRaw_game
 #print axioms privacy_raw_union
