@@ -1,0 +1,12 @@
+import V1Round6Axioms
+
+#check V1Close.baseline_public
+#print axioms V1Close.baseline_public
+#check V1Close.privacy_one_spend_simulated
+#print axioms V1Close.privacy_one_spend_simulated
+#check V1Close.privacy_one_spend_two_witness
+#print axioms V1Close.privacy_one_spend_two_witness
+#check V1Close.privacy_one_spend_two_witness_100
+#print axioms V1Close.privacy_one_spend_two_witness_100
+#check V1Close.PinnedPayment.real_payment_full_simulated
+#print axioms V1Close.PinnedPayment.real_payment_full_simulated
