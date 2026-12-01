@@ -86,8 +86,9 @@ def compile_one(r):
     return [a.label,r['source_path'],rc,*stats,a.revision,r['sha256']]
 
 pending={r['module'] for r in rows}; done=set(); running={}; failed=False
-with (R/'LEDGER.tsv').open('a') as f, ThreadPoolExecutor(max_workers=3) as pool:
+with (R/'LEDGER-REPLAY.tsv').open('x') as f, ThreadPoolExecutor(max_workers=3) as pool:
     writer=csv.writer(f,delimiter='\t',lineterminator='\n')
+    writer.writerow(['run','target','exit','wall_seconds','peak_rss_kib','swap','source_revision','source_sha256']); f.flush()
     while pending or running:
         for r in rows:
             m=r['module']
