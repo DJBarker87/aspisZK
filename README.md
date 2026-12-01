@@ -111,7 +111,7 @@ For the verifier, that second theorem is proved. Charon and Aeneas translate the
 
 For the prover, the same connection is in progress. The prover's Rust has been translated into Lean, and the proofs that each function computes what its model specifies have started. Until they are finished, the privacy theorem is a statement about the model of the prover. The pool program does not need this step, because its theorems were proved about the translated code from the start.
 
-The verifier programs on devnet cannot be changed by anyone. The source of the relayer version will be published with its proofs, so that anyone can rebuild it byte for byte. The pool program can still be changed by one project key while development goes on, and it will be locked when development is finished.
+The verifier programs on devnet cannot be changed by anyone. The verifier that ran on devnet in November can be rebuilt byte for byte from the source in this repository. The source of the relayer version, which is on devnet now, will be published with its proofs. The pool program can still be changed by one project key while development goes on, and it will be locked when development is finished.
 
 ## What is left, hardest first
 
