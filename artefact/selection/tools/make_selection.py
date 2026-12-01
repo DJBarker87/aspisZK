@@ -161,6 +161,13 @@ for i, line in enumerate(show(SAT[0], SAT[1]).splitlines()):
         continue
     c = line.split("\t")
     unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
+# The privacy audit closure (privacy lead, 1 December 2026): 184 modules.
+V1 = ("c63043dc96c", "evidence/v1close-20261130/MANIFEST-ADD-V1-66.tsv")
+for i, line in enumerate(show(V1[0], V1[1]).splitlines()):
+    if i == 0:
+        continue
+    c = line.split("\t")
+    unify[c[1]][c[3]] = (c[2], V1[0], env_)
 for m, cand in unify.items():
     if PRIVACY_PICKS.get(m, "unify") == "unify":
         pv[m] = dict(cand)
