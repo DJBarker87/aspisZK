@@ -15,7 +15,7 @@ open PTOP.ComposeFinal52P PTOP.AspisPrivacyCertificate50P
 open PVSim PVSim.Causal PVSim.Prelude PVSim.PreludeJoin
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw
-attribute [local instance] Classical.propDecidable Classical.decEq
+attribute [-instance] Subtype.instDecidableEq
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option maxRecDepth 2048

@@ -1,3 +1,4 @@
+import V1FiniteEnumeration
 import V1AttemptPublic
 import V1Simulator
 
@@ -15,7 +16,7 @@ open PTOP.ComposeFinal52P PTOP.AspisPrivacyCertificate50P
 open PVSim PVSim.Causal PVSim.Prelude PVSim.PreludeJoin
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw
-attribute [local instance] Classical.propDecidable Classical.decEq
+attribute [-instance] Subtype.instDecidableEq
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option maxRecDepth 2048
@@ -69,9 +70,15 @@ theorem covered_attempt_simulator (s : CallInputs21 C D) (pc : PC50) (store : St
     (env42 (withCoins50 s pc) store (fun _ => pv) k) k hk hTC hTR test
   have joint := joint42_failure_public pivot g base words layout tower s store pc hpre
     entry
-  refine law.trans ?_
+  have scalar : push uniform (joint42 pivot g base words layout tower (withCoins50 s pc) store) none =
+      push uniform (publicJoint pivot g base words layout tower) none :=
+    (congrFun (push_uniform_enumeration (inferInstance) _
+      (joint42 pivot g base words layout tower (withCoins50 s pc) store)) none).trans
+      (joint.trans (congrFun (push_uniform_enumeration _ (inferInstance)
+        (publicJoint pivot g base words layout tower)) none))
+  rw [law]
   dsimp only
-  erw [joint]
+  rw [scalar]
   simp only [environment_public s store pc pv ⟨k,hk⟩,withCoins_publicCoins s pc k hk,
     pubView_withCoins s store pc]
   have ha : (withCoins50 s pc).arith4.extraMaskOk = early := hearly
