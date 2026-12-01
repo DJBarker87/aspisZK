@@ -1,5 +1,9 @@
 Added modules 184; clean replay 0 of 184 green (waiting for safe host reservations; no Lean invoked); audit V1LandingAudit pending, axioms not yet audited in the clean directory; tip: HEAD.
 
+## v1close2 continuation round 3 (current status)
+
+The original controller is alive at its first admission gate. Its latest waiting receipt records 89,120,571,392 bytes of aggregate reservations and 224,160,948,224 bytes free disk; the prior recorded physical RAM is 66,698,653,696 bytes. The replay ledger and fresh object directory remain empty, so no Lean compilation has started. The admission log records a transient process-disappearance message from the shared turn script; the controller remains alive. Keep the 6 GiB admission gate and 12 GiB OS/control reserve intact; do not launch a duplicate or act on other lanes. Follow CONTINUE-V1CLOSE2.md to collect the replay and run the clean audit when resources permit.
+
 ## v1close2 continuation round 2 (current status)
 
 The original controller remains alive at its first admission gate. Its latest receipt reports 84,825,604,096 bytes of aggregate reservations against 66,698,653,696 bytes of physical RAM, with 224,058,728,448 bytes free disk at that receipt. The clean replay ledger and object directory remain empty; no Lean invocation has started. The 6 GiB scope cannot be admitted while preserving the required 12 GiB OS/control reserve. No duplicate controller was launched and the gate remains intact. Follow CONTINUE-V1CLOSE2.md and inspect the existing controller and receipts before taking the next step.
