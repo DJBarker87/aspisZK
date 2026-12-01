@@ -55,6 +55,8 @@ variable {pivot : Fin 10 → Bool}
 
 open PTOP.AspisPrivacyCertificate51P PTOP.AspisPrivacyCertificate55fP
 
+local instance (b : Bool) : Decidable (b = true) := Classical.propDecidable _
+
 /-- The actual unnormalized native call, with all observer queries on the
 public oracle. The equivalence preserves literal address bytes. -/
 def dataNativePublic (P : PublicProtocol pivot F E) (v : PublicView) (hv : v.variant = 2)
