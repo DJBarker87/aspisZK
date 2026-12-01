@@ -52,6 +52,8 @@ open PTOP.AspisPrivacyCertificate62.AdaptiveAspis
 variable {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
 variable {pivot : Fin 10 → Bool}
 
+open PTOP.AspisPrivacyCertificate51P PTOP.AspisPrivacyCertificate55fP
+
 def realAcceptance (P : PublicProtocol pivot F E) (v : PublicView) (pre : Columns F 10)
     {Pi R : Type} [Fintype Pi] (publish0 : Publication → Pi) {Q1 Q2 : Nat}
     (d : TwoPhase (PublicOracleAddress P v) State (RawObservation Pi) R Q1 Q2) (mu : PC50 → ℚ) : ℚ :=
