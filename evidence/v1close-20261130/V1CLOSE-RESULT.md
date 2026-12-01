@@ -1,4 +1,12 @@
-Added modules 184; clean replay 0 of 184 green (controller waiting for safe host reservations; no Lean invoked); audit V1LandingAudit pending, axioms not yet audited in the clean directory; tip: HEAD.
+Added modules 184; clean replay at least 4 of 184 green and running; audit V1LandingAudit pending, clean axioms pending; tip: HEAD.
+
+## v1close4: clean replay restarted
+
+The lead's 02:40 UTC update supersedes the old reservation gate. The waiting controller was stopped; its ledger and object directory were empty. The replacement `tools/clean_delta_parallel.py` schedules up to three dependency-ready targets, each admitted through `turn.sh` with 5G high, 6G max and swap disabled; it pauses for disk below 64 GiB. It uses the same fresh object directory, frozen source revision `4c586815264`, selection objects and pinned external libraries only. Controller revision `c46b0fd935f`. At the snapshot, four modules had completed successfully, with further work in flight. `DONE` marks complete success; `FAILED-copy` marks failure.
+
+The first replacement tried three modules and exited 1 before elaboration because Lean resolved source symlinks outside its root. The failures are recorded in `REPLAY-RUNNER-FAILURES.tsv`. The corrected runner copies hash-checked source files into a new source root, without copying any objects; all three affected modules subsequently exited 0. The failed ledger remains on the host, separate from `LEDGER-REPLAY.tsv`. No memory or timeout failure was retried.
+
+On collection, use `LEDGER-REPLAY.tsv`, not the old failed `LEDGER.tsv`. The existing landing-audit script assumes the old ledger and symlink root and retains the superseded admission gate: correct those runner issues before running the audit, preserve the same object and selected/external paths, and do not repeat a failed compile unchanged. The audit source and five printed statements remain pending.
 
 ## v1close3 continuation round 1 (current status)
 
