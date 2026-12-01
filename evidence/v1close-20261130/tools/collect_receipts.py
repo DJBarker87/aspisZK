@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Collect summary records, never raw host stdout/stderr files."""
+"""Collect summary records, never raw host stdout/stderr files.
+Read-only metadata collection is small and launches no build scope."""
 import csv,hashlib,json,os,pathlib,re,subprocess,sys
 E=pathlib.Path(__file__).resolve().parents[1];root=E.parents[1]
 remote='''import pathlib,json
@@ -10,7 +11,7 @@ for r in sorted((w/'receipts').glob('j*')):
 print(json.dumps(out))
 '''
 cmd=['timeout','300','ssh','-o','ConnectTimeout=15','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=4',os.environ['BUILD_SSH'],
- 'export STREAMB_CAP_G=2; "$HOME/streamb-slots/turn.sh"; systemd-run --user --scope --expand-environment=no -p MemoryHigh=1G -p MemoryMax=2G -p MemorySwapMax=0 python3 -']
+ 'python3 -']
 p=subprocess.run(cmd,input=remote,capture_output=True,text=True,check=True)
 result=json.loads(p.stdout);rows=[];axioms={}
 for label,r in sorted(result.items()):

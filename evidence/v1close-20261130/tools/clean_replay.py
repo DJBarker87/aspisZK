@@ -9,6 +9,7 @@ import argparse, csv, hashlib, os, pathlib, re, shutil, subprocess, time
 
 p=argparse.ArgumentParser()
 p.add_argument('revision');p.add_argument('label');p.add_argument('--check-only',action='store_true')
+p.add_argument('--compile-budget',type=int,default=0,help='Explicitly authorized replay module budget; required for a build')
 a=p.parse_args()
 assert re.fullmatch('[0-9a-f]{11,40}',a.revision)
 assert re.fullmatch('[a-zA-Z0-9_-]+',a.label)
@@ -21,6 +22,8 @@ for r in rows:
     assert hashlib.sha256((T/r['source_path']).read_bytes()).hexdigest()==r['sha256'],r['module']
 if a.check_only:
     print('All manifest sources present and hash-matched:',len(rows));raise SystemExit(0)
+if a.compile_budget < len(rows):
+    raise RuntimeError(f'replay requires {len(rows)} compilations; authorized replay budget is {a.compile_budget}')
 R=W/('clean-'+a.label); R.mkdir() # refuses any previous replay/object directory
 O=R/'objects';O.mkdir();S=R/'src';S.mkdir();receipts=R/'receipts';receipts.mkdir()
 for r in rows:
@@ -53,16 +56,19 @@ with (R/'LEDGER.tsv').open('w') as f:
     writer=csv.writer(f,delimiter='\t',lineterminator='\n')
     writer.writerow(['run','target','exit','wall_seconds','peak_rss_kib','swap','source_revision','source_sha256'])
     for r in rows:
-        if shutil.disk_usage(W).free<64*1024**3:raise RuntimeError('free disk below 64 GiB')
         receipt=receipts/r['ordinal'];receipt.mkdir()
-        with (receipt/'admission').open('w') as log:
-            subprocess.run([str(H/'streamb-slots/turn.sh')],env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-        # Stricter than a possibly overcommitting host admission configuration.
-        memtotal=int(re.search(r'MemTotal:\s+(\d+)',pathlib.Path('/proc/meminfo').read_text())[1])*1024
-        reserved=reservations()
-        if reserved+6*1024**3 > memtotal-12*1024**3:
-            raise RuntimeError('aggregate reservations leave less than 12 GiB for OS/control; launch paused')
-        if shutil.disk_usage(W).free<64*1024**3:raise RuntimeError('free disk below 64 GiB after admission')
+        # Wait without starting a Lean process until BOTH admission policies pass.
+        # Preserve this exact object directory while other lanes release scopes.
+        while True:
+            with (receipt/'admission').open('a') as log:
+                subprocess.run([str(H/'streamb-slots/turn.sh')],env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
+            memtotal=int(re.search(r'MemTotal:\s+(\d+)',pathlib.Path('/proc/meminfo').read_text())[1])*1024
+            reserved=reservations()
+            free=shutil.disk_usage(W).free
+            if reserved+6*1024**3 <= memtotal-12*1024**3 and free>=64*1024**3:
+                break
+            (receipt/'waiting').write_text(f'reserved={reserved}; free_disk={free}; no Lean launched\n')
+            time.sleep(30)
         (receipt/'reservation').write_text(str(reserved)+'\n')
         rel=r['module'].replace('.','/');obj=O/(rel+'.olean');obj.parent.mkdir(parents=True,exist_ok=True)
         cmd=['systemd-run','--user','--scope','--expand-environment=no','-p','MemoryHigh=5G','-p','MemoryMax=6G','-p','MemorySwapMax=0',
