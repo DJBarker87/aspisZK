@@ -1,5 +1,7 @@
 # aspis-verifier
 
+> This page documents the verifier of an earlier version of Aspis, the one that ran on mainnet in July 2026, and is kept as a record. The verifier of the current version is built from `programs/r1-cost-probe` and is described in the [README at the top of the repository](../../README.md).
+
 The default on-chain program exposes the frozen q18/g37 routes and the V5
 Tag-67 production route:
 

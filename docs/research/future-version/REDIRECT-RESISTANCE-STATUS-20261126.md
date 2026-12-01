@@ -39,7 +39,7 @@ All compiled at the current (item-29) format with axioms `propext, Classical.cho
    verifier does the same is Rust-to-Lean and not claimed.
 2. Why reused openings should not help. An honest proof opens a bounded set of leaf positions (at most 264 in the
    model's inventory) out of 262,144; a different statement draws 22 fresh query positions; all 22 would have to
-   fall inside what was opened: choose(264,22)/choose(262144,22), about 2^-219 per try. This is the number the
+   fall inside what was opened: choose(264,22)/choose(262144,22), about 2^-220 per try. This is the number the
    unproved theorems are expected to deliver, per unit of attacker work. It is an expectation, not a result.
 3. The same statement proved twice pays the same place, and the Pool's nullifier check blocks a second spend.
    That is the fund-safety layer's statement, not this lane's.

@@ -1,5 +1,7 @@
 # Aspis Pool V1 wallet envelope slice
 
+> This page describes a wallet component written for an earlier version of Aspis and is kept as a record. The current wallet is in `crates/aspis-wallet`, and the current design is described in the [README at the top of the repository](../../README.md).
+
 This isolated host crate closes a narrow P6 slice: a canonical,
 recipient-encrypted note-opening payload, exact deposit-record ingestion,
 strict owned finalized JSON-RPC mapping, and crash-safe wallet/indexer and

@@ -1,5 +1,7 @@
 # Aspis paper
 
+> This manuscript is dated August 2026 and describes the version of Aspis that ran on mainnet in July 2026. The current version, which verifies a smaller proof and has a 100-bit soundness theorem without proof-of-work, is described in the [README at the top of the repository](../../README.md).
+
 This is the canonical arXiv and IACR manuscript:
 
 > **Aspis: End-to-End Formal Verification of a Transparent Private Spend on Solana**

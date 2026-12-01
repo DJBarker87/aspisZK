@@ -1,5 +1,7 @@
 # Spend commands
 
+> This page documents the release and recovery commands of an earlier version of Aspis, the one that ran on mainnet in July 2026. The current version is described in the [README at the top of the repository](../README.md).
+
 Run commands from the repository root with:
 
 ```text

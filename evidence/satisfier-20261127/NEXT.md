@@ -1,3 +1,5 @@
+This continuation plan has been carried out. The finished result is recorded in FOR-THE-LANDING-LEAD.md in this directory.
+
 Read SATISFIER-RESULT.md and FINDINGS.md first. This pass has a real semantic
 attachment question pending for the lead, not a six-attempt proof exhaustion.
 No job is pending. NEW budget used 13/80; 67 remain. Historical

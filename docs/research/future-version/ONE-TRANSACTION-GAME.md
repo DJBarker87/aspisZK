@@ -1,5 +1,7 @@
 # The one-transaction game and the step from acceptance to checks
 
+> This is a design record of 11 November 2026, written before the proofs. The soundness theorem has since been proved in Lean, with the bound (Q + k)/2^100, and it is explained in [docs/SOUNDNESS.md](../../SOUNDNESS.md).
+
 Status, 2026-11-11. Scoping and statements only; no proof and no Lean compiled
 for this note. "R1" is the two-transaction verifier and its Lean development
 (the L187 closure, read from the flat copy of its 13,552 sources). "Aspis" is

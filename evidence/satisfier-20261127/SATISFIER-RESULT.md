@@ -1,3 +1,5 @@
+This is the report of an earlier, incomplete pass. The finished result, the privacy theorem's conditions verified on a real payment, is recorded in FOR-THE-LANDING-LEAD.md in this directory.
+
 material_cube decided open; valid reduced to the join (statement given; six supplier contracts retained); hypotheses at the real payment 18 of 20; inhabited theorem compiled no.
 
 Methods remain A 16 / B 1 / C 1. No unconditional false hypothesis or D is

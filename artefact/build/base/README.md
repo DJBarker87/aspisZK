@@ -12,4 +12,4 @@ Checked on 25 November 2026 without any build:
 - Applying `aeneas-discriminant.diff` to the public `Aeneas/Data/Discriminant.lean` gives the sha256 above, which is the patched library file the environments have used.
 - The package revisions in the library's lake manifest are those in `PINS.tsv`.
 
-Run on 25 November 2026: see `RESULT.md`, `BASE-OBJECTS.sha256` and `DIFFERENT-FROM-HOST.tsv`. All 9,371 library objects that the existing environments used are reproduced from the pins; the project environments have not yet been rebuilt against this root in an empty workspace.
+Run on 25 November 2026: see `RESULT.md`, `BASE-OBJECTS.sha256` and `DIFFERENT-FROM-HOST.tsv`. All 9,371 library objects that the existing environments used are reproduced from the pins; at that date the project environments had not yet been rebuilt against this root in an empty workspace. They have been since, and that build and its later additions are recorded in `artefact/build/unified/RESULT.md`.

@@ -1,5 +1,7 @@
 # Security contract (binding), 2026-10-21
 
+> This is the security contract of October 2026 for an earlier design that verified a payment in two transactions. It is kept as a record. The bound proved for the current design is (Q + k)/2^100, and it is explained in [docs/SOUNDNESS.md](../../../SOUNDNESS.md).
+
 This note reconciles the completion criterion used by every session. It
 supersedes any shorter wording in other notes, including the lead's port
 adoption addendum in `C3-BIN-20261021.md` (see the correction below).

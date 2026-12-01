@@ -1,3 +1,5 @@
+> The routes and the release status described on this page belong to an earlier integration of the pool and are kept as a record. The pool as it runs today is described in the [README at the top of the repository](../../README.md).
+
 > R1 update (2026-10-20): the R1 pair-forest marker path is no longer the
 > nullifier-marker PDA path described below. B1 uses `create_with_seed` under
 > the forest master; see [the accepted B1 review](../../docs/research/100bit-spend-path-20261013/design/LEAD-REVIEW-POOL-B1-20261019.md)

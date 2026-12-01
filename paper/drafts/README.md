@@ -1,8 +1,8 @@
 # Publication drafts
 
-This directory preserves dated manuscript drafts as review artifacts. They are
-not immutable release papers and do not replace the living manuscript in
-[`paper/aspis-spend/`](../aspis-spend/).
+This directory preserves dated manuscript drafts as review artifacts. They date
+from July 2026. The later manuscript is in
+[`paper/aspis-formalization/`](../aspis-formalization/), and both describe earlier versions of Aspis.
 
 ## Draft 0.1
 
@@ -21,6 +21,5 @@ as open publication tasks. Those facts are now finalized in the
 [V5 mainnet record](../../docs/v5-mainnet-demo.md) and
 [release bundle](../../release/aspis-v5-tag67-mainnet-v1/).
 
-Use the [living manuscript](../aspis-spend/aspis-spend.pdf) for the current
-paper text and Draft 0.1 only when reviewing the publication's development.
+Use Draft 0.1 only when reviewing the publication's development.
 From this directory, `shasum -a 256 -c SHA256SUMS` checks the imported file.

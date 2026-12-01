@@ -1,3 +1,5 @@
+This is the build record of an earlier pass. The finished result, the privacy theorem's conditions verified on a real payment, is recorded in FOR-THE-LANDING-LEAD.md in this directory.
+
 Current-format focused progress record. The requested inhabitant is not yet
 compiled. The compiled public-input statement is
 PTOP.Satisfier.Payment.public_input_specific in lean/SatPayment.lean, source
