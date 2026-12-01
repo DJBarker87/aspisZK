@@ -31,7 +31,6 @@ set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 set_option linter.deprecated false
 attribute [local irreducible] PVSim.Causal.preludeCode PVSim.Causal.treeCode PVSim.Causal.semanticCode
-attribute [local irreducible] I52 layout25 withCoins50
 local infix:25 " ≃ₑ " => _root_.Equiv
 
 
@@ -39,6 +38,7 @@ local infix:25 " ≃ₑ " => _root_.Equiv
 open PTOP.ComposeCheckZero
 open PTOP.AspisPrivacyCertificate50P PTOP.AspisPrivacyCertificate57cP
 open PTOP.AspisPrivacyCertificate62 PTOP.ComposeFinal53 PTOP.ComposeFinal52P PTOP.CallLaw31V
+attribute [local irreducible] I52 layout25 withCoins50
 attribute [local irreducible] replayLogX publishX pubOf50 Finset.univ callExpectation
 
 
