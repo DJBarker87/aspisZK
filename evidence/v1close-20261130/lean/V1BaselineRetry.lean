@@ -17,6 +17,17 @@ theorem mass_expect_indicator {X : Type} [Fintype X] (w : X → ℚ) (event : X 
   intro x hx
   by_cases he : event x <;> simp only [he,ite_true,ite_false,mul_one,mul_zero]
 
+/-- Pure observation transport, before introducing a recursive law. -/
+theorem decoded_observation_test {P Q : Type} (decode : P → Q) (observe : Observation31 Q → Prop) :
+    (fun z : PTOP.CallLawPivot.Publication (Outcome31 P) 8 =>
+      indicator (observe (mapObservationX decode (modelOutput31 z)))) =
+    (fun z => indicator (observe (modelOutput31 (z.map (fun p => (p.1,mapOutcomeX decode p.2)))))) := by
+  funext z
+  rw [← observation_mapX]
+  rfl
+
+attribute [local irreducible] callExpectation
+
 /-- Eight-attempt baseline transport, retaining terminals, retry exhaustion,
 and the successful attempt index. Only the used eight attempt laws are needed. -/
 theorem finite_retry_public {P Q : Type} [Fintype P] (decode : P → Q)
@@ -28,16 +39,11 @@ theorem finite_retry_public {P Q : Type} [Fintype P] (decode : P → Q)
       (fun z => observe (mapObservationX decode (modelOutput31 z))) =
     callExpectation sim retry31 8 0 (fun z => indicator (observe (modelOutput31 z))) := by
   rw [mass_expect_indicator,expect_callLaw]
-  have he : (fun z : PTOP.CallLawPivot.Publication (Outcome31 P) 8 =>
-      indicator (observe (mapObservationX decode (modelOutput31 z)))) =
-      (fun z => indicator (observe (modelOutput31 (z.map (fun p => (p.1,mapOutcomeX decode p.2)))))) := by
-    funext z
-    rw [← observation_mapX]
-    rfl
-  rw [he]
+  rw [decoded_observation_test decode observe]
   exact callExpectation_map_bounded (mapOutcomeX decode) (fun k => expect (laws k)) sim
-    retry31 retry31 8 ha (fun o => (retry_mapX decode o).symm) 8 0 (by omega) _
+    retry31 retry31 8 ha (fun o => (retry_mapX decode o).symm) 8 0 (by omega) (fun z => indicator (observe (modelOutput31 z)))
 
 #print axioms mass_expect_indicator
+#print axioms decoded_observation_test
 #print axioms finite_retry_public
 end V1Close
