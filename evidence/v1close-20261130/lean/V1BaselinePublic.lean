@@ -31,6 +31,7 @@ set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 set_option linter.deprecated false
 attribute [local irreducible] PVSim.Causal.preludeCode PVSim.Causal.treeCode PVSim.Causal.semanticCode
+attribute [local irreducible] I52 layout25 withCoins50
 local infix:25 " ≃ₑ " => _root_.Equiv
 
 
@@ -83,7 +84,8 @@ theorem baseline_public_at_anchor {F E : Type} [Field F] [Field E] [Fintype F] [
       pc.2 store guard ((entry_public T52e store pc.2).mpr entry) hfacts.pv_notin facts
       weights_total evaluation_total publish0 (pc.1 (anchor57 T52e store)) observe
     unfold baselineInput62
-    simpa only [dig38] using h
+    simp only [dig38]
+    convert h using 1 <;> congr!
   · rw [baseline_public_terminal pivot g base words ext tower pre index variant terminal allocateWeights
       allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
       terminalShape Code hfacts hcode store s pc publish0 observe entry]
