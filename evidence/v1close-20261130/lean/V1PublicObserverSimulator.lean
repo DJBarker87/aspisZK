@@ -86,6 +86,7 @@ theorem rawBaseline_public (P : PublicProtocol pivot F E) (v : PublicView)
   have anchor : restrictTable (publicFamily P v) pre pc.1 (anchor57 a.s a.store) =
       pc.1 (familyAnchor P v) := congrArg pc.1 (familyAnchor_shared P v pre)
   have view : pubView a.s a.store = v := publicFamily_view P v hv pre
+  simp only [Prod.fst,Prod.snd] at law
   rw [view,anchor] at law
   exact law
 
