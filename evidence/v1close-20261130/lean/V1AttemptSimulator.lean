@@ -8,7 +8,7 @@ open PTOP.PrivacyGame PTOP.PrivacyGame.Chain PTOP.ComposeReplayX PTOP.ComposeIns
 open PTOP.ComposeStaged32P PTOP.ComposeTerminal31P
 open PTOP.LateRowsPivot PTOP.SpecAttemptPivot PTOP.T1AssemblyPivot
 open PTOP.ComposeChallenge40P PTOP.ComposeSeparation36sP
-open PTOP PTOP.ComposeCheckZero PTOP.ComposeInstance44P PTOP.ComposeFactor33P
+open PTOP PTOP.ComposeInstance44P PTOP.ComposeFactor33P
 open PTOP.ComposeArithmetic23P PTOP.ComposeArithmetic22P PTOP.ComposeArithmetic18P
 open PTOP.ProtocolRecords PTOP.EarlyRows PTOP.LinkModel
 open PTOP.ComposeFinal52P PTOP.AspisPrivacyCertificate50P
@@ -74,6 +74,10 @@ theorem covered_attempt_simulator (s : CallInputs21 C D) (pc : PC50) (store : St
   erw [joint]
   simp only [environment_public s store pc pv ⟨k,hk⟩,withCoins_publicCoins s pc k hk,
     pubView_withCoins s store pc]
+  have ha : (withCoins50 s pc).arith4.extraMaskOk = early := hearly
+  have ht : (withCoins50 s pc).traceGuard = trace := htrace
+  have hg : (withCoins50 s pc).guard4 = guard := hguard4
+  simp only [ha,ht,hg]
   rfl
 end Generic
 #print axioms pubView_withCoins
