@@ -66,7 +66,7 @@ theorem data_baseline_public (P : PublicProtocol pivot F E) (v : PublicView) (hv
     simulatedAcceptance P v publish0 d (tableEquiv (dataOracleEquiv P v hv data hav) h,pc) := by
   let e := dataOracleEquiv P v hv data hav
   let a := dataFamily P v data pre
-  have dets : rawDet (dataFamily P v data) pre = fun o b => publicDet P v o (e b) := by
+  have dets : rawDet (Pi := Pi) (dataFamily P v data) pre = fun o b => publicDet P v o (e b) := by
     funext o b
     unfold rawDet publicDet
     rw [dataOracleEquiv_value]
