@@ -85,7 +85,9 @@ theorem covered_attempt_simulator (s : CallInputs21 C D) (pc : PC50) (store : St
   have ht : (withCoins50 s pc).traceGuard = trace := htrace
   have hg : (withCoins50 s pc).guard4 = guard := hguard4
   simp only [ha,ht,hg]
-  rfl
+  unfold simAttemptExpect
+  congr!
+  all_goals exact Subsingleton.elim _ _
 end Generic
 #print axioms pubView_withCoins
 #print axioms covered_attempt_simulator
