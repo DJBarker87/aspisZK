@@ -1,0 +1,35 @@
+import V1Round5Axioms
+import V1PrivacyHeadlines
+import V1PinnedPrivacy
+import V1HeadlineControls
+import V1DataFullPublication
+
+#print axioms V1Close.baseline_public
+#print axioms V1Close.baseline_public_at_anchor
+#print axioms V1Close.data_baseline_public
+#print axioms V1Close.dataOracleEquiv_value
+#print axioms V1Close.dataOracleEquiv_symm_value
+#print axioms V1Close.original_reconstruct
+#print axioms V1Close.original_binding
+#print axioms V1Close.reindex_real
+#print axioms V1Close.reindex_g4
+#print axioms V1Close.oracleMean_equiv
+#print axioms PTOP.AspisPrivacyCertificate62.approxInputRawV1
+#print axioms PTOP.AspisPrivacyCertificate62.AdaptiveAspis.original_to_statement
+#print axioms PTOP.AspisPrivacyCertificate62.AdaptiveAspis.privacy_raw_union
+#print axioms V1Close.privacy_public_family_simulated
+#print axioms V1Close.privacy_public_family_two_witness
+#print axioms V1Close.privacy_public_family_two_witness_100
+#print axioms V1Close.privacy_data_simulated
+#print axioms V1Close.privacy_one_spend_simulated
+#print axioms V1Close.privacy_one_spend_two_witness
+#print axioms V1Close.privacy_one_spend_two_witness_100
+#print axioms V1Close.publicFullPublish_decode
+#print axioms V1Close.simulator_publication_decodes
+#print axioms V1Close.public_observation_publication_decodes
+#print axioms V1Close.data_native_publication_decodes
+#print axioms V1Close.PinnedPayment.original_hypotheses
+#print axioms V1Close.PinnedPayment.real_payment_full_simulated
+#print axioms V1Close.PinnedPayment.real_payment_privacy_100
+#print axioms V1Close.headline_guard_control_rejected
+#print axioms V1Close.headline_publication_control_rejected

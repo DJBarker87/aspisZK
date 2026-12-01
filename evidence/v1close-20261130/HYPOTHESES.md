@@ -1,5 +1,47 @@
 # Complete hypothesis ledger
 
+## Round-six headline boundary (current)
+
+V1PrivacyHeadlines now proves privacy_one_spend_simulated,
+privacy_one_spend_two_witness and privacy_one_spend_two_witness_100 for arbitrary
+original AspisData records. OriginalHypotheses in V1OriginalHypotheses expands
+sixteen original premises: instance binding, guard, w26, hpre, geometry, chart,
+degree, valid, nodes-distinct, helper balance, material degree, material cube
+clear, padding support, padding total, and the two allocation totalities.
+PublicProtocol carries the original terminal-shape, family and code-cardinality
+proofs; the twentieth premise is the original KeysProduct55 wallet law. The
+full mathematical content and pinned-payment discharges are listed below.
+
+Both records have their OWN complete OriginalHypotheses. They share one
+PublicProtocol (protocolOf a0 = P and protocolOf a1 = P), one publish0, one
+wallet distribution mu/nu satisfying KeysProduct55, one epsPole >= 0, and an
+arbitrary raw TwoPhase observer on PublicOracleAddress P (pubView a0.s a0.store).
+The equality pubView a0.s a0.store = pubView a1.s a1.store is explicit. Thus
+nonce availability, initial store and history agree as named wallet-local
+components; this is stronger than equality of only on-chain statement bytes.
+The 100-bit corollary additionally uses 8*epsPole <= 2^-109 + 2^-137, and its
+bound is twice (Q1+Q2+1)/2^100.
+
+No baseline-public, coverage, passing guard, Hit, sampler-success, new wallet
+entropy, or new arithmetic premise remains. original_to_statement derives
+checked-cut and structural facts from the original premises. original_reconstruct
+identifies each original record EXACTLY with the dataFamily used on the real
+side, including arbitrary original attempt data; only the already-total
+allocation callbacks are rewritten extensionally to true. Original inputs are
+not replaced by the zero-byte canonical inputs. dataOracleEquiv preserves
+address bytes, reindexObserver retains every query in both phases, and
+oracleMean_equiv transports the uniform finite oracle without changing the
+wallet law. Raw observations avoid any witness-dependent observation encoder.
+The simulator probability is the mean of simLaw over the SAME public oracle
+and wallet randomness, and has no selected witness or original record argument.
+
+The generic theorem assumes the original per-witness premises; it does not
+construct a second valid payment. The fixed instance discharges them for the
+published payment via V1PinnedPayment.original_hypotheses. That bridge reuses
+privacy_one_spend_inhabited exactly, retaining the three explicit platform
+premises and the inherited translated-library opaque constants.
+
+
 Every row below is a premise of `privacy_one_spend_final_eps`, or a bundled premise expanded here. “Discharged” refers to the **Lean model value**, conditional on the three explicit library/platform rows; it never means inferred from a devnet acceptance event. A verifier does not inspect most of these properties. The theorem is sufficient for privacy, not a theorem that accepted payments necessarily meet its hypotheses.
 
 | Premise | Full mathematical content and responsible party | Real-payment discharge / could devnet acceptance coexist with failure? |
