@@ -1852,3 +1852,40 @@ stronger or differently shaped assumption needs a new decision. Modelling Poseid
 counted queries was the alternative; it is not adopted. The distribution in the assumption is the production
 wallet's key and salt generator, which has no implementation at the pin (12.4, 12.6); the 240-bit figure of 12.3
 is the test tool's.
+
+### 12.11 Proof structure: an auxiliary simulator inside the redirect proof (1 December 2026)
+
+This entry records how the redirect-resistance proof is organised. It changes no requirement and makes no claim
+that anything is established.
+
+The simulator S of this contract is `V1Close.simLaw`, as amended clause S2+(a) of 12.10 describes it: it reads the
+shared oracle only at the public anchor of its call and returns a patch defining the oracle at the addresses of its
+replay log. It is the simulator of the privacy theorems. Nothing below changes that.
+
+The redirect proof uses a second, auxiliary provider, called RP_L in the Lean files. It has the same honest prover,
+the same statements and the same relation as the provider built on S. Its simulator differs from S in one respect:
+at the opened leaves and at the path nodes below the three roots it READS the shared oracle and uses the answers,
+where S draws fresh labels from its seed and defines the oracle there. It defines the oracle only at the remaining
+addresses of the replay log: the transcript entries, the two head entries and the three nodes that close the roots.
+RP_L therefore does not satisfy clause S2+(a), and it is not meant to: it is not the contract's simulator. It is a
+step inside a proof.
+
+What connects the two: a premise `SimSwapClose` (AspisRRRealSwap.lean, branch aspis/rr-lean-20261116) says that for
+one call the two simulators produce the same reply, the same next store and the same oracle answers, except on an
+event of probability at most delta in which one of the swapped addresses was already read or defined before the
+call, or two of them collide (the Lean statement is conditional on the reads made so far). From it, together with
+a condition on the campaign law, `SwapResample`, saying that the simulator's seed labels at the swapped addresses
+have the law of oracle answers there, so that the two can be exchanged, the generic theorem `transport_swap` shows
+that a privacy bound eps0 for S (real against S-simulated, for every test on the adversary's view) gives the bound
+eps0 + n·delta for RP_L, for a campaign with at most n honest payments. The rest of the redirect proof is then run with RP_L. The conclusion of the redirect theorem is about the real run and
+mentions neither simulator.
+
+Status: `transport_swap` is proved as a generic implication. Not yet done for Aspis, all obligations of the
+privacy lane: the definition of RP_L in Lean, `SimSwapClose`, `SwapResample` for the campaign law, the alignment
+lemma restated for RP_L, and the identification of the addresses RP_L reads as leaf and node addresses with
+canonical payloads. A recipe for `SimSwapClose` is recorded in RR-REAL-SWAP-RECORD.md.
+
+Why the auxiliary provider is used: with S itself, an accepted proof for a new statement
+that reuses leaf or path material of an observed proof touches a defined oracle point, and no proved bound covers
+that case; with RP_L the same material is an ordinary oracle answer, and the case falls under the soundness theorem.
+Redirect resistance of observed proofs remains NOT ESTABLISHED.
