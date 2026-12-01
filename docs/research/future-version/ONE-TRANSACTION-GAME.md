@@ -1751,3 +1751,104 @@ named requirements DrawsFresh and DrawsCausal. The same defect (free predicates 
 PoleSetBound, PoleAfterCommit and partly S4. The audit is in refine/RR-LEAN-20261116.md. Replacement requirement: every
 simulator requirement is stated with its grammars, observers and predicates fixed to named concrete source
 definitions, and the simulator's conformance proof discharges those fixed forms. RR_honest remains NOT YET REACHABLE.
+
+### 12.9 Corrections of fact to 12.1, 12.2 and 12.7 (1 December 2026)
+
+This entry corrects statements of fact. It changes no requirement. Two amendments to the requirements (the
+witness-hardness sentence of 12.2 and the simulator-installation clause S2+(a) of 12.7) have been proposed to the
+owner; they are not stated here. (They were adopted the same day: see 12.10.)
+
+A1. Section 12.7 says of S2+ (leaf-only installation, at most 66 opened leaves per call, saved-label chronology):
+"proved at model level by the privacy lead (SIM-CONFORMANCE.md, codex/pv-sim-conf-20261116 8abee310952)". That
+sentence is true of one object and was read as being about another.
+- What it holds for: a leaf-only interpreter written on 16 November 2026, a transition system with ordinary reads
+  and opening steps. The property is `leaf_only` in StagewiseS2.lean (namespace PVSim.Conformance.S2Plus) at commit
+  8abee310952, with the note conformance/CONFORMANCE.md. There is no file named SIM-CONFORMANCE.md. That commit is on
+  no published tree, and no later Lean file uses the interpreter or the property.
+- What the privacy theorems use: the simulator `V1Close.simLaw`. It is the simulator of the published one-payment
+  privacy theorems; the many-payment provider's simulator has a law proved equal to it. On each call it reads the
+  shared oracle at one address, the public anchor. It writes nothing to the oracle itself: it returns, with its
+  reply, a patch that defines the oracle at every address of the call's replay log. The log has 1,437 entries
+  (proved): 115 transcript entries, 66 opened leaves, 1,254 path-replay entries (66 path leaves and 1,188 inner-node
+  entries) and 2 head entries. The 66 opened leaves appear in the log twice, so the number of distinct addresses is
+  expected to be 1,371; that equality of addresses is not proved. A patch point is added only if its address was
+  not read or patched before; otherwise a collision is recorded and nothing is overwritten.
+- So for the simulator the theorems use, leaf-only installation is false as a description and was never proved as
+  a property. The requirement S2+(a) is not met by it. Sources: the privacy lead's reading of the definitions,
+  1 December 2026, checked against the many-payment provider at wip/privacy/pv-ms-embed 2344cb0b5d1.
+
+A2. Section 12.2 gives the bound shape with a pole factor A^Q_P and says εKS is "the landed Rust-level bound
+(rust_failure_bound_oca_six) at Q". Two facts have changed.
+- The privacy theorem for many payments is additive: real mass ≤ simulated mass + ε, for every test on the
+  adversary's view. No pole factor multiplies the other terms (12.5's A^8 per call is not needed for this premise).
+  This is the form of `aspis_manypayment_final`, which is conditional: the charge for patch collisions and the
+  per-path query capacities are premises not yet discharged, and the instance at a real payment is not yet
+  compiled. Many-payment privacy is not established by it.
+- The extraction term is not a bound that already exists at the needed place. It must be proved for the simulated
+  run with programmed points, and its size has two parts: the campaign soundness term, and a term for the points
+  the simulator installs. No theorem yet bounds the second part.
+
+A3. Section 12.1 describes Prove_h with destination and amount chosen by the honest user, and calls an
+adversary-chosen-payment game "stronger". The theorems now being proved are for the stronger game: the adversary
+chooses each honest payment request adaptively. Generic implications for that game are proved (branch aspis/rr-lean-20261116, files
+AspisRRRealComposition, AspisRRRealWitnessGame, AspisRRRealDelivered, AspisRRRealDeliveredB and
+AspisRRRealSimSplit). None of their premises is discharged for Aspis. Redirect resistance of observed proofs remains NOT ESTABLISHED.
+
+A4. The extraction premise of those implications was first pinned to the round-340 residual bound. That pin was
+unsupported: round 340 bounds only the branch in which an accepted proof for a new statement reuses an honest
+commitment root; the branch with fresh roots carries the campaign soundness term. The premise is now stated with
+an open bound B, and the event is split into five branches (AspisRRRealSimSplit, `sim_extraction_split`), none of
+which is yet bounded. This corrects how a premise was reported; the 100-bit target is unchanged.
+
+### 12.10 Two amendments adopted by the owner (1 December 2026)
+
+The owner adopted two amendments to this section on 1 December 2026, in reply to a numbered list from the privacy
+lead in which 1 was the simulator clause and 2 was the one-wayness assumption. The owner's words: "1 agreed 2
+agreed if reasonable". Both are in force from that date. The 100-bit target for redirect resistance is unchanged,
+and redirect resistance of observed proofs remains NOT ESTABLISHED.
+
+**Amendment to 12.7, clause S2+(a) (simulator installation).** The clause "leaf-only installation" is replaced by:
+
+(a) anchor-only reading and replay-log-only definition: S reads the shared oracle only at the public anchor of its
+    own call. Its reply carries a patch that defines the oracle only at addresses of its own call's replay log, at
+    most 1,437 addresses (transcript, opened leaves, the inner nodes on the opened paths, and the head). In the
+    many-call interface of this game (`install`, HonestCallProgrammed.lean) a point is defined only at an address
+    that was not read or defined before; otherwise a collision is recorded and nothing is overwritten. A repeat of
+    a call's own earlier definition with the same answer is not a collision.
+
+This describes the simulator the privacy theorems use (`V1Close.simLaw`; see 12.9 A1). Clauses (b) and (c) of S2+
+were stated for the leaf-only interpreter. They are not known to hold for `simLaw`, and the owner's decision does
+not cover them. Clause (b)'s bound of 66 defined points per call cannot hold together with the new (a), which
+allows up to 1,437, so a further change is needed; whether the present route needs (b) and (c), and in what form,
+is for the soundness lane to determine, and removing or restating them is a further change to put to the owner.
+
+Reason for amending the clause rather than changing the simulator: defining the whole replay is
+what lets the simulator fix the challenges first and read the shared oracle only at the public anchor, which makes
+the simulated side a function of the public view alone; the published privacy theorems are about this simulator.
+Obligation that comes with the amendment, on the soundness lane, open: the redirect bound must account for the
+defined points. What they cost in the bound is to be proved; no figure is stated here.
+
+**Amendment to 12.2 (witness hardness).** The sentence "εWH (witness hardness of honest note secrets, given
+simulated proofs and public auxiliary data) is derived from the actual commitment and nullifier derivations, not
+assumed" is replaced by:
+
+εWH is the advantage of an explicit adversary, built from the campaign and the extractor, in the game
+WitnessGameAny: given the public statements of the honest payments it requests, output a valid spend witness for a
+statement that contains one of their nullifiers. The game and its advantage are `WitnessGameAny` and
+`witnessAdvantageAny` (branch aspis/rr-lean-20261116, AspisRRRealDelivered.lean). The reduction is proved for the programmed simulated
+run of a campaign, and for that run only: `winAny_reduction` (same file) shows that whenever a submission of that
+run yields, by the extractor, a valid witness for a statement containing a delivered honest nullifier, the explicit
+adversary wins the game; `winAnyPF_reduction` (AspisRRRealSimSplit.lean) is the same statement for the extractor
+that reads only oracle answers not defined by a patch, which is the form the current composition uses. Nothing is
+proved about the real run except through the privacy premise. That the advantage is small for feasible adversaries is the one-wayness of the nullifier derivation on the wallet's key and salt
+distribution. It is a named cryptographic assumption, the one under which nobody but the owner can spend a note,
+and it is not proved here.
+
+Why the old sentence could not be met: the adversary of this contract is limited in oracle queries, submissions
+and observed payments, not in computation, and the nullifier is a fixed function (Poseidon2) of the note secrets
+outside the oracle; an adversary with unlimited computation inverts it. Scope of the adoption ("if reasonable"):
+the assumption is one-wayness of the nullifier derivation as stated, the standard assumption of shielded pools. A
+stronger or differently shaped assumption needs a new decision. Modelling Poseidon2 as an ideal function with
+counted queries was the alternative; it is not adopted. The distribution in the assumption is the production
+wallet's key and salt generator, which has no implementation at the pin (12.4, 12.6); the 240-bit figure of 12.3
+is the test tool's.
