@@ -1,4 +1,8 @@
-A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public proved on the public union oracle with fixed total callbacks; C two-witness and simulator privacy headlines residual; D full-publication fixed-payment instance restated, controls rejected 2 of 2 at shared-protocol binding (new-headline integration residual); E 4542-module selected manifest, clean replay pending; compiles used 233/300; tip: HEAD for report/receipts, final Lean-source revision efe85e817cd.
+A: law reads a private field yes (secret-capturing s.arith4.extraMaskOk at the unrestricted interface); B baseline_public proved; C public-family simulator/two-witness/100-bit proved, original-record headline transport in progress; D full-publication support proved, fixed-payment new-headline integration residual, shared-binding controls rejected 2 of 2; E manifest refresh and clean replay pending; compiles completed through j274 (273/300), j275/j276 submitted; tip: HEAD, round-six work in progress.
+
+## Round-six live progress (supersedes round-five status below)
+
+V1PublicFamilyPrivacy compiles all three canonical public-family privacy bounds against the public-only simulator, for arbitrary raw two-phase observers with every query retained. V1RawPrivacy removes the witness-dependent observation encoder from the comparison. V1DataSimulator now compiles baseline factorization for arbitrary original attempt data, and V1DataOracle proves a byte-preserving equivalence to the public oracle. V1FullPublicSupport compiles full-publication decoding on both public-family observations and simulator output. General original-record probability transport and the pinned new payment instance are still unfinished. No new headline is claimed for arbitrary records yet.
 
 ## Current result and first unfinished step
 
