@@ -105,10 +105,9 @@ theorem privacy_data_simulated (P : PublicProtocol pivot F E) (v : PublicView) (
       ((Q1 : ℚ)/2^186 + ((Q2 : ℚ)+1256)/2^159 + 1/2^108 + 1/2^200 + 8*epsPole) + 56/(2 : ℚ)^190 := by
     convert core using 1
     congr 2
-    · exact (mass_without_tape (A := AU a) (B := State) mu (callSlots a)
+    · exact (oracleMean_enumeration _ _ _ _).trans ((mass_without_tape (A := AU a) (B := State) mu (callSlots a)
         (fun hc => nativeRaw a publish0 (fun _ => pre) d' hc.1 hc.2 = true)).symm.trans
-        (mass_fintype_congr62 _ _ _ _)
-    · exact oracleMean_enumeration _ _ _ _
+        (mass_fintype_congr62 _ _ _ _))
   clear core
   have core := core'
   clear core'
@@ -125,7 +124,9 @@ theorem privacy_data_simulated (P : PublicProtocol pivot F E) (v : PublicView) (
     have hh : (tableEquiv e hc.1) ∘ e = hc.1 := by
       funext b
       simp only [tableEquiv,Equiv.coe_fn_mk,Function.comp_apply,e.symm_apply_apply]
-    simp only [dataNativePublic,hh]
+    change (if nativeRaw a publish0 (fun _ => pre) d' hc.1 hc.2 = true then 1 else 0) =
+      (if nativeRaw a publish0 (fun _ => pre) d' ((tableEquiv e hc.1) ∘ e) hc.2 = true then 1 else 0)
+    rw [hh]
   have simEq := oracleMean_equiv (tableEquiv (B:=State) e) mu (simulatedAcceptance P v publish0 d)
   change oracleMean _ mu (fun hc => simulatedAcceptance P v publish0 d (tableEquiv e hc.1,hc.2)) =
     simAcceptanceProbability P v publish0 d mu at simEq
