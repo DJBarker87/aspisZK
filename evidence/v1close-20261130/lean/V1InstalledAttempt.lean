@@ -1,6 +1,5 @@
 import V1InstalledTR
-import V1AttemptPublic
-import V1Simulator
+import V1AttemptSimulator
 
 noncomputable section
 open Classical
@@ -41,14 +40,6 @@ set_option hygiene false in
 local notation "S" => I52 pivot g base layout words tower ext pre index variant terminal data
   publicInput history domain queryPoint foldPoint early trace guard weights evaluation
 
-/-- Fresh coins change no component of the separately named public view. -/
-theorem pubView_withCoins {C D : Type} (s : CallInputs21 C D) (st : Store) (pc : PC50) :
-    pubView (withCoins50 s pc) st = pubView s st := by
-  change PublicView.mk s.publicInput s.variant
-    ⟨fun k => ((withCoins50 s pc).data k).available,st,s.history⟩ = pubView s st
-  simp only [withCoins_available]
-  rfl
-
 /-- Complete installed attempt equality in the passing-early-guard branch.
 There is no coverage or successful-opening assumption in this statement. -/
 theorem installed_attempt_public_passing (pc : PC50) (store : Store)
@@ -76,25 +67,14 @@ theorem installed_attempt_public_passing (pc : PC50) (store : Store)
   have hTR := installed_TR_coverage pivot g base layout words tower ext pre index variant terminal
     data publicInput history domain queryPoint foldPoint early trace guard weights evaluation
     pc store hguard entry hpivot facts hw he alpha length pass
-  have law := finite_attempt_public pivot base (ConcreteSources.aSource base 10)
-    (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
-    terminal (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
-    g (canonicalRep22 base words tower) ext queryPoint foldPoint (withCoins50 S pc) store publish0 pv
-    (joint42 pivot g base words layout tower (withCoins50 S pc) store)
-    (env42 (withCoins50 S pc) store (fun _ => pv) k) k hk hTC hTR test
   have hpre : publicPrecheck (pubView S store) = true := by
     rw [← precheck_public S store pc]
     exact precheck52 pivot g base layout words tower (canonicalRep22 base words tower) ext pre index variant terminal
       data publicInput history domain queryPoint foldPoint early trace guard weights evaluation hguard
-  have joint := joint42_failure_public pivot g base words layout tower S store pc hpre
-    ((entry_public S store pc).mp entry)
-  refine law.trans ?_
-  dsimp only
-  erw [joint]
-  simp only [environment_public S store pc pv ⟨k,hk⟩,withCoins_publicCoins S pc k hk,
-    pubView_withCoins S store pc]
-  rfl
+  exact covered_attempt_simulator pivot g base layout words tower ext terminal queryPoint foldPoint
+    early trace guard S pc store hpre ((entry_public S store pc).mp entry) rfl rfl rfl hTC hTR
+    publish0 pv k hk test
+
 end Installed
-#print axioms pubView_withCoins
 #print axioms installed_attempt_public_passing
 end V1Close
