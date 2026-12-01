@@ -1,4 +1,5 @@
 import V1RawUnion
+import V1OracleMean
 import UnionB1
 import UnionModelLaw
 import UnionApprox
@@ -134,7 +135,8 @@ theorem privacy_conditioned_raw_union {R : Type} {Q1 Q2 : Nat} (sel : R → I)
   have counts := nonce_partition_counts69 NK NR hNK hNR
   convert key.trans (AdaptiveWallet.conditioned_numeric Q1 Q2 NK.card NR.card epsChk counts.1 counts.2) using 1
   congr 2
-  exact mass_fintype_congr62 _ _ _ _
+  · exact mass_fintype_congr62 _ _ _ _
+  · exact V1Close.oracleMean_enumeration _ _ _ _
 
 #print axioms privacy_conditioned_raw_union
 end AdaptiveAspis

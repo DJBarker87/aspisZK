@@ -65,7 +65,7 @@ def simulatedAcceptance (P : PublicProtocol pivot F E) (v : PublicView)
     P.earlyGuard P.traceGuard P.guard4 v pc.2 (pc.1 (familyAnchor P v)) publish0
     (fun o => G4 (publicDet P v) d (pc.1,o) = true)
 
-attribute [local irreducible] publicFamily simLaw
+attribute [local irreducible] simLaw
 
 theorem rawBaseline_public (P : PublicProtocol pivot F E) (v : PublicView)
     (hv : v.variant = 2) (pre : Columns F 10)
