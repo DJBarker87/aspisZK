@@ -81,7 +81,7 @@ theorem rawBaseline_public (P : PublicProtocol pivot F E) (v : PublicView)
   have law := baseline_public_at_anchor pivot P.g P.base P.words P.ext P.tower pre P.index P.variant
     P.terminal (fun _ _ => true) (fun _ => true) (publicAttemptData v) v.publicInput v.walletLocal.history
     P.domain P.queryPoint P.foldPoint P.earlyGuard P.traceGuard P.guard4 P.terminalShape P.Code P.hfacts P.hcode
-    v.walletLocal.store a.s (restrictTable (publicFamily P v) pre pc.1,pc.2) publish0
+    a.store a.s (restrictTable (publicFamily P v) pre pc.1,pc.2) publish0
     (fun o => G4 (publicDet P v) d (pc.1,o) = true) rfl guard facts (by intros; rfl) (by intros; rfl)
   have anchor : restrictTable (publicFamily P v) pre pc.1 (anchor57 a.s a.store) =
       pc.1 (familyAnchor P v) := congrArg pc.1 (familyAnchor_shared P v pre)
