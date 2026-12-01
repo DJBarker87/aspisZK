@@ -1,4 +1,8 @@
-Added modules 184; clean replay at least 16 of 184 green and running; audit V1LandingAudit pending, clean axioms pending; tip: HEAD.
+Added modules 184; clean replay 184 of 184 green; audit V1LandingAudit pending, clean axioms pending; tip: HEAD.
+
+## v1close5: clean replay collected
+
+All 184 entries in LEDGER-REPLAY.tsv exited 0 at source revision 4c586815264; the DONE marker is present. The clean landing audit is the next step. The audit runner now reads the replacement ledger, copies the hash-checked audit source into the existing source root and uses turn.sh admission without the superseded reservation gate.
 
 ## v1close4: clean replay restarted
 

@@ -25,14 +25,15 @@ if a.check_only:
 if a.compile_budget < len(rows):
     raise RuntimeError(f'replay requires {len(rows)} compilations; authorized replay budget is {a.compile_budget}')
 R=W/('clean-'+a.label)
-O=R/'objects'; S=R/'src'; receipts=R/'receipts'
+O=R/'objects'; S=R/'src-copied'; receipts=R/'receipts'
 assert (R/'DONE').is_file(), 'delta replay must be green first'
-assert len(list(csv.DictReader((R/'LEDGER.tsv').open(),delimiter='\t')))==len(rows)
-assert all(r['exit']=='0' for r in csv.DictReader((R/'LEDGER.tsv').open(),delimiter='\t'))
+assert len(list(csv.DictReader((R/'LEDGER-REPLAY.tsv').open(),delimiter='\t')))==len(rows)
+assert all(r['exit']=='0' for r in csv.DictReader((R/'LEDGER-REPLAY.tsv').open(),delimiter='\t'))
 audit=T/'evidence/v1close-20261130/lean/V1LandingAudit.lean'
 digest=hashlib.sha256(audit.read_bytes()).hexdigest()
 source=S/'V1LandingAudit.lean'
-source.symlink_to(audit)
+shutil.copyfile(audit, source)
+assert hashlib.sha256(source.read_bytes()).hexdigest()==digest
 rows=[{'ordinal':'audit','module':'V1LandingAudit','source_path':'evidence/v1close-20261130/lean/V1LandingAudit.lean','sha256':digest}]
 LIB=H/'project-offloads/future-version-20261111/x3/aeneas-src/backends/lean'
 selected=H/'project-offloads/unified-20261126/objects'
@@ -50,35 +51,16 @@ env=dict(os.environ,PATH=str(H/'.elan/bin')+':'+os.environ['PATH'],
          ELAN_TOOLCHAIN='leanprover/lean4:v4.36.0-rc2',STREAMB_CAP_G='6')
 paths=os.pathsep.join(map(str,[O,selected,*external]))
 
-def reservations():
-    total=0
-    for mode in ([],['--user']):
-        out=subprocess.check_output(['systemctl',*mode,'list-units','--type=scope','--state=running','--no-legend'],text=True)
-        for line in out.splitlines():
-            name=line.split()[0]
-            if name.startswith(('session-','init.scope','docker-','machine-')):continue
-            v=subprocess.check_output(['systemctl',*mode,'show','-p','MemoryMax','--value',name],text=True).strip()
-            total += int(v) if v.isdecimal() else 8*1024**3
-    return total
-
 with (R/'AUDIT-LEDGER.tsv').open('x') as f:
     writer=csv.writer(f,delimiter='\t',lineterminator='\n')
     writer.writerow(['run','target','exit','wall_seconds','peak_rss_kib','swap','source_revision','source_sha256'])
     for r in rows:
         receipt=receipts/r['ordinal'];receipt.mkdir()
-        # Wait without starting a Lean process until BOTH admission policies pass.
-        # Preserve this exact object directory while other lanes release scopes.
-        while True:
-            with (receipt/'admission').open('a') as log:
-                subprocess.run([str(H/'streamb-slots/turn.sh')],env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-            memtotal=int(re.search(r'MemTotal:\s+(\d+)',pathlib.Path('/proc/meminfo').read_text())[1])*1024
-            reserved=reservations()
-            free=shutil.disk_usage(W).free
-            if reserved+6*1024**3 <= memtotal-12*1024**3 and free>=64*1024**3:
-                break
-            (receipt/'waiting').write_text(f'reserved={reserved}; free_disk={free}; no Lean launched\n')
+        while shutil.disk_usage(W).free < 64*1024**3:
+            (receipt/'waiting').write_text('free disk below 64 GiB; no Lean launched\n')
             time.sleep(30)
-        (receipt/'reservation').write_text(str(reserved)+'\n')
+        with (receipt/'admission').open('w') as log:
+            subprocess.run([str(H/'streamb-slots/turn.sh')],env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
         rel=r['module'].replace('.','/');obj=O/(rel+'.olean');obj.parent.mkdir(parents=True,exist_ok=True)
         cmd=['systemd-run','--user','--scope','--expand-environment=no','-p','MemoryHigh=5G','-p','MemoryMax=6G','-p','MemorySwapMax=0',
              '/usr/bin/time','-f','%e\t%M\t%W','-o',str(receipt/'time'),'timeout','-k','5s','600s',
