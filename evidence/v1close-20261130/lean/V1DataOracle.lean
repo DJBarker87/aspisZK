@@ -49,7 +49,7 @@ open PTOP.AspisPrivacyCertificate62.AdaptiveAspis
 variable {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
 variable {pivot : Fin 10 → Bool}
 
-def finsetEquiv {X : Type} [DecidableEq X] (S T : Finset X) (h : S = T) : ↥S ≃ ↥T where
+def finsetEquiv {X : Type} [DecidableEq X] (S T : Finset X) (h : S = T) : ↥S ≃ₑ ↥T where
   toFun x := ⟨x.val,h ▸ x.property⟩
   invFun x := ⟨x.val,h.symm ▸ x.property⟩
   left_inv x := by apply Subtype.ext; rfl
@@ -57,7 +57,7 @@ def finsetEquiv {X : Type} [DecidableEq X] (S T : Finset X) (h : S = T) : ↥S �
 
 def dataOracleEquiv (P : PublicProtocol pivot F E) (v : PublicView) (hv : v.variant = 2)
     (data : Nat → AttemptData) (hav : ∀ k, (data k).available = v.walletLocal.available k) :
-    AU (dataFamily P v data) ≃ PublicOracleAddress P v :=
+    AU (dataFamily P v data) ≃ₑ PublicOracleAddress P v :=
   finsetEquiv _ _ (dataFamily_union P v hv data hav)
 
 theorem dataOracleEquiv_value (P : PublicProtocol pivot F E) (v : PublicView) (hv : v.variant = 2)
