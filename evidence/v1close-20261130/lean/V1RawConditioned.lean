@@ -132,7 +132,9 @@ theorem privacy_conditioned_raw_union {R : Type} {Q1 Q2 : Nat} (sel : R → I)
     hit (fun pc => (approx_raw_union a publish0 sel d epsChk hyp pc).1)
     (fun pc => (approx_raw_union a publish0 sel d epsChk hyp pc).2)
   have counts := nonce_partition_counts69 NK NR hNK hNR
-  exact key.trans (AdaptiveWallet.conditioned_numeric Q1 Q2 NK.card NR.card epsChk counts.1 counts.2)
+  convert key.trans (AdaptiveWallet.conditioned_numeric Q1 Q2 NK.card NR.card epsChk counts.1 counts.2) using 1
+  congr 2
+  exact mass_fintype_congr62 _ _ _ _
 
 #print axioms privacy_conditioned_raw_union
 end AdaptiveAspis

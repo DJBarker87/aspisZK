@@ -326,3 +326,5 @@ The combined raw-observer definitions/approximation/unit file timed out at 120 s
 Round 6 j239: publicFamily_view and familyAnchor_value elaborated, but familyAnchor_shared exhausted 800000 heartbeats at rfl comparing source and zero-column anchor maps. Replaced concrete reduction with the carried address_val projection followed by the already-isolated familyAnchor_value; no cap increase.
 
 Round 6 j240: raw approximation still timed out at 120 seconds (721912 KiB), with the normalization core now independently green at j238. Replaced direct exact core conversion with mass_fintype_congr62 / mass_pair_plus_enum62, preserving symbolic enumeration independence; inserted command markers to locate remaining work. j241 isolated an implicit-transparency store mismatch in address_val: use the family record store on both anchor expressions.
+
+Round 6 j244: conditioned composition completed up to the final inequality, where the outer Space mass used classical versus inherited decidable equality for the same finite oracle carrier. Isolated the outer mass equality with mass_fintype_congr62. Original-premise adapter compiled independently at j245.
