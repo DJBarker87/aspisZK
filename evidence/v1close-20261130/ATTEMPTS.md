@@ -340,3 +340,5 @@ Round 6 j262: data-oracle equivalence timed out (120.10 seconds,721136 KiB) afte
 Round 6 j263: direct carrier maps also timed out at120.07 seconds/721188 KiB. Isolated just the equivalence and its byte projections in V1DataOracleCore, and explicitly aligned DecidableEq Bytes with the classical membership predicate captured by AU. The finite column enumeration is unchanged; the anchor transport is now a separate dependent target.
 
 Round 6 j264: full-publication support compiled through real-output decoding. Removed a duplicate irreducible attribute and explicitly unfolded only the public publisher pair to show that its publication component ignores pv/nonce; pubOf50 remains opaque.
+
+Round 6 j265: the isolated direct-map core still timed out (120.09 seconds,721640 KiB); the specific Bytes instance did not resolve it. Next isolate only equality of the two oracle TYPES (V1DataCarrierType), by unfolding AU and rewriting the already-proved finite-set equality, before building any equivalence/map. This tests whether the obstacle is carrier conversion or map construction.
