@@ -1,4 +1,4 @@
-A: law reads a private field yes when the admitted s.arith4.extraMaskOk, s.traceGuard or s.guard4 callback captures a secret; direct pre-column independence is NOT yet established because the role cover reads the call tree.
+A: law reads a private field yes when the admitted s.arith4.extraMaskOk, s.traceGuard or s.guard4 callback captures a secret; the fixed-protocol role-cover dependence is now eliminated by baseline_public (round 5).
 
 Definition inspection completed 2026-11-30 20:39 UTC, before any v1close compile. Base a7bfc368c98dcddf7972c067e2a9428ecc67a674. No lane-specific lead notes were named or found; shared sprint/rules and worktree AGENTS were read.
 
@@ -72,3 +72,5 @@ law to these public tapes under explicit CoversReplayTC/CoversTR conditions.
 Those coverage conditions remain unresolved from the original premises on
 observable branches. The witness-dependent source cover therefore remains the
 precise dependency boundary; it has not been removed by renaming a condition.
+
+Round-five closure of the definition-level obligation: V1BaselineCommon.baseline_public proves equality to simLawOnPublicOracle for the installed call on a public union oracle. No direct or surviving indirect pre-column read remains in this fixed-protocol comparison law. The unrestricted secret-closure controls remain valid; arbitrary TwoPhase real-call distance transport and the requested headlines remain separate unfinished work. See V1CLOSE-RESULT.md.
