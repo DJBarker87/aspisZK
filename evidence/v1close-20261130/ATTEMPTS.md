@@ -334,3 +334,5 @@ Round 6 j246: outer mass conversion is discharged; the remaining residual is equ
 Round 6 j252: native observation encoding was removed using native_observation_supported; residual was the unchanged stmtOf before-phase projection, now explicitly simplified. The deconditioning boundary and outer conclusion had the same enumeration mismatch solved at j250: both now use the already-tested mass and oracle-mean lemmas.
 
 Round 6 j258/j260: imported notation made unqualified ≃ ambiguous. Switched to explicit root Equiv / existing ≃ₑ notation. The no-tape core also required an explicit average_const application instead of simplification; no arithmetic reduction is involved.
+
+Round 6 j262: data-oracle equivalence timed out (120.10 seconds,721136 KiB) after disambiguating its type. The generic Finset equivalence introduced a separate DecidableEq for membership, forcing concrete carrier conversion. Replaced it with direct maps between the already-typed AU/PublicOracleAddress predicates, using the independently compiled dataFamily_union only for membership. No full reduction or larger cap.
