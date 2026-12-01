@@ -97,7 +97,8 @@ theorem privacy_data_simulated (P : PublicProtocol pivot F E) (v : PublicView) (
       simulatedAcceptance P v publish0 d (tableEquiv e hc.1,hc.2) :=
     data_baseline_public P v hv data hav pre publish0 d hyp.guard facts hc.1 hc.2
   simp only [baseEq] at core
-  rw [mass_without_tape] at core
+  rw [mass_without_tape (A := AU a) (B := State) mu (callSlots a)
+    (fun hc => nativeRaw a publish0 (fun _ => pre) d' hc.1 hc.2 = true)] at core
   have realEq :
       oracleMean (inferInstance : Fintype (AU a → State)) mu
         (fun hc => if nativeRaw a publish0 (fun _ => pre) d' hc.1 hc.2 = true then 1 else 0) =
