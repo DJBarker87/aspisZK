@@ -49,7 +49,7 @@ theorem installed_call_public (pc : PC50) (store : Store)
     (hw : ∀ m k, weights m k = true) (he : ∀ v, evaluation v = true)
     {Pi : Type} (publish0 : Publication → Pi) (pv : State)
     (observe : Observation31 (Pi × List (Bytes × State)) → Prop) :
-    mass (PTOP.CallLawPivot.callLaw31 (fun k => attemptLaw32 pivot base (ConcreteSources.aSource base 10)
+    mass (callLaw31 (fun k => attemptLaw32 pivot base (ConcreteSources.aSource base 10)
       (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
       terminal (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
       (issued42 g (canonicalRep22 base words tower) ext queryPoint foldPoint (withCoins50 S pc) store) id
