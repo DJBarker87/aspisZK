@@ -336,3 +336,5 @@ Round 6 j252: native observation encoding was removed using native_observation_s
 Round 6 j258/j260: imported notation made unqualified ≃ ambiguous. Switched to explicit root Equiv / existing ≃ₑ notation. The no-tape core also required an explicit average_const application instead of simplification; no arithmetic reduction is involved.
 
 Round 6 j262: data-oracle equivalence timed out (120.10 seconds,721136 KiB) after disambiguating its type. The generic Finset equivalence introduced a separate DecidableEq for membership, forcing concrete carrier conversion. Replaced it with direct maps between the already-typed AU/PublicOracleAddress predicates, using the independently compiled dataFamily_union only for membership. No full reduction or larger cap.
+
+Round 6 j263: direct carrier maps also timed out at120.07 seconds/721188 KiB. Isolated just the equivalence and its byte projections in V1DataOracleCore, and explicitly aligned DecidableEq Bytes with the classical membership predicate captured by AU. The finite column enumeration is unchanged; the anchor transport is now a separate dependent target.

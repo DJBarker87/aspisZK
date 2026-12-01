@@ -1,3 +1,4 @@
+import V1DataOracleCore
 import V1BaselinePublic
 import V1AnchorTransport
 import V1DataFamily
@@ -48,29 +49,6 @@ open PTOP.AspisPrivacyCertificate62.AdaptiveAspis
 
 variable {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
 variable {pivot : Fin 10 → Bool}
-
-def dataOracleEquiv (P : PublicProtocol pivot F E) (v : PublicView) (hv : v.variant = 2)
-    (data : Nat → AttemptData) (hav : ∀ k, (data k).available = v.walletLocal.available k) :
-    AU (dataFamily P v data) ≃ₑ PublicOracleAddress P v where
-  toFun b := ⟨b.val, by
-    have hb := b.property
-    rw [dataFamily_union P v hv data hav] at hb
-    exact hb⟩
-  invFun b := ⟨b.val, by
-    have hb := b.property
-    rw [← dataFamily_union P v hv data hav] at hb
-    exact hb⟩
-  left_inv b := by apply Subtype.ext; rfl
-  right_inv b := by apply Subtype.ext; rfl
-
-#check dataOracleEquiv
-theorem dataOracleEquiv_value (P : PublicProtocol pivot F E) (v : PublicView) (hv : v.variant = 2)
-    (data : Nat → AttemptData) (hav : ∀ k, (data k).available = v.walletLocal.available k)
-    (b : AU (dataFamily P v data)) : (dataOracleEquiv P v hv data hav b).val = b.val := rfl
-
-theorem dataOracleEquiv_symm_value (P : PublicProtocol pivot F E) (v : PublicView) (hv : v.variant = 2)
-    (data : Nat → AttemptData) (hav : ∀ k, (data k).available = v.walletLocal.available k)
-    (b : PublicOracleAddress P v) : ((dataOracleEquiv P v hv data hav).symm b).val = b.val := rfl
 
 attribute [local irreducible] dataOracleEquiv
 
