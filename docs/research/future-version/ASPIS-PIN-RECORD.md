@@ -1,5 +1,7 @@
 # Aspis pin record
 
+> **1 December 2026.** The pins this page calls current (25693841f3e, and df52e7c2fb56 for the client) were superseded on 23 November by the node-tag pin: source codex/node-tag-20261123 3f7ef8d44b9 (Rust source c88da9f6fbd), recorded in OWNER-DECISIONS-20261118 item 29. The published theorems are built from that pin; the sources of record are listed in `artefact/selection/SELECTION.tsv`. The entries below are kept as a record.
+
 > **18 November 2026, SUSPENSION.** Sequence-level STATE, VAULT-CONFIG and VAULT-CONS theorems are suspended as possibly vacuous: the borrow contract is over-quantified. See [FINDING-20261118-BORROW-VACUITY.md](FINDING-20261118-BORROW-VACUITY.md). Single-occurrence results are unaffected.
 >
 > **18 November 2026 (later), SUSPENSION WIDENED.** The VAULT-CONS arithmetic contract poolArithmetic16 contradicts any successful positive token transfer, so the round-16 PER-TRANSACTION VAULT-CONS results are suspended too, together with everything that takes that contract as a premise. Earlier statements here or elsewhere that VAULT-CONS solvency is established are superseded. This is a defect of the contract encoding, not of the Pool or of SPL Token. A class audit is running. See the extension section of [FINDING-20261118-BORROW-VACUITY.md](FINDING-20261118-BORROW-VACUITY.md). The release target is unchanged.
