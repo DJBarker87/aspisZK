@@ -141,3 +141,47 @@ no use of an inconsistent PPath is hidden in this result.
 `callExpectation_map_bounded` needs per-attempt equality only for indices below
 a limit with k+n≤limit. Specialize limit=8 for the installed public environment
 lemma. It does not assert the per-attempt baseline equality, which remains open.
+
+## Round 5: installed visible coverage and expectation composition
+
+The round-four residual coverage statements above are superseded as follows.
+`entered_arithmetic_success` constructs one consistent Hash through the whole
+arithmetic prefix, preserving the original accepted padding/material and the
+chosen passing ten-element alpha. `installed_arithmetic_success` discharges
+helper reachability, clear boundary/terminal facts and C2 width from the original
+witness facts, public guard and pivot exclusion. The finite trace room bound is
+derived from honestCode3_slots/N3_value, not assumed at the installed interface.
+Both circle samples use the existing symbolic distinct fallback theorem.
+
+`material_at_both_boundaries` / `arithmetic_success_opening_material` recover
+opening material from that ACTUAL arithmetic trace. Thereafter a syntactic PPath
+is sufficient for occurrence/role-set coverage: `opening_success_path` includes
+both complete salt/tree segments and all eight scanner pairs. No actual
+successful Hash opening, Stage27, Glob38, final trace-guard acceptance, or final
+publication acceptance is assumed. The path is used only for occurrence cover.
+Generic record_program_path, salts_record_path and folded_tree_path keep all
+large counts symbolic before specializing the pinned tree height 18.
+
+`installed_replayTC_coverage` derives CoversReplayTC; `installed_TR_coverage`
+derives CoversTR for EVERY decoded Reader40 query list. `decoded_query_bounds`
+also covers scanner exhaustion and default list reads. Inputs retained by these
+installed lemmas: original public guard, public entry, pivot exclusion,
+witnessValidClear_added, allocation-totality callbacks, and existence of a
+length-ten alpha accepted by the FIXED early guard. That last premise identifies
+a branch of guard_pass_or_refuses; it is not a restriction added to a headline.
+The alternate branch uses installed_guard_refuses / expect_attemptLaw_declines
+and simAttemptExpect_declines. The public guard is never asserted constant.
+
+`installed_fullPublication_law` applies the exact full publisher law with both
+TC/TR coverage predicates discharged. `publishX_kernel_average` transports any
+rational kernel over the ENTIRE field-record publisher. `visible_kernel_public`
+then restricts TC and TR jointly, preserving correlations among issued control,
+query positions, all publication fields and the full replay. Its generic cover
+premises have the installed discharges above; they are not PublicView fields.
+
+`finite_attempt_public` combines these results with `expect_attemptLaw_decoded`.
+Its decoding inverse is required only on actual finitePublishX outputs with
+k<8, justified by encodeReplay_valueX and the model-image witness. Pi/raw outputs
+need not be finite. It does not yet constitute a complete baseline_public or
+an arbitrary two-phase observer transport. The remaining installed-binding and
+retry steps are recorded in CONTINUE.md and the current report.
