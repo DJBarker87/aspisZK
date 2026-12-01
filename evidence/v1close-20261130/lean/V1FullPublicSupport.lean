@@ -83,7 +83,7 @@ theorem publicFullPublish_decode (P : PublicProtocol pivot F E) (v : PublicView)
     (hp : p ∈ publicFullSupport P v) : (publicFullPublish P v p).val = p := by
   simp only [publicFullPublish,dif_pos hp]
 
-attribute [local irreducible] publicPublication publicTRPositions publicTCReader Finset.univ
+attribute [local irreducible] publicPublication publicTRPositions publicTCReader
 
 theorem simulator_publication_decodes (P : PublicProtocol pivot F E) (v : PublicView)
     (pv nonce : State) (t : ReplayTC → State)
@@ -99,6 +99,7 @@ theorem simulator_publication_decodes (P : PublicProtocol pivot F E) (v : Public
   unfold simulatorPublicationSupport
   apply Finset.mem_biUnion.mpr
   refine ⟨t,Finset.mem_univ _,Finset.mem_image.mpr ⟨(tr,fields),Finset.mem_univ _,?_⟩⟩
+  unfold publicPublication publicPublish
   rfl
 
 theorem public_observation_publication_decodes (P : PublicProtocol pivot F E) (v : PublicView)
