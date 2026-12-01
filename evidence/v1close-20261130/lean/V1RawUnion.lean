@@ -69,6 +69,7 @@ attribute [local irreducible] gameFinite62 nativeEmitX62
 open PrivacyGame.Chain.Adaptive
 open PTOP.AspisPrivacyCertificate58eP
 
+#check raw_model_g4
 theorem approx_raw_union {R : Type} {Q1 Q2 : Nat} (sel : R → I)
     (d : TwoPhase (AU a) State (RawObservation Pi) R Q1 Q2) (epsChk : ℚ)
     (hyp : ∀ h : AU a → State, StatementHypotheses (a (stmtOf sel d h)) epsChk)
@@ -96,8 +97,13 @@ theorem approx_raw_union {R : Type} {Q1 Q2 : Nat} (sel : R → I)
     (fun o => G4 (rawDet a i) d (pc.1,o) = true)
   dsimp only
   simp only [raw_model_g4]
-  exact core
+  constructor
+  · convert core.1 using 1
+    all_goals first | exact mass_fintype_congr62 _ _ _ _ | (unfold rawBaseline; rfl)
+  · convert core.2 using 1
+    all_goals first | exact mass_pair_plus_enum62 _ _ _ _ _ _ | (unfold rawBaseline; rfl)
 
+#print axioms approx_raw_union
 theorem rawBaseline_unit {R : Type} {Q1 Q2 : Nat} (sel : R → I)
     (d : TwoPhase (AU a) State (RawObservation Pi) R Q1 Q2)
     (pc : (AU a → State) × PC50) :

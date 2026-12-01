@@ -117,14 +117,14 @@ theorem publicFamily_view (P : PublicProtocol pivot F E) (v : PublicView) (hv : 
 
 def familyAnchor (P : PublicProtocol pivot F E) (v : PublicView) : PublicOracleAddress P v :=
   AdaptiveAspis.addressIn (publicFamily P v) 0
-    (anchor57 (publicFamily P v 0).s v.walletLocal.store)
+    (anchor57 (publicFamily P v 0).s (publicFamily P v 0).store)
 
 theorem familyAnchor_value (P : PublicProtocol pivot F E) (v : PublicView) :
     (familyAnchor P v).val = v.publicInput.pubBytes := rfl
 
 theorem familyAnchor_shared (P : PublicProtocol pivot F E) (v : PublicView) (pre : Columns F 10) :
     AdaptiveAspis.addressIn (publicFamily P v) pre
-      (anchor57 (publicFamily P v pre).s v.walletLocal.store) = familyAnchor P v := by
+      (anchor57 (publicFamily P v pre).s (publicFamily P v pre).store) = familyAnchor P v := by
   apply Subtype.ext
   rw [AdaptiveAspis.address_val, familyAnchor_value]
   rfl
