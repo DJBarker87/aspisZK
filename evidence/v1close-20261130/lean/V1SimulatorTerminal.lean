@@ -44,7 +44,8 @@ theorem simLaw_terminal {Pi : Type} (v : PublicView) (pc : PC50) (pv : State)
     rw [callExpectation]
     rw [simAttemptExpect_terminal pivot g base words layout tower ext terminal queryPoint foldPoint
       earlyGuard traceGuard guard4 v pc pv publish0 0 _ tag ht]
-    simp only [retry31,ite_false,modelOutput31,terminalSimLaw,he]
+    simp only [retry31,modelOutput31,terminalSimLaw,he]
+    exact if_neg (by trivial)
 end Simulator
 #print axioms simLaw_terminal
 end V1Close
