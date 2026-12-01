@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Serialized focused host target; raw output stays in the host lane."""
-import csv, hashlib, os, pathlib, shutil, subprocess, sys
+import csv, hashlib, json, os, pathlib, shutil, subprocess, sys
 H=pathlib.Path.home()
 W=H/'project-offloads/codex-pv-v1close'
 revision,label,module=sys.argv[1:4]
@@ -12,6 +12,7 @@ objects=W/'objects'; objects.mkdir(exist_ok=True)
 LIB=H/'project-offloads/future-version-20261111/x3/aeneas-src/backends/lean'
 env=dict(os.environ,PATH=str(H/'.elan/bin')+':'+os.environ['PATH'],ELAN_TOOLCHAIN='leanprover/lean4:v4.36.0-rc2',STREAMB_CAP_G='6')
 paths=[objects,H/'project-offloads/codex-pv-audit/objects',H/'project-offloads/unified-20261126/objects']
+paths[2:2] = [H/r['host_relative']/'receipts' for r in json.loads((E/'CARRIERS-REUSED-LEDGER.json').read_text())]
 paths += [q for p in ('Cli','batteries','Qq','aesop','proofwidgets','importGraph','LeanSearchClient','plausible','mathlib') if (q := LIB/'.lake/packages'/p/'.lake/build/lib/lean').is_dir()]
 paths += [H/'project-offloads/future-version-20261111/x20/aeneas-objs']
 try:
