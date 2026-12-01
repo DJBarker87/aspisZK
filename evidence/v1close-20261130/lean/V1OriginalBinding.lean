@@ -81,6 +81,7 @@ theorem original_reconstruct (a : AspisData pivot F E) (h : OriginalHypotheses a
   cases a
   dsimp only at hw he hs
   subst_vars
+  rw [hs]
   rfl
 
 theorem original_view_variant (a : AspisData pivot F E) (h : OriginalHypotheses a) :
