@@ -1,4 +1,18 @@
-Added modules 184; clean replay 184 of 184 green; audit V1LandingAudit pending, clean axioms pending; tip: HEAD.
+Added modules 184; clean replay 184 of 184 green; audit baseline_public, simulator, two-witness, 100-bit and fixed payment green; generic axioms propext, Classical.choice, Quot.sound; fixed payment adds named translated-library constants; tip: HEAD.
+
+## v1close5: clean replay and landing audit complete
+
+The official closure check of `V1LandingAudit.lean` at 956e2bdcac0 returned:
+
+```text
+commit 956e2bdcac0: roots 1, closure modules found 4581
+MISSING from the commit: 0
+AMBIGUOUS (more than one copy): 4
+```
+
+The four existing archival collisions are BinMerkle32Path, BinMerkleNodeCodec, EmptyRoots and Occupancy; the existing selected bindings remain LEAD TO CONFIRM. Manifest and ledger contain the same 184 path/hash pairs, all successful; maximum replay RSS 4,903,600 KiB, all swap-out counts zero.
+
+The clean audit `V1LandingAudit.lean` exited 0 in 5.59 seconds, peak RSS 4,887,376 KiB, swap-out count 0, source revision 4c586815264; `AUDIT-LEDGER.tsv` records its source hash. All five printed statements and their exact axioms are in FOR-THE-LANDING-LEAD.md. Generic declarations use propext, Classical.choice and Quot.sound; the pinned instance also uses the explicitly listed translated-library constants. The three inherited platform/library propositions remain explicit. The audit uses the same clean objects, published selection objects and pinned external roots as the replay.
 
 ## v1close5: clean replay collected
 
