@@ -185,3 +185,25 @@ k<8, justified by encodeReplay_valueX and the model-image witness. Pi/raw output
 need not be finite. It does not yet constitute a complete baseline_public or
 an arbitrary two-phase observer transport. The remaining installed-binding and
 retry steps are recorded in CONTINUE.md and the current report.
+
+Round-five completion: installed_attempt_public removes the branch hypothesis
+by guard_pass_or_refuses. installed_call_public composes all eight attempts.
+baseline_public_at_anchor proves exact scalar factorization of baselineInput62
+under instance_added, public source guard, witnessValidClear_added and the two
+original allocation-totality premises (plus the displayed protocol shape/family).
+No coverage, sampler-success, PPath, Stage27, Glob38, extra guard acceptance,
+normalization, or freshness premise survives in that baseline theorem.
+
+baseline_public transports this equality to the public union oracle. It takes
+the source callbacks to be constant true; total_weights_fixed and
+total_evaluation_fixed identify any callbacks satisfying the original totality
+premises with these functions. The observer event receives the ENTIRE common
+oracle, so the factorization does not silently discard out-of-source queries.
+This is an event identity, not yet a TwoPhase distance theorem. The public
+carrier construction retains fixed append index and R0P variant parameters.
+In the pinned payment they are 0 and privateTransfer (SatCall:99), with index
+identified by semantic_index as the public transition next_pair_index and the
+variant as semanticPublic.variant (SatCloseCore/SatClosePayment). These are
+shared public/protocol bindings; varying them independently between witnesses
+is not covered by the current common-carrier family. The scalar simLaw itself
+does not take index or R0P variant.
