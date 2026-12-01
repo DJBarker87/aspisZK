@@ -1,4 +1,4 @@
-import V1RawApprox
+import V1RawUnionDefs
 import AdaptiveAspisCarriers
 import CarrierIdealTransport
 noncomputable section
@@ -22,7 +22,7 @@ open PVSim PVSim.Causal PVSim.Prelude PVSim.PreludeJoin
 open PTOP.SpecAttempt (Public)
 open PVSim.Round23 PVSim.Round23.Provenance PVSim.ConsumerBridge
 open PrivacyGame PrivacyGame.Chain TypedAssemblyPivot CausalWitness20P T1AssemblyPivot CallLawPivot
-attribute [local instance] Classical.propDecidable Classical.decEq
+
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option maxRecDepth 4096
@@ -68,47 +68,6 @@ attribute [local irreducible] gameFinite62 nativeEmitX62
 
 open PrivacyGame.Chain.Adaptive
 open PTOP.AspisPrivacyCertificate58eP
-
-/-- A raw observation keeps every publication byte and replay entry. -/
-abbrev RawObservation (Pi : Type) := Observation31 (Pi × List (Bytes × State))
-
-def rawDet (i : I) (o : RawObservation Pi) (b : AU a) : Option State :=
-  det62 (fun x => x = (a i).s.publicInput.pubBytes) o b.val
-
-def observeRaw {R : Type} {Q1 Q2 : Nat}
-    (d : TwoPhase (AU a) State (RawObservation Pi) R Q1 Q2) :
-    TwoPhase (AU a) State (OU a publish0) R Q1 Q2 :=
-  ⟨d.before, fun o r => d.after o.val r⟩
-
-def rawBaseline {R : Type} {Q1 Q2 : Nat} (sel : R → I)
-    (d : TwoPhase (AU a) State (RawObservation Pi) R Q1 Q2)
-    (pc : (AU a → State) × PC50) : ℚ :=
-  let i := stmtOf sel d pc.1
-  let t := a i
-  baselineInput62 pivot t.g t.base t.words t.ext t.tower t.pre t.index t.variant t.terminal
-    t.allocateWeights t.allocateEvaluation t.data t.publicInput t.history t.domain t.queryPoint
-    t.foldPoint t.earlyGuard t.traceGuard t.guard4 t.terminalShape t.Code t.hfacts t.hcode
-    t.store t.s (restrictTable a i pc.1,pc.2) publish0
-    (fun o => G4 (rawDet a i) d (pc.1,o) = true)
-
-theorem raw_g4 {R : Type} {Q1 Q2 : Nat} (sel : R → I)
-    (d : TwoPhase (AU a) State (RawObservation Pi) R Q1 Q2)
-    (h : AU a → State) (o : OU a publish0) :
-    G4A (det a publish0) sel (observeRaw a publish0 d) (h,o) =
-      G4 (rawDet a (stmtOf sel d h)) d (h,o.val) := rfl
-
-theorem raw_model_g4 {R : Type} {Q1 Q2 : Nat} (sel : R → I)
-    (d : TwoPhase (AU a) State (RawObservation Pi) R Q1 Q2)
-    (pc : (AU a → State) × PC50)
-    (y : Y58 (a (stmtOf sel d pc.1)).s (a (stmtOf sel d pc.1)).store) :
-    let i := stmtOf sel d pc.1
-    let t := a i
-    G4A (det a publish0) sel (observeRaw a publish0 d)
-      (pc.1, observationIn a publish0 i (gmFinite62 t.s t.store publish0 (restrictTable a i pc.1,pc.2) y)) =
-    G4 (rawDet a i) d (pc.1,gm62 t.s t.store publish0 (restrictTable a i pc.1,pc.2) y) := by
-  dsimp only
-  rw [raw_g4, observation_val]
-  rw [gmFinite62, encodeObs_val62 _ _ _ _ (model_supported62 _ _ _ _ _)]
 
 theorem approx_raw_union {R : Type} {Q1 Q2 : Nat} (sel : R → I)
     (d : TwoPhase (AU a) State (RawObservation Pi) R Q1 Q2) (epsChk : ℚ)
