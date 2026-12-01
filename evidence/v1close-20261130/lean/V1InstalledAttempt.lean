@@ -16,12 +16,13 @@ open PTOP.ComposeFinal52P PTOP.AspisPrivacyCertificate50P
 open PVSim PVSim.Causal PVSim.Prelude PVSim.PreludeJoin
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw
+attribute [local instance] Classical.propDecidable Classical.decEq
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 set_option maxRecDepth 2048
 attribute [local irreducible] treeCode preludeCode semanticCode
 
-attribute [local irreducible] publicTRPositions finiteReader publicTCReader
+attribute [local irreducible] publicTRPositions finiteReader publicTCReader Finset.univ
 
 section Installed
 variable {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
