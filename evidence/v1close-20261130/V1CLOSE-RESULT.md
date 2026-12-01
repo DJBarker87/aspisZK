@@ -1,4 +1,8 @@
-Added modules 184; clean replay 0 of 184 green (waiting for safe host reservations; no Lean invoked); audit V1LandingAudit pending; tip: HEAD.
+Added modules 184; clean replay 0 of 184 green (waiting for safe host reservations; no Lean invoked); audit V1LandingAudit pending, axioms not yet audited in the clean directory; tip: HEAD.
+
+## v1close2 continuation round 2 (current status)
+
+The original controller remains alive at its first admission gate. Its latest receipt reports 84,825,604,096 bytes of aggregate reservations against 66,698,653,696 bytes of physical RAM, with 224,058,728,448 bytes free disk at that receipt. The clean replay ledger and object directory remain empty; no Lean invocation has started. The 6 GiB scope cannot be admitted while preserving the required 12 GiB OS/control reserve. No duplicate controller was launched and the gate remains intact. Follow CONTINUE-V1CLOSE2.md and inspect the existing controller and receipts before taking the next step.
 
 ## v1close2 continuation round 1 (current status)
 
