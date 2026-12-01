@@ -1,0 +1,180 @@
+\section{End-to-end implementation verification}
+\label{sec:implementation}
+
+The central engineering question is whether the mathematical statements in
+\cref{sec:lean-model} describe the values accepted by the deployed verifier.
+We address this question for the successful proof-checking execution by
+combining functional translation of Rust with manually proved composition
+lemmas.
+
+\subsection{Deployed execution}
+
+The selected Rust path performs the following operations in order:
+
+\begin{enumerate}[leftmargin=*]
+  \item parse the fixed proof body and bind it to the live public statement;
+  \item replay the Fiat--Shamir transcript and six proof-of-work checks;
+  \item derive eighteen distinct query positions;
+  \item authenticate five sections of Merkle openings;
+  \item check four rounds of low-degree folding and the final polynomial;
+  \item decode and batch the algebraic claims, execute four relation rounds,
+        and compare two final dot products; and
+  \item return success to the atomic state-transition code.
+\end{enumerate}
+
+Verification must preserve both data identity and temporal order.  For
+example, a correctly authenticated value from one run cannot justify an
+algebraic check in another, and a challenge cannot constrain a message that
+was absorbed after the challenge was sampled.  We therefore model an
+execution record carrying all intermediate values and prove composition from
+one record.
+
+\subsection{Functional translation from Rust to Lean}
+
+Charon lowers selected safe Rust into a typed intermediate representation;
+Aeneas translates that representation into pure Lean functions
+\cite{HoEtAl2025Charon,HoProtzenko2022Aeneas}.  The translation preserves
+Rust control flow, pattern matching, arrays, slices, and mutable iterators by
+making state changes explicit in the generated function result.  Generated
+functions are then related to the mathematical definitions by Lean theorems.
+
+The complete Solana entry point also contains framework objects, system calls,
+account operations, and function pointers outside the translators' supported
+subset.  The selected translation boundary therefore encloses the
+proof-checking computation, while the surrounding account transition is
+specified separately.  This boundary is exact: the artifact guide records the
+selected Rust source, translator revision, generated Lean, and the theorem
+that reconnects the translated result to the calling verifier.
+
+Translation found one proof-artifact defect.  An early handwritten model of a
+mutable iterator rebuilt an array from the exhausted iterator and discarded
+the writes.  Lean contains a counterexample to that model.  The corrected
+model rebuilds the array from the updated original storage, and an extended
+translation of the unchanged Rust function produces the same behavior.  The
+defect affected the proof model rather than the deployed program; retaining
+the counterexample makes this distinction auditable.
+
+\subsection{Accepted-execution evidence}
+
+For a translated execution \(\rho\), let \(\mathsf{Accept}(\rho)\) mean that
+the proof-checking call returns success.  Let \(\mathsf{Evidence}(\rho)\)
+collect the following facts about that same run:
+
+\begin{itemize}[leftmargin=*]
+  \item the parsed body and live statement determine the absorbed statement
+        digest;
+  \item every transcript challenge equals the output of its prescribed hash
+        operation, and all six work conditions hold in order;
+  \item query derivation returns eighteen distinct positions within its draw
+        bound;
+  \item all five opening sections authenticate, consume the exact byte stream,
+        and supply the values later read by the verifier;
+  \item four radix-four folds, their coordinates, and the final
+        four-coefficient polynomial satisfy the low-degree checks;
+  \item the decoder supplies exactly seventy-six point claims, four prepared
+        claims, the initial relation value, and the fifty-eight-field message
+        consumed by the four relation rounds; and
+  \item the twelve-component main accumulator and four-component compact
+        accumulator evolve through those same rounds and equal the two final
+        dot products checked by the verifier.
+\end{itemize}
+
+\begin{theorem}[End-to-end accepted-execution theorem]
+\label{thm:end-to-end-execution}
+For every translated deployed execution \(\rho\),
+\[
+  \mathsf{Accept}(\rho)\Longrightarrow\mathsf{Evidence}(\rho).
+\]
+All components of \(\mathsf{Evidence}(\rho)\) are derived from \(\rho\).
+In particular, neither accumulator equality nor agreement with a separately
+executed mathematical verifier is a premise.
+\end{theorem}
+
+The proof is compositional but not merely a conjunction of unrelated helper
+lemmas.  Each stage receives the exact values returned by the preceding stage
+of \(\rho\), and the final theorem uses one shared four-round execution for
+the authenticated values, fold challenges, relation messages, and both
+accumulators.  This is the same-execution property introduced in
+\cref{sec:introduction}.
+
+The final helper may be represented by an arbitrary function.  The theorem
+still obtains the downstream security evidence because the independently
+derived openings, folds, claims, and dot products contain everything later
+reasoning uses.  Consequently, the security classification does not trust the
+helper's return value as a summary of unverified work.
+
+\subsection{Transcript and opening correspondence}
+
+For the transcript, the translated code is proved equal to the byte-level
+specification on every reached operation.  The proof covers exact labels, payloads,
+endianness, field and point sampling, nonzero rejection, state advancement,
+and the placement of all work checks.  It then connects each returned
+challenge to the value consumed by the fold or relation code.
+
+For authenticated openings, the translated parser is inverted from its
+successful result.  This yields the value--salt split, shifted query index,
+radix-four slots, binary cap, compressed frontier, reconstructed root, and
+literal remaining suffix for each section.  The outer proof fixes the order
+of all five sections and proves that no bytes remain.  A consumer theorem then
+identifies every low-degree read with a returned authenticated value in the
+same execution.
+
+These are deterministic correspondence results.  SHA-256's collision
+resistance and its random-oracle treatment enter later as cryptographic
+assumptions; the correspondence result establishes which concrete byte
+strings and hash calls those assumptions cover.
+
+\subsection{Algebraic correspondence}
+
+The algebraic proof begins with the exact decoded table rather than an
+abstract promise that a relation check succeeded.  It proves the construction
+of four prepared claims, the initial combined value, the complete relation
+message, and the four ordered round calls.  The low-degree and relation sides
+share the same four challenges and final coefficients.
+
+The main accumulator has twelve terminal components, including dense and
+deferred grouped loops.  The compact accumulator has four components and
+passes through a constructor, four fold cases, and final assembly.  Lean
+proves both state evolutions and both final dot products.  Their composition
+closes the last assumed algebraic equalities that previously separated
+local implementation lemmas from the final accepted-execution theorem.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Coverage of the end-to-end theorem.}
+\label{tab:implementation-coverage}
+\begin{tabularx}{\textwidth}{@{}R{0.22\textwidth}Y@{}}
+\toprule
+Stage & Evidence derived from any successful call \\
+\midrule
+Parsing and statement & Fixed body layout, decoded fields, live-statement
+digest, and full input consumption \\
+Transcript and work & Exact hash framing and challenges; six ordered work
+conditions \\
+Queries and openings & Eighteen distinct positions; five authenticated
+sections and all values consumed later \\
+Low-degree test & Four fold comparisons, coordinates, and final polynomial \\
+Algebraic relation & Seventy-six decoded claims, four prepared claims,
+fifty-eight relation fields, and four rounds \\
+Final checks & Twelve-component main state, four-component compact state, and
+both checked dot products \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Replay and auditability}
+
+The accepted-execution result has a tracked dependency closure of 331 Lean
+modules.  The replay script resolves every dependency from a clean checkout,
+uses the pinned translator revision, rejects unfinished proof markers and
+unchecked native evaluation, builds the closure, and prints the axioms of the
+final theorem.  The recorded replay uses Lean~4.32 and reports only Lean's
+standard logical foundations; it contains no admitted project theorem.
+
+The source-to-binary record is a separate evidence layer.  A clean build from
+the archived source and pinned Solana and Rust tools reproduces the deployed
+program byte for byte.  The release archive then binds those bytes to the
+program identifier and finalized transaction.  Full declaration names, file
+paths, commands, source revisions, and digests live in the artifact guide
+rather than in the manuscript.

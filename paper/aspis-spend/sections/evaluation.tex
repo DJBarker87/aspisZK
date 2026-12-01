@@ -1,0 +1,300 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+The evaluation separates three objects that have different scopes.  The
+release certificate binds the proof, statement, verifier binary, and concrete
+security calculations.  Local validator runs measure both supported account
+paths and exercise adversarial cases.  A mainnet-beta run records one
+finalized verification-and-state-transition transaction for that exact
+release.  Deployment and application setup precede the measured transition;
+resource recovery follows it.
+
+\subsection{Release instance}
+\label{sec:evaluation-release}
+
+The fail-closed release evaluator rebuilt the manifest-default SBF binary,
+verified the concrete proof with the production host verifier, reconstructed
+all three selector branches, reconciled the local compute ledger, and checked
+37 required gates.  All gates passed and the failed-gate set was empty.  The
+release-authorizing soundness value is the conservative whole-ledger,
+three-branch floor of 100.16144938287457 bits.  The sharper selector-scoped
+calculation, 101.38010539241552 bits, is retained as a diagnostic and is not
+used for the headline claim.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Concrete \Profile{} release instance.}
+  \label{tab:release-schedule}
+  \begin{tabular}{l l}
+    \toprule
+    Item & Value \\
+    \midrule
+    trace rows / code rate & $2^{10}$ / $1/512$ \\
+    query fibers & $q=18$ \\
+    batch work & 37 bits \\
+    fold work & $(34,33,30,25)$ bits \\
+    final work & 32 bits \\
+    selector candidates / selected & 3 / 0 \\
+    proving-attempt cap & 17 \\
+    release gates & 37 / 37 \\
+    conservative soundness floor & 100.161449 bits \\
+    real-versus-simulator floor & 104.024922 bits \\
+    pairwise-witness floor & 103.024922 bits \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The content identities used throughout the evaluation are:
+\begin{description}
+  \item[Proof.] \ProfileProofBytes{} bytes; SHA-256
+  \nolinkurl{32eb419e0c5c3ef4fa2db0d32579e88f1207547d8fb010279efeb6c05981b529}.
+  \item[Statement sidecar.] 767 bytes; SHA-256
+  \nolinkurl{c35f6152ce4ffbfa6edeba68b4a6d2738e19b1420181c9500ba73f0c717c8699}.
+  \item[Canonical public-input digest.] SHA-256
+  \nolinkurl{f022136a00af841abf2ffcff08969847e9490d1cef9b4dc1ae48f978d58a2bd8}.
+  \item[Production SBF.] \ProfileSbfBytes{} bytes; SHA-256
+  \nolinkurl{e289faf85fe4773880794d5d4356461bb9cb94077b68711f99348efe19707d7e}.
+  \item[Release certificate.] SHA-256
+  \nolinkurl{6efecd8cc00a4e52b111fb3dfb8775ce018fae089d4e309652269faf2dd4b740}.
+\end{description}
+
+The statement has sequence zero, asset identifier 17, and fee 1.  Each of the
+three reconstructed schedules met the required $\mathsf{Good}_{\mathrm{spend}}$ ranks,
+so selector zero was both serialized and the least accepted selector.  The
+proof, statement, and SBF identities were required to agree across host
+acceptance, local mutation, release, and mainnet preflight artifacts.
+The execution-time preflight used certificate
+\nolinkurl{d83f6df645a00f28090e78f8648974ec94afd35f4677f5d84525ba6af7a2688f}.
+The publication certificate was regenerated after correcting stale,
+non-authorizing release metadata in its soundness source, removing duplicated
+release snapshots from the proof-independent complete-Good and HVZK sources,
+replacing local absolute command paths in the acceptance and mutation sources
+with repository-relative paths, and correcting a q18 comment in the program
+manifest.  The explanatory certificate note was updated to describe that
+non-authorizing metadata boundary.  A machine diff is limited to that note,
+the generation timestamp, byte lengths and digests for the five corrected
+JSON sources, and the program-manifest digest.  The proof, statement, SBF,
+security values, compute values, and all 37 gate outcomes are identical.  The
+release bundle retains both certificates.
+
+\subsection{Local compute and functional tests}
+\label{sec:evaluation-local}
+
+Local compute was measured by transaction simulation on
+\texttt{solana-test-validator 2.3.0} (Agave source identifier
+\texttt{a2e21dda}, feature set \texttt{3640012085}).  The frozen SBF was built
+with \nolinkurl{solana-cargo-build-sbf} version \texttt{2.3.0}, platform-tools
+\texttt{v1.48}, and its bundled Rust \texttt{1.84.1}; a build producing
+different bytes fails the release identity gate.  Each transaction
+requested a 1,400,000-CU limit and a 262,144-byte heap.  The read-only tag~59
+baseline and both tag~65 paths used the same uninstrumented release binary.
+Table~\ref{tab:production-cu} reports literal transaction totals.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Production-binary local compute consumption.}
+  \label{tab:production-cu}
+  \begin{tabular}{l r r r}
+    \toprule
+    Marker path & Tag~59 CU & Tag~65 CU & Headroom \\
+    \midrule
+    program-owned zero marker & 1,306,464 & 1,341,724 & 58,276 \\
+    System-owned marker creation & 1,306,464 & 1,344,057 & 55,943 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The local production matrix also admitted only the intended feature set and
+rejected every union with the workspace's insecure diagnostic and test
+features.  It accepted
+the mined proof on tags 59 and 65, rejected a separately committed unmined
+proof, and submitted corrupted-proof transactions to check rollback.  Both
+marker paths produced the expected pool and nullifier images; a duplicate was
+rejected without a second mutation.  A two-signer race on the canonical
+System-owned marker path produced exactly one commit.  On each path a second
+pool was initialized through the real tag~63 instruction with a different
+domain tag; running the valid mined proof against it landed as a failure
+with exactly the deployment-domain mismatch error and changed no account.
+Successful tag~65 runs closed the proof account and reconciled its complete
+lamport refund.
+
+\subsection{Mainnet-beta method}
+\label{sec:evaluation-mainnet-method}
+
+The mainnet run used the Solana genesis hash
+\begin{center}
+  \small\ttfamily
+  5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d.
+\end{center}
+A read-only finalized snapshot first required the disposable Program,
+ProgramData, pool, and nullifier addresses to be absent.  The executor then
+deployed the exact release binary under program
+\begin{center}
+  \small\ttfamily
+  GQPNqfYF17Nj2dGsf6Q2AtiouyM67YxFZPh9LxBk2Ye3
+\end{center}
+with loader-derived ProgramData address
+\begin{center}
+  \small\ttfamily
+  GoXXs2juAjmpvcsX7iLdHsGJCwBwB3HHQwvYyfV3RuU.
+\end{center}
+The finalized deployment transaction was recorded at slot 433,219,270.  The
+executor checked the deployed code hash, exact maximum data length, loader
+ownership, Program--ProgramData linkage, and the dedicated upgrade authority
+before application setup, immediately before verification simulation, and
+after verification finality.
+
+Application setup comprised \ProfileMainnetSetupTransactions{} transactions:
+pool creation and initialization, combined proof-account creation and tag~0
+initialization, \ProfileUploadTransactions{} 960-byte-or-smaller upload
+transactions, and tag~62 finalization.  Pool initialization stored the
+deployment domain
+\nolinkurl{ba43feb01d7d7f5ee3f57a6481b202066c83c6c3e76020a619c1611abbd08c8f},
+the SHA-256 of the domain separator, the runtime program identity, and the
+cluster tag.  Uploads were submitted in five finality windows of at most 16
+transactions.  The complete 65,447-byte proof account image was compared with
+the expected image before sealing.  Simulated
+post-finalization upload and second-finalization attempts were rejected.
+Program deployment and these application-setup transactions are not part of
+the one-transaction verification claim.
+
+The executor constructed one tag~65 transaction with a fresh blockhash,
+simulated the exact signed bytes with signature verification and without
+blockhash replacement, and submitted those same bytes.  It allowed no changed
+transaction after signing and used no identical-wire retry.  Finalized
+account images, transaction metadata, program continuity, and the program-log
+proof digest were checked before the run was recorded as successful.
+
+\subsection{Finalized mainnet-beta verification transition}
+\label{sec:evaluation-mainnet-result}
+
+The tag~65 transaction finalized at slot \ProfileMainnetSlot{} on 16 July
+2026 at 06:26:33 UTC.  Its signature is
+\begin{center}
+  \scriptsize\ttfamily
+  \href{https://explorer.solana.com/tx/3G1voggszvDMGi5PbGM1kuEMYKvh2TNMbH6hHHwndUdRQJNT7ehRFpQpksxLnx5tp2xkS5jGi359rVXk42sRPFcv?cluster=mainnet-beta}{3G1voggszvDMGi5PbGM1kuEMYKvh2TNMbH6hHHwndUdRQJNT7ehRFpQpksxLnx5tp2xkS5jGi359rVXk42sRPFcv}.
+\end{center}
+The signed wire had SHA-256
+\nolinkurl{bdb3ff5446ef45332214e990f18d7c5f77423088c1872b88784bc7592c20070e};
+its message had SHA-256
+\nolinkurl{cbd3f8e6c8d70a58a1ff67bd1c0d3d21c512c6da9e39d056949a36a039ecccc1}.
+Simulation and the finalized record both reported
+\ProfileMainnetComputeUnits{} CU.  This is 96.0002\% of the requested limit
+and leaves \ProfileMainnetComputeHeadroom{} CU.  The transaction fee was
+10,000 lamports and the metadata reported no error.
+
+The program emitted the domain-separated proof-digest log
+\texttt{aspis-proof-sha256-v1}.  Decoding its value gives exactly the released
+proof's SHA-256,
+\nolinkurl{32eb419e0c5c3ef4fa2db0d32579e88f1207547d8fb010279efeb6c05981b529};
+the executor required this equality in both simulation and finalized logs.  The pool at
+\nolinkurl{3ZRYarQZcWJQgzNwLo1Eo7PDmier3rbW41L8ccAddCvb} advanced from sequence
+zero to one and its data hash changed from
+\nolinkurl{f1a5f7ce79a5d9b88360f0c12d23d2b1bfb18e7d07491e7101eae5a51d8530ea}
+to
+\nolinkurl{f123ccd4f7901c1109c696d9882c5c39e481db749ad37cc0494cd3e617a4e2bf}.
+The previously absent program-derived nullifier marker
+\nolinkurl{CFJ5fYPSi4Qn6okBCZS3tXFMw7Lsz4Jy9vEAAGU5kfSU} was created with the
+expected 72-byte image.
+
+The proof account held \ProfileProofRentLamports{} lamports immediately before
+the transition and zero afterward.  The payer increased by the full proof
+balance, less the 1,392,000 lamports used to fund the new nullifier and the
+10,000-lamport transaction fee.  The evidence reconciles this equation from
+the finalized pre- and post-balances.  Proof verification, proof-account
+refund, nullifier creation, and pool mutation therefore occurred in the same
+transaction; none of the preceding setup transactions is included in that
+statement.
+
+After finality, a duplicate-spend simulation used a separately created and
+sealed replay-probe account.  It returned the exact nullifier-already-spent
+error and left the pool, nullifier, and replay-probe images unchanged.  The
+probe was then closed with tag~64 and its 1,176,240-lamport balance was
+refunded.  These replay-probe transactions are post-transition tests, not part
+of the verification transaction.
+
+\subsection{Resource recovery and cost accounting}
+\label{sec:evaluation-cleanup}
+
+The deployment was deliberately disposable.  After the execution evidence
+had been made read-only, a separate loader-v3 close transaction finalized at
+slot 433,220,251.  It removed ProgramData and refunded
+\ProfileProgramDataRefundLamports{} lamports; the exact refund equation and
+10,000-lamport fee were reconciled from the landed transaction.  The small
+loader Program account, pool, and nullifier marker remained.  Closing
+ProgramData disabled the disposable deployment after the measured
+verification; it did not alter the already finalized transaction record.
+
+A later transfer moved the remaining payer balance out in a separate
+finalized transaction, leaving a zero payer balance; this treasury cleanup is
+not a protocol result and its destination is outside the scope of the
+evaluation.  Of the amount that funded the payer, 0.0037584 SOL was retained
+on-chain as rent in the Program, pool, and nullifier accounts, and the
+remainder covered aggregate payer transaction fees across deployment and every
+payer-funded setup and cleanup transaction.  These figures exclude the inbound
+funding transaction fee and are not the fee of the single verification
+transition, which was 10,000 lamports.
+
+\subsection{Independent reconciliation and reproducibility}
+\label{sec:evaluation-reproduction}
+
+The source snapshot, frozen publication bundle, and paper are available under
+the immutable tag
+\href{https://github.com/DJBarker87/zk/tree/aspis-spend-q18-g37-mainnet-v1}{\texttt{spend-q18-g37-mainnet-v1}}.
+From that checkout, the bundle's offline verifier is
+\path{release/aspis-spend-q18-g37-mainnet-v1/verify.sh}; it authenticates every
+bundled object and checks the certificate lineage, proof and statement
+identities, deployed ProgramData image, finalized transaction observations,
+and cost equations.
+
+The public reconciliation file
+\path{results/spend/spend_mainnet_independent_rpc_reconciliation.json}
+has SHA-256
+\nolinkurl{dca6e0070c4d2ac0406cab2a45c0c5c768315920d81ff63b623830744243beaf}.
+It records the sanitized \texttt{getTransaction} observations from the official
+Solana mainnet endpoint and an independent PublicNode endpoint.  Both report
+the same mainnet genesis, signature, slot, block time, error status, fee,
+compute consumption, balances, and log digest for the verification
+transaction.  Both also agree on the deployment and ProgramData-close records,
+and on the post-close account state in which the ProgramData account is absent
+and the Program account remains.  Queries for the verification signature on
+official devnet and testnet returned null, which disambiguates the cluster.
+This machine-readable reconciliation, rather than an explorer rendering, is the
+source for the network claims in this section.
+
+The archival reproducer
+\path{tools/reconstruct_spend_mainnet_sbf.py} independently obtains the
+same finalized 1,072-signature buffer history and raw transaction bodies from
+both providers.  It binds each of 1,070 loader writes to the pinned buffer and
+authority and reconstructs all 924,344 SBF bytes without gaps or overlaps.
+The recovered SHA-256 is
+\nolinkurl{e289faf85fe4773880794d5d4356461bb9cb94077b68711f99348efe19707d7e},
+equal to the SBF frozen by that run's release certificate.  Applying the loader-v3 ProgramData header gives
+\nolinkurl{708c5e5e171942b7b93df4188a564681fe49e476902014e634734b04ad8ade83},
+equal to the pre-close account-data digest.  The same replay checks the
+deployment identities and decodes the landed 169-byte tag-65 instruction data
+(the 137-byte core payload with a pinned 32-byte deployment-domain suffix),
+account order, proof-digest log, and refund equation.  Its frozen output is
+\path{results/spend/spend_mainnet_sbf_and_instruction_reconstruction.json}.
+
+Every published object, the release certificate, the immutable execution and
+cleanup receipts, and the independent reconstruction and reconciliation, is
+pinned by the bundle's \path{manifest.json} and \path{SHA256SUMS}.  The
+reconciliation and the receipts record all principal signatures, the rent
+refunds, and the final cost equations, and none contains key material.
+
+The release certificate can be reevaluated from the repository root with:
+\begin{verbatim}
+NO_DNA=1 cargo run -q -p aspis-prover --example \
+  spend_soundness_epro_ledger -- --calculation-only
+NO_DNA=1 cargo run --release -p aspis-xtask -- \
+  spend-release
+\end{verbatim}
+The release command rebuilds the manifest-default SBF before comparing it
+with the production-only binary and evaluating all 37 gates.  Reproduction
+requires the proof and statement bytes; their hashes are identifiers, not
+substitutes.  The evaluator records its current generation time, so a later
+reevaluation reproduces the substantive fields and gate outcomes but not the
+frozen certificate's byte identity or SHA-256.
