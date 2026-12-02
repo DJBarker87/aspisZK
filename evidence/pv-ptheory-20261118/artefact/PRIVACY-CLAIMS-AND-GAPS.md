@@ -18,7 +18,7 @@ The statement is for one spend and is the theorem `privacy_one_spend_final_eps`.
 
 ## 2. What is machine-checked
 
-All of the following compile from the sources on this branch in the unified build (`artefact/build/unified/RESULT.md`), in Lean 4.36.0-rc2. The build was first run on 26 November; the check against a real payment was added to it on 30 November and the simulation results on 1 December, and the build record lists each addition with its date. All of them and depend on Lean's three standard axioms only, except the code-attached results, which also name the standard-library functions they take as given.
+All of the following compile from the sources on this branch in the unified build (`artefact/build/unified/RESULT.md`), in Lean 4.36.0-rc2. The build was first run on 26 November; the check against a real payment was added to it on 30 November and the simulation results on 1 December, and the build record lists each addition with its date. All of them depend on Lean's three standard axioms only, except the code-attached results, which also name the standard-library functions they take as given.
 
 | Result | What it says | Theorem |
 |---|---|---|
