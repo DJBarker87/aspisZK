@@ -1814,7 +1814,8 @@ and redirect resistance of observed proofs remains NOT ESTABLISHED.
     most 1,437 addresses (transcript, opened leaves, the inner nodes on the opened paths, and the head). In the
     many-call interface of this game (`install`, HonestCallProgrammed.lean) a point is defined only at an address
     that was not read or defined before; otherwise a collision is recorded and nothing is overwritten. A repeat of
-    a call's own earlier definition with the same answer is not a collision.
+    a call's own earlier definition with the same answer is not a collision. (This last sentence is wrong of the interface as
+    written and is corrected in 12.12 C1.)
 
 This describes the simulator the privacy theorems use (`V1Close.simLaw`; see 12.9 A1). Clauses (b) and (c) of S2+
 were stated for the leaf-only interpreter. They are not known to hold for `simLaw`, and the owner's decision does
@@ -1889,3 +1890,60 @@ Why the auxiliary provider is used: with S itself, an accepted proof for a new s
 that reuses leaf or path material of an observed proof touches a defined oracle point, and no proved bound covers
 that case; with RP_L the same material is an ordinary oracle answer, and the case falls under the soundness theorem.
 Redirect resistance of observed proofs remains NOT ESTABLISHED.
+
+### 12.12 Corrections of fact to 12.9, 12.10 and 12.11 (2 December 2026)
+
+This entry corrects four statements of fact in the three entries of 1 December 2026. The privacy lane's audit of
+2 December 2026 found them; the soundness lead checked each against the sources named below. It changes no
+requirement. The owner's amendment of 12.10 stands as adopted: clause S2+(a) describes the simulator the privacy
+theorems use. Redirect resistance of observed proofs remains NOT ESTABLISHED.
+
+C1. Clause S2+(a) in 12.10 ends: "A repeat of a call's own earlier definition with the same answer is not a
+collision", and cites `install` in HonestCallProgrammed.lean. That sentence is false of `install`.
+- What `install` does: for each point of a patch, in order, `classify` looks the address up. If the address was
+  read before, the outcome is `readBefore`; if it was defined before, by this call or another, the outcome is
+  `patchedBefore`, whatever the answer; only otherwise is the point installed. Nothing is overwritten in either
+  case, as the clause says. But a repeat with the same answer is recorded as `patchedBefore`, and the event
+  `ProgrammingBad` counts it: `duplicate_install` and `duplicate_old_bad` in ProgrammedDuplicateRegression.lean
+  prove this for the patch [(q,a),(q,a)].
+- What the sentence is true of: the canonical execution, in which the duplicates inside each patch list are erased
+  before the list is installed (`coalesce` in ProgrammedCoalesceTransport.lean; `duplicate_coalesced_good` for the
+  same example). `coalesce_run` proves that this changes nothing a participant sees: the result, the log of
+  ordinary entries (`entries`, which leaves the collision records out) and the final oracle state are equal, for
+  every oracle and every start state, with no premise. It does not say the collision records are equal; they are
+  not.
+- What neither covers: a repeat of the same address in two different patches (two calls, or one call that programs
+  twice). `coalesce` erases duplicates inside one patch list only. Such a repeat is recorded as `patchedBefore` in
+  both executions.
+The sentence should read: "In the canonical execution, where duplicates inside one patch list are erased before it
+is installed, a repeat of the same point inside one patch is not recorded as a collision; the canonical execution
+has the same result, ordinary log and final oracle state as the execution as written." The simulator of the privacy
+theorems does repeat addresses inside one patch (the 66 opened leaves appear twice in its replay log: 12.9 A1), so
+statements about its collision events are statements about the canonical execution.
+
+C2. 12.9 A1 and 12.11 say that `V1Close.simLaw` "reads the shared oracle at one address" and "returns a patch".
+`simLaw` (V1Simulator.lean) is a law: a rational number, the mass of an event given the call's coins and the
+answer at the public anchor. It asks nothing and installs nothing. The object that runs is the adapter
+(`simulateP` in PublicSimAdapter.lean): one read of the shared oracle at the call's public bytes, then a reply and
+a patch computed from the answer. `adapter_reply_patch_law` proves that the law of the adapter's reply and patch is
+`simLaw`. Read every sentence of 12.9 to 12.11 that has `simLaw` reading or returning something as a sentence about
+the adapter, whose law is `simLaw`. The simulator S of this contract is that adapter.
+
+C3. 12.9 A1 says "The log has 1,437 entries (proved)". That is the length of the replay log of a call that
+publishes a proof. On a refusal or a terminal error the log is empty (`outputReads62` in
+AspisPrivacyCertificate62b.lean returns the empty list in both cases), and so is the patch. The statement for
+every call is "at most 1,437", which is what clause (a) says.
+
+C4. 12.10 says clause (b)'s bound of 66 defined points per call "cannot hold together with the new (a), which
+allows up to 1,437". As worded that is not a contradiction: both are upper bounds. The mismatch is this. Clause (b)
+was written for an interpreter that defines the oracle at opened leaves only, at most 66 per call. The simulator
+that clause (a) now describes defines the oracle at every address of its replay log, and on a published proof that
+is more than 66 addresses (the transcript alone is 115). So (b) is false of the simulator (a) describes. The rest
+of that paragraph stands: (b) and (c) are not covered by the owner's decision, and restating or removing them is a
+change to put to the owner.
+
+Sources: ProgrammedDuplicateRegression.lean, ProgrammedCoalesceTransport.lean and PublicSimAdapter.lean under
+evidence/ms-embed-20261130/lean/, and HonestCallProgrammed.lean (`classify`, `install`, `entries`) under
+evidence/manyspend2-20261130/lean/, as on the archive branch wip/privacy/pv-ms-embed at commit 9475023164f;
+V1Simulator.lean (evidence/v1close-20261130/lean/) and AspisPrivacyCertificate62b.lean (lean/) as on the published
+main branch. The privacy lead checked the four corrections against the same sources.
