@@ -1,0 +1,19 @@
+module	file	declaration	classification	old_text	proposed_new_text	effect	bound_number_effect
+QPCNative	lean/QPCNative.lean	quickNativeG063	allowed-layout-restatement	(x : Space ↥(AD57 s0 store) State PC50 28427056)	(x : Space ↥(AD57 s0 store) State PC50 28423216)	N_call follows the exact 42690-position tape; 3840 fewer oracle-read positions. Proof script unchanged.	No displayed advantage coefficient changes; the finite experiment carrier has the new exact size.
+QPCNative	lean/QPCNative.lean	quick_native_law_eq	allowed-layout-restatement	(weight : Space ↥(AD57 s0 store) State PC50 28427056 → ℚ)	(weight : Space ↥(AD57 s0 store) State PC50 28423216 → ℚ)	N_call follows the exact 42690-position tape; 3840 fewer oracle-read positions. Proof script unchanged.	No displayed advantage coefficient changes; the finite experiment carrier has the new exact size.
+QPCCorollary	lean/QPCCorollary.lean	privacy_one_spend_final_quick	allowed-layout-restatement	(N := 28427056)	(N := 28423216)	N_call in weightK51 follows the carried native experiment; all theorem hypotheses and proof text retained.	The printed bound Q1/2^186 + (Q2+1256)/2^159 + 1/2^108 + 1/2^200 + 56/2^190 is retained.
+GuardChartPivotTie	guard-s7/lean/GuardChartPivotTie.lean	eligibleCopy	substantive-support	"def eligibleCopy (r l : ℕ) : Prop :=
+  if r < 912 then 13 ≤ r % 16
+  else if r < 1008 then r % 4 = 0 ∨ r % 4 = 3 ∨ (r % 4 = 1 ∧ 8 < l)
+  else let t := r-1008
+       ¬ (((t<6 ∨ t=8 ∨ t=12 ∨ t=14) ∧ l≤10) ∨
+          (t=6 ∧ l<3) ∨ (t=7 ∧ l<2) ∨ (t=9 ∧ l≤10) ∨ (t=10 ∧ l<10))"	"def eligibleCopy (r l : ℕ) : Prop :=
+  ¬ ((r = 1014 ∧ 3 ≤ l ∧ l < 13) ∨ (r = 1015 ∧ 2 ≤ l ∧ l < 16) ∨
+     (r = 1018 ∧ 10 ≤ l ∧ l < 16)) ∧
+  (if r < 912 then 13 ≤ r % 16
+  else if r < 1008 then r % 4 = 0 ∨ r % 4 = 3 ∨ (r % 4 = 1 ∧ 8 < l)
+  else let t := r-1008
+       ¬ (((t<6 ∨ t=8 ∨ t=12 ∨ t=14) ∧ l≤10) ∨
+          (t=6 ∧ l<3) ∨ (t=7 ∧ l<2) ∨ (t=9 ∧ l≤10) ∨ (t=10 ∧ l<10)))"	Exclude rows/lanes (1014,3..12), (1015,2..15), (1018,10..15): 30 cells; retain Nat extension for the generic helper.	No new refusal-probability estimate; no claim that the old guard predicate is unchanged.
+GuardChartPivotTie	guard-s7/lean/GuardChartPivotTie.lean	eligibleCopy_agrees_stage5	bounded-agreement	No corresponding theorem in the published selection.	"theorem eligibleCopy_agrees_stage5 (r l : ℕ) (hr : r < 1024) (hl : l < 16) :
+    eligibleCopy r l ↔ PTOP.TraceLinkP.eligible r l"	New bridge to TraceLinkP.eligible only when r < 1024 and l < 16. No unbounded identification asserted.	None; symbolic predicate agreement, no rank evaluation.

@@ -45,7 +45,9 @@ def Statement38 : Prop :=
     plan.instruction.program_id = token ∧
     plan.source = (a (L.token + 1)).key ∧ plan.mint = (a L.token).key ∧
     plan.vault = (a (L.token + 3)).key ∧ plan.authority = (a (L.token + 2)).key ∧
-    plan.amount.val = inputs.amount.val ∧
+    (∃ unit : U64,
+        vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧
+        plan.amount.val = inputs.amount.val * unit.val) ∧
     TransferChecked10 token (a (L.token + 1)).key (a L.token).key (a (L.token + 3)).key
       (a (L.token + 2)).key plan.amount plan.decimals = .ok plan.instruction ∧
     scopedReceipts16 token [] root = [(plan.instruction,[pool])] ∧

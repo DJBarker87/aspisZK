@@ -1,0 +1,193 @@
+PTOP.GuardModel.source_issued_guards_imply_specPassT (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
+  (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31) (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE)
+  (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7)
+  (lineNode : ℕ → FieldInstance54.M31)
+  (NodeEmbedding :
+    ∀ (n : ℕ),
+      (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch).node n =
+        (algebraMap FieldInstance54.M31 FieldInstance54.WideE) (lineNode n))
+  (Geometry :
+    PTOP.SpecAttemptPivot.geo (PTOP.GuardModel.physicalRow 0)
+      (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (GeometryBase :
+    PTOP.TypedSpecPivot.geoBase PTOP.GuardModel.qmBase (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (Embedding : g.embedding = algebraMap FieldInstance54.QM31 FieldInstance54.WideE)
+  (LastInactive : PTOP.GuardModel.inactive (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch) 1023)
+  (passedTrace : PTOP.GuardModel.traceGuard (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (passedGuard4 : PTOP.GuardModel.guard4Fixed (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch)) :
+  PTOP.TypedSpecPivot.specPassT (PTOP.GuardModel.physicalRow 0) PTOP.GuardModel.qmBase
+    (PTOP.ConcreteSources.aSource PTOP.GuardModel.qmBase 10)
+    (PTOP.ConcreteSources2Pivot.bSource2 (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)
+      PTOP.GuardModel.qmBase
+      (PTOP.TraceModelP.elig (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g))
+      (PTOP.TraceModelP.depR (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)))
+    (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch) ⋯
+'PTOP.GuardModel.source_issued_guards_imply_specPassT' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.source_issued_guards_NonDegenerate_imply_specPassT
+  (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges) (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31)
+  (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE) (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7)
+  (lineNode : ℕ → FieldInstance54.M31)
+  (NodeEmbedding :
+    ∀ (n : ℕ),
+      (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch).node n =
+        (algebraMap FieldInstance54.M31 FieldInstance54.WideE) (lineNode n))
+  (Geometry :
+    PTOP.SpecAttemptPivot.geo (PTOP.GuardModel.physicalRow 0)
+      (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (GeometryBase :
+    PTOP.TypedSpecPivot.geoBase PTOP.GuardModel.qmBase (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (Embedding : g.embedding = algebraMap FieldInstance54.QM31 FieldInstance54.WideE)
+  (LastInactive : PTOP.GuardModel.inactive (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch) 1023)
+  (_nondegenerate : PTOP.GuardModel.NonDegenerate (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (passedTrace : PTOP.GuardModel.traceGuard (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (passedGuard4 : PTOP.GuardModel.guard4Fixed (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch)) :
+  PTOP.TypedSpecPivot.specPassT (PTOP.GuardModel.physicalRow 0) PTOP.GuardModel.qmBase
+    (PTOP.ConcreteSources.aSource PTOP.GuardModel.qmBase 10)
+    (PTOP.ConcreteSources2Pivot.bSource2 (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)
+      PTOP.GuardModel.qmBase
+      (PTOP.TraceModelP.elig (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g))
+      (PTOP.TraceModelP.depR (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)))
+    (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch) ⋯
+'PTOP.GuardModel.source_issued_guards_NonDegenerate_imply_specPassT' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+PTOP.GuardModel.source_issued_endGuard (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
+  (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31) (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE)
+  (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7)
+  (lineNode : ℕ → FieldInstance54.M31)
+  (AddedNodeEmbedding :
+    ∀ (n : ℕ),
+      (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch).node n =
+        (algebraMap FieldInstance54.M31 FieldInstance54.WideE) (lineNode n))
+  (AddedGeometry :
+    PTOP.SpecAttemptPivot.geo (PTOP.GuardModel.physicalRow 0)
+      (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (AddedGeometryBase :
+    PTOP.TypedSpecPivot.geoBase PTOP.GuardModel.qmBase (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (AddedEmbedding : g.embedding = algebraMap FieldInstance54.QM31 FieldInstance54.WideE)
+  (passed : PTOP.GuardModel.guard4Fixed (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch)) :
+  PTOP.EndRecord.endGuard
+    (PTOP.SpecAttemptPivot.sE (PTOP.GuardModel.physicalRow 0) (PTOP.ConcreteSources.aSource PTOP.GuardModel.qmBase 10)
+      (PTOP.GuardModel.installSourceLayout (PTOP.ComposeArithmetic22P.challengeOf22 g rep ext queryPoint foldPoint ch)))
+    (PTOP.SpecAttemptPivot.sL (PTOP.GuardModel.physicalRow 0) (PTOP.ConcreteSources.aSource PTOP.GuardModel.qmBase 10)
+      (PTOP.GuardModel.installSourceLayout (PTOP.ComposeArithmetic22P.challengeOf22 g rep ext queryPoint foldPoint ch)))
+    (PTOP.TypedSpecPivot.VPT (PTOP.GuardModel.physicalRow 0) PTOP.GuardModel.qmBase
+      (PTOP.GuardModel.installSourceLayout (PTOP.ComposeArithmetic22P.challengeOf22 g rep ext queryPoint foldPoint ch)))
+'PTOP.GuardModel.source_issued_endGuard' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.source_issued_early_onto (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
+  (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31) (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE)
+  (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7)
+  (lineNode : ℕ → FieldInstance54.M31)
+  (AddedNodeEmbedding :
+    ∀ (n : ℕ),
+      (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch).node n =
+        (algebraMap FieldInstance54.M31 FieldInstance54.WideE) (lineNode n))
+  (AddedGeometry :
+    PTOP.SpecAttemptPivot.geo (PTOP.GuardModel.physicalRow 0)
+      (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (AddedGeometryBase :
+    PTOP.TypedSpecPivot.geoBase PTOP.GuardModel.qmBase (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (AddedEmbedding : g.embedding = algebraMap FieldInstance54.QM31 FieldInstance54.WideE)
+  (passed : PTOP.GuardModel.guard4Fixed (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch)) :
+  Function.Surjective
+    ⇑(PTOP.SpecAttemptPivot.sE (PTOP.GuardModel.physicalRow 0) (PTOP.ConcreteSources.aSource PTOP.GuardModel.qmBase 10)
+        (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+'PTOP.GuardModel.source_issued_early_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.source_issued_trace_onto (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
+  (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31) (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE)
+  (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7)
+  (terminalShape :
+    PTOP.TraceReadsP.TerminalShape (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g))
+  (Code : Finset (Fin 10 → Bool))
+  (hfacts :
+    PTOP.ComposeFinal53.FamilyInactiveFacts (PTOP.GuardModel.physicalRow 0)
+      (PTOP.GuardModel.installSourceLayout g).inactive Code)
+  (geometry : PTOP.ComposeFinal52P.GeoPoint52 (PTOP.GuardModel.installSourceLayout g) PTOP.GuardModel.qmBase queryPoint)
+  (hq : ∀ q ∈ ch.queries, q < 2 ^ 18)
+  (passedTrace : PTOP.GuardModel.traceGuard (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch))
+  (passedGuard4 : PTOP.GuardModel.guard4Fixed (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch)) :
+  Function.Surjective
+    ⇑(PTOP.TypedSpecPivot.sMT (PTOP.GuardModel.physicalRow 0) PTOP.GuardModel.qmBase
+        (PTOP.ConcreteSources2Pivot.bSource2 (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)
+          PTOP.GuardModel.qmBase
+          (PTOP.TraceModelP.elig (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g))
+          (PTOP.TraceModelP.depR (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)))
+        (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch) ⋯)
+'PTOP.GuardModel.source_issued_trace_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.public_geometryBase (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
+  (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31) (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE)
+  (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7)
+  (geometry : PTOP.ComposeFinal52P.GeoPoint52 (PTOP.GuardModel.installSourceLayout g) PTOP.GuardModel.qmBase queryPoint)
+  (hq : ∀ q ∈ ch.queries, q < 2 ^ 18) :
+  PTOP.TypedSpecPivot.geoBase PTOP.GuardModel.qmBase (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch)
+'PTOP.GuardModel.public_geometryBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.public_lastInactive (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
+  (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31) (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE)
+  (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7)
+  (terminalShape :
+    PTOP.TraceReadsP.TerminalShape (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)) :
+  PTOP.GuardModel.inactive (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch) 1023
+'PTOP.GuardModel.public_lastInactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.public_pivotExcluded (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
+  (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31) (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE)
+  (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7)
+  (Code : Finset (Fin 10 → Bool))
+  (hfacts :
+    PTOP.ComposeFinal53.FamilyInactiveFacts (PTOP.GuardModel.physicalRow 0)
+      (PTOP.GuardModel.installSourceLayout g).inactive Code) :
+  PTOP.GuardModel.physicalRow 0 ∉ (PTOP.GuardModel.sourceIssued g rep ext queryPoint foldPoint ch).inactive
+'PTOP.GuardModel.public_pivotExcluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.offBase_not_NodeEmbedding (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
+  (rep : PVSim.Causal.Q4 ≃ FieldInstance54.QM31) (ext : PVSim.Causal.E5 ≃ FieldInstance54.WideE)
+  (queryPoint : ℕ → FieldInstance54.QM31 × FieldInstance54.QM31)
+  (foldPoint : ℕ → FieldInstance54.WideE × FieldInstance54.WideE) (ch : PVSim.Causal.PublicChallenges7) :
+  ¬∃ lineNode,
+      ∀ (n : ℕ),
+        (PTOP.GuardModel.sourceIssued (PTOP.GuardModel.offBaseNodes g) rep ext queryPoint foldPoint ch).node n =
+          (algebraMap FieldInstance54.M31 FieldInstance54.WideE) (lineNode n)
+'PTOP.GuardModel.offBase_not_NodeEmbedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidateIssued :
+  PTOP.SpecAttempt.Public FieldInstance54.QM31 FieldInstance54.WideE
+    (PTOP.ComposeArithmetic22P.SemanticChallenges22 FieldInstance54.QM31) 10 64 22
+'PTOP.GuardModel.candidateIssued' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidate_padding_layout (j : Fin 94) :
+  PTOP.GuardModel.paddingRows j ≠ 0 ∧
+    PTOP.GuardModel.inactive PTOP.GuardModel.candidateIssued (PTOP.GuardModel.paddingRows j)
+'PTOP.GuardModel.candidate_padding_layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidate_G4a_layout (j : Fin 94) :
+  (PTOP.GuardModel.matricesFixed PTOP.GuardModel.candidateIssued).paddingRows j ≠ 0 ∧
+    (PTOP.GuardModel.matricesFixed PTOP.GuardModel.candidateIssued).inactive
+        ((PTOP.GuardModel.matricesFixed PTOP.GuardModel.candidateIssued).paddingRows j) =
+      true
+'PTOP.GuardModel.candidate_G4a_layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidate_public_hypotheses :
+  (∀ (n : ℕ),
+      PTOP.GuardModel.candidateIssued.node n =
+        (algebraMap FieldInstance54.M31 FieldInstance54.WideE) (PTOP.GuardModel.candidateLineNode n)) ∧
+    PTOP.SpecAttemptPivot.geo (PTOP.GuardModel.physicalRow 0) PTOP.GuardModel.candidateIssued ∧
+      PTOP.TypedSpecPivot.geoBase PTOP.GuardModel.qmBase PTOP.GuardModel.candidateIssued ∧
+        PTOP.GuardModel.candidateTemplate.embedding = algebraMap FieldInstance54.QM31 FieldInstance54.WideE ∧
+          PTOP.GuardModel.inactive PTOP.GuardModel.candidateIssued 1023
+'PTOP.GuardModel.candidate_public_hypotheses' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidate_NonDegenerate : PTOP.GuardModel.NonDegenerate PTOP.GuardModel.candidateIssued
+'PTOP.GuardModel.candidate_NonDegenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidate_G4c : PTOP.EndLink.G4c (PTOP.GuardModel.matricesFixed PTOP.GuardModel.candidateIssued)
+'PTOP.GuardModel.candidate_G4c' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidate_chart0 :
+  PTOP.EndLink.scheduledChart fun d => PTOP.GuardModel.interpolation PTOP.GuardModel.candidateIssued 0 ↑d
+'PTOP.GuardModel.candidate_chart0' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidate_chart1 :
+  PTOP.EndLink.scheduledChart fun d => PTOP.GuardModel.interpolation PTOP.GuardModel.candidateIssued 1 ↑d
+'PTOP.GuardModel.candidate_chart1' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardModel.candidate_both_charts :
+  PTOP.EndLink.scheduledChart ((PTOP.GuardModel.matricesFixed PTOP.GuardModel.candidateIssued).interpolation 0) ∧
+    PTOP.EndLink.scheduledChart ((PTOP.GuardModel.matricesFixed PTOP.GuardModel.candidateIssued).interpolation 1)
+'PTOP.GuardModel.candidate_both_charts' depends on axioms: [propext, Classical.choice, Quot.sound]

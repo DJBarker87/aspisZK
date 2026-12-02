@@ -1,0 +1,6 @@
+V1Close.dataOracleEquiv {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E] {pivot : Fin 10 → Bool}
+  (P : PublicProtocol pivot F E) (v : PublicView) (hv : v.variant = 2) (data : ℕ → AttemptData)
+  (hav : ∀ (k : ℕ), (data k).available = v.walletLocal.available k) :
+  AU (dataFamily P v data) ≃ₑ PublicOracleAddress P v
+'V1Close.dataOracleEquiv_value' depends on axioms: [propext, choice, Quot.sound]
+'V1Close.dataOracleEquiv_symm_value' depends on axioms: [propext, choice, Quot.sound]

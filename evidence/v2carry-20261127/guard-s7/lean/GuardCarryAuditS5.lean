@@ -1,0 +1,26 @@
+import GuardModelInstance
+import GuardModelPublicTrace
+import GuardModelPhysicalRank
+import GuardModelEarlyLiteralBounds
+import GuardSufficiencyResidualQuotient
+import LaneAcceptEquality
+import GuardRankFiguresS5
+
+-- Fully qualified audit, without open directives.
+#check PTOP.GuardModel.source_issued_guards_imply_specPassT
+#print PTOP.GuardModel.source_issued_guards_imply_specPassT
+#print axioms PTOP.GuardModel.source_issued_guards_imply_specPassT
+#print axioms PTOP.GuardModel.source_issued_trace_onto
+#print axioms PTOP.GuardModel.source_issued_early_onto
+#print axioms PTOP.GuardModel.source_issued_endGuard
+#print axioms PTOP.GuardModel.fixed_physical_lower2824
+#print axioms PTOP.GuardModel.early_coordinate_onto_from_source_bounds
+#print axioms PTOP.GuardSufficiencyResidualQuotient.guard4_compensated_rank1080
+#print axioms PTOP.GuardSufficiencyResidualQuotient.quotient_dimension4
+#print axioms PTOP.GuardSufficiencyEquationResidual.equation_kernel_upper
+#print axioms PTOP.GuardSufficiencyResidualReduction.rank_exchange
+#print axioms PTOP.GuardModel.trace_guard_rank
+#check PTOP.GuardChartPivot.lane_accept_iff_rank_eq
+#print axioms PTOP.GuardChartPivot.lane_accept_iff_rank_eq
+#print axioms PTOP.GuardChartPivot.early_guard_of_full_guard
+#print axioms PTOP.GuardCarryS5.dimension_arithmetic

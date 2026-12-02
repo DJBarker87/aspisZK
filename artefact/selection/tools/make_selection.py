@@ -21,7 +21,7 @@ Rules (agreed by the soundness and privacy leads, 25 November 2026):
 A module with two different sources inside one rule class is written with rule
 'conflict' and every candidate, for the leads to settle.
 """
-import json, subprocess, sys, collections
+import json, subprocess, sys, collections, hashlib
 
 SOUND_REV = "50f402a1c5e"
 SOUND_DIR = "docs/research/future-version/refine/manifest-soundness"
@@ -67,6 +67,35 @@ RELOCATED = {
 def show(rev, path):
     return subprocess.run(["git", "show", f"{rev}:{path}"], check=True, capture_output=True, text=True).stdout
 
+
+# ---- Relayer landing of 1 December 2026 (codex/landing-20261201) -------------------------------------------
+# Three lanes' manifests at their exact revisions, plus the stage-8 emissions. Where a lane module has the name
+# of a selected module, the lane's bytes replace it. Every replaced or new source is resolved to a revision at
+# which `git show rev:path` has the manifest's sha256 (RESOLVE below); a row that cannot be resolved stops the run.
+BASE_REV = "9773b104dc7"                       # artefact/aspis-20261124, the published selection's branch
+LAND_SOUND = ("6af2f8d9632", SOUND_DIR + "/x24-relayer-verifier-refinement-resolution.json", "x24-relayer-verifier-refinement")
+LAND_PRIV = ("b369aef260b", "evidence/v2carry-20261127/MANIFEST-ADD-V2-66.tsv", "v2carry")
+LAND_FUND = ("f1395f6f6ed", "evidence/fund-v3-20261201/MANIFEST-ADD-V3.tsv", "fund-v3")
+FUND_EXTRA_REVS = ("4f3e98f8243", "d039dc00f86", "6af2f8d9632", "e56c8f396a8")
+PIN = "e56c8f396a8"                            # stage-8 relayer pin: the only source of emitted modules
+PIN_DIR = {"AspisX1": "verifier", "AspisX2": "pool", "ProverAspis": "client-default"}
+LAND_PREFIX = "artefact/sources/landing-20261201/"
+RESOLVE_CACHE = {}
+def blob(rev, path):
+    r = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+def resolve(path, sha, revs):
+    """First revision in revs whose blob at path has sha256 sha (full revision returned)."""
+    for rev in revs:
+        key = (rev, path)
+        if key not in RESOLVE_CACHE:
+            b = blob(rev, path)
+            RESOLVE_CACHE[key] = None if b is None else hashlib.sha256(b).hexdigest()
+        if RESOLVE_CACHE[key] == sha:
+            return subprocess.run(["git", "rev-parse", rev], capture_output=True, text=True, check=True).stdout.strip()
+    raise SystemExit(f"no revision among {revs} has {path} with sha256 {sha}")
+LANDING_LOG = []            # (module, lane, note)
+
 snd = collections.defaultdict(dict)
 for name in SOUND:
     for e in json.loads(show(SOUND_REV, f"{SOUND_DIR}/{name}-resolution.json"))["modules"]:
@@ -84,6 +113,12 @@ for e in json.loads(show(SOUND_REV, f"{SOUND_DIR}/x20-item-29-resolution.json"))
     if e["module"] in ITEM29:
         assert e["module"] not in snd
         snd[e["module"]][e["sha256"]] = (e["canonical_source_path"], e["commit"], "x20-item-29 (item-29 emission group)")
+# Relayer landing, soundness lane: the x24 closure (roots AspisRRKSC5Final and AspisStage2TransportOCALib) replaces the
+# soundness source of every module it names.
+LAND_SND = {}
+for e in json.loads(show(LAND_SOUND[0], LAND_SOUND[1]))["modules"]:
+    if e.get("canonical_source_path"):
+        LAND_SND[e["module"]] = (e["canonical_source_path"], e["commit"], e["sha256"])
 pv = collections.defaultdict(dict)
 for env, rev, path in PRIV:
     for i, line in enumerate(show(rev, path).splitlines()):
@@ -108,6 +143,7 @@ pv = collections.defaultdict(dict)
 PRIVACY_PICKS = {}
 env_, rev_, paths_ = UNIFY
 unify = collections.defaultdict(dict)
+LAND_V2 = {}
 for path in paths_:
     for i, line in enumerate(show(rev_, path).splitlines()):
         if i == 0:
@@ -116,7 +152,7 @@ for path in paths_:
         unify[c[0]][c[4]] = (c[2], c[3][:11], env_)
 # Retained counterexamples, corrections and probes (privacy lead, 26 November 2026): six modules outside the
 # unified environment's manifests whose imports are all inside them; sources as its DROPPED.tsv records them.
-RETAINED = ("EarlyTraceGuardConverse", "G4aInstanceNote", "SpecToy", "SpecToyPivot", "MaskValidityPivot",
+RETAINED = ("EarlyTraceGuardConverse", "G4aInstanceNote", "SpecToyPivot", "MaskValidityPivot",
             "ProverCompleteness")
 for i, line in enumerate(show(rev_, "evidence/unify-20261125/DROPPED.tsv").splitlines()):
     c = line.split("\t")
@@ -168,6 +204,53 @@ for i, line in enumerate(show(V1[0], V1[1]).splitlines()):
         continue
     c = line.split("\t")
     unify[c[1]][c[3]] = (c[2], V1[0], env_)
+# Relayer landing, privacy lane (v2 carry): 5,988 modules. Its bytes replace the unified environment's source of the
+# same module.
+for i, line in enumerate(show(LAND_PRIV[0], LAND_PRIV[1]).splitlines()):
+    if i == 0:
+        continue
+    c = line.split("\t")
+    unify[c[0]] = {c[4]: (c[2], c[3][:11], LAND_PRIV[2])}
+    LAND_V2[c[0]] = (c[1], c[2], c[3], c[4])
+# 2 December: exact carried manifest rows; do not merge either lane's tip tree.
+LAND_CARRIES = (
+    ("c52c7aa84e6", "evidence/v2carry-20261127/v1-s7/MANIFEST-ADD-V1S7.tsv", "v1-s7"),
+    ("c52c7aa84e6", "evidence/v2carry-20261127/guard-s7/MANIFEST-ADD-GUARD-S7.tsv", "guard-s7"),
+    ("a593f37ca0e", "evidence/v2carry-20261127/MANIFEST-ADD-SAT-S7.tsv", "sat-s7"),
+)
+import csv, io
+for mr, mp, lane in LAND_CARRIES:
+    for c in csv.DictReader(io.StringIO(show(mr, mp)), delimiter="\t"):
+        source_rev = resolve(c["source_path"], c["sha256"], (c["commit"], mr))
+        unify[c["module"]] = {c["sha256"]: (c["source_path"], source_rev, lane)}
+        LANDING_LOG.append((c["module"], "carry-20261202", lane + " manifest " + mp + "@" + mr))
+for mr, mp, mod, lane in (
+    ("4758999a64c", "evidence/v2carry-20261127/lean/QPCClearCorollary.lean", "QPCClearCorollary", "qpc-clear"),
+    *(("331b269a6a2", "evidence/bz-store-20261202/lean/" + m + ".lean", m, "sat-store")
+      for m in ("AspisStoreUniform", "SatStoreInhabited", "SatStoreHeadline")),
+):
+    b = blob(mr, mp)
+    assert b is not None, (mr, mp)
+    unify[mod] = {hashlib.sha256(b).hexdigest(): (mp, mr, lane)}
+    LANDING_LOG.append((mod, "optional-20261202", mp + "@" + mr))
+# Relayer landing, soundness lane: x24 rows replace soundness sources.
+for m, (path, commit, sha) in LAND_SND.items():
+    snd[m] = {sha: (path, commit, LAND_SOUND[2])}
+# Lane disagreement: a module that the privacy v2 manifest and the soundness x24 manifest both name with different
+# bytes (28 modules). Both lanes' environments compiled their own bytes; the privacy bytes are the ones the other
+# privacy modules (and the stage-5 wire widths) were replayed against, so they are selected and the disagreement is
+# listed for the leads (LANDING-DISAGREEMENTS.tsv).
+for m, (rule, path, commit, sha) in LAND_V2.items():
+    if m in LAND_SND and LAND_SND[m][2] != sha:
+        snd[m] = {sha: (path, commit[:11], LAND_PRIV[2])}
+        LANDING_LOG.append((m, "v2-vs-x24", "soundness lead confirmed privacy bytes: v2 " + sha[:12] + " (selected) x24 " + LAND_SND[m][2][:12] + " " + LAND_SND[m][0]))
+# The refreshed V10 manifest is authoritative; no historical ledger row overrides it.
+for c in csv.DictReader(io.StringIO(show(LAND_FUND[0], LAND_FUND[1])), delimiter="\t"):
+    rev = resolve(c["source_path"], c["sha256"], (LAND_FUND[0],) + FUND_EXTRA_REVS)
+    m = c["module"]
+    if m in LAND_SND and LAND_SND[m][2] != c["sha256"]:
+        raise SystemExit("fund/soundness disagreement: " + m)
+    snd[m] = {c["sha256"]: (c["source_path"], rev, LAND_FUND[2])}
 for m, cand in unify.items():
     if PRIVACY_PICKS.get(m, "unify") == "unify":
         pv[m] = dict(cand)
@@ -190,6 +273,15 @@ for m in sorted(set(snd) | set(pv)):
         rule, cands = "sound-only", {k: v for k, v in snd[m].items() if k}
     else:
         rule, cands = "privacy-only", pv[m]
+    if rule == "emission":
+        # Stage-8 pin only: never the stale copies on the privacy or fund branches, nor the earlier emissions.
+        path = f"evidence/relayer-20261127/emissions/{PIN_DIR[top]}/src/{m.replace('.', '/')}.lean"
+        b = blob(PIN, path)
+        assert b is not None, path
+        sha = hashlib.sha256(b).hexdigest()
+        for k, v in cands.items():
+            LANDING_LOG.append((m, "emission-repoint", f"{v[0]}@{v[1]} {k[:12]} -> {path}@{PIN} {sha[:12]} " + ("same bytes" if k == sha else "DIFFERENT bytes")))
+        cands = {sha: (path, PIN, "relayer-stage8")}
     if rule in ("shared", "sound-only", "privacy-only", "emission") and len(cands) != 1:
         rule = "conflict" if cands else "no-source"
     count[rule] += 1
@@ -198,10 +290,57 @@ for m in sorted(set(snd) | set(pv)):
     for sha, (path, rev, env) in sorted(cands.items()):
         rows.append((m, rule, path, rev or "", sha, env))
 
+# ---- tip paths: this branch must hold every selected source -----------------------------------------------------
+old = {}
+for i, line in enumerate(show(BASE_REV, "artefact/selection/SELECTION.tsv").splitlines()):
+    if i:
+        c = line.split("\t"); old[(c[0], c[4])] = c
+old_mod = collections.defaultdict(list)
+for (m, sh), c in old.items():
+    old_mod[m].append(c)
+base_tree = {}
+for line in subprocess.run(["git", "ls-tree", "-r", BASE_REV], check=True, capture_output=True, text=True).stdout.splitlines():
+    meta, name = line.split("\t", 1)
+    base_tree[name] = meta.split()[2]
+LANE_REVS = (LAND_SOUND[0], LAND_PRIV[0], LAND_FUND[0]) + FUND_EXTRA_REVS + (PIN,)
+final, installs, status = [], [], []
+for r in rows:
+    m, rule, path, rev, sha, env = r
+    if rule == "library":
+        final.append(r + ("",)); continue
+    o = old.get((m, sha))
+    if o and o[2] == path:
+        final.append(r[:3] + (o[3],) + r[4:] + (o[6],)); continue          # unchanged: keep the published row
+    full = resolve(path, sha, (rev,) + LANE_REVS) if rev else resolve(path, sha, LANE_REVS)
+    oid = subprocess.run(["git", "rev-parse", f"{full}:{path}"], capture_output=True, text=True, check=True).stdout.strip()
+    if path in base_tree and base_tree[path] != oid:
+        tip = LAND_PREFIX + path
+    else:
+        tip = path
+    if base_tree.get(tip) != oid:
+        installs.append((tip, oid, full, path))
+    final.append((m, rule, path, full[:11], sha, env, tip))
+    prev = old_mod.get(m)
+    status.append((m, rule, "new" if not prev else "changed", prev[0][4] if prev else "", prev[0][2] if prev else "", sha, path, env))
+for m in sorted(old_mod):
+    if m not in count and m not in {r[0] for r in rows}:
+        status.append((m, old_mod[m][0][1], "left", old_mod[m][0][4], old_mod[m][0][2], "", "", ""))
+
 out = sys.argv[1] if len(sys.argv) > 1 else "SELECTION.tsv"
 with open(out, "w") as f:
     f.write("module\trule\tsource_path\tcommit\tsha256\tfrom\ttip_path\n")
-    for r in rows:
-        tip = (RELOCATED_PREFIX + r[2] if r[0] in RELOCATED else r[2]) if r[1] != "library" else ""
-        f.write("\t".join(r + (tip,)) + "\n")
-print(dict(count))
+    for r in final:
+        f.write("\t".join(r) + "\n")
+d = out.rsplit("/", 1)[0] + "/" if "/" in out else ""
+with open(d + "SUPERSEDED-20261201.tsv", "w") as f:
+    f.write("module\trule\tchange\told_sha256\told_source\tnew_sha256\tnew_source\tfrom\n")
+    for r in sorted(status):
+        f.write("\t".join(r) + "\n")
+with open(d + "LANDING-LOG-20261201.tsv", "w") as f:
+    f.write("module\tkind\tnote\n")
+    for r in sorted(LANDING_LOG):
+        f.write("\t".join(r) + "\n")
+with open(d + "LANDING-INSTALL-20261201.tsv", "w") as f:        # blobs to add to this branch: tip_path, blob, revision, source_path
+    for r in installs:
+        f.write("\t".join(r) + "\n")
+print(dict(count), "| changed/new/left:", dict(collections.Counter(x[2] for x in status)), "| blobs to install:", len(installs))
