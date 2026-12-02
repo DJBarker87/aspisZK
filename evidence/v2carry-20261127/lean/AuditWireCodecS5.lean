@@ -1,0 +1,8 @@
+import WireBindingRecordCodec
+
+#check AspisR1.WireBindingRecordCodec.asf8_size_eq
+#print axioms AspisR1.WireBindingRecordCodec.asf8_size_eq
+#check AspisR1.WireBindingRecordCodec.binding_safe
+#print axioms AspisR1.WireBindingRecordCodec.binding_safe
+#check AspisR1.WireBindingRecordCodec.tx1_class_safe
+#print axioms AspisR1.WireBindingRecordCodec.tx1_class_safe

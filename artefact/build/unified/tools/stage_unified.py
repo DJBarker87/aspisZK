@@ -26,12 +26,26 @@ for m, p, h, g in items:
     blobs[m] = (b, p, g)
 blobs['CampaignAudit'] = (camp, '(generated: #check and #print axioms of the five campaign statements)', 'audit')
 imp = re.compile(rb'^\s*(?:public\s+|private\s+|meta\s+)*import\s+(?:all\s+)?([A-Za-z0-9_.\']+)', re.M)
+def uncomment(b):
+    # Preserve line boundaries while removing nested Lean block and line comments.
+    out = bytearray(); i = 0; depth = 0
+    while i < len(b):
+        pair = b[i:i+2]
+        if pair == b"/-": depth += 1; out.extend(b"  "); i += 2
+        elif depth and pair == b"-/": depth -= 1; out.extend(b"  "); i += 2
+        elif not depth and pair == b"--":
+            j = b.find(b"\n", i); j = len(b) if j < 0 else j
+            out.extend(b" " * (j-i)); i = j
+        else:
+            out.append(b[i] if not depth or b[i] == 10 else 32); i += 1
+    return bytes(out)
+
 LIB = {"Aeneas", "AeneasMeta", "Lake", "Mathlib", "Batteries", "Aesop", "Qq", "Lean", "Std", "Init", "ProofWidgets", "Plausible", "ImportGraph", "LeanSearchClient", "Cli"}
 EXTRA = {'AspisFormal.CircleFibreRoots': ['-DmaxRecDepth=20000'], 'R0P.CircleSampler': ['-DmaxHeartbeats=1000000']}
 plan = {}; unres = collections.Counter()
 for m, (b, p, g) in blobs.items():
     f = OUT / 'src' / (m.replace('.', '/') + '.lean'); f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(b)
-    ds = sorted({d.decode() for d in imp.findall(b)}); deps = [d for d in ds if d in blobs]
+    ds = sorted({d.decode() for d in imp.findall(uncomment(b))}); deps = [d for d in ds if d in blobs]
     for d in ds:
         if d not in blobs and d.split('.')[0] not in LIB: unres[m + ' -> ' + d] += 1
     plan[m] = {'path': p, 'sha256': hashlib.sha256(b).hexdigest(), 'deps': deps, 'group': g, 'extra': EXTRA.get(m, [])}

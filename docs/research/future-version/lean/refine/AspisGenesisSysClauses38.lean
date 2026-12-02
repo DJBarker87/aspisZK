@@ -43,7 +43,9 @@ theorem shared38
       SourceSites26 pool .genesis a data inputs .CreateOrAllocateSystemOwned bump plan prefixBytes ∧
       plan.instruction.program_id = token ∧
       plan.source = (a 4).key ∧ plan.mint = (a 3).key ∧ plan.vault = (a 6).key ∧
-      plan.authority = (a 5).key ∧ plan.amount.val = inputs.amount.val ∧
+      plan.authority = (a 5).key ∧ (∃ unit : U64,
+        vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧
+        plan.amount.val = inputs.amount.val * unit.val) ∧
       TransferChecked10 token (a 4).key (a 3).key (a 6).key (a 5).key plan.amount plan.decimals =
         .ok plan.instruction ∧
       ∃ bump', vault.pool_v1_vault_token_account_address pool (a 0).key = .ok ((a 6).key,bump') := by
@@ -74,7 +76,9 @@ theorem transferChecked38
       SourceSites26 pool .genesis a data inputs .CreateOrAllocateSystemOwned bump plan prefixBytes ∧
       plan.instruction.program_id = token ∧
       plan.source = (a 4).key ∧ plan.mint = (a 3).key ∧ plan.vault = (a 6).key ∧
-      plan.authority = (a 5).key ∧ plan.amount.val = inputs.amount.val ∧
+      plan.authority = (a 5).key ∧ (∃ unit : U64,
+        vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧
+        plan.amount.val = inputs.amount.val * unit.val) ∧
       TransferChecked10 token (a 4).key (a 3).key (a 6).key (a 5).key plan.amount plan.decimals =
         .ok plan.instruction := by
   obtain ⟨inputs,bump,plan,prefixBytes,source,program,src,mint,dst,auth,amount,wire,pda⟩ := shared38 h

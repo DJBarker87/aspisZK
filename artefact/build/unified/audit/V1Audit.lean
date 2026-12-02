@@ -1,4 +1,5 @@
-import V1Round6Axioms
+import V1BaselineCommon
+import V1PrivacyHeadlines
 
 #check V1Close.baseline_public
 #print axioms V1Close.baseline_public
@@ -8,5 +9,3 @@ import V1Round6Axioms
 #print axioms V1Close.privacy_one_spend_two_witness
 #check V1Close.privacy_one_spend_two_witness_100
 #print axioms V1Close.privacy_one_spend_two_witness_100
-#check V1Close.PinnedPayment.real_payment_full_simulated
-#print axioms V1Close.PinnedPayment.real_payment_full_simulated

@@ -73,3 +73,10 @@ previous-format manifest `x20-item-29` records them) and the 64 modules of the p
 (1,650 shared, 2,741 soundness only, 1,989 privacy only, 12 emitted). `REMOVED-20261126.tsv` lists the 75
 modules that left on this day: seven redirect-resistance end modules of the previous format and 68 privacy
 modules outside the unified environment. The build record is `artefact/build/unified/`.
+
+## Relayer landing (1 December 2026, branch codex/landing-20261201)
+
+The selection now also reads the soundness x24 closure (6af2f8d9632), the privacy v2 carry (b369aef260b) and the fund v3 manifest (0ae4e66df97), replacing the source of any module they name; the twelve emitted modules come from the stage-8 pin (e56c8f396a8) only. 7,761 sources (7,670 before; 91 new, 935 changed or moved). `SUPERSEDED-20261201.tsv` lists every changed or new module, `LANDING-LOG-20261201.tsv` the emission re-points, the 28 lane disagreements and the fund manifest corrections, `LANDING-INSTALL-20261201.tsv` the blobs added to this branch, and `tools/check_selection.py` checks the table. The build record is `../build/unified/LANDING-20261201.md`.
+
+
+F2 completion (2 December 2026): the retained System-page genesis/rollover cone now selects the fund scaled-unit sources for AspisGenesisSysClauses38 and AspisGenesisSysStatement38 at c5034f26415. The fund manifest includes both System-page transaction roots; no premise is added. The incremental landing accepts all 7,816 targets, including the unchanged 48 consumers, and the fund audit is refreshed. See landing-20261201/RECORD-L1.md and its f2/ receipt directory.

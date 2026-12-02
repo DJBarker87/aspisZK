@@ -5,7 +5,7 @@
 import pathlib, json, os, subprocess, time, hashlib, shutil, re, threading, concurrent.futures as cf
 O = pathlib.Path(os.environ['OFFLOADS'])
 D = O / 'unified-20261126'; W = O / 'future-version-20261111'; B = O / 'base-20261125/work2'
-JOBS = int(os.environ.get('JOBS', '4')); FLOOR = 64 * 2**30; LIMIT = '600'
+JOBS = int(os.environ.get('JOBS', '1')); assert JOBS == 1, 'one compile per worker'; FLOOR = 64 * 2**30; LIMIT = '600'
 plan = json.loads((D / 'plan.json').read_text()); m = plan['modules']
 f = D / 'walk.json'
 st = json.loads(f.read_text()) if f.exists() else {'source_revision': plan['source_revision'], 'attempts': [], 'done': [], 'failed': [], 'status': 'ready', 'counter': 0}
@@ -22,6 +22,7 @@ def one(n, attempt):
     assert hashlib.sha256(source.read_bytes()).hexdigest() == r['sha256'], n
     out = D / 'objects' / (n.replace('.', '/') + '.olean'); out.parent.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(D).free; start = time.monotonic()
+    subprocess.run(['bash', str(pathlib.Path.home() / 'streamb-slots/turn.sh')], env=env, check=True)
     run = subprocess.run(['bash', str(W / 'fv_slot.sh'), attempt, LIMIT, str(lean), '--root=' + str(src), '-j1', '-M7000', '-DElab.async=false', *r.get('extra', []), '-o', str(out), str(source)], cwd=src, env=env, capture_output=True, text=True)
     receipt = W / 'receipts' / attempt
     def rd(x):
@@ -31,9 +32,9 @@ def one(n, attempt):
     tm = rd('time.log'); rss = re.search(r'Maximum resident set size \(kbytes\):\s*(\d+)', tm); swap = re.search(r'Swaps:\s*(\d+)', tm)
     ok = run.returncode == 0 and out.exists()
     if not ok and out.exists(): out.unlink()
-    if r['group'] == 'audit':
+    if r['group'] == 'audit' or n == 'FundAxiomsV10':
         (D / 'audit').mkdir(exist_ok=True); (D / 'audit' / (n + '.out')).write_text(so)
-    return {'module': n, 'sha256': r['sha256'], 'exit': run.returncode, 'ok': ok, 'wall_seconds': round(time.monotonic() - start, 2), 'peak_rss_kib': int(rss.group(1)) if rss else None, 'swap': int(swap.group(1)) if swap else None, 'error': error.replace(str(O), 'OFFLOADS'), 'group': r['group'], 'attempt': attempt, 'free_bytes': free}
+    return {'module': n, 'source_revision': plan['source_revision'], 'sha256': r['sha256'], 'exit': run.returncode, 'ok': ok, 'wall_seconds': round(time.monotonic() - start, 2), 'peak_rss_kib': int(rss.group(1)) if rss else None, 'swap': int(swap.group(1)) if swap else None, 'error': error.replace(str(O), 'OFFLOADS'), 'group': r['group'], 'attempt': attempt, 'free_bytes': free}
 done = set(st['done']); failed = set(st['failed']); running = {}
 ndep = {n: sum(1 for d in v['deps'] if d not in done) for n, v in m.items()}
 rev = {}
@@ -45,7 +46,7 @@ with cf.ThreadPoolExecutor(JOBS) as ex:
         stop = shutil.disk_usage(D).free < FLOOR
         while not stop and ready and len(running) < JOBS:
             n = ready.pop(0); st['counter'] += 1
-            running[ex.submit(one, n, 'uni1-%05d' % st['counter'])] = n
+            running[ex.submit(one, n, 'l1-20261202-%05d' % st['counter'])] = n
         if not running:
             status = 'disk-stop' if stop else ('complete' if len(done) == len(m) else 'complete-with-failures'); break
         fin, _ = cf.wait(list(running), return_when=cf.FIRST_COMPLETED)
@@ -62,7 +63,7 @@ with cf.ThreadPoolExecutor(JOBS) as ex:
                 ready.sort()
             else: failed.add(n); st['failed'].append(n); print('FAIL', json.dumps(rec), flush=True)
             st['status'] = 'running'
-            if len(st['attempts']) % 10 == 0 or not rec['ok']: save()
+            save()
             if len(st['attempts']) % 100 == 0: print(time.strftime('%H:%M:%S'), 'done', len(done), 'failed', len(failed), 'of', len(m), flush=True)
 blocked = sorted(n for n in m if n not in done and n not in failed)
 st.update(status=status, blocked=blocked, free_bytes_end=shutil.disk_usage(D).free); save()

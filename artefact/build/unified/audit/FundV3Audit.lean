@@ -1,0 +1,51 @@
+import AspisDepositLayer1Statement17m
+import AspisGenesisStatement29
+import AspisRolloverOwnedStatement34
+import AspisWithdrawLayer1Statement25
+import AspisAllKinds41
+import AspisCheckpointClass58
+import AspisWithdrawCarrierSource25
+import AspisWithdrawJointWitness25
+import AspisTxWithdraw42
+import AspisTxWithdrawV1_42
+import AspisTxWithdrawV2_42
+import AspisV2Witness37
+import AspisDeliveryCarrierRequire26
+import AspisWithdrawCarrierObs26
+import AspisWithdrawTagFlag26
+import AspisWithdrawFee27
+import AspisWeak24_49
+#print axioms AspisRefine.BorrowFix18m.deposit_layer1_17m
+#print axioms AspisRefine.BorrowFix29.deposit_layer1_29
+#print axioms AspisRefine.BorrowFix34.deposit_layer1_34
+#print axioms AspisRefine.BorrowFix25.withdraw_layer1_25
+#print axioms AspisRefine.BorrowFix41.layer2_all_kinds41
+#print axioms AspisRefine.BorrowFix58.sequence_solvency58
+#print axioms AspisRefine.BorrowFix24.carrier_at_source25
+#print axioms AspisRefine.BorrowFix25.relative_whole_and_consistent25
+#print axioms AspisRefine.BorrowFix42.tx_witness42_withdrawalV1
+#print axioms AspisRefine.BorrowFix42.tx_witness42_withdrawalV2
+#print axioms AspisRefine.BorrowFix42.poolCalls_withdrawRoot42
+#print axioms AspisRefine.BorrowFix42.withdraw_inhabitant42
+#print axioms AspisRefine.BorrowFix37.relative_coherent_v2_37
+#print axioms AspisRefine.BorrowFix37.withdraw_v2_witness35
+#print axioms AspisRefine.Carrier26.check_model26
+#print axioms AspisRefine.Carrier26.image_model26
+#print axioms AspisRefine.Carrier26.carrier_accepts26
+#print axioms AspisRefine.Carrier26.require_carrier26
+#print axioms AspisRefine.Carrier26.carrier_of_obs26
+#print axioms AspisRefine.Carrier26.carrier_input_ne_marker26
+#print axioms AspisRefine.Carrier26.carrier_consistent26
+#print axioms AspisRefine.TagFlag26.decode_tag26
+#print axioms AspisRefine.TagFlag26.load_tag_withdrawal26
+#print axioms AspisRefine.TagFlag26.tag_flag26
+#print axioms AspisRefine.BorrowFix19.load_relative19
+#print axioms AspisRefine.BorrowFix22.relative_prefix22
+#print axioms AspisRefine.BorrowFix25.relative_coherent25
+#print axioms AspisRefine.BorrowFix24.source24
+#print axioms AspisRefine.BorrowFix24.source24w
+#print axioms AspisRefine.BorrowFix24.full_of_weak24
+#print axioms AspisRefine.BorrowFix22.antecedent_from_source22
+#print axioms AspisRefine.Fee27.layout_same_page_fee27
+#print axioms AspisRefine.Fee27.handler_stages27
+#print axioms AspisRefine.Fee27.prepare_fee27

@@ -1,0 +1,17 @@
+import GuardModelPhysicalRank
+import GuardModelEarlyLiteralBounds
+import GuardSufficiencyResidualQuotient
+import LaneAcceptEquality
+import GuardRankFiguresS5
+
+#check PTOP.GuardModel.fixed_physical_lower2824
+#print axioms PTOP.GuardModel.fixed_physical_lower2824
+#print axioms PTOP.GuardModel.early_coordinate_onto_from_source_bounds
+#print axioms PTOP.GuardSufficiencyResidualQuotient.guard4_compensated_rank1080
+#print axioms PTOP.GuardSufficiencyResidualQuotient.quotient_dimension4
+#print axioms PTOP.GuardSufficiencyEquationResidual.equation_kernel_upper
+#print axioms PTOP.GuardSufficiencyResidualReduction.rank_exchange
+#check PTOP.GuardChartPivot.lane_accept_iff_rank_eq
+#print axioms PTOP.GuardChartPivot.lane_accept_iff_rank_eq
+#print axioms PTOP.GuardChartPivot.early_guard_of_full_guard
+#print axioms PTOP.GuardCarryS5.dimension_arithmetic

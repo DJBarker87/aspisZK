@@ -1,0 +1,51 @@
+PTOP.Satisfier.Payment.real_payment_privacy_any_store : ∀ (platform : I1.PlatformWord64)
+  (std : I2.StdRangeInclusiveContains) (trailing : I3.StdU16TrailingZerosAdopted16Nov) (history : AspisRR.History)
+  (store : PVSim.Prelude.Store) {Pi : Type} [inst : Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi) {R : Type}
+  {Q1 Q2 : ℕ}
+  (d :
+    PTOP.PrivacyGame.Chain.TwoPhase
+      (↥(PTOP.AspisPrivacyCertificate57cP.AD57 (PTOP.Satisfier.Payment.callAt history store) store))
+      AspisV8R19.SourceDuplexStep.State
+      (PTOP.AspisPrivacyCertificate62.Obs62 (PTOP.Satisfier.Payment.callAt history store) store publish0) R Q1 Q2)
+  (epsPole : ℚ),
+  0 ≤ epsPole →
+    |(PTOP.PrivacyGame.mass (PTOP.AspisPrivacyCertificate51P.weightK51 PTOP.Satisfier.walletMu) fun v =>
+            PTOP.AspisPrivacyCertificate62.nativeG063 (PTOP.Satisfier.Payment.callAt history store) store publish0 d v =
+              Bool.true) -
+          ∑ pc,
+            PTOP.PrivacyGame.uniform pc.1 * PTOP.Satisfier.walletMu pc.2 *
+              (fun pc =>
+                  PTOP.AspisPrivacyCertificate62.baselineInput62 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g
+                    PTOP.Satisfier.base PTOP.Satisfier.words PTOP.Satisfier.ext PTOP.Satisfier.tower
+                    PTOP.Satisfier.Payment.pre 9 R0P.Variant.privateTransfer PTOP.Satisfier.Payment.terminal
+                    PTOP.Satisfier.allocateWeights PTOP.Satisfier.allocateEvaluation PTOP.Satisfier.Payment.data
+                    PTOP.Satisfier.Payment.publicInput history PTOP.Satisfier.Native.domain
+                    PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint PTOP.Satisfier.Payment.earlyGuard
+                    PTOP.Satisfier.Payment.traceGuard PTOP.Satisfier.Payment.guard4 ⋯ PTOP.Satisfier.Native.code ⋯ ⋯
+                    store (PTOP.Satisfier.Payment.callAt history store) pc publish0 fun o =>
+                    PTOP.PrivacyGame.Chain.G4
+                        (PTOP.AspisPrivacyCertificate62.detFinite62 (PTOP.Satisfier.Payment.callAt history store) store
+                          publish0)
+                        d
+                        (pc.1,
+                          PTOP.AspisPrivacyCertificate62.encodeObs62 (PTOP.Satisfier.Payment.callAt history store) store
+                            publish0 o) =
+                      Bool.true)
+                pc| ≤
+      ↑Q1 / 2 ^ 186 + (↑Q2 + 1256) / 2 ^ 159 + 1 / 2 ^ 108 + 1 / 2 ^ 200 + 8 * epsPole + 56 / 2 ^ 190
+'PTOP.Satisfier.Payment.real_payment_privacy_any_store' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.sort_unstable,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.iter.traits.iterator.Iterator.any.default]

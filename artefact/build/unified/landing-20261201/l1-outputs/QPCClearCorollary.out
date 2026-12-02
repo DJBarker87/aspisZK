@@ -1,0 +1,126 @@
+PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_quick_eps (g : GuardModel.Public GuardModel.SourceChallenges)
+  (words : CanonicalWords18 qmBase) (ext : E5 ≃ₑ WideE) (tower : TowerBasis qmBase) (pre : Columns QM31 10) (index : ℕ)
+  (variant : R0P.Variant) (terminal : (Fin 3 → Fin 17 → QM31) → List QM31 → SemanticChallenges22 QM31 → QM31)
+  (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool) (data : ℕ → AttemptData)
+  (publicInput : AspisRR.Public) (history : AspisRR.History) (domain queryPoint : ℕ → QM31 × QM31)
+  (foldPoint : ℕ → WideE × WideE) (earlyGuard : List Q4 → Bool) (traceGuard guard4 : PublicChallenges7 → Bool)
+  (terminalShape : TraceReadsP.TerminalShape (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g))
+  (Code : Finset (Fin 10 → Bool))
+  (hfacts : FamilyInactiveFacts (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g).inactive Code)
+  (hcode : Code.card = 810) (store : Store) (s : CallInputs21 (ArithmeticColumns23 QM31) (Columns QM31 10))
+  (instance_added :
+    s =
+      I52 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase
+        (layout25 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) ⋯ ⋯ ⋯) words tower ext pre index variant
+        terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4 allocateWeights
+        allocateEvaluation)
+  {Pi : Type} [Fintype Pi] (publish0 : Causal.Publication → Pi) (guard : sourcePublicCheck publicInput = true)
+  (w26 : ∀ (x : List QM31), (GuardModel.installSourceLayout g).w 26 x = 0) (hpre : pre ∈ typedColumns qmBase)
+  (geometry : GeoPoint52 (GuardModel.installSourceLayout g) qmBase queryPoint) (chart : ChartPoint52 domain queryPoint)
+  (degree :
+    ∀ (pc : (↥(AD57 s store) → State) × PC50) (c : TCs42 (withCoins50 s pc.2) store),
+      specPassT (GuardModel.physicalRow 0) qmBase (ConcreteSources.aSource qmBase 10)
+          (ConcreteSources2Pivot.bSource2 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase
+            (TraceModelP.elig (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g))
+            (TraceModelP.depR (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g)))
+          (issued42 (GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) ext queryPoint foldPoint
+            (withCoins50 s pc.2) store c)
+          ⋯ →
+        terminalDegree terminal
+          (issued42 (GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) ext queryPoint foldPoint
+            (withCoins50 s pc.2) store c))
+  (valid :
+    ∀ (pc : (↥(AD57 s store) → State) × PC50),
+      ComposeFinalW.validCov (GuardModel.physicalRow 0) qmBase (ConcreteSources.aSource qmBase 10)
+        (ConcreteSources2Pivot.bSource2 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase
+          (TraceModelP.elig (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g))
+          (TraceModelP.depR (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g)))
+        terminal ⋯
+        (issued42 (GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) ext queryPoint foldPoint
+          (withCoins50 s pc.2) store)
+        (CovPrefix37 (withCoins50 s pc.2) store)
+        (fun tc => ¬poleTC45 (withCoins50 s pc.2) store (canonicalRep22 qmBase words tower) pre index variant tc)
+        (W42 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) ext pre
+          index variant queryPoint foldPoint (withCoins50 s pc.2) store))
+  (nodes_distinct_added : Function.Injective (GuardModel.installSourceLayout g).nodes)
+  (helper_balance_added :
+    ∀ (lambda chi : QM31),
+      helperClear23 pre index variant lambda chi → ∑ r, TraceValidityP.helperR pre index variant lambda chi r = 0)
+  (material_degree_added :
+    ∀ (mat : Material4) (alpha : Fin 10 → QM31),
+      Degree27 10 alpha
+        (oracle23 (GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) terminal
+          (arithmeticColumns23 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase
+            (layout25 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) ⋯ ⋯ ⋯) words tower
+            (canonicalRep22 qmBase words tower) pre index variant (restrictMaterial21 mat))))
+  (material_cube_clear_added :
+    ∀ (mat : Material4),
+      have z :=
+        arithmeticColumns23 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase
+          (layout25 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) ⋯ ⋯ ⋯) words tower
+          (canonicalRep22 qmBase words tower) pre index variant (restrictMaterial21 mat);
+      helperClear23 pre index variant ((canonicalRep22 qmBase words tower) z.2.lambda)
+          ((canonicalRep22 qmBase words tower) z.2.chi) →
+        row14 (GuardModel.installSourceLayout g).w
+            (extraCoefficients (GuardModel.installSourceLayout g).order (GuardModel.installSourceLayout g).first) z.1 =
+          cube 10 (oracle23 (GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) terminal z))
+  (padding_support_added :
+    ∀ (ready : Ready21) (i : Fin 1024),
+      (padding23 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase
+                (layout25 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) ⋯ ⋯ ⋯) words tower
+                (canonicalRep22 qmBase words tower) ready).active
+            i =
+          true →
+        (canonicalRep22 qmBase words tower)
+            ((padding23 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase
+                  (layout25 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) ⋯ ⋯ ⋯) words tower
+                  (canonicalRep22 qmBase words tower) ready).values
+              i) =
+          0)
+  (padding_total_added :
+    ∀ (ready : Ready21),
+      ∑ i,
+          (canonicalRep22 qmBase words tower)
+            ((padding23 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase
+                  (layout25 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) ⋯ ⋯ ⋯) words tower
+                  (canonicalRep22 qmBase words tower) ready).values
+              i) =
+        0)
+  (weights_total : ∀ (m : OpeningMaterial21) (k : E5), allocateWeights m k = true)
+  (evaluation_total : ∀ (q : Vector5 256), allocateEvaluation q = true) {R : Type} {Q1 Q2 : ℕ}
+  (d : TwoPhase (↥(AD57 s store)) State (Obs62 s store publish0) R Q1 Q2) (mu : PC50 → ℚ) (nu : CoinCoord50 → State → ℚ)
+  (walletKeys_added : KeysProduct55 (Equiv.refl PC50) nonceKey63 mu 190 nu) (epsPole : ℚ) (hEps : 0 ≤ epsPole)
+  (model_binding : QPC.ModelBinding g (canonicalRep22 qmBase words tower) ext queryPoint foldPoint s)
+  (lineNode : ℕ → M31)
+  (NodeEmbedding :
+    ∀ (ch : PublicChallenges7),
+      QPC.CheckReached s ch →
+        ∀ (n : ℕ),
+          (GuardModel.sourceIssued g (canonicalRep22 qmBase words tower) ext queryPoint foldPoint ch).node n =
+            (algebraMap M31 WideE) (lineNode n))
+  (Geometry :
+    ∀ (ch : PublicChallenges7),
+      QPC.CheckReached s ch →
+        geo (GuardModel.physicalRow 0)
+          (GuardModel.sourceIssued g (canonicalRep22 qmBase words tower) ext queryPoint foldPoint ch))
+  (GeometryBase :
+    ∀ (ch : PublicChallenges7),
+      QPC.CheckReached s ch →
+        geoBase qmBase (GuardModel.sourceIssued g (canonicalRep22 qmBase words tower) ext queryPoint foldPoint ch))
+  (Embedding : g.embedding = algebraMap QM31 WideE)
+  (LastInactive :
+    ∀ (ch : PublicChallenges7),
+      QPC.CheckReached s ch →
+        GuardModel.inactive (GuardModel.sourceIssued g (canonicalRep22 qmBase words tower) ext queryPoint foldPoint ch)
+          1023) :
+  |(mass (weightK51 mu) fun v => QPC.quickNativeG063 s store publish0 d v = true) -
+        ∑ pc,
+          uniform pc.1 * mu pc.2 *
+            (fun pc =>
+                baselineInput62 (GuardModel.physicalRow 0) (GuardModel.installSourceLayout g) qmBase words ext tower pre
+                  index variant terminal allocateWeights allocateEvaluation data publicInput history domain queryPoint
+                  foldPoint earlyGuard traceGuard guard4 terminalShape Code hfacts hcode store s pc publish0 fun o =>
+                  G4 (detFinite62 s store publish0) d (pc.1, encodeObs62 s store publish0 o) = true)
+              pc| ≤
+    ↑Q1 / 2 ^ 186 + (↑Q2 + 1256) / 2 ^ 159 + 1 / 2 ^ 108 + 1 / 2 ^ 200 + 8 * epsPole + 56 / 2 ^ 190
+'PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_quick_eps' depends on axioms: [propext, choice, Quot.sound]
