@@ -2,6 +2,18 @@
 
 Aspis is a private payment system for Solana, built as a shielded pool for SOL and SPL tokens. You deposit funds into a shared pool, and from then on you can pay someone privately inside it without revealing which funds were spent, how much moved or who received them, or withdraw back to an ordinary Solana account whenever you choose. Each payment is authorised on your own device by a 55,815-byte Circle STARK over the Mersenne prime field M31 (p = 2^31 − 1), and a Solana program verifies that proof and settles the payment natively in a single transaction using about 1.27 million of the 1.4 million compute units that Solana allows. Because the Solana program checks the STARK itself rather than a Groth16 wrapper, the proof system is transparent and relies only on standard hash functions, using SHA-256 for the transcript and the Merkle trees and Poseidon2 over M31 inside the payment statement, with no trusted setup.
 
+| | |
+| :--- | :--- |
+| **Proof system** | Circle STARK over M31 (`p = 2^31 − 1`), 55,815 bytes, computed in about five and a half seconds in Chrome |
+| **On-chain verification** | Direct in a Solana program; about 1.27M of 1.4M compute units for verification and settlement together in one atomic transaction |
+| **Setup and hashes** | Transparent, with no setup ceremony and no Groth16 wrapper; SHA-256 and Poseidon2 |
+| **Formal verification** | Lean 4 on Mathlib, more than nine thousand modules compiled from source against one frozen version of the code |
+| **Soundness** | 100-bit classical knowledge soundness in the random-oracle model, `(Q + k)/2^100`, with no proof-of-work; proved for the model and for the translated Rust verifier |
+| **Privacy** | 100-bit simulation bound for one payment and across a fixed list of many payments, `(q + k + n + p)/2^100` (proved for the model prover and checked on a real payment trace; full Rust prover match in progress) |
+| **Redirect resistance** | Proved at the model level across up to `2^20` fixed payments, `(work + submissions + honest proofs)/2^101` plus public-data secret recovery (Rust verifier link in progress) |
+| **Pool custody** | Proved via Charon and Aeneas on the pool program's Rust code across arbitrary transaction sequences, for SPL tokens and native SOL |
+| **Completeness** | In progress; Merkle and algebraic checks are proved to pass from prover layout facts now being proved, and 399 of 400 test proofs succeeded at the first attempt and 1 at the second |
+
 The security of the protocol is machine-checked in Lean 4, in one build of more than nine thousand modules on top of Mathlib. Knowledge soundness is proved at 100 bits of classical security in the random-oracle model, with no proof-of-work; if an attacker makes Q hash queries and adaptively submits k proofs, the probability that the verifier accepts a payment without an extractor recovering a valid spend witness from the attacker's queries is at most (Q + k)/2^100, and the full bound gives each hash query roughly one chance in 2^105. The deployed verifier's Rust code is translated into Lean using Charon and Aeneas, and the soundness theorem is proved for that translated Rust verifier as well, with bound (Q + k)/2^100 + 6·(Q + 1,111·k)^2/2^256.
 
 Privacy is proved at the same 100-bit level, both for one payment (with every condition of the theorem checked in Lean across all 1,024 rows of a real devnet payment) and across many payments. In the theorem for many payments, an attacker watches honest proofs from a list of payments fixed in advance, choosing after each proof which payment on the list is proved next; if the attacker makes q hash queries, submits k proofs, sees n honest proofs and has p proofs made for payments of its own, its advantage in telling the model prover apart from a simulation that sees none of the payments' secrets is at most (q + k + n + p)/2^100. A separate model-level theorem covers copied proofs, showing that an attacker who has watched honest proofs from a fixed list gets an altered payment accepted on the same note with probability at most (work + submissions + honest proofs)/2^101, plus the probability (which has no numerical bound yet) that one explicit attacker works out a spending secret from public data alone. Finally, Charon and Aeneas translate the pool program from Rust into Lean, where Lean proves custody theorems across arbitrary sequences of transactions for both token pools and native SOL pools. On the prover side, the way the Rust code draws its random numbers, its sumcheck and its checks on its own work are proved to match the model, whilst the theorem joining one whole payment attempt and the final step of completeness remain in progress.
@@ -24,7 +36,7 @@ The complication with M31 is that a STARK needs large evaluation domains whose s
 
 ## What is proved
 
-Lean checks all of the theorems described here together in one build of more than nine thousand modules against one frozen version of the code, and anyone can reproduce that build from this repository.
+Lean checks the soundness, privacy, copied-proof and custody theorems described here together in one build of more than nine thousand modules against one frozen version of the code, and anyone can reproduce that build from this repository.
 
 ### Soundness
 
@@ -78,7 +90,7 @@ The main theorem covers arbitrary sequences of deposits, withdrawals, private tr
 
 ### Completeness
 
-A verifier that rejected every payment on sight would still satisfy soundness, so we also prove completeness, meaning that when an honest user makes a payment from a valid note, the verifier accepts it. Verification comes down to checking Merkle openings and checking algebraic equations between the opened values, and Lean already proves that both pass for every honest payment and every hash function, starting from a short list of facts about how the prover lays out the proof bytes and how the verifier reads them. Those remaining layout facts are being proved now as part of matching the prover's Rust to its model, and completeness joins the unified build once they are in place. On the verifier's side, its procedure for choosing 22 distinct positions fails with probability at most 2^-454, and in a test run of 400 honest proofs, 399 succeeded at the first attempt and the remaining one at the second.
+A verifier that rejected every payment on sight would still satisfy soundness, so we are also proving completeness, meaning that when an honest user makes a payment from a valid note, the verifier accepts it. Verification comes down to checking Merkle openings and checking algebraic equations between the opened values, and Lean already proves that both pass for every honest payment and every hash function, starting from a short list of facts about how the prover lays out the proof bytes and how the verifier reads them. Those remaining layout facts are being proved now as part of matching the prover's Rust to its model, and completeness joins the unified build once they are in place. On the verifier's side, its procedure for choosing 22 distinct positions fails with probability at most 2^-454, and in a test run of 400 honest proofs, 399 succeeded at the first attempt and the remaining one at the second.
 
 ## How the proofs connect to the Rust code
 
@@ -126,7 +138,7 @@ In July 2026 an earlier version of Aspis verified a private spend on Solana main
 
 ## Rebuilding and where to look
 
-Every theorem and program described here can be rebuilt from scratch. The scripts in `artefact/build/base/` rebuild Lean, Mathlib and the Aeneas library at their pinned versions, `artefact/build/unified/` compiles all nine-thousand-plus project modules from the sources listed in `artefact/selection/SELECTION.tsv`, and `artefact/build/programs/build-programs.sh` builds the four Solana programs and checks them against their expected hashes.
+Every theorem in that build, and every program, can be rebuilt from scratch. The scripts in `artefact/build/base/` rebuild Lean, Mathlib and the Aeneas library at their pinned versions, `artefact/build/unified/` compiles all nine-thousand-plus project modules from the sources listed in `artefact/selection/SELECTION.tsv`, and `artefact/build/programs/build-programs.sh` builds the four Solana programs and checks them against their expected hashes.
 
 The soundness theorems for the model and the Rust verifier are set out and explained in [`docs/SOUNDNESS.md`](docs/SOUNDNESS.md), and the single-payment and multi-payment privacy theorems, their assumptions and the trace check on a real devnet payment are documented in [`evidence/pv-ptheory-20261118/artefact/PRIVACY-CLAIMS-AND-GAPS.md`](evidence/pv-ptheory-20261118/artefact/PRIVACY-CLAIMS-AND-GAPS.md). The Rust workspace under `crates/`, `programs/` and `xtask/` holds the exact source code that the proofs reason about, and notes on earlier statements that changed form during development are recorded in `docs/research/future-version/refine/LANDING-CORRECTIONS.md`.
 
