@@ -31,16 +31,16 @@ as fixed by the successful source layout. -/
 theorem terminal_page_index_source
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (lane : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)
-    (withdrawal : Bool) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (withdrawal hasFee is_native : Bool) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
     (layout : pair_forest.PairForestSpendLayoutV1)
-    (hl : pair_forest.plan_pair_forest_spend_layout_v1 program accounts lane withdrawal hints = .ok (.Ok layout))
+    (hl : pair_forest.plan_pair_forest_spend_layout_v1 program accounts lane withdrawal hasFee is_native hints = .ok (.Ok layout))
     (key : solana_pubkey.Pubkey)
     (afterstate : aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifiedAfterstateV1)
     (pageIndex : Usize) (pageWrite : pair_forest.RootPageWriteV1) (pageError : error.PoolV1ProgramError)
     (h : pair_forest.terminal_page_write_v1 layout.page key lane.tree.root afterstate =
       .ok (pageIndex,pageWrite,pageError)) :
     (pageIndex.val = 3 ∨ pageIndex.val = 4) ∧ pageIndex.val < layout.marker_index.val := by
-  obtain ⟨_,hm,_,_,shape⟩ := spend_layout_checks program accounts lane withdrawal hints layout hl
+  obtain ⟨_,hm,_,_,shape⟩ := spend_layout_checks program accounts lane withdrawal hasFee is_native hints layout hl
   cases he : layout.page with
   | Genesis =>
     simp only [pair_forest.terminal_page_write_v1,he] at h

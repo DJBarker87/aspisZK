@@ -82,7 +82,7 @@ theorem initialize_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (data : Slice U8) (rent : solana_rent.Rent) (r s : R) (out : List (Entry R))
     (h : initializeTrace inst program accounts data rent r [] = .ok ((.Ok (),s),out)) :
     GoodEntries12 out := by
-  unfold initializeTrace at h
+  unfold initializeTrace nativeInitializeTrace at h
   trace_steps h
   all_goals
     try casesm* _ × _
@@ -91,14 +91,17 @@ theorem initialize_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     try casesm* _ × _
     cases he
     try casesm* Unit
-    simp_all only [Aeneas.Std.lift,Result.ok.injEq]
+    simp only [Aeneas.Std.lift,Result.ok.injEq] at *
     subst_vars
-    unfold create_initialize_accounts_v1Trace at *
+    try unfold create_initialize_accounts_v1Trace at *
+    try unfold create_native_initialize_accounts_v1Trace at *
     obtain ⟨calls,source,logEq⟩ := collect_inv _ Entry.pool [] _ _ _ (by assumption)
     simp only [List.nil_append] at logEq
     apply initialize_writes_shape12 _ _ _ _ _ _ (by assumption)
     rw [logEq]
-    exact good_pool12 _ calls (safe_pair_forest_create_initialize_accounts_v1 inst _ _ _ _ _ _ source (by simp [GoodLog]))
+    first
+    | exact good_pool12 _ calls (safe_pair_forest_create_initialize_accounts_v1 inst _ _ _ _ _ _ source (by simp [GoodLog]))
+    | exact good_pool12 _ calls (safe_pair_forest_create_native_initialize_accounts_v1 inst _ _ _ _ _ _ _ source (by simp [GoodLog]))
 
 theorem checkpoint_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
@@ -141,9 +144,9 @@ theorem deposit_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     unfold prepare_deposit_writable_page_v1Trace settle_deposit_transfer_v1Trace at *
     obtain ⟨pre,prepare,preEq⟩ := collect_inv _ Entry.pool [] _ _ _ (by assumption)
     obtain ⟨post,settle,postEq⟩ := collect_inv _ Entry.pool _ _ _ _ (by assumption)
-    have pg := safe_pair_forest_prepare_deposit_writable_page_v1 inst _ _ _ _ _ _ _ _ _ prepare (by simp [GoodLog])
-    have sg := safe_pair_forest_settle_deposit_transfer_v1 inst _ _ _ _ _ _ settle (by simp [GoodLog])
-      (deposit_plan_safe _ _ _ _ _ _ (by assumption))
+    have pg := safe_pair_forest_prepare_deposit_writable_page_v1 inst _ _ _ _ _ _ _ _ _ _ _ prepare (by simp [GoodLog])
+    have sg := safe_pair_forest_settle_deposit_transfer_v1 inst _ _ _ _ _ _ _ settle (by simp [GoodLog])
+      (adjust_deposit_plan_safe _ _ _ (deposit_plan_safe _ _ _ _ _ _ _ _ (by assumption)) (by assumption))
     simp only [Prod.mk.injEq] at *
     repeat' casesm _ ∧ _
     subst_vars

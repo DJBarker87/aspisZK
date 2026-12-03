@@ -63,39 +63,28 @@ theorem prepare_has_classifier {R : Type}
     (rent : solana_rent.Rent) (runtime runtimeOut : R)
     (layout : pair_forest.PairForestSpendLayoutV1)
     (marker : nullifier.PlannedPairForestNullifierMarkerV1)
-    (plan : Option vault.LegacyWithdrawalTransferPlanV1) (created : Option Usize)
+    (plan feePlan : Option pair_forest.TerminalWithdrawalPlanV1) (created : Option Usize)
     (h : pair_forest.prepare_terminal_marker_v1 inst program accounts inputs rent runtime =
-      .ok (.Ok (layout,marker,plan,created),runtimeOut)) :
+      .ok (.Ok (layout,marker,plan,feePlan,created),runtimeOut)) :
     ∃ account preparation,
       Slice.index_usize accounts layout.marker_index = .ok account ∧
       nullifier.classify_nullifier_marker_account_v1 program account = .ok (.Ok preparation) := by
   unfold pair_forest.prepare_terminal_marker_v1 at h
-  obtain ⟨master,hm,h⟩ := bind_ok_inv _ _ _ h
-  pool_try
-  pool_take
-  pool_take
-  pool_try
-  pool_take
-  pool_take
-  pool_take
-  pool_take
-  pool_try
-  obtain ⟨res,hplan,h⟩ := bind_ok_inv _ _ _ h
-  cases res with
-  | Err e => simp [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-  | Ok planned =>
-    simp only [Aeneas.Std.lift,bind_ok] at h
-    obtain ⟨⟨made,runtime1⟩,hmake,h⟩ := bind_ok_inv _ _ _ h
-    dsimp only [Aeneas.Std.uncurry] at h
-    cases made with
-    | Err e => simp [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-    | Ok ready =>
-      rcases ready with ⟨ready,createdLen⟩
-      simp only [bind_ok] at h
-      have he := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective h))
-      cases he
-      obtain ⟨prep,hclass⟩ := plan_has_classifier program _ _ _ (by assumption)
-      exact ⟨_,prep,by assumption,hclass⟩
+  simp only [core.convert.FromSame, bind_ok] at h
+  layout_steps h
+  all_goals
+    first
+    | (have hp := Result.ok_injective h
+       have he := core.result.Result.Ok.inj (congrArg Prod.fst hp)
+       cases he
+       obtain ⟨prep,hclass⟩ := plan_has_classifier program _ _ _ (by assumption)
+       exact ⟨_,prep,by assumption,hclass⟩)
+    | (simp only [bind_ok, Result.ok.injEq, Prod.mk.injEq, reduceCtorEq, false_and,
+        core.convert.FromSame,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+       obtain ⟨h1,-⟩ := h; subst h1
+       have hb := ‹Aeneas.Std.bind _ (fun v => Result.ok (core.result.Result.Err v)) = _›
+       simp only [bind_ok, Result.ok.injEq, reduceCtorEq] at hb)
 
 /-- Concrete emitted terminal entry: some marker account in its actual
 account slice was not Pool-owned with a nonzero image on entry. This is only
@@ -113,20 +102,20 @@ theorem terminal_admission
     (h : pair_forest.process_pair_forest_terminal_v1
       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
       program accounts data slot rent runtime = .ok (.Ok (),runtimeOut)) :
-    ∃ inputs layout marker plan created rt1 account,
+    ∃ inputs layout marker plan feePlan created rt1 account,
       pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) ∧
       pair_forest.prepare_terminal_marker_v1
         processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
-        program accounts inputs rent runtime = .ok (.Ok (layout,marker,plan,created),rt1) ∧
+        program accounts inputs rent runtime = .ok (.Ok (layout,marker,plan,feePlan,created),rt1) ∧
       Slice.index_usize accounts layout.marker_index = .ok account ∧
       ¬ Occupied program state account.key := by
   obtain ⟨hostOut,hhost⟩ := terminal_process_call _ program accounts data slot rent runtime runtimeOut h
-  obtain ⟨inputs,layout,marker,plan,created,rt1,rt2,host1,verified,master,image,
+  obtain ⟨inputs,layout,marker,plan,feePlan,created,rt1,rt2,host1,verified,master,image,
     hload,hprepare,rest⟩ := terminal_handler_calls _ _ program accounts data slot rent runtime runtimeOut
       () hostOut hhost
   obtain ⟨account,preparation,ha,hc⟩ := prepare_has_classifier _ program accounts inputs rent
-    runtime rt1 layout marker plan created hprepare
-  exact ⟨inputs,layout,marker,plan,created,rt1,account,hload,hprepare,ha,classifier_excludes_occupied eqRow state borrowRow
+    runtime rt1 layout marker plan feePlan created hprepare
+  exact ⟨inputs,layout,marker,plan,feePlan,created,rt1,account,hload,hprepare,ha,classifier_excludes_occupied eqRow state borrowRow
     program account (ownerRead _ _ ha) preparation hc⟩
 
 set_option pp.fullNames true

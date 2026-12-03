@@ -131,6 +131,7 @@ struct SemanticPublic {
     recipient: Option<Digest>,
     change: Digest,
     withdrawal_amount: Option<u32>,
+    zero_fee: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -853,7 +854,8 @@ fn composition_parts(
     ),
     PoolV1PaymentSemanticTerminalErrorV1,
 > {
-    if public
+    // The fee-bearing profile is the R1 pair forest; this legacy AIR is zero-fee-only.
+    if !public.zero_fee || public
         .withdrawal_amount
         .is_some_and(|amount| amount == 0 || amount >= (1 << 30))
     {
@@ -933,6 +935,7 @@ fn private_public(public: &PoolV1PrivateTransferPublicV1) -> SemanticPublic {
         recipient: Some(public.recipient_commitment),
         change: public.change_commitment,
         withdrawal_amount: None,
+        zero_fee: public.fee_amount == 0 && public.fee_payout_token_account == [0;32],
     }
 }
 
@@ -945,6 +948,7 @@ fn withdrawal_public(public: &PoolV1WithdrawalPublicV1) -> SemanticPublic {
         recipient: None,
         change: public.change_commitment,
         withdrawal_amount: Some(public.amount),
+        zero_fee: public.fee_amount == 0 && public.fee_payout_token_account == [0;32],
     }
 }
 
@@ -1139,6 +1143,9 @@ mod tests {
         );
         let anchor_root = pool_v1_membership_root_v1(leaf, &witness.input.membership).unwrap();
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -1190,6 +1197,9 @@ mod tests {
         );
         let anchor_root = pool_v1_membership_root_v1(leaf, &witness.input.membership).unwrap();
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -1243,6 +1253,7 @@ mod tests {
                 recipient: Some(digest(200)),
                 change: digest(300),
                 withdrawal_amount: None,
+                zero_fee: true,
             },
             SemanticPublic {
                 variant: CompiledVariant::Withdrawal,
@@ -1252,6 +1263,7 @@ mod tests {
                 recipient: None,
                 change: digest(300),
                 withdrawal_amount: Some(9),
+                zero_fee: true,
             },
         ]
     }

@@ -42,14 +42,14 @@ def Layout19 (header : history.RootPageHeaderV1) : pair_forest.PairForestSpendLa
   ⟨.SamePage header,4#usize,5#usize,6#usize,7#usize,9#usize,10#usize,some (17#usize),18#usize,11#usize⟩
 
 theorem layout_same_page_fee27 (pool : solana_pubkey.Pubkey)
-    (a : Fin 19 → solana_account_info.AccountInfo) (lane : Lane12) (withdrawal hasFee : Bool)
+    (a : Fin 19 → solana_account_info.AccountInfo) (lane : Lane12) (withdrawal hasFee is_native : Bool)
     (flag : withdrawal = true)
     (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (layout : pair_forest.PairForestSpendLayoutV1)
     (n : Nat) (counter : lane.tree.next_leaf_index.val = n)
     (positive : 0 < n) (bounded : n+1 < 2^64) (samePage : n/256 = (n+1)/256)
     (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
-    (success : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) lane withdrawal hasFee hints = .ok (.Ok layout)) :
-    ∃ header, layout = Layout19 header ∧ hasFee = true ∧
+    (success : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) lane withdrawal hasFee is_native hints = .ok (.Ok layout)) :
+    ∃ header, layout = Layout19 header ∧ hasFee = true ∧ is_native = false ∧
       pair_forest.validate_lane_current_page pool (a 2) (a 3) lane true (some hints.current_page) = .ok (.Ok header) := by
   have at2 : Slice.index_usize (Entry19 a) 2#usize = .ok (a 2) := by simp [Entry19,Slice.index_usize]
   have at3 : Slice.index_usize (Entry19 a) 3#usize = .ok (a 3) := by simp [Entry19,Slice.index_usize]
@@ -72,26 +72,40 @@ theorem layout_same_page_fee27 (pool : solana_pubkey.Pubkey)
   have w4_7 : Usize.wrapping_add (4#usize) (7#usize) = 11#usize := usize_add_eq _ _ _ (by decide)
   have w16_1 : Usize.wrapping_add (16#usize) (1#usize) = 17#usize := usize_add_eq _ _ _ (by decide)
   have w11_1 : Usize.wrapping_add (11#usize) (1#usize) = 12#usize := usize_add_eq _ _ _ (by decide)
+  have w5_0 : Usize.wrapping_add (5#usize) (0#usize) = 5#usize := usize_add_eq _ _ _ (by decide)
+  have w5_1 : Usize.wrapping_add (5#usize) (1#usize) = 6#usize := usize_add_eq _ _ _ (by decide)
+  have w2_0 : Usize.wrapping_add (2#usize) (0#usize) = 2#usize := usize_add_eq _ _ _ (by decide)
+  have w2_1 : Usize.wrapping_add (2#usize) (1#usize) = 3#usize := usize_add_eq _ _ _ (by decide)
   have checkedTrue : Usize.checked_add (11#usize) (5#usize) = some (16#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
+  have checkedSix : Usize.checked_add (11#usize) (6#usize) = some (17#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
+  have checkedTwo : Usize.checked_add (11#usize) (2#usize) = some (13#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
+  have checkedThree : Usize.checked_add (11#usize) (3#usize) = some (14#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
   unfold AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24 at thenRow
+  have w13_1 : Usize.wrapping_add (13#usize) (1#usize) = 14#usize := usize_add_eq _ _ _ (by decide)
+  have w14_1 : Usize.wrapping_add (14#usize) (1#usize) = 15#usize := usize_add_eq _ _ _ (by decide)
+  have w15_1 : Usize.wrapping_add (15#usize) (1#usize) = 16#usize := usize_add_eq _ _ _ (by decide)
   have w16_0 : Usize.wrapping_add (16#usize) (0#usize) = 16#usize := usize_add_eq _ _ _ (by decide)
   have w17_1 : Usize.wrapping_add (17#usize) (1#usize) = 18#usize := usize_add_eq _ _ _ (by decide)
   have w18_1 : Usize.wrapping_add (18#usize) (1#usize) = 19#usize := usize_add_eq _ _ _ (by decide)
+  have count15 : pair_forest.require_exact_account_count (Entry19 a) (15#usize) = .ok (.Err solana_program_error.ProgramError.InvalidArgument) := by
+    simp [pair_forest.require_exact_account_count,width]
+  have count16 : pair_forest.require_exact_account_count (Entry19 a) (16#usize) = .ok (.Err solana_program_error.ProgramError.InvalidArgument) := by
+    simp [pair_forest.require_exact_account_count,width]
   have count19 : pair_forest.require_exact_account_count (Entry19 a) (19#usize) = .ok (.Ok ()) := by
     simp [pair_forest.require_exact_account_count,width]
   have count18 : pair_forest.require_exact_account_count (Entry19 a) (18#usize) = .ok (.Err solana_program_error.ProgramError.InvalidArgument) := by
     simp [pair_forest.require_exact_account_count,width]
   subst flag
-  cases hasFee <;> unfold pair_forest.plan_pair_forest_spend_layout_v1 at success
+  cases is_native <;> cases hasFee <;> unfold pair_forest.plan_pair_forest_spend_layout_v1 pair_forest.spend_layout_custody_count_v1 at success
   all_goals
     simp only [width,at2,at3,currentOk,nextOk,lift,bind_ok,ite_eq_right nonzero,ite_eq_left pageEq,
-      Bool.false_eq_true,ite_false,ite_true,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,
-      checkedTrue,thenRow,core.option.Option.is_some,Option.isSome,core.convert.num.FromUsizeBool.from,
-      w16_1,w16_0,w17_1,w18_1,w11_1,count18,count19,core.result.Result.Insts.CoreOpsTry.branch] at success
+      Bool.false_eq_true,ite_false,ite_true,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,w5_0,w5_1,w2_0,w2_1,
+      checkedTrue,checkedSix,checkedTwo,checkedThree,thenRow,core.option.Option.is_some,Option.isSome,core.convert.num.FromUsizeBool.from,
+      w13_1,w14_1,w15_1,w16_1,w16_0,w17_1,w18_1,w11_1,count15,count16,count18,count19,core.result.Result.Insts.CoreOpsTry.branch] at success
     accepted_steps success
     all_goals
       have same := core.result.Result.Ok.inj (Result.ok_injective success)
-      refine ⟨_,same.symm,rfl,?_⟩
+      refine ⟨_,same.symm,rfl,rfl,?_⟩
       have hv0 := ‹pair_forest.validate_lane_current_page pool (a 2) (a 3) lane true (some hints.current_page) = Result.ok _›
       rw [hv0]
       generalize ‹core.result.Result history.RootPageHeaderV1 solana_program_error.ProgramError› = y at *
@@ -179,36 +193,116 @@ def FeeAdjusted27 (withdrawal : Option vault.LegacyWithdrawalTransferPlanV1)
   | some w => ∃ v v1 : U64, U64.checked_sub raw.vault_before w.amount = some v ∧
       U64.checked_sub v raw.amount = some v1 ∧ feePlan = some {raw with vault_before := v, vault_after := v1}
 
+theorem plan_withdrawal_spl_or_none27 (pool : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (masterAccount : solana_account_info.AccountInfo)
+    (master : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
+    (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
+    (start : Usize) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (rent : solana_rent.Rent) (w : Option pair_forest.TerminalWithdrawalPlanV1)
+    (h : pair_forest.plan_terminal_withdrawal_v1 pool accounts masterAccount master request start hints false rent = .ok (.Ok w)) :
+    ∃ wOpt : Option vault.LegacyWithdrawalTransferPlanV1, w = wOpt.map .Spl := by
+  unfold pair_forest.plan_terminal_withdrawal_v1 at h
+  simp only [Bool.false_eq_true,ite_false] at h
+  accepted_steps24 h
+  all_goals
+    have same := core.result.Result.Ok.inj (Result.ok_injective h)
+    first | exact ⟨none,same.symm⟩ | exact ⟨some _,same.symm⟩
+
+theorem plan_fee_spl27 (pool : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (masterAccount : solana_account_info.AccountInfo)
+    (master : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
+    (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
+    (start : Usize) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (withdrawal : Bool) (rent : solana_rent.Rent) (f : pair_forest.TerminalWithdrawalPlanV1)
+    (h : pair_forest.plan_terminal_fee_v1 pool accounts masterAccount master request start hints withdrawal false rent = .ok (.Ok f)) :
+    ∃ raw : vault.LegacyWithdrawalTransferPlanV1, f = .Spl raw := by
+  unfold pair_forest.plan_terminal_fee_v1 at h
+  simp only [Bool.false_eq_true,ite_false] at h
+  accepted_steps24 h
+  all_goals exact ⟨_,(core.result.Result.Ok.inj (Result.ok_injective h)).symm⟩
+
+private theorem fee_after_spl_spec27
+    (pool : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
+    (masterAcc : solana_account_info.AccountInfo)
+    (master : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
+    (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
+    (start : Usize) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (withdrawal : Bool) (wOpt : Option vault.LegacyWithdrawalTransferPlanV1)
+    (feePlan : Option pair_forest.TerminalWithdrawalPlanV1) (rent : solana_rent.Rent)
+    (h : pair_forest.plan_terminal_fee_after_withdrawal_v1 pool accounts masterAcc master request
+      start hints withdrawal true false (wOpt.map .Spl) rent = .ok (.Ok feePlan)) :
+    ∃ (raw : vault.LegacyWithdrawalTransferPlanV1) (fOpt : Option vault.LegacyWithdrawalTransferPlanV1),
+      feePlan = fOpt.map .Spl ∧
+      pair_forest.plan_terminal_fee_v1 pool accounts masterAcc master request start hints withdrawal false rent =
+        .ok (.Ok (.Spl raw)) ∧
+      FeeAdjusted27 wOpt raw fOpt := by
+  unfold pair_forest.plan_terminal_fee_after_withdrawal_v1 at h
+  simp only [ite_true] at h
+  obtain ⟨rf, hrf, h⟩ := bind_ok_inv _ _ _ h
+  cases rf with
+  | Err _ =>
+    simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok] at h
+    obtain ⟨_, _, h⟩ := bind_ok_inv _ _ _ h
+    cases Result.ok_injective h
+  | Ok fp =>
+    simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok] at h
+    obtain ⟨raw, rfl⟩ := plan_fee_spl27 _ _ _ _ _ _ _ _ _ _ hrf
+    cases wOpt with
+    | none =>
+      simp only [Option.map_none] at h
+      have hEq := core.result.Result.Ok.inj (Result.ok_injective h)
+      exact ⟨raw, some raw, hEq.symm, hrf, rfl⟩
+    | some w0 =>
+      simp only [Option.map_some, lift, bind_ok] at h
+      cases h1 : U64.checked_sub raw.vault_before w0.amount with
+      | none =>
+        simp only [h1] at h
+        obtain ⟨_, _, h⟩ := bind_ok_inv _ _ _ h
+        cases Result.ok_injective h
+      | some v =>
+        simp only [h1] at h
+        cases h2 : U64.checked_sub v raw.amount with
+        | none =>
+          simp only [h2] at h
+          obtain ⟨_, _, h⟩ := bind_ok_inv _ _ _ h
+          cases Result.ok_injective h
+        | some v1 =>
+          simp only [h2] at h
+          have hEq := core.result.Result.Ok.inj (Result.ok_injective h)
+          exact ⟨raw, some {raw with vault_before := v, vault_after := v1}, hEq.symm, hrf, ⟨v, v1, h1, h2, rfl⟩⟩
+
 theorem prepare_fee27 (pool : solana_pubkey.Pubkey)
     (a : Fin 19 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1)
     (header : history.RootPageHeaderV1) (marker : nullifier.PlannedPairForestNullifierMarkerV1)
-    (withdrawal feePlan : Option vault.LegacyWithdrawalTransferPlanV1) (created : Option Usize)
+    (withdrawal feePlan : Option pair_forest.TerminalWithdrawalPlanV1) (created : Option Usize)
     (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (row : AspisContracts.SdkTypeModels.poolPubkeyEq) (owner : (a 4).owner = pool)
     (hasFee : inputs.has_fee = true)
-    (selected : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee inputs.hints =
+    (notNative : vault.is_native_sol_identity_v1 inputs.master.identity = .ok false)
+    (selected : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee false inputs.hints =
       .ok (.Ok (Layout19 header)))
     (success : pair_forest.prepare_terminal_marker_v1 solana pool (Entry19 a) inputs rent runtime =
       .ok (.Ok (Layout19 header,marker,withdrawal,feePlan,created),runtimeOut)) :
     marker.preparation = .PopulateProgramOwnedZeroed ∧ created = none ∧
-    ∃ (masterBytes : Array U8 32#usize) (raw : vault.LegacyWithdrawalTransferPlanV1),
+    ∃ (masterBytes : Array U8 32#usize) (raw : vault.LegacyWithdrawalTransferPlanV1)
+      (wOpt fOpt : Option vault.LegacyWithdrawalTransferPlanV1),
+      withdrawal = wOpt.map .Spl ∧ feePlan = fOpt.map .Spl ∧
       solana_pubkey.Pubkey.to_bytes (a 0).key = .ok masterBytes ∧
       pair_forest.plan_terminal_withdrawal_v1 pool (Entry19 a) (a 0) inputs.master inputs.request
-        11#usize inputs.hints = .ok (.Ok withdrawal) ∧
+        11#usize inputs.hints false rent = .ok (.Ok withdrawal) ∧
       pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master inputs.request
-        11#usize inputs.hints inputs.withdrawal = .ok (.Ok raw) ∧
-      FeeAdjusted27 withdrawal raw feePlan := by
+        11#usize inputs.hints inputs.withdrawal false rent = .ok (.Ok (.Spl raw)) ∧
+      FeeAdjusted27 wOpt raw fOpt := by
   have at0 : Slice.index_usize (Entry19 a) 0#usize = .ok (a 0) := by simp [Entry19,Slice.index_usize]
   have at4 : Slice.index_usize (Entry19 a) 4#usize = .ok (a 4) := by simp [Entry19,Slice.index_usize]
   have at5 : Slice.index_usize (Entry19 a) 5#usize = .ok (a 5) := by simp [Entry19,Slice.index_usize]
   have at6 : Slice.index_usize (Entry19 a) 6#usize = .ok (a 6) := by simp [Entry19,Slice.index_usize]
   rw [hasFee] at selected
   unfold pair_forest.prepare_terminal_marker_v1 at success
-  simp only [at0,hasFee,selected,Layout19,at4,at5,at6,bind_ok,ite_true,core.result.Result.Insts.CoreOpsTry.branch,
+  simp only [at0,notNative,hasFee,selected,Layout19,at4,at5,at6,bind_ok,core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame,core.convert.FromSame.from] at success
   accepted_steps24 success
-  all_goals repeat' (source_option10 success <;> accepted_steps24 success)
   all_goals
     try casesm* Unit
     have prep := marker_plan_owned24 pool (a 4) _ _ row owner (by assumption)
@@ -219,16 +313,14 @@ theorem prepare_fee27 (pool : solana_pubkey.Pubkey)
     have createdEq := congrArg (fun x => x.2.2.2.2) same
     have feeEq := congrArg (fun x => x.2.2.2.1) same
     dsimp only at markerEq planEq createdEq feeEq
-    refine ⟨?_,?_,_,_,by assumption,?_,by assumption,?_⟩
-    · rw [←markerEq,noAlloc.1]; exact prep
-    · rw [←createdEq]; exact noAlloc.2
-    · rw [←planEq]; assumption
-    · rw [←planEq,←feeEq]
-      first
-      | rfl
-      | (refine ⟨_,_,?_,?_,rfl⟩ <;> assumption)
-      | (simp only [FeeAdjusted27]; refine ⟨_,_,?_,?_,rfl⟩ <;> assumption)
-      | (simp only [FeeAdjusted27, lift] at *; refine ⟨_,_,?_,?_,rfl⟩ <;> simp_all)
+    have hwp := ‹pair_forest.plan_terminal_withdrawal_v1 pool (Entry19 a) (a 0) inputs.master inputs.request 11#usize inputs.hints false rent = Result.ok (core.result.Result.Ok _)›
+    have hfa := ‹pair_forest.plan_terminal_fee_after_withdrawal_v1 pool (Entry19 a) (a 0) inputs.master inputs.request 11#usize inputs.hints inputs.withdrawal true false _ rent = Result.ok (core.result.Result.Ok _)›
+    subst planEq feeEq
+    obtain ⟨wOpt, hwOpt⟩ := plan_withdrawal_spl_or_none27 _ _ _ _ _ _ _ _ _ hwp
+    rw [hwOpt] at hfa
+    obtain ⟨raw, fOpt, hfEq, hfp, hadj⟩ := fee_after_spl_spec27 _ _ _ _ _ _ _ _ _ _ _ hfa
+    exact ⟨by rw [←markerEq,noAlloc.1]; exact prep, by rw [←createdEq]; exact noAlloc.2,
+      _,raw,wOpt,fOpt,hwOpt,hfEq,by assumption,hwp,hfp,hadj⟩
 
 #print axioms handler_stages27
 #print axioms prepare_fee27

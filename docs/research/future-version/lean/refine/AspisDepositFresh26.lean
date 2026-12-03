@@ -102,16 +102,16 @@ def SourceSites26 (pool : solana_pubkey.Pubkey) (m : Mode26)
   (match m with
    | .genesis =>
       pair_forest.select_deposit_page_mode_v1 pool (Entry26 L a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshGenesis prep bump, 3#usize, 10#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (Entry26 L a) inputs 3#usize 10#usize = .ok (.Ok plan) ∧
+      (∃ rent, pair_forest.plan_deposit_transfer_v1 pool (Entry26 L a) inputs 3#usize 10#usize false rent = .ok (.Ok (.Spl plan))) ∧
       ∃ bytes, history.new_root_page_prefix_two_v1 (a 1).key 0#u64 0#u64 inputs.lane.tree.root
         inputs.append.root = .ok bytes ∧ prefixBytes = Array.to_slice bytes
    | .rollover =>
       ∃ next, pair_forest.select_deposit_page_mode_v1 pool (Entry26 L a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshRollover prep next bump, 4#usize, 11#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (Entry26 L a) inputs 4#usize 11#usize = .ok (.Ok plan) ∧
+      (∃ rent, pair_forest.plan_deposit_transfer_v1 pool (Entry26 L a) inputs 4#usize 11#usize false rent = .ok (.Ok (.Spl plan))) ∧
       ∃ bytes, history.new_root_page_prefix_one_v1 (a 1).key next inputs.append.root_sequence
         inputs.append.root = .ok bytes ∧ prefixBytes = Array.to_slice bytes)
 

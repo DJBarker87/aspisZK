@@ -299,6 +299,9 @@ pub fn plan_pair_forest_nullifier_marker_consumption_v1(
         &pool,
         &marker.canonical_nullifier_encoding(),
     )?;
+    // TEST-ONLY control (relayer stage 6): with `test-weaken-marker-address` the marker's key is not compared.
+    #[cfg(feature = "test-weaken-marker-address")]
+    let expected_address = *marker_account.key;
     if *marker_account.key != expected_address || *marker_account.key == pool {
         return Err(PoolV1ProgramError::InvalidNullifierMarkerAddress.into());
     }

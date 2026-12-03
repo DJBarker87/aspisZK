@@ -78,21 +78,29 @@ pub fn deposit_instruction(
             false,
         ));
     }
-    accounts.extend([
-        AccountMeta::new_readonly(d.mint, false),
-        AccountMeta::new(source, false),
-        AccountMeta::new_readonly(token_owner, true),
-        AccountMeta::new(
-            pool_v1_vault_token_account_address(&d.pool, &master).0,
-            false,
-        ),
-        AccountMeta::new_readonly(d.token_program, false),
-    ]);
-    if genesis_page || current.page_number != next.page_number {
+    if crate::native::is_native_sol_deployment(d) {
         accounts.extend([
-            AccountMeta::new(payer, true),
+            AccountMeta::new(source, true),
+            AccountMeta::new(pool_v1_native_vault_address(&d.pool, &master).0, false),
             AccountMeta::new_readonly(Pubkey::default(), false),
         ]);
+    } else {
+        accounts.extend([
+            AccountMeta::new_readonly(d.mint, false),
+            AccountMeta::new(source, false),
+            AccountMeta::new_readonly(token_owner, true),
+            AccountMeta::new(
+                pool_v1_vault_token_account_address(&d.pool, &master).0,
+                false,
+            ),
+            AccountMeta::new_readonly(d.token_program, false),
+        ]);
+        if genesis_page || current.page_number != next.page_number {
+            accounts.extend([
+                AccountMeta::new(payer, true),
+                AccountMeta::new_readonly(Pubkey::default(), false),
+            ]);
+        }
     }
     for i in 0..accounts.len() {
         if accounts[..i].iter().any(|a| a.pubkey == accounts[i].pubkey) {

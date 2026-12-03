@@ -15,6 +15,9 @@ const ASSET_ID_OFFSET: usize = 144;
 const AMOUNT_OR_RESERVED_OFFSET: usize = 148;
 const FIRST_OUTPUT_OR_DESTINATION_OFFSET: usize = 152;
 const SECOND_OUTPUT_OFFSET: usize = 184;
+const FEE_AMOUNT_OFFSET: usize = 216;
+const FEE_PAYOUT_OFFSET: usize = 220;
+const DELIVERY_DIGEST_OFFSET: usize = 252;
 
 #[derive(Clone, Copy)]
 struct CommonPublicV1 {
@@ -89,8 +92,11 @@ pub fn encode_pool_v1_private_transfer_public_v1(
     );
     output[FIRST_OUTPUT_OR_DESTINATION_OFFSET..SECOND_OUTPUT_OFFSET]
         .copy_from_slice(&digest_reference(&public.recipient_commitment));
-    output[SECOND_OUTPUT_OFFSET..]
+    output[SECOND_OUTPUT_OFFSET..FEE_AMOUNT_OFFSET]
         .copy_from_slice(&digest_reference(&public.change_commitment));
+    output[FEE_AMOUNT_OFFSET..FEE_PAYOUT_OFFSET].copy_from_slice(&public.fee_amount.to_le_bytes());
+    output[FEE_PAYOUT_OFFSET..DELIVERY_DIGEST_OFFSET].copy_from_slice(&public.fee_payout_token_account);
+    output[DELIVERY_DIGEST_OFFSET..].copy_from_slice(&public.delivery_digest);
     Ok(output)
 }
 
@@ -109,8 +115,11 @@ pub fn encode_pool_v1_withdrawal_public_v1(
         .copy_from_slice(&public.amount.to_le_bytes());
     output[FIRST_OUTPUT_OR_DESTINATION_OFFSET..SECOND_OUTPUT_OFFSET]
         .copy_from_slice(&public.destination_token_account);
-    output[SECOND_OUTPUT_OFFSET..]
+    output[SECOND_OUTPUT_OFFSET..FEE_AMOUNT_OFFSET]
         .copy_from_slice(&digest_reference(&public.change_commitment));
+    output[FEE_AMOUNT_OFFSET..FEE_PAYOUT_OFFSET].copy_from_slice(&public.fee_amount.to_le_bytes());
+    output[FEE_PAYOUT_OFFSET..DELIVERY_DIGEST_OFFSET].copy_from_slice(&public.fee_payout_token_account);
+    output[DELIVERY_DIGEST_OFFSET..].copy_from_slice(&public.delivery_digest);
     Ok(output)
 }
 

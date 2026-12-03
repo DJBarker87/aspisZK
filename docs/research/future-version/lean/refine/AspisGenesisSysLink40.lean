@@ -50,7 +50,7 @@ def LastSystemCopyRow40 (pool system : solana_pubkey.Pubkey) (a : Nat → solana
     ∀ (inputs : pair_forest.DepositInputsV1) (bump : U8) (s : Slice U8),
       pair_forest.load_deposit_inputs_v1 pool (Entry26 (layout26 .genesis) a) data = .ok (.Ok inputs) →
       pair_forest.select_deposit_page_mode_v1 pool (Entry26 (layout26 .genesis) a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshGenesis .CreateOrAllocateSystemOwned bump,3#usize,10#usize)) →
       solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 1).key = .ok s →
       ∀ (ix : solana_instruction.Instruction) (infos : Slice solana_account_info.AccountInfo),
@@ -150,15 +150,15 @@ theorem helper_run40
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,idx,len,upd,runtime1,loaded,notNative,selected,planned,prepared,written⟩ :=
     handler_decompose29 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count29 pool a inputs start count plan planned
+  have countEq := plan_count29 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨bump,hm,hs⟩ := select_ten38 fixed.1 pool system (Entry28 a) (a 1) (a 2) systemId ownerInfo different
-    inputs.lane inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv38 pool a bump rent runtime runtime1
-    idx len prepared
+  obtain ⟨bump,hm,hs,hn⟩ := select_ten38 fixed.1 pool system (Entry28 a) (a 1) (a 2) systemId ownerInfo different
+    inputs.lane inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv38 pool a bump 3#usize rent runtime runtime1
+    idx len upd prepared
   exact ⟨runtime,runtime1,_,copy,created⟩
 
 /-- `AntecedentB40` from `Antecedent40` and the builder projection `systemMetas33`. -/

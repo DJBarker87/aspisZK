@@ -30,7 +30,7 @@ theorem select_genesis_system38
     (owner : (a 2).owner = system) (signer : (a 2).is_signer = false)
     (writable : (a 2).is_writable = true) (executable : (a 2).executable = false)
     (obs : ObsSelect38 pool system a laneBytes bump) :
-    pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2) lane sequence =
+    pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2) lane sequence false =
       .ok (.Ok (.FreshGenesis .CreateOrAllocateSystemOwned bump,3#usize,10#usize)) := by
   obtain ⟨systemId,keyBytes,find,emptyOk⟩ := obs
   obtain ⟨neRow,eqRow,_,optionRow,asRefRow⟩ := five_premises_from_fixed14 fixed
@@ -44,7 +44,7 @@ theorem select_genesis_system38
     AspisRefine.BorrowFix26.emitted_genesis_count26
   have size := page_size3
   have sysNe : ¬ (system = pool) := fun h => poolNotSystem h.symm
-  simp [pair_forest.select_deposit_page_mode_v1,indexZero,loc0Ok,loc2Ok,systemId,eqRow,poolNotSystem,sysNe,
+  simp [pair_forest.select_deposit_page_mode_v1,pair_forest.deposit_expected_accounts_v1,Bool.false_eq_true,ite_false,indexZero,loc0Ok,loc2Ok,systemId,eqRow,poolNotSystem,sysNe,
     core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,owner,emptyOk,size,
     findOk,processor.plan_fresh_program_pda,signer,writable,executable,

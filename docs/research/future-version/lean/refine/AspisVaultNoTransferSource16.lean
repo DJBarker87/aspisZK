@@ -347,11 +347,79 @@ theorem nt_pair_forest_create_checkpoint_account_if_needed_v1 {R : Type} (inst :
 #check @nt_pair_forest_create_checkpoint_account_if_needed_v1
 #print axioms nt_pair_forest_create_checkpoint_account_if_needed_v1
 
+theorem nt_processor_initialize_native_vault_account {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (runtime : R × List (CallRecord R)) (program_id : solana_pubkey.Pubkey) (pool : solana_pubkey.Pubkey) (vault_account : solana_account_info.AccountInfo) (payer : solana_account_info.AccountInfo) (payer_owner : solana_pubkey.Pubkey) (system_program_account : solana_account_info.AccountInfo) (preparation : processor.VaultPreparationV1) (rent : solana_rent.Rent) (answer : core.result.Result Unit solana_program_error.ProgramError)
+    (final : R × List (CallRecord R))
+    (h : processor.initialize_native_vault_account (logged inst) runtime program_id pool vault_account payer payer_owner system_program_account preparation rent = .ok (answer,final))
+    (hi : NoTransferLog16 runtime) : NoTransferLog16 final := by
+  unfold processor.initialize_native_vault_account at h
+  accepted_steps h
+  all_goals
+    first
+    | (have he := Result.ok_injective h; cases he; nt_handler_good16)
+    | nt_handler_good16
+
+theorem nt_pair_forest_create_native_initialize_lane_if_needed_v1 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (program_id : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo) (plan : pair_forest.InitializePlanV1) (lane : Std.Usize) (payer_owner_after_creation : Option solana_pubkey.Pubkey) (runtime : R × List (CallRecord R)) (answer : core.result.Result ((Option solana_pubkey.Pubkey) × (Option account_write.AccountCopyV1)) solana_program_error.ProgramError)
+    (final : R × List (CallRecord R))
+    (h : pair_forest.create_native_initialize_lane_if_needed_v1 (logged inst) program_id accounts plan lane payer_owner_after_creation runtime = .ok (answer,final))
+    (hi : NoTransferLog16 runtime) : NoTransferLog16 final := by
+  unfold pair_forest.create_native_initialize_lane_if_needed_v1 at h
+  accepted_steps h
+  all_goals
+    first
+    | (have he := Result.ok_injective h; cases he; nt_handler_good16)
+    | nt_handler_good16
+
+theorem nt_pair_forest_create_native_initialize_accounts_v1 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (program_id : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo) (plan : pair_forest.InitializePlanV1) (rent : solana_rent.Rent) (runtime : R × List (CallRecord R)) (answer : core.result.Result pair_forest.InitializeCreatedV1 solana_program_error.ProgramError)
+    (final : R × List (CallRecord R))
+    (h : pair_forest.create_native_initialize_accounts_v1 (logged inst) program_id accounts plan rent runtime = .ok (answer,final))
+    (hi : NoTransferLog16 runtime) : NoTransferLog16 final := by
+  unfold pair_forest.create_native_initialize_accounts_v1 at h
+  accepted_steps h
+  all_goals
+    first
+    | (have he := Result.ok_injective h; cases he; nt_handler_good16)
+    | nt_handler_good16
+
+theorem nt_processor_create_or_allocate_pda_copy_two_v1 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (runtime : R × List (CallRecord R)) (payer : solana_account_info.AccountInfo)
+    (account : solana_account_info.AccountInfo) (system_program_account : solana_account_info.AccountInfo)
+    (exact_bytes : Std.Usize) (owner : solana_pubkey.Pubkey) (signer_seeds : Slice (Slice Std.U8))
+    (answer : core.result.Result (account_write.AccountCopyV1 × account_write.AccountCopyV1) solana_program_error.ProgramError)
+    (final : R × List (CallRecord R))
+    (h : processor.create_or_allocate_pda_copy_two_v1 (logged inst) runtime payer account system_program_account exact_bytes owner signer_seeds = .ok (answer,final))
+    (hi : NoTransferLog16 runtime) : NoTransferLog16 final := by
+  unfold processor.create_or_allocate_pda_copy_two_v1 at h
+  accepted_steps h
+  all_goals
+    first
+    | (have he := Result.ok_injective h; cases he; nt_handler_good16)
+    | nt_handler_good16
+
+theorem nt_pair_forest_prepare_fresh_deposit_page_v1 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (program_id : solana_pubkey.Pubkey) (payer : solana_account_info.AccountInfo)
+    (page : solana_account_info.AccountInfo) (system_program : solana_account_info.AccountInfo)
+    (lane_key : solana_pubkey.Pubkey) (page_number : Std.U64) (bump : Std.U8)
+    (preparation : processor.FreshPdaPreparationV1) (is_native : Bool) (rent : solana_rent.Rent)
+    (runtime : R × List (CallRecord R))
+    (answer : core.result.Result ((Option Std.Usize) × (Option Std.U64)) solana_program_error.ProgramError)
+    (final : R × List (CallRecord R))
+    (h : pair_forest.prepare_fresh_deposit_page_v1 (logged inst) program_id payer page system_program lane_key page_number bump preparation is_native rent runtime = .ok (answer,final))
+    (hi : NoTransferLog16 runtime) : NoTransferLog16 final := by
+  unfold pair_forest.prepare_fresh_deposit_page_v1 at h
+  accepted_steps h
+  all_goals
+    first
+    | (have he := Result.ok_injective h; cases he; nt_handler_good16)
+    | nt_handler_good16
+
 theorem nt_pair_forest_prepare_deposit_writable_page_v1 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
-    (program_id : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo) (lane_account : solana_account_info.AccountInfo) (current_page : solana_account_info.AccountInfo) (mode : pair_forest.PairForestDepositPageModeV1) (rent : solana_rent.Rent) (runtime : R × List (CallRecord R)) (answer : core.result.Result (Std.Usize × (Option Std.Usize))
+    (program_id : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo) (lane_account : solana_account_info.AccountInfo) (current_page : solana_account_info.AccountInfo) (mode : pair_forest.PairForestDepositPageModeV1) (is_native : Bool) (token_start : Std.Usize) (rent : solana_rent.Rent) (runtime : R × List (CallRecord R)) (answer : core.result.Result (Std.Usize × (Option Std.Usize) × (Option Std.U64))
     solana_program_error.ProgramError)
     (final : R × List (CallRecord R))
-    (h : pair_forest.prepare_deposit_writable_page_v1 (logged inst) program_id accounts lane_account current_page mode rent runtime = .ok (answer,final))
+    (h : pair_forest.prepare_deposit_writable_page_v1 (logged inst) program_id accounts lane_account current_page mode is_native token_start rent runtime = .ok (answer,final))
     (hi : NoTransferLog16 runtime)  : NoTransferLog16 final := by
   unfold pair_forest.prepare_deposit_writable_page_v1 at h
   accepted_steps h
@@ -381,7 +449,8 @@ theorem nt_processor_create_pair_forest_nullifier_marker_if_needed_v1 {R : Type}
 theorem nt_pair_forest_prepare_terminal_marker_v1 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (program_id : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1) (rent : solana_rent.Rent) (runtime : R × List (CallRecord R)) (answer : core.result.Result (pair_forest.PairForestSpendLayoutV1 ×
     nullifier.PlannedPairForestNullifierMarkerV1 × (Option
-    vault.LegacyWithdrawalTransferPlanV1) × (Option Std.Usize))
+    pair_forest.TerminalWithdrawalPlanV1) × (Option
+    pair_forest.TerminalWithdrawalPlanV1) × (Option Std.Usize))
     solana_program_error.ProgramError)
     (final : R × List (CallRecord R))
     (h : pair_forest.prepare_terminal_marker_v1 (logged inst) program_id accounts inputs rent runtime = .ok (answer,final))

@@ -146,7 +146,8 @@ theorem source_plan_unique19
   have planEq := congrArg (fun x => x.2.2.1) prepEq
   have feeEq := congrArg (fun x => x.2.2.2.1) prepEq
   dsimp only at planEq feeEq
-  exact ⟨rfl,Option.some.inj planEq,Option.some.inj feeEq⟩
+  exact ⟨rfl,pair_forest.TerminalWithdrawalPlanV1.Spl.inj (Option.some.inj planEq),
+    pair_forest.TerminalWithdrawalPlanV1.Spl.inj (Option.some.inj feeEq)⟩
 
 #print axioms source_write_bounds19
 #print axioms entry_length19

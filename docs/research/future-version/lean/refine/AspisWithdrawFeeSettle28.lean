@@ -24,11 +24,11 @@ open AspisRefine.Pool.Logged28 AspisRefine.Pool.Combined30 AspisRefine.Pool.Fait
 attribute [local instance] Classical.propDecidable
 
 theorem fee_settle28 {R : Type} (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
-    (inst : processor.PoolCpiRuntimeV1 R) (runtime runtimeOut : R)
+    (inst : processor.PoolCpiRuntimeV1 R) (pool : solana_pubkey.Pubkey) (runtime runtimeOut : R)
     (a : Fin 19 → solana_account_info.AccountInfo) (p : vault.LegacyWithdrawalTransferPlanV1)
-    (h : pair_forest.settle_terminal_fee_v1 inst runtime (Entry19 a) (a 0) 11#usize true p =
+    (h : pair_forest.settle_terminal_fee_v1 inst runtime (Entry19 a) (a 0) 11#usize true (.Spl p) =
       .ok (.Ok (),runtimeOut)) :
-    pair_forest.settle_terminal_withdrawal_v1 inst runtime (Fee19 a) (a 0) 0#usize (some p) =
+    pair_forest.settle_terminal_withdrawal_v1 inst runtime (Fee19 a) (a 0) 0#usize (some (.Spl p)) =
       .ok (.Ok (),runtimeOut) := by
   have b1 : core.convert.num.FromUsizeBool.from true = 1#usize := by rfl
   have w1 : Usize.wrapping_add (11#usize) (1#usize) = 12#usize := usize_add_eq _ _ _ (by decide)
@@ -78,22 +78,22 @@ theorem fee_settle_frame28
     (before : PhysicalAccountState)
     (r after : processor.SolanaPoolCpiRuntimeV1)
     (pool : solana_pubkey.Pubkey) (a : Fin 19 → solana_account_info.AccountInfo)
-    (inputs : pair_forest.TerminalInputsV1) (plan raw : vault.LegacyWithdrawalTransferPlanV1)
+    (inputs : pair_forest.TerminalInputsV1) (rent : solana_rent.Rent) (plan raw : vault.LegacyWithdrawalTransferPlanV1)
     (unique : processor.require_unique_accounts (Entry19 a) = .ok (.Ok ()))
     (planned : pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master
-      inputs.request 11#usize inputs.hints true = .ok (.Ok raw))
+      inputs.request 11#usize inputs.hints true false rent = .ok (.Ok (.Spl raw)))
     (hins : plan.instruction = raw.instruction) (hvault : plan.vault = raw.vault)
     (hdest : plan.destination = raw.destination)
     (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
     (h : pair_forest.settle_terminal_fee_v1 (logged solana) (r,[]) (Entry19 a) (a 0) 11#usize
-      true plan = .ok (.Ok (),(after,calls))) :
+      true (.Spl plan) = .ok (.Ok (),(after,calls))) :
     ∀ j : Fin 19, j.val < 11 →
       fold u s v w before (calls.map Entry.pool) (a j).key = before (a j).key := by
   intro j hj
   have at_j : Slice.index_usize (Entry19 a) (Usize.ofNat j.val (by scalar_tac)) = .ok (a j) := by
     fin_cases j <;> simp [Entry19,Slice.index_usize,Usize.ofNat]
   exact AspisRefine.State.MarkerFold33.FeeV3.fee_settlement_prefix_frame eqRow metas clone execute
-    boundary u s v w frame before r after pool (Entry19 a) inputs (a 0) (a 0) 11#usize true plan raw
+    boundary u s v w frame before r after pool (Entry19 a) inputs (a 0) (a 0) 11#usize true rent plan raw
     unique (by decide) planned hins hvault hdest calls h _ (a j) (by simpa using hj) at_j
 
 #print axioms fee_settle28

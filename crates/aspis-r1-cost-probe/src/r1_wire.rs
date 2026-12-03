@@ -7,9 +7,9 @@ use aspis_core::field::{WideExact, QM31};
 use aspis_core::Digest32;
 
 #[cfg(not(feature = "private-leaf-salts"))]
-pub const DOMAIN: &[u8] = b"aspis:r0:20261009:v1";
+pub const DOMAIN: &[u8] = b"aspis:r0:payment-fee:20261127:v2";
 #[cfg(feature = "private-leaf-salts")]
-pub const DOMAIN: &[u8] = b"UNPROVED:R1:PRIVATE-SALTED:SEMANTIC:P3";
+pub const DOMAIN: &[u8] = b"UNPROVED:R1:PRIVATE-SALTED:SEMANTIC:FEE:V2";
 pub const LANES: usize = 29;
 pub const POINTS: usize = 3;
 pub const CLAIMS: usize = POINTS * LANES;

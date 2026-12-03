@@ -23,7 +23,7 @@ variable {pool token system : solana_pubkey.Pubkey} {a : Nat → solana_account_
 theorem plan_of_source40 {inputs : pair_forest.DepositInputsV1} {prep : processor.FreshPdaPreparationV1}
     {bump : U8} {plan : vault.LegacyDepositTransferPlanV1} {pb : Slice U8}
     (source : SourceSites26 pool .rollover a data inputs prep bump plan pb) :
-    pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize = .ok (.Ok plan) := by
+    ∃ rent, pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false rent = .ok (.Ok (.Spl plan)) := by
   obtain ⟨-,-,-,planOk,-⟩ := source
   exact planOk
 

@@ -30,6 +30,9 @@ pub fn redemption(value: u32, amount: u32, change_value: u32, calls: u32) -> Res
         }
         let nf = pool_v1_nullifier(input_note.nullifier_key(), &salt);
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [4; 32],
             deployment_domain: [5; 32],
             anchor_sequence: 0,
@@ -87,5 +90,8 @@ pub fn redemption(value: u32, amount: u32, change_value: u32, calls: u32) -> Res
             pool_program: [3; 32],
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
         };
-        PreparedSpend::withdrawal(request, &witness, context, live, calls)
+        let viewing = aspis_wallet::envelope::ViewingSecretKeyV1::from_bytes([13; 32]).unwrap().public_key().unwrap();
+        let delivery = aspis_wallet::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, aspis_wallet::delivery::Delivery { opening: change_note.opening(), viewing_key: &viewing })?;
+        let request = delivery.bind(request);
+        PreparedSpend::withdrawal(request, delivery, &witness, context, live, calls)
     }

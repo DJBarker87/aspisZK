@@ -46,10 +46,10 @@ pub const POOL_V1_PAIR_FOREST_OUTPUT_OCCUPANCY_AUX_ROW_V1: usize = 63 * 16 + 10;
 pub const POOL_V1_PAIR_FOREST_SEMANTIC_ROW_END_V1: usize = 64 * 16;
 pub const POOL_V1_PAIR_FOREST_COPY_ROW_LINKS_V1: usize = 136;
 pub const POOL_V1_PAIR_FOREST_COPY_ACTIVE_ROWS_V1: usize = 214;
-pub const POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_CELLS_V1: usize = 3_803;
+pub const POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_CELLS_V1: usize = 3_773;
 pub const PINNED_POOL_V1_PAIR_FOREST_COPY_ROW_SCHEDULE_FINGERPRINT_V1: u64 = 0x4808_09b8_3677_8dc6;
 pub const PINNED_POOL_V1_PAIR_FOREST_COPY_ACTIVE_ROWS_FINGERPRINT_V1: u64 = 0xdf39_4a5a_8554_d09c;
-pub const PINNED_POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_FINGERPRINT_V1: u64 = 0xf9da_f3d5_4f42_85d1;
+pub const PINNED_POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_FINGERPRINT_V1: u64 = 0xe07edb1abe0dbb6e;
 
 const POOL_V1_PAIR_FOREST_PATH_BASE_LOCAL_ROWS_V1: [[usize; 4]; 6] = [
     [1, 5, 9, 13],
@@ -305,6 +305,9 @@ fn forest_poseidon_row(row: usize) -> bool {
 }
 
 fn forest_aux_cell_is_used(row: usize, column: usize) -> bool {
+    if super::fee_conservation::is_partial_bit_cell(POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1, row, column) {
+        return true;
+    }
     if row < POOL_V1_PAIR_FOREST_PATH_AUX_ROW_START_V1 {
         return false;
     }
@@ -322,7 +325,10 @@ fn forest_aux_cell_is_used(row: usize, column: usize) -> bool {
 /// `padding = poseidon && row % BLOCK_ROWS >= START`,
 /// `auxiliary = !poseidon && !forest_aux_cell_is_used(row, column)`, tested as
 /// `padding || auxiliary`; exactly one of the two can hold, by `poseidon`.
-fn forest_cell_is_relation_free(row: usize, column: usize) -> bool {
+pub fn pool_v1_pair_forest_relation_free_mask_cell_v1(row: usize, column: usize) -> bool {
+    if row >= POOL_V1_PAIR_TRACE_ROWS || column >= POOL_V1_PAIR_TRACE_COLUMNS {
+        return false;
+    }
     if forest_poseidon_row(row) {
         row % POOL_V1_PAIR_TRACE_BLOCK_ROWS
             >= POOL_V1_PAIR_RELATION_FREE_PADDING_LOCAL_ROW_START_V1
@@ -338,8 +344,8 @@ pub fn pool_v1_pair_forest_relation_free_mask_cells_v1(
     for column in 0..POOL_V1_PAIR_TRACE_COLUMNS {
         for row in 0..POOL_V1_PAIR_TRACE_ROWS {
             // pv-aspis-r2s: the test `padding || auxiliary` is the function
-            // `forest_cell_is_relation_free` (same calls, same order).
-            if forest_cell_is_relation_free(row, column) {
+            // `pool_v1_pair_forest_relation_free_mask_cell_v1` (same calls, same order).
+            if pool_v1_pair_forest_relation_free_mask_cell_v1(row, column) {
                 cells.push(TraceCell {
                     row: row as u16,
                     column: column as u8,
@@ -513,6 +519,10 @@ mod tests {
         assert_eq!(schedule.len(), 136);
         assert_eq!(active.len(), POOL_V1_PAIR_FOREST_COPY_ACTIVE_ROWS_V1);
         assert_eq!(masks.len(), POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_CELLS_V1);
+        for bit in 0..30 {
+            let (row, column) = super::super::fee_conservation::partial_bit_cell(1008, bit);
+            assert!(!contains(&masks, row, column));
+        }
         assert_eq!(pool_v1_pair_forest_path_base_row_v1(21), Some(997));
         assert_eq!(pool_v1_pair_forest_path_base_row_v1(22), Some(1001));
         assert_eq!(pool_v1_pair_forest_path_base_row_v1(23), Some(1005));
@@ -815,7 +825,12 @@ fn build_pool_v1_pair_copy_row_schedule_v1_pin(
                     && row % POOL_V1_PAIR_TRACE_BLOCK_ROWS
                         >= POOL_V1_PAIR_RELATION_FREE_PADDING_LOCAL_ROW_START_V1;
                 let auxiliary = !poseidon && !forest_aux_cell_is_used(row, column);
-                assert_eq!(forest_cell_is_relation_free(row, column), padding || auxiliary);
+                // The public predicate restricts the old internal formula to
+                // trace coordinates; its valid-domain inventory is unchanged.
+                let in_trace = row < POOL_V1_PAIR_TRACE_ROWS
+                    && column < POOL_V1_PAIR_TRACE_COLUMNS;
+                assert_eq!(pool_v1_pair_forest_relation_free_mask_cell_v1(row, column),
+                    in_trace && (padding || auxiliary));
             }
         }
         // Levels beyond the private directions: the old loop body's first

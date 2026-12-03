@@ -368,13 +368,15 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
             mu,
             eta,
         };
-        let (alpha, _) = crate::host_sumcheck::prove_sumcheck(
+        // linsum-20261201: the same oracle with its claims `point_claims(&columns, point)` supplied by the folded
+        // prover (`prove_sumcheck_folded` is `prove_sumcheck` at this oracle).
+        let (alpha, _) = crate::host_sumcheck::prove_sumcheck_folded(
             &mut transcript,
             &mut bytes,
             mask_sum,
-            |point| {
-                let claims = point_claims(&columns, point)?;
-                let terminal = public.terminal_qm31(&claims, point, &challenges).map_err(|_|Error::Public)?;
+            &columns,
+            |claims, point| {
+                let terminal = public.terminal_qm31(claims, point, &challenges).map_err(|_|Error::Public)?;
                 let mask = aspis_core::state_only_hiding::state_only_selected_mask_value(
                     &core::array::from_fn(|i| claims[0][i]),
                     &core::array::from_fn(|i| claims[0][16 + i]),

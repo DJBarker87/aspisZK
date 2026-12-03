@@ -195,7 +195,10 @@ theorem source_sites_unique10 (pool : solana_pubkey.Pubkey)
   have selected := core.result.Result.Ok.inj (Result.ok_injective (one.2.1.symm.trans two.2.1))
   have hk := pair_forest.PairForestDepositPageModeV1.ExistingSamePage.inj (congrArg Prod.fst selected)
   subst k
-  have pq := core.result.Result.Ok.inj (Result.ok_injective (one.2.2.1.symm.trans two.2.2.1))
+  obtain ⟨r1, hp1⟩ := one.2.2.1
+  obtain ⟨r2, hp2⟩ := two.2.2.1
+  rw [plan_deposit_spl_rent_indep _ _ _ _ _ r2 r1] at hp2
+  have pq := pair_forest.DepositTransferPlanV1.Spl.inj (core.result.Result.Ok.inj (Result.ok_injective (hp1.symm.trans hp2)))
   subst q
   have xy := Result.ok_injective (one.2.2.2.symm.trans two.2.2.2)
   exact ⟨rfl,rfl,rfl,xy⟩
@@ -203,10 +206,11 @@ theorem source_sites_unique10 (pool : solana_pubkey.Pubkey)
 /-- ExistingSamePage has no preparation CPI. Small constructor branch only. -/
 theorem prepare_existing10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
-    (header : history.RootPageHeaderV1) (rent : solana_rent.Rent) (runtime : R) :
+    (header : history.RootPageHeaderV1) (is_native : Bool) (token_start : Usize)
+    (rent : solana_rent.Rent) (runtime : R) :
     pair_forest.prepare_deposit_writable_page_v1 inst pool (EntrySlice10 a) (a 1) (a 2)
-      (.ExistingSamePage header) rent runtime =
-        .ok (.Ok (pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX,none),runtime) := by
+      (.ExistingSamePage header) is_native token_start rent runtime =
+        .ok (.Ok (pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX,none,none),runtime) := by
   rfl
 
 /-- Exact emitted sub-results sufficient to discharge the still-unproved
@@ -217,10 +221,11 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (inputs : pair_forest.DepositInputsV1) (header : history.RootPageHeaderV1) (start count : Usize)
     (plan : vault.LegacyDepositTransferPlanV1)
     (load : pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) data = .ok (.Ok inputs))
+    (notNative : vault.is_native_sol_identity_v1 inputs.master.identity = .ok false)
     (select : pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2)
-      inputs.lane inputs.append.root_sequence = .ok (.Ok (.ExistingSamePage header,start,count)))
-    (planOk : pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs start count = .ok (.Ok plan))
-    (settle : pair_forest.settle_deposit_transfer_v1 inst runtime (EntrySlice10 a) start plan =
+      inputs.lane inputs.append.root_sequence false = .ok (.Ok (.ExistingSamePage header,start,count)))
+    (planOk : pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs start count false rent = .ok (.Ok (.Spl plan)))
+    (settle : pair_forest.settle_deposit_transfer_v1 inst pool runtime (EntrySlice10 a) start (.Spl plan) =
       .ok (.Ok (),runtimeOut))
     (writes : pair_forest.write_deposit_accounts_v1 (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX none
       (.ExistingSamePage header) inputs = .ok (.Ok ())) :
@@ -232,12 +237,12 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX]
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
-  simp only [lane,page,bind_ok,select]
+  simp only [lane,page,notNative,bind_ok,select]
   simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [planOk]
   simp only [bind_ok]
   rw [prepare_existing10]
-  simp only [bind_ok]
+  simp only [bind_ok,pair_forest.adjust_deposit_transfer_plan_v1]
   simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [settle]
   simp only [bind_ok]

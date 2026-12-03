@@ -16,6 +16,8 @@ use aspis_statement::{
 };
 use solana_program::pubkey::Pubkey;
 
+const PAIR_LANES: usize = 8;
+
 /// Verify the canonical output lane, exact live index and current retained root.
 /// Missing, full or corrupt pages fail before funding/upload. Re-read after any
 /// keeper deposit and recompile against the new live snapshot, without changing
@@ -37,20 +39,49 @@ pub fn check_output_lane(
     }
     let id = pool_v1_pair_forest_output_lane_v1(request.public.nullifier())
         .map_err(|_| Error::InvalidBinding)?;
-    let address = pool_v1_pair_forest_lane_address(&d.pool, &master, id)
-        .map_err(|_| Error::InvalidBinding)?
-        .0;
-    let bytes = rpc.read_owned(address, d.pool)?;
+    // Privacy: the lane is a function of the note's nullifier, so a read of only that lane (and its root
+    // page) would tell the RPC server three bits of the upcoming payment. Every call reads all eight lane
+    // accounts, then all eight current root pages, in lane order, whatever the note is; the needed lane is
+    // selected locally afterwards. Reads of the other lanes may fail without affecting the result.
+    let mut addresses = [Pubkey::default(); PAIR_LANES];
+    let mut lane_bytes: [Result<Vec<u8>, Error>; PAIR_LANES] =
+        std::array::from_fn(|_| Err(Error::Failed));
+    for lane_index in 0..PAIR_LANES {
+        addresses[lane_index] = pool_v1_pair_forest_lane_address(&d.pool, &master, lane_index as u8)
+            .map_err(|_| Error::InvalidBinding)?
+            .0;
+        lane_bytes[lane_index] = rpc.read_owned(addresses[lane_index], d.pool);
+    }
+    let mut page_bytes: [Result<Vec<u8>, Error>; PAIR_LANES] =
+        std::array::from_fn(|_| Err(Error::Failed));
+    for lane_index in 0..PAIR_LANES {
+        // The page address depends only on public chain state of that lane, never on the note. A lane
+        // that does not decode still costs the same read (page 0), so the sequence has a fixed length.
+        let page_number = match lane_bytes[lane_index]
+            .as_ref()
+            .ok()
+            .and_then(|b| decode_pool_v1_pair_forest_lane_state_v1(b, &POOL_V1_PAIR_EMPTY_ROOTS).ok())
+        {
+            Some(l) => root_history_location(l.tree.next_leaf_index).page_number,
+            None => 0,
+        };
+        let page = pool_v1_root_page_address(&d.pool, &addresses[lane_index], page_number).0;
+        page_bytes[lane_index] = rpc.read_owned(page, d.pool);
+    }
+    let selected = usize::from(id);
+    if selected >= PAIR_LANES {
+        return Err(Error::InvalidBinding);
+    }
+    let address = addresses[selected];
+    let bytes = std::mem::replace(&mut lane_bytes[selected], Err(Error::Failed))?;
     let lane = decode_pool_v1_pair_forest_lane_state_v1(&bytes, &POOL_V1_PAIR_EMPTY_ROOTS)
         .map_err(|_| Error::InvalidBinding)?;
     if lane.master != master.to_bytes() || lane.lane_id != id || lane.tree.next_leaf_index != index
     {
         return Err(Error::InvalidBinding);
     }
-    let location = root_history_location(index);
-    let page = pool_v1_root_page_address(&d.pool, &address, location.page_number).0;
-    let bytes = rpc
-        .read_owned(page, d.pool)
+    // The page read above was for the lane's live index; `index == next_leaf_index` was just checked.
+    let bytes = std::mem::replace(&mut page_bytes[selected], Err(Error::Failed))
         .map_err(|_| Error::OutputLaneUnprovisioned)?;
     check_page(address, index, &lane.tree.root, &bytes)
 }

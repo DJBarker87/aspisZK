@@ -106,7 +106,7 @@ theorem prepare_genesis_system38 (fixed : Fixed10)
       (CreatedPage30 pool lam) (SeedsBump30 laneBytes 0#u64 bump) c0 c1 c2 b0 b1 b2) :
     let a := Accounts38 pool token loader system nativeLoader raw
     pair_forest.prepare_deposit_writable_page_v1 solana pool (Entry28 a) (a 1) (a 2)
-      (.FreshGenesis .CreateOrAllocateSystemOwned bump) rent () = .ok (.Ok (2#usize,some 8256#usize),()) := by
+      (.FreshGenesis .CreateOrAllocateSystemOwned bump) false 3#usize rent () = .ok (.Ok (2#usize,some 8256#usize,none),()) := by
   dsimp only
   have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 1).key laneBytes keyBytes
   have payer := payer38 fixed pool token loader system nativeLoader raw key9 systemId nativeId
@@ -120,9 +120,9 @@ theorem prepare_genesis_system38 (fixed : Fixed10)
     (by simp [Accounts38,Accounts28]) (by simp [Accounts38,Accounts28]) exempt
   have size := page_size3
   have len := createdPage_len30 pool lam
-  unfold pair_forest.prepare_deposit_writable_page_v1
+  unfold pair_forest.prepare_deposit_writable_page_v1 pair_forest.prepare_fresh_deposit_page_v1
   simp only [SeedsBump30] at create
-  simp only [entry28_payer,entry28_system,payer,preparation_eq30,keys38,asRef,size,create,required,len,
+  simp only [Bool.false_eq_true,ite_false,entry28_payer,entry28_system,payer,preparation_eq30,keys38,asRef,size,create,required,len,
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,bind_ok,ite_true,if_true]
   simp [required,len,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,page_index29]
 

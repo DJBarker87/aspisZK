@@ -2630,7 +2630,7 @@ mod tests {
             HOST_HASH, binding, context, [0x38; 32], &mut store,
         )
         .unwrap();
-        assert_eq!(material.c1.len(), 3_803);
+        assert_eq!(material.c1.len(), 3_773);
 
         let mut trace = zero_trace();
         let applied = apply_pool_v1_pair_forest_mask_material_v1(&mut trace, material).unwrap();

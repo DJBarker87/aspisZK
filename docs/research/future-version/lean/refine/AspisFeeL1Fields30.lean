@@ -41,8 +41,9 @@ theorem fee_values19 (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoC
     (fixed : Fixed10) (unique : Function.Injective (fun i => (a i).key))
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
     (masterBytes : Array U8 32#usize) (keyBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok masterBytes)
+    (rent : solana_rent.Rent)
     (h : pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master inputs.request 11#usize
-      inputs.hints true = .ok (.Ok raw)) :
+      inputs.hints true false rent = .ok (.Ok (.Spl raw))) :
     ∃ (fee : U32) (payoutBytes : Array U8 32#usize),
       pair_forest.terminal_fee_v1 inputs.request = .ok (fee,payoutBytes) ∧ 0 < fee.val ∧
       raw.instruction.program_id = token ∧ raw.vault = (a 12).key ∧ raw.mint = (a 11).key ∧
@@ -56,7 +57,7 @@ theorem fee_values19 (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoC
       solana_pubkey.Pubkey.create_program_address
         (VaultSeeds18 masterBytes inputs.hints.vault_token_account) pool = .ok (.Ok (a 12).key) := by
   obtain ⟨fee,payoutBytes,payout,vh,hfee,_,hvh,planned⟩ := fee_plan27 clone pool a inputs.master inputs.request
-    inputs.hints raw h
+    inputs.hints rent raw h
   rw [hints_vault19] at hvh
   have vhEq := Result.ok_injective hvh
   subst vhEq
@@ -96,7 +97,7 @@ theorem source_values19
       inputs.request.public = .Withdrawal pub ∧ TokenValues24 token (V19 a) pub plan ∧
       pair_forest.terminal_fee_v1 inputs.request = .ok (fee,payoutBytes) ∧ FeeValues19 token a fee fplan ∧
       pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master inputs.request 11#usize
-        inputs.hints true = .ok (.Ok raw) ∧ FeeAdjusted27 (some plan) raw (some fplan) ∧
+        inputs.hints true false rent = .ok (.Ok (.Spl raw)) ∧ FeeAdjusted27 (some plan) raw (some fplan) ∧
       solana_pubkey.Pubkey.to_bytes (a 0).key = .ok masterBytes ∧
       solana_pubkey.Pubkey.create_program_address (AuthoritySeeds18 masterBytes plan.authority_bump) pool = .ok (.Ok (a 14).key) ∧
       solana_pubkey.Pubkey.create_program_address (AuthoritySeeds18 masterBytes fplan.authority_bump) pool = .ok (.Ok (a 14).key) ∧
@@ -115,7 +116,7 @@ theorem source_values19
   rw [←bumpEq] at authorityCreate
   have vaultCreate := vault_source24 pool (V19 a) _ fixed masterBytes keyBytes vaultOk
   obtain ⟨fee,payoutBytes,hfee,feePositive,fprogram,fvault,fmint,fdest,fauth,famount,fpositive,fbuilt,fauthCreate,_⟩ :=
-    fee_values19 clones pool token a inputs raw fixed unique tokenId masterBytes keyBytes plannedF
+    fee_values19 clones pool token a inputs raw fixed unique tokenId masterBytes keyBytes rent plannedF
   obtain ⟨v,v1,hv,hv1,hf⟩ := adj
   have hfp := Option.some.inj hf
   subst hfp

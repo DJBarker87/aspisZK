@@ -55,7 +55,7 @@ def LastSystemCopyRow33 (pool system : solana_pubkey.Pubkey) (a : Nat → solana
     ∀ (inputs : pair_forest.DepositInputsV1) (next : U64) (bump : U8) (s : Slice U8),
       pair_forest.load_deposit_inputs_v1 pool (Entry26 (layout26 .rollover) a) data = .ok (.Ok inputs) →
       pair_forest.select_deposit_page_mode_v1 pool (Entry26 (layout26 .rollover) a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshRollover .CreateOrAllocateSystemOwned next bump,4#usize,11#usize)) →
       solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 1).key = .ok s →
       ∀ (ix : solana_instruction.Instruction) (infos : Slice solana_account_info.AccountInfo),

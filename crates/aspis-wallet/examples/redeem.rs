@@ -10,7 +10,7 @@ use aspis_statement::{
     decode_digest_canonical, encode_digest_canonical, pool_v1::*, poseidon2::Digest,
 };
 use aspis_wallet::{
-    delivery::Delivery,
+    delivery::{Delivery, SealedDelivery},
     submission::{Finalized, Rpc},
     terminal::Deployment,
     *,
@@ -660,6 +660,9 @@ fn main() {
         };
         let payment = if withdrawal {
             PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: master.to_bytes(),
                 deployment_domain: [5; 32],
                 anchor_sequence: checkpoint.checkpoint_sequence,
@@ -672,6 +675,9 @@ fn main() {
             })
         } else {
             PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: master.to_bytes(),
                 deployment_domain: [5; 32],
                 anchor_sequence: checkpoint.checkpoint_sequence,
@@ -697,30 +703,12 @@ fn main() {
             input,
             change: output(change),
         };
-        let prepared = if withdrawal {
-            spend::PreparedSpend::withdrawal(request, &withdrawal_witness, context, live, 2)
-        } else {
-            spend::PreparedSpend::transfer(request, &transfer_witness, context, live, 2)
-        }
-        .unwrap();
-        // Direct baseline: same public/witness compilation, fresh OS nonce seeds,
-        // separate fresh reservations in the SAME per-device ledger, no broadcast.
-        let mut session =
-            session::PaymentSession::approve(&mut b, prepared, payer, 2_000_000_000, 2).unwrap();
-        let started = Instant::now();
-        let artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
-        let wallet_seconds = started.elapsed().as_secs_f64();
-        timings.push(json!({"kind":if withdrawal{"withdrawal"}else{"transfer"},"wallet_seconds":wallet_seconds,"same_semantic_inputs":true,"fresh_distinct_nonces":true}));
-        println!("Status: target not yet established. Real proof generated, spend {spend_index}, wallet {wallet_seconds:.3}s.");
         let recipient_opening = opening(&notes[1]);
         let change_opening = opening(change);
-        let result = submission::submit_session(
-            &mut session,
-            &mut b,
-            artifact,
-            &d,
-            payer,
-            verifiercp,
+        // Seal the ciphertexts once, before proving: their digest is inside the proved statement.
+        let sealed = SealedDelivery::seal(
+            &request,
+            live.next_pair_index,
             if withdrawal {
                 None
             } else {
@@ -733,6 +721,31 @@ fn main() {
                 opening: &change_opening,
                 viewing_key: &viewing,
             },
+        )
+        .unwrap();
+        let request = sealed.bind(request);
+        let prepared = if withdrawal {
+            spend::PreparedSpend::withdrawal(request, sealed.clone(), &withdrawal_witness, context, live, 2)
+        } else {
+            spend::PreparedSpend::transfer(request, sealed.clone(), &transfer_witness, context, live, 2)
+        }
+        .unwrap();
+        // Direct baseline: same public/witness compilation, fresh OS nonce seeds,
+        // separate fresh reservations in the SAME per-device ledger, no broadcast.
+        let mut session =
+            session::PaymentSession::approve(&mut b, prepared, payer, 2_000_000_000, 2).unwrap();
+        let started = Instant::now();
+        let artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
+        let wallet_seconds = started.elapsed().as_secs_f64();
+        timings.push(json!({"kind":if withdrawal{"withdrawal"}else{"transfer"},"wallet_seconds":wallet_seconds,"same_semantic_inputs":true,"fresh_distinct_nonces":true}));
+        println!("Status: target not yet established. Real proof generated, spend {spend_index}, wallet {wallet_seconds:.3}s.");
+        let result = submission::submit_session(
+            &mut session,
+            &mut b,
+            artifact,
+            &d,
+            payer,
+            verifiercp,
             &submission::terminal_resources(1_400_000).unwrap(),
             5_000_000,
         )

@@ -51,14 +51,17 @@ theorem chosen_wire10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_
     (metaRow : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token) :
     (Chosen10 pool token a lane pageRoot).1.program_id = token ∧
-    instructionOp3 ((Chosen10 pool token a lane pageRoot).1,[]) = some (.transfer (a 4).key (a 6).key 1) := by
+    ((∀ s : Snapshot10, SourceSites10 pool a OneData10 s.1 s.2.1 s.2.2.1 s.2.2.2 →
+        s.2.2.1.decimals.val ≤ 3) →
+      instructionOp3 ((Chosen10 pool token a lane pageRoot).1,[]) = some (.transfer (a 4).key (a 6).key 1)) := by
   unfold Chosen10
   split
   next hExists =>
     have selected := Classical.choose_spec hExists
-    exact plan_wire_one10 pool token a unique _ _ eqRow metaRow tokenId
+    have w := plan_wire_one10 pool token a unique _ _ eqRow metaRow tokenId
       (loaded_amount10 pool a _ selected.1) selected.2.2.1
-  next absent => exact ⟨rfl,transfer_one_decodes2 token (a 4).key (a 3).key (a 6).key (a 5).key⟩
+    exact ⟨w.1,fun small => w.2 (small _ selected)⟩
+  next absent => exact ⟨rfl,fun _ => transfer_one_decodes2 token (a 4).key (a 3).key (a 6).key (a 5).key⟩
 
 /-- Entry instruction values are explicit terms in the supplied metadata. -/
 def EntryInstruction10 (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo) :
@@ -254,6 +257,8 @@ theorem sites_joint10 (pool token : solana_pubkey.Pubkey)
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (metaRow : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
+    (small : ∀ s : Snapshot10, SourceSites10 pool a OneData10 s.1 s.2.1 s.2.2.1 s.2.2.2 →
+      s.2.2.1.decimals.val ≤ 3)
     (beforeSource : vaultAmount1 (EntryWorld10 a cells lamports rest (a 4).key) = some 1)
     (beforeVault : vaultAmount1 (EntryWorld10 a cells lamports rest (a 6).key) = some 0)
     (copySdk : account_write.invoke_copy_two_v1 (Chosen10 pool token a lane pageRoot).1
@@ -292,7 +297,7 @@ theorem sites_joint10 (pool token : solana_pubkey.Pubkey)
       (SettlementSlice10 a) child := by
     intro _ _ key domain
     exact ⟨.transfer (a 4).key (a 6).key 1,
-      (chosen_wire10 pool token a unique lane pageRoot eqRow metaRow tokenId).2,raw key domain⟩
+      (chosen_wire10 pool token a unique lane pageRoot eqRow metaRow tokenId).2 small,raw key domain⟩
   intro inputs header plan append source
   have selected := chosen_sites10 pool token a lane pageRoot inputs header plan append source
   have wire := congrArg Prod.fst selected
@@ -325,6 +330,8 @@ theorem one_execution_satisfier_except_handler10
     (laneHeader : Array U8 88#usize) (laneTail : Array U8 672#usize)
     (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize)
     (fixed : Fixed10) (programsDifferent : pool ≠ token)
+    (small : ∀ s : Snapshot10, SourceSites10 pool a OneData10 s.1 s.2.1 s.2.2.1 s.2.2.2 →
+      s.2.2.1.decimals.val ≤ 3)
     (unique : Function.Injective (fun i => (a i).key))
     (laneOwner : (a 1).owner = pool) (pageOwner : (a 2).owner = pool)
     (vaultOwner : (a 6).owner = token)
@@ -400,7 +407,7 @@ theorem one_execution_satisfier_except_handler10
       AspisContracts.EntryOwner (EntrySlice10 a) root := by
     exact entry_world_rows10 a unique cells lamports rest (EntryInstruction10 pool a) _ _
   have sites := sites_joint10 pool token a unique cells lamports base rest sourceHead vaultHead lane pageRoot
-    fixed.1 fixed.2.2.1 tokenId sourceAmount vaultAmount copySdk
+    fixed.1 fixed.2.2.1 tokenId small sourceAmount vaultAmount copySdk
   have rootReached : ReachedInvocation [root] 0 (EntryInstruction10 pool a) (EntrySlice10 a) root :=
     ⟨rfl,[],_,_,true,_,rfl⟩
   have hypotheses : HypothesesExceptHandler10 pool token a cells lamports root := by

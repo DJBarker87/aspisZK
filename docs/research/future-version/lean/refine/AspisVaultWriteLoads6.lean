@@ -79,10 +79,10 @@ page, including genesis and rollover. No owner fact is supplied by a caller. -/
 theorem terminal_page_input_owner
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
-    (lane : PoolV1PairForestLaneStateV1) (withdrawal : Bool)
+    (lane : PoolV1PairForestLaneStateV1) (withdrawal hasFee is_native : Bool)
     (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
     (layout : pair_forest.PairForestSpendLayoutV1)
-    (h : pair_forest.plan_pair_forest_spend_layout_v1 program accounts lane withdrawal hints = .ok (.Ok layout)) :
+    (h : pair_forest.plan_pair_forest_spend_layout_v1 program accounts lane withdrawal hasFee is_native hints = .ok (.Ok layout)) :
     ∃ page, Slice.index_usize accounts (selected_terminal_page layout) = .ok page ∧ page.owner = program := by
   unfold pair_forest.plan_pair_forest_spend_layout_v1 at h
   simp only [lift,bind_ok] at h

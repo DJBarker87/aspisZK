@@ -1,0 +1,50 @@
+AspisBlitzRustClean.rust_campaign_soundness_final : ∀ (D : AspisR1.LiteralByteProtocol.Decoder)
+  (d : AspisR1.OraclePortStoredExperimentC4.Input),
+  AspisContracts.CoreArraySliceOps.sliceArrayNe →
+    AspisContracts.CoreArraySliceOps.arrayMap →
+      AspisContracts.CoreIteratorAny.chunksExactU8 →
+        AspisContracts.CoreOptionResultCombinators.unwrapOrElse →
+          AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
+            AspisContracts.TrustedStd.rangeClone →
+              ∀
+                (adv :
+                  AspisBlitzRustCampW2.Adversary AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State
+                    AspisRefine.Stage2.EntryContext)
+                (k Q : ℕ),
+                1 ≤ k →
+                  (∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+                      (V :
+                        AspisRefine.Stage2.EntryContext →
+                          AspisV8R19.MemoizedProgramLaw.Program AspisV8R19.DuplexFrames.Bytes
+                            AspisV8R19.SourceDuplexStep.State Bool),
+                      AspisBlitzRustCampW2.ownReads V id adv H k [] [] ≤ Q) →
+                    ∀ (g : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+                      AspisBlitzRustFinal.rustCampaignMass D d adv k g ≤
+                        (↑Q + ↑k) / 2 ^ 100 + AspisR1.BinCombinedMerkleCollision.kappa (Q + k * 1111)
+'AspisBlitzRustClean.rust_campaign_soundness_final' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX1.solana_msg.sol_log,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq,
+ AspisX1.Slice.Insts.CoreCmpPartialEqArray.ne,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.array.Array.map,
+ AspisX1.core.result.Result.unwrap_or_else,
+ AspisX1.core.slice.Slice.first,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ AspisX1.core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ AspisX1.core.result.Result.Insts.CoreCloneClone.clone,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default,
+ AspisX1.core.ops.range.Range.Insts.CoreCloneClone.clone]

@@ -33,9 +33,10 @@ theorem fee_plan27 (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClo
     (pool : solana_pubkey.Pubkey) (a : Fin 19 → solana_account_info.AccountInfo)
     (master : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
     (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
-    (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (raw : vault.LegacyWithdrawalTransferPlanV1)
-    (h : pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) master request 11#usize hints true =
-      .ok (.Ok raw)) :
+    (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (rent : solana_rent.Rent)
+    (raw : vault.LegacyWithdrawalTransferPlanV1)
+    (h : pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) master request 11#usize hints true false rent =
+      .ok (.Ok (.Spl raw))) :
     ∃ (fee : U32) (payoutBytes : Array U8 32#usize) (payout : solana_pubkey.Pubkey)
       (vh : vault.VaultBumpHintsV1),
       pair_forest.terminal_fee_v1 request = .ok (fee,payoutBytes) ∧
@@ -56,8 +57,10 @@ theorem fee_plan27 (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClo
   have e14 : Slice.index_usize (Entry19 a) 14#usize = .ok (a 14) := by simp [Entry19,Slice.index_usize]
   have e15 : Slice.index_usize (Entry19 a) 15#usize = .ok (a 15) := by simp [Entry19,Slice.index_usize]
   have e16 : Slice.index_usize (Entry19 a) 16#usize = .ok (a 16) := by simp [Entry19,Slice.index_usize]
-  unfold pair_forest.plan_terminal_fee_v1 pair_forest.terminal_fee_account_indices_v1 at h
-  simp only [Aeneas.Std.lift, bind_ok, b1, w1, w4, w2, w3, v15, v13, v14] at h
+  unfold pair_forest.plan_terminal_fee_v1 at h
+  obtain ⟨⟨fee,payoutBytes⟩,hfv,h⟩ := bind_ok_inv _ _ _ h
+  unfold pair_forest.terminal_fee_account_indices_v1 at h
+  simp only [Bool.false_eq_true, ite_false, Aeneas.Std.lift, bind_ok, b1, w1, w4, w2, w3, v15, v13, v14] at h
   obtain ⟨i0,i1,i2,i3,i4⟩ := AspisRefine.State.MarkerFold33.FeeV3.idx5 (11#usize) (12#usize) (16#usize)
     (14#usize) (15#usize)
   rw [i0,i1,i2,i3,i4] at h
@@ -84,10 +87,18 @@ theorem fee_plan27 (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClo
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h11
   | Ok u =>
     simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok] at h11
-    obtain ⟨⟨fee,payoutBytes⟩,hfv,h12⟩ := bind_ok_inv _ _ _ h11
-    obtain ⟨pk,hpk,h13⟩ := bind_ok_inv _ _ _ h12
+    obtain ⟨pk,hpk,h13⟩ := bind_ok_inv _ _ _ h11
     obtain ⟨vb,hvb,h14⟩ := bind_ok_inv _ _ _ h13
-    exact ⟨fee,payoutBytes,pk,vb,hfv,hpk,hvb,h14⟩
+    obtain ⟨rp,hrp,h15⟩ := bind_ok_inv _ _ _ h14
+    cases rp with
+    | Err e =>
+      simp [core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h15
+    | Ok p0 =>
+      simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok, Result.ok.injEq,
+        core.result.Result.Ok.injEq, pair_forest.TerminalWithdrawalPlanV1.Spl.injEq] at h15
+      subst h15
+      exact ⟨fee,payoutBytes,pk,vb,hfv,hpk,hvb,hrp⟩
 
 theorem exact_five_fee27 (a : Fin 19 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key))
@@ -138,11 +149,12 @@ theorem fee_transfer27 (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInf
     (pool token : solana_pubkey.Pubkey) (a : Fin 19 → solana_account_info.AccountInfo)
     (master : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
     (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
-    (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (raw : vault.LegacyWithdrawalTransferPlanV1)
+    (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (rent : solana_rent.Rent)
+    (raw : vault.LegacyWithdrawalTransferPlanV1)
     (fixed : Fixed10) (unique : Function.Injective (fun i => (a i).key))
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
-    (h : pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) master request 11#usize hints true =
-      .ok (.Ok raw)) :
+    (h : pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) master request 11#usize hints true false rent =
+      .ok (.Ok (.Spl raw))) :
     ∃ (fee : U32) (payoutBytes : Array U8 32#usize),
       pair_forest.terminal_fee_v1 request = .ok (fee,payoutBytes) ∧ 0 < fee.val ∧
       raw.instruction.program_id = token ∧ raw.vault = (a 12).key ∧ raw.mint = (a 11).key ∧
@@ -151,7 +163,7 @@ theorem fee_transfer27 (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInf
         raw.amount.val = fee.val * unit.val) ∧
       TransferChecked10 token (a 12).key (a 11).key (a 16).key (a 14).key raw.amount raw.decimals =
         .ok raw.instruction := by
-  obtain ⟨fee,payoutBytes,payout,vh,hfee,_,_,planned⟩ := fee_plan27 clone pool a master request hints raw h
+  obtain ⟨fee,payoutBytes,payout,vh,hfee,_,_,planned⟩ := fee_plan27 clone pool a master request hints rent raw h
   obtain ⟨va,pa,dec,bump,checked,positive,_⟩ :=
     identity_checked_fee27 pool a master.identity payout fee vh raw fixed unique planned
   obtain ⟨program,vaultEq,mint,dest,auth,amount,_,built⟩ :=

@@ -53,7 +53,8 @@ def ObsPrepare32 (pool token loader system nativeLoader : solana_pubkey.Pubkey)
   core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 16) =
     .ok (TokenImage10 base token (Head14 (bytes 11) payout) 0#u8).copied_data.deref ∧
   (∀ i ∈ ([11,12,16,14,15] : List (Fin 19)),
-    solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a i) = .ok (a i,back i))
+    solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a i) = .ok (a i,back i)) ∧
+  vault.is_native_sol_identity_v1 inputs.master.identity = .ok false
 
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
@@ -102,7 +103,7 @@ theorem relative_prefix32
       pair_forest.load_terminal_inputs_v1 pool (Entry19 a) wire = .ok (.Ok inputs) ∧ inputs.hints = hints ∧
       pair_forest.prepare_terminal_marker_v1 solana pool (Entry19 a) inputs rent runtime =
         .ok (.Ok (Layout19 ⟨(a 2).key,0#u64,0#u64,2#u16⟩,
-          ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩,some (WPlan32 token a hints.vault_authority),some (FPlan32 token a hints.vault_authority),none),runtime)) := by
+          ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩,some (.Spl (WPlan32 token a hints.vault_authority)),some (.Spl (FPlan32 token a hints.vault_authority)),none),runtime)) := by
   dsimp only
   let raw' := Raw22 registryKey (Vg raw)
   let a := Accounts32 pool token loader system nativeLoader registryKey raw
@@ -128,7 +129,7 @@ theorem relative_prefix32
     requestEq,masterEq,checkpointEq,laneMaster,indexOne,laneOutput,laneRange,canonical,nodes,counter,routed,requestEncoded,
     wireBytes,checkpointEncoded,encoded,packed,ascii,?_⟩
   intro carrier obs
-  obtain ⟨layoutObs,markerObs,tokenObs,systemId,nativeId,lamports,exempt,thenObs,payoutBorrow,payoutRead,clones⟩ := obs
+  obtain ⟨layoutObs,markerObs,tokenObs,systemId,nativeId,lamports,exempt,thenObs,payoutBorrow,payoutRead,clones,notNative⟩ := obs
   have oldObs : ObsLoad19 pool (Accounts19 pool token loader system raw') (bytes 18) (bytes 1)
       inputs masterImage checkpointImage laneImage (Vg g) (Vg r) := by
     simpa [ObsLoad19,ObsCheckpoint19,Accounts20] using (show ObsLoad19 pool (Accounts20 pool token loader system nativeLoader raw') (bytes 18) (bytes 1) inputs masterImage checkpointImage laneImage (Vg g) (Vg r) from by rw [← view]; exact layoutObs.1)
@@ -149,7 +150,7 @@ theorem relative_prefix32
       .ok (.Ok ⟨(a 2).key,0#u64,0#u64,2#u16⟩) := by rw [fields.1]; exact page
   have layout := layout_fee32 fixed pool a inputs.lane inputs.hints _ uniqueA indexOne
     (by rw [fields.1]; exact nextZero) thenObs page'
-  have layout' : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee inputs.hints =
+  have layout' : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee false inputs.hints =
       .ok (.Ok (Layout19 ⟨(a 2).key,0#u64,0#u64,2#u16⟩)) := by simpa only [withdrawal,hasFee] using layout
   have masterBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok (bytes 0) := returned 0
   have address := marker_address21 fixed pool (a 0).key (a 4).key (bytes 0) digest seed ZeroDigest11 hash
@@ -179,20 +180,20 @@ theorem relative_prefix32
   have planned := withdrawal_plan32 fixed pool token loader system a (bytes 0) (bytes 11) (bytes 15) (bytes 13)
     (bytes 14) deployment registry authority binding profile release (bytes 18) delivery masterBump hints base
     (g 11) (g 12) (g 13) (r 11) (r 12) (r 13) 1#u32 payout uniqueA masterBytes tbytes
-    (ctor 11) (ctor 13) (ctor 14) bm rm bv rv bd rd empty authPda vaultPda loaderId tokenId systemId' metaW o15
+    (ctor 11) (ctor 13) (ctor 14) bm rm bv rv bd rd empty authPda vaultPda loaderId tokenId systemId' metaW o15 rent
   have fplanned := fee_plan32 fixed pool token loader system a back (bytes 0) (bytes 11) (bytes 15) (bytes 13)
     payout (bytes 14) deployment registry authority binding profile release (bytes 18) delivery masterBump hints base
     (g 11) (g 12) (g 16) (r 11) (r 12) (r 16) uniqueA clones masterBytes tbytes
-    (ctor 11) (by simpa [a] using payoutCtor) (ctor 14) bm rm bv rv payoutBorrow payoutRead empty authPda vaultPda loaderId tokenId systemId' metaF o15
+    (ctor 11) (by simpa [a] using payoutCtor) (ctor 14) bm rm bv rv payoutBorrow payoutRead empty authPda vaultPda loaderId tokenId systemId' metaF o15 rent
   have planned' : pair_forest.plan_terminal_withdrawal_v1 pool (Entry19 a) (a 0) inputs.master inputs.request
-      11#usize inputs.hints = .ok (.Ok (some (WPlan32 token a hints.vault_authority))) := by
+      11#usize inputs.hints false rent = .ok (.Ok (some (.Spl (WPlan32 token a hints.vault_authority)))) := by
     rw [fields.1,masterEq,requestEq]; exact planned
   have fplanned' : pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master inputs.request
-      11#usize inputs.hints inputs.withdrawal = .ok (.Ok (FRaw32 token a hints.vault_authority)) := by
+      11#usize inputs.hints inputs.withdrawal false rent = .ok (.Ok (.Spl (FRaw32 token a hints.vault_authority))) := by
     rw [fields.1,masterEq,requestEq,withdrawal]; exact fplanned
   have payer := payer_corrected20 fixed pool token loader system nativeLoader raw' systemRaw systemId nativeId
   have prepared := prepare_fee_from_plans32 fixed pool a inputs _ _ markerImage seed _ _ 1#u64 0#u64 rent runtime (bytes 0)
-    (by rw [requestEq]) masterBytes layout' payer markerOk planned' fplanned' (by change U64.checked_sub 2#u64 1#u64 = some 1#u64; decide) (by change U64.checked_sub 1#u64 1#u64 = some 0#u64; decide) (g 4) (r 4) balance
+    (by rw [requestEq]) masterBytes notNative layout' payer markerOk planned' fplanned' (by change U64.checked_sub 2#u64 1#u64 = some 1#u64; decide) (by change U64.checked_sub 1#u64 1#u64 = some 0#u64; decide) (g 4) (r 4) balance
     (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi]) (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi])
     (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi]) (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi])
     markerObs.2.1 markerObs.2.2 lamports exempt hasFee (by rw [requestEq]; exact carrier)

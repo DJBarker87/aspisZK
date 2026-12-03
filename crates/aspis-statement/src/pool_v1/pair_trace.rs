@@ -685,7 +685,7 @@ fn build_transfer_inner(
         || witness.change.value == 0
         || witness.recipient.value >= VALUE_LIMIT
         || witness.change.value >= VALUE_LIMIT
-        || witness.recipient.value.checked_add(witness.change.value) != Some(witness.input.value)
+        || witness.recipient.value.checked_add(witness.change.value).and_then(|sum| sum.checked_add(public.fee_amount)) != Some(witness.input.value)
     {
         return Err(PoolV1PairTraceErrorV1::Conservation);
     }
@@ -785,7 +785,7 @@ fn build_withdrawal_inner(
     }
     if witness.change.value == 0
         || witness.change.value >= VALUE_LIMIT
-        || public.amount.checked_add(witness.change.value) != Some(witness.input.value)
+        || public.amount.checked_add(witness.change.value).and_then(|sum| sum.checked_add(public.fee_amount)) != Some(witness.input.value)
     {
         return Err(PoolV1PairTraceErrorV1::Conservation);
     }
@@ -1374,6 +1374,9 @@ mod tests {
             value: 400,
         };
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,

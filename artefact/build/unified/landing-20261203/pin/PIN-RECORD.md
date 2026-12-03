@@ -1,0 +1,71 @@
+# Pin Freeze Record (`codex/pin-20261202`, 2026-12-02)
+
+Status: **PASS (all gates a–d + Lean compilation of all 4 packages; tool record, no new Lean theorems proved)**.
+
+## 1. Frozen Source & Relation to Stage-8 (`e56c8f396a8`)
+- **Frozen source commit**: `141b8f6681fb64695ad3334d3af3aec08433f838` (`141b8f6681f`) on `codex/pin-20261202` (branched from Pool native-SOL commit `5076d1fcbcd`).
+- **Commits on `codex/pin-20261202` above `5076d1fcbcd`**:
+  1. `c60cc12d665`: Add linear-time sumcheck source from `7ff31e42179` (`host_sumcheck.rs`, `host_semantic.rs`, `linsum_tests.rs`).
+  2. `b07144e1e8f`: Update Kani harness `pool_leaf_salt` fingerprints in `crates/aspis-prover/src/state_only_entropy.rs` to current constants (`0xe07edb1abe0dbb6e`, `0x646001fe5a810b4e`).
+  3. `8d513d5a6ac`: Add 1-line comment in `crates/aspis-statement/src/pool_v1/fee_conservation.rs` on partial bit 0 at row 1014 col 3 vs `positive_transfer.rs`.
+  4. `141b8f6681f`: Fix `crates/aspis-r1-cost-probe/src/host_sumcheck.rs` (`sha256: 5d003b747baa584b1c24a5d7824873279b86eeb1bb69a305e201e532d52a7854`) so Aeneas-extracted `ProverAspis` typechecks in Lean (`u32` shifts / `8` & `4` literals, `Bool` nested `if/else`, no capturing fallback closure).
+- **Relation to `e56c8f396a8`**: `e56c8f396a8` is not an ancestor of `5076d1fcbcd` (merge-base `c3eb9b4f0c8`), but `git diff --stat e56c8f396a8 5076d1fcbcd -- crates/ programs/` touches only the 14 Pool native-SOL files (6 in `crates/aspis-wallet/src/`, 8 in `programs/aspis-pool/src/`). Against `141b8f6681f`, `crates/` and `programs/` differ in exactly 19 files: those 14 Pool native-SOL files, the 3 sumcheck files, `state_only_entropy.rs`, and `fee_conservation.rs`.
+- **Source archive**: `OFFLOADS/pin-20261202-v2/pin-20261202-v2-src.tar.gz`, SHA-256 `f6eb1a3053f4db09f98d6c8cf513372614ac95bda2de3fefb5e3147a249cb0dd`.
+
+## 2. Toolchains (`BUILD_USER@BUILD_HOST`, `turn.sh`, 8 GiB cap, `MemorySwapMax=0`)
+- SBF: `solana-cargo-build-sbf 3.1.13` (`platform-tools v1.52`, `rustc 1.89.0`), stage-5 recipe.
+- Lean: `Lean 4.36.0-rc2` (`commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a`, Release).
+- Charon/Aeneas: `charon` `57aa2359…`, `charon-driver` `6a6552bc…`, `aeneas` `230ee9f0…` (item-29 NODE-C / `fv_emit_run.py` recipes).
+
+## 3. Gates a & b — ELF Builds (Pass `a` on `141b8f6681f`, confirming unchanged from `8d513d5a6ac` two-pass builds)
+- `elf-a` scope: exit 0, wall 1:09.39, peak RSS 650,620 KiB, cgroup peak 1,881,649,152 B, swaps 0.
+- Verifier (`aspis_r1_cost_probe_program.so`): `a4ce4742bc3804cbe2d04d379736eb5dcd6849f102140e37a5f9c648f794fd61` (MATCH).
+- Pool (`aspis_pool.so`): `093ce4c23662f16e0576ecbab302db63822723139e62ddb7bbceb20fac017cc4` (MATCH).
+- Registry (`aspis_registry.so`): `7ad46f0d4b102a7c9699149d23bf6e065b6151feeaca95977d0a3146167d01ab` (MATCH).
+- Upload (`aspis_upload.so`): `9b2ab3d41695d81bfb79b93931d9323515fcc28a35fd725253be5e41bdc45874` (MATCH).
+
+## 4. Gate c — Emissions & Lean Compilation (16/16 Modules Exit 0, 0 Swaps)
+
+| Package | `SHA256SUMS` SHA-256 | Emit wall / cgroup peak | Lean compile wall / peak RSS | Comparison vs pin |
+|---|---|---|---|---|
+| `verifier` (`AspisX1`) | `4938a4cecf82dd7b168bf853e2001ea5070fb045c3e782fa2394f40225e6643d` | 2:56.62 / 3.19 GiB | 0:48.74 / 3,400,004 KiB | Byte-identical to stage-8 `e56c8f396a8` |
+| `pool` (`AspisX2`) | `e15fb1d180e52cf507fd725c8f40310db36ab79cb8536892fdda74c797f8bfb4` | 3:33.68 / 2.43 GiB | 0:20.96 / 2,163,804 KiB | Byte-identical to `5076d1fcbcd` |
+| `client-default` (`ProverAspis`) | `7e03331425d5d9e55075e0800dc97ca32ab95e17d20df8bf801dd9a2b748f6f6` | 5:54.62 / 4.14 GiB | 1:24.23 / 5,631,388 KiB | Only sumcheck + `build_with_helper_mode` |
+| `client-quick` (`ProverAspis`) | `a8518f0f74e1d0a686820876f06e7759b3bed965b18f983287d03bb2d07e8ea8` | 5:23.25 / 4.08 GiB | 1:24.24 / 5,625,340 KiB | Same declaration diff as `client-default` |
+
+Per-module Lean compile receipts (all exit 0, swaps 0):
+- `verifier`: `TypesExternal` 0:00.92 (1,444,572 KiB), `Types` 0:03.21 (1,716,892 KiB), `FunsExternal` 0:00.91 (1,462,240 KiB), `Funs` 0:43.59 (3,400,004 KiB).
+- `pool`: `TypesExternal` 0:00.84 (1,444,884 KiB), `Types` 0:03.17 (1,676,084 KiB), `FunsExternal` 0:01.01 (1,470,608 KiB), `Funs` 0:15.86 (2,163,804 KiB).
+- `client-default`: `TypesExternal` 0:00.82 (1,444,804 KiB), `Types` 0:04.13 (1,881,636 KiB), `FunsExternal` 0:00.93 (1,478,892 KiB), `Funs` 1:18.23 (5,631,388 KiB).
+- `client-quick`: `TypesExternal` 0:00.85 (1,444,684 KiB), `Types` 0:04.27 (1,883,152 KiB), `FunsExternal` 0:00.96 (1,479,004 KiB), `Funs` 1:18.06 (5,625,340 KiB).
+
+**Declaration-level diff (`client-default` and `client-quick` vs stage-8 `e56c8f396a8`, `Source:` lines excluded; identical for both)**:
+- `TypesExternal.lean` (9 -> 9): 0 added, 0 removed, 0 changed.
+- `FunsExternal.lean` (67 -> 67): 0 added, 0 removed, 0 changed.
+- `Types.lean` (315 -> 316 default; 316 -> 317 quick):
+  - Added (1): `host_sumcheck.Folded`.
+  - Changed (1): `host_semantic.build_with_helper_mode.closure_3`.
+- `Funs.lean` (3380 -> 3423 default; 3382 -> 3425 quick):
+  - Changed (1): `host_semantic.build_with_helper_mode`.
+  - Added (57): 4 `host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFn{Mut,Once}PairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error{,.call_mut,.call_once}` + 53 `host_sumcheck.*` (`Folded.fold`, `Folded.new` + loop/body, `carried_claims` + loop/body, `expand_weights` + loop/body, `finish_round`, `fold_lane` + loop/body, `fold_table` + loop/body, `folded_claims`, `folded_round_values` + loop/body, `folded_sample_sum` + loop/body, `full_columns` + loop/body, `gather_lane_claims` + loop/body, `line_values` + loop/body, `line_values_lane` + loop/body, `pack_boolean_suffix` + loop/body, `prefix_weights` + loop/body, `prove_folded_round`, `prove_sumcheck_folded`, `prove_sumcheck_folded_full` + loop/body, `trailing_boolean_count` + loop/body, `weighted_column_sum` + loop/body).
+  - Removed (14): 4 old 1-arg `closure_3.Insts.*Tuple*` + 10 now-unreachable `host_sumcheck.*` (`prove_round`, `prove_sumcheck` + loop/body, `round_values` + loop/body, `sample_sum` + loop/body).
+- Note on `aspis_r1_cert_*` externals: Stage-8 `client-default` uses `_Template` renamed to `FunsExternal.lean` with 0 `aspis_r1_cert_*` axioms; both certificate crates are extracted into `Funs.lean` by NODE-C. The 9 `Unknown identifier` errors in `PIN3-FOLD.md` came from the `p2_charon.py` smoke recipe omitting those crates.
+
+## 5. Gate d — Workspace Tests (Mac, Release)
+- Pool lib (`cargo test --release -p aspis-pool --features r1-split-checkpoint,pair-forest-source-invariant-audit,pair-forest-source-result-invariant-audit --lib`): **128 passed; 0 failed** (22.20 s).
+- Wallet lib (`cargo test --manifest-path crates/aspis-wallet/Cargo.toml --release --lib`): **84 passed; 0 failed; 3 ignored** (0.35 s).
+- Sumcheck (`cargo test --release -p aspis-r1-cost-probe --features r1p-check,release-quick --lib`, identical `host_sumcheck.rs` `5d003b74…`):
+  - `linsum_tests`: **21 passed; 0 failed** (2165.22 s, peak RSS 1.88 GiB, swaps 0; all 16 shard proof-chain digests identical to `runs/linsum-g1c.txt`).
+  - Baseline (`build_with_helper_mode_matches_pinned_on_fixture`, `host_sumcheck::lane_b*`, `host_sumcheck::pv_*`): **7 passed; 0 failed** (23.89 s).
+
+## 6. Cleanliness
+- Host-identifier grep (build host user, IP address, home path, and offloads path) across `evidence/pin-20261202/`: 0 matches.
+
+## Column lengths at the sumcheck's only production caller (landing lead, read in the Rust, nothing proved)
+
+`prove_sumcheck_folded` returns `Error::Public` when a column does not have 1,024 rows; the earlier fallback to the old prover is gone. The function has one production caller, `build_with_helper_mode` (`crates/aspis-r1-cost-probe/src/host_semantic.rs:373`), and both payment variants go through it. The other call is in `linsum_tests.rs`. At that caller all 29 columns have 1,024 rows:
+
+- the 26 C1 columns: `noncanonical_inputs` (lines 88-112, through `noncanonical_column`, line 116) rejects any column of another length, and the caller returns `Error::Public` on that at lines 318-320, before anything else; `lift_column` (line 154) keeps the length;
+- `h1`, `g` and `d` are `&[QM31; 1024]` by type, and `h1` comes from a `Vec` through `try_into` at line 333, which fails on any other length.
+
+So the error branch cannot be reached from production. The privacy lane keeps the shape as a hypothesis and is to prove it at the caller.

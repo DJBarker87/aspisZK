@@ -106,7 +106,7 @@ theorem last_copy_row_witness40a (system : solana_pubkey.Pubkey) (c : Ctx39)
     (loadOk : pair_forest.load_deposit_inputs_v1 c.pool (Entry26 (layout26 .genesis) c.a) OneData10 =
       .ok (.Ok inputs))
     (selectOk : pair_forest.select_deposit_page_mode_v1 c.pool (Entry26 (layout26 .genesis) c.a) (c.a 1) (c.a 2)
-      inputs.lane inputs.append.root_sequence =
+      inputs.lane inputs.append.root_sequence false =
       .ok (.Ok (.FreshGenesis .CreateOrAllocateSystemOwned pageBump,3#usize,10#usize)))
     (asRefOk : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (c.a 1).key =
       .ok (Array.to_slice laneBytes))

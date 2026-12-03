@@ -123,6 +123,13 @@ def LocalPhysical10 (pool token key : solana_pubkey.Pubkey) (root : Execution21)
   Frames4 pool token key [] root ∧ Nested4 pool token [] root ∧
   TokenEffects4 pool token key [] root ∧ Scope4 pool token key [] root
 
+theorem plan_deposit_spl_rent_indep (program : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (inputs : pair_forest.DepositInputsV1)
+    (start count : Usize) (r1 r2 : solana_rent.Rent) :
+    pair_forest.plan_deposit_transfer_v1 program accounts inputs start count false r1 =
+    pair_forest.plan_deposit_transfer_v1 program accounts inputs start count false r2 := by
+  simp only [pair_forest.plan_deposit_transfer_v1, Bool.false_eq_true, ite_false]
+
 /-- Actual successful source snapshots, uniquely determined by the arguments.
 This predicate occurs only as a GUARD in the once-only runtime/SDK rows below;
 none of these source successes is a hypothesis of DepositLayer1Statement10. -/
@@ -132,8 +139,8 @@ def SourceSites10 (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_in
     (append : history.RootPageAppendOneV1) : Prop :=
   pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) data = .ok (.Ok inputs) ∧
   pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2)
-    inputs.lane inputs.append.root_sequence = .ok (.Ok (.ExistingSamePage header,3#usize,8#usize)) ∧
-  pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok plan) ∧
+    inputs.lane inputs.append.root_sequence false = .ok (.Ok (.ExistingSamePage header,3#usize,8#usize)) ∧
+  (∃ rent, pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize false rent = .ok (.Ok (.Spl plan))) ∧
   history.root_page_append_one_v1 header inputs.append.root = .ok append
 
 /-- The join section 4(c,d) source-event/physical-endpoint identification,
@@ -202,7 +209,7 @@ def DepositLayer1Statement10 : Prop :=
     plan.instruction.program_id = token ∧
     plan.source = (a 4).key ∧ plan.mint = (a 3).key ∧
     plan.vault = (a 6).key ∧ plan.authority = (a 5).key ∧
-    plan.amount.val = inputs.amount.val ∧
+    (∃ unit : U64, vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧ plan.amount.val = inputs.amount.val * unit.val) ∧
     TransferChecked10 token (a 4).key (a 3).key (a 6).key (a 5).key
       plan.amount plan.decimals = .ok plan.instruction ∧
     scopedReceipts16 token [] root = [(plan.instruction,[pool])] ∧

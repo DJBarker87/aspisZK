@@ -2,6 +2,7 @@ import AspisFrozenVault49
 import AspisWithdrawTokenEffects24
 import AspisWithdrawValues24
 import AspisWithdrawCpiFrame24
+import AspisWithdrawTagFlag26
 
 /-! Round 49, part 2e. Withdrawal: `WithdrawAntecedent18w` is `WithdrawAntecedent18` (AspisWithdrawLayer1Statement18.lean:118) with
 `NonNative3 token V` replaced by `NonNativeShape48 token V` and `Live11 V`, `V = root.pre (a 12).key`. `source24w` and
@@ -23,14 +24,14 @@ attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 open AspisRefine.BorrowFix49 AspisRefine.BorrowFix48 AspisRefine.Pool.VaultCons.Trace6 AspisRefine.Pool.VaultConfig.Split11
 
-variable {pool token : solana_pubkey.Pubkey} {a : Fin 17 → solana_account_info.AccountInfo}
+variable {pool token : solana_pubkey.Pubkey} {a : Fin 18 → solana_account_info.AccountInfo}
   {data : Slice U8} {slot : U64} {rent : solana_rent.Rent}
   {runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1}
   {cells : PoolCellBytes} {lamports : PoolCellLamports} {root : Execution21}
   {entryIx : solana_instruction.Instruction} {depth top : Usize} {n : Nat}
 
 def WithdrawAntecedent18w (pool token : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (data : Slice U8)
+    (a : Fin 18 → solana_account_info.AccountInfo) (data : Slice U8)
     (slot : U64) (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (cells : PoolCellBytes) (lamports : PoolCellLamports) (root : Execution21)
     (entryIx : solana_instruction.Instruction) (depth top : Usize) (n : Nat) : Prop :=
@@ -75,18 +76,23 @@ theorem source24w
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩
-  obtain ⟨inputs,layout,marker,withdrawal,created,runtime1,verified,loaded,prepared,verifiedOk,settled,writes⟩ :=
+  obtain ⟨inputs,layout,marker,withdrawal,feePlan,created,runtime1,runtime2,verified,loaded,prepared,verifiedOk,settled,feeSettled,writes⟩ :=
     handler_stages24 pool a data slot rent runtime runtimeOut handler
-  have layoutOk := prepare_layout24 pool a inputs layout marker withdrawal created rent runtime runtime1 prepared
+  have ⟨isNative,notNative,layoutOk⟩ := prepare_layout24 pool a inputs layout marker withdrawal feePlan created rent runtime runtime1 prepared
   have counter := (loaded_counter24 pool a data inputs cells root carried entryData loaded).trans samePage.2.1
-  obtain ⟨header,layoutEq,flag,_⟩ := layout_same_page24 pool a inputs.lane inputs.withdrawal inputs.hints layout n counter
+  obtain ⟨header,layoutEq,noFee,notNatFlag,_⟩ := layout_same_page24 pool a inputs.lane inputs.withdrawal inputs.has_fee isNative (AspisRefine.TagFlag26.load_tag_withdrawal26 pool a data inputs tag loaded) inputs.hints layout n counter
     samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 thenRow layoutOk
   subst layout
-  obtain ⟨preparation,createdEq,masterBytes,keyBytes,planned⟩ :=
-    prepare_selected24 pool a inputs header marker withdrawal created rent runtime runtime1 fixed.1 markerOwner layoutOk prepared
+  subst notNatFlag
+  obtain ⟨preparation,createdEq,feeNone,masterBytes,keyBytes,planned⟩ :=
+    prepare_selected24 pool a inputs header marker withdrawal feePlan created rent runtime runtime1 fixed.1 markerOwner noFee notNative layoutOk prepared
   subst created
+  subst feeNone
+  have runtimeOutEq : runtime2 = runtimeOut := feeSettled
+  subst runtimeOutEq
+  have flag := AspisRefine.TagFlag26.load_tag_withdrawal26 pool a data inputs tag loaded
   obtain ⟨pub,publicEq⟩ := loaded_withdrawal24 pool a data inputs flag loaded
-  obtain ⟨plan,destination,planEq,_,identityPlan⟩ := terminal_plan24 pool a inputs pub withdrawal publicEq planned
+  obtain ⟨plan,destination,planEq,_,identityPlan⟩ := terminal_plan24 pool a inputs pub rent withdrawal publicEq planned
   subst withdrawal
   have runtimeEq : runtime1 = runtime := Subsingleton.elim _ _
   subst runtime1
@@ -121,7 +127,8 @@ theorem source_values24w
   refine ⟨inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,source,publicEq,
     ⟨program,vaultEq,mint,dest,auth,amount,?_,built,transfer_operation24 _ _ _ _ _ _ _ _ [] built⟩,
     keyBytes,authorityCreate,vaultCreate⟩
-  rw [amount]; exact positive
+  obtain ⟨unit,hunit,hval⟩ := amount
+  rw [hval]; exact Nat.mul_pos positive (value_unit_pos _ _ hunit)
 
 theorem full_of_weak24 {exec : Exec6} {writes : Writes6}
     (rowF : AspisContracts.SPL_LEGACY_EXEC21.frozenRefuses49 exec token)

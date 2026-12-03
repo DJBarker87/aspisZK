@@ -1462,6 +1462,9 @@ mod tests {
             lane_sequences: [0; 8],
         };
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: master_key.to_bytes(),
             deployment_domain: master.identity.deployment_domain,
             anchor_sequence: checkpoint_sequence,

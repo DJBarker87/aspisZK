@@ -1,6 +1,7 @@
 import AspisWithdrawSourceDispatch24
 import AspisWithdrawTokenFields24
 import AspisDepositVault16
+import AspisWithdrawTagFlag26
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -18,14 +19,15 @@ attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
 theorem terminal_plan24 (pool : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1)
+    (a : Fin 18 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1)
     (pub : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
-    (withdrawal : Option vault.LegacyWithdrawalTransferPlanV1)
+    (rent : solana_rent.Rent)
+    (withdrawal : Option pair_forest.TerminalWithdrawalPlanV1)
     (publicEq : inputs.request.public = .Withdrawal pub)
     (success : pair_forest.plan_terminal_withdrawal_v1 pool (Entry18 a) (a 0) inputs.master inputs.request
-      11#usize inputs.hints = .ok (.Ok withdrawal)) :
+      11#usize inputs.hints false rent = .ok (.Ok withdrawal)) :
     ∃ (plan : vault.LegacyWithdrawalTransferPlanV1) (destination : solana_pubkey.Pubkey),
-    withdrawal = some plan ∧
+    withdrawal = some (.Spl plan) ∧
     solana_pubkey.Pubkey.new_from_array pub.destination_token_account = .ok destination ∧
     vault.plan_legacy_withdrawal_transfer_from_identity_v1 pool (a 0).key inputs.master.identity
       (Token18 a) destination pub.amount
@@ -33,13 +35,13 @@ theorem terminal_plan24 (pool : solana_pubkey.Pubkey)
   have end16 : Usize.wrapping_add (11#usize) (5#usize) = 16#usize := usize_add_eq _ _ _ (by decide)
   have at4 : Slice.index_usize (Token18 a) 4#usize = .ok (a 15) := by simp [Token18,Slice.index_usize]
   unfold pair_forest.plan_terminal_withdrawal_v1 at success
-  simp only [publicEq,end16,token_suffix21,at4,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,lift,bind_ok] at success
+  simp only [Bool.false_eq_true,ite_false,publicEq,end16,token_suffix21,at4,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,lift,bind_ok] at success
   accepted_steps24 success
   all_goals
     have same := core.result.Result.Ok.inj (Result.ok_injective success)
     exact ⟨_,_,same.symm,by assumption,by assumption⟩
 
-theorem write_append24 (a : Fin 17 → solana_account_info.AccountInfo)
+theorem write_append24 (a : Fin 18 → solana_account_info.AccountInfo)
     (inputs : pair_forest.TerminalInputsV1) (header : history.RootPageHeaderV1)
     (marker : nullifier.PlannedPairForestNullifierMarkerV1) (verified : pair_forest.TerminalVerifiedV1)
     (success : pair_forest.write_terminal_accounts_v1 (Entry18 a) (Layout18 header) inputs.lane verified marker.encoded_marker none = .ok (.Ok ())) :
@@ -49,7 +51,7 @@ theorem write_append24 (a : Fin 17 → solana_account_info.AccountInfo)
   simp only [Layout18,at2,pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value,bind_ok] at success
   accepted_steps24 success
   all_goals exact ⟨_,by assumption⟩
-variable {pool token : solana_pubkey.Pubkey} {a : Fin 17 → solana_account_info.AccountInfo}
+variable {pool token : solana_pubkey.Pubkey} {a : Fin 18 → solana_account_info.AccountInfo}
   {data : Slice U8} {slot : U64} {rent : solana_rent.Rent}
   {runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1}
   {cells : PoolCellBytes} {lamports : PoolCellLamports} {root : Execution21}
@@ -75,18 +77,22 @@ theorem source24
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩
-  obtain ⟨inputs,layout,marker,withdrawal,created,runtime1,verified,loaded,prepared,verifiedOk,settled,writes⟩ :=
+  obtain ⟨inputs,layout,marker,withdrawal,feePlan,created,runtime1,runtime2,verified,loaded,prepared,verifiedOk,settled,feeSettled,writes⟩ :=
     handler_stages24 pool a data slot rent runtime runtimeOut handler
-  have layoutOk := prepare_layout24 pool a inputs layout marker withdrawal created rent runtime runtime1 prepared
+  obtain ⟨is_native,hnat,layoutOk⟩ := prepare_layout24 pool a inputs layout marker withdrawal feePlan created rent runtime runtime1 prepared
   have counter := (loaded_counter24 pool a data inputs cells root carried entryData loaded).trans samePage.2.1
-  obtain ⟨header,layoutEq,flag,_⟩ := layout_same_page24 pool a inputs.lane inputs.withdrawal inputs.hints layout n counter
+  obtain ⟨header,layoutEq,noFee,natEq,_⟩ := layout_same_page24 pool a inputs.lane inputs.withdrawal inputs.has_fee is_native (AspisRefine.TagFlag26.load_tag_withdrawal26 pool a data inputs tag loaded) inputs.hints layout n counter
     samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 thenRow layoutOk
-  subst layout
-  obtain ⟨preparation,createdEq,masterBytes,keyBytes,planned⟩ :=
-    prepare_selected24 pool a inputs header marker withdrawal created rent runtime runtime1 fixed.1 markerOwner layoutOk prepared
+  subst layout; subst natEq
+  obtain ⟨preparation,createdEq,feeNone,masterBytes,keyBytes,planned⟩ :=
+    prepare_selected24 pool a inputs header marker withdrawal feePlan created rent runtime runtime1 fixed.1 markerOwner noFee hnat layoutOk prepared
   subst created
+  subst feeNone
+  have runtimeOutEq : runtime2 = runtimeOut := feeSettled
+  subst runtimeOutEq
+  have flag := AspisRefine.TagFlag26.load_tag_withdrawal26 pool a data inputs tag loaded
   obtain ⟨pub,publicEq⟩ := loaded_withdrawal24 pool a data inputs flag loaded
-  obtain ⟨plan,destination,planEq,_,identityPlan⟩ := terminal_plan24 pool a inputs pub withdrawal publicEq planned
+  obtain ⟨plan,destination,planEq,_,identityPlan⟩ := terminal_plan24 pool a inputs pub rent withdrawal publicEq planned
   subst withdrawal
   have runtimeEq : runtime1 = runtime := Subsingleton.elim _ _
   subst runtime1

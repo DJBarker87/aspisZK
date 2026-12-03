@@ -1,7 +1,7 @@
 //! Exact unsigned transaction plumbing for the native Pool V1 Tag-73 verifier.
 //!
 //! This module owns no key material and performs no RPC, simulation, signing,
-//! or submission.  It constructs the canonical 600-byte `ASVQ` request, its
+//! or submission.  It constructs the canonical 636-byte `ASVQ` request, its
 //! verifier-owned authorization-receipt PDA, and the append-only proof/receipt
 //! lifecycle instructions used by the production verifier program.
 
@@ -84,8 +84,8 @@ impl ProofUploadChunkV1 {
     }
 }
 
-const _: () = assert!(V7_POOL_NATIVE_TAG73_REQUEST_BYTES == 600);
-const _: () = assert!(POOL_V1_PAYMENT_STATEMENT_BYTES == 216);
+const _: () = assert!(V7_POOL_NATIVE_TAG73_REQUEST_BYTES == 636);
+const _: () = assert!(POOL_V1_PAYMENT_STATEMENT_BYTES == 252);
 const _: () = assert!(POOL_V1_VERIFIER_PROOF_ACCOUNT_HEADER_BYTES == 40);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -915,6 +915,9 @@ mod tests {
 
     fn transfer() -> PoolV1PrivateTransferPublicV1 {
         PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: key(3).to_bytes(),
             deployment_domain: [4u8; 32],
             anchor_sequence: 17,
@@ -928,6 +931,9 @@ mod tests {
 
     fn withdrawal() -> PoolV1WithdrawalPublicV1 {
         PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: key(3).to_bytes(),
             deployment_domain: [4u8; 32],
             anchor_sequence: 17,
@@ -961,7 +967,7 @@ mod tests {
             .unwrap(),
         ] {
             validate_native_pool_tag73_authorization_plan_v1(&plan).unwrap();
-            assert_eq!(plan.request().len(), 600);
+            assert_eq!(plan.request().len(), 636);
             assert_eq!(plan.frontier_nodes(), 203);
             assert_eq!(
                 plan.binding().profile_binding,
@@ -1006,7 +1012,7 @@ mod tests {
     #[test]
     fn r1_full_spend_upload_count_at_txv1_max_chunk() {
         const R1_PROOF_BODY: usize = 688 + 57_607;
-        const R1_STATEMENT: usize = 1_880;
+        const R1_STATEMENT: usize = 1_948;
         let count = |chunk: ProofUploadChunkV1| {
             (R1_PROOF_BODY.div_ceil(chunk.bytes()), R1_STATEMENT.div_ceil(chunk.bytes()))
         };

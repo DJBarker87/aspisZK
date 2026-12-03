@@ -595,9 +595,16 @@ const INITIALIZE_POLICY_OFFSET: usize = 80;
 pub fn encode_initialize_instruction_v1(
     initialization: &PoolInitializationV1,
 ) -> Result<[u8; POOL_V1_INITIALIZE_INSTRUCTION_BYTES], PoolInstructionFormatErrorV1> {
-    if initialization.token_program != LEGACY_SPL_TOKEN_PROGRAM_ID.to_bytes()
-        || initialization.asset_id.0 >= P
-    {
+    let valid_asset = if crate::vault::is_native_sol_initialization_v1(
+        &initialization.asset_mint,
+        &initialization.token_program,
+    ) {
+        true
+    } else {
+        initialization.asset_mint != crate::vault::NATIVE_SOL_ASSET_MINT.to_bytes()
+            && initialization.token_program == LEGACY_SPL_TOKEN_PROGRAM_ID.to_bytes()
+    };
+    if !valid_asset || initialization.asset_id.0 >= P {
         return Err(PoolInstructionFormatErrorV1::NonCanonicalField);
     }
     let policy = encode_verifier_policy_v1(&initialization.verifier_policy)
@@ -636,9 +643,15 @@ pub fn decode_initialize_instruction_v1(
     }
     let verifier_policy = decode_verifier_policy_v1(&bytes[INITIALIZE_POLICY_OFFSET..])
         .map_err(|_| PoolInstructionFormatErrorV1::InvalidPolicy)?;
+    let asset_mint = exact_array(&bytes[INITIALIZE_MINT_OFFSET..INITIALIZE_ASSET_ID_OFFSET])?;
+    let token_program = if asset_mint == crate::vault::NATIVE_SOL_ASSET_MINT.to_bytes() {
+        crate::vault::NATIVE_SOL_TOKEN_PROGRAM_ID.to_bytes()
+    } else {
+        LEGACY_SPL_TOKEN_PROGRAM_ID.to_bytes()
+    };
     Ok(PoolInitializationV1 {
-        asset_mint: exact_array(&bytes[INITIALIZE_MINT_OFFSET..INITIALIZE_ASSET_ID_OFFSET])?,
-        token_program: LEGACY_SPL_TOKEN_PROGRAM_ID.to_bytes(),
+        asset_mint,
+        token_program,
         asset_id: M31(raw_asset_id),
         deployment_domain: exact_array(&bytes[INITIALIZE_DOMAIN_OFFSET..INITIALIZE_POLICY_OFFSET])?,
         verifier_policy,

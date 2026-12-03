@@ -567,6 +567,9 @@ pub fn evaluate_pool_v1_private_transfer_semantic_oracle_v1(
     chi: QM31,
     prepared: &PoolV1PaymentSemanticPreparedV1,
 ) -> Result<PoolV1PaymentSemanticResidualsV1, PoolV1PaymentSemanticErrorV1> {
+    if public.fee_amount != 0 || public.fee_payout_token_account != [0;32] {
+        return Err(PoolV1PaymentSemanticErrorV1::InvalidPublicAmount);
+    }
     evaluate_prepared(
         SemanticPublicV1 {
             variant: PoolV1PaymentTraceVariantV1::PrivateTransfer,
@@ -593,6 +596,9 @@ pub fn evaluate_pool_v1_withdrawal_semantic_oracle_v1(
     chi: QM31,
     prepared: &PoolV1PaymentSemanticPreparedV1,
 ) -> Result<PoolV1PaymentSemanticResidualsV1, PoolV1PaymentSemanticErrorV1> {
+    if public.fee_amount != 0 || public.fee_payout_token_account != [0;32] {
+        return Err(PoolV1PaymentSemanticErrorV1::InvalidPublicAmount);
+    }
     evaluate_prepared(
         SemanticPublicV1 {
             variant: PoolV1PaymentTraceVariantV1::Withdrawal,
@@ -705,6 +711,9 @@ mod tests {
         );
         let anchor_root = pool_v1_membership_root_v1(leaf, &witness.input.membership).unwrap();
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -756,6 +765,9 @@ mod tests {
         );
         let anchor_root = pool_v1_membership_root_v1(leaf, &witness.input.membership).unwrap();
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,

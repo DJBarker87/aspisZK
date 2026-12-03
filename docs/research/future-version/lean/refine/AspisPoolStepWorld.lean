@@ -34,21 +34,23 @@ theorem identity_settlement_step
       planningAccounts destination amount (some (hints master.key)) = .ok (.Ok p))
     (hs : pair_forest.settle_terminal_withdrawal_v1
       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
-      runtime accounts master start (some p) = .ok (.Ok (),runtimeOut)) :
+      runtime accounts master start (some (.Spl p)) = .ok (.Ok (),runtimeOut)) :
+    ∃ unit : U64, vault.value_unit_from_decimals p.decimals = .ok (.Ok unit) ∧
     ∃ (infos : Array solana_account_info.AccountInfo 5#usize)
       (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1),
       executeAndCopy p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) ∧
       AspisPayout.step (fixedPoolIds program identity hints)
-        (identityWithdrawalRequest program master.key destination identity hints amount)
+        (identityWithdrawalRequest program master.key destination identity hints amount unit.val)
         (payoutPlan p).keys (worldOfData preData)
         (fun _ => worldOfData (postData p.instruction (Array.to_slice infos) seeds)) id =
         some (worldOfData (postData p.instruction (Array.to_slice infos) seeds)) := by
   have hplan := identity_plan_model findCreate eqContract okAnd preData borrowBytes program master.key
     destination identity hints planningAccounts amount p hp
+  obtain ⟨unit,hunit,hplan⟩ := hplan
   obtain ⟨infos,seeds,v,d,hcall,hdelta⟩ :=
     settle_delta_runtime_world executeAndCopy postData boundary visibility clone eqContract
       runtime runtimeOut accounts master start p hs
-  refine ⟨infos,seeds,v,d,hcall,?_⟩
+  refine ⟨unit,hunit,infos,seeds,v,d,hcall,?_⟩
   simp only [AspisPayout.step,hplan,id_eq,hdelta,ite_true]
 
 #print axioms identity_settlement_step

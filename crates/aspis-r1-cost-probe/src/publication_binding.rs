@@ -15,6 +15,8 @@ pub fn prove_payment_for_publication_os(
     directory: std::path::PathBuf,
     keys: [[u8; 32]; 8],
 ) -> Result<Publication, DurablePublicationError<std::io::Error, std::io::ErrorKind>> {
+    // The shared semantic serializer appends fee_amount LE and the exact payout
+    // key; prove_for_publication_os absorbs those bytes before its first challenge.
     let public = match payment {
         PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => Public::Transfer(p, &compiled.public_statement),
         PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => Public::Withdrawal(p, &compiled.public_statement),

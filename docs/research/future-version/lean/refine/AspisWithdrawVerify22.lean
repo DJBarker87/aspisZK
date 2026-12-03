@@ -18,7 +18,7 @@ local notation "hostRuntime" => pair_forest.SolanaPairForestTerminalHostV1.Insts
 /-- Composition of local source precursors. The joint witness below proves
 them from plain targets and primitive observations on its common tuple. -/
 theorem verify_from_calls22 (pool : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1)
+    (a : Fin 18 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1)
     (slot : U64) (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1)
     (result : TerminalResult18) (next : Lane12)
     (nextImage : Array U8 768#usize) (resultImage : Array U8 792#usize)
@@ -77,16 +77,16 @@ local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProc
 
 /-- Exact final handler sequencing, including the Pool's own return-data set. -/
 theorem handler_from_stages22 (pool : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (wire : Slice U8) (slot : U64) (rent : solana_rent.Rent)
+    (a : Fin 18 → solana_account_info.AccountInfo) (wire : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime : processor.SolanaPoolCpiRuntimeV1) (inputs : pair_forest.TerminalInputsV1)
     (marker : nullifier.PlannedPairForestNullifierMarkerV1) (plan : vault.LegacyWithdrawalTransferPlanV1)
     (verified : pair_forest.TerminalVerifiedV1)
     (loaded : pair_forest.load_terminal_inputs_v1 pool (Entry18 a) wire = .ok (.Ok inputs))
     (prepared : pair_forest.prepare_terminal_marker_v1 solana pool (Entry18 a) inputs rent runtime =
-      .ok (.Ok (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩,marker,some plan,none),runtime))
+      .ok (.Ok (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩,marker,some (.Spl plan),none,none),runtime))
     (checked : pair_forest.verify_terminal_v1 hostRuntime pool (Entry18 a) inputs
       (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩) slot () = .ok (.Ok verified,()))
-    (settled : pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize (some plan) =
+    (settled : pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize (some (.Spl plan)) =
       .ok (.Ok (),runtime))
     (written : pair_forest.write_terminal_accounts_v1 (Entry18 a)
       (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩) inputs.lane verified marker.encoded_marker none = .ok (.Ok ()))

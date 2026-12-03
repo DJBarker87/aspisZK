@@ -105,6 +105,9 @@ fn fixture_pair_with_change(withdrawal: bool, tag: u8, flip: Option<bool>, chang
         value: change_value,
     };
     let public = PoolV1WithdrawalPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: f.public.pool,
         deployment_domain: f.public.deployment_domain,
         anchor_sequence: f.public.anchor_sequence,

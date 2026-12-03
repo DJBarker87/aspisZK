@@ -72,7 +72,7 @@ theorem select_from_page13
     (retained : history.read_retained_root (Array.to_slice pageBytes)
       ⟨(raw 1).key,0#u64,0#u64,2#u16⟩ (1#u64) = .ok (.Ok lane.tree.root)) :
     let a := Accounts13 pool token loader raw
-    pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2) lane (2#u64) =
+    pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2) lane (2#u64) false =
       .ok (.Ok (.ExistingSamePage ⟨(raw 1).key,0#u64,0#u64,2#u16⟩,3#usize,8#usize)) := by
   dsimp only
   obtain ⟨loc1,loc1Ok,page1,slot1⟩ := locationTarget (1#u64)
@@ -87,7 +87,7 @@ theorem select_from_page13
     simpa [history.pool_v1_root_page_address,asRef,PageSeeds13,lift,bind_tc_eq] using find
   simp [Accounts13] at borrow
   have add : U16.wrapping_add (1#u16) (1#u16) = 2#u16 := by rfl
-  simp [pair_forest.select_deposit_page_mode_v1,indexOne,loc1Ok,loc2Ok,page1Eq,page2Eq,
+  simp [pair_forest.select_deposit_page_mode_v1,pair_forest.deposit_expected_accounts_v1,indexOne,loc1Ok,loc2Ok,page1Eq,page2Eq,
     pair_forest.FOREST_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT,pair_forest.validate_lane_current_page,
     history.require_program_account,history.require_root_page_address,findOk,borrow,read,decode,retained,
     Accounts13,eqRow,slot1Eq,add,U16.size,U16.numBits,core.cmp.impls.PartialEqShared.ne,

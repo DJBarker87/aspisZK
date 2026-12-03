@@ -1,3 +1,4 @@
+import AspisFeeSettlementV2
 import AspisVaultNoTransferSource16
 
 /-! Round-16 computation-only source classification. The only nontrivial
@@ -90,7 +91,7 @@ theorem initialize_shape16 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (data : Slice U8) (rent : solana_rent.Rent) (r s : R) (out : List (Entry R))
     (h : initializeTrace inst program accounts data rent r [] = .ok ((.Ok (),s),out)) :
     GoodEntries16 out := by
-  unfold initializeTrace at h
+  unfold initializeTrace nativeInitializeTrace at h
   trace_steps h
   all_goals
     try casesm* _ × _
@@ -101,12 +102,15 @@ theorem initialize_shape16 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     try casesm* Unit
     simp_all only [Aeneas.Std.lift,Result.ok.injEq]
     subst_vars
-    unfold create_initialize_accounts_v1Trace at *
+    try unfold create_initialize_accounts_v1Trace at *
+    try unfold create_native_initialize_accounts_v1Trace at *
     obtain ⟨calls,source,logEq⟩ := collect_inv _ Entry.pool [] _ _ _ (by assumption)
     simp only [List.nil_append] at logEq
     apply initialize_writes_shape16 _ _ _ _ _ _ (by assumption)
     rw [logEq]
-    exact good_pool16 _ calls (nt_pair_forest_create_initialize_accounts_v1 inst _ _ _ _ _ _ source (by simp [NoTransferLog16]))
+    first
+    | exact good_pool16 _ calls (nt_pair_forest_create_initialize_accounts_v1 inst _ _ _ _ _ _ source (by simp [NoTransferLog16]))
+    | exact good_pool16 _ calls (nt_pair_forest_create_native_initialize_accounts_v1 inst _ _ _ _ _ _ _ source (by simp [NoTransferLog16]))
 
 theorem checkpoint_shape16 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
@@ -134,9 +138,10 @@ theorem checkpoint_shape16 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
 theorem unsigned_copy_shape16
     (unsignedCopy : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.unsignedCopySuccess16)
     (r a : processor.SolanaPoolCpiRuntimeV1) (ix : solana_instruction.Instruction)
-    (infos : Slice solana_account_info.AccountInfo) (copies : account_write.AccountCopyV1 × account_write.AccountCopyV1)
+    (infos : Slice solana_account_info.AccountInfo) (first second : Usize)
+    (copies : account_write.AccountCopyV1 × account_write.AccountCopyV1)
     (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
-    (h : (logged solana).invoke_copy_two_v1 (r,[]) ix infos 0#usize 2#usize = .ok (.Ok copies,(a,calls)))
+    (h : (logged solana).invoke_copy_two_v1 (r,[]) ix infos first second = .ok (.Ok copies,(a,calls)))
     (safe : SafeIx ix) : GoodEntries16 (calls.map Entry.pool) := by
   dsimp only [logged] at h
   obtain ⟨call,log⟩ := appendCall_inv r a [] calls _ _ _ h
@@ -152,20 +157,44 @@ theorem unsigned_copy_shape16
 
 theorem deposit_settlement_shape16
     (unsignedCopy : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.unsignedCopySuccess16)
+    (program : solana_pubkey.Pubkey)
     (r a : processor.SolanaPoolCpiRuntimeV1) (accounts : Slice solana_account_info.AccountInfo)
-    (start : Usize) (plan : vault.LegacyDepositTransferPlanV1) (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
-    (h : pair_forest.settle_deposit_transfer_v1 (logged solana) (r,[]) accounts start plan = .ok (.Ok (),(a,calls)))
-    (safe : SafeIx plan.instruction) : GoodEntries16 (calls.map Entry.pool) := by
-  unfold pair_forest.settle_deposit_transfer_v1 at h
-  repeat' (accepted_steps h; casesm _ × _)
-  all_goals
-    have he := Result.ok_injective h
-    cases he
-    casesm* core.result.Result _ _
+    (start : Usize) (plan : pair_forest.DepositTransferPlanV1) (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
+    (h : pair_forest.settle_deposit_transfer_v1 (logged solana) program (r,[]) accounts start plan = .ok (.Ok (),(a,calls)))
+    (safe : SafeDepositPlan plan) : GoodEntries16 (calls.map Entry.pool) := by
+  cases plan with
+  | Spl p =>
+    dsimp only [SafeDepositPlan] at safe
+    unfold pair_forest.settle_deposit_transfer_v1 at h
+    repeat' (accepted_steps h; casesm _ × _)
     all_goals
-      simp_all only [bind_tc_eq,bind_ok,Result.ok.injEq,reduceCtorEq,core.ops.control_flow.ControlFlow.Continue.injEq]
+      have he := Result.ok_injective h
+      cases he
+      casesm* core.result.Result _ _
       all_goals
-        exact unsigned_copy_shape16 unsignedCopy r a plan.instruction _ _ calls (by assumption) safe
+        first
+        | (simp_all only [bind_tc_eq,bind_ok,Result.ok.injEq,reduceCtorEq,core.ops.control_flow.ControlFlow.Continue.injEq]; done)
+        | skip
+        all_goals
+          first
+          | exact unsigned_copy_shape16 unsignedCopy r a p.instruction _ 0#usize 2#usize _ calls (by assumption) safe
+          | (exfalso; simp_all [core.result.Result.Insts.CoreOpsTry.branch, core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual, core.convert.FromSame, core.convert.IntoFrom.into])
+  | Native p =>
+    dsimp only [SafeDepositPlan] at safe
+    unfold pair_forest.settle_deposit_transfer_v1 at h
+    repeat' (accepted_steps h; casesm _ × _)
+    all_goals
+      have he := Result.ok_injective h
+      cases he
+      casesm* core.result.Result _ _
+      all_goals
+        first
+        | (simp_all only [bind_tc_eq,bind_ok,Result.ok.injEq,reduceCtorEq,core.ops.control_flow.ControlFlow.Continue.injEq]; done)
+        | skip
+        all_goals
+          first
+          | exact unsigned_copy_shape16 unsignedCopy r a p.instruction _ 0#usize 1#usize _ calls (by assumption) safe
+          | (exfalso; simp_all [core.result.Result.Insts.CoreOpsTry.branch, core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual, core.convert.FromSame, core.convert.IntoFrom.into])
 
 theorem deposit_shape16 (unsignedCopy : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.unsignedCopySuccess16)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
@@ -185,9 +214,9 @@ theorem deposit_shape16 (unsignedCopy : AspisContracts.RuntimeCpi_S2TrustedSdkBo
     unfold prepare_deposit_writable_page_v1Trace settle_deposit_transfer_v1Trace at *
     obtain ⟨pre,prepare,preEq⟩ := collect_inv _ Entry.pool [] _ _ _ (by assumption)
     obtain ⟨post,settle,postEq⟩ := collect_inv _ Entry.pool _ _ _ _ (by assumption)
-    have pg := nt_pair_forest_prepare_deposit_writable_page_v1 solana _ _ _ _ _ _ _ _ _ prepare (by simp [NoTransferLog16])
-    have sg := deposit_settlement_shape16 unsignedCopy _ _ _ _ _ post settle
-      (deposit_plan_safe _ _ _ _ _ _ (by assumption))
+    have pg := nt_pair_forest_prepare_deposit_writable_page_v1 solana _ _ _ _ _ _ _ _ _ _ _ prepare (by simp [NoTransferLog16])
+    have sg := deposit_settlement_shape16 unsignedCopy program _ _ _ _ _ post settle
+      (adjust_deposit_plan_safe _ _ _ (deposit_plan_safe _ _ _ _ _ _ _ _ (by assumption)) (by assumption))
     simp only [Prod.mk.injEq] at *
     repeat' casesm _ ∧ _
     subst_vars
@@ -207,7 +236,7 @@ theorem terminal_shape16
     have he := Result.ok_injective h
     try casesm* _ × _
     cases he
-    obtain ⟨inputs,layout,ready,plan,created,r1,verified,host1,master,image,l1,l2,l3,hp,hv,hs,hw⟩ :=
+    obtain ⟨inputs,layout,ready,plan,feePlan,created,r1,r2,verified,host1,master,image,l1,l2,l3,l4,hp,hv,hs,hf,hw⟩ :=
       terminal_stages solana program accounts data slot rent r _ _ _ (by assumption)
     unfold prepareTrace at hp
     obtain ⟨pre,prepare,preEq⟩ := collect_inv _ Entry.pool [] l1 _ r1 hp
@@ -228,19 +257,56 @@ theorem terminal_shape16
         have equal := Result.ok_injective settled
         cases equal
         simpa [postEq] using vg
-      | some plan =>
-        unfold settleTrace at hs
-        obtain ⟨post,settled,postEq⟩ := collect_inv _ Entry.pool l2 l3 _ _ hs
-        obtain ⟨ai,bytes,va,da,call,log⟩ := settlement_log solana _ _ [] post _ _ _ plan settled
-        have safe : SafeIx plan.instruction :=
-          (prepared_plan_safe (logged solana) _ _ _ _ _ _ _ _ _ _ prepare) plan rfl
-        rw [postEq,log]
-        apply (good_append16 _ _).mpr
-        refine ⟨vg,?_⟩
-        intro e mem
-        simp only [List.nil_append,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
-        subst e
-        exact Or.inr ⟨safe,raw_copy_two8 copySuccess _ _ _ _ _ _ _ _ call⟩
+      | some tp =>
+        cases tp with
+        | Native np =>
+          unfold settleTrace at hs
+          obtain ⟨post,settled,postEq⟩ := collect_inv _ Entry.pool l2 l3 _ _ hs
+          have he := settlement_native_log solana _ _ [] post _ _ _ np settled
+          have hpost : post = [] := congrArg Prod.snd he
+          simpa [postEq, hpost] using vg
+        | Spl plan =>
+          unfold settleTrace at hs
+          obtain ⟨post,settled,postEq⟩ := collect_inv _ Entry.pool l2 l3 _ _ hs
+          obtain ⟨ai,bytes,va,da,call,log⟩ := settlement_log solana _ _ [] post _ _ _ plan settled
+          have safe : SafeIx plan.instruction :=
+            (prepared_plan_safe (logged solana) _ _ _ _ _ _ _ _ _ _ _ prepare) plan rfl
+          rw [postEq,log]
+          apply (good_append16 _ _).mpr
+          refine ⟨vg,?_⟩
+          intro e mem
+          simp only [List.nil_append,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
+          subst e
+          exact Or.inr ⟨safe,raw_copy_two8 copySuccess _ _ _ _ _ _ _ _ call⟩
+    have g4 : GoodEntries16 l4 := by
+      cases hfp : feePlan with
+      | none =>
+        rw [hfp] at hf
+        rw [hf.2]; exact sg
+      | some ftp =>
+        cases ftp with
+        | Native nfp =>
+          rw [hfp] at hf
+          unfold feeTrace at hf
+          obtain ⟨post2,settled2,eq2⟩ := collect_inv _ Entry.pool l3 l4 _ _ hf
+          have he := fee_settlement_native_log solana _ _ [] post2 _ _ _ _ nfp settled2
+          have hpost2 : post2 = [] := congrArg Prod.snd he
+          simpa [eq2, hpost2] using sg
+        | Spl fp =>
+          rw [hfp] at hf prepare
+          unfold feeTrace at hf
+          obtain ⟨post2,settled2,eq2⟩ := collect_inv _ Entry.pool l3 l4 _ _ hf
+          obtain ⟨tk,hs'⟩ := AspisRefine.Pool.FeeV2.fee_settlement_call (logged solana) _ _ _ _ _ _ _ settled2
+          obtain ⟨ai,bytes,va,da,call,log⟩ := settlement_log solana _ _ [] post2 tk _ 0#usize fp hs'
+          have safe : SafeIx fp.instruction :=
+            (prepared_fee_plan_safe (logged solana) _ _ _ _ _ _ _ _ _ _ _ prepare) fp rfl
+          rw [eq2,log]
+          apply (good_append16 _ _).mpr
+          refine ⟨sg,?_⟩
+          intro e mem
+          simp only [List.nil_append,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
+          subst e
+          exact Or.inr ⟨safe,raw_copy_two8 copySuccess _ _ _ _ _ _ _ _ call⟩
     unfold terminalWrites write emit at hw
     simp only [bind_ok,pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value] at hw
     trace_steps hw
@@ -254,7 +320,7 @@ theorem terminal_shape16
       apply (good_append16 _ _).mpr
       refine ⟨?_,by simp [GoodEntries16]⟩
       apply root_shape16 _ _ _ _ (by assumption)
-      exact (good_append16 _ _).mpr ⟨sg,by simp [GoodEntries16]⟩
+      exact (good_append16 _ _).mpr ⟨g4,by simp [GoodEntries16]⟩
 
 #print axioms good_append16
 #print axioms good_pool16

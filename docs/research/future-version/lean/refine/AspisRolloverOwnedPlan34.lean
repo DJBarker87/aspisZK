@@ -18,12 +18,13 @@ local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProc
 
 theorem plan_reduce34 (pool token loader system nativeLoader : solana_pubkey.Pubkey)
     (raw : Nat → solana_account_info.AccountInfo) (inputs : pair_forest.DepositInputsV1)
+    (rent : solana_rent.Rent)
     (scan : processor.require_unique_accounts (Entry30 (Accounts34 pool token loader system nativeLoader raw)) =
       .ok (.Ok ()))
     (scan8 : processor.require_unique_accounts (EntrySlice10 (V30 pool token loader raw)) = .ok (.Ok ())) :
     pair_forest.plan_deposit_transfer_v1 pool (Entry30 (Accounts34 pool token loader system nativeLoader raw))
-      inputs 4#usize 11#usize =
-      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 (V30 pool token loader raw)) inputs 3#usize 8#usize := by
+      inputs 4#usize 11#usize false rent =
+      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 (V30 pool token loader raw)) inputs 3#usize 8#usize false rent := by
   obtain ⟨v0,_⟩ := view34_at pool token loader system nativeLoader raw
   have count11 : pair_forest.require_exact_account_count
       (Entry30 (Accounts34 pool token loader system nativeLoader raw)) 11#usize = .ok (.Ok ()) := by
@@ -36,15 +37,15 @@ theorem plan_reduce34 (pool token loader system nativeLoader : solana_pubkey.Pub
     rw [← v0]
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX]
   unfold pair_forest.plan_deposit_transfer_v1
-  simp only [count11,count8,scan,scan8,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,token_end30,
+  simp only [Bool.false_eq_true,ite_false,count11,count8,scan,scan8,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,token_end30,
     token_window34,token_suffix10,entry30_master,masterAt8]
 
-theorem settle_reduce34 {R : Type} (inst : processor.PoolCpiRuntimeV1 R) (runtime : R)
-    (pool token loader system nativeLoader : solana_pubkey.Pubkey)
+theorem settle_reduce34 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (pool token loader system nativeLoader : solana_pubkey.Pubkey) (runtime : R)
     (raw : Nat → solana_account_info.AccountInfo) (plan : vault.LegacyDepositTransferPlanV1) :
-    pair_forest.settle_deposit_transfer_v1 inst runtime (Entry30 (Accounts34 pool token loader system nativeLoader raw))
-      4#usize plan =
-      pair_forest.settle_deposit_transfer_v1 inst runtime (EntrySlice10 (V30 pool token loader raw)) 3#usize plan := by
+    pair_forest.settle_deposit_transfer_v1 inst pool runtime (Entry30 (Accounts34 pool token loader system nativeLoader raw))
+      4#usize (.Spl plan) =
+      pair_forest.settle_deposit_transfer_v1 inst pool runtime (EntrySlice10 (V30 pool token loader raw)) 3#usize (.Spl plan) := by
   unfold pair_forest.settle_deposit_transfer_v1
   simp only [lift,bind_ok,uncurry_apply_pair,token_end10,token_end30,token_window34,token_suffix10]
 
@@ -54,7 +55,7 @@ theorem plan_relative34
     (poolBytes mint tokenBytes sourceAuthorityBytes vaultAuthorityBytes : Array U8 32#usize)
     (vaultBump authorityBump : U8) (base : account_write.AccountCopyV1)
     (g : Fin 3 → Guard14) (r : Fin 3 → Release14)
-    (inputs : pair_forest.DepositInputsV1) (fixed : Fixed10)
+    (inputs : pair_forest.DepositInputsV1) (rent : solana_rent.Rent) (fixed : Fixed10)
     (distinct : Distinct30 (Accounts34 pool token loader system nativeLoader raw))
     (tokenKey : (raw 8).key = token)
     (amount : inputs.amount = 1#u32)
@@ -64,17 +65,17 @@ theorem plan_relative34
     (obs : ObsPlan14 pool token loader vaultAuthority (V30 pool token loader raw)
       poolBytes mint tokenBytes sourceAuthorityBytes vaultAuthorityBytes vaultBump authorityBump base g r) :
     pair_forest.plan_deposit_transfer_v1 pool (Entry30 (Accounts34 pool token loader system nativeLoader raw))
-      inputs 4#usize 11#usize = .ok (.Ok (Plan14 token (V30 pool token loader raw))) := by
+      inputs 4#usize 11#usize false rent = .ok (.Ok (.Spl (Plan14 token (V30 pool token loader raw)))) := by
   have scan := unique_eleven30 _ distinct fixed.1 fixed.2.1
   have inj := raw8_injective34 pool token loader system nativeLoader raw distinct
   have scan8 := unique_eight14 (V30 pool token loader raw) (by
       intro i j h
       exact inj (by simpa [V30,Accounts13,Raw8R] using h)) fixed.1 fixed.2.1
-  rw [plan_reduce34 pool token loader system nativeLoader raw inputs scan scan8]
+  rw [plan_reduce34 pool token loader system nativeLoader raw inputs rent scan scan8]
   exact plan_relative14 pool token loader vaultAuthority (Raw8R raw) poolBytes mint tokenBytes
     sourceAuthorityBytes vaultAuthorityBytes vaultBump authorityBump base g r inputs fixed inj
     (by simpa [Raw8R,Map8_30] using tokenKey) amount mintBinding tokenBinding
-    (by simpa [Raw8R,Map8_30] using masterBytes) obs
+    (by simpa [Raw8R,Map8_30] using masterBytes) rent obs
 
 theorem settle_relative34
     (pool token loader system nativeLoader vaultAuthority : solana_pubkey.Pubkey)
@@ -91,12 +92,12 @@ theorem settle_relative34
     (back : Fin 8 → solana_account_info.AccountInfo → Unit)
     (obs : ObsSettle14 token (V30 pool token loader raw) cells lamports base
       (Head14 mint sourceAuthorityBytes) (Head14 mint vaultAuthorityBytes) back) :
-    pair_forest.settle_deposit_transfer_v1 solana runtime
+    pair_forest.settle_deposit_transfer_v1 solana pool runtime
       (Entry30 (Accounts34 pool token loader system nativeLoader raw)) 4#usize
-      (Plan14 token (V30 pool token loader raw)) = .ok (.Ok (),runtime) := by
+      (.Spl (Plan14 token (V30 pool token loader raw))) = .ok (.Ok (),runtime) := by
   rw [settle_reduce34]
   have inj := raw8_injective34 pool token loader system nativeLoader raw distinct
-  exact settle_relative14 token vaultAuthority (V30 pool token loader raw)
+  exact settle_relative14 pool token vaultAuthority (V30 pool token loader raw)
     (by
       intro i j h
       exact inj (by simpa [V30,Accounts13,Raw8R] using h))

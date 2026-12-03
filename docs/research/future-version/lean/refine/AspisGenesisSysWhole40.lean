@@ -56,7 +56,7 @@ theorem genesis_whole40
       ∀ pageBump, ObsC laneBytes pageBump →
       pair_forest.prepare_deposit_writable_page_v1 solana pool (Entry28 (Accounts38 pool token loader system nativeLoader raw))
         ((Accounts38 pool token loader system nativeLoader raw) 1) ((Accounts38 pool token loader system nativeLoader raw) 2)
-        (.FreshGenesis .CreateOrAllocateSystemOwned pageBump) rent () = .ok (.Ok (2#usize,some 8256#usize),()))
+        (.FreshGenesis .CreateOrAllocateSystemOwned pageBump) false 3#usize rent () = .ok (.Ok (2#usize,some 8256#usize,none),()))
     (createOf : ∀ (laneBytes : Array U8 32#usize),
       solana_sdk_ids.system_program.id = .ok system → solana_sdk_ids.native_loader.id = .ok nativeLoader →
       AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone → ∀ pageBump, ObsC laneBytes pageBump →
@@ -93,7 +93,7 @@ theorem genesis_whole40
      CpiFrames26 root ∧ SystemBodies26 system root ∧
      pair_forest.load_deposit_inputs_v1 pool (Entry26 (layout26 .genesis) a) OneData10 = .ok (.Ok inputs) ∧
      pair_forest.select_deposit_page_mode_v1 pool (Entry26 (layout26 .genesis) a) (a 1) (a 2)
-       inputs.lane inputs.append.root_sequence =
+       inputs.lane inputs.append.root_sequence false =
        .ok (.Ok (.FreshGenesis .CreateOrAllocateSystemOwned pageBump,3#usize,10#usize)) ∧
      solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 1).key = .ok (Array.to_slice (bytes 1))) := by
   dsimp only
@@ -149,7 +149,7 @@ theorem genesis_whole40
     cells_at28 a images handlesA,returned,?_⟩
   intro carried cloneRow obs
   obtain ⟨obsLoad,obsSelect,obsPlan,obsSettle,obsCreate,exempt,obsWrite,lengths,emptyTable,balances,heightSdk,topSdk,
-    systemId,nativeId⟩ := obs
+    systemId,nativeId,notNative⟩ := obs
   have loadOk := load (g 0) (g 1) (r 0) (r 1) obsLoad
   have owner1 : (a 1).owner = pool := by simp [a,Accounts38,Accounts28]
   have owner2 : (a 2).owner = system := by simp [a,Accounts38]
@@ -173,7 +173,7 @@ theorem genesis_whole40
     ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩
   have planOk := plan_relative38 pool token loader system nativeLoader vaultAuthority raw (bytes 0) (bytes 3)
     (bytes 2) (bytes 4) (bytes 5) vaultBump authorityBump base (fun i => g (TokenIndex28 i))
-    (fun i => r (TokenIndex28 i)) inputs fixed distinct tokenKey amount mintBinding tokenBinding masterBytes planObs
+    (fun i => r (TokenIndex28 i)) inputs rent fixed distinct tokenKey amount mintBinding tokenBinding masterBytes planObs
   have settleOk := settle_relative38 pool token loader system nativeLoader vaultAuthority raw distinct tokenKey fixed
     cells lamports base runtime (bytes 3) (bytes 4) (bytes 5)
     (by simpa [V,V38,Accounts13,Raw8] using mctor) (by simpa [V,V38,Accounts13,Raw8] using sctor)
@@ -184,10 +184,10 @@ theorem genesis_whole40
   have writeOk := write_genesis_system38 a inputs pageBump prefixBytes (g 1) (r 1) laneImage
     wLaneBorrow wLaneRead prefixOk wLane wPage
   have handlerOk := handler_genesis_system38 solana pool a OneData10 rent runtime runtime runtime inputs pageBump
-    (Plan14 token V) 8256#usize loadOk selectOk planOk prepareOk settleOk writeOk
+    (Plan14 token V) 8256#usize loadOk notNative selectOk planOk prepareOk settleOk writeOk
   have ours : SourceSites26 pool .genesis a OneData10 inputs .CreateOrAllocateSystemOwned pageBump
       (Plan14 token V) (Array.to_slice prefixBytes) :=
-    ⟨loadOk,selectOk,planOk,prefixBytes,prefixOk,rfl⟩
+    ⟨loadOk,selectOk,⟨rent,planOk⟩,prefixBytes,prefixOk,rfl⟩
   have sBorrow : solana_account_info.AccountInfo.try_borrow_data (a 4) = .ok (.Ok (g 4),r 4) := by
     rw [← v4']; simpa [TokenIndex28] using bs
   have sRead : core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 4) =

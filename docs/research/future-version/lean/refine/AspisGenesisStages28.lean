@@ -37,18 +37,19 @@ theorem plan_relative28
     (mintBinding : inputs.master.identity.asset_mint = mint)
     (tokenBinding : inputs.master.identity.token_program = tokenBytes)
     (masterBytes : solana_pubkey.Pubkey.to_bytes (raw 0).key = .ok poolBytes)
+    (rent : solana_rent.Rent)
     (obs : ObsPlan14 pool token loader vaultAuthority (Accounts13 pool token loader (Raw8 raw))
       poolBytes mint tokenBytes sourceAuthorityBytes vaultAuthorityBytes vaultBump authorityBump base g r) :
     pair_forest.plan_deposit_transfer_v1 pool (Entry28 (Accounts28 pool token loader system nativeLoader raw))
-      inputs 3#usize 10#usize = .ok (.Ok (Plan14 token (Accounts13 pool token loader (Raw8 raw)))) := by
+      inputs 3#usize 10#usize false rent = .ok (.Ok (.Spl (Plan14 token (Accounts13 pool token loader (Raw8 raw))))) := by
   have scan := unique_ten28 _ distinct fixed.1 fixed.2.1
   have scan8 := unique_eight14 (View8 (Accounts28 pool token loader system nativeLoader raw))
     (distinct28_view8 _ distinct) fixed.1 fixed.2.1
-  rw [plan_reduce28 pool _ inputs scan scan8, view8_accounts]
+  rw [plan_reduce28 pool _ inputs rent scan scan8, view8_accounts]
   exact plan_relative14 pool token loader vaultAuthority (Raw8 raw) poolBytes mint tokenBytes
     sourceAuthorityBytes vaultAuthorityBytes vaultBump authorityBump base g r inputs fixed
     (raw8_injective28 pool token loader system nativeLoader raw distinct) tokenKey amount mintBinding tokenBinding
-    masterBytes obs
+    masterBytes rent obs
 
 theorem settle_relative28
     (pool token loader system nativeLoader vaultAuthority : solana_pubkey.Pubkey)
@@ -65,11 +66,11 @@ theorem settle_relative28
     (back : Fin 8 → solana_account_info.AccountInfo → Unit)
     (obs : ObsSettle14 token (Accounts13 pool token loader (Raw8 raw)) cells lamports base
       (Head14 mint sourceAuthorityBytes) (Head14 mint vaultAuthorityBytes) back) :
-    pair_forest.settle_deposit_transfer_v1 solana runtime
+    pair_forest.settle_deposit_transfer_v1 solana pool runtime
       (Entry28 (Accounts28 pool token loader system nativeLoader raw)) 3#usize
-      (Plan14 token (Accounts13 pool token loader (Raw8 raw))) = .ok (.Ok (),runtime) := by
+      (.Spl (Plan14 token (Accounts13 pool token loader (Raw8 raw)))) = .ok (.Ok (),runtime) := by
   rw [settle_reduce28, view8_accounts]
-  exact settle_relative14 token vaultAuthority (Accounts13 pool token loader (Raw8 raw))
+  exact settle_relative14 pool token vaultAuthority (Accounts13 pool token loader (Raw8 raw))
     (by
       intro i j h
       exact raw8_injective28 pool token loader system nativeLoader raw distinct (by simpa [Accounts13] using h))

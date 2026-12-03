@@ -507,6 +507,7 @@ mod pv_r3a_compact_values_pinned {
 
 #[cfg(test)]
 mod pv_testgaps_20261115 {
+    extern crate std;
     use super::*;
     use alloc::{vec, string::{String, ToString}};
 pub fn compact_semantic_pin(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecError> {

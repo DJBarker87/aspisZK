@@ -22,57 +22,55 @@ theorem prepare_terminal_creation_exact {R : Type}
     (rent : solana_rent.Rent) (runtime runtimeOut : R)
     (layout : pair_forest.PairForestSpendLayoutV1)
     (marker : nullifier.PlannedPairForestNullifierMarkerV1)
-    (plan : Option vault.LegacyWithdrawalTransferPlanV1) (created : Option Usize)
+    (plan feePlan : Option pair_forest.TerminalWithdrawalPlanV1) (created : Option Usize)
     (h : pair_forest.prepare_terminal_marker_v1 inst program accounts inputs rent runtime =
-      .ok (.Ok (layout,marker,plan,created),runtimeOut)) :
-    ∃ master markerAccount payer system planned,
+      .ok (.Ok (layout,marker,plan,feePlan,created),runtimeOut)) :
+    ∃ master is_native markerAccount payer system planned,
       Slice.index_usize accounts 0#usize = .ok master ∧
+      vault.is_native_sol_identity_v1 inputs.master.identity = .ok is_native ∧
       Slice.index_usize accounts layout.marker_index = .ok markerAccount ∧
       Slice.index_usize accounts layout.payer_index = .ok payer ∧
       Slice.index_usize accounts layout.system_program_index = .ok system ∧
       pair_forest.plan_terminal_withdrawal_v1 program accounts master inputs.master inputs.request
-        layout.token_start inputs.hints = .ok (.Ok plan) ∧
+        layout.token_start inputs.hints is_native rent = .ok (.Ok plan) ∧
       processor.create_pair_forest_nullifier_marker_if_needed_v1 inst runtime program master (terminalMarkerSeeds inputs)
         markerAccount payer system planned rent = .ok (.Ok (marker,created),runtimeOut) := by
   unfold pair_forest.prepare_terminal_marker_v1 at h
-  obtain ⟨master,hm,h⟩ := bind_ok_inv _ _ _ h
-  pool_try
-  pool_take
-  pool_take
-  pool_try
-  pool_take
-  pool_take
-  pool_take
-  pool_take
-  pool_try
-  obtain ⟨res,hplan,h⟩ := bind_ok_inv _ _ _ h
-  cases res with
-  | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-  | Ok planned =>
-    simp only [core.result.Result.Insts.CoreOpsTry.branch,Aeneas.Std.lift,bind_ok] at h
-    obtain ⟨⟨made,runtime1⟩,hmake,h⟩ := bind_ok_inv _ _ _ h
-    dsimp only [Aeneas.Std.uncurry] at h
-    cases made with
-    | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
+  simp only [core.convert.FromSame, Aeneas.Std.lift, bind_ok] at h
+  layout_steps h
+  all_goals
+    first
+    | (have hp := Result.ok_injective h
+       have he := core.result.Result.Ok.inj (congrArg Prod.fst hp)
+       have hr := congrArg Prod.snd hp
+       cases he
+       cases hr
+       cases ‹core.result.Result (nullifier.PlannedPairForestNullifierMarkerV1 × Option Usize)
+         solana_program_error.ProgramError × R› with
+       | mk xr xrt =>
+         cases xr with
+         | Err e =>
+           dsimp only at *
+           simp only [Result.ok.injEq, reduceCtorEq] at *
+         | Ok a =>
+           have ha := core.ops.control_flow.ControlFlow.Continue.inj
+             (Result.ok_injective ‹Result.ok (core.ops.control_flow.ControlFlow.Continue a) = _›)
+           cases ha
+           exact ⟨_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,
+             by assumption,by assumption,by assumption⟩)
+    | (simp only [bind_ok, Result.ok.injEq, Prod.mk.injEq, reduceCtorEq, false_and,
+        core.convert.FromSame,
         core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-    | Ok ready =>
-      rcases ready with ⟨ready,createdLen⟩
-      simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
-      have hp := Result.ok_injective h
-      have hr := congrArg Prod.snd hp
-      have he := core.result.Result.Ok.inj (congrArg Prod.fst hp)
-      cases he
-      cases hr
-      exact ⟨master,_,_,_,_,hm,by assumption,by assumption,by assumption,hplan,hmake⟩
-
+       obtain ⟨h1,-⟩ := h; subst h1
+       have hb := ‹Aeneas.Std.bind _ (fun v => Result.ok (core.result.Result.Err v)) = _›
+       simp only [bind_ok, Result.ok.injEq, reduceCtorEq] at hb)
 
 theorem settle_withdrawal_calls_exact {R : Type}
     (inst : processor.PoolCpiRuntimeV1 R) (runtime runtimeOut : R)
     (accounts : Slice solana_account_info.AccountInfo)
     (master : solana_account_info.AccountInfo) (start : Usize)
     (p : vault.LegacyWithdrawalTransferPlanV1)
-    (h : pair_forest.settle_terminal_withdrawal_v1 inst runtime accounts master start (some p) =
+    (h : pair_forest.settle_terminal_withdrawal_v1 inst runtime accounts master start (some (.Spl p)) =
       .ok (.Ok (),runtimeOut)) :
     (Usize.wrapping_add start 5#usize).val = start.val + 5 ∧
     ∃ tokenAccounts infos back poolBytes v d,
@@ -104,15 +102,13 @@ theorem settle_withdrawal_calls_exact {R : Type}
       rcases copies with ⟨v,d⟩
       simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
       obtain ⟨checked,hd,h⟩ := bind_ok_inv _ _ _ h
-      cases checked with
-      | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-      | Ok u =>
-        simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
-        have hrt := congrArg Prod.snd (Result.ok_injective h)
-        simp only at hrt
-        subst rt
-        exact ⟨by simpa using nowrap,tokens,infos,back,s,v,d,htokens,hinfo,hs,hi,hd⟩
+      have hpair := Result.ok_injective h
+      have hfst := congrArg Prod.fst hpair
+      have hsnd := congrArg Prod.snd hpair
+      simp only at hfst hsnd
+      subst hfst
+      subst hsnd
+      exact ⟨by simpa using nowrap,tokens,infos,back,s,v,d,htokens,hinfo,hs,hi,hd⟩
 
 
 #print axioms prepare_terminal_creation_exact

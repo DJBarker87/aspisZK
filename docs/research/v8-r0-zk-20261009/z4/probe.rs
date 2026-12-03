@@ -35,46 +35,10 @@ fn sh(n: usize) -> u32 {
 fn inactive(r: usize) -> bool {
     ACTIVE[r / 16] & (1 << sh(r % 16)) == 0
 }
-fn eligible(c: usize, r: usize) -> bool {
-    if r < 912 {
-        return r % 16 >= 13;
-    }
-    // pv-rw-d: the `(0..n).any(closure)` predicates as flag loops over named
-    // per-index predicates (pure, total: same booleans as the short-circuit any).
-    if r < 1008 {
-        return !any_index(24, c, r, 0);
-    }
-    let r = r - 48;
-    !(any_index(21, c, r, 1) || any_index(3, c, r, 2) || (r == 966 && c < 3)
-        || (r == 967 && c < 2)
-        || (r == 969 && c <= 10)
-        || (r == 970 && c < 10))
-}
-/// The per-index predicates of `eligible` (kind 0: rows 912..1008; 1: the
-/// shifted high rows; 2: the three v groups).
-fn eligible_hit(kind: usize, c: usize, r: usize, l: usize) -> bool {
-    if kind == 0 {
-        let b = 912 + 16 * (l / 4) + 1 + 4 * (l % 4);
-        (r == b && c <= 8) || r == b + 1
-    } else if kind == 1 {
-        let b = 864 + 16 * (l / 4) + 1 + 2 * (l % 4);
-        (r == b && c <= 8) || r == b + 1 || (r == (b ^ 12) && c < 8)
-    } else {
-        let b = 960 + 2 * l;
-        (r == b || r == b + 1 || r == (b ^ 12)) && c <= 10
-    }
-}
-/// exists l < n with eligible_hit(kind, c, r, l).
-fn any_index(n: usize, c: usize, r: usize, kind: usize) -> bool {
-    let mut hit = false;
-    let mut l = 0;
-    while l < n {
-        if !hit && eligible_hit(kind, c, r, l) {
-            hit = true;
-        }
-        l += 1;
-    }
-    hit
+// This file is compiled into r1p-check. Use the live hiding inventory for
+// certificate source columns as well as the prover's trace guard.
+pub(crate) fn eligible(c: usize, r: usize) -> bool {
+    aspis_statement::pool_v1::pool_v1_pair_forest_relation_free_mask_cell_v1(r, c)
 }
 fn q(n: u32) -> QM31 {
     QM31::from_cm31(CM31::from_m31(M31(n)))
@@ -1123,6 +1087,9 @@ mod real {
             change,
         };
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,

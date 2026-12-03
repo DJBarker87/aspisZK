@@ -2,6 +2,28 @@
 
 Status: target not yet established.
 
+The native relayer flow is `relayer::{HttpRelay, prove_and_submit}` (the
+`relayer_local` example exercises both payment variants). Fetch the whole `/fees`
+table, compile the exact fee and shared payout into statement v2, prove locally,
+then send one publication-only `/submit` request. The `relayer` binary funds a
+fresh retained base and reuses the submission lifecycle with that base signing
+OPEN, uploads, terminal and closes. The user's account has no payment signing or
+SOL role. Refusal/lane movement requires a fresh proof; unknown outcomes require
+reconciliation. This flow never calls the old self-funded submission APIs.
+Deposits retain their existing user-signed flow.
+
+Build with `cargo build --release --locked --manifest-path
+crates/aspis-wallet/Cargo.toml --features aspis-r1-cost-probe/release-quick
+--bin relayer --example relayer_local`. Run `relayer CONFIG.json`; the config
+shape is [relayer-config.example.json](relayer-config.example.json). Use an
+existing raw 32-byte funding seed file with mode 0600 and a retained recovery
+directory with mode 0700. The RPC transport uses preinstalled `curl`; the service
+supports configured local/devnet RPCs. Only loopback was exercised here.
+See [RELAYER-DESIGN.md](../../RELAYER-DESIGN.md) and
+[stage 3 evidence](../../evidence/relayer-20261127/STAGE3.md).
+
+The remaining sections describe the older compiled wallet/session APIs.
+
 Standalone workspace and lock file; the pinned root workspace, programs, prover
 and statement source remain unchanged. Production samplers use the OS CSPRNG;
 test RNGs are private. `PreparedSpend` holds an immutable public request and

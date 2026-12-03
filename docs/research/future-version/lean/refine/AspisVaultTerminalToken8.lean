@@ -64,19 +64,26 @@ theorem checked_instruction8
       amount sb db decimals bump = .ok (.Ok p)) :
     transferChecked4 p.instruction source destination := by
   unfold vault.withdrawal_plan_from_checked_values_v1 at h
-  simp only [metas.1,metas.2,Aeneas.Std.lift,bind_ok] at h
-  split at h <;> accepted_steps h
-  all_goals try (split at h <;> accepted_steps h)
-  all_goals
-    have he := core.result.Result.Ok.inj (Result.ok_injective h)
-    cases he
-    have shape := data_shape8 _ _ _ _ _ _ _ (by assumption) (by assumption) (by assumption)
-      (by simp [Array.to_slice,Array.length])
-    refine ⟨by assumption,by simpa only [vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,alloc.vec.Vec.val] using shape.1,by simpa only [alloc.vec.Vec.val] using shape.2,
-      {pubkey := source,is_signer := false,is_writable := true},
-      {pubkey := destination,is_signer := false,is_writable := true},?_,?_,rfl,rfl⟩
-    · simp [alloc.slice.Slice.into_vec,Array.to_slice,Array.make,Slice.index_usize,Slice.from_val]
-    · simp [alloc.slice.Slice.into_vec,Array.to_slice,Array.make,Slice.index_usize,Slice.from_val]
+  obtain ⟨r, _, h⟩ := bind_ok_inv _ _ _ h
+  cases r with
+  | Err e =>
+    simp [core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+  | Ok base =>
+    simp only [core.result.Result.Insts.CoreOpsTry.branch,metas.1,metas.2,Aeneas.Std.lift,bind_ok] at h
+    split at h <;> accepted_steps h
+    all_goals try (split at h <;> accepted_steps h)
+    all_goals
+      have he := core.result.Result.Ok.inj (Result.ok_injective h)
+      cases he
+      have shape := data_shape8 _ _ _ _ _ _ _ (by assumption) (by assumption) (by assumption)
+        (by simp [Array.to_slice,Array.length])
+      refine ⟨by assumption,by simpa only [vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,alloc.vec.Vec.val] using shape.1,by simpa only [alloc.vec.Vec.val] using shape.2,
+        {pubkey := source,is_signer := false,is_writable := true},
+        {pubkey := destination,is_signer := false,is_writable := true},?_,?_,rfl,rfl⟩
+      · simp [alloc.slice.Slice.into_vec,Array.to_slice,Array.make,Slice.index_usize,Slice.from_val]
+      · simp [alloc.slice.Slice.into_vec,Array.to_slice,Array.make,Slice.index_usize,Slice.from_val]
+
 
 theorem identity_domain8
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
@@ -120,8 +127,10 @@ theorem terminal_domain8
     (master : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
     (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
     (start : Usize) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (rent : solana_rent.Rent)
     (p : vault.LegacyWithdrawalTransferPlanV1)
-    (h : pair_forest.plan_terminal_withdrawal_v1 program accounts masterAccount master request start hints = .ok (.Ok (some p))) :
+    (h : pair_forest.plan_terminal_withdrawal_v1 program accounts masterAccount master request start hints
+      false rent = .ok (.Ok (some (.Spl p)))) :
     ∃ source dest,
       ReadDomain8 source true ∧ ReadDomain8 dest false ∧ source.key ≠ dest.key ∧
       transferChecked4 p.instruction source.key dest.key ∧
@@ -131,7 +140,7 @@ theorem terminal_domain8
     simp only [pair_forest.plan_terminal_withdrawal_v1,hp] at h
     simp at h
   | Withdrawal payment =>
-    simp only [pair_forest.plan_terminal_withdrawal_v1,hp,Aeneas.Std.lift,bind_ok] at h
+    simp only [pair_forest.plan_terminal_withdrawal_v1,hp,Bool.false_eq_true,ite_false,Aeneas.Std.lift,bind_ok] at h
     obtain ⟨tokens,hr,h⟩ := bind_ok_inv _ _ _ h
     pool_take
     pool_try

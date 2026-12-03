@@ -13,12 +13,14 @@ use solana_program::{
     instruction::{AccountMeta, Instruction},
     program_error::ProgramError,
     pubkey::Pubkey,
+    rent::Rent,
+    system_instruction,
 };
 use solana_sdk_ids::system_program;
 
 use aspis_statement::pool_v1::PoolIdentityV1;
 
-use crate::error::PoolV1ProgramError;
+use crate::{account_write::AccountCopyV1, error::PoolV1ProgramError};
 
 pub const LEGACY_SPL_TOKEN_PROGRAM_ID: Pubkey =
     Pubkey::from_str_const("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
@@ -26,6 +28,17 @@ pub const LEGACY_SPL_TOKEN_MINT_ACCOUNT_BYTES: usize = 82;
 pub const LEGACY_SPL_TOKEN_ACCOUNT_BYTES: usize = 165;
 pub const POOL_V1_VAULT_AUTHORITY_SEED: &[u8] = b"aspis-pool-vault-authority-v1";
 pub const POOL_V1_VAULT_TOKEN_ACCOUNT_SEED: &[u8] = b"aspis-pool-vault-token-v1";
+
+/// Distinguished non-zero pool-identity bindings for the native-SOL (lamport) pool.
+/// There is no SPL mint account and no SPL Token program; decimals are fixed at 9
+/// (unit 10^6 lamports by the `10^(d - 3)` rule). Non-zero 32-byte tags keep the
+/// sealed `PoolIdentityV1` and public statement formats unchanged.
+pub const NATIVE_SOL_ASSET_MINT: Pubkey =
+    Pubkey::new_from_array(*b"aspis-pool-native-sol-asset-v1\0\0");
+pub const NATIVE_SOL_TOKEN_PROGRAM_ID: Pubkey =
+    Pubkey::new_from_array(*b"aspis-pool-native-sol-program-v1");
+pub const NATIVE_SOL_DECIMALS: u8 = 9;
+pub const POOL_V1_NATIVE_VAULT_SEED: &[u8] = b"aspis-pool-native-vault-v1";
 
 const TOKEN_ACCOUNT_MINT_OFFSET: usize = 0;
 const TOKEN_ACCOUNT_AUTHORITY_OFFSET: usize = 32;
@@ -53,6 +66,20 @@ pub fn pool_v1_vault_token_account_address(program_id: &Pubkey, pool: &Pubkey) -
         &[POOL_V1_VAULT_TOKEN_ACCOUNT_SEED, pool.as_ref()],
         program_id,
     )
+}
+
+pub fn pool_v1_native_vault_address(program_id: &Pubkey, pool: &Pubkey) -> (Pubkey, u8) {
+    Pubkey::find_program_address(&[POOL_V1_NATIVE_VAULT_SEED, pool.as_ref()], program_id)
+}
+
+pub fn is_native_sol_identity_v1(identity: &PoolIdentityV1) -> bool {
+    identity.asset_mint == NATIVE_SOL_ASSET_MINT.to_bytes()
+        && identity.token_program == NATIVE_SOL_TOKEN_PROGRAM_ID.to_bytes()
+}
+
+pub fn is_native_sol_initialization_v1(asset_mint: &[u8; 32], token_program: &[u8; 32]) -> bool {
+    *asset_mint == NATIVE_SOL_ASSET_MINT.to_bytes()
+        && *token_program == NATIVE_SOL_TOKEN_PROGRAM_ID.to_bytes()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -247,6 +274,46 @@ fn exact_five_accounts<'slice, 'info>(
 
 
 
+/// Decimals at or below this value give a value unit of 1 base unit.
+pub const VALUE_UNIT_BASE_DECIMALS_V1: u8 = 3;
+/// Largest mint decimals the Pool accepts for value scaling.
+pub const VALUE_UNIT_MAX_DECIMALS_V1: u8 = 18;
+
+/// Base units of the token per one statement value: `10^(decimals - 3)` when `decimals > 3`, else 1, so one value is
+/// 0.001 token for every mint of at least 3 decimals. Derived from the pool's own mint (never stored): SOL (9 decimals)
+/// gives 1,000,000 lamports, a 6-decimal token gives 1,000. Decimals above 18 are rejected.
+pub fn value_unit_from_decimals(decimals: u8) -> Result<u64, ProgramError> {
+    let unit = match decimals {
+        0 | 1 | 2 | 3 => 1u64,
+        4 => 10u64,
+        5 => 100u64,
+        6 => 1_000u64,
+        7 => 10_000u64,
+        8 => 100_000u64,
+        9 => 1_000_000u64,
+        10 => 10_000_000u64,
+        11 => 100_000_000u64,
+        12 => 1_000_000_000u64,
+        13 => 10_000_000_000u64,
+        14 => 100_000_000_000u64,
+        15 => 1_000_000_000_000u64,
+        16 => 10_000_000_000_000u64,
+        17 => 100_000_000_000_000u64,
+        18 => 1_000_000_000_000_000u64,
+        _ => return Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into()),
+    };
+    Ok(unit)
+}
+
+/// Token base units for a statement `value` at the mint's `decimals`: `value * unit` with checked u64 multiplication.
+pub fn value_to_base_units_v1(value: u32, decimals: u8) -> Result<u64, ProgramError> {
+    let unit = value_unit_from_decimals(decimals)?;
+    match u64::from(value).checked_mul(unit) {
+        Some(base) => Ok(base),
+        None => Err(PoolV1ProgramError::ArithmeticOverflow.into()),
+    }
+}
+
 /// Pair-forest and legacy-state deposits share the exact vault identity,
 /// token parsing and direct-owner `TransferChecked` semantics.
 pub(crate) fn plan_legacy_deposit_transfer_from_identity_v1(
@@ -317,9 +384,9 @@ pub(crate) fn plan_legacy_deposit_transfer_from_identity_v1(
     if vault_state.authority != expected_vault_authority {
         return Err(PoolV1ProgramError::InvalidVaultAuthority.into());
     }
-    // The launch vault has no delegate/close/native side channels. In
-    // particular wrapped-native reserve semantics are deferred rather than
-    // silently folded into the conservation invariant.
+    // The launch SPL vault has no delegate/close/native side channels. Wrapped SOL is refused
+    // because SyncNative recomputes `amount = lamports - current_rent_reserve`; native SOL uses
+    // the Pool-owned lamport vault instead.
     if vault_state.has_delegate
         || vault_state.is_native
         || vault_state.delegated_amount != 0
@@ -328,7 +395,8 @@ pub(crate) fn plan_legacy_deposit_transfer_from_identity_v1(
         return Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into());
     }
 
-    let amount = u64::from(amount);
+    // Statement value -> base units at the pool's own mint (checked above to be `identity.asset_mint`).
+    let amount = value_to_base_units_v1(amount, mint.decimals)?;
     let source_after = match source
         .amount
         .checked_sub(amount) {
@@ -522,6 +590,7 @@ pub(crate) fn plan_legacy_withdrawal_transfer_from_identity_v1(
     {
         return Err(PoolV1ProgramError::InvalidTokenAccount.into());
     }
+    // Wrapped-SOL vault and destination are refused; native SOL uses the Pool-owned lamport vault.
     if vault_state.has_delegate
         || vault_state.is_native
         || vault_state.delegated_amount != 0
@@ -614,7 +683,7 @@ fn withdrawal_plan_from_checked_values_v1(
     decimals: u8,
     authority_bump: u8,
 ) -> Result<LegacyWithdrawalTransferPlanV1, ProgramError> {
-    let amount = u64::from(amount);
+    let amount = value_to_base_units_v1(amount, decimals)?;
     let vault_after = match vault_amount
         .checked_sub(amount) {
         Some(value) => value,
@@ -746,6 +815,249 @@ pub(crate) fn validate_exact_deposit_delta_v1(
         return Err(PoolV1ProgramError::TokenBalanceDeltaMismatch.into());
     }
     Ok(())
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct NativeDepositTransferPlanV1 {
+    pub instruction: Instruction,
+    pub source: Pubkey,
+    pub vault: Pubkey,
+    pub amount: u64,
+    pub source_before: u64,
+    pub source_after: u64,
+    pub vault_before: u64,
+    pub vault_after: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct NativeWithdrawalTransferPlanV1 {
+    pub vault: Pubkey,
+    pub destination: Pubkey,
+    pub amount: u64,
+    pub vault_before: u64,
+    pub vault_after: u64,
+    pub destination_before: u64,
+    pub destination_after: u64,
+}
+
+fn exact_three_native_deposit_accounts<'slice, 'info>(
+    accounts: &'slice [AccountInfo<'info>],
+) -> Result<[&'slice AccountInfo<'info>; 3], ProgramError> {
+    if accounts.len() != 3 {
+        return Err(if accounts.len() < 3 {
+            ProgramError::NotEnoughAccountKeys
+        } else {
+            ProgramError::InvalidArgument
+        });
+    }
+    let (source, vault, system_program_account) = (&accounts[0], &accounts[1], &accounts[2]);
+    if *source.key == *vault.key
+        || *source.key == *system_program_account.key
+        || *vault.key == *system_program_account.key
+    {
+        return Err(PoolV1ProgramError::InvalidTokenAccount.into());
+    }
+    Ok([source, vault, system_program_account])
+}
+
+/// Plan a native-SOL deposit: System transfer from the depositor's plain SOL account into the
+/// Pool-owned 0-byte native vault PDA.
+pub(crate) fn plan_native_deposit_transfer_from_identity_v1(
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    identity: &PoolIdentityV1,
+    accounts: &[AccountInfo],
+    amount: u32,
+    rent: &Rent,
+) -> Result<NativeDepositTransferPlanV1, ProgramError> {
+    let [source_account, vault_account, system_program_account] =
+        match exact_three_native_deposit_accounts(accounts) {
+            Ok(three) => three,
+            Err(err) => return Err(err),
+        };
+    if !is_native_sol_identity_v1(identity) {
+        return Err(PoolV1ProgramError::InvalidTokenProgram.into());
+    }
+    if *system_program_account.key != system_program::id()
+        || !system_program_account.executable
+        || system_program_account.is_signer
+        || system_program_account.is_writable
+    {
+        return Err(PoolV1ProgramError::InvalidSystemProgram.into());
+    }
+    if *source_account.owner != system_program::id()
+        || !source_account.is_signer
+        || !source_account.is_writable
+        || source_account.executable
+    {
+        return Err(PoolV1ProgramError::InvalidSourceAuthority.into());
+    }
+    let expected_vault = pool_v1_native_vault_address(program_id, pool).0;
+    if *vault_account.key != expected_vault
+        || *vault_account.owner != *program_id
+        || vault_account.executable
+        || vault_account.is_signer
+        || !vault_account.is_writable
+        || !vault_account.data_is_empty()
+    {
+        return Err(PoolV1ProgramError::InvalidVaultTokenAddress.into());
+    }
+    let vault_before = vault_account.lamports();
+    if vault_before < rent.minimum_balance(0) {
+        return Err(PoolV1ProgramError::InsufficientVaultFunds.into());
+    }
+    let lamports = value_to_base_units_v1(amount, NATIVE_SOL_DECIMALS)?;
+    let source_before = source_account.lamports();
+    let source_after = match source_before.checked_sub(lamports) {
+        Some(value) => value,
+        None => return Err(PoolV1ProgramError::InsufficientDepositFunds.into()),
+    };
+    let vault_after = match vault_before.checked_add(lamports) {
+        Some(value) => value,
+        None => return Err(PoolV1ProgramError::ArithmeticOverflow.into()),
+    };
+    let instruction = system_instruction::transfer(source_account.key, vault_account.key, lamports);
+    Ok(NativeDepositTransferPlanV1 {
+        instruction,
+        source: *source_account.key,
+        vault: *vault_account.key,
+        amount: lamports,
+        source_before,
+        source_after,
+        vault_before,
+        vault_after,
+    })
+}
+
+pub(crate) fn exact_native_deposit_transfer_account_infos_v1<'a>(
+    accounts: &[AccountInfo<'a>],
+) -> Result<[AccountInfo<'a>; 3], ProgramError> {
+    if let Err(err) = exact_three_native_deposit_accounts(accounts) {
+        return Err(err);
+    }
+    Ok([
+        accounts[0].clone(),
+        accounts[1].clone(),
+        accounts[2].clone(),
+    ])
+}
+
+/// Re-read lamports and vault invariants after the native deposit System transfer CPI.
+pub(crate) fn validate_exact_native_deposit_delta_v1(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo],
+    plan: &NativeDepositTransferPlanV1,
+    source_after: &AccountCopyV1,
+    vault_after: &AccountCopyV1,
+) -> Result<(), ProgramError> {
+    let [source_account, vault_account, system_program_account] =
+        match exact_three_native_deposit_accounts(accounts) {
+            Ok(three) => three,
+            Err(err) => return Err(err),
+        };
+    if *source_account.key != plan.source
+        || *vault_account.key != plan.vault
+        || *system_program_account.key != system_program::id()
+    {
+        return Err(PoolV1ProgramError::TokenBalanceDeltaMismatch.into());
+    }
+    if source_after.copied_lamports != plan.source_after
+        || vault_after.copied_lamports != plan.vault_after
+        || vault_after.copied_owner != *program_id
+        || !vault_after.copied_data.is_empty()
+    {
+        return Err(PoolV1ProgramError::TokenBalanceDeltaMismatch.into());
+    }
+    Ok(())
+}
+
+fn native_vault_address_ok_v1(
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    vault_key: Pubkey,
+    bump_hints: Option<VaultBumpHintsV1>,
+) -> bool {
+    match bump_hints {
+        Some(hints) => crate::registry::stored_bump_address_matches(
+            &[
+                POOL_V1_NATIVE_VAULT_SEED,
+                pool.as_ref(),
+                &[hints.vault_token_account],
+            ],
+            program_id,
+            &vault_key,
+        ),
+        None => vault_key == pool_v1_native_vault_address(program_id, pool).0,
+    }
+}
+
+/// Plan a direct lamport debit from the Pool-owned native vault PDA to `destination_account`,
+/// keeping the vault at or above `rent.minimum_balance(0)`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn plan_native_withdrawal_transfer_from_identity_v1(
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    identity: &PoolIdentityV1,
+    vault_account: &AccountInfo,
+    destination_account: &AccountInfo,
+    destination: &Pubkey,
+    amount: u32,
+    bump_hints: Option<VaultBumpHintsV1>,
+    rent: &Rent,
+) -> Result<NativeWithdrawalTransferPlanV1, ProgramError> {
+    if amount == 0 {
+        return Err(PoolV1ProgramError::InvalidWithdrawalAmount.into());
+    }
+    if !is_native_sol_identity_v1(identity) {
+        return Err(PoolV1ProgramError::InvalidTokenProgram.into());
+    }
+    if let Some(hints) = bump_hints {
+        if hints.vault_authority != 0 {
+            return Err(PoolV1ProgramError::InvalidVaultAuthority.into());
+        }
+    }
+    if !native_vault_address_ok_v1(program_id, pool, *vault_account.key, bump_hints)
+        || *vault_account.owner != *program_id
+        || vault_account.executable
+        || vault_account.is_signer
+        || !vault_account.is_writable
+        || !vault_account.data_is_empty()
+    {
+        return Err(PoolV1ProgramError::InvalidVaultTokenAddress.into());
+    }
+    if *destination_account.key != *destination
+        || *destination_account.key == *vault_account.key
+        || *destination_account.owner != system_program::id()
+        || !destination_account.data_is_empty()
+        || !destination_account.is_writable
+        || destination_account.executable
+    {
+        return Err(PoolV1ProgramError::InvalidDestinationTokenAccount.into());
+    }
+    let lamports = value_to_base_units_v1(amount, NATIVE_SOL_DECIMALS)?;
+    let rent_min = rent.minimum_balance(0);
+    let vault_before = vault_account.lamports();
+    let vault_after = match vault_before.checked_sub(lamports) {
+        Some(value) => value,
+        None => return Err(PoolV1ProgramError::InsufficientVaultFunds.into()),
+    };
+    if vault_after < rent_min {
+        return Err(PoolV1ProgramError::InsufficientVaultFunds.into());
+    }
+    let destination_before = destination_account.lamports();
+    let destination_after = match destination_before.checked_add(lamports) {
+        Some(value) => value,
+        None => return Err(PoolV1ProgramError::ArithmeticOverflow.into()),
+    };
+    Ok(NativeWithdrawalTransferPlanV1 {
+        vault: *vault_account.key,
+        destination: *destination_account.key,
+        amount: lamports,
+        vault_before,
+        vault_after,
+        destination_before,
+        destination_after,
+    })
 }
 
 #[cfg(test)]
@@ -1038,5 +1350,91 @@ mod pool_r3a_bump_plants {
                 .ok().map(|key| (key, candidate))
         }).unwrap();
         assert!(check(alternative.0, alternative.1).is_err());
+    }
+}
+
+/// Value unit (pool-sol-unit, from stage 8): the derivation and the checked scaling.
+#[cfg(test)]
+mod value_unit_tests {
+    use super::*;
+    use aspis_statement::VALUE_LIMIT;
+
+    /// Unit table: 10^(decimals - 3) above 3 decimals, else 1, for every decimals 0..=18; 19..=255 rejected.
+    #[test]
+    fn unit_is_ten_to_decimals_minus_three_and_rejects_above_18() {
+        for decimals in 0..=18u8 {
+            let expected = 10u64.pow(u32::from(decimals.saturating_sub(VALUE_UNIT_BASE_DECIMALS_V1)));
+            assert_eq!(value_unit_from_decimals(decimals).unwrap(), expected, "decimals {decimals}");
+        }
+        assert_eq!(value_unit_from_decimals(0).unwrap(), 1);
+        assert_eq!(value_unit_from_decimals(3).unwrap(), 1);
+        assert_eq!(value_unit_from_decimals(4).unwrap(), 10);
+        assert_eq!(value_unit_from_decimals(6).unwrap(), 1_000, "USDC: 0.001 token = 1,000 base units");
+        assert_eq!(value_unit_from_decimals(9).unwrap(), 1_000_000, "SOL: 0.001 SOL = 10^6 lamports");
+        for decimals in 19..=255u8 {
+            assert_eq!(
+                value_unit_from_decimals(decimals),
+                Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into())
+            );
+        }
+    }
+
+    /// Overflow bounds: (2^30 - 1) * 10^(d - 3) fits a u64 exactly for d <= 13 ((2^30-1)*10^10 ~ 1.07e19 < 1.84e19)
+    /// and overflows for d >= 14 ((2^30-1)*10^11 ~ 1.07e20); the overflow is an error, never a wrap.
+    #[test]
+    fn scaling_is_checked_and_exact_at_the_boundary_value() {
+        let max = VALUE_LIMIT - 1;
+        assert_eq!(max, (1u32 << 30) - 1);
+        assert_eq!(value_to_base_units_v1(max, 3).unwrap(), u64::from(max));
+        assert_eq!(value_to_base_units_v1(max, 6).unwrap(), u64::from(max) * 1_000);
+        assert_eq!(value_to_base_units_v1(max, 9).unwrap(), u64::from(max) * 1_000_000);
+        assert_eq!(value_to_base_units_v1(max, 13).unwrap(), 10_737_418_230_000_000_000);
+        assert_eq!(value_to_base_units_v1(0, 9).unwrap(), 0);
+        for decimals in 0..=13u8 {
+            let expected = u128::from(max) * 10u128.pow(u32::from(decimals.saturating_sub(3)));
+            assert!(expected <= u128::from(u64::MAX));
+            assert_eq!(u128::from(value_to_base_units_v1(max, decimals).unwrap()), expected, "decimals {decimals}");
+        }
+        for decimals in 14..=18u8 {
+            assert!(u128::from(max) * 10u128.pow(u32::from(decimals - 3)) > u128::from(u64::MAX));
+            assert_eq!(
+                value_to_base_units_v1(max, decimals),
+                Err(PoolV1ProgramError::ArithmeticOverflow.into()),
+                "decimals {decimals}"
+            );
+        }
+        // a smaller value still scales at 18 decimals; u32::MAX at 13 decimals overflows
+        assert_eq!(value_to_base_units_v1(17_000, 18).unwrap(), 17_000u64 * 1_000_000_000_000_000);
+        assert_eq!(
+            value_to_base_units_v1(u32::MAX, 13),
+            Err(PoolV1ProgramError::ArithmeticOverflow.into())
+        );
+    }
+
+    #[test]
+    fn withdrawal_plan_carries_the_scaled_amount_and_balances() {
+        let key = |b: u8| Pubkey::new_from_array([b; 32]);
+        for (decimals, unit) in [(3u8, 1u64), (6, 1_000), (9, 1_000_000)] {
+            for value in [1u32, VALUE_LIMIT - 1] {
+                let base = u64::from(value) * unit;
+                let plan = withdrawal_plan_from_checked_values_v1(
+                    key(1), key(2), key(3), key(4), value, base + 9, 4, decimals, 255,
+                )
+                .unwrap();
+                assert_eq!(plan.amount, base);
+                assert_eq!(plan.vault_after, 9);
+                assert_eq!(plan.destination_after, 4 + base);
+                assert_eq!(plan.instruction.data[0], SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT);
+                assert_eq!(u64::from_le_bytes(plan.instruction.data[1..9].try_into().unwrap()), base);
+                assert_eq!(plan.instruction.data[9], decimals);
+                // a vault holding only `value` base units cannot pay value units above 3 decimals
+                if decimals > 3 {
+                    assert!(withdrawal_plan_from_checked_values_v1(
+                        key(1), key(2), key(3), key(4), value, u64::from(value), 0, decimals, 255
+                    )
+                    .is_err());
+                }
+            }
+        }
     }
 }

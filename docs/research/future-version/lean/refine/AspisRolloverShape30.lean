@@ -43,7 +43,7 @@ def ReadBack30 (pool system : solana_pubkey.Pubkey) (a : Nat → solana_account_
     ∀ (inputs : pair_forest.DepositInputsV1) (next : U64) (bump : U8) (s : Slice U8),
       pair_forest.load_deposit_inputs_v1 pool (Entry26 (layout26 .rollover) a) data = .ok (.Ok inputs) →
       pair_forest.select_deposit_page_mode_v1 pool (Entry26 (layout26 .rollover) a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshRollover .CreateOrAllocateSystemOwned next bump,4#usize,11#usize)) →
       solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 1).key = .ok s →
       ∀ (copy : account_write.AccountCopyV1),
@@ -102,9 +102,10 @@ theorem token_window_generic30 (a : Nat → solana_account_info.AccountInfo) :
 theorem plan_identity30 (pool : solana_pubkey.Pubkey) (a : Nat → solana_account_info.AccountInfo)
     (fixed : Fixed10) (distinct : Distinct30 a)
     (inputs : pair_forest.DepositInputsV1) (plan : vault.LegacyDepositTransferPlanV1)
-    (success : pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize = .ok (.Ok plan)) :
+    (success : ∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false r = .ok (.Ok (.Spl plan))) :
     vault.plan_legacy_deposit_transfer_from_identity_v1 pool (a 0).key inputs.master.identity
       (TokenSlice10 (Va30 a)) inputs.amount = .ok (.Ok plan) := by
+  obtain ⟨r, success⟩ := success
   have scan := unique_eleven30 a distinct fixed.1 fixed.2.1
   have scan8 := AspisRefine.BorrowFix14.unique_eight14 (Va30 a) (va30_injective a distinct) fixed.1 fixed.2.1
   have count11 : pair_forest.require_exact_account_count (Entry30 a) 11#usize = .ok (.Ok ()) := by
@@ -114,22 +115,22 @@ theorem plan_identity30 (pool : solana_pubkey.Pubkey) (a : Nat → solana_accoun
   have masterAt8 : Slice.index_usize (EntrySlice10 (Va30 a)) pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX =
       .ok (a 0) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,Va30,Map8_30]
-  have reduce : pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize =
-      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 (Va30 a)) inputs 3#usize 8#usize := by
+  have reduce : pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false r =
+      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 (Va30 a)) inputs 3#usize 8#usize false r := by
     unfold pair_forest.plan_deposit_transfer_v1
-    simp only [count11,count8,scan,scan8,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,token_end30,
+    simp only [Bool.false_eq_true,ite_false,count11,count8,scan,scan8,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,token_end30,
       token_window_generic30,token_suffix10,entry30_master,masterAt8]
   rw [reduce] at success
-  exact plan_identity16 pool (Va30 a) inputs plan success
+  exact plan_identity16 pool (Va30 a) inputs plan ⟨r, success⟩
 
 theorem plan_facts30 (pool token : solana_pubkey.Pubkey) (a : Nat → solana_account_info.AccountInfo)
     (fixed : Fixed10) (distinct : Distinct30 a)
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
     (inputs : pair_forest.DepositInputsV1) (plan : vault.LegacyDepositTransferPlanV1)
-    (success : pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize = .ok (.Ok plan)) :
+    (success : ∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false r = .ok (.Ok (.Spl plan))) :
     plan.instruction.program_id = token ∧
     plan.source = (a 5).key ∧ plan.mint = (a 4).key ∧ plan.vault = (a 7).key ∧
-    plan.authority = (a 6).key ∧ plan.amount.val = inputs.amount.val ∧
+    plan.authority = (a 6).key ∧ (∃ unit : U64, vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧ plan.amount.val = inputs.amount.val * unit.val) ∧
     TransferChecked10 token (a 5).key (a 4).key (a 7).key (a 6).key plan.amount plan.decimals = .ok plan.instruction ∧
     ∃ bump, vault.pool_v1_vault_token_account_address pool (a 0).key = .ok ((a 7).key,bump) := by
   have inner := plan_identity30 pool a fixed distinct inputs plan success
@@ -162,9 +163,9 @@ theorem stages30
       (s : Slice U8) (runtime1 : processor.SolanaPoolCpiRuntimeV1),
       pair_forest.load_deposit_inputs_v1 pool (Entry30 a) data = .ok (.Ok inputs) ∧
       pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshRollover .CreateOrAllocateSystemOwned next bump,4#usize,11#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize = .ok (.Ok plan) ∧
+      (∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false r = .ok (.Ok (.Spl plan))) ∧
       history.new_root_page_prefix_one_v1 (a 1).key next inputs.append.root_sequence inputs.append.root =
         .ok prefixBytes ∧
       pair_forest.account_data_len_v1 (a 1) = .ok (.Ok laneLen) ∧
@@ -192,19 +193,20 @@ theorem stages30
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,settled,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,plan1,idx,len,upd,runtime1,loaded,hnat,selected,planned,prepared,settled,written⟩ :=
     handler_decompose30 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count30 pool a inputs start count plan planned
+  have countEq := plan_count30 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨next,bump,hm,hs⟩ := select_eleven30 fixed.1 pool system a systemId ownerInfo different inputs.lane
-    inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv30 pool a next bump rent runtime runtime1
-    idx len prepared
+  obtain ⟨next,bump,hm,hs,hn⟩ := select_eleven30 fixed.1 pool system a systemId ownerInfo different inputs.lane
+    inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨p,rfl⟩ := plan_spl30 pool a inputs rent plan planned
+  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv30 pool a next bump 4#usize rent runtime runtime1
+    idx len upd prepared
   subst hi hl
   obtain ⟨prefixBytes,laneLen,prefixOk,laneRead,laneFit,pageFit,laneWrite,pageWrite⟩ :=
     write_rollover_inv30 a inputs next bump _ written
-  exact ⟨inputs,next,bump,plan,prefixBytes,laneLen,copy,s,runtime1,loaded,selected,planned,prefixOk,laneRead,
+  exact ⟨inputs,next,bump,p,prefixBytes,laneLen,copy,s,runtime1,loaded,selected,⟨rent,planned⟩,prefixOk,laneRead,
     laneFit,pageFit,hs,created,laneWrite,pageWrite⟩
 
 variable {pool token system : solana_pubkey.Pubkey} {a : Nat → solana_account_info.AccountInfo}

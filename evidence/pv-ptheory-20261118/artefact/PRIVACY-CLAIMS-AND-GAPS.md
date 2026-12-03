@@ -1,6 +1,6 @@
 # Aspis privacy: what is proved
 
-26 November 2026, last revised 2 December 2026. This page describes the privacy results for the one-transaction version of Aspis at the pinned source revision c88da9f6fbd. The theorems are about a Lean model of the prover; connecting that model to the Rust prover line by line is later work and is described in section 4.
+26 November 2026, last revised 3 December 2026. This page describes the privacy results for the one-transaction version of Aspis at the pinned source revision 141b8f6681f. Sections 1 to 3 are about one payment, and section 4 is about many. The theorems are about a Lean model of the prover, and section 5 describes the work that connects the model to the Rust prover.
 
 ## 1. The statement
 
@@ -14,7 +14,7 @@ The first two terms are the observer's chance of guessing a hidden value by hash
 
 The bound is about 2^-108 for an observer who makes no hash queries and at most (Q1 + Q2 + 1)/2^100 for every Q1 and Q2 (`privacy_one_spend_eps_100`). The setting is the random-oracle model, and the observer sees everything the spend publishes.
 
-The statement is for one spend and is the theorem `privacy_one_spend_final_eps`. Its conditions have been checked in Lean against a real payment of the pinned prover (`privacy_one_spend_inhabited`, `real_payment_privacy`, `real_payment_privacy_100`), as section 4 describes. Section 3 lists what the theorem assumes.
+The statement is for one spend and is the theorem `privacy_one_spend_final_eps`. Its conditions have been checked in Lean against a real payment of the pinned prover (`privacy_one_spend_inhabited`, `real_payment_privacy`, `real_payment_privacy_100`), as section 5 describes. Section 3 lists what the theorem assumes.
 
 ## 2. What is machine-checked
 
@@ -25,7 +25,7 @@ All of the following compile from the sources on this branch in the unified buil
 | Real against comparison output | The real spend's output is within a stated distance of the comparison law, for any test the observer applies | `compose_finalW` |
 | The comparison law is a simulation | The comparison law of the one-spend theorem equals a simulation computed from the public view alone: the public input, the payment variant and the wallet's local state (nonce availability, store, history) | `V1Close.baseline_public` |
 | Simulator and two-spend forms | The bound of section 1 against that simulation; two spends with the same public view are indistinguishable with advantage at most twice the bound, so at most 2(Q1 + Q2 + 1)/2^100 | `V1Close.privacy_one_spend_simulated`, `V1Close.privacy_one_spend_two_witness`, `V1Close.privacy_one_spend_two_witness_100` |
-| The real payment against the simulation | The bound for the real payment of section 4, for its full publication, against the simulation on its public view | `V1Close.PinnedPayment.real_payment_full_simulated` |
+| The real payment against the simulation | The bound for the real payment of section 5, for its full publication, against the simulation on its public view | `V1Close.PinnedPayment.real_payment_full_simulated` |
 | The one-spend theorem | The bound of section 1 for the model of the real prover call, under the assumptions of section 3, and its arithmetic consequence | `privacy_one_spend_final_eps`, `privacy_one_spend_eps_100` |
 | The theorem at a real payment | Every condition of the theorem holds for the data of a real payment of the pinned prover, so the theorem applies to that payment as the model describes it | `privacy_one_spend_inhabited`, `real_payment_privacy`, `real_payment_privacy_100` |
 | The same theorem with the self-check term kept as a symbol | The form from which the one above is derived | `privacy_native_wallet69_charged`, `privacy_native_final69_distinct` |
@@ -48,27 +48,41 @@ The build compiles the privacy modules together with the soundness and fund-safe
 | The hash functions behave as a random oracle | model |
 | The wallet's randomness for a spend is 264 independent values, independent of the witness and of the hash function: for each of the eight attempts one key with at least 190 bits of min-entropy and thirty-two uniform 256-bit values (sixteen roots and sixteen salt seeds in the model's coin record) | wallet key and entropy generation |
 | The private input is the successful compilation of the payment together with a witness for it | definition of an honest spend |
-| The witness is valid: nodes distinct, helper columns balanced, material of the stated degree, its constraints satisfied at every non-degenerate challenge, padding as specified | validity of the spend; proved for the real payment of section 4 |
+| The witness is valid: nodes distinct, helper columns balanced, material of the stated degree, its constraints satisfied at every non-degenerate challenge, padding as specified | validity of the spend; proved for the real payment of section 5 |
 | The public input has length divisible by four and a first byte of 0 or 1 | input validity |
 | The model's public record is the record the code issues | link to the issuing code |
 | Memory allocation does not fail | excluded from the model by name |
 | A 64-bit platform, and the adopted behaviour of the standard-library functions the translated client calls | platform and library, stated as explicit hypotheses and never as axioms |
 
-## 4. What is still to do
+## 4. Many payments
 
-**Many spends.** A wallet makes many spends, and an observer may choose which ones to provoke. The theorem above is about one spend, and privacy across many is not yet proved. A composition lemma compiled on 26 November reduces it to a condition on a single spend inside a longer interaction, but that condition was stated for simulators that leave the hash oracle untouched, and the Aspis simulator works by reprogramming it, so the lemma does not apply as it stands. An observed honest spend counts as one unit of the observer's work.
+A wallet makes many payments, and an observer may choose which ones to provoke. The theorem `ManySpend.MfFix.privacy_many_payments` covers this. It takes a list of honest payments with their secrets, fixed before the attack begins, in which no two payments have the same public data. The list may have any finite length. The attacker sees the proof of one payment and then decides which payment on the list is proved next, and it may ask for another proof of the same payment. It may also compute hashes, submit proofs to the verifier, and have proofs made for payments of its own. Lean constructs a simulation that receives the public data of the honest payments and no secrets. If the attacker makes q hash queries, submits k proofs, sees n honest proofs, with n between 1 and 2^20, and asks for p proofs of its own payments, then it distinguishes the prover from the simulation with advantage at most
 
-**Model and code.** The model's attempt is not yet proved equal to the Rust prover's attempt. The code-attached results of section 2 establish several of the model's premises from the translated client, and the remaining link is part of the Rust-to-Lean work that follows this release.
+    (q + k + n + p) / 2^100
 
-**A real payment.** Every condition of the theorem has been checked in Lean for one real payment, the transfer that the pinned prover's own tests build, with its public input, its witness and the prover's 57,607-byte output recorded by checksum. The publication step repacks that output into the 55,815-byte proof that the chain accepts. The check covers all 1,024 rows of the payment's trace and every hash computation inside it, and concludes with the bound for that payment. It takes three things as given: that the machine has 64-bit words, and that two functions of Rust's standard library which the prover calls, one counting trailing zero bits and one testing whether a number lies in a range, behave as documented (`PlatformWord64`, `StdU16TrailingZerosAdopted16Nov`, `StdRangeInclusiveContains`). Two limits apply. The payment's data was exported from the Rust prover and is tied to it by checksum, not by a proof that the prover computes it; and the facts are checked on a Lean value holding that data. Closing the first is part of the link between model and code described above.
+The bound holds for a wallet that has used at most 2^80 keys before the attack. A second form, `privacy_many_payments_unbounded`, has no such limit and adds the term 96·n·s/2^190, where s is the number of keys already used.
 
-## 5. Outside the theorem
+The prover checks its own work before it publishes a proof. In the theorem above the last of these checks evaluates the whole constraint system again, which takes most of the proving time. The prover in use replaces that check by a short test of two challenges, after its other checks have passed. `ManySpend.Quick.privacy_many_payments_quick_real` proves the same bound for the model of that prover, because its other checks already imply the result of the long one. Lean applies this theorem to two concrete payments with a relayer's fee, a withdrawal and a transfer (`ManySpend.QuickSat.privacy_two_exhibited_payments_quick_real`), so its conditions can be met.
 
-The transactions that carry a payment, including the uploads of the proof, are paid for by the user's own Solana account, which is visible on chain. The theorem hides the contents of a payment, but in this version the payment can be linked to the account that sent it, and through that account to its deposits. A relayer that pays the fees and is repaid from inside the proof, with its fee and address bound into the statement, is required before the demonstration is released.
+The assumptions are those of section 3, with a few more documented functions of Rust's standard library. The wallet draws new random values for every attempt of every payment. The attacker's own proofs are made by the model with the long check, whichever of the two it is watching.
+
+The theorem covers payments whose contents are fixed before the attack. Public data of a payment, such as the amount and recipient of a withdrawal, the fee and the time, are visible to everyone and are given to the simulation as well.
+
+## 5. The model, the code and a real payment
+
+**Model and code.** The Rust prover has been translated into Lean. The way it draws its random numbers, the number of random masks it uses, its sumcheck and its checks on its own work have been proved to match the model. The theorem that joins all stages of one payment attempt is in progress, and the code-attached results of section 2 supply several of its premises. Until it is proved, the privacy theorems are statements about the model.
+
+**A real payment.** Every condition of the theorem has been checked in Lean for one real payment, which was made on devnet through the relayer and includes the relayer's fee. Its public input, its witness and the prover's 57,607-byte output are recorded by checksum. The publication step repacks that output into the 55,815-byte proof that the chain accepts. The check covers all 1,024 rows of the payment's trace and every hash computation inside it, and concludes with the bound for that payment. It takes three things as given: that the machine has 64-bit words, and that two functions of Rust's standard library which the prover calls, one counting trailing zero bits and one testing whether a number lies in a range, behave as documented (`PlatformWord64`, `StdU16TrailingZerosAdopted16Nov`, `StdRangeInclusiveContains`). Two limits apply. The payment's data was exported from the Rust prover and is tied to it by checksum, not by a proof that the prover computes it; and the facts are checked on a Lean value holding that data. Closing the first is part of the link between model and code described above.
+
+## 6. Outside the theorem
+
+A relayer submits the transactions of a payment and pays their fees, and it is repaid from inside the payment. The fee and the account it is paid to are part of the payment's public statement. The user's own Solana account therefore does not appear on the payment. The relayer sees when a payment is made and the network address it comes from.
 
 The theorem covers the proof and what is published with it. Each output note is also delivered to its recipient as a ciphertext in the same transaction, encrypted with X25519 and ChaCha20-Poly1305, and its secrecy rests on that scheme. Timing, local error output, the wallet's nonce folder and other transactions the wallet sends are measured side channels and are not part of the model.
 
-## 6. Corrections on record
+## 7. Corrections on record
+
+3 December. Two supporting statements about the Rust client, `I3.checks_never_fire38` and `I3.entry_sumcheck_corollary38`, changed form when the prover's sumcheck was rewritten to run in linear time, because they describe its loop. They now speak of every table that the new code builds. The companion theorems `I3.checks_never_fire38_exists` and `I3.entry_sumcheck_corollary38_exists` prove that the table is always built, under the same conditions. The published one-payment theorems did not change.
 
 Resolved, 1 December. The statement that the 30 November review found missing is now proved. `V1Close.baseline_public` shows that the comparison law of the one-spend theorem equals a simulation computed from the public view alone, with the protocol's guard and publication functions fixed. The simulator form, the two-spend form and its 100-bit corollary follow, and the real payment's check has been redone against the simulation for the full publication. The two constructions from the review, a guard and a publication function that encode a secret, are rejected by the new statements, because such a function differs between two spends with the same public view (compiled as controls). The bound of section 1 is therefore a simulation statement.
 

@@ -1,9 +1,10 @@
 //! Native differential gate of the writer migration (LOG D68.2).
 //!
 //! The shipped forest compiler (`compile_pool_v1_pair_forest_*_merged_c1_v1`,
-//! every C1 cell written by the extracted copies) is compared with the retained
+//! extracted copy cells plus the explicit version-2 partial range) is compared with the retained
 //! pre-migration compiler (`pair_forest_trace::reference`, the legacy writers
-//! plus relocation) on the whole `Result`: on success every field of the
+//! plus relocation), extended independently with the thirty version-2 bits,
+//! on the whole `Result`: on success every field of the
 //! compilation (both banks, the merged semantic C1, directions, value bits,
 //! public outputs, afterstate, public statement); on failure the exact error.
 //! Witnesses: the two saved fixtures, the 512 randomized honest witnesses of
@@ -181,17 +182,36 @@ struct Case {
 
 type Out = Result<PoolV1PairForestMergedC1CompilationV1, PoolV1PairTraceErrorV1>;
 
+// Version-2 extension of the retained zero-fee oracle. Assert that the old
+// writer left each new cell unused, then derive its bit independently from
+// the existing partial. No frozen extraction input is modified.
+fn version2_reference(mut c: PoolV1PairForestMergedC1CompilationV1) -> PoolV1PairForestMergedC1CompilationV1 {
+    let partial = c.trace.stable.c1[2][1014].0;
+    for bit in 0..30 {
+        let (row, column) = if bit < 10 { (1014, 3 + bit) }
+            else if bit < 24 { (1015, 2 + bit - 10) }
+            else { (1018, 10 + bit - 24) };
+        assert_eq!(c.trace.stable.c1[column][row], M31::ZERO);
+        assert_eq!(c.semantic_c1.c1[column][row], M31::ZERO);
+        assert_eq!(c.trace.late[column][row], M31::ZERO);
+        let value = M31((partial >> bit) & 1);
+        c.trace.stable.c1[column][row] = value;
+        c.semantic_c1.c1[column][row] = value;
+    }
+    c
+}
+
 impl Case {
     fn run(&self) -> (Out, Out) {
         let context = PoolV1PaymentRelationContextV1 { runtime_binding: self.binding, spent_nullifiers: &self.spent };
         match &self.stmt {
             Stmt::Transfer(public, witness) => (
                 compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(public, witness, context, self.snapshot),
-                reference::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(public, witness, context, self.snapshot),
+                reference::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(public, witness, context, self.snapshot).map(version2_reference),
             ),
             Stmt::Withdrawal(public, witness) => (
                 compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(public, witness, context, self.snapshot),
-                reference::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(public, witness, context, self.snapshot),
+                reference::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(public, witness, context, self.snapshot).map(version2_reference),
             ),
         }
     }
@@ -261,6 +281,9 @@ fn honest(mut rng: Option<&mut Rng>, transfer: bool) -> Case {
         let rc = pool_v1_note_commitment(&rec.owner_key, rec.value, asset, &rec.salt);
         let cc = pool_v1_note_commitment(&chg.owner_key, chg.value, asset, &chg.salt);
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32], deployment_domain: [2; 32], anchor_sequence: 42, anchor_root: anchor,
             nullifier, asset_id: asset, recipient_commitment: rc, change_commitment: cc,
         };
@@ -273,6 +296,9 @@ fn honest(mut rng: Option<&mut Rng>, transfer: bool) -> Case {
         };
         let cc = pool_v1_note_commitment(&chg.owner_key, chg.value, asset, &chg.salt);
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32], deployment_domain: [2; 32], anchor_sequence: 42, anchor_root: anchor,
             nullifier, asset_id: asset, amount: part, destination_token_account: [9; 32], change_commitment: cc,
         };

@@ -24,7 +24,7 @@ The phrase "no valid spend can be recovered" has an exact meaning. The proof con
 - a note, with its amount, the secret key that owns it and its random salt,
 - a path of 24 hashes from that note's commitment to the tree root that the payment names,
 - the nullifier, which must be the one computed from that note's secret key and salt,
-- the outputs, which are the change note and either the recipient's new note or, for a withdrawal, the amount withdrawn, such that the amount of the spent note equals the amount paid out plus the change, as whole numbers, each below 2^30.
+- the outputs, which are the change note and either the recipient's new note or, for a withdrawal, the amount withdrawn, such that the amount of the spent note equals the amount paid out plus the change plus the relayer's fee, as whole numbers, each below 2^30.
 
 The theorem says that an accepted submission from which the extractor recovers no such witness occurs with probability at most (Q + k)/2^100. A second theorem says that every witness the extractor returns does satisfy the conditions above. Together they show that whoever gets a payment accepted knows a note under the named root and the secret key that owns it, except with that probability. Because the nullifier is computed from the note's key and salt, each note has exactly one nullifier, and the pool can stop a note being spent twice by rejecting a nullifier it has already recorded.
 
@@ -47,18 +47,32 @@ For Q and k up to 2^100 the probability is also at most (0.03·Q + 0.152·k + 0.
 
 The step that attains C is the query step. In that step the hash answer chooses 22 positions at random out of 262,144, and a false proof passes only if all 22 positions fall where it happens to agree with a valid one.
 
-## What the theorem covers
+## The theorem for the verifier's Rust code
 
-The theorem is about the mathematical model of the verifier, written in Lean. Proving that the verifier's Rust code computes exactly what the model specifies is separate work, and it is in progress.
+The theorem above is about a model of the verifier, written in Lean. The verifier that runs on Solana is written in Rust. Two tools called Charon and Aeneas translate that Rust into Lean, so that Lean can compare the translated program with the model. Whenever the translated program accepts a proof, the model accepts it too, unless two different hash inputs in the attack have received the same output.
 
-The attacker in this theorem starts with nothing. An attacker who first watches other users' proofs on the chain, and then tries to reuse one, is treated in a separate theorem that is not yet complete for real payments.
+Combining that comparison with the soundness theorem gives a bound for the translated program itself. The attacker is the same as before. It makes at most Q hash queries and submits k proofs, at least one, and after each submission it learns the verdict of the Rust verifier, which it may use to prepare the next one. Each submission is a whole Solana instruction with its accounts and data, and the attacker chooses all of it. The probability that the Rust verifier accepts some submission for which the extractor recovers no valid spend is at most
 
-The statement proved today is for a payment without a relayer fee. The version with the fee is being proved now. The circuit for that version checks the balance in two steps, with an intermediate value that is itself shown to be below 2^30, so that no sum of three amounts can wrap around the field modulus.
+    (Q + k) / 2^100 + 6·(Q + 1111·k)^2 / 2^256
+
+The second term is the probability of a hash collision, counted over the attacker's queries and the verifier's. As long as Q and k are at most 2^100, it is less than a billionth of the first term.
+
+The proof assumes the documented behaviour of six functions of Rust's standard library, such as comparing two arrays or applying a function to each element of one. Lean states these six assumptions as explicit hypotheses of the theorem.
+
+A verifier that rejected everything would satisfy any soundness theorem. Lean therefore also constructs a payment, the accounts it needs and a hash function for which the translated verifier accepts. The hash function is made for this example, and the example takes as given what the Solana and Rust functions called by the verifier are documented to do, for instance that Solana can derive the addresses of the accounts.
+
+## What the theorems cover
+
+Both theorems are for payments with a relayer's fee. The circuit checks the balance in two steps, with an intermediate value that is itself shown to be below 2^30, so that the sum of the payment, the change and the fee cannot wrap around the field modulus.
+
+The attacker in these theorems computes its proofs from scratch. An attacker who first watches other users' proofs on the chain, and then tries to redirect one of those payments, is the subject of a separate theorem, which the README describes in the section on copied proofs.
 
 We have not yet proven a bound on the running time of the extractor.
 
 ## Where to find it
 
-The theorem is `AspisRR.RoundKSC5.campaign_D4_final`, in `docs/research/future-version/lean/refine/AspisRRKSC5Final.lean`. The finer bound is `campaign_count_final` in the same file. The definition of a valid spend is in `evidence/aspis-extraction-20261112/x6-ported-src/SpendRelation.lean`, and the theorem that every witness the extractor returns is valid is `returned_valid` in `GSByteJointSpendExtractor.lean` in the same folder.
+The theorem for the model is `AspisRR.RoundKSC5.campaign_D4_final`, in `docs/research/future-version/lean/refine/AspisRRKSC5Final.lean`. The finer bound is `campaign_count_final` in the same file. The theorem for the verifier's Rust code is `AspisBlitzRustClean.rust_campaign_soundness_final`, in the module `AspisBlitzRustCleanFinal`, and the example that the translated verifier accepts is `AspisBlitzRustNV.rust_verifier_nonvacuous_real`, in the module `AspisBlitzRustNV5Consistent`.
 
-The files `CampaignAudit.out` and `ExtractorCheck.out` in `artefact/build/unified/audit/` are the output of the build for these theorems. They show each statement exactly as Lean checked it, together with the axioms it depends on. `artefact/build/unified/` contains the recipe that rebuilds these theorems and the others that the README describes.
+The definition of a valid spend is `Rspend` in the module `SpendRelation`, and the theorem that every witness the extractor returns is valid is `returned_valid` in the module `GSByteJointSpendExtractor`. The file `artefact/selection/SELECTION.tsv` gives the source file of every module.
+
+The build prints each of these statements exactly as Lean checked it, together with the axioms it depends on. The recipe in `artefact/build/unified/` rebuilds these theorems and the others that the README describes.

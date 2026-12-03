@@ -344,6 +344,9 @@ fn process_composed_one_terminal_profile(
     // one field substitution is part of the explicit unsound measurement
     // boundary and must never become a production adapter.
     let native_statement = PoolV1PrivateTransferPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: solana_program::pubkey!("BZRi5jf2SdDMpJBJnLTHhM5EnwyzWLRDJhNYzeosRogf").to_bytes(),
         deployment_domain,
         anchor_sequence,

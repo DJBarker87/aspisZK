@@ -1,0 +1,87 @@
+ManySpend.QuickSat.privacy_two_exhibited_payments_quick_real : ∀ (std : PTOP.R2L.Inhab3.StdRows3)
+  (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (reserve : I2.StdVecReserveContents)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (e1 e2 ownEffects : PTOP.R2L.Compile.SourceEffects)
+  (st0 ownWallet : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.AttSampler.Wire → List AspisV8R19.DuplexFrames.Bytes) (D : AspisR1.LiteralByteProtocol.Decoder)
+  (q k n p : ℕ),
+  1 ≤ n →
+    n ≤ 2 ^ 20 →
+      List.length st0.nonces ≤ 2 ^ 80 →
+        ∀ (outside : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+          (tailSeed :
+            ManySpend.WireMulti.Seed
+              (ManySpend.Multi.compiledRows
+                (ManySpend.MsFinal.anyTable
+                  (List.map (ManySpend.Quick.withCombinedGuard4 ManySpend.Quick.realModelNonDegenerateCheck)
+                    (ManySpend.QuickSat.quickSatRows std andT andW e1 e2)))))
+          (C :
+            HonestCall.Campaign AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+              ManySpend.AttSampler.Wire AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+          ManySpend.CampOwn.Class C q k n p →
+            ∀
+              (test :
+                Bool ×
+                    List
+                      (HonestCall.Seen AspisRR.Public ManySpend.Request ManySpend.AttSampler.Wire
+                        AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit) →
+                  Prop),
+              let U := ManySpend.QuickSat.quickSatRows std andT andW e1 e2;
+              let c0 := ManySpend.QuickSat.quickSatWithdrawal std andW e1;
+              have h0 := ⋯;
+              let U' := List.map (ManySpend.Quick.withCombinedGuard4 ManySpend.Quick.realModelNonDegenerateCheck) U;
+              let c0' := ManySpend.Quick.withCombinedGuard4 ManySpend.Quick.realModelNonDegenerateCheck c0;
+              have h0' := ⋯;
+              let schedule := ManySpend.MsFinal.anyTable U';
+              have fallback := ManySpend.MsFinal.anyFallback U' c0' h0';
+              have entry := ManySpend.MsFinal.anyEntry U' c0' h0';
+              let rows := ManySpend.Multi.compiledRows schedule;
+              have distinct := ⋯;
+              have side := ⋯;
+              have rel :=
+                ManySpend.MsFinal.relSpecOfProto rows fallback entry side distinct
+                  (ManySpend.Own2.ownProtoOf ownEffects) ⋯;
+              have RPq :=
+                ManySpend.Quick.quickProvider rows fallback entry side rel st0 ManySpend.MsFinal.blankStore
+                  (fun x x_1 => Bool.true) ManySpend.QuickSat.quickSatEarlyGuard ManySpend.Quick.realModelTraceGuard
+                  ManySpend.Quick.realModelGuard4 ManySpend.Quick.realModelNonDegenerateCheck cost charges serialize
+                  exposed;
+              have env :=
+                ManySpend.Join2.statementEnv ManySpend.WireMulti.attAdapter rows (ManySpend.Own2.ownProtoOf ownEffects)
+                  ownEffects.allocateWeights ownEffects.allocateEvaluation serialize ownWallet D
+                  ManySpend.Join2.attOwnReplyNoCount;
+              have ownLaw :=
+                ManySpend.PublicSampler.tapeLaw
+                  (ManySpend.PublicCampaign.walletLaw PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu ⋯) p;
+              have L :=
+                ManySpend.MsFinal.randCampaignLaw ManySpend.WireMulti.attAdapter rows fallback entry st0
+                  ManySpend.MsFinal.blankStore cost charges serialize exposed env n p outside tailSeed C side rel
+                  ownLaw;
+              HonestCall.distributionDistance
+                  (L.mass fun d =>
+                    test
+                      (HonestCall.Rev2.pobservation (HonestCall.Rev2.pexecution RPq env HonestCall.World.real () C d)))
+                  (L.mass fun d =>
+                    test
+                      (HonestCall.Rev2.pobservation
+                        (HonestCall.Rev2.pexecution RPq env HonestCall.World.simulated () C d))) ≤
+                ↑(q + k + n + p) / 2 ^ 100
+'ManySpend.QuickSat.privacy_two_exhibited_payments_quick_real' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]

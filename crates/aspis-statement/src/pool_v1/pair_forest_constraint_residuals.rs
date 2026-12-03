@@ -61,7 +61,7 @@ pub const POOL_V1_PAIR_FOREST_PATH_ORDERING_RESIDUAL_COUNT: usize =
 pub const POOL_V1_PAIR_FOREST_TRANSFER_PUBLIC_RESIDUAL_COUNT: usize = 4 * DIGEST_ELEMS + 3;
 pub const POOL_V1_PAIR_FOREST_WITHDRAWAL_PUBLIC_RESIDUAL_COUNT: usize = 3 * DIGEST_ELEMS + 3;
 pub const POOL_V1_PAIR_FOREST_ZERO_PADDING_RESIDUAL_COUNT: usize =
-    POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_CELLS_V1;
+    POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_CELLS_V1 + 31;
 const POOL_V1_PAIR_FOREST_COMMON_NON_PUBLIC_RESIDUAL_COUNT: usize =
     POOL_V1_PAIR_FOREST_POSEIDON_RESIDUAL_COUNT
         + POOL_V1_PAIR_FOREST_COPY_ALIAS_RESIDUAL_COUNT
@@ -90,8 +90,8 @@ const _: () = assert!(POOL_V1_PAIR_FOREST_COPY_ALIAS_RESIDUAL_COUNT == 2_176);
 const _: () = assert!(POOL_V1_PAIR_FOREST_PATH_ORDERING_RESIDUAL_COUNT == 384);
 const _: () = assert!(POOL_V1_PAIR_FOREST_TRANSFER_SCHEDULE_RESIDUAL_COUNT == 1_026);
 const _: () = assert!(POOL_V1_PAIR_FOREST_WITHDRAWAL_SCHEDULE_RESIDUAL_COUNT == 1_044);
-const _: () = assert!(POOL_V1_PAIR_FOREST_TRANSFER_TOTAL_RESIDUAL_COUNT == 18_089);
-const _: () = assert!(POOL_V1_PAIR_FOREST_WITHDRAWAL_TOTAL_RESIDUAL_COUNT == 18_099);
+const _: () = assert!(POOL_V1_PAIR_FOREST_TRANSFER_TOTAL_RESIDUAL_COUNT == 18_090);
+const _: () = assert!(POOL_V1_PAIR_FOREST_WITHDRAWAL_TOTAL_RESIDUAL_COUNT == 18_100);
 const _: () = assert!(POOL_V1_PAIR_MAX_INTRINSIC_DEGREE == 25);
 const _: () = assert!(POOL_V1_PAIR_SELECTED_ORACLE_INDIVIDUAL_DEGREE == 26);
 const _: () = assert!(POOL_V1_PAIR_ZEROCHECK_INDIVIDUAL_DEGREE == 27);
@@ -223,6 +223,12 @@ fn project_legacy(trace: &StateOnlyTraceFoundation) -> StateOnlyTraceFoundation 
     for column in 0..16 {
         projected.c1[column][960..976].copy_from_slice(&trace.c1[column][1008..1024]);
     }
+    // The legacy oracle treats the version-2 partial bits as padding; evaluate
+    // their range directly in forest coordinates instead.
+    for bit in 0..30 {
+        let (row, column) = super::fee_conservation::partial_bit_cell(960, bit);
+        projected.c1[column][row] = M31::ZERO;
+    }
     projected
 }
 
@@ -345,11 +351,14 @@ fn forest_path_residuals(
 fn forest_zero_padding(
     trace: &StateOnlyTraceFoundation,
 ) -> Result<Vec<M31>, PoolV1PairConstraintResidualErrorV1> {
-    Ok(pool_v1_pair_forest_relation_free_mask_cells_v1()
+    let mut out: Vec<_> = pool_v1_pair_forest_relation_free_mask_cells_v1()
         .map_err(|_| PoolV1PairConstraintResidualErrorV1::Layout)?
         .into_iter()
+        .filter(|target| !super::fee_conservation::is_partial_bit_cell(1008, usize::from(target.row), usize::from(target.column)))
         .map(|target| row_cell(trace, usize::from(target.row), usize::from(target.column)))
-        .collect())
+        .collect();
+    out.extend_from_slice(&super::fee_conservation::partial_range_native(&trace.c1, 1008));
+    Ok(out)
 }
 
 fn assemble(
@@ -414,6 +423,11 @@ pub fn evaluate_pool_v1_pair_forest_private_transfer_constraint_residuals_v1(
     statement: &PoolV1PairLatePublicStatementV1,
     trace: &StateOnlyTraceFoundation,
 ) -> Result<PoolV1PairForestConstraintResidualsV1, PoolV1PairConstraintResidualErrorV1> {
+    if public.fee_amount >= crate::VALUE_LIMIT {
+        return Err(PoolV1PairConstraintResidualErrorV1::PublicRecordMismatch);
+    }
+    super::payment_relation::validate_fee(public.fee_amount, &public.fee_payout_token_account)
+        .map_err(|_| PoolV1PairConstraintResidualErrorV1::PublicRecordMismatch)?;
     if trace.c1.len() != POOL_V1_PAIR_TRACE_COLUMNS
         || trace
             .c1
@@ -427,11 +441,12 @@ pub fn evaluate_pool_v1_pair_forest_private_transfer_constraint_residuals_v1(
         anchor_root: trace_digest(&projected, 24),
         ..*public
     };
-    let legacy = evaluate_pool_v1_pair_private_transfer_constraint_residuals_v1(
+    let mut legacy = evaluate_pool_v1_pair_private_transfer_constraint_residuals_v1(
         &legacy_public,
         statement,
         &projected,
     )?;
+    legacy.conservation[1] = legacy.conservation[1].sub(M31(public.fee_amount));
     let residuals = assemble(
         legacy,
         trace,
@@ -459,6 +474,11 @@ pub fn evaluate_pool_v1_pair_forest_withdrawal_constraint_residuals_v1(
     statement: &PoolV1PairLatePublicStatementV1,
     trace: &StateOnlyTraceFoundation,
 ) -> Result<PoolV1PairForestConstraintResidualsV1, PoolV1PairConstraintResidualErrorV1> {
+    if public.fee_amount >= crate::VALUE_LIMIT {
+        return Err(PoolV1PairConstraintResidualErrorV1::PublicRecordMismatch);
+    }
+    super::payment_relation::validate_fee(public.fee_amount, &public.fee_payout_token_account)
+        .map_err(|_| PoolV1PairConstraintResidualErrorV1::PublicRecordMismatch)?;
     if trace.c1.len() != POOL_V1_PAIR_TRACE_COLUMNS
         || trace
             .c1
@@ -472,11 +492,12 @@ pub fn evaluate_pool_v1_pair_forest_withdrawal_constraint_residuals_v1(
         anchor_root: trace_digest(&projected, 24),
         ..*public
     };
-    let legacy = evaluate_pool_v1_pair_withdrawal_constraint_residuals_v1(
+    let mut legacy = evaluate_pool_v1_pair_withdrawal_constraint_residuals_v1(
         &legacy_public,
         statement,
         &projected,
     )?;
+    legacy.conservation[1] = legacy.conservation[1].sub(M31(public.fee_amount));
     let residuals = assemble(
         legacy,
         trace,
@@ -684,6 +705,9 @@ mod tests {
         let asset_id = M31(77);
         let anchor = global_anchor(&witness.input);
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -744,6 +768,9 @@ mod tests {
         let asset_id = M31(77);
         let anchor = global_anchor(&witness.input);
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -832,7 +859,7 @@ mod tests {
         assert_eq!(transfer_residuals.path_ordering.len(), 24 * 8 * 2);
         assert_eq!(
             transfer_residuals.zero_padding.len(),
-            POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_CELLS_V1
+            POOL_V1_PAIR_FOREST_ZERO_PADDING_RESIDUAL_COUNT
         );
         assert_eq!(
             trace_digest(&transfer.semantic_c1, 56),

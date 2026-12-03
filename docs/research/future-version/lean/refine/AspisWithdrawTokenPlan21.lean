@@ -11,9 +11,9 @@ open AspisRefine.BorrowFix20 AspisRefine.PoolHash2 AspisRefine.PoolHash3
 attribute [local instance] Classical.propDecidable
 
 def ObsTokenPlan21 (pool token loader system : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (bytes : Fin 18 → Array U8 32#usize)
+    (a : Fin 18 → solana_account_info.AccountInfo) (bytes : Fin 19 → Array U8 32#usize)
     (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (base : account_write.AccountCopyV1)
-    (g : Fin 17 → Guard14) (r : Fin 17 → Release14) : Prop :=
+    (g : Fin 18 → Guard14) (r : Fin 18 → Release14) : Prop :=
   solana_account_info.AccountInfo.try_borrow_data (a 11) = .ok (.Ok (g 11),r 11) ∧
   core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 11) = .ok (Array.to_slice MintImage14) ∧
   solana_account_info.AccountInfo.try_borrow_data (a 12) = .ok (.Ok (g 12),r 12) ∧
@@ -34,28 +34,29 @@ set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 theorem token_plan21 (fixed : Fixed10)
     (pool token loader system nativeLoader : solana_pubkey.Pubkey)
-    (raw : Fin 17 → solana_account_info.AccountInfo) (bytes : Fin 18 → Array U8 32#usize)
+    (raw : Fin 18 → solana_account_info.AccountInfo) (bytes : Fin 19 → Array U8 32#usize)
     (deployment registry authority binding profile release : Array U8 32#usize)
     (masterBump : U8) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
-    (base : account_write.AccountCopyV1) (g : Fin 17 → Guard14) (r : Fin 17 → Release14)
+    (base : account_write.AccountCopyV1) (g : Fin 18 → Guard14) (r : Fin 18 → Release14)
     (unique : Function.Injective (fun i => (raw i).key)) (tokenKey : (raw 15).key = token)
     (returned : ∀ i, solana_pubkey.Pubkey.to_bytes
       (Key19 pool (Accounts20 pool token loader system nativeLoader raw) i) = .ok (bytes i))
+    (rent : solana_rent.Rent)
     (obs : ObsTokenPlan21 pool token loader system (Accounts20 pool token loader system nativeLoader raw)
-      bytes hints base g r) :
+      bytes hints base g r) (delivery : Array U8 32#usize := Array.repeat 32#usize 0#u8) :
     let a := Accounts20 pool token loader system nativeLoader raw
     pair_forest.plan_terminal_withdrawal_v1 pool (Entry18 a) (a 0)
       (MasterValue12 (bytes 0) (bytes 11) (bytes 15) deployment registry authority binding 1#u32 masterBump)
-      ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩ 11#usize hints =
-      .ok (.Ok (some (Plan21 token a hints.vault_authority))) := by
+      ⟨profile,release,bytes 18,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery)⟩ 11#usize hints false rent =
+      .ok (.Ok (some (.Spl (Plan21 token a hints.vault_authority)))) := by
   dsimp only
   let a := Accounts20 pool token loader system nativeLoader raw
   change pair_forest.plan_terminal_withdrawal_v1 pool (Entry18 a) (a 0)
     (MasterValue12 (bytes 0) (bytes 11) (bytes 15) deployment registry authority binding 1#u32 masterBump)
-    ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩ 11#usize hints =
-    .ok (.Ok (some (Plan21 token a hints.vault_authority)))
+    ⟨profile,release,bytes 18,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery)⟩ 11#usize hints false rent =
+    .ok (.Ok (some (.Spl (Plan21 token a hints.vault_authority))))
   have uniqueA : Function.Injective (fun i => (a i).key)  := by simpa only [a,corrected_key20] using unique
-  have ctor (i : Fin 17) : solana_pubkey.Pubkey.new_from_array (bytes ⟨i.val,by omega⟩) = .ok (a i).key :=
+  have ctor (i : Fin 18) : solana_pubkey.Pubkey.new_from_array (bytes ⟨i.val,by omega⟩) = .ok (a i).key :=
     fixed.2.1.1 _ _ (by simpa [Key19,a] using returned ⟨i.val,by omega⟩)
   have masterBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok (bytes 0) := returned 0
   have tbytes : solana_pubkey.Pubkey.to_bytes token = .ok (bytes 15) := by
@@ -102,7 +103,7 @@ theorem token_plan21 (fixed : Fixed10)
   have five := exact_five21 a uniqueA fixed.1
   have built := checked_plan21 fixed token a hints.vault_authority tokenId
   dsimp only [a] at *
-  simp only [pair_forest.plan_terminal_withdrawal_v1,end16,lift,bind_ok,token_suffix21,
+  simp only [pair_forest.plan_terminal_withdrawal_v1,Bool.false_eq_true,ite_false,end16,lift,bind_ok,token_suffix21,
     tokenAt,programOk,WithdrawalValue19,
     c13,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,
     core.result.Result.Insts.CoreOpsTry.branch]

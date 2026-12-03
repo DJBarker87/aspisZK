@@ -58,6 +58,9 @@ fn main() -> io::Result<()> {
         PoolV1PairForestTerminalStatementV1::PrivateTransfer { public, .. } => public,
         PoolV1PairForestTerminalStatementV1::Withdrawal { public, .. } => {
             PoolV1PrivateTransferPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: public.pool,
                 deployment_domain: public.deployment_domain,
                 anchor_sequence: public.anchor_sequence,
@@ -70,6 +73,9 @@ fn main() -> io::Result<()> {
         }
     };
     let withdrawal = PoolV1WithdrawalPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: transfer.pool,
         deployment_domain: transfer.deployment_domain,
         anchor_sequence: transfer.anchor_sequence,

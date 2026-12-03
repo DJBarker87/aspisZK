@@ -1,7 +1,7 @@
 import AspisPoolSuccess
 
-/-! Stage 8 value unit. A statement value is a count of units; the Pool moves
-`value * unit` base units, where `unit = 10^(decimals - 6)` (1 for decimals up to 6).
+/-! Value unit (0.001 rule). A statement value is a count of units; the Pool moves
+`value * unit` base units, where `unit = 10^(decimals - 3)` (1 for decimals up to 3).
 These lemmas are about the emitted `vault.value_unit_from_decimals` and
 `vault.value_to_base_units_v1`; they assume nothing about the token program. -/
 
@@ -9,10 +9,10 @@ namespace AspisRefine.Pool
 open Aeneas Aeneas.Std AspisX2
 
 /-- The emitted unit table: decimals above 18 are rejected, otherwise the unit is
-`10^(decimals - 6)` (natural subtraction, so 1 for decimals up to 6). -/
+`10^(decimals - 3)` (natural subtraction, so 1 for decimals up to 3). -/
 theorem value_unit_spec (d : U8) (u : U64)
     (h : vault.value_unit_from_decimals d = .ok (.Ok u)) :
-    d.val ≤ 18 ∧ u.val = 10 ^ (d.val - 6) := by
+    d.val ≤ 18 ∧ u.val = 10 ^ (d.val - 3) := by
   unfold vault.value_unit_from_decimals at h
   split at h
   all_goals try (have hu := core.result.Result.Ok.inj (Result.ok_injective h)

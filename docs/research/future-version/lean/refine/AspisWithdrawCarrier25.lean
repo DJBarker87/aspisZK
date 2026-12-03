@@ -27,8 +27,10 @@ theorem carrier_at_prepare25 (pool : solana_pubkey.Pubkey)
     (header : history.RootPageHeaderV1) (rent : solana_rent.Rent)
     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (prepared : pair_forest.PairForestSpendLayoutV1 × nullifier.PlannedPairForestNullifierMarkerV1 ×
-      Option vault.LegacyWithdrawalTransferPlanV1 × Option vault.LegacyWithdrawalTransferPlanV1 × Option Usize)
-    (layout : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry18 a) inputs.lane inputs.withdrawal inputs.has_fee inputs.hints =
+      Option pair_forest.TerminalWithdrawalPlanV1 × Option pair_forest.TerminalWithdrawalPlanV1 × Option Usize)
+    (is_native : Bool)
+    (nat : vault.is_native_sol_identity_v1 inputs.master.identity = .ok is_native)
+    (layout : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry18 a) inputs.lane inputs.withdrawal inputs.has_fee is_native inputs.hints =
       .ok (.Ok (Layout18 header)))
     (success : pair_forest.prepare_terminal_marker_v1 solana pool (Entry18 a) inputs rent runtime =
       .ok (.Ok prepared,runtimeOut)) :
@@ -38,7 +40,7 @@ theorem carrier_at_prepare25 (pool : solana_pubkey.Pubkey)
   have at6 : Slice.index_usize (Entry18 a) 6#usize = .ok (a 6) := by simp [Entry18,Slice.index_usize]
   have at17 : Slice.index_usize (Entry18 a) 17#usize = .ok (a 17) := by simp [Entry18,Slice.index_usize]
   unfold pair_forest.prepare_terminal_marker_v1 at success
-  simp only [at0,layout,Layout18,at5,at6,at17,core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at success
+  simp only [at0,nat,layout,Layout18,at5,at6,at17,core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at success
   obtain ⟨r1,hr1,h1⟩ := bind_ok_inv _ _ _ success
   cases r1 with
   | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,

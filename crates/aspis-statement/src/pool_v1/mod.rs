@@ -40,6 +40,8 @@ pub mod payment_constraint_residuals;
 #[cfg(not(target_os = "solana"))]
 pub mod payment_hiding;
 pub mod payment_relation;
+mod fee_conservation;
+pub mod delivery_digest;
 #[cfg(not(target_os = "solana"))]
 pub mod payment_semantic_oracle;
 #[cfg(not(target_os = "solana"))]
@@ -180,6 +182,7 @@ pub use pair_forest_hiding::{
     pool_v1_pair_forest_copy_row_schedule_fingerprint_v1,
     pool_v1_pair_forest_membership_hash_block_v1, pool_v1_pair_forest_path_base_row_v1,
     pool_v1_pair_forest_relation_free_mask_cells_v1,
+    pool_v1_pair_forest_relation_free_mask_cell_v1,
     pool_v1_pair_forest_relation_free_mask_fingerprint_v1,
     PINNED_POOL_V1_PAIR_FOREST_COPY_ACTIVE_ROWS_FINGERPRINT_V1,
     PINNED_POOL_V1_PAIR_FOREST_COPY_ROW_SCHEDULE_FINGERPRINT_V1,
@@ -384,6 +387,7 @@ pub use tag73_native_profile::{
     V7_POOL_NATIVE_TAG73_RELEASE_BINDING, V7_POOL_NATIVE_TAG73_RELEASE_BINDING_PREIMAGE,
     V7_POOL_NATIVE_TAG73_REQUEST_BYTES,
 };
+pub use delivery_digest::*;
 pub use tag73_pair_forest_profile::{
     v7_pool_pair_forest_tag73_statement_digest_v1, V7_POOL_PAIR_FOREST_TAG73_PROFILE_BINDING,
     V7_POOL_PAIR_FOREST_TAG73_PROFILE_BINDING_PREIMAGE, V7_POOL_PAIR_FOREST_TAG73_RELEASE_BINDING,

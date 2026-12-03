@@ -96,7 +96,7 @@ theorem complete_observed32 {delivery : Array U8 32#usize}
       pair_forest.load_terminal_inputs_v1 pool (Entry19 a) wire = .ok (.Ok inputs) ∧ inputs.hints = hints ∧
       pair_forest.prepare_terminal_marker_v1 solana pool (Entry19 a) inputs rent runtime =
         .ok (.Ok (Layout19 ⟨(a 2).key,0#u64,0#u64,2#u16⟩,
-          ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩,some (WPlan32 token a hints.vault_authority),some (FPlan32 token a hints.vault_authority),none),runtime)) :
+          ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩,some (.Spl (WPlan32 token a hints.vault_authority)),some (.Spl (FPlan32 token a hints.vault_authority)),none),runtime)) :
     let a := Accounts32 pool token loader system nativeLoader registryKey raw
     let images := FullImages32 background m c l (Page20 (bytes 2) inputs.lane) ri ei token base bytes payout
     let dispatch := Dispatch22 (V19 a) requestImage
@@ -156,11 +156,11 @@ theorem complete_observed32 {delivery : Array U8 32#usize}
   have settled := settle_withdrawal32 fixed token runtime a uniqueA tokenKeyA tokenId base
     (bytes 0) (bytes 11) (bytes 14) (bytes 13) hints.vault_authority back _ _
     (returned 0) (fixed.2.1.1 _ _ (returned 11)) (fixed.2.1.1 _ _ (returned 14))
-    (fixed.2.1.1 _ _ (returned 13)) rfl rfl signedW
+    (fixed.2.1.1 _ _ (returned 13)) rfl rfl pool signedW
   have feeSettled := settle_fee32 fixed token runtime a uniqueA tokenKeyA tokenId base
     (bytes 0) (bytes 11) (bytes 14) payout hints.vault_authority back _ _
     (returned 0) (fixed.2.1.1 _ _ (returned 11)) (fixed.2.1.1 _ _ (returned 14))
-    (by simpa [a] using payoutCtor) rfl rfl signedF
+    (by simpa [a] using payoutCtor) rfl rfl pool signedF
   have wrote := writes32 a inputs.lane verified markerImage l (Page20 (bytes 2) inputs.lane) g r
     obsPrepare.1.1.2.2.2.2.2.1 obsPrepare.1.1.2.2.2.2.2.2.1 obsPrepare.1.2.1.1 obsPrepare.1.2.1.2.1
     obsPrepare.2.1.2.1 obsPrepare.2.1.2.2 writes

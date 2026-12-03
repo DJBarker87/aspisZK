@@ -1,0 +1,22 @@
+[Unit]
+Description=Aspis clean pin3 Lean replay (frozen pin 141b8f6681f)
+After=default.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/project-offloads/replay-pin3-20261202
+Environment=OFFLOADS=%h/project-offloads
+Environment=BUILD_DIR=%h/project-offloads/replay-pin3-20261202
+Environment=MAX_WORKERS=7
+Environment=TIMEOUT_S=1800
+Environment=DISK_FLOOR_GIB=80
+Environment=SUMMARY_INTERVAL_S=300
+Environment=UNIT_PREFIX=replay-pin3
+ExecStartPre=/usr/bin/python3 %h/project-offloads/replay-pin3-20261202/scripts/preflight_replay_pin3.py --build-dir %h/project-offloads/replay-pin3-20261202 --offloads %h/project-offloads --disk-floor-gib 80 --estimated-need-gib 5 --check-systemd --extended
+ExecStart=/usr/bin/python3 %h/project-offloads/replay-pin3-20261202/scripts/replay_walk_pin3.py
+StandardOutput=append:%h/project-offloads/replay-pin3-20261202/logs/replay.log
+StandardError=append:%h/project-offloads/replay-pin3-20261202/logs/replay.log
+Restart=no
+
+[Install]
+WantedBy=default.target

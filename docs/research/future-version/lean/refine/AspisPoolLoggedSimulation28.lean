@@ -65,12 +65,23 @@ theorem prepare_simulation {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
 theorem settle_simulation {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (r : R) (log : List (CallRecord R)) (accounts : Slice solana_account_info.AccountInfo)
     (master : solana_account_info.AccountInfo) (start : Usize)
-    (plan : Option vault.LegacyWithdrawalTransferPlanV1) :
+    (plan : Option pair_forest.TerminalWithdrawalPlanV1) :
     Projects eraseState
       (pair_forest.settle_terminal_withdrawal_v1 (logged inst) (r,log) accounts master start plan)
       (pair_forest.settle_terminal_withdrawal_v1 inst r accounts master start plan) := by
   unfold pair_forest.settle_terminal_withdrawal_v1
   project_eval
+
+theorem fee_settle_simulation {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (r : R) (log : List (CallRecord R)) (accounts : Slice solana_account_info.AccountInfo)
+    (master : solana_account_info.AccountInfo) (start : Usize) (withdrawal : Bool)
+    (plan : pair_forest.TerminalWithdrawalPlanV1) :
+    Projects eraseState
+      (pair_forest.settle_terminal_fee_v1 (logged inst) (r,log) accounts master start withdrawal plan)
+      (pair_forest.settle_terminal_fee_v1 inst r accounts master start withdrawal plan) := by
+  unfold pair_forest.settle_terminal_fee_v1
+  project_eval
+  all_goals exact settle_simulation _ _ _ _ _ _ _
 
 /-- Host state is independent and is preserved as well as the runtime state. -/
 def eraseHost {R H A : Type} (v : A × (R × List (CallRecord R)) × H) : A × R × H :=
@@ -91,6 +102,7 @@ theorem handler_host_simulation {R H : Type} (inst : processor.PoolCpiRuntimeV1 
   all_goals first
   | exact prepare_simulation _ _ _ _ _ _ _
   | exact settle_simulation _ _ _ _ _ _ _
+  | exact fee_settle_simulation _ _ _ _ _ _ _ _
   | (apply projects_return)
 
 /-- Exact emitted public handler, arbitrary runtime and arbitrary initial log.
@@ -112,6 +124,7 @@ theorem handler_simulation {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
 #print axioms marker_simulation
 #print axioms prepare_simulation
 #print axioms settle_simulation
+#print axioms fee_settle_simulation
 #print axioms handler_host_simulation
 #print axioms handler_simulation
 end AspisRefine.Pool.Logged28

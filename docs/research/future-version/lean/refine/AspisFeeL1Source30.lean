@@ -81,12 +81,14 @@ theorem loaded_counter24F (pool : solana_pubkey.Pubkey)
 theorem prepare_layout24F (pool : solana_pubkey.Pubkey)
     (a : Fin 19 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1)
     (layout : pair_forest.PairForestSpendLayoutV1) (marker : nullifier.PlannedPairForestNullifierMarkerV1)
-    (withdrawal feePlan : Option vault.LegacyWithdrawalTransferPlanV1) (created : Option Usize)
+    (withdrawal feePlan : Option pair_forest.TerminalWithdrawalPlanV1) (created : Option Usize)
     (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (success : pair_forest.prepare_terminal_marker_v1 solana pool (Entry19 a) inputs rent runtime =
       .ok (.Ok (layout,marker,withdrawal,feePlan,created),runtimeOut)) :
-    pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee inputs.hints =
-      .ok (.Ok layout) := by
+    ∃ is_native,
+      vault.is_native_sol_identity_v1 inputs.master.identity = .ok is_native ∧
+      pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee is_native inputs.hints =
+        .ok (.Ok layout) := by
   have at0 : Slice.index_usize (Entry19 a) 0#usize = .ok (a 0) := by simp [Entry19,Slice.index_usize]
   unfold pair_forest.prepare_terminal_marker_v1 at success
   simp only [at0,bind_ok,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
@@ -98,7 +100,7 @@ theorem prepare_layout24F (pool : solana_pubkey.Pubkey)
     have layoutEq := congrArg Prod.fst same
     dsimp only at layoutEq
     rw [←layoutEq]
-    assumption
+    exact ⟨_,by assumption,by assumption⟩
 
 theorem loaded_withdrawal24F (pool : solana_pubkey.Pubkey)
     (a : Fin 19 → solana_account_info.AccountInfo) (data : Slice U8) (inputs : pair_forest.TerminalInputsV1)
@@ -116,12 +118,13 @@ theorem loaded_withdrawal24F (pool : solana_pubkey.Pubkey)
 theorem terminal_plan24F (pool : solana_pubkey.Pubkey)
     (a : Fin 19 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1)
     (pub : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
-    (withdrawal : Option vault.LegacyWithdrawalTransferPlanV1)
+    (rent : solana_rent.Rent)
+    (withdrawal : Option pair_forest.TerminalWithdrawalPlanV1)
     (publicEq : inputs.request.public = .Withdrawal pub)
     (success : pair_forest.plan_terminal_withdrawal_v1 pool (Entry19 a) (a 0) inputs.master inputs.request
-      11#usize inputs.hints = .ok (.Ok withdrawal)) :
+      11#usize inputs.hints false rent = .ok (.Ok withdrawal)) :
     ∃ (plan : vault.LegacyWithdrawalTransferPlanV1) (destination : solana_pubkey.Pubkey),
-    withdrawal = some plan ∧
+    withdrawal = some (.Spl plan) ∧
     solana_pubkey.Pubkey.new_from_array pub.destination_token_account = .ok destination ∧
     vault.plan_legacy_withdrawal_transfer_from_identity_v1 pool (a 0).key inputs.master.identity
       (Token18 (V19 a)) destination pub.amount
@@ -129,7 +132,7 @@ theorem terminal_plan24F (pool : solana_pubkey.Pubkey)
   have end16 : Usize.wrapping_add (11#usize) (5#usize) = 16#usize := usize_add_eq _ _ _ (by decide)
   have at4 : Slice.index_usize (Token18 (V19 a)) 4#usize = .ok (a 15) := by simp [Token18,Slice.index_usize,V19]
   unfold pair_forest.plan_terminal_withdrawal_v1 at success
-  simp only [publicEq,end16,token_suffix19,at4,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,lift,bind_ok] at success
+  simp only [Bool.false_eq_true,ite_false,publicEq,end16,token_suffix19,at4,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,lift,bind_ok] at success
   accepted_steps24 success
   all_goals
     have same := core.result.Result.Ok.inj (Result.ok_injective success)

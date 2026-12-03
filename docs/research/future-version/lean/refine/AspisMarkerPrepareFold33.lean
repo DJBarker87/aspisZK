@@ -193,10 +193,11 @@ theorem settlement_prefix_frame
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (inputs : pair_forest.TerminalInputsV1)
     (plannerMaster settlementMaster : solana_account_info.AccountInfo)
-    (start : Usize) (plan : Option vault.LegacyWithdrawalTransferPlanV1)
+    (start : Usize) (is_native : Bool) (rent : solana_rent.Rent)
+    (plan : Option pair_forest.TerminalWithdrawalPlanV1)
     (unique : processor.require_unique_accounts accounts = .ok (.Ok ()))
     (planned : pair_forest.plan_terminal_withdrawal_v1 program accounts plannerMaster inputs.master
-      inputs.request start inputs.hints = .ok (.Ok plan))
+      inputs.request start inputs.hints is_native rent = .ok (.Ok plan))
     (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
     (h : pair_forest.settle_terminal_withdrawal_v1 (logged solana) (r,[]) accounts settlementMaster start plan =
       .ok (.Ok (),(after,calls))) :
@@ -209,21 +210,30 @@ theorem settlement_prefix_frame
     dsimp only at he
     rw [← he]
     exact fun _ _ _ _ => rfl
-  | some p =>
-    obtain ⟨_,pub,tokens,destination,vh,ht,hr,hd,hvh,identity⟩ :=
-      terminal_plan_calls program accounts plannerMaster inputs.master inputs.request start inputs.hints p planned
-    have writable := identity_plan_writable eqRow metas program plannerMaster.key destination
-      inputs.master.identity tokens pub.amount (some vh) p identity
-    obtain ⟨_,settleTokens,infos,back,poolBytes,a,b,settleRange,hInfos,hpoolBytes,hSourceCpi,delta⟩ :=
-      settle_withdrawal_calls_exact (logged solana) (r,[]) (after,calls) accounts settlementMaster start p h
-    obtain ⟨va,da,hva,hda,hvk,hdk⟩ := delta_account_keys eqRow settleTokens p _ _ delta
-    have prefixKeys := layout_prefix_token_disjoint eqRow accounts settleTokens start
-      (Usize.wrapping_add start 5#usize) va da unique settleRange hva hda
-    rw [hvk,hdk] at prefixKeys
-    intro i account hi ha
-    obtain ⟨hv,hd⟩ := prefixKeys i account hi ha
-    exact settlement_fold_frame execute boundary u s v w frame before r after accounts
-      settlementMaster start p writable calls h account.key hv hd
+  | some tp =>
+    cases tp with
+    | Native np =>
+      have he := settlement_native_log solana r after [] calls accounts settlementMaster start np h
+      have hcalls : calls = [] := congrArg Prod.snd he
+      rw [hcalls]
+      exact fun _ _ _ _ => rfl
+    | Spl p =>
+      have hnf := terminal_plan_not_native_of_spl _ _ _ _ _ _ _ _ _ _ planned
+      subst hnf
+      obtain ⟨_,pub,tokens,destination,vh,ht,hr,hd,hvh,identity⟩ :=
+        terminal_plan_calls program accounts plannerMaster inputs.master inputs.request start inputs.hints rent p planned
+      have writable := identity_plan_writable eqRow metas program plannerMaster.key destination
+        inputs.master.identity tokens pub.amount (some vh) p identity
+      obtain ⟨_,settleTokens,infos,back,poolBytes,a,b,settleRange,hInfos,hpoolBytes,hSourceCpi,delta⟩ :=
+        settle_withdrawal_calls_exact (logged solana) (r,[]) (after,calls) accounts settlementMaster start p h
+      obtain ⟨va,da,hva,hda,hvk,hdk⟩ := delta_account_keys eqRow settleTokens p _ _ delta
+      have prefixKeys := layout_prefix_token_disjoint eqRow accounts settleTokens start
+        (Usize.wrapping_add start 5#usize) va da unique settleRange hva hda
+      rw [hvk,hdk] at prefixKeys
+      intro i account hi ha
+      obtain ⟨hv,hd⟩ := prefixKeys i account hi ha
+      exact settlement_fold_frame execute boundary u s v w frame before r after accounts
+        settlementMaster start p writable calls h account.key hv hd
 
 #print axioms settlement_prefix_frame
 end AspisRefine.State.MarkerFold33

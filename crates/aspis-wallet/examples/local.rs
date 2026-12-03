@@ -10,7 +10,7 @@ use aspis_statement::{
     decode_digest_canonical, encode_digest_canonical, pool_v1::*, poseidon2::Digest,
 };
 use aspis_wallet::{
-    delivery::Delivery,
+    delivery::{Delivery, SealedDelivery},
     submission::{Finalized, Rpc},
     terminal::Deployment,
     *,
@@ -771,6 +771,9 @@ fn main() {
         };
         let payment = if withdrawal {
             PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: master.to_bytes(),
                 deployment_domain: [5; 32],
                 anchor_sequence: checkpoint.checkpoint_sequence,
@@ -783,6 +786,9 @@ fn main() {
             })
         } else {
             PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: master.to_bytes(),
                 deployment_domain: [5; 32],
                 anchor_sequence: checkpoint.checkpoint_sequence,
@@ -808,10 +814,31 @@ fn main() {
             input,
             change: output(change),
         };
+        let recipient_opening = opening(&notes[1]);
+        let change_opening = opening(change);
+        // Seal the ciphertexts once, before proving: their digest is inside the proved statement.
+        let sealed = SealedDelivery::seal(
+            &request,
+            live.next_pair_index,
+            if withdrawal {
+                None
+            } else {
+                Some(Delivery {
+                    opening: &recipient_opening,
+                    viewing_key: &viewing,
+                })
+            },
+            Delivery {
+                opening: &change_opening,
+                viewing_key: &viewing,
+            },
+        )
+        .unwrap();
+        let request = sealed.bind(request);
         let prepared = if withdrawal {
-            spend::PreparedSpend::withdrawal(request, &withdrawal_witness, context, live, 2)
+            spend::PreparedSpend::withdrawal(request, sealed.clone(), &withdrawal_witness, context, live, 2)
         } else {
-            spend::PreparedSpend::transfer(request, &transfer_witness, context, live, 2)
+            spend::PreparedSpend::transfer(request, sealed.clone(), &transfer_witness, context, live, 2)
         }
         .unwrap();
         // Direct baseline: same public/witness compilation, fresh OS nonce seeds,
@@ -823,8 +850,6 @@ fn main() {
         let wallet_seconds = started.elapsed().as_secs_f64();
         timings.push(json!({"kind":if withdrawal{"withdrawal"}else{"transfer"},"wallet_seconds":wallet_seconds,"same_semantic_inputs":true,"fresh_distinct_nonces":true}));
         println!("Status: target not yet established. Real proof generated, spend {spend_index}, wallet {wallet_seconds:.3}s.");
-        let recipient_opening = opening(&notes[1]);
-        let change_opening = opening(change);
         let prior_failed = !withdrawal && b.call(json!({"op":"failed_request","request":hex(&encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap())})).unwrap().as_bool().unwrap();
         if !withdrawal && !prior_failed {
             b.allow_rejection = true;
@@ -835,14 +860,6 @@ fn main() {
                 &d,
                 payer,
                 verifiercp,
-                Some(Delivery {
-                    opening: &recipient_opening,
-                    viewing_key: &viewing,
-                }),
-                Delivery {
-                    opening: &change_opening,
-                    viewing_key: &viewing,
-                },
                 &submission::terminal_resources(1).unwrap(),
                 5_000_000,
             )
@@ -852,8 +869,28 @@ fn main() {
             let data = b.account(vault, token).unwrap();
             assert!(u64::from_le_bytes(data[64..72].try_into().unwrap()) >= 1000);
             let reproved = Instant::now();
+            // The reproof carries fresh ciphertexts (new HPKE encapsulations), never the failed attempt's.
+            let fresh = SealedDelivery::seal(
+                &aspis_wallet::delivery::without_delivery(request),
+                live.next_pair_index,
+                Some(Delivery {
+                    opening: &recipient_opening,
+                    viewing_key: &viewing,
+                }),
+                Delivery {
+                    opening: &change_opening,
+                    viewing_key: &viewing,
+                },
+            )
+            .unwrap();
+            assert_ne!(fresh.digest(), aspis_wallet::delivery::request_delivery_digest(&request));
+            session.reseal(fresh).unwrap();
             artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
-            timings.push(json!({"kind":"transfer-reproof","wallet_seconds":reproved.elapsed().as_secs_f64(),"calls":session.calls(),"same_request":*artifact.request()==request}));
+            assert_ne!(
+                aspis_wallet::delivery::request_delivery_digest(artifact.request()),
+                aspis_wallet::delivery::request_delivery_digest(&request)
+            );
+            timings.push(json!({"kind":"transfer-reproof","wallet_seconds":reproved.elapsed().as_secs_f64(),"calls":session.calls(),"same_request":aspis_wallet::delivery::without_delivery(*artifact.request())==aspis_wallet::delivery::without_delivery(request),"fresh_delivery_digest":true}));
             assert_eq!(session.calls(), 2);
             assert!(matches!(
                 session.prove(&mut b, &d, &ledger, p(UPLOAD)),
@@ -868,18 +905,6 @@ fn main() {
             &d,
             payer,
             verifiercp,
-            if withdrawal {
-                None
-            } else {
-                Some(Delivery {
-                    opening: &recipient_opening,
-                    viewing_key: &viewing,
-                })
-            },
-            Delivery {
-                opening: &change_opening,
-                viewing_key: &viewing,
-            },
             &submission::terminal_resources(1_400_000).unwrap(),
             5_000_000,
         )

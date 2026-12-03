@@ -1001,6 +1001,9 @@ mod tests {
         let nullifier = digest(100);
         let public = if withdrawal {
             PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: master.identity.pool,
                 deployment_domain: master.identity.deployment_domain,
                 anchor_sequence: 0,
@@ -1013,6 +1016,9 @@ mod tests {
             })
         } else {
             PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: master.identity.pool,
                 deployment_domain: master.identity.deployment_domain,
                 anchor_sequence: 0,

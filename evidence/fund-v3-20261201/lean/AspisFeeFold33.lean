@@ -27,14 +27,14 @@ theorem fee_helper_shape {R : Type}
     (inst : processor.PoolCpiRuntimeV1 R) (runtime runtimeOut : R)
     (accounts : Slice solana_account_info.AccountInfo) (master : solana_account_info.AccountInfo)
     (start : Usize) (withdrawal : Bool) (p : vault.LegacyWithdrawalTransferPlanV1)
-    (h : pair_forest.settle_terminal_fee_v1 inst runtime accounts master start withdrawal p =
+    (h : pair_forest.settle_terminal_fee_v1 inst runtime accounts master start withdrawal (.Spl p) =
       .ok (.Ok (),runtimeOut)) :
     ∃ (s : Slice solana_account_info.AccountInfo) (a1 a2 : solana_account_info.AccountInfo),
       Slice.index_usize accounts (Usize.wrapping_add start 1#usize) = .ok a1 ∧
       Slice.index_usize accounts (Usize.wrapping_add (Usize.wrapping_add start 4#usize)
         (core.convert.num.FromUsizeBool.from withdrawal)) = .ok a2 ∧
       Slice.index_usize s 1#usize = .ok a1 ∧ Slice.index_usize s 2#usize = .ok a2 ∧
-      pair_forest.settle_terminal_withdrawal_v1 inst runtime s master 0#usize (some p) =
+      pair_forest.settle_terminal_withdrawal_v1 inst runtime s master 0#usize (some (.Spl p)) =
         .ok (.Ok (),runtimeOut) := by
   unfold pair_forest.settle_terminal_fee_v1 pair_forest.terminal_fee_account_indices_v1 at h
   simp only [Aeneas.Std.lift, bind_ok] at h
@@ -81,24 +81,33 @@ theorem fee_settlement_prefix_frame
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (inputs : pair_forest.TerminalInputsV1)
     (plannerMaster settlementMaster : solana_account_info.AccountInfo)
-    (start : Usize) (withdrawal : Bool) (plan raw : vault.LegacyWithdrawalTransferPlanV1)
+    (start : Usize) (withdrawal : Bool) (rent : solana_rent.Rent)
+    (plan raw : vault.LegacyWithdrawalTransferPlanV1)
     (unique : processor.require_unique_accounts accounts = .ok (.Ok ()))
     (hstart : start.val ≤ 12)
     (planned : pair_forest.plan_terminal_fee_v1 program accounts plannerMaster inputs.master
-      inputs.request start inputs.hints withdrawal = .ok (.Ok raw))
+      inputs.request start inputs.hints withdrawal false rent = .ok (.Ok (.Spl raw)))
     (hins : plan.instruction = raw.instruction) (hvault : plan.vault = raw.vault)
     (hdest : plan.destination = raw.destination)
     (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
     (h : pair_forest.settle_terminal_fee_v1 (logged solana) (r,[]) accounts settlementMaster start
-      withdrawal plan = .ok (.Ok (),(after,calls))) :
+      withdrawal (.Spl plan) = .ok (.Ok (),(after,calls))) :
     ∀ i account, i.val < start.val → Slice.index_usize accounts i = .ok account →
       fold u s v w before (calls.map Entry.pool) account.key = before account.key := by
   have writable : ∀ key, instructionWritable plan.instruction key ↔ key = plan.vault ∨ key = plan.destination := by
     unfold pair_forest.plan_terminal_fee_v1 at planned
+    simp only [Bool.false_eq_true, ite_false] at planned
     accepted_steps planned
     all_goals
-      have wr := identity_plan_writable eqRow metas _ _ _ _ _ _ _ raw planned
-      rw [hins,hvault,hdest]; exact wr
+      have hre := pair_forest.TerminalWithdrawalPlanV1.Spl.inj (core.result.Result.Ok.inj (Result.ok_injective planned))
+      cases hre
+      cases ‹core.result.Result vault.LegacyWithdrawalTransferPlanV1 solana_program_error.ProgramError› with
+      | Err _ => simp [core.result.Result.Insts.CoreOpsTry.branch] at *
+      | Ok raw' =>
+        have hraw' := core.ops.control_flow.ControlFlow.Continue.inj (Result.ok_injective ‹core.result.Result.Insts.CoreOpsTry.branch (core.result.Result.Ok raw') = _›)
+        cases hraw'
+        have wr := identity_plan_writable eqRow metas _ _ _ _ _ _ _ raw (by assumption)
+        rw [hins,hvault,hdest]; exact wr
   obtain ⟨tk,a1,a2,hi1,hi2,ht1,ht2,hs⟩ := fee_helper_shape clone _ _ _ accounts settlementMaster start
     withdrawal plan h
   obtain ⟨_,tokenAccounts,infos,back,poolBytes,x,y,range,hInfos,hpool,hcall,delta⟩ :=
@@ -144,18 +153,19 @@ theorem prepared_fee_plan_source {R : Type}
     (rent : solana_rent.Rent) (runtime runtimeOut : R)
     (layout : pair_forest.PairForestSpendLayoutV1)
     (marker : nullifier.PlannedPairForestNullifierMarkerV1)
-    (withdrawal : Option vault.LegacyWithdrawalTransferPlanV1)
+    (withdrawal : Option pair_forest.TerminalWithdrawalPlanV1)
     (p : vault.LegacyWithdrawalTransferPlanV1) (created : Option Usize)
     (hn : inputs.has_fee = true)
     (h : pair_forest.prepare_terminal_marker_v1 inst program accounts inputs rent runtime =
-      .ok (.Ok (layout,marker,withdrawal,some p,created),runtimeOut)) :
+      .ok (.Ok (layout,marker,withdrawal,some (.Spl p),created),runtimeOut)) :
     ∃ master raw,
       Slice.index_usize accounts 0#usize = .ok master ∧
       pair_forest.plan_terminal_fee_v1 program accounts master inputs.master inputs.request
-        layout.token_start inputs.hints inputs.withdrawal = .ok (.Ok raw) ∧
+        layout.token_start inputs.hints inputs.withdrawal false rent = .ok (.Ok (.Spl raw)) ∧
       p.instruction = raw.instruction ∧ p.vault = raw.vault ∧ p.destination = raw.destination := by
   unfold pair_forest.prepare_terminal_marker_v1 at h
   obtain ⟨master,hm,h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨is_native,hnat,h⟩ := bind_ok_inv _ _ _ h
   pool_try
   pool_take
   pool_take
@@ -172,53 +182,81 @@ theorem prepared_fee_plan_source {R : Type}
   | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
   | Ok planned =>
-    simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok,hn,ite_true] at h
-    obtain ⟨feeResult,hfee,h⟩ := bind_ok_inv _ _ _ h
-    cases feeResult with
+    simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
+    obtain ⟨feeAfterRes,hfeeAfter,h⟩ := bind_ok_inv _ _ _ h
+    cases feeAfterRes with
     | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
         core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-    | Ok raw =>
-      simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok,lift] at h
-      cases planned with
-      | none =>
-        simp only [lift, bind_ok] at h
-        obtain ⟨⟨made,rt⟩,hmake,h⟩ := bind_ok_inv _ _ _ h
-        dsimp only [Aeneas.Std.uncurry] at h
-        cases made with
+    | Ok feeOpt =>
+      simp only [core.result.Result.Insts.CoreOpsTry.branch,Aeneas.Std.lift,bind_ok] at h
+      obtain ⟨⟨made,rt⟩,hmake,h⟩ := bind_ok_inv _ _ _ h
+      dsimp only [Aeneas.Std.uncurry] at h
+      cases made with
+      | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+      | Ok ready =>
+        rcases ready with ⟨ready,createdLen⟩
+        simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
+        have he := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective h))
+        cases he
+        unfold pair_forest.plan_terminal_fee_after_withdrawal_v1 at hfeeAfter
+        simp only [hn, ite_true] at hfeeAfter
+        obtain ⟨feeResult,hfee,hfa⟩ := bind_ok_inv _ _ _ hfeeAfter
+        cases feeResult with
         | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-        | Ok ready =>
-          rcases ready with ⟨ready,createdLen⟩
-          simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
-          have he := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective h))
-          cases he
-          exact ⟨master,_,hm,hfee,rfl,rfl,rfl⟩
-      | some w =>
-        cases hs : U64.checked_sub raw.vault_before w.amount with
-        | none =>
-          simp only [hs] at h
-          pool_take
-          simp at h
-        | some vb =>
-          simp only [hs] at h
-          cases ht : U64.checked_sub vb raw.amount with
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at hfa
+        | Ok rawTp =>
+          simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok,lift] at hfa
+          cases withdrawal with
           | none =>
-            simp only [ht] at h
-            pool_take
-            simp at h
-          | some va =>
-            simp only [ht] at h
-            obtain ⟨⟨made,rt⟩,hmake,h⟩ := bind_ok_inv _ _ _ h
-            dsimp only [Aeneas.Std.uncurry] at h
-            cases made with
-            | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
-                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-            | Ok ready =>
-              rcases ready with ⟨ready,createdLen⟩
-              simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
-              have he := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective h))
-              cases he
-              exact ⟨master,_,hm,hfee,rfl,rfl,rfl⟩
+            have hraw := Option.some.inj (core.result.Result.Ok.inj (Result.ok_injective hfa))
+            cases hraw
+            have hnf := AspisRefine.Pool.FeeV2.fee_plan_not_native_of_spl _ _ _ _ _ _ _ _ _ _ _ hfee
+            subst hnf
+            exact ⟨master,_,hm,hfee,rfl,rfl,rfl⟩
+          | some wTp =>
+            cases rawTp with
+            | Native np =>
+              cases wTp with
+              | Spl _ =>
+                have hraw := Option.some.inj (core.result.Result.Ok.inj (Result.ok_injective hfa))
+                cases hraw
+              | Native nw =>
+                cases hs : U64.checked_sub np.vault_before nw.amount with
+                | none => simp only [hs] at hfa; accepted_steps hfa
+                | some v1 =>
+                  simp only [hs] at hfa
+                  cases ht : U64.checked_sub v1 np.amount with
+                  | none => simp only [ht] at hfa; accepted_steps hfa
+                  | some v2 =>
+                    simp only [ht] at hfa
+                    accepted_steps hfa
+                    all_goals (have hraw := Option.some.inj (core.result.Result.Ok.inj (Result.ok_injective hfa)); cases hraw)
+            | Spl raw =>
+              have hnf := AspisRefine.Pool.FeeV2.fee_plan_not_native_of_spl _ _ _ _ _ _ _ _ _ _ _ hfee
+              subst hnf
+              cases wTp with
+              | Native _ =>
+                have hraw := Option.some.inj (core.result.Result.Ok.inj (Result.ok_injective hfa))
+                cases hraw
+                exact ⟨master,_,hm,hfee,rfl,rfl,rfl⟩
+              | Spl w =>
+                cases hs : U64.checked_sub raw.vault_before w.amount with
+                | none =>
+                  simp only [hs] at hfa
+                  accepted_steps hfa
+                | some vb =>
+                  simp only [hs] at hfa
+                  cases ht : U64.checked_sub vb raw.amount with
+                  | none =>
+                    simp only [ht] at hfa
+                    accepted_steps hfa
+                  | some va =>
+                    simp only [ht] at hfa
+                    have hraw := pair_forest.TerminalWithdrawalPlanV1.Spl.inj
+                      (Option.some.inj (core.result.Result.Ok.inj (Result.ok_injective hfa)))
+                    cases hraw
+                    exact ⟨master,_,hm,hfee,rfl,rfl,rfl⟩
 
 
 #print axioms prepared_fee_plan_source
@@ -232,9 +270,10 @@ theorem fee_plan_shape
     (master : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
     (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
     (start : Usize) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (withdrawal : Bool)
+    (rent : solana_rent.Rent)
     (raw : vault.LegacyWithdrawalTransferPlanV1)
     (h : pair_forest.plan_terminal_fee_v1 program accounts masterAccount master request start hints
-      withdrawal = .ok (.Ok raw)) :
+      withdrawal false rent = .ok (.Ok (.Spl raw))) :
     ∃ (s : Slice solana_account_info.AccountInfo) (a1 a2 : solana_account_info.AccountInfo)
       (payout : solana_pubkey.Pubkey) (fee : U32) (vh : vault.VaultBumpHintsV1),
       Slice.index_usize accounts (Usize.wrapping_add start 1#usize) = .ok a1 ∧
@@ -244,7 +283,8 @@ theorem fee_plan_shape
       vault.plan_legacy_withdrawal_transfer_from_identity_v1 program masterAccount.key master.identity
         s payout fee (some vh) = .ok (.Ok raw) := by
   unfold pair_forest.plan_terminal_fee_v1 pair_forest.terminal_fee_account_indices_v1 at h
-  simp only [Aeneas.Std.lift, bind_ok] at h
+  obtain ⟨⟨fee,payoutBytes⟩,hfv,h⟩ := bind_ok_inv _ _ _ h
+  simp only [Bool.false_eq_true, ite_false, Aeneas.Std.lift, bind_ok] at h
   obtain ⟨i0,i1,i2,i3,i4⟩ := idx5 start (Usize.wrapping_add start 1#usize)
     (Usize.wrapping_add (Usize.wrapping_add start 4#usize) (core.convert.num.FromUsizeBool.from withdrawal))
     (Usize.wrapping_add (Usize.wrapping_add start 2#usize) (core.convert.num.FromUsizeBool.from withdrawal))
@@ -275,10 +315,18 @@ theorem fee_plan_shape
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h11
   | Ok u =>
     simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok] at h11
-    obtain ⟨⟨fee,payoutBytes⟩,hfv,h12⟩ := bind_ok_inv _ _ _ h11
-    obtain ⟨pk,hpk,h13⟩ := bind_ok_inv _ _ _ h12
+    obtain ⟨pk,hpk,h13⟩ := bind_ok_inv _ _ _ h11
     obtain ⟨vb,hvb,h14⟩ := bind_ok_inv _ _ _ h13
-    exact ⟨_,_,_,pk,fee,vb,hai2,hai4,rfl,rfl,h14⟩
+    obtain ⟨res,hplan,h15⟩ := bind_ok_inv _ _ _ h14
+    cases res with
+    | Err e =>
+      simp [core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h15
+    | Ok p =>
+      simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok] at h15
+      have hp := pair_forest.TerminalWithdrawalPlanV1.Spl.inj (core.result.Result.Ok.inj (Result.ok_injective h15))
+      subst hp
+      exact ⟨_,_,_,pk,fee,vb,hai2,hai4,rfl,rfl,hplan⟩
 
 end AspisRefine.State.MarkerFold33.FeeV3
 end

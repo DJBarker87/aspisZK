@@ -114,7 +114,7 @@ theorem rollover_system_witness40ra
   obtain ⟨handler,⟨anteMain,different,pageOwned,-,-,-⟩,frames,rowS,loadOk,selectOk,asRefOk⟩ :=
     final carried cloneRow obs
   obtain ⟨obsLoad,obsSelect,obsPlan,obsSettle,obsCreate,exempt,obsWrite,lengths,emptyTable,balances,heightSdk,topSdk,
-    systemId,nativeId⟩ := obs
+    systemId,nativeId,_notNative⟩ := obs
   obtain ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩ := obsPlan
   obtain ⟨rentGet,emptyNext,minimum,lamNext,cl0,cl1,cl2,bA',bG',invA,invG⟩ := obsCreate
   have systemToken : system ≠ token := systemTokenRow system token systemId tokenId

@@ -23,16 +23,16 @@ pub mod state_only_good_spend;
 pub mod state_only_hiding;
 pub mod state_only_hiding_rank;
 pub mod state_only_private_openings;
-pub mod state_only_proof;
-pub mod state_only_spend;
+// Archived legacy module.
+// Archived legacy module.
 pub mod state_only_spend_candidate;
-pub mod state_only_spend_openings;
-pub mod state_only_spend_release;
+// Archived legacy module.
+// Archived legacy module.
 pub mod state_only_zerocheck;
 
 pub mod v6_onefold_prover;
-pub mod v8_privacy_affine_gate;
-pub mod v8_privacy_publication;
+// Archived legacy module.
+// Archived legacy module.
 pub mod v8_six_mask_hiding_rank;
 
 /// Deterministic eight-lane fixture shared by host integration tests.  Its
@@ -60,8 +60,8 @@ pub mod v5_sumcheck_mask;
 #[cfg(feature = "v5-mask")]
 pub mod v5_cu_envelope;
 
-#[cfg(test)]
-mod state_only_spend_privacy_regressions;
+// Archived legacy configuration.
+// Archived legacy module.
 
 use aspis_core::field::{cm31_batch_inverse, CM31, M31, QM31};
 use aspis_core::merkle::{leaf_hash, node_hash, node_hash4};

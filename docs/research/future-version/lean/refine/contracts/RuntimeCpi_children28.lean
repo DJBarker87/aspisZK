@@ -126,7 +126,7 @@ theorem children28_erased_violator {R : Type} (inst : processor.PoolCpiRuntimeV1
 handled separately by settlement_none and is not silently ruled out. -/
 theorem present_settlement_nonempty {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (initial final : R × List (CallRecord R)) (plan : vault.LegacyWithdrawalTransferPlanV1)
-    (h : SettlementLog inst initial final (some plan)) : final.2 ≠ [] := by
+    (h : SettlementLog inst initial final (some (.Spl plan))) : final.2 ≠ [] := by
   obtain ⟨infos,bytes,v,d,_,hl⟩ := h
   rw [hl]
   exact List.append_ne_nil_of_right_ne_nil _ (List.cons_ne_nil _ _)

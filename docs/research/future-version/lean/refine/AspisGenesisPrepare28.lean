@@ -78,7 +78,7 @@ theorem prepare_genesis_zeroed28 {R : Type} (inst : processor.PoolCpiRuntimeV1 R
     (obs : ObsPrepare28 rent (Accounts28 pool token loader system nativeLoader raw) image guard release lamports) :
     let a := Accounts28 pool token loader system nativeLoader raw
     pair_forest.prepare_deposit_writable_page_v1 inst pool (Entry28 a) (a 1) (a 2)
-      (.FreshGenesis .ProgramOwnedZeroed bump) rent runtime = .ok (.Ok (2#usize,none),runtime) := by
+      (.FreshGenesis .ProgramOwnedZeroed bump) false 3#usize rent runtime = .ok (.Ok (2#usize,none,none),runtime) := by
   dsimp only
   obtain ⟨borrow,read,balance,exempt⟩ := obs
   have payer := payer28 fixed pool token loader system nativeLoader raw key systemId nativeId
@@ -87,7 +87,7 @@ theorem prepare_genesis_zeroed28 {R : Type} (inst : processor.PoolCpiRuntimeV1 R
   have size := page_size3
   have two : pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = 2#usize := by
     simp [pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
-  simp [pair_forest.prepare_deposit_writable_page_v1,entry28_payer,entry28_system,payer,size,page,two,
+  simp [pair_forest.prepare_deposit_writable_page_v1,pair_forest.prepare_fresh_deposit_page_v1,entry28_payer,entry28_system,payer,size,page,two,
     preparation_ne28,
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 

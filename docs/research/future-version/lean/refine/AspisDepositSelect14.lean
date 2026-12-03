@@ -29,7 +29,7 @@ theorem select_relative14
         (release : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit),
       ObsSelect14 pool (Accounts13 pool token loader raw) laneBytes pageImage bump guard release →
       pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 (Accounts13 pool token loader raw))
-        (Accounts13 pool token loader raw 1) (Accounts13 pool token loader raw 2) lane (2#u64) =
+        (Accounts13 pool token loader raw 1) (Accounts13 pool token loader raw 2) lane (2#u64) false =
         .ok (.Ok (.ExistingSamePage ⟨(raw 1).key,0#u64,0#u64,2#u16⟩,3#usize,8#usize)) := by
   obtain ⟨neRow,eqRow,_,optionRow,asRefRow⟩ := five_premises_from_fixed14 fixed
   obtain ⟨firstBytes,firstEncode⟩ := digestTarget ZeroDigest11 zero_canonical11

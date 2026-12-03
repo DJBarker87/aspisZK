@@ -617,6 +617,9 @@ pub fn build_live_pair_forest_transfer_plan_v2(
     let recipient = output_note(recipient_note)?;
     let change = output_note(change_note)?;
     let public = PoolV1PrivateTransferPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: snapshot.master.address,
         deployment_domain: snapshot.master.value.identity.deployment_domain,
         anchor_sequence: snapshot.checkpoint.value.checkpoint_sequence,
@@ -763,6 +766,9 @@ pub fn build_live_pair_forest_withdrawal_plan_v2(
     let (input, nullifier) = input_witness(snapshot, source, input_note, nullifier_key)?;
     let change = output_note(change_note)?;
     let public = PoolV1WithdrawalPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: snapshot.master.address,
         deployment_domain: snapshot.master.value.identity.deployment_domain,
         anchor_sequence: snapshot.checkpoint.value.checkpoint_sequence,

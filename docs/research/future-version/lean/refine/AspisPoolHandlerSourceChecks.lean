@@ -11,39 +11,27 @@ theorem prepare_layout_call {R : Type}
     (rent : solana_rent.Rent) (runtime runtimeOut : R)
     (layout : pair_forest.PairForestSpendLayoutV1)
     (marker : nullifier.PlannedPairForestNullifierMarkerV1)
-    (plan : Option vault.LegacyWithdrawalTransferPlanV1) (created : Option Usize)
+    (plan feePlan : Option pair_forest.TerminalWithdrawalPlanV1) (created : Option Usize)
     (h : pair_forest.prepare_terminal_marker_v1 inst program accounts inputs rent runtime =
-      .ok (.Ok (layout,marker,plan,created),runtimeOut)) :
-    pair_forest.plan_pair_forest_spend_layout_v1 program accounts inputs.lane
-      inputs.withdrawal inputs.hints = .ok (.Ok layout) := by
+      .ok (.Ok (layout,marker,plan,feePlan,created),runtimeOut)) :
+    ∃ is_native,
+      vault.is_native_sol_identity_v1 inputs.master.identity = .ok is_native ∧
+      pair_forest.plan_pair_forest_spend_layout_v1 program accounts inputs.lane
+        inputs.withdrawal inputs.has_fee is_native inputs.hints = .ok (.Ok layout) := by
   unfold pair_forest.prepare_terminal_marker_v1 at h
-  obtain ⟨master,hm,h⟩ := bind_ok_inv _ _ _ h
-  pool_try
-  pool_take
-  pool_take
-  pool_try
-  pool_take
-  pool_take
-  pool_take
-  pool_take
-  pool_try
-  obtain ⟨res,hplan,h⟩ := bind_ok_inv _ _ _ h
-  cases res with
-  | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-  | Ok planned =>
-    simp only [core.result.Result.Insts.CoreOpsTry.branch,Aeneas.Std.lift,bind_ok] at h
-    obtain ⟨⟨made,runtime1⟩,hmake,h⟩ := bind_ok_inv _ _ _ h
-    dsimp only [Aeneas.Std.uncurry] at h
-    cases made with
-    | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
+  simp only [core.convert.FromSame, bind_ok] at h
+  layout_steps h
+  all_goals
+    first
+    | (have he := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective h))
+       cases he
+       exact ⟨_, by assumption, by assumption⟩)
+    | (simp only [bind_ok, Result.ok.injEq, Prod.mk.injEq, reduceCtorEq, false_and,
+        core.convert.FromSame,
         core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-    | Ok ready =>
-      rcases ready with ⟨ready,createdLen⟩
-      simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
-      have he := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective h))
-      cases he
-      assumption
+       obtain ⟨h1,-⟩ := h; subst h1
+       have hb := ‹Aeneas.Std.bind _ (fun v => Result.ok (core.result.Result.Err v)) = _›
+       simp only [bind_ok, Result.ok.injEq, reduceCtorEq] at hb)
 
 /-- Retain the page index and page planner equation as well as every write
 check. These are needed to derive disjointness from the source layout. -/

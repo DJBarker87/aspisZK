@@ -42,8 +42,8 @@ def FeeLayer1Conclusion30 (pool token : solana_pubkey.Pubkey) (a : Fin 19 → so
     TransferChecked10 token (a 12).key (a 11).key (a 13).key (a 14).key plan.amount plan.decimals = .ok plan.instruction ∧
     instructionOp3 (plan.instruction,[pool]) = some (.transfer (a 12).key (a 13).key plan.amount.val) ∧
     pair_forest.terminal_fee_v1 inputs.request = .ok (fee,payoutBytes) ∧ 0 < fee.val ∧
-    pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master inputs.request 11#usize inputs.hints true =
-      .ok (.Ok raw) ∧ FeeAdjusted27 (some plan) raw (some fplan) ∧
+    pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master inputs.request 11#usize inputs.hints true false rent =
+      .ok (.Ok (.Spl raw)) ∧ FeeAdjusted27 (some plan) raw (some fplan) ∧
     fplan.instruction.program_id = token ∧ fplan.vault = (a 12).key ∧ fplan.mint = (a 11).key ∧
     fplan.destination = (a 16).key ∧ fplan.authority = (a 14).key ∧
     (∃ unit : U64, vault.value_unit_from_decimals fplan.decimals = .ok (.Ok unit) ∧ fplan.amount.val = fee.val * unit.val) ∧ 0 < fplan.amount.val ∧

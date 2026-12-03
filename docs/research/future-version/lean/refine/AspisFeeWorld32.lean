@@ -117,9 +117,9 @@ theorem source_sites_unique32 (pool : solana_pubkey.Pubkey)
   subst k
   have mn : m = n := congrArg (fun t => t.2.1) values
   subst n
-  have pq : p = q := Option.some.inj (congrArg (fun t => t.2.2.1) values)
+  have pq : p = q := pair_forest.TerminalWithdrawalPlanV1.Spl.inj (Option.some.inj (congrArg (fun t => t.2.2.1) values))
   subst q
-  have fg : f = g := Option.some.inj (congrArg (fun t => t.2.2.2.1) values)
+  have fg : f = g := pair_forest.TerminalWithdrawalPlanV1.Spl.inj (Option.some.inj (congrArg (fun t => t.2.2.2.1) values))
   subst g
   have de := core.result.Result.Ok.inj (Result.ok_injective (one.2.2.2.1.symm.trans two.2.2.2.1))
   subst e

@@ -111,7 +111,7 @@ theorem genesis_whole_and_consistent28
     cells_at28 a images handlesA,returned,?_⟩
   intro carried cloneRow obs
   obtain ⟨obsLoad,obsSelect,obsPrepare,obsPlan,obsSettle,obsWrite,lengths,emptyTable,balances,heightSdk,topSdk,
-    systemId,nativeId⟩ := obs
+    systemId,nativeId,notNative⟩ := obs
   have loadOk := load (g 0) (g 1) (r 0) (r 1) obsLoad
   have owner1 : (a 1).owner = pool := by simp [a,Accounts28]
   have owner2 : (a 2).owner = pool := by simp [a,Accounts28]
@@ -131,7 +131,7 @@ theorem genesis_whole_and_consistent28
   have tokenBinding : inputs.master.identity.token_program = bytes 2 := by rw [masterValue]; rfl
   have planOk := plan_relative28' pool token loader system nativeLoader vaultAuthority raw (bytes 0) (bytes 3)
     (bytes 2) (bytes 4) (bytes 5) vaultBump authorityBump base (fun i => g (TokenIndex28 i))
-    (fun i => r (TokenIndex28 i)) inputs fixed distinct tokenKey amount mintBinding tokenBinding masterBytes obsPlan
+    (fun i => r (TokenIndex28 i)) inputs fixed distinct tokenKey amount mintBinding tokenBinding masterBytes rent obsPlan
   obtain ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩ := obsPlan
   have settleOk := settle_relative28' pool token loader system nativeLoader vaultAuthority raw distinct tokenKey fixed
     cells lamports base runtime (bytes 3) (bytes 4) (bytes 5) mctor sctor vctor tokenId
@@ -143,7 +143,7 @@ theorem genesis_whole_and_consistent28
   have writeOk := write_genesis_zeroed28 a inputs pageBump prefixBytes (g 1) (g 2) (r 1) (r 2) laneImage
     (AspisRefine.PoolHash3.zeroBytes3 8256#usize) wLaneBorrow wLaneRead wPageBorrow wPageRead prefixOk wLane wPage
   have handlerOk := handler_genesis28 solana pool a OneData10 rent runtime runtime inputs pageBump
-    (Plan14 token (View8 a)) loadOk selectOk planOk prepareOk settleOk writeOk
+    (Plan14 token (View8 a)) loadOk notNative selectOk planOk prepareOk settleOk writeOk
   have hs : Settle26 (layout26 .genesis) a = SettlementSlice10 (View8 a) := settle28_eq a
   have copySdk : account_write.invoke_copy_two_v1 (Plan14 token (View8 a)).instruction
       (Settle26 (layout26 .genesis) a) 0#usize 2#usize = .ok (.Ok
@@ -152,7 +152,7 @@ theorem genesis_whole_and_consistent28
     rw [hs]; exact obsSettle.2.2.2.2.2
   have ours : SourceSites26 pool .genesis a OneData10 inputs .ProgramOwnedZeroed pageBump
       (Plan14 token (View8 a)) (Array.to_slice prefixBytes) :=
-    ⟨loadOk,selectOk,planOk,prefixBytes,prefixOk,rfl⟩
+    ⟨loadOk,selectOk,⟨rent,planOk⟩,prefixBytes,prefixOk,rfl⟩
   have ante := genesis_antecedent28 pool token system a distinct cells lamports base rest
     (Head14 (bytes 3) (bytes 4)) (Head14 (bytes 3) (bytes 5)) laneImage inputs.next_lane_image prefixBytes inputs
     pageBump fixed programsDifferent systemTokenRow systemId owner1 owner2 owner6 carried cloneRow

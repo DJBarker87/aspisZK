@@ -235,6 +235,9 @@ fn public_bytes_match_independent_p1_fixture() {
     };
     let digest = |n| core::array::from_fn(|i| M31(n + i as u32));
     let public = PoolV1PrivateTransferPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: [0; 32],
         deployment_domain: [0; 32],
         anchor_sequence: 0,

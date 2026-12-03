@@ -67,6 +67,16 @@ custom-heap = []
 # compute, so compute is never read from this build. Never part of a release feature list.
 pool-heap-measure-audit = ["custom-heap"]
 
+# TEST-ONLY control variants (relayer stage 6). Each removes exactly one Pool-side account check so that the
+# account-substitution fuzzer can be shown to find an accepted mutant against it. They are never part of
+# `default`, of any release feature list or of any deployable build; the default build is byte-identical
+# without them (stage-6 record). Do not enable them anywhere except the stage-6 fuzz control builds.
+test-weaken-payout-key = []
+test-weaken-destination-key = []
+test-weaken-marker-address = []
+test-weaken-carrier-position = []
+test-weaken-checkpoint-pda = []
+
 [dependencies]
 aspis-core.workspace = true
 aspis-statement = { workspace = true, features = ["pool-v1-kernel"] }

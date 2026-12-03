@@ -1295,8 +1295,10 @@ mod tests {
         let mut verifier_data = [];
         let mut proof_data = [];
         let mut mint_data = mint_image(2_000);
-        let mut vault_data = token_image(mint, vault_authority, 1_000);
-        let mut destination_data = token_image(mint, destination_authority, 100);
+        // pool-sol-unit: the mint has 6 decimals, so the unit is 1,000 base units; the vault holds 1,000 units and
+        // the destination 100 units (before: 1,000 and 100 base units at unit 1).
+        let mut vault_data = token_image(mint, vault_authority, 1_000_000);
+        let mut destination_data = token_image(mint, destination_authority, 100_000);
         let mut authority_data = [];
         let mut token_program_data = [];
         let mut pool_lamports = 1u64;

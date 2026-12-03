@@ -5,6 +5,12 @@
 mod probe;
 pub use probe::r1p::{p_r1_check, p_r1_columns_audit, p_r1_core, R1CheckTimes, R1PublicChallenges};
 
+/// The live free-cell predicate used to construct public-check source columns.
+/// Coordinates must be within the sixteen-column, 1024-row witness trace.
+pub fn p_r1_free_cell(column: usize, row: usize) -> bool {
+    probe::eligible(column, row)
+}
+
 /// pv-rw-d tests: the pure core's verdict with a panic read as a rejection
 /// (Lean: `fail`), the core called directly (no shell, no quiet hook).
 #[cfg(test)]

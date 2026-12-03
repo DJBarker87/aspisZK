@@ -27,21 +27,21 @@ open AspisRefine.BorrowFix13 AspisRefine.BorrowFix14
 
 /-- A finite read table, deliberately independent of any SDK-success Obs.
 It covers every role and permits repeated indices with identical results. -/
-def Cells18 (a : Fin 17 → solana_account_info.AccountInfo) (images : Fin 17 → Slice U8) : PoolCellBytes :=
+def Cells18 (a : Fin 18 → solana_account_info.AccountInfo) (images : Fin 18 → Slice U8) : PoolCellBytes :=
   fun cell => if h : ∃ i, (a i).data = cell then images (Classical.choose h) else Slice.from [] (by simp)
 
-theorem cells_at18 (a : Fin 17 → solana_account_info.AccountInfo) (images : Fin 17 → Slice U8)
-    (distinct : Function.Injective (fun i => (a i).data)) (i : Fin 17) :
+theorem cells_at18 (a : Fin 18 → solana_account_info.AccountInfo) (images : Fin 18 → Slice U8)
+    (distinct : Function.Injective (fun i => (a i).data)) (i : Fin 18) :
     Cells18 a images (a i).data = images i := by
   unfold Cells18
   split
   next h => rw [distinct (Classical.choose_spec h)]
   next h => exact False.elim (h ⟨i,rfl⟩)
 
-theorem finite_read_tables18 (a : Fin 17 → solana_account_info.AccountInfo)
-    (images : Fin 17 → Slice U8) (g : Fin 17 → Guard14) (r : Fin 17 → Release14)
-    (back : Fin 17 → solana_account_info.AccountInfo → Unit)
-    (sites : List (Fin 17))
+theorem finite_read_tables18 (a : Fin 18 → solana_account_info.AccountInfo)
+    (images : Fin 18 → Slice U8) (g : Fin 18 → Guard14) (r : Fin 18 → Release14)
+    (back : Fin 18 → solana_account_info.AccountInfo → Unit)
+    (sites : List (Fin 18))
     (keys : Function.Injective (fun i => (a i).key))
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (a i).data)) :
     Functional13 (Assignments14 sites a (fun i => Result.ok
@@ -58,7 +58,7 @@ theorem finite_read_tables18 (a : Fin 17 → solana_account_info.AccountInfo)
 /-- Positive load necessarily reaches the retained-checkpoint SDK boundary.
 This does not assume that boundary succeeds in a constructed execution. -/
 theorem withdraw_load_requires_checkpoint18 (pool : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (data : Slice U8) (inputs : pair_forest.TerminalInputsV1)
+    (a : Fin 18 → solana_account_info.AccountInfo) (data : Slice U8) (inputs : pair_forest.TerminalInputsV1)
     (success : pair_forest.load_terminal_inputs_v1 pool (Entry18 a) data = .ok (.Ok inputs)) :
     ∃ c : Checkpoint18, CheckpointBoundary18 pool a c := by
   have at0 : Slice.index_usize (Entry18 a) 0#usize = .ok (a 0) := by simp [Entry18,Slice.index_usize]
@@ -69,7 +69,7 @@ theorem withdraw_load_requires_checkpoint18 (pool : solana_pubkey.Pubkey)
   all_goals exact ⟨_,by assumption⟩
 
 theorem checkpoint_requires_read18 (pool : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (c : Checkpoint18)
+    (a : Fin 18 → solana_account_info.AccountInfo) (c : Checkpoint18)
     (success : CheckpointBoundary18 pool a c) :
     ∃ (g : Guard14) (r : Release14) (bytes : Slice U8),
       solana_account_info.AccountInfo.try_borrow_data (a 1) = .ok (.Ok g,r) ∧
@@ -87,7 +87,7 @@ theorem checkpoint_requires_read18 (pool : solana_pubkey.Pubkey)
 /-- Sufficient stage list for the exact missing handler-success equation.
 These are local precursor hypotheses, not an adopted contract or satisfier. -/
 theorem handler_from_stages18
-    (pool : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_info.AccountInfo)
+    (pool : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (inputs : pair_forest.TerminalInputsV1) (header : history.RootPageHeaderV1)
@@ -95,11 +95,11 @@ theorem handler_from_stages18
     (verified : pair_forest.TerminalVerifiedV1)
     (load : pair_forest.load_terminal_inputs_v1 pool (Entry18 a) data = .ok (.Ok inputs))
     (prepare : pair_forest.prepare_terminal_marker_v1 solana pool (Entry18 a) inputs rent runtime =
-      .ok (.Ok (Layout18 header,marker,some plan,none),runtime))
+      .ok (.Ok (Layout18 header,marker,some (.Spl plan),none,none),runtime))
     (verify : pair_forest.verify_terminal_v1
       pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1
       pool (Entry18 a) inputs (Layout18 header) slot () = .ok (.Ok verified,()))
-    (settle : pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize (some plan) =
+    (settle : pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize (some (.Spl plan)) =
       .ok (.Ok (),runtimeOut))
     (writes : pair_forest.write_terminal_accounts_v1 (Entry18 a) (Layout18 header) inputs.lane verified
       marker.encoded_marker none = .ok (.Ok ()))

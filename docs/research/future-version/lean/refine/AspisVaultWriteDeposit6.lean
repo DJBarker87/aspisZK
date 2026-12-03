@@ -80,12 +80,12 @@ theorem deposit_source_facts {R : Type}
     have laneEq := Result.ok_injective (laneIndex.symm.trans hla)
     have laneOwned : la.owner = program := by rw [← laneEq]; exact laneOwner
     obtain ⟨pageInput,pageIndex,pageOwner⟩ := deposit_page_input_owner eqRow program system accounts
-      _ _ loadedInputs.lane loadedInputs.append.root_sequence selectedMode _ _ systemId (by assumption) (by assumption)
+      _ _ loadedInputs.lane loadedInputs.append.root_sequence _ selectedMode _ _ systemId (by assumption) (by assumption)
     unfold prepare_deposit_writable_page_v1Trace settle_deposit_transfer_v1Trace at *
     obtain ⟨pre,prepareSource,preEq⟩ := collect_inv _ Entry.pool [] _ _ _ (by assumption)
     obtain ⟨post,settleSource,postEq⟩ := collect_inv _ Entry.pool _ initialWrites _ _ (by assumption)
-    have preparedIndex := prepared_deposit_page_index (logged inst) program accounts _ _ selectedMode rent
-      _ _ writtenIndex createdLength prepareSource
+    have preparedIndex := prepared_deposit_page_index (logged inst) program accounts _ _ selectedMode _ _ rent
+      _ _ writtenIndex createdLength _ prepareSource
     have selected : pi = selected_deposit_page selectedMode :=
       (deposit_page_write_index selectedMode writtenIndex la.key loadedInputs pi pw pe hpage).trans preparedIndex
     have pageIndex' : Slice.index_usize accounts pi = .ok pageInput := by rw [selected]; exact pageIndex

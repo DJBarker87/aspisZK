@@ -32,9 +32,9 @@ check. Index arithmetic is source derived and width generic. -/
 theorem spend_layout_checks
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (lane : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)
-    (withdrawal : Bool) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (withdrawal hasFee is_native : Bool) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
     (layout : pair_forest.PairForestSpendLayoutV1)
-    (h : pair_forest.plan_pair_forest_spend_layout_v1 program accounts lane withdrawal hints =
+    (h : pair_forest.plan_pair_forest_spend_layout_v1 program accounts lane withdrawal hasFee is_native hints =
       .ok (.Ok layout)) :
     processor.require_unique_accounts accounts = .ok (.Ok ()) ∧
     (layout.marker_index.val = 4 ∨ layout.marker_index.val = 5) ∧

@@ -17,12 +17,15 @@ pub mod delivery;
 pub mod deposit;
 pub mod keeper;
 pub mod ledger;
+pub mod native;
 pub mod notes;
 pub mod session;
+pub mod relayer;
 pub mod spend;
 pub mod submission;
 pub mod transaction_v1;
 pub mod terminal;
+pub mod units;
 pub mod upload;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +46,8 @@ pub enum Error {
     SessionAllowance,
     OutputLaneUnprovisioned,
     UnsupportedPinnedBroadcast,
+    /// The sealed ciphertexts of a prepared spend were already used by an earlier prover call.
+    DeliveryConsumed,
 }
 
 /// The only production randomness implementation. The generic sampler is

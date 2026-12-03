@@ -39,12 +39,13 @@ theorem identity_settlement_physical_paid
       planningAccounts destination amount (some (hints master.key)) = .ok (.Ok p))
     (hs : pair_forest.settle_terminal_withdrawal_v1
       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
-      runtime accounts master start (some p) = .ok (.Ok (),runtimeOut)) :
+      runtime accounts master start (some (.Spl p)) = .ok (.Ok (),runtimeOut)) :
+    ∃ unit : U64, vault.value_unit_from_decimals p.decimals = .ok (.Ok unit) ∧
     ∃ (infos : Array solana_account_info.AccountInfo 5#usize)
       (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1),
       execute p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) ∧
       AspisPayout.step (fixedPoolIds program identity hints)
-        (identityWithdrawalRequest program master.key destination identity hints amount)
+        (identityWithdrawalRequest program master.key destination identity hints amount unit.val)
         (payoutPlan p).keys (physicalWorld before)
         (fun _ => physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) id =
         some (physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) ∧
@@ -52,10 +53,10 @@ theorem identity_settlement_physical_paid
         (fun _ => physicalWorld (post p.instruction (Array.to_slice infos) seeds before))
         (physicalWorld before) ∧
       AspisPayout.Paid (fixedPoolIds program identity hints)
-        (identityWithdrawalRequest program master.key destination identity hints amount)
+        (identityWithdrawalRequest program master.key destination identity hints amount unit.val)
         (payoutPlan p).keys (physicalWorld before)
         (physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) := by
-  obtain ⟨infos,seeds,v,d,hcall,hstep⟩ := identity_settlement_step findCreate eqContract okAnd
+  obtain ⟨unit,hunit,infos,seeds,v,d,hcall,hstep⟩ := identity_settlement_step findCreate eqContract okAnd
     (fun key => (before key).copied_data.deref) borrow execute (physicalPostData post before)
     boundary visibility clone program destination identity hints planningAccounts accounts master amount
     start p runtime runtimeOut hp hs
@@ -75,7 +76,7 @@ theorem identity_settlement_physical_paid
       · exact hd h
     exact (cpi_physical_frame execute post frame p.instruction (Array.to_slice infos) seeds
       0#usize 2#usize v d before hcall key hn).2
-  refine ⟨infos,seeds,v,d,hcall,hstep,rowB,?_⟩
+  refine ⟨unit,hunit,infos,seeds,v,d,hcall,hstep,rowB,?_⟩
   exact AspisPayout.step_paid _ _ _ _ _ _ id ⟨rfl,rfl⟩ rowB hstep
 
 #print axioms identity_settlement_physical_paid

@@ -40,10 +40,11 @@ theorem marker_log {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
 /-- Exact settlement suffix or the absent-plan branch. This definition is a
 conclusion proved from evaluation, never a runtime contract or input premise. -/
 def SettlementLog {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
-    (initial final : R × List (CallRecord R)) (plan : Option vault.LegacyWithdrawalTransferPlanV1) : Prop :=
+    (initial final : R × List (CallRecord R)) (plan : Option pair_forest.TerminalWithdrawalPlanV1) : Prop :=
   match plan with
   | none => final = initial
-  | some p => ∃ (infos : Array solana_account_info.AccountInfo 5#usize) (poolBytes : Slice U8)
+  | some (.Native _) => final = initial
+  | some (.Spl p) => ∃ (infos : Array solana_account_info.AccountInfo 5#usize) (poolBytes : Slice U8)
       (v d : account_write.AccountCopyV1),
       inst.invoke_signed_copy_two_v1 initial.1 p.instruction (Array.to_slice infos)
         (terminalSettlementSeeds poolBytes p) 0#usize 2#usize = .ok (.Ok (v,d),final.1) ∧
@@ -53,7 +54,7 @@ def SettlementLog {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
 theorem settlement_log_split {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (initial final : R × List (CallRecord R)) (accounts : Slice solana_account_info.AccountInfo)
     (master : solana_account_info.AccountInfo) (start : Usize)
-    (plan : Option vault.LegacyWithdrawalTransferPlanV1)
+    (plan : Option pair_forest.TerminalWithdrawalPlanV1)
     (h : pair_forest.settle_terminal_withdrawal_v1 (logged inst) initial accounts master start plan =
       .ok (.Ok (),final)) : SettlementLog inst initial final plan := by
   rcases initial with ⟨r,l⟩
@@ -62,39 +63,65 @@ theorem settlement_log_split {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   | none =>
     rw [settlement_none] at h
     exact (congrArg Prod.snd (Result.ok_injective h)).symm
-  | some p => exact settlement_log inst r s l o accounts master start p h
+  | some tp =>
+    cases tp with
+    | Spl p => exact settlement_log inst r s l o accounts master start p h
+    | Native p => exact settlement_native_log inst r s l o accounts master start p h
+
+/-- The fee stage has the same exact log shape as the withdrawal settlement:
+no record without a fee plan or for a native fee, otherwise one signed two-copy invocation. -/
+theorem fee_log_split {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (initial final : R × List (CallRecord R)) (accounts : Slice solana_account_info.AccountInfo)
+    (master : solana_account_info.AccountInfo) (start : Usize) (withdrawal : Bool)
+    (feePlan : Option pair_forest.TerminalWithdrawalPlanV1)
+    (h : (match feePlan with
+       | none => initial = final
+       | some p => pair_forest.settle_terminal_fee_v1 (logged inst) initial accounts master
+           start withdrawal p = .ok (.Ok (),final))) : SettlementLog inst initial final feePlan := by
+  rcases initial with ⟨r,l⟩
+  rcases final with ⟨s,o⟩
+  cases feePlan with
+  | none => exact h.symm
+  | some tp =>
+    cases tp with
+    | Spl p => exact fee_settlement_log inst r s l o accounts master start withdrawal p h
+    | Native p => exact fee_settlement_native_log inst r s l o accounts master start withdrawal p h
 
 /-- The returned public-handler log consists exactly of its marker-creation
-records followed by its optional settlement record. Host verification is a
-separate interface and contributes no PoolCpiRuntimeV1 record. -/
+records followed by its optional withdrawal settlement record and its optional
+fee settlement record. Host verification is a separate interface and
+contributes no PoolCpiRuntimeV1 record. -/
 theorem terminal_log_exact {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent) (r s : R) (out : List (CallRecord R))
     (h : pair_forest.process_pair_forest_terminal_v1 (logged inst) program accounts data slot rent
       (r,[]) = .ok (.Ok (),(s,out))) :
-    ∃ inputs layout ready plan created middle master marker payer system planned,
+    ∃ inputs layout ready plan feePlan created middle middle2 master marker payer system planned,
       pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) ∧
       pair_forest.prepare_terminal_marker_v1 (logged inst) program accounts inputs rent (r,[]) =
-        .ok (.Ok (layout,ready,plan,created),middle) ∧
+        .ok (.Ok (layout,ready,plan,feePlan,created),middle) ∧
       processor.create_pair_forest_nullifier_marker_if_needed_v1 (logged inst) (r,[]) program
         master (terminalMarkerSeeds inputs) marker payer system planned rent =
           .ok (.Ok (ready,created),middle) ∧
       MarkerLog inst program master (terminalMarkerSeeds inputs) marker payer system rent
         (r,[]) middle created ∧
-      SettlementLog inst middle (s,out) plan := by
+      SettlementLog inst middle middle2 plan ∧
+      SettlementLog inst middle2 (s,out) feePlan := by
   obtain ⟨hostOut,hh⟩ := terminal_process_call (logged inst) program accounts data slot rent (r,[]) (s,out) h
-  obtain ⟨inputs,layout,ready,plan,created,middle,host1,verified,master,image,
-    hload,hprep,hverify,hmaster,hsettle,himage,hwrite⟩ :=
+  obtain ⟨inputs,layout,ready,plan,feePlan,created,middle,middle2,host1,verified,master,image,
+    hload,hprep,hverify,hmaster,hsettle,hfee,himage,hwrite⟩ :=
       handler_runtime_stages (logged inst) _ program accounts data slot rent (r,[]) (s,out) () hostOut hh
-  obtain ⟨creationMaster,marker,payer,system,planned,hm,hmarker,hpayer,hsystem,hplan,hcreate⟩ :=
-    prepare_terminal_creation_exact (logged inst) program accounts inputs rent (r,[]) middle layout ready plan created hprep
+  obtain ⟨creationMaster,_,marker,payer,system,planned,hm,_,hmarker,hpayer,hsystem,hplan,hcreate⟩ :=
+    prepare_terminal_creation_exact (logged inst) program accounts inputs rent (r,[]) middle layout ready plan feePlan created hprep
   obtain ⟨_,hml⟩ := marker_log inst clone program creationMaster (terminalMarkerSeeds inputs)
     marker payer system planned ready rent (r,[]) middle created hcreate
-  exact ⟨inputs,layout,ready,plan,created,middle,creationMaster,marker,payer,system,planned,
-    hload,hprep,hcreate,hml,settlement_log_split inst middle (s,out) accounts master layout.token_start plan hsettle⟩
+  exact ⟨inputs,layout,ready,plan,feePlan,created,middle,middle2,creationMaster,marker,payer,system,planned,
+    hload,hprep,hcreate,hml,settlement_log_split inst middle middle2 accounts master layout.token_start plan hsettle,
+    fee_log_split inst middle2 (s,out) accounts master layout.token_start inputs.withdrawal feePlan hfee⟩
 
 #print axioms marker_log
 #print axioms settlement_log_split
+#print axioms fee_log_split
 #print axioms terminal_log_exact
 end AspisRefine.Pool.Logged28

@@ -12,7 +12,8 @@
 //! unchanged. If the borrow fails, the borrow error is returned unchanged and nothing is changed. Since round 2d each
 //! handler checks `start <= end`, `end - start == bytes.len()` and `end <=` the data length (`write_range_fits_v1`)
 //! for all its writes before its first write, with an error return otherwise: the contract is total, no call relies
-//! on a panic here. The Pool moves lamports only through System and Token invocations; it has no lamports write.
+//! on a panic here. For SPL token pools the Pool moves tokens only through Token invocations; for the native-SOL
+//! pool the Pool debits its own native-vault PDA through `transfer_lamports_v1` below (also opaque by name).
 
 use solana_program::{account_info::AccountInfo, entrypoint::ProgramResult, instruction::Instruction, program, program_error::ProgramError, pubkey::Pubkey};
 
@@ -23,6 +24,40 @@ pub(crate) fn write_account_data_v1(account: &AccountInfo<'_>, start: usize, end
         Err(err) => return Err(err),
     };
     data[start..end].copy_from_slice(bytes);
+    Ok(())
+}
+
+/// Direct lamport transfer from a program-owned account to a recipient account (native-SOL vault settlement).
+///
+/// Contract: the caller has already checked that `from` is owned by this program, both accounts are writable,
+/// non-executable and distinct, `from.lamports() >= amount`, `from.lamports() - amount >= rent_min`, and
+/// `to.lamports() + amount` does not overflow `u64`. After `transfer_lamports_v1(from, to, amount)` returns `Ok(())`,
+/// `from`'s lamports decreased by `amount` and `to`'s lamports increased by `amount`; every other field of both
+/// accounts and every other account are unchanged.
+#[inline(always)]
+pub(crate) fn transfer_lamports_v1(
+    from: &AccountInfo<'_>,
+    to: &AccountInfo<'_>,
+    amount: u64,
+) -> ProgramResult {
+    let mut from_lamports = match from.try_borrow_mut_lamports() {
+        Ok(lamports) => lamports,
+        Err(err) => return Err(err),
+    };
+    let mut to_lamports = match to.try_borrow_mut_lamports() {
+        Ok(lamports) => lamports,
+        Err(err) => return Err(err),
+    };
+    let next_from = match (**from_lamports).checked_sub(amount) {
+        Some(value) => value,
+        None => return Err(crate::error::PoolV1ProgramError::InsufficientVaultFunds.into()),
+    };
+    let next_to = match (**to_lamports).checked_add(amount) {
+        Some(value) => value,
+        None => return Err(crate::error::PoolV1ProgramError::ArithmeticOverflow.into()),
+    };
+    **from_lamports = next_from;
+    **to_lamports = next_to;
     Ok(())
 }
 

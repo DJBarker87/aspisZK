@@ -849,3 +849,80 @@ fn pin3_query_exhaustion_retries() {
     assert_eq!(query_error(Error::Transcript), Error::Rejected);
     assert_eq!(query_error(Error::Allocation), Error::Allocation);
 }
+
+/// One deterministic fixture measurement per process; output files stay in the lane.
+#[cfg(feature="quick-check")]
+#[test]
+#[ignore]
+fn quick_prover_fixture_measurement() {
+    use alloc::format;
+    use std::time::Instant;
+    let seed: u8 = std::env::var("QUICK_SEED").unwrap().parse().unwrap();
+    let mode = std::env::var("QUICK_MODE").unwrap();
+    let dir = std::env::var("QUICK_OUTPUT").unwrap();
+    let fixture = r0_fixture::prepare(false);
+    let public = fixture.public().public_bytes().unwrap();
+    let mut provider = |attempt: usize| {
+        let seed = HOST_HASH(&[b"quick-prover-fixture-seed", &[seed], &(attempt as u64).to_le_bytes()]);
+        let secret = |domain: &[u8]| fixture_secret(HOST_HASH,domain,&seed,&public,Variant::S2).unwrap();
+        Ok(StateOnlyAttemptSecrets::deterministic_spend_fixture(
+            secret(b"UNPROVED:R1:fixture-mask-nonce"),
+            secret(b"UNPROVED:R1:fixture-field-entropy"),
+            secret(b"UNPROVED:R1:fixture-leaf-seed")))
+    };
+    let mut store = InMemoryStateOnlyMaskNonceStore::default();
+    test_hooks::clear();
+    let now = Instant::now();
+    let out = if mode == "standard" {
+        prove_masked_retrying_from_timed_with_digest(fixture.public(),&fixture.compiled,Variant::S2,HostSha256,&mut store,&mut provider,&mut CoreCheck)
+    } else {
+        assert_eq!(mode,"quick");
+        prove_masked_retrying_from_timed_with_digest(fixture.public(),&fixture.compiled,Variant::S2,HostSha256,&mut store,&mut provider,&mut NonDegenerateCheck)
+    }.expect("proof attempt");
+    let proving = now.elapsed().as_secs_f64();
+    let path = std::path::Path::new(&dir).join(format!("standard-{seed}.proof"));
+    if mode == "standard" { std::fs::write(path, &out.proof).unwrap(); }
+    else {
+        if seed <= 5 { assert_eq!(out.proof, std::fs::read(path).unwrap(), "proof bytes differ for seed {seed}"); }
+        let now = Instant::now();
+        crate::dense::verify(fixture.public(), &out.proof, HOST_HASH).expect("dense verifier");
+        std::println!("QUICK_VERIFY seed={seed} accepted=true seconds={:.6}", now.elapsed().as_secs_f64());
+    }
+    std::println!("QUICK_PROOF mode={mode} seed={seed} attempts={} seconds={proving:.6} bytes={}", out.attempts, out.proof.len());
+}
+
+/// Privacy requirement: the ciphertext digest is part of the statement, so it cannot vary with the
+/// internal attempt index. Eight forced attempts of one call absorb byte-identical public bytes, and
+/// the statement's delivery digest is the final 32 of them; a published proof verifies against that
+/// statement and no other digest.
+#[test]
+fn delivery_digest_is_identical_across_internal_attempts_of_one_call() {
+    for withdrawal in [false,true] {
+        let digest=[0xd7u8;32];
+        let fixture=r0_fixture::prepare_with_delivery(withdrawal,37,digest);
+        let ledger_dir=fresh_ledger("delivery");
+        let mut ledger=DurableStateOnlyMaskNonceStore::open(&ledger_dir).unwrap();
+        test_hooks::force(&[false,false,false,false,false,false,false,true]);
+        let out=prove_masked_retrying(fixture.public(),&fixture.compiled,Variant::S2,HOST_HASH,&mut ledger).expect("eighth attempt accepted");
+        let publics=test_hooks::publics();
+        test_hooks::clear();
+        assert_eq!(out.attempts,8);
+        assert_eq!(publics.len(),8,"one public serialization per attempt");
+        assert!(publics.iter().all(|p|p==&publics[0]),"public bytes differ between attempts");
+        let n=publics[0].len();
+        assert_eq!(&publics[0][n-40..n-8],&digest,"the delivery digest precedes the final anchor_sequence field");
+        assert_eq!(&publics[0][n-76..n-72],&37u32.to_le_bytes());
+        let anchor=match &fixture.statement {
+            aspis_statement::pool_v1::PoolV1PairForestTerminalStatementV1::PrivateTransfer{public,..}=>public.anchor_sequence,
+            aspis_statement::pool_v1::PoolV1PairForestTerminalStatementV1::Withdrawal{public,..}=>public.anchor_sequence,
+        };
+        assert_eq!(&publics[0][n-8..],&anchor.to_le_bytes(),"anchor_sequence is the last public field");
+        drop(ledger);
+        verify_all(&fixture,&out.proof);
+        // The same proof does not verify under any other delivery digest.
+        let other=r0_fixture::prepare_with_delivery(withdrawal,37,[0xd8u8;32]);
+        let other_public=statement_bytes(&other);
+        assert!(crate::verifier::tx1(other.public(),&other_public,&out.proof,crate::verifier::SPLIT,LegacyHashFn(HOST_HASH),None).and_then(|c|crate::verifier::tx2(&other_public,&out.proof,&c,LegacyHashFn(HOST_HASH),None)).is_err(),"proof accepted under a different digest");
+        let _=std::fs::remove_dir_all(&ledger_dir);
+    }
+}

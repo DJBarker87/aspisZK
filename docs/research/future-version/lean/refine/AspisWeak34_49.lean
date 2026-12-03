@@ -44,9 +44,9 @@ theorem stages34w
       (prefixBytes : Array U8 96#usize) (laneLen pageLen : Usize),
       pair_forest.load_deposit_inputs_v1 pool (Entry30 a) data = .ok (.Ok inputs) ∧
       pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshRollover .ProgramOwnedZeroed next bump,4#usize,11#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize = .ok (.Ok plan) ∧
+      (∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false r = .ok (.Ok (.Spl plan))) ∧
       history.new_root_page_prefix_one_v1 (a 1).key next inputs.append.root_sequence inputs.append.root =
         .ok prefixBytes ∧
       pair_forest.account_data_len_v1 (a 1) = .ok (.Ok laneLen) ∧
@@ -72,18 +72,20 @@ theorem stages34w
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,settled,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,plan1,idx,len,upd,runtime1,loaded,notNative,selected,planned,prepared,settled,written⟩ :=
     handler_decompose30 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count30 pool a inputs start count plan planned
+  have countEq := plan_count30 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨next,bump,hm,hs⟩ := select_eleven34 fixed.1 pool a ownerInfo inputs.lane
-    inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,hl,-⟩ := prepare_zeroed_inv34 solana pool a next bump rent runtime runtime1 idx len prepared
+  obtain ⟨next,bump,hm,hs,hn⟩ := select_eleven34 fixed.1 pool a ownerInfo inputs.lane
+    inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨p,hp⟩ := plan_spl30 pool a inputs rent plan planned
+  subst hp
+  obtain ⟨hi,hl,-⟩ := prepare_zeroed_inv34 solana pool a next bump false 4#usize rent runtime runtime1 idx len upd prepared
   subst hi hl
   obtain ⟨prefixBytes,laneLen,pageLen,prefixOk,laneRead,pageRead,laneFit,pageFit,laneWrite,pageWrite⟩ :=
     write_zeroed_inv34 a inputs next bump written
-  exact ⟨inputs,next,bump,plan,prefixBytes,laneLen,pageLen,loaded,selected,planned,prefixOk,laneRead,pageRead,
+  exact ⟨inputs,next,bump,p,prefixBytes,laneLen,pageLen,loaded,selected,⟨rent,planned⟩,prefixOk,laneRead,pageRead,
     laneFit,pageFit,laneWrite,pageWrite⟩
 
 theorem shape34w

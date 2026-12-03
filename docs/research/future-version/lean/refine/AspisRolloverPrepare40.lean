@@ -181,7 +181,7 @@ theorem prepare_rollover40rt (fixed : Fixed10)
       (CreatedPage30 pool lam) (SeedsBump30 laneBytes 1#u64 bump) c0 c1 c2 b0 b1 b2) :
     let a := Accounts30 pool token loader system nativeLoader raw
     pair_forest.prepare_deposit_writable_page_v1 solana pool (Entry30 a) (a 1) (a 2)
-      (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) rent () = .ok (.Ok (3#usize,some 8256#usize),()) := by
+      (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) false 4#usize rent () = .ok (.Ok (3#usize,some 8256#usize,none),()) := by
   dsimp only
   have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 1).key laneBytes keyBytes
   have payer := payer30 fixed pool token loader system nativeLoader raw key10 systemId nativeId
@@ -196,9 +196,9 @@ theorem prepare_rollover40rt (fixed : Fixed10)
     (by simp [Accounts30]) (by simp [Accounts30]) exempt
   have size := page_size3
   have len := createdPage_len30 pool lam
-  unfold pair_forest.prepare_deposit_writable_page_v1
+  unfold pair_forest.prepare_deposit_writable_page_v1 pair_forest.prepare_fresh_deposit_page_v1
   simp only [SeedsBump30] at create
-  simp only [entry30_next,entry30_payer,entry30_system,payer,preparation_eq30,keys30,asRef,size,create,required,len,
+  simp only [Bool.false_eq_true,ite_false,entry30_next,entry30_payer,entry30_system,payer,preparation_eq30,keys30,asRef,size,create,required,len,
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,bind_ok,ite_true,if_true]
   simp [required,len,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
@@ -219,7 +219,7 @@ theorem prepare_rollover40ra (fixed : Fixed10)
       (CreatedPage30 pool lam) (SeedsBump30 laneBytes 1#u64 bump) c0 c1 c2 b0 b1 b2) :
     let a := Accounts30 pool token loader system nativeLoader raw
     pair_forest.prepare_deposit_writable_page_v1 solana pool (Entry30 a) (a 1) (a 2)
-      (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) rent () = .ok (.Ok (3#usize,some 8256#usize),()) := by
+      (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) false 4#usize rent () = .ok (.Ok (3#usize,some 8256#usize,none),()) := by
   dsimp only
   have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 1).key laneBytes keyBytes
   have payer := payer30 fixed pool token loader system nativeLoader raw key10 systemId nativeId
@@ -234,9 +234,9 @@ theorem prepare_rollover40ra (fixed : Fixed10)
     (by simp [Accounts30]) (by simp [Accounts30]) exempt
   have size := page_size3
   have len := createdPage_len30 pool lam
-  unfold pair_forest.prepare_deposit_writable_page_v1
+  unfold pair_forest.prepare_deposit_writable_page_v1 pair_forest.prepare_fresh_deposit_page_v1
   simp only [SeedsBump30] at create
-  simp only [entry30_next,entry30_payer,entry30_system,payer,preparation_eq30,keys30,asRef,size,create,required,len,
+  simp only [Bool.false_eq_true,ite_false,entry30_next,entry30_payer,entry30_system,payer,preparation_eq30,keys30,asRef,size,create,required,len,
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,bind_ok,ite_true,if_true]
   simp [required,len,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 

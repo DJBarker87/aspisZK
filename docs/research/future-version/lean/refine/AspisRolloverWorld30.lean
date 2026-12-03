@@ -183,7 +183,10 @@ theorem source_sites_unique30 (pool : solana_pubkey.Pubkey)
   have hm := pair_forest.PairForestDepositPageModeV1.FreshRollover.inj mode
   obtain ⟨pq,nn,uv⟩ := hm
   subst q; subst v; subst nn
-  have xy := core.result.Result.Ok.inj (Result.ok_injective (plan1.symm.trans plan2))
+  obtain ⟨r1, p1⟩ := plan1
+  obtain ⟨r2, p2⟩ := plan2
+  rw [plan_deposit_spl_rent_indep _ _ _ _ _ r2 r1] at p2
+  have xy := pair_forest.DepositTransferPlanV1.Spl.inj (core.result.Result.Ok.inj (Result.ok_injective (p1.symm.trans p2)))
   subst y
   have bb := Result.ok_injective (prefix1.symm.trans prefix2)
   subst bytes2
@@ -196,14 +199,15 @@ theorem handler_rollover30 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (inputs : pair_forest.DepositInputsV1) (bump : U8) (plan : vault.LegacyDepositTransferPlanV1)
     (created : Usize)
     (load : pair_forest.load_deposit_inputs_v1 pool (Entry30 a) data = .ok (.Ok inputs))
+    (notNative : vault.is_native_sol_identity_v1 inputs.master.identity = .ok false)
     (select : pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2)
-      inputs.lane inputs.append.root_sequence =
+      inputs.lane inputs.append.root_sequence false =
       .ok (.Ok (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump,4#usize,11#usize)))
-    (planOk : pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize = .ok (.Ok plan))
+    (planOk : pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false rent = .ok (.Ok (.Spl plan)))
     (prepare : pair_forest.prepare_deposit_writable_page_v1 inst pool (Entry30 a) (a 1) (a 2)
-      (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) rent runtime =
-      .ok (.Ok (3#usize,some created),runtime1))
-    (settle : pair_forest.settle_deposit_transfer_v1 inst runtime1 (Entry30 a) 4#usize plan =
+      (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) false 4#usize rent runtime =
+      .ok (.Ok (3#usize,some created,none),runtime1))
+    (settle : pair_forest.settle_deposit_transfer_v1 inst pool runtime1 (Entry30 a) 4#usize (.Spl plan) =
       .ok (.Ok (),runtimeOut))
     (writes : pair_forest.write_deposit_accounts_v1 (Entry30 a) 3#usize (some created)
       (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) inputs = .ok (.Ok ())) :
@@ -211,12 +215,12 @@ theorem handler_rollover30 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
       .ok (.Ok (),runtimeOut) := by
   unfold pair_forest.process_pair_forest_deposit_with_runtime_v1
   simp only [load,bind_ok]
-  simp only [entry30_lane,entry30_page,bind_ok,select]
+  simp only [entry30_lane,entry30_page,notNative,bind_ok,select]
   simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [planOk]
   simp only [bind_ok]
   rw [prepare]
-  simp only [bind_ok]
+  simp only [bind_ok,pair_forest.adjust_deposit_transfer_plan_v1]
   simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [settle]
   simp only [bind_ok]

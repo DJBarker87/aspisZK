@@ -1,0 +1,13 @@
+import QuickManySpendReal
+import QuickManySpendUnbounded
+import QuickRealUncond
+import QuickRealSatisfier
+set_option pp.fullNames true
+#check @ManySpend.Quick.privacy_many_payments_quick_real
+#print axioms ManySpend.Quick.privacy_many_payments_quick_real
+#check @ManySpend.Quick.quickSufficient_real_uncond
+#print axioms ManySpend.Quick.quickSufficient_real_uncond
+#check @ManySpend.Quick.privacy_many_payments_quick
+#print axioms ManySpend.Quick.privacy_many_payments_quick
+#check @ManySpend.Quick.privacy_many_payments_quick_unbounded
+#print axioms ManySpend.Quick.privacy_many_payments_quick_unbounded

@@ -73,6 +73,10 @@ private-leaf-salts = []
 # LOG D38.3: the prover-side P_R1 check (extracted C3 checker via the z4 probe
 # library) and the capped retry loop; requires private leaf salts.
 r1p-check = ["prover", "private-leaf-salts", "dep:aspis-z4b-probe", "dep:getrandom"]
+# Experimental candidate; callers must explicitly select its check.
+quick-check = ["r1p-check"]
+# Candidate publication selection; adoption requires the privacy corollary.
+release-quick = ["quick-check"]
 r0-op-count = ["aspis-core/r0-op-count"]
 # AUDIT ONLY (PREREG-PROOF-SIZE-2 item 4): the retired eight-way verifier
 # (124,343-byte proof) under `verifier::eight_way`, for differential evidence
@@ -138,4 +142,12 @@ required-features = ["r1p-check"]
 
 [[example]]
 name = "r1p_sim_gate"
+required-features = ["r1p-check"]
+
+[[test]]
+name = "aspis_one_tx_statement_binding"
+required-features = ["prover"]
+
+[[example]]
+name = "relayer_v2_fixtures"
 required-features = ["r1p-check"]

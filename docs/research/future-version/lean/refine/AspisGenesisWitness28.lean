@@ -81,7 +81,8 @@ def Obs28 (pool token loader system nativeLoader vaultAuthority : solana_pubkey.
   processor.runtime_stack_height_v1 = .ok (1#usize) ∧
   solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok (1#usize) ∧
   solana_sdk_ids.system_program.id = .ok system ∧
-  solana_sdk_ids.native_loader.id = .ok nativeLoader
+  solana_sdk_ids.native_loader.id = .ok nativeLoader ∧
+  vault.is_native_sol_identity_v1 inputs.master.identity = .ok false
 
 def HandlerSuccess28 (pool : solana_pubkey.Pubkey) (a : Nat → solana_account_info.AccountInfo)
     (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1) : Prop :=
@@ -101,15 +102,16 @@ theorem plan_relative28'
     (mintBinding : inputs.master.identity.asset_mint = mint)
     (tokenBinding : inputs.master.identity.token_program = tokenBytes)
     (masterBytes : solana_pubkey.Pubkey.to_bytes (raw 0).key = .ok poolBytes)
+    (rent : solana_rent.Rent)
     (obs : ObsPlan14 pool token loader vaultAuthority (View8 (Accounts28 pool token loader system nativeLoader raw))
       poolBytes mint tokenBytes sourceAuthorityBytes vaultAuthorityBytes vaultBump authorityBump base g r) :
     pair_forest.plan_deposit_transfer_v1 pool (Entry28 (Accounts28 pool token loader system nativeLoader raw))
-      inputs 3#usize 10#usize =
-      .ok (.Ok (Plan14 token (View8 (Accounts28 pool token loader system nativeLoader raw)))) := by
+      inputs 3#usize 10#usize false rent =
+      .ok (.Ok (.Spl (Plan14 token (View8 (Accounts28 pool token loader system nativeLoader raw))))) := by
   rw [view8_accounts] at obs ⊢
   exact plan_relative28 pool token loader system nativeLoader vaultAuthority raw poolBytes mint tokenBytes
     sourceAuthorityBytes vaultAuthorityBytes vaultBump authorityBump base g r inputs fixed distinct tokenKey
-    amount mintBinding tokenBinding masterBytes obs
+    amount mintBinding tokenBinding masterBytes rent obs
 
 theorem settle_relative28'
     (pool token loader system nativeLoader vaultAuthority : solana_pubkey.Pubkey)
@@ -126,9 +128,9 @@ theorem settle_relative28'
     (back : Fin 8 → solana_account_info.AccountInfo → Unit)
     (obs : ObsSettle14 token (View8 (Accounts28 pool token loader system nativeLoader raw)) cells lamports base
       (Head14 mint sourceAuthorityBytes) (Head14 mint vaultAuthorityBytes) back) :
-    pair_forest.settle_deposit_transfer_v1 solana runtime
+    pair_forest.settle_deposit_transfer_v1 solana pool runtime
       (Entry28 (Accounts28 pool token loader system nativeLoader raw)) 3#usize
-      (Plan14 token (View8 (Accounts28 pool token loader system nativeLoader raw))) = .ok (.Ok (),runtime) := by
+      (.Spl (Plan14 token (View8 (Accounts28 pool token loader system nativeLoader raw)))) = .ok (.Ok (),runtime) := by
   rw [view8_accounts] at obs ⊢
   exact settle_relative28 pool token loader system nativeLoader vaultAuthority raw distinct tokenKey fixed cells
     lamports base runtime mint sourceAuthorityBytes vaultAuthorityBytes mintCtor sourceCtor vaultCtor tokenId back obs

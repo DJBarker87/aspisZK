@@ -53,10 +53,10 @@ theorem deposit_infos_order9
 
 /-- Exact deposit runtime call, including source-relative range and copy indices. -/
 theorem deposit_calls_exact9 {R : Type}
-    (inst : processor.PoolCpiRuntimeV1 R) (runtime runtimeOut : R)
+    (inst : processor.PoolCpiRuntimeV1 R) (program : solana_pubkey.Pubkey) (runtime runtimeOut : R)
     (accounts : Slice solana_account_info.AccountInfo) (start : Usize)
     (p : vault.LegacyDepositTransferPlanV1)
-    (h : pair_forest.settle_deposit_transfer_v1 inst runtime accounts start p = .ok (.Ok (),runtimeOut)) :
+    (h : pair_forest.settle_deposit_transfer_v1 inst program runtime accounts start (.Spl p) = .ok (.Ok (),runtimeOut)) :
     ∃ tokens infos back source vaultAccount,
       core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
         solana_account_info.AccountInfo) accounts
@@ -90,23 +90,23 @@ theorem deposit_calls_exact9 {R : Type}
 writable token AccountInfos linked back to the root's account positions. -/
 theorem deposit_computed_token_indices9 {R : Type}
     (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
-    (inst : processor.PoolCpiRuntimeV1 R) (r after : R)
+    (inst : processor.PoolCpiRuntimeV1 R) (program : solana_pubkey.Pubkey) (r after : R)
     (accounts : Slice solana_account_info.AccountInfo) (start : Usize)
     (p : vault.LegacyDepositTransferPlanV1) (initial out : List (Entry R))
-    (computed : Log5.settle_deposit_transfer_v1Trace inst r accounts start p initial =
+    (computed : Log5.settle_deposit_transfer_v1Trace inst program r accounts start (.Spl p) initial =
       .ok ((.Ok (),after),out)) :
-    ∃ mint source authority vaultAccount program sourceAfter vaultAfter,
+    ∃ mint source authority vaultAccount program' sourceAfter vaultAfter,
       Slice.index_usize accounts (Usize.wrapping_add start 1#usize) = .ok source ∧
       Slice.index_usize accounts (Usize.wrapping_add start 3#usize) = .ok vaultAccount ∧
       inst.invoke_copy_two_v1 r p.instruction
-        (Array.to_slice (Array.make 5#usize [source,mint,vaultAccount,authority,program]))
+        (Array.to_slice (Array.make 5#usize [source,mint,vaultAccount,authority,program']))
         0#usize 2#usize = .ok (.Ok (sourceAfter,vaultAfter),after) ∧
       out = initial ++ [.pool (.invoke_copy_two_v1 r after p.instruction
-        (Array.to_slice (Array.make 5#usize [source,mint,vaultAccount,authority,program]))
+        (Array.to_slice (Array.make 5#usize [source,mint,vaultAccount,authority,program']))
         0#usize 2#usize (.Ok (sourceAfter,vaultAfter)))] := by
   unfold Log5.settle_deposit_transfer_v1Trace at computed
   obtain ⟨calls,hc,hl⟩ := collect_inv _ Entry.pool initial out _ after computed
-  obtain ⟨tokens,infos,back,sa,va,hr,hi,call⟩ := deposit_calls_exact9 (logged inst) (r,[]) (after,calls) accounts start p hc
+  obtain ⟨tokens,infos,back,sa,va,hr,hi,call⟩ := deposit_calls_exact9 (logged inst) program (r,[]) (after,calls) accounts start p hc
   obtain ⟨m,s,a,v,t,hm,hs,ha,hv,ht,he⟩ := deposit_infos_order9 clone tokens infos back hi
   subst infos
   dsimp only [logged] at call
@@ -123,7 +123,7 @@ theorem withdrawal_computed_token_indices9 {R : Type}
     (inst : processor.PoolCpiRuntimeV1 R) (r after : R)
     (accounts : Slice solana_account_info.AccountInfo) (master : solana_account_info.AccountInfo)
     (start : Usize) (p : vault.LegacyWithdrawalTransferPlanV1) (initial out : List (Entry R))
-    (computed : settleTrace inst r accounts master start (some p) initial = .ok ((.Ok (),after),out)) :
+    (computed : settleTrace inst r accounts master start (some (.Spl p)) initial = .ok ((.Ok (),after),out)) :
     ∃ mint vaultAccount destination authority program poolBytes vaultAfter destAfter,
       Slice.index_usize accounts (Usize.wrapping_add start 1#usize) = .ok vaultAccount ∧
       Slice.index_usize accounts (Usize.wrapping_add start 2#usize) = .ok destination ∧

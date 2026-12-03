@@ -26,8 +26,14 @@ def prepareTrace {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
 
 def settleTrace {R : Type} (inst : processor.PoolCpiRuntimeV1 R) (r : R)
     (accounts : Slice solana_account_info.AccountInfo) (master : solana_account_info.AccountInfo)
-    (start : Usize) (plan : Option vault.LegacyWithdrawalTransferPlanV1) :=
+    (start : Usize) (plan : Option pair_forest.TerminalWithdrawalPlanV1) :=
   collect (pair_forest.settle_terminal_withdrawal_v1 (logged inst) (r,[]) accounts master start plan) Entry.pool
+
+def feeTrace {R : Type} (inst : processor.PoolCpiRuntimeV1 R) (r : R)
+    (accounts : Slice solana_account_info.AccountInfo) (master : solana_account_info.AccountInfo)
+    (start : Usize) (withdrawal : Bool) (plan : pair_forest.TerminalWithdrawalPlanV1) :=
+  collect (pair_forest.settle_terminal_fee_v1 (logged inst) (r,[]) accounts master start withdrawal plan)
+    Entry.pool
 
 def terminalTrace
   {R : Type _}  (processorPoolCpiRuntimeV1Inst :
@@ -47,7 +53,7 @@ def terminalTrace
         program_id accounts inputs rent runtime
     match r1 with
     | core.result.Result.Ok prepared =>
-      let (layout, ready_marker, withdrawal_plan, created_marker_data_len) :=
+      let (layout, ready_marker, withdrawal_plan, fee_plan, created_marker_data_len) :=
         prepared
       let (r2, host1) ←
         verifyTrace program_id
@@ -61,18 +67,45 @@ def terminalTrace
             layout.token_start withdrawal_plan
         match r3 with
         | core.result.Result.Ok _ =>
-          let a ←
-            nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker
-              ready_marker
-          let r4 ←
-            terminalWrites accounts layout inputs.lane
-              verified a created_marker_data_len
-          match r4 with
-          | core.result.Result.Ok _ =>
-            let s ← lift (Array.to_slice verified.result_bytes)
-            let host2 ← pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data host1 s
-            ok (core.result.Result.Ok (), runtime2, host2)
-          | core.result.Result.Err _ => ok (r4, runtime2, host1)
+          match fee_plan with
+          | none =>
+            let a ←
+              nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker
+                ready_marker
+            let r4 ←
+              terminalWrites accounts layout inputs.lane
+                verified a created_marker_data_len
+            match r4 with
+            | core.result.Result.Ok _ =>
+              let s ← lift (Array.to_slice verified.result_bytes)
+              let host2 ← pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data host1 s
+              ok (core.result.Result.Ok (), runtime2, host2)
+            | core.result.Result.Err _ => ok (r4, runtime2, host1)
+          | some plan =>
+            let (r4, runtime3) ←
+              feeTrace processorPoolCpiRuntimeV1Inst runtime2 accounts ai
+                layout.token_start inputs.withdrawal plan
+            let cf ← core.result.Result.Insts.CoreOpsTry.branch r4
+            match cf with
+            | core.ops.control_flow.ControlFlow.Continue _ =>
+              let a ←
+                nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker
+                  ready_marker
+              let r5 ←
+                terminalWrites accounts layout inputs.lane
+                  verified a created_marker_data_len
+              match r5 with
+              | core.result.Result.Ok _ =>
+                let s ← lift (Array.to_slice verified.result_bytes)
+                let host2 ← pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data host1 s
+                ok (core.result.Result.Ok (), runtime3, host2)
+              | core.result.Result.Err _ => ok (r5, runtime3, host1)
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              let r5 ←
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  Unit (core.convert.FromSame
+                  solana_program_error.ProgramError) residual
+              ok (r5, runtime3, host1)
         | core.result.Result.Err _ => ok (r3, runtime2, host1)
       | core.result.Result.Err err =>
         ok (core.result.Result.Err err, runtime1, host1)
@@ -98,6 +131,7 @@ theorem terminalTrace_simulation
   | exact terminalWrites_simulation _ _ _ _ _ _ _
   | (apply collect_projects; exact prepare_simulation _ _ _ _ _ _ _)
   | (apply collect_projects; exact settle_simulation _ _ _ _ _ _ _)
+  | (apply collect_projects; exact fee_settle_simulation _ _ _ _ _ _ _ _)
 
 /-- Exact public-handler interface with a single combined returned log. -/
 def run {R : Type} (inst : processor.PoolCpiRuntimeV1 R)

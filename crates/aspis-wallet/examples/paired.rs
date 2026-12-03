@@ -337,6 +337,9 @@ fn main() {
         };
         let payment = if withdrawal {
             PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: master.to_bytes(),
                 deployment_domain: [5; 32],
                 anchor_sequence: cp.checkpoint_sequence,
@@ -349,6 +352,9 @@ fn main() {
             })
         } else {
             PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: master.to_bytes(),
                 deployment_domain: [5; 32],
                 anchor_sequence: cp.checkpoint_sequence,
@@ -374,10 +380,21 @@ fn main() {
             input,
             change: out(change),
         };
+        // Measurement harness: no carrier is transmitted, so throwaway-note ciphertexts stand in for the
+        // sealed delivery (a fresh one per prover call, as the wallet requires).
+        let fixture_delivery = || {
+            let viewing = aspis_wallet::envelope::ViewingSecretKeyV1::from_bytes([13; 32]).unwrap().public_key().unwrap();
+            let note = aspis_wallet::notes::generate_note(1, 77).unwrap();
+            let context = aspis_wallet::envelope::NoteContextV1::new([4; 32], [5; 32], 0, aspis_statement::encode_digest_canonical(&note.commitment())).unwrap();
+            let ct: [u8; 144] = aspis_wallet::notes::seal_note(&viewing, &context, note.opening()).unwrap().try_into().unwrap();
+            aspis_wallet::delivery::SealedDelivery::from_ciphertexts((!withdrawal).then_some(ct), ct).unwrap()
+        };
+        let sealed = fixture_delivery();
+        let bound = sealed.bind(request);
         let mut prepared = if withdrawal {
-            PreparedSpend::withdrawal(request, &ww, context, live, 5)
+            PreparedSpend::withdrawal(bound, sealed, &ww, context, live, 5)
         } else {
-            PreparedSpend::transfer(request, &tw, context, live, 5)
+            PreparedSpend::transfer(bound, sealed, &tw, context, live, 5)
         }
         .unwrap();
         let compiled = match payment {
@@ -432,6 +449,7 @@ fn main() {
                     let reservations_before = reservation_count(&private);
                     let c = cpu_ticks();
                     let start = Instant::now();
+                    prepared.reseal(fixture_delivery()).ok();
                     let artifact = prepared.prove(&ledger, upload, &mut b).unwrap();
                     let wall = start.elapsed().as_secs_f64();
                     let ticks = cpu_ticks() - c;

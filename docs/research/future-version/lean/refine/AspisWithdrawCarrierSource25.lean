@@ -26,8 +26,8 @@ theorem carrier_at_source25 (pool : solana_pubkey.Pubkey)
     pair_forest.require_delivery_carrier_v1 pool (a 17) inputs.request = .ok (.Ok ()) ∧
     ∃ id, solana_sdk_ids.sysvar.instructions.ID = .ok id ∧ (a 17).key = id ∧
       (a 17).is_writable = false ∧ (a 17).is_signer = false := by
-  have layoutOk := prepare_layout24 pool a inputs (Layout18 header) marker (some plan) none none rent runtime runtime source.2.1
-  have carrier := carrier_at_prepare25 pool a inputs header rent runtime runtime _ layoutOk source.2.1
+  obtain ⟨isNative,nat,layoutOk⟩ := prepare_layout24 pool a inputs (Layout18 header) marker (some (.Spl plan)) none none rent runtime runtime source.2.1
+  have carrier := carrier_at_prepare25 pool a inputs header rent runtime runtime _ isNative nat layoutOk source.2.1
   exact ⟨carrier,carrier_guards25 fixed.1 pool (a 17) inputs.request carrier⟩
 
 #print axioms carrier_at_source25

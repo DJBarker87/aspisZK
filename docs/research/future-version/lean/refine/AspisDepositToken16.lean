@@ -1,4 +1,5 @@
 import AspisDepositVault16
+import AspisPoolDepositUnit
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -46,10 +47,11 @@ theorem identity_token16
       (TokenSlice10 a) amount = .ok (.Ok plan)) :
     plan.instruction.program_id = token ∧
     plan.source = (a 4).key ∧ plan.mint = (a 3).key ∧ plan.vault = (a 6).key ∧
-    plan.authority = (a 5).key ∧ plan.amount.val = amount.val ∧
+    plan.authority = (a 5).key ∧ (∃ unit : U64, vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧ plan.amount.val = amount.val * unit.val) ∧
     TransferChecked10 token (a 4).key (a 3).key (a 6).key (a 5).key
       plan.amount plan.decimals = .ok plan.instruction := by
   have metaRow := fixed.2.2.1
+  have hunit := deposit_plan_unit pool (a 0).key identity (TokenSlice10 a) amount plan success
   unfold AspisContracts.SdkInstructionBuilders.poolAccountMeta at metaRow
   unfold vault.plan_legacy_deposit_transfer_from_identity_v1 at success
   rw [exact_five10 a unique fixed.1] at success
@@ -64,7 +66,7 @@ theorem identity_token16
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
     refine ⟨rfl,rfl,rfl,rfl,rfl,?_,?_⟩
-    · simp [core.convert.num.FromU64U32.from_val_eq]
+    · exact hunit
     · apply transfer_built16
       · assumption
       · assumption
@@ -78,21 +80,22 @@ variable {pool token : solana_pubkey.Pubkey} {a : Fin 8 → solana_account_info.
 theorem token16 (h : Antecedent16 pool token a data rent runtime runtimeOut cells lamports root entryIx depth top n) :
     ∃ inputs header plan,
       pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) data = .ok (.Ok inputs) ∧
+      vault.is_native_sol_identity_v1 inputs.master.identity = .ok false ∧
       pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence = .ok (.Ok (.ExistingSamePage header,3#usize,8#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok plan) ∧
+        inputs.lane inputs.append.root_sequence false = .ok (.Ok (.ExistingSamePage header,3#usize,8#usize)) ∧
+      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize false rent = .ok (.Ok (.Spl plan)) ∧
       plan.instruction.program_id = token ∧
       plan.source = (a 4).key ∧ plan.mint = (a 3).key ∧ plan.vault = (a 6).key ∧
-      plan.authority = (a 5).key ∧ plan.amount.val = inputs.amount.val ∧
+      plan.authority = (a 5).key ∧ (∃ unit : U64, vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧ plan.amount.val = inputs.amount.val * unit.val) ∧
       TransferChecked10 token (a 4).key (a 3).key (a 6).key (a 5).key
         plan.amount plan.decimals = .ok plan.instruction := by
   rcases h with ⟨fixed,dataEq,different,unique,laneOwner,pageOwner,samePage,nonnative,carried,
     entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,reached,height,topSdk,
     accepted,topOne,allSuccess,handler⟩
-  obtain ⟨inputs,header,plan,loaded,selected,planned⟩ := handler_same_page16 pool a data rent runtime runtimeOut handler
-  exact ⟨inputs,header,plan,loaded,selected,planned,
+  obtain ⟨inputs,header,plan,loaded,hnat,selected,planned⟩ := handler_same_page16 pool a data rent runtime runtimeOut handler
+  exact ⟨inputs,header,plan,loaded,hnat,selected,planned,
     identity_token16 pool token a inputs.master.identity inputs.amount plan unique fixed tokenId
-      (plan_identity16 pool a inputs plan planned)⟩
+      (plan_identity16 pool a inputs plan ⟨rent, planned⟩)⟩
 
 #print axioms transfer_built16
 #print axioms identity_token16

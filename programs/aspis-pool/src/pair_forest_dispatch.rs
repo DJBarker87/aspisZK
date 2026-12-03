@@ -1,7 +1,7 @@
 //! Compact selected-verifier dispatch for the inactive eight-lane terminal.
 //!
 //! ASQ8 deliberately carries only registry identity, the Pool program id and
-//! the 216-byte payment public input.  The verifier reconstructs the exact
+//! the 252-byte payment public input.  The verifier reconstructs the exact
 //! ASF8 statement from the canonical read-only master/checkpoint/lane account
 //! bytes and the proof-carried candidate afterstate, then returns exact ASR8.
 
@@ -165,6 +165,8 @@ pub(crate) fn plan_pair_forest_terminal_dispatch_v1(
     request: &PoolV1PairForestTerminalRequestV1,
     current_slot: u64,
 ) -> Result<PlannedPairForestDispatchV1, ProgramError> {
+    // Includes the exact fee and payout bytes; the selected verifier authenticates
+    // them before Pool settlement consumes the same decoded request.
     let request_bytes = encode_pool_v1_pair_forest_terminal_request_v1(request)
         .map_err(|_| ProgramError::InvalidInstructionData)?
         .to_vec();
@@ -1093,6 +1095,9 @@ mod tests {
             pool_program: pool_program.to_bytes(),
             public: PoolV1PairForestTerminalPaymentV1::PrivateTransfer(
                 PoolV1PrivateTransferPublicV1 {
+                    fee_amount: 0,
+                    fee_payout_token_account: [0; 32],
+                    delivery_digest: [0; 32],
                     pool: master_key.to_bytes(),
                     deployment_domain: [2; 32],
                     anchor_sequence: 0,
@@ -1195,7 +1200,7 @@ mod tests {
             .accounts
             .iter()
             .all(|meta| !meta.is_writable && !meta.is_signer));
-        assert_eq!(invoked.data.len(), 320);
+        assert_eq!(invoked.data.len(), POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES);
 
         let mut wrong = request;
         wrong.verifier_release[0] ^= 1;

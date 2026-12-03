@@ -179,6 +179,7 @@ pub fn prove_masked_fixture(
     hash:HashFn,
     fixture_seed:&[u8;32],
 )->Result<(Vec<u8>,MaskedFixtureAudit),Error> {
+    // Includes the canonical version-2 fee amount and payout before C1 challenges.
     let public_bytes=public.public_bytes().map_err(|_|Error::Semantic)?;
     let context=StateOnlyHidingContext::pool_v1_pair_forest_v1(hash(&[&public_bytes]),fixture_secret(hash,b"UNPROVED:R1:fixture-mask-nonce",fixture_seed,&public_bytes,variant)?);
     let binding=hash(&[b"UNPROVED:R1:P3:PRIVATE-ATTEMPT",&public_bytes,&[variant.tag()],&context.encode()]);
@@ -252,7 +253,10 @@ pub fn prove_masked_attempt_timed_with_digest<H:Digest32,S:StateOnlyMaskNonceSto
     nonce_store:&mut S,
     check:&mut C,
 )->Result<(Vec<u8>,MaskedFixtureAudit),Error> {
+    // Includes the canonical version-2 fee amount and payout before C1 challenges.
     let public_bytes=public.public_bytes().map_err(|_|Error::Semantic)?;
+    #[cfg(all(test,feature="r1p-check"))]
+    test_hooks::observe_public(&public_bytes);
     let context=StateOnlyHidingContext::pool_v1_pair_forest_v1(hash.digest(&[&public_bytes]),attempt.mask_nonce());
     let binding=hash.digest(&[b"UNPROVED:R1:P3:PRIVATE-ATTEMPT",&public_bytes,&[variant.tag()],&context.encode()]);
     prove_masked_with_attempt(public,compiled,variant,hash,context,binding,attempt,nonce_store,check)
@@ -764,6 +768,17 @@ impl AttemptCheck for CoreCheck {
     fn accepted(&mut self,challenges:&R1PublicChallenges)->bool { r1p_verdict_or_reject(challenges) }
 }
 
+/// Experimental fixture-measured check, selected explicitly by the caller.
+#[cfg(feature="quick-check")]
+#[derive(Clone,Copy,Debug,Default)]
+pub struct NonDegenerateCheck;
+#[cfg(feature="quick-check")]
+impl AttemptCheck for NonDegenerateCheck {
+    fn accepted(&mut self,challenges:&R1PublicChallenges)->bool {
+        challenges.kappa.c1()!=K::ZERO && challenges.alpha0.c1()!=K::ZERO
+    }
+}
+
 /// pv-r3a: the pure core of the P_R1 check named by a function of this crate, so that the client emission
 /// holds a translated declaration that refers to `p_r1_core`
 /// (evidence/pv-aspis-r3a-20261114/notes/16-p_r1_core-anchor.md). pv-r4c: it is now on the run-time path of
@@ -996,7 +1011,11 @@ pub(crate) mod test_hooks {
         static POLES: core::cell::RefCell<Vec<usize>> = const { core::cell::RefCell::new(Vec::new()) };
         /// 1-based attempt numbers whose mask decode is forced exhausted.
         static EXHAUST: core::cell::RefCell<Vec<usize>> = const { core::cell::RefCell::new(Vec::new()) };
+        /// The public bytes (absorbed before the first challenge) of every attempt of this call, in order.
+        static PUBLICS: core::cell::RefCell<Vec<Vec<u8>>> = const { core::cell::RefCell::new(Vec::new()) };
     }
+    pub(crate) fn observe_public(bytes:&[u8]) { PUBLICS.with(|p| p.borrow_mut().push(bytes.to_vec())); }
+    pub fn publics()->Vec<Vec<u8>> { PUBLICS.with(|p| p.borrow().clone()) }
     pub fn force_poles(attempts:&[usize]) { POLES.with(|p| *p.borrow_mut()=attempts.to_vec()); }
     pub fn force_exhaustion(attempts:&[usize]) { EXHAUST.with(|p| *p.borrow_mut()=attempts.to_vec()); }
     /// Called from `host_semantic::no_pole` after `observe_secrets` recorded
@@ -1017,12 +1036,14 @@ pub(crate) mod test_hooks {
     pub fn force(verdicts:&[bool]) {
         VERDICTS.with(|v| *v.borrow_mut()=Some(verdicts.iter().copied().collect()));
         ATTEMPTS.with(|a| a.borrow_mut().clear());
+        PUBLICS.with(|p| p.borrow_mut().clear());
     }
     pub fn clear() {
         VERDICTS.with(|v| *v.borrow_mut()=None);
         ATTEMPTS.with(|a| a.borrow_mut().clear());
         POLES.with(|p| p.borrow_mut().clear());
         EXHAUST.with(|p| p.borrow_mut().clear());
+        PUBLICS.with(|p| p.borrow_mut().clear());
     }
     pub fn attempts()->Vec<Attempt> { ATTEMPTS.with(|a| a.borrow().clone()) }
     pub(crate) fn observe_guard4(pass:bool) {
@@ -1701,18 +1722,10 @@ fn guard_query_column(raw:&mut GuardRaw,alpha:&[K;10],query:u32,at:usize,s:usize
     Ok(())
 }
 
-// Fixed public eligibility layout. Exhaustively compared with the production
-// relation-free inventory in the test; the dependent row is excluded by callers.
+// Use the live hiding inventory's predicate; row 1023 remains the dependent draw and
+// is excluded by guard_lane_matrix, not by eligibility.
 fn guard_eligible(row:usize,lane:usize)->bool {
-    if row<912 {row%16>=13}
-    else if row<1008 {row%4==0 || row%4==3 || (row%4==1 && lane>8)}
-    else {
-        let local=row-1008;
-        let value_used=(local<6 || local==8 || local==12 || local==14) && lane<=10;
-        let sum_used=(local==6 && lane<3) || (local==7 && lane<2);
-        let occupancy_used=(local==9 && lane<=10) || (local==10 && lane<10);
-        !(value_used || sum_used || occupancy_used)
-    }
+    aspis_statement::pool_v1::pool_v1_pair_forest_relation_free_mask_cell_v1(row, lane)
 }
 fn guard_balanced_column(raw:&GuardRaw,row:usize,n:usize)->GuardColumn {
     let mut column=raw[row];
@@ -1835,6 +1848,7 @@ mod guard3;
 #[cfg(all(test, feature="r1p-check"))]
 #[path="prover_guard4_tests.rs"]
 mod guard4_tests;
+#[cfg(all(test, feature="r1p-check"))] #[path="prover_guarddiff_tests.rs"] mod guarddiff_tests;
 #[path="prover_guard4.rs"]
 mod guard4;
 

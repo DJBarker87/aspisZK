@@ -1,0 +1,4 @@
+import QuickSatFinal
+set_option pp.fullNames true
+#check @ManySpend.QuickSat.privacy_two_exhibited_payments_quick_real
+#print axioms ManySpend.QuickSat.privacy_two_exhibited_payments_quick_real

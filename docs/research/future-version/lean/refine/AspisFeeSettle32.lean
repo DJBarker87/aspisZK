@@ -66,7 +66,7 @@ theorem infos32 (fixed : Fixed10) (S : Slice solana_account_info.AccountInfo)
   simp [Slice.index_usize,Array.index_usize,Array.make_val,hS,cm,cv,cd,cau,ctk,lift,bind_tc_eq]
 
 /-- Signed settlement on a five-account token slice `T`, found in `accounts` from `start`. -/
-theorem settle_core32 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
+theorem settle_core32 (fixed : Fixed10) (pool token : solana_pubkey.Pubkey)
     (runtime : processor.SolanaPoolCpiRuntimeV1) (accounts T : Slice solana_account_info.AccountInfo)
     (masterAcc m v d au tk : solana_account_info.AccountInfo) (hS : T.val = [m,v,d,au,tk]) (start e : Usize)
     (hend : Usize.wrapping_add start 5#usize = e)
@@ -96,7 +96,7 @@ theorem settle_core32 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
         [vault.POOL_V1_VAULT_AUTHORITY_SEED,Array.to_slice masterB,Array.to_slice (Array.make 1#usize [bump])])]))
       0#usize 2#usize = .ok (.Ok (vpost,dpost))) :
     pair_forest.settle_terminal_withdrawal_v1 solana runtime accounts masterAcc start
-      (some (Plan32 token v.key m.key d.key au.key vb va bump)) = .ok (.Ok (),runtime) := by
+      (some (.Spl (Plan32 token v.key m.key d.key au.key vb va bump))) = .ok (.Ok (),runtime) := by
   obtain ⟨release,infos⟩ := infos32 fixed T m v d au tk hS five bm bv bd bau btk cm cv cd cau ctk
   have delta := delta32 fixed token T m v d au tk five tokenKey tokenId base mintB authB dstB
     mintCtor authorityCtor destinationCtor vb va vn dn bump hv hd
@@ -139,9 +139,10 @@ theorem settle_withdrawal32 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
     (destinationCtor : solana_pubkey.Pubkey.new_from_array dstB = .ok (a 13).key)
     (vbytes : v.copied_data.deref = (TokenImage10 base token (Head14 mintB authB) 1#u8).copied_data.deref)
     (dbytes : d.copied_data.deref = (TokenImage10 base token (Head14 mintB dstB) 1#u8).copied_data.deref)
+    (pool : solana_pubkey.Pubkey)
     (obs : ObsSignedW32 token a masterB bump v d back) :
     pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry19 a) (a 0) 11#usize
-      (some (WPlan32 token a bump)) = .ok (.Ok (),runtime) := by
+      (some (.Spl (WPlan32 token a bump))) = .ok (.Ok (),runtime) := by
   obtain ⟨clones,sdk⟩ := obs
   have end16 : Usize.wrapping_add 11#usize 5#usize = 16#usize := usize_add_eq _ _ _ (by decide)
   have ss : Settlement18 (V19 a) = Array.to_slice (Array.make 5#usize [a 12,a 11,a 13,a 14,a 15]) := by
@@ -150,7 +151,7 @@ theorem settle_withdrawal32 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
       [vault.POOL_V1_VAULT_AUTHORITY_SEED,Array.to_slice masterB,Array.to_slice (Array.make 1#usize [bump])])]) := by
     apply Slice.ext; rfl
   rw [ss,signed] at sdk
-  exact settle_core32 fixed token runtime (Entry19 a) (Token18 (V19 a)) (a 0) (a 11) (a 12) (a 13) (a 14) (a 15)
+  exact settle_core32 fixed pool token runtime (Entry19 a) (Token18 (V19 a)) (a 0) (a 11) (a 12) (a 13) (a 14) (a 15)
     (by simp [Token18,V19]) 11#usize 16#usize end16 (token_suffix19 a)
     (exact_five21 (V19 a) (unique_v19 a unique) fixed.1)
     (back 11) (back 12) (back 13) (back 14) (back 15)
@@ -178,9 +179,10 @@ theorem settle_fee32 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
     (payoutCtor : solana_pubkey.Pubkey.new_from_array payoutB = .ok (a 16).key)
     (vbytes : v.copied_data.deref = (TokenImage10 base token (Head14 mintB authB) 0#u8).copied_data.deref)
     (dbytes : d.copied_data.deref = (TokenImage10 base token (Head14 mintB payoutB) 1#u8).copied_data.deref)
+    (pool : solana_pubkey.Pubkey)
     (obs : ObsSignedF32 token a masterB bump v d back) :
     pair_forest.settle_terminal_fee_v1 solana runtime (Entry19 a) (a 0) 11#usize true
-      (FPlan32 token a bump) = .ok (.Ok (),runtime) := by
+      (.Spl (FPlan32 token a bump)) = .ok (.Ok (),runtime) := by
   obtain ⟨clones,sdk⟩ := obs
   have ss : FeeSettlement19 a = Array.to_slice (Array.make 5#usize [a 12,a 11,a 16,a 14,a 15]) := by
     apply Slice.ext; rfl
@@ -188,7 +190,7 @@ theorem settle_fee32 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
       [vault.POOL_V1_VAULT_AUTHORITY_SEED,Array.to_slice masterB,Array.to_slice (Array.make 1#usize [bump])])]) := by
     apply Slice.ext; rfl
   rw [ss,signed] at sdk
-  have hcore := settle_core32 fixed token runtime (Fee19 a) (Fee19 a) (a 0) (a 11) (a 12) (a 16) (a 14) (a 15)
+  have hcore := settle_core32 fixed pool token runtime (Fee19 a) (Fee19 a) (a 0) (a 11) (a 12) (a 16) (a 14) (a 15)
     (by simp [Fee19,Array.to_slice]) 0#usize 5#usize (usize_add_eq _ _ _ (by decide)) (fee_slice32 a)
     (exact_five_fee27 a unique fixed.1)
     (back 11) (back 12) (back 16) (back 14) (back 15)

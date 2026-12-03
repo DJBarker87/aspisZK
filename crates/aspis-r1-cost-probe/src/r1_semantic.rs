@@ -76,7 +76,7 @@ mod claims_tests {
     fn claims_equals_the_pinned_form_on_the_saved_proofs() {
         macro_rules! proof {
             ($name:literal) => {
-                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/", $name, "/r1-s2-proof.bin")) as &[u8]
+                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/relayer-v2/", $name, "/r1-s2-proof.bin")) as &[u8]
             };
         }
         let mut compared = 0;

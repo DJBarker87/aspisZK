@@ -4,7 +4,7 @@
 //! converts one already-reviewed `ASQ8` Pool instruction into the exact TxV1
 //! wire used by `simulateTransaction` and pins the release gates that are easy
 //! to lose at a client boundary: one top-level instruction, the expected Pool
-//! account shape, 320 request bytes, a strict 1.3M-CU limit, and a wire strictly
+//! account shape, 388 request bytes, a strict 1.3M-CU limit, and a wire strictly
 //! below 4,096 bytes.
 
 use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
@@ -24,7 +24,7 @@ use crate::lane_forest_transaction_v1::{
 
 pub const V7_TX_V1_TERMINAL_COMPUTE_UNIT_LIMIT_V2: u32 = 1_300_000;
 pub const V7_TX_V1_TERMINAL_LOADED_ACCOUNT_BYTES_V2: u32 = 64 * 1024 * 1024;
-pub const V7_TX_V1_TERMINAL_REQUEST_BYTES_V2: usize = 320;
+pub const V7_TX_V1_TERMINAL_REQUEST_BYTES_V2: usize = 388;
 /// Pool terminal instruction data: ASQ8 request || 4 B4 bump hints.
 pub const V7_TX_V1_TERMINAL_INSTRUCTION_DATA_BYTES_V2: usize =
     V7_TX_V1_TERMINAL_REQUEST_BYTES_V2 + aspis_pool::POOL_V1_PAIR_FOREST_TERMINAL_BUMP_HINT_BYTES;

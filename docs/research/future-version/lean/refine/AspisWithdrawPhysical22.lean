@@ -14,27 +14,27 @@ attribute [local instance] Classical.propDecidable
 
 open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix6Corrected AspisRefine.Payment
 def EntryInstruction22 (pool : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (wire : Slice U8) : solana_instruction.Instruction :=
+    (a : Fin 18 → solana_account_info.AccountInfo) (wire : Slice U8) : solana_instruction.Instruction :=
   ⟨pool,⟨Slice.from ((List.ofFn a).map (fun info =>
     (⟨info.key,info.is_signer,info.is_writable⟩ : solana_instruction.account_meta.AccountMeta))) (by simp; scalar_tac)⟩,⟨wire⟩⟩
 
-def EntryWorld22 (a : Fin 17 → solana_account_info.AccountInfo) (cells : PoolCellBytes)
+def EntryWorld22 (a : Fin 18 → solana_account_info.AccountInfo) (cells : PoolCellBytes)
     (lamports : PoolCellLamports) (rest : PhysicalAccountState) : PhysicalAccountState := fun key =>
   if h : ∃ i, (a i).key = key then InfoCopy10 cells lamports (a (Classical.choose h)) else rest key
 
-theorem entry_at22 (a : Fin 17 → solana_account_info.AccountInfo)
+theorem entry_at22 (a : Fin 18 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key)) (cells : PoolCellBytes)
-    (lamports : PoolCellLamports) (rest : PhysicalAccountState) (i : Fin 17) :
+    (lamports : PoolCellLamports) (rest : PhysicalAccountState) (i : Fin 18) :
     EntryWorld22 a cells lamports rest (a i).key = InfoCopy10 cells lamports (a i) := by
   unfold EntryWorld22
   split
   next h => rw [unique (Classical.choose_spec h)]
   next h => exact False.elim (h ⟨i,rfl⟩)
 
-theorem entry_selected22 (a : Fin 17 → solana_account_info.AccountInfo)
+theorem entry_selected22 (a : Fin 18 → solana_account_info.AccountInfo)
     (i : Usize) (info : solana_account_info.AccountInfo)
     (member : Slice.index_usize (Entry18 a) i = .ok info) : ∃ j, info = a j := by
-  have bound : i.val < 17 := by
+  have bound : i.val < 18 := by
     by_contra h
     have bad : ¬ i.val < (Entry18 a).val.length := by simpa [Entry18] using h
     simp [Slice.index_usize,bad] at member
@@ -44,7 +44,7 @@ theorem entry_selected22 (a : Fin 17 → solana_account_info.AccountInfo)
     rw [List.getElem?_eq_getElem (by simpa using bound),List.getElem_ofFn]
   exact (Result.ok_injective (selected.symm.trans member)).symm
 
-theorem entry_rows22 (a : Fin 17 → solana_account_info.AccountInfo)
+theorem entry_rows22 (a : Fin 18 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key)) (cells : PoolCellBytes)
     (lamports : PoolCellLamports) (rest : PhysicalAccountState)
     (ix : solana_instruction.Instruction) (after : PhysicalAccountState) (body : Execution21) :
@@ -66,7 +66,7 @@ theorem entry_rows22 (a : Fin 17 → solana_account_info.AccountInfo)
     rw [entry_at22 a unique cells lamports rest j]
     rfl
 
-theorem metadata22 (a : Fin 17 → solana_account_info.AccountInfo) (images : Fin 17 → Slice U8)
+theorem metadata22 (a : Fin 18 → solana_account_info.AccountInfo) (images : Fin 18 → Slice U8)
     (handles : Function.Injective (fun i => (a i).data)) (lamports : PoolCellLamports)
     (lengths : ∀ i, solana_account_info.AccountInfo.data_len (a i) = .ok (Slice.len (images i)))
     (empty : ∀ i, solana_account_info.AccountInfo.data_is_empty (a i) = .ok (decide ((images i).val = [])))
@@ -85,7 +85,7 @@ theorem metadata22 (a : Fin 17 → solana_account_info.AccountInfo) (images : Fi
 /-- Uniqueness of reached snapshots for one source execution, used only to
 identify the once-only occurrence contracts with their actual arguments. -/
 theorem source_sites_unique22 (pool : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (wire : Slice U8) (slot : U64) (rent : solana_rent.Rent)
+    (a : Fin 18 → solana_account_info.AccountInfo) (wire : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime : processor.SolanaPoolCpiRuntimeV1)
     (i j : pair_forest.TerminalInputsV1) (h k : history.RootPageHeaderV1)
     (m n : nullifier.PlannedPairForestNullifierMarkerV1) (p q : vault.LegacyWithdrawalTransferPlanV1)
@@ -102,7 +102,7 @@ theorem source_sites_unique22 (pool : solana_pubkey.Pubkey)
   subst k
   have mn : m = n := congrArg (fun t => t.2.1) values
   subst n
-  have pq : p = q := Option.some.inj (congrArg (fun t => t.2.2.1) values)
+  have pq : p = q := pair_forest.TerminalWithdrawalPlanV1.Spl.inj (Option.some.inj (congrArg (fun t => t.2.2.1) values))
   subst q
   have de := core.result.Result.Ok.inj (Result.ok_injective (one.2.2.2.1.symm.trans two.2.2.2.1))
   subst e

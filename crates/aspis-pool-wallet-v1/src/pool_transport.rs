@@ -1783,6 +1783,9 @@ mod tests {
         )
         .unwrap();
         let statement = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: *identity.pool(),
             deployment_domain: *identity.deployment_domain(),
             anchor_sequence: 3,

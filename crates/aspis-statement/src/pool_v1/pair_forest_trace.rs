@@ -397,10 +397,12 @@ fn compile_forest_from_copies(
         ),
     };
     let CopyBanks {
-        stable,
+        mut stable,
         late,
-        merged,
+        mut merged,
     } = banks;
+    super::fee_conservation::write_partial_bits(&mut stable, POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1);
+    super::fee_conservation::write_partial_bits(&mut merged, POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1);
     Ok(PoolV1PairForestMergedC1CompilationV1 {
         public_statement: PoolV1PairLatePublicStatementV1 {
             live_snapshot: snapshot,
@@ -531,10 +533,12 @@ fn compile_forest_from_copies_cemit2(
         ),
     };
     let CopyBanks {
-        stable,
+        mut stable,
         late,
-        merged,
+        mut merged,
     } = banks;
+    super::fee_conservation::write_partial_bits(&mut stable, POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1);
+    super::fee_conservation::write_partial_bits(&mut merged, POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1);
     Ok(PoolV1PairForestMergedC1CompilationV1 {
         public_statement: PoolV1PairLatePublicStatementV1 {
             live_snapshot: snapshot,
@@ -657,7 +661,7 @@ pub fn compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(
     if witness.recipient.value == 0
         || witness.recipient.value >= VALUE_LIMIT
         || witness.change.value >= VALUE_LIMIT
-        || witness.recipient.value.checked_add(witness.change.value)
+        || witness.recipient.value.checked_add(witness.change.value).and_then(|sum| sum.checked_add(public.fee_amount))
             != Some(witness.input.pair.value)
     {
         return Err(PoolV1PairTraceErrorV1::Conservation);
@@ -707,7 +711,7 @@ pub fn compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(
         return Err(PoolV1PairTraceErrorV1::SnapshotBindingMismatch);
     }
     if witness.change.value >= VALUE_LIMIT
-        || public.amount.checked_add(witness.change.value) != Some(witness.input.pair.value)
+        || public.amount.checked_add(witness.change.value).and_then(|sum| sum.checked_add(public.fee_amount)) != Some(witness.input.pair.value)
     {
         return Err(PoolV1PairTraceErrorV1::Conservation);
     }
@@ -1682,10 +1686,12 @@ fn compile_forest_from_copies_pinned(
         ),
     };
     let CopyBanks {
-        stable,
+        mut stable,
         late,
-        merged,
+        mut merged,
     } = banks;
+    super::fee_conservation::write_partial_bits(&mut stable, POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1);
+    super::fee_conservation::write_partial_bits(&mut merged, POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1);
     Ok(PoolV1PairForestMergedC1CompilationV1 {
         public_statement: PoolV1PairLatePublicStatementV1 {
             live_snapshot: snapshot,

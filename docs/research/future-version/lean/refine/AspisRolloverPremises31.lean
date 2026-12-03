@@ -100,15 +100,15 @@ theorem helper_run31
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,settled,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,plan1,idx,len,upd,runtime1,loaded,notNative,selected,planned,prepared,settled,written⟩ :=
     handler_decompose30 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count30 pool a inputs start count plan planned
+  have countEq := plan_count30 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨next,bump,hm,hs⟩ := select_eleven30 fixed.1 pool system a systemId ownerInfo different inputs.lane
-    inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv30 pool a next bump rent runtime runtime1
-    idx len prepared
+  obtain ⟨next,bump,hm,hs,hn⟩ := select_eleven30 fixed.1 pool system a systemId ownerInfo different inputs.lane
+    inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv30 pool a next bump 4#usize rent runtime runtime1
+    idx len upd prepared
   exact ⟨runtime,runtime1,_,copy,created⟩
 
 /-- The two derived premises of round 30 are consequences of `Antecedent31`,

@@ -441,6 +441,9 @@ mod tests {
     fn request(withdrawal: bool) -> PoolV1PairForestTerminalRequestV1 {
         let public = if withdrawal {
             PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: [0x11; 32],
                 deployment_domain: [0x12; 32],
                 anchor_sequence: 4,
@@ -453,6 +456,9 @@ mod tests {
             })
         } else {
             PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: [0x11; 32],
                 deployment_domain: [0x12; 32],
                 anchor_sequence: 4,

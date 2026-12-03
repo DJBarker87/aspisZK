@@ -62,7 +62,7 @@ theorem vault_copy_bytes14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_
   simp [VaultCopy10,PutData10,alloc.vec.Vec.deref,alloc.vec.Vec.val]
 
 theorem settle_relative14
-    (token vaultAuthority : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (pool token vaultAuthority : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key))
     (tokenKey : (a 7).key = token) (fixed : Fixed10)
     (cells : PoolCellBytes) (lamports : PoolCellLamports)
@@ -75,7 +75,7 @@ theorem settle_relative14
     (back : Fin 8 → solana_account_info.AccountInfo → Unit)
     (obs : ObsSettle14 token a cells lamports base (Head14 mint sourceAuthorityBytes)
       (Head14 mint vaultAuthorityBytes) back) :
-    pair_forest.settle_deposit_transfer_v1 solana runtime (EntrySlice10 a) 3#usize (Plan14 token a) =
+    pair_forest.settle_deposit_transfer_v1 solana pool runtime (EntrySlice10 a) 3#usize (.Spl (Plan14 token a)) =
       .ok (.Ok (),runtime) := by
   obtain ⟨c4,c3,c6,c5,c7,copy⟩ := obs
   obtain ⟨release,reorder⟩ := settlement_infos10 a unique fixed.1 _ _ _ _ _ c4 c3 c6 c5 c7

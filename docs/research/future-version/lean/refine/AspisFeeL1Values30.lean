@@ -34,7 +34,7 @@ theorem source19
         (Token18 (V19 a)) destination pub.amount
         (some ⟨inputs.hints.vault_authority,inputs.hints.vault_token_account⟩) = .ok (.Ok plan) ∧
       pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master inputs.request 11#usize
-        inputs.hints true = .ok (.Ok raw) ∧
+        inputs.hints true false rent = .ok (.Ok (.Spl raw)) ∧
       FeeAdjusted27 (some plan) raw (some fplan) ∧
       pair_forest.write_terminal_accounts_v1 (Entry19 a) (Layout19 header) inputs.lane verified
         marker.encoded_marker none = .ok (.Ok ()) ∧
@@ -47,32 +47,40 @@ theorem source19
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩
   obtain ⟨inputs,layout,marker,withdrawal,feePlan,created,runtime1,runtime2,verified,loaded,prepared,verifiedOk,
     settled,feeSettled,writes⟩ := handler_stages27 pool a data slot rent runtime runtimeOut handler
-  have layoutOk := prepare_layout24F pool a inputs layout marker withdrawal feePlan created rent runtime runtime1 prepared
+  obtain ⟨is_native,hnat,layoutOk⟩ := prepare_layout24F pool a inputs layout marker withdrawal feePlan created rent runtime runtime1 prepared
   have counter := (loaded_counter24F pool a data inputs cells root carried entryData loaded).trans samePage.2.1
   have flag := AspisRefine.TagFlag26.load_tag_withdrawal26 pool (V19 a) data inputs tag
     (by rw [← load_reduce19]; exact loaded)
-  obtain ⟨header,layoutEq,hasFee,_⟩ := layout_same_page_fee27 pool a inputs.lane inputs.withdrawal inputs.has_fee flag
+  obtain ⟨header,layoutEq,hasFee,natEq,_⟩ := layout_same_page_fee27 pool a inputs.lane inputs.withdrawal inputs.has_fee is_native flag
     inputs.hints layout n counter samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 thenRow layoutOk
-  subst layout
-  obtain ⟨preparation,createdEq,masterBytes,raw,keyBytes,plannedW,plannedF,adj⟩ :=
+  subst layout; subst natEq
+  obtain ⟨preparation,createdEq,masterBytes,raw,wOpt,fOpt,hwOpt,hfOpt,keyBytes,plannedW,plannedF,adj⟩ :=
     prepare_fee27 pool a inputs header marker withdrawal feePlan created rent runtime runtime1 fixed.1 markerOwner
-      hasFee layoutOk prepared
+      hasFee hnat layoutOk prepared
   subst created
   obtain ⟨pub,publicEq⟩ := loaded_withdrawal24F pool a data inputs flag loaded
-  obtain ⟨plan,destination,planEq,_,identityPlan⟩ := terminal_plan24F pool a inputs pub withdrawal publicEq plannedW
-  subst withdrawal
-  obtain ⟨v,v1,hv,hv1,hf⟩ := adj
-  subst hf
-  have runtimeEq : runtime1 = runtime := Subsingleton.elim _ _
-  subst runtimeEq
-  have runtime2Eq : runtime2 = runtime1 := Subsingleton.elim _ _
-  subst runtime2Eq
-  rw [flag] at feeSettled plannedF
-  obtain ⟨dispatch,dispatchOk,invoked⟩ := verify_dispatch24F pool a inputs header slot verified verifiedOk
-  obtain ⟨append,appended⟩ := write_append24F a inputs header marker verified writes
-  exact ⟨inputs,header,marker,plan,{raw with vault_before := v, vault_after := v1},verified,dispatch,append,pub,
-    masterBytes,destination,raw,⟨loaded,prepared,preparation,dispatchOk,verifiedOk,settled,feeSettled,appended⟩,
-    publicEq,keyBytes,identityPlan,plannedF,⟨v,v1,hv,hv1,rfl⟩,writes,invoked⟩
+  obtain ⟨plan,destination,planEq,_,identityPlan⟩ := terminal_plan24F pool a inputs pub rent withdrawal publicEq plannedW
+  rw [planEq] at hwOpt
+  subst planEq
+  cases wOpt with
+  | none => simp at hwOpt
+  | some w0 =>
+    simp only [Option.map_some,Option.some.injEq,pair_forest.TerminalWithdrawalPlanV1.Spl.injEq] at hwOpt
+    subst hwOpt
+    obtain ⟨v,v1,hv,hv1,hf⟩ := adj
+    subst hf
+    simp only [Option.map_some] at hfOpt
+    subst hfOpt
+    have runtimeEq : runtime1 = runtime := Subsingleton.elim _ _
+    subst runtimeEq
+    have runtime2Eq : runtime2 = runtime1 := Subsingleton.elim _ _
+    subst runtime2Eq
+    rw [flag] at feeSettled plannedF
+    obtain ⟨dispatch,dispatchOk,invoked⟩ := verify_dispatch24F pool a inputs header slot verified verifiedOk
+    obtain ⟨append,appended⟩ := write_append24F a inputs header marker verified writes
+    exact ⟨inputs,header,marker,plan,{raw with vault_before := v, vault_after := v1},verified,dispatch,append,pub,
+      masterBytes,destination,raw,⟨loaded,prepared,preparation,dispatchOk,verifiedOk,settled,feeSettled,appended⟩,
+      publicEq,keyBytes,identityPlan,plannedF,⟨v,v1,hv,hv1,rfl⟩,writes,invoked⟩
 
 #print axioms source19
 

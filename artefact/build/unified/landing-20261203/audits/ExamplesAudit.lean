@@ -1,0 +1,11 @@
+import RrFix3Corollaries
+set_option pp.fullNames true
+open ManySpend.RrFix3
+#check @compiled_payment_realSourceParser
+#print axioms compiled_payment_realSourceParser
+#check @avgNonReplayCampaign_onePay_real_parse_corollary
+#print axioms avgNonReplayCampaign_onePay_real_parse_corollary
+#check @avgNonReplayCampaign_twoPay_real_parse_corollary
+#print axioms avgNonReplayCampaign_twoPay_real_parse_corollary
+#check @fixedSat_real_parse_corollary
+#print axioms fixedSat_real_parse_corollary

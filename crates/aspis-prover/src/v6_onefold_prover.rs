@@ -2754,6 +2754,9 @@ mod tests {
         );
         let anchor_root = pool_v1_membership_root_v1(leaf, &witness.input.membership).unwrap();
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -2891,6 +2894,9 @@ mod tests {
         };
         let anchor = pair_forest_global_anchor(&witness.input);
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,

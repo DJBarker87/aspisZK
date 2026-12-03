@@ -36,7 +36,7 @@ theorem last_copy_row_witness33 (system : solana_pubkey.Pubkey) (c : Ctx30) (sys
     (loadOk : pair_forest.load_deposit_inputs_v1 c.pool (Entry26 (layout26 .rollover) c.a) OneData10 =
       .ok (.Ok inputs))
     (selectOk : pair_forest.select_deposit_page_mode_v1 c.pool (Entry26 (layout26 .rollover) c.a) (c.a 1) (c.a 2)
-      inputs.lane inputs.append.root_sequence =
+      inputs.lane inputs.append.root_sequence false =
       .ok (.Ok (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 pageBump,4#usize,11#usize)))
     (asRefOk : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (c.a 1).key =
       .ok (Array.to_slice laneBytes))
@@ -139,7 +139,7 @@ theorem rollover_joint_witness33
   obtain ⟨handler,⟨anteMain,different,pageOwned,-,-⟩,frames,rowS,loadOk,selectOk,asRefOk⟩ :=
     final carried cloneRow obs
   obtain ⟨obsLoad,obsSelect,obsPlan,obsSettle,obsCreate,exempt,obsWrite,lengths,emptyTable,balances,heightSdk,topSdk,
-    systemId,nativeId⟩ := obs
+    systemId,nativeId,_notNative⟩ := obs
   obtain ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩ := obsPlan
   obtain ⟨rentGet,emptyNext,minimum,lamNext,cl0,cl1,cl2,builder,invoke⟩ := obsCreate
   have systemToken : system ≠ token := systemTokenRow system token systemId tokenId

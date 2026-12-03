@@ -1219,9 +1219,7 @@ pub(crate) mod frozen {
         if vault.authority != expected_vault_authority {
             return Err(PoolV1ProgramError::InvalidVaultAuthority.into());
         }
-        // The launch vault has no delegate/close/native side channels. In
-        // particular wrapped-native reserve semantics are deferred rather than
-        // silently folded into the conservation invariant.
+        // The launch SPL vault has no delegate/close/native side channels.
         if vault.has_delegate
             || vault.is_native
             || vault.delegated_amount != 0
@@ -1230,7 +1228,13 @@ pub(crate) mod frozen {
             return Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into());
         }
 
-        let amount = u64::from(amount);
+        // Independent reference of the value unit: 10^(decimals - 3) above 3 decimals, else 1; decimals above 18 rejected.
+        if mint.decimals > 18 {
+            return Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into());
+        }
+        let amount = u64::from(amount)
+            .checked_mul(10u64.pow(u32::from(mint.decimals.saturating_sub(3))))
+            .ok_or(PoolV1ProgramError::ArithmeticOverflow)?;
         let source_after = source
             .amount
             .checked_sub(amount)
@@ -1425,7 +1429,13 @@ pub(crate) mod frozen {
             return Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into());
         }
 
-        let amount = u64::from(amount);
+        // Independent reference of the value unit: 10^(decimals - 3) above 3 decimals, else 1; decimals above 18 rejected.
+        if mint.decimals > 18 {
+            return Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into());
+        }
+        let amount = u64::from(amount)
+            .checked_mul(10u64.pow(u32::from(mint.decimals.saturating_sub(3))))
+            .ok_or(PoolV1ProgramError::ArithmeticOverflow)?;
         let vault_after = vault
             .amount
             .checked_sub(amount)
@@ -4038,6 +4048,7 @@ pub(crate) mod frozen {
         verifier_index: usize,
         proof_index: usize,
         verifier_checkpoint_index: Option<usize>,
+        delivery_sysvar_index: usize,
         token_start: usize,
     }
 
@@ -4129,6 +4140,9 @@ pub(crate) mod frozen {
         // including withdrawal custody accounts. Proof and token indices stay fixed.
         let verifier_checkpoint_index = cfg!(feature = "r1-split-checkpoint").then_some(expected);
         let expected = expected + usize::from(verifier_checkpoint_index.is_some());
+        // The Instructions sysvar is the final account (the delivery-carrier binding).
+        let delivery_sysvar_index = expected;
+        let expected = expected + 1;
         require_exact_account_count(accounts, expected)?;
         require_unique_accounts(accounts)?;
         Ok(PairForestSpendLayoutV1 {
@@ -4140,6 +4154,7 @@ pub(crate) mod frozen {
             verifier_index,
             proof_index,
             verifier_checkpoint_index,
+            delivery_sysvar_index,
             token_start,
         })
     }
@@ -4500,6 +4515,7 @@ pub(crate) mod frozen {
         let payer = &accounts[layout.payer_index];
         let system_program_account = &accounts[layout.system_program_index];
         require_payer_and_system_program(payer, system_program_account)?;
+        crate::pair_forest::require_delivery_carrier_v1(program_id, &accounts[layout.delivery_sysvar_index], &request)?;
 
         let marker = &accounts[layout.marker_index];
         let marker_payload = PoolV1NullifierMarkerV1 {
@@ -6384,6 +6400,9 @@ mod settlement {
         let amount = 1 + (next(state) % 50) as u32;
         let public = if withdrawal {
             PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: crate::pair_forest::tests::test_delivery_digest(true),
                 pool: master_key.to_bytes(),
                 deployment_domain: master.identity.deployment_domain,
                 anchor_sequence: 0,
@@ -6396,6 +6415,9 @@ mod settlement {
             })
         } else {
             PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: crate::pair_forest::tests::test_delivery_digest(false),
                 pool: master_key.to_bytes(),
                 deployment_domain: master.identity.deployment_domain,
                 anchor_sequence: 0,
@@ -6493,6 +6515,7 @@ mod settlement {
         if cfg!(feature = "r1-split-checkpoint") {
             fixtures.push(ro(pk(state), verifier_key, vec![7; 1_768]));
         }
+        fixtures.push(ro(solana_sdk_ids::sysvar::instructions::ID, solana_sdk_ids::sysvar::id(), crate::pair_forest::tests::good_test_sysvar(program_id, withdrawal)));
         let hints = pool_v1_pair_forest_terminal_bump_hints_v1(program_id, &master_key, &lane_key, leaves as u64, withdrawal);
         let data = encode_pair_forest_terminal_instruction_data_v1(&encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap(), hints).to_vec();
         Tcase { h: Hcase { fixtures, data, fail_at: None, hold: None, slot: 5 }, result }
@@ -6709,7 +6732,7 @@ mod settlement {
         std::println!("settlement: {} cases differ only as FINDING S1 (borrow ordering under a held borrow), first: {:?}", stats.partial, stats.first_partial);
         std::println!("settlement: first deterministic reproducer: {:?}", stats.first_det);
         assert!(stats.partial > 0 && stats.first_det.is_some(), "S1 not reproduced");
-        let held: usize = shapes.iter().map(|s| 2 * (11 + usize::from(s.1 == Mode::Rollover) + if s.0 { 5 } else { 0 } + usize::from(cfg!(feature = "r1-split-checkpoint")))).sum::<usize>() * n2;
+        let held: usize = shapes.iter().map(|s| 2 * (11 + usize::from(s.1 == Mode::Rollover) + if s.0 { 5 } else { 0 } + usize::from(cfg!(feature = "r1-split-checkpoint")) + 1)).sum::<usize>() * n2;
         assert_eq!(stats.cases, n1 + held + n3 * shapes.len() * 5 + n4 * shapes.len() * 2 * 5 * 3);
         for s in shapes.iter().map(shape_name) {
             assert!(stats.accepted.get(&s).copied().unwrap_or(0) >= 20, "too few accepted {s} runs");

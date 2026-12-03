@@ -84,8 +84,9 @@ theorem settlement_config8
     (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes (fun key => (entry key).copied_data.deref))
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (inputs : pair_forest.TerminalInputsV1) (plannerMaster settlementMaster : solana_account_info.AccountInfo)
-    (start : Usize) (plan : Option vault.LegacyWithdrawalTransferPlanV1)
-    (planned : pair_forest.plan_terminal_withdrawal_v1 program accounts plannerMaster inputs.master inputs.request start inputs.hints = .ok (.Ok plan))
+    (start : Usize) (is_native : Bool) (rent : solana_rent.Rent)
+    (plan : Option pair_forest.TerminalWithdrawalPlanV1)
+    (planned : pair_forest.plan_terminal_withdrawal_v1 program accounts plannerMaster inputs.master inputs.request start inputs.hints is_native rent = .ok (.Ok plan))
     (r after : processor.SolanaPoolCpiRuntimeV1) (initial out : List (Entry processor.SolanaPoolCpiRuntimeV1))
     (h : settleTrace solana r accounts settlementMaster start plan initial = .ok ((.Ok (),after),out))
     (key token : solana_pubkey.Pubkey) (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
@@ -105,34 +106,45 @@ theorem settlement_config8
     cases he
     rw [hl]
     simpa only [List.map_nil,List.append_nil] using projected
-  | some p =>
-    obtain ⟨source,dest,rs,rd,ne,built,writable⟩ := terminal_domain8 eqRow metas program accounts plannerMaster
-      inputs.master inputs.request start inputs.hints p planned
-    unfold settleTrace at h
-    obtain ⟨calls,hc,hl⟩ := collect_inv _ Entry.pool initial out _ after h
-    obtain ⟨infos,poolBytes,va,da,call,log⟩ := settlement_log solana r after [] calls accounts settlementMaster start p hc
-    have logEq : out = initial ++ [.pool (.invoke_signed_copy_two_v1 r after p.instruction
-        (Array.to_slice infos) (terminalSettlementSeeds poolBytes p) 0#usize 2#usize (.Ok (va,da)))] := by
-      simpa only [log,List.nil_append,List.map_cons,List.map_nil] using hl
-    have ok := raw_copy_two8 copySuccess _ _ _ _ _ _ _ _ call
-    have executeOk : execute p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p)
-        0#usize 2#usize = .ok (.Ok (va,da)) := by
-      change processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1
-        r p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p) 0#usize 2#usize = _ at call
-      unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1 at call
-      rw [← boundary]
-      raw_success8 call
-    rw [logEq,fold_append]
-    change configurationBytes (s p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p)
-      (fold u s v w entry initial) key) = _
-    by_cases addressed : instructionWritable p.instruction key
-    · have domain := physical_domain8 entry (fold u s v w entry initial) borrow key token tokenId owner config
-        source dest rs rd ne ((writable key).mp addressed)
-      have size := domain.2
-      obtain ⟨t,tp,_,_,_,size,_,_⟩ := size
-      exact (Token4.bytes_configuration _ _ size (tokenRow.2 _ _ _ _ _ _ _ built domain ok)).trans projected
-    · rw [frame _ _ _ _ _ _ _ _ executeOk key addressed]
-      exact projected
+  | some tp =>
+    cases tp with
+    | Native np =>
+      unfold settleTrace at h
+      obtain ⟨calls,hc,hl⟩ := collect_inv _ Entry.pool initial out _ after h
+      have he := settlement_native_log solana r after [] calls accounts settlementMaster start np hc
+      have hcalls : calls = [] := congrArg Prod.snd he
+      rw [hl, hcalls]
+      simpa only [List.map_nil, List.append_nil] using projected
+    | Spl p =>
+      have hnf := terminal_plan_not_native_of_spl _ _ _ _ _ _ _ _ _ _ planned
+      subst hnf
+      obtain ⟨source,dest,rs,rd,ne,built,writable⟩ := terminal_domain8 eqRow metas program accounts plannerMaster
+        inputs.master inputs.request start inputs.hints rent p planned
+      unfold settleTrace at h
+      obtain ⟨calls,hc,hl⟩ := collect_inv _ Entry.pool initial out _ after h
+      obtain ⟨infos,poolBytes,va,da,call,log⟩ := settlement_log solana r after [] calls accounts settlementMaster start p hc
+      have logEq : out = initial ++ [.pool (.invoke_signed_copy_two_v1 r after p.instruction
+          (Array.to_slice infos) (terminalSettlementSeeds poolBytes p) 0#usize 2#usize (.Ok (va,da)))] := by
+        simpa only [log,List.nil_append,List.map_cons,List.map_nil] using hl
+      have ok := raw_copy_two8 copySuccess _ _ _ _ _ _ _ _ call
+      have executeOk : execute p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p)
+          0#usize 2#usize = .ok (.Ok (va,da)) := by
+        change processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1
+          r p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p) 0#usize 2#usize = _ at call
+        unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1 at call
+        rw [← boundary]
+        raw_success8 call
+      rw [logEq,fold_append]
+      change configurationBytes (s p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p)
+        (fold u s v w entry initial) key) = _
+      by_cases addressed : instructionWritable p.instruction key
+      · have domain := physical_domain8 entry (fold u s v w entry initial) borrow key token tokenId owner config
+          source dest rs rd ne ((writable key).mp addressed)
+        have size := domain.2
+        obtain ⟨t,tp,_,_,_,size,_,_⟩ := size
+        exact (Token4.bytes_configuration _ _ size (tokenRow.2 _ _ _ _ _ _ _ built domain ok)).trans projected
+      · rw [frame _ _ _ _ _ _ _ _ executeOk key addressed]
+        exact projected
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true

@@ -43,7 +43,7 @@ theorem select_genesis_zeroed28
     (guard : core.cell.Ref (Slice U8))
     (release : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit)
     (obs : ObsSelect28 pool system a image laneBytes bump guard release) :
-    pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2) lane sequence =
+    pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2) lane sequence false =
       .ok (.Ok (.FreshGenesis .ProgramOwnedZeroed bump,3#usize,10#usize)) := by
   obtain ⟨systemId,len,borrow,read,keyBytes,find⟩ := obs
   obtain ⟨neRow,eqRow,_,optionRow,asRefRow⟩ := five_premises_from_fixed14 fixed
@@ -56,7 +56,7 @@ theorem select_genesis_zeroed28
   have count : pair_forest.FOREST_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT = 10#usize :=
     AspisRefine.BorrowFix26.emitted_genesis_count26
   have size := page_size3
-  simp [pair_forest.select_deposit_page_mode_v1,indexZero,loc0Ok,loc2Ok,systemId,eqRow,poolNotSystem,
+  simp [pair_forest.select_deposit_page_mode_v1,pair_forest.deposit_expected_accounts_v1,indexZero,loc0Ok,loc2Ok,systemId,eqRow,poolNotSystem,
     pair_forest.account_is_zeroed_program_page,core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,owner,len,size,borrow,read,zero,
     findOk,processor.plan_fresh_program_pda,signer,writable,executable,array_len12,

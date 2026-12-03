@@ -79,10 +79,10 @@ theorem full_of_weak16 {exec : Exec6} {writes : Writes6}
   rcases h with ⟨fixed,dataEq,different,unique,laneOwner,pageOwner,samePage,⟨shapeV,live⟩,carried,
     entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,reached,height,topSdk,
     accepted,topOne,allSuccess,handler⟩
-  obtain ⟨inputs,header,plan,loaded,selected,planned⟩ := handler_same_page16 pool a data rent runtime runtimeOut handler
-  have writes' := existing_writes16 pool a data rent runtime runtimeOut inputs header plan loaded selected planned handler
+  obtain ⟨inputs,header,plan,loaded,_notNative,selected,planned⟩ := handler_same_page16 pool a data rent runtime runtimeOut handler
+  have writes' := existing_writes16 pool a data rent runtime runtimeOut inputs header plan loaded selected ⟨rent,planned⟩ handler
   obtain ⟨append,appended⟩ := write_append16 a inputs header writes'
-  have source : SourceSites10 pool a data inputs header plan append := ⟨loaded,selected,planned,appended⟩
+  have source : SourceSites10 pool a data inputs header plan append := ⟨loaded,selected,⟨rent,planned⟩,appended⟩
   have inner := plan_identity16 pool a inputs plan source.2.2.1
   obtain ⟨program,src,mint,dst,auth,amount,wire⟩ :=
     identity_token16 pool token a inputs.master.identity inputs.amount plan unique fixed tokenId inner

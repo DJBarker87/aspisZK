@@ -68,9 +68,9 @@ theorem stages29
       (prefixBytes : Array U8 128#usize) (laneLen pageLen : Usize),
       pair_forest.load_deposit_inputs_v1 pool (Entry28 a) data = .ok (.Ok inputs) ∧
       pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshGenesis .ProgramOwnedZeroed bump,3#usize,10#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize = .ok (.Ok plan) ∧
+      (∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize false r = .ok (.Ok (.Spl plan))) ∧
       history.new_root_page_prefix_two_v1 (a 1).key 0#u64 0#u64 inputs.lane.tree.root
         inputs.append.root = .ok prefixBytes ∧
       pair_forest.account_data_len_v1 (a 1) = .ok (.Ok laneLen) ∧
@@ -96,41 +96,43 @@ theorem stages29
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,idx,len,upd,runtime1,loaded,hnat,selected,planned,prepared,written⟩ :=
     handler_decompose29 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count29 pool a inputs start count plan planned
+  have countEq := plan_count29 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨bump,hm,hs⟩ := select_ten29 fixed.1 pool (Entry28 a) (a 1) (a 2) ownerInfo inputs.lane
-    inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,hl⟩ := prepare_zeroed_inv29 solana pool (Entry28 a) (a 1) (a 2) bump rent runtime runtime1 idx len prepared
+  obtain ⟨bump,hm,hs,hn⟩ := select_ten29 fixed.1 pool (Entry28 a) (a 1) (a 2) ownerInfo inputs.lane
+    inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨p,rfl⟩ := plan_spl29 pool a inputs rent plan planned
+  obtain ⟨hi,hl⟩ := prepare_zeroed_inv29 solana pool (Entry28 a) (a 1) (a 2) bump false 3#usize rent runtime runtime1 idx len upd prepared
   subst hi hl
   obtain ⟨prefixBytes,laneLen,pageLen,prefixOk,laneRead,pageRead,laneFit,pageFit,laneWrite,pageWrite⟩ :=
     write_genesis_inv29 a inputs bump written
-  exact ⟨inputs,bump,plan,prefixBytes,laneLen,pageLen,loaded,selected,planned,prefixOk,laneRead,pageRead,
+  exact ⟨inputs,bump,p,prefixBytes,laneLen,pageLen,loaded,selected,⟨rent,planned⟩,prefixOk,laneRead,pageRead,
     laneFit,pageFit,laneWrite,pageWrite⟩
 
 /-- The transfer plan of the ten-account slice is the plan of the eight-account view. -/
 theorem plan_identity29 (pool : solana_pubkey.Pubkey) (a : Nat → solana_account_info.AccountInfo)
     (fixed : Fixed10) (distinct : Distinct28 a)
     (inputs : pair_forest.DepositInputsV1) (plan : vault.LegacyDepositTransferPlanV1)
-    (success : pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize = .ok (.Ok plan)) :
+    (success : ∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize false r = .ok (.Ok (.Spl plan))) :
     vault.plan_legacy_deposit_transfer_from_identity_v1 pool (a 0).key inputs.master.identity
       (TokenSlice10 (View8 a)) inputs.amount = .ok (.Ok plan) := by
+  obtain ⟨r, success⟩ := success
   have scan := unique_ten28 a distinct fixed.1 fixed.2.1
   have scan8 := AspisRefine.BorrowFix14.unique_eight14 (View8 a) (distinct28_view8 a distinct) fixed.1 fixed.2.1
-  rw [plan_reduce28 pool a inputs scan scan8] at success
-  exact plan_identity16 pool (View8 a) inputs plan success
+  rw [plan_reduce28 pool a inputs r scan scan8] at success
+  exact plan_identity16 pool (View8 a) inputs plan ⟨r, success⟩
 
 /-- Plan fields and complete TransferChecked instruction, and the vault PDA. -/
 theorem plan_facts29 (pool token : solana_pubkey.Pubkey) (a : Nat → solana_account_info.AccountInfo)
     (fixed : Fixed10) (distinct : Distinct28 a)
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
     (inputs : pair_forest.DepositInputsV1) (plan : vault.LegacyDepositTransferPlanV1)
-    (success : pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize = .ok (.Ok plan)) :
+    (success : ∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize false r = .ok (.Ok (.Spl plan))) :
     plan.instruction.program_id = token ∧
     plan.source = (a 4).key ∧ plan.mint = (a 3).key ∧ plan.vault = (a 6).key ∧
-    plan.authority = (a 5).key ∧ plan.amount.val = inputs.amount.val ∧
+    plan.authority = (a 5).key ∧ (∃ unit : U64, vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧ plan.amount.val = inputs.amount.val * unit.val) ∧
     TransferChecked10 token (a 4).key (a 3).key (a 6).key (a 5).key plan.amount plan.decimals = .ok plan.instruction ∧
     ∃ bump, vault.pool_v1_vault_token_account_address pool (a 0).key = .ok ((a 6).key,bump) := by
   have inner := plan_identity29 pool a fixed distinct inputs plan success

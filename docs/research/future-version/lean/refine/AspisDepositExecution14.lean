@@ -39,7 +39,8 @@ def Obs14
   (∀ j, solana_account_info.AccountInfo.data_is_empty (a j) = .ok (decide ((cells (a j).data).val = []))) ∧
   (∀ j, solana_account_info.AccountInfo.impl.lamports (a j) = .ok (lamports (a j).lamports)) ∧
   processor.runtime_stack_height_v1 = .ok (1#usize) ∧
-  solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok (1#usize)
+  solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok (1#usize) ∧
+  vault.is_native_sol_identity_v1 inputs.master.identity = .ok false
 
 /-- All five source sub-results and every antecedent of the unchanged
 round-10 statement, for the same execution. Closed is retained as named pure
@@ -70,10 +71,10 @@ theorem whole_relative14
     let root := WitnessRoot10 pool token a cells lamports base rest (Head14 mint sourceAuthorityBytes)
       (Head14 mint vaultAuthorityBytes) inputs.next_lane_image rootBytes
     pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) OneData10 = .ok (.Ok inputs) ∧
-    pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2) inputs.lane inputs.append.root_sequence =
+    pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2) inputs.lane inputs.append.root_sequence false =
       .ok (.Ok (.ExistingSamePage header,3#usize,8#usize)) ∧
-    pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok (Plan14 token a)) ∧
-    pair_forest.settle_deposit_transfer_v1 solana runtime (EntrySlice10 a) 3#usize (Plan14 token a) = .ok (.Ok (),runtime) ∧
+    pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize false rent = .ok (.Ok (.Spl (Plan14 token a))) ∧
+    pair_forest.settle_deposit_transfer_v1 solana pool runtime (EntrySlice10 a) 3#usize (.Spl (Plan14 token a)) = .ok (.Ok (),runtime) ∧
     pair_forest.write_deposit_accounts_v1 (EntrySlice10 a) 2#usize none (.ExistingSamePage header) inputs = .ok (.Ok ()) ∧
     HandlerSuccess10 pool a rent runtime runtime ∧
     HypothesesExceptHandler10 pool token a cells lamports root := by
@@ -90,7 +91,7 @@ theorem whole_relative14
   intro cells lamports g r back carried cloneRow obs
   let a := Accounts13 pool token loader raw
   have uniqueA : Function.Injective (fun i => (a i).key) := unique
-  obtain ⟨obsLoad,obsSelect,obsPlan,obsSettle,obsWrite,lengths,empty,balances,heightSdk,topSdk⟩ := obs
+  obtain ⟨obsLoad,obsSelect,obsPlan,obsSettle,obsWrite,lengths,empty,balances,heightSdk,topSdk,notNative⟩ := obs
   have loadOk := load (g 0) (g 1) (r 0) (r 1) obsLoad
   have selectOk := select pageBump (g 2) (r 2) obsSelect
   have sequenceEq : inputs.append.root_sequence = 2#u64 := by apply UScalar.eq_of_val_eq; simpa using sequenceOk
@@ -99,9 +100,9 @@ theorem whole_relative14
     simpa only [Accounts13,poolBinding] using obsLoad.2.2.1
   have planOk := plan_relative14 pool token loader vaultAuthority raw poolBytes mint tokenBytes sourceAuthorityBytes
     vaultAuthorityBytes vaultBump authorityBump base (fun i => g (TokenIndex14 i)) (fun i => r (TokenIndex14 i))
-    inputs fixed unique tokenKey amount (by rw [masterValue]; rfl) (by rw [masterValue]; rfl) masterBytes obsPlan
+    inputs fixed unique tokenKey amount (by rw [masterValue]; rfl) (by rw [masterValue]; rfl) masterBytes rent obsPlan
   obtain ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩ := obsPlan
-  have settleOk := settle_relative14 token vaultAuthority a uniqueA tokenKey fixed cells lamports base runtime
+  have settleOk := settle_relative14 pool token vaultAuthority a uniqueA tokenKey fixed cells lamports base runtime
     mint sourceAuthorityBytes vaultAuthorityBytes mctor sctor vctor tokenId back obsSettle
   obtain ⟨borrowP,readP,writeLane,writeRoot,writeFilled⟩ := obsWrite
   have writeOk := write_existing_two12 a inputs ⟨(raw 1).key,0#u64,0#u64,2#u16⟩ rootBytes rfl rootEncode
@@ -109,9 +110,9 @@ theorem whole_relative14
     borrowP readP writeLane writeRoot writeFilled
   have handler : HandlerSuccess10 pool a rent runtime runtime :=
     handler_of_subresults10 solana pool a OneData10 rent runtime runtime inputs _ 3#usize 8#usize (Plan14 token a)
-      loadOk selectOk planOk settleOk (by simpa only [pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX] using writeOk)
+      loadOk notNative selectOk planOk settleOk (by simpa only [pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX] using writeOk)
   have source : SourceSites10 pool a OneData10 inputs ⟨(raw 1).key,0#u64,0#u64,2#u16⟩ (Plan14 token a) (PageAppend12 rootBytes) :=
-    ⟨loadOk,selectOk,planOk,page_append_two12 _ _ _ rfl rootEncode⟩
+    ⟨loadOk,selectOk,⟨rent,planOk⟩,page_append_two12 _ _ _ rfl rootEncode⟩
   have chosen := chosen_sites10 pool token a inputs.next_lane_image rootBytes inputs _ _ _ source
   obtain ⟨c4,c3,c6,c5,c7,copy⟩ := obsSettle
   have copyChosen : account_write.invoke_copy_two_v1 (Chosen10 pool token a inputs.next_lane_image rootBytes).1
@@ -136,7 +137,19 @@ theorem whole_relative14
     rw [← laneCounter]; exact obsLoad.2.2.2.2.2.1
   have whole := one_execution_satisfier_except_handler10 pool token a cells lamports base rest
     (Head14 mint sourceAuthorityBytes) (Head14 mint vaultAuthorityBytes) laneHeader laneTail inputs.next_lane_image rootBytes
-    fixed programsDifferent uniqueA (by simp [a,Accounts13]) (by simp [a,Accounts13]) (by simp [a,Accounts13])
+    fixed programsDifferent
+    (fun s hs => by
+      have hl := hs.1
+      have hi : s.1 = inputs :=
+        core.result.Result.Ok.inj (Result.ok_injective (hl.symm.trans loadOk))
+      obtain ⟨r', e⟩ := hs.2.2.1
+      rw [hi, plan_deposit_spl_rent_indep _ _ _ _ _ r' rent] at e
+      have e2 := e.symm.trans planOk
+      have h := pair_forest.DepositTransferPlanV1.Spl.inj (core.result.Result.Ok.inj (Result.ok_injective e2))
+      rw [h]
+      show (0#u8 : U8).val ≤ 3
+      decide)
+    uniqueA (by simp [a,Accounts13]) (by simp [a,Accounts13]) (by simp [a,Accounts13])
     carried cloneRow (g 4) (g 6) (g 1) (r 4) (r 6) (r 1)
     (by simpa [TokenIndex14] using bs) (by simpa [TokenIndex14] using rs)
     (by simpa [TokenIndex14] using bv) (by simpa [TokenIndex14] using rv)

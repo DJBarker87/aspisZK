@@ -17,7 +17,7 @@ open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
 attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
-variable (pool : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_info.AccountInfo)
+variable (pool : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
   (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
   (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
   (inputs : pair_forest.TerminalInputsV1) (header : history.RootPageHeaderV1)
@@ -40,14 +40,14 @@ theorem writes_at_source24
     (source : SourceSites18 pool a data slot rent runtime runtimeOut inputs header marker plan verified dispatch append)
     (handler : pair_forest.process_pair_forest_terminal_v1 solana pool (Entry18 a) data slot rent runtime = .ok (.Ok (),runtimeOut)) :
     pair_forest.write_terminal_accounts_v1 (Entry18 a) (Layout18 header) inputs.lane verified marker.encoded_marker none = .ok (.Ok ()) := by
-  obtain ⟨otherInputs,layout,otherMarker,withdrawal,created,runtime1,otherVerified,loaded,prepared,verifiedOk,settled,writes⟩ :=
+  obtain ⟨otherInputs,layout,otherMarker,withdrawal,feePlan,created,runtime1,runtime2,otherVerified,loaded,prepared,verifiedOk,settled,feeSettled,writes⟩ :=
     handler_stages24 pool a data slot rent runtime runtimeOut handler
   have inputsEq := core.result.Result.Ok.inj (Result.ok_injective (loaded.symm.trans source.1))
   subst otherInputs
   have prepEq := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective (prepared.symm.trans source.2.1)))
   have layoutEq := congrArg Prod.fst prepEq
   have markerEq := congrArg (fun x => x.2.1) prepEq
-  have createdEq := congrArg (fun x => x.2.2.2) prepEq
+  have createdEq := congrArg (fun x => x.2.2.2.2) prepEq
   dsimp only at layoutEq markerEq createdEq
   rw [layoutEq] at verifiedOk writes
   rw [markerEq,createdEq] at writes
@@ -69,7 +69,7 @@ theorem source_plan_unique24
   have prepEq := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective (left.2.1.symm.trans right.2.1)))
   have planEq := congrArg (fun x => x.2.2.1) prepEq
   dsimp only at planEq
-  exact ⟨rfl,Option.some.inj planEq⟩
+  exact ⟨rfl,pair_forest.TerminalWithdrawalPlanV1.Spl.inj (Option.some.inj planEq)⟩
 
 #print axioms source_plan_unique24
 

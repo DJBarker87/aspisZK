@@ -174,7 +174,10 @@ pub fn verifier_statement_payload_digest_v1(
     statement_payload: &[u8],
     hash: HashFn,
 ) -> Result<[u8; 32], PoolV1VerifierDispatchFormatError> {
-    if statement_version != POOL_V1_HISTORICAL_ANCHOR_VERSION {
+    // This generic hash also supports the new payment codec. The selected
+    // decoder owns payload semantics; version and length are both hashed.
+    if statement_version != POOL_V1_HISTORICAL_ANCHOR_VERSION
+        && statement_version != super::POOL_V1_PAYMENT_STATEMENT_VERSION {
         return Err(PoolV1VerifierDispatchFormatError::WrongStatementVersion);
     }
     if statement_payload.is_empty()

@@ -55,7 +55,7 @@ theorem prepare_rollover34 {R : Type} (inst : processor.PoolCpiRuntimeV1 R) (fix
     (obs : ObsPrepare34 rent (Accounts34 pool token loader system nativeLoader raw) guard3 release3 lamports) :
     let a := Accounts34 pool token loader system nativeLoader raw
     pair_forest.prepare_deposit_writable_page_v1 inst pool (Entry30 a) (a 1) (a 2)
-      (.FreshRollover .ProgramOwnedZeroed 1#u64 bump) rent runtime = .ok (.Ok (3#usize,none),runtime) := by
+      (.FreshRollover .ProgramOwnedZeroed 1#u64 bump) false 4#usize rent runtime = .ok (.Ok (3#usize,none,none),runtime) := by
   dsimp only
   obtain ⟨borrow,read,balance,exempt⟩ := obs
   have payer := payer34 fixed pool token loader system nativeLoader raw key10 systemId nativeId
@@ -63,9 +63,9 @@ theorem prepare_rollover34 {R : Type} (inst : processor.PoolCpiRuntimeV1 R) (fix
     (zeroBytes3 8256#usize) (page_zero3 8256#usize) rent guard3 release3 lamports
     (by simp [Accounts34]) (by simp [Accounts34]) (by simp [Accounts34]) borrow read balance exempt
   have size := page_size3
-  unfold pair_forest.prepare_deposit_writable_page_v1
-  simp only [entry30_next,entry30_payer,entry30_system,payer,preparation_ne28,size,page,
-    core.result.Result.Insts.CoreOpsTry.branch,lift,bind_ok,ite_true,if_true,ite_false,if_false,Bool.false_eq_true]
+  simp [pair_forest.prepare_deposit_writable_page_v1,pair_forest.prepare_fresh_deposit_page_v1,
+    entry30_next,entry30_payer,entry30_system,payer,preparation_ne28,size,page,
+    core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms payer34
 #print axioms prepare_rollover34

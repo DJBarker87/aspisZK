@@ -43,9 +43,9 @@ theorem stages29w
       (prefixBytes : Array U8 128#usize) (laneLen pageLen : Usize),
       pair_forest.load_deposit_inputs_v1 pool (Entry28 a) data = .ok (.Ok inputs) ∧
       pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshGenesis .ProgramOwnedZeroed bump,3#usize,10#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize = .ok (.Ok plan) ∧
+      (∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize false r = .ok (.Ok (.Spl plan))) ∧
       history.new_root_page_prefix_two_v1 (a 1).key 0#u64 0#u64 inputs.lane.tree.root
         inputs.append.root = .ok prefixBytes ∧
       pair_forest.account_data_len_v1 (a 1) = .ok (.Ok laneLen) ∧
@@ -71,18 +71,20 @@ theorem stages29w
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,idx,len,upd,runtime1,loaded,notNative,selected,planned,prepared,written⟩ :=
     handler_decompose29 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count29 pool a inputs start count plan planned
+  have countEq := plan_count29 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨bump,hm,hs⟩ := select_ten29 fixed.1 pool (Entry28 a) (a 1) (a 2) ownerInfo inputs.lane
-    inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,hl⟩ := prepare_zeroed_inv29 solana pool (Entry28 a) (a 1) (a 2) bump rent runtime runtime1 idx len prepared
+  obtain ⟨bump,hm,hs,hn⟩ := select_ten29 fixed.1 pool (Entry28 a) (a 1) (a 2) ownerInfo inputs.lane
+    inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨p,hp⟩ := plan_spl29 pool a inputs rent plan planned
+  subst hp
+  obtain ⟨hi,hl⟩ := prepare_zeroed_inv29 solana pool (Entry28 a) (a 1) (a 2) bump false 3#usize rent runtime runtime1 idx len upd prepared
   subst hi hl
   obtain ⟨prefixBytes,laneLen,pageLen,prefixOk,laneRead,pageRead,laneFit,pageFit,laneWrite,pageWrite⟩ :=
     write_genesis_inv29 a inputs bump written
-  exact ⟨inputs,bump,plan,prefixBytes,laneLen,pageLen,loaded,selected,planned,prefixOk,laneRead,pageRead,
+  exact ⟨inputs,bump,p,prefixBytes,laneLen,pageLen,loaded,selected,⟨rent,planned⟩,prefixOk,laneRead,pageRead,
     laneFit,pageFit,laneWrite,pageWrite⟩
 
 theorem shape29w

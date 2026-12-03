@@ -74,10 +74,11 @@ theorem plan_relative14
     (mintBinding : inputs.master.identity.asset_mint = mint)
     (tokenBinding : inputs.master.identity.token_program = tokenBytes)
     (masterBytes : solana_pubkey.Pubkey.to_bytes (raw 0).key = .ok poolBytes)
+    (rent : solana_rent.Rent)
     (obs : ObsPlan14 pool token loader vaultAuthority (Accounts13 pool token loader raw)
       poolBytes mint tokenBytes sourceAuthorityBytes vaultAuthorityBytes vaultBump authorityBump base g r) :
     let a := Accounts13 pool token loader raw
-    pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok (Plan14 token a)) := by
+    pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize false rent = .ok (.Ok (.Spl (Plan14 token a))) := by
   dsimp only
   let a := Accounts13 pool token loader raw
   have uniqueA : Function.Injective (fun i => (a i).key) := unique
@@ -105,15 +106,22 @@ theorem plan_relative14
     simp [TokenSlice10,Slice.index_usize]
   have masterAt : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX = .ok (a 0) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX]
-  change pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs (3#usize) (8#usize) = _
+  change pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs (3#usize) (8#usize) false rent = _
   unfold pair_forest.plan_deposit_transfer_v1
-  simp only [count,scan,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,token_suffix10,tokenAt,masterAt,programOk]
+  simp only [Bool.false_eq_true,ite_false,count,scan,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,token_suffix10,tokenAt,masterAt,programOk]
   unfold vault.plan_legacy_deposit_transfer_from_identity_v1
   rw [five]
   simp only [bind_ok,uncurry_apply_pair,Array.index_usize,Array.make_val]
   simp [a,Accounts13] at bm bs bv mctor sctor sourceParse vaultParse
   have d0 : core.num.U64.from_le_bytes (AmountArray10 (0#u8)) = 0#u64 := by rfl
   have d1 : core.num.U64.from_le_bytes (AmountArray10 (1#u8)) = 1#u64 := by rfl
+  have base_one14 : vault.value_to_base_units_v1 1#u32 0#u8 = .ok (.Ok 1#u64) := by
+    have unit0 : vault.value_unit_from_decimals 0#u8 = .ok (.Ok 1#u64) := by
+      first | rfl | decide | (unfold vault.value_unit_from_decimals; rfl) | simp [vault.value_unit_from_decimals]
+    unfold vault.value_to_base_units_v1
+    rw [unit0]
+    simp only [bind_ok, core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.lift]
+    first | rfl | decide | simp
   have sub : U64.checked_sub (1#u64) (1#u64) = some (0#u64) := by decide
   have add : U64.checked_add (0#u64) (1#u64) = some (1#u64) := by decide
   have b1 : 1 ≤ Usize.max := by scalar_tac
@@ -126,7 +134,9 @@ theorem plan_relative14
     vault.require_token_owned_account,bm,rm,bs,rs,bv,rv,mint_parses14,sourceParse,vaultParse,vs,va,
     core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.map_err,
     Plan14,metaRow.1,metaRow.2,lift,bind_tc_eq]
-  rw [d0,d1,promote_one10,sub,add]
+  rw [d0,d1,base_one14]
+  simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok]
+  rw [sub,add]
   simp only [lift,bind_ok]
   rw [encoded_one10]
   simp [vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,AmountArray10,

@@ -82,7 +82,7 @@ theorem layout_fee32 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
     (thenSome : ObsThen32)
     (page : pair_forest.validate_lane_current_page pool (a 2) (a 3) lane true (some hints.current_page) =
       .ok (.Ok header)) :
-    pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) lane true true hints =
+    pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) lane true true false hints =
       .ok (.Ok (Layout19 header)) := by
   have at2 : Slice.index_usize (Entry19 a) 2#usize = .ok (a 2) := by simp [Entry19,Slice.index_usize]
   have at3 : Slice.index_usize (Entry19 a) 3#usize = .ok (a 3) := by simp [Entry19,Slice.index_usize]
@@ -99,17 +99,18 @@ theorem layout_fee32 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
   have w17_1 : Usize.wrapping_add (17#usize) (1#usize) = 18#usize := usize_add_eq _ _ _ (by decide)
   have w18_1 : Usize.wrapping_add (18#usize) (1#usize) = 19#usize := usize_add_eq _ _ _ (by decide)
   have w11_1 : Usize.wrapping_add (11#usize) (1#usize) = 12#usize := usize_add_eq _ _ _ (by decide)
-  have checked : Usize.checked_add (11#usize) (5#usize) = some (16#usize) :=
+  have w5_1 : Usize.wrapping_add (5#usize) (1#usize) = 6#usize := usize_add_eq _ _ _ (by decide)
+  have checked : Usize.checked_add (11#usize) (6#usize) = some (17#usize) :=
     checked_add_small2 _ _ _ (by decide)
   have uniqueOk := unique_nineteen32 a unique fixed.1 fixed.2.1
   have exactCount : pair_forest.require_exact_account_count (Entry19 a) (19#usize) = .ok (.Ok ()) := by
     simp [pair_forest.require_exact_account_count,width]
   unfold ObsThen32 at thenSome
-  unfold pair_forest.plan_pair_forest_spend_layout_v1
+  unfold pair_forest.plan_pair_forest_spend_layout_v1 pair_forest.spend_layout_custody_count_v1
   simp only [pair_capacity_value3,indexOne,width,at2,at3,oneTwo,locations_one_two19.1,locations_one_two19.2,
     lift,bind_ok]
   norm_num only [ge_iff_le,UScalar.le_equiv,UScalar.ofNatCore_val_eq,Nat.reduceLT,ite_false,ite_true]
-  simp [page,nextZero,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,w16_1,w16_0,w17_1,w18_1,w11_1,checked,thenSome,
+  simp [page,nextZero,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,w5_1,w16_1,w16_0,w17_1,w18_1,w11_1,checked,thenSome,
     core.option.Option.is_some,core.convert.num.FromUsizeBool.from,
     exactCount,uniqueOk,Layout19,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
@@ -124,15 +125,16 @@ theorem prepare_fee_from_plans32 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
     (masterBytes : Array U8 32#usize)
     (request : inputs.request.public = .Withdrawal pub)
     (bytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok masterBytes)
-    (layout : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee inputs.hints =
+    (notNative : vault.is_native_sol_identity_v1 inputs.master.identity = .ok false)
+    (layout : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee false inputs.hints =
       .ok (.Ok (Layout19 header)))
     (payer : processor.require_payer_and_system_program (a 5) (a 6) = .ok (.Ok ()))
     (marker : nullifier.plan_pair_forest_nullifier_marker_consumption_v1 pool (a 4)
       (MarkerValue20 masterBytes inputs pub) = .ok (.Ok ⟨.PopulateProgramOwnedZeroed,seed,image⟩))
     (planned : pair_forest.plan_terminal_withdrawal_v1 pool (Entry19 a) (a 0) inputs.master inputs.request
-      11#usize inputs.hints = .ok (.Ok (some plan)))
+      11#usize inputs.hints false rent = .ok (.Ok (some (.Spl plan))))
     (fplanned : pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0) inputs.master inputs.request
-      11#usize inputs.hints inputs.withdrawal = .ok (.Ok fraw))
+      11#usize inputs.hints inputs.withdrawal false rent = .ok (.Ok (.Spl fraw)))
     (sub1 : U64.checked_sub fraw.vault_before plan.amount = some v)
     (sub2 : U64.checked_sub v fraw.amount = some v1)
     (g : Guard14) (r : Release14) (lamports : U64)
@@ -145,8 +147,8 @@ theorem prepare_fee_from_plans32 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
     (hasFee : inputs.has_fee = true)
     (carrier : pair_forest.require_delivery_carrier_v1 pool (a 18) inputs.request = .ok (.Ok ())) :
     pair_forest.prepare_terminal_marker_v1 solana pool (Entry19 a) inputs rent runtime =
-      .ok (.Ok (Layout19 header,⟨.PopulateProgramOwnedZeroed,seed,image⟩,some plan,
-        some {fraw with vault_before := v, vault_after := v1},none),runtime) := by
+      .ok (.Ok (Layout19 header,⟨.PopulateProgramOwnedZeroed,seed,image⟩,some (.Spl plan),
+        some (.Spl {fraw with vault_before := v, vault_after := v1}),none),runtime) := by
   have ready : processor.create_pair_forest_nullifier_marker_if_needed_v1 solana runtime pool (a 0)
       (MasterSeeds12 inputs.master.identity.asset_mint inputs.master.bump)
       (a 4) (a 5) (a 6) ⟨.PopulateProgramOwnedZeroed,seed,image⟩ rent =
@@ -162,7 +164,8 @@ theorem prepare_fee_from_plans32 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
   simp only [MasterSeeds12] at ready
   simp only [MarkerValue20] at marker
   rw [hasFee] at layout
-  simp [pair_forest.prepare_terminal_marker_v1,at0,layout,Layout19,at4,at5,at6,at18,carrier,hasFee,payer,request,bytes,
+  simp [pair_forest.prepare_terminal_marker_v1,pair_forest.plan_terminal_fee_after_withdrawal_v1,
+    at0,notNative,layout,Layout19,at4,at5,at6,at18,carrier,hasFee,payer,request,bytes,
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.transition_kind,
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.nullifier,
     marker,planned,fplanned,sub1,sub2,ready,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]

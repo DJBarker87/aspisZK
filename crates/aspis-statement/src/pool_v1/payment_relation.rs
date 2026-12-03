@@ -1,14 +1,5 @@
-//! Executable Pool V1 private-transfer and withdrawal relations.
-//!
-//! This module is a no-proof semantic foundation.  It deliberately does not
-//! claim that either relation has been compiled into the frozen Tag-73 trace,
-//! terminal oracle, transcript, or verifier.  The public encodings are the
-//! exact 216-byte `ASCP` and `ASWP` payloads consumed by `aspis-pool`.
-//!
-//! Pool V1 is fee-free.  Its canonical custody fee is zero and is not a
-//! caller-selectable statement field.  `ASCP` keeps bytes 148..152 zero while
-//! `ASWP` uses those bytes for the withdrawal amount.  A nonzero in-note fee
-//! therefore requires a future statement/profile version.
+//! Canonical version-2 payment statements with a proof-bound pool-asset fee.
+//! The Rust type/function suffixes are retained for source compatibility; wire version is 2.
 
 use aspis_core::field::{M31, P};
 
@@ -25,11 +16,11 @@ use super::{
     POOL_V1_DIGEST_ENCODING_VERSION, POOL_V1_LEAF_CAPACITY, POOL_V1_TREE_DEPTH,
 };
 
-pub const POOL_V1_PAYMENT_STATEMENT_BYTES: usize = 216;
-pub const POOL_V1_PAYMENT_STATEMENT_VERSION: u8 = 1;
+pub const POOL_V1_PAYMENT_STATEMENT_BYTES: usize = 284;
+pub const POOL_V1_PAYMENT_STATEMENT_VERSION: u8 = 2;
 pub const POOL_V1_PRIVATE_TRANSFER_STATEMENT_MAGIC: [u8; 4] = *b"ASCP";
 pub const POOL_V1_WITHDRAWAL_STATEMENT_MAGIC: [u8; 4] = *b"ASWP";
-/// Pool V1 has no caller-selectable in-note fee.
+/// The transfer reserved word remains zero (it is not the fee).
 pub const POOL_V1_CANONICAL_FEE: u32 = 0;
 
 const POOL_OFFSET: usize = 8;
@@ -41,6 +32,9 @@ const ASSET_ID_OFFSET: usize = 144;
 const AMOUNT_OR_RESERVED_OFFSET: usize = 148;
 const FIRST_OUTPUT_OR_DESTINATION_OFFSET: usize = 152;
 const SECOND_OUTPUT_OFFSET: usize = 184;
+const FEE_AMOUNT_OFFSET: usize = 216;
+const FEE_PAYOUT_OFFSET: usize = 220;
+const DELIVERY_DIGEST_OFFSET: usize = 252;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PoolV1PrivateTransferPublicV1 {
@@ -52,6 +46,10 @@ pub struct PoolV1PrivateTransferPublicV1 {
     pub asset_id: M31,
     pub recipient_commitment: Digest,
     pub change_commitment: Digest,
+    pub fee_amount: u32,
+    pub fee_payout_token_account: [u8; 32],
+    /// SHA-256(domain tag || exact carrier ciphertext bytes); always present.
+    pub delivery_digest: [u8; 32],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,6 +63,10 @@ pub struct PoolV1WithdrawalPublicV1 {
     pub amount: u32,
     pub destination_token_account: [u8; 32],
     pub change_commitment: Digest,
+    pub fee_amount: u32,
+    pub fee_payout_token_account: [u8; 32],
+    /// SHA-256(domain tag || exact carrier ciphertext bytes); always present.
+    pub delivery_digest: [u8; 32],
 }
 
 /// One exact depth-20 membership path in the Pool V1 Poseidon tree.
@@ -138,6 +140,7 @@ pub enum PoolV1PaymentStatementFormatError {
     NonCanonicalAssetId,
     InvalidWithdrawalAmount,
     InvalidDestination,
+    InvalidFee,
     InvalidEnvelope,
     EnvelopeMismatch,
 }
@@ -224,10 +227,21 @@ fn withdrawal_common(public: &PoolV1WithdrawalPublicV1) -> CommonPublicV1 {
     }
 }
 
+/// Canonical fee rule: the fee is zero exactly when the payout account is all
+/// zero, and the fee is below VALUE_LIMIT; value conservation is checked by the
+/// relation.
+pub(super) fn validate_fee(amount: u32, payout: &[u8; 32]) -> Result<(), PoolV1PaymentStatementFormatError> {
+    if amount >= crate::VALUE_LIMIT || (amount == 0) != (*payout == [0; 32]) {
+        return Err(PoolV1PaymentStatementFormatError::InvalidFee);
+    }
+    Ok(())
+}
+
 pub fn validate_pool_v1_private_transfer_public_v1(
     public: &PoolV1PrivateTransferPublicV1,
 ) -> Result<(), PoolV1PaymentStatementFormatError> {
     validate_common(transfer_common(public))?;
+    validate_fee(public.fee_amount, &public.fee_payout_token_account)?;
     if !digest_is_canonical(&public.recipient_commitment)
         || !digest_is_canonical(&public.change_commitment)
     {
@@ -240,6 +254,7 @@ pub fn validate_pool_v1_withdrawal_public_v1(
     public: &PoolV1WithdrawalPublicV1,
 ) -> Result<(), PoolV1PaymentStatementFormatError> {
     validate_common(withdrawal_common(public))?;
+    validate_fee(public.fee_amount, &public.fee_payout_token_account)?;
     if public.amount == 0 || public.amount >= VALUE_LIMIT {
         return Err(PoolV1PaymentStatementFormatError::InvalidWithdrawalAmount);
     }
@@ -293,8 +308,11 @@ pub fn encode_pool_v1_private_transfer_public_v1(
     );
     output[FIRST_OUTPUT_OR_DESTINATION_OFFSET..SECOND_OUTPUT_OFFSET]
         .copy_from_slice(&encode_digest_canonical(&public.recipient_commitment));
-    output[SECOND_OUTPUT_OFFSET..]
+    output[SECOND_OUTPUT_OFFSET..FEE_AMOUNT_OFFSET]
         .copy_from_slice(&encode_digest_canonical(&public.change_commitment));
+    output[FEE_AMOUNT_OFFSET..FEE_PAYOUT_OFFSET].copy_from_slice(&public.fee_amount.to_le_bytes());
+    output[FEE_PAYOUT_OFFSET..DELIVERY_DIGEST_OFFSET].copy_from_slice(&public.fee_payout_token_account);
+    output[DELIVERY_DIGEST_OFFSET..].copy_from_slice(&public.delivery_digest);
     Ok(output)
 }
 
@@ -313,8 +331,11 @@ pub fn encode_pool_v1_withdrawal_public_v1(
         .copy_from_slice(&public.amount.to_le_bytes());
     output[FIRST_OUTPUT_OR_DESTINATION_OFFSET..SECOND_OUTPUT_OFFSET]
         .copy_from_slice(&public.destination_token_account);
-    output[SECOND_OUTPUT_OFFSET..]
+    output[SECOND_OUTPUT_OFFSET..FEE_AMOUNT_OFFSET]
         .copy_from_slice(&encode_digest_canonical(&public.change_commitment));
+    output[FEE_AMOUNT_OFFSET..FEE_PAYOUT_OFFSET].copy_from_slice(&public.fee_amount.to_le_bytes());
+    output[FEE_PAYOUT_OFFSET..DELIVERY_DIGEST_OFFSET].copy_from_slice(&public.fee_payout_token_account);
+    output[DELIVERY_DIGEST_OFFSET..].copy_from_slice(&public.delivery_digest);
     Ok(output)
 }
 
@@ -398,12 +419,15 @@ pub fn decode_pool_v1_private_transfer_public_v1(
         anchor_root: common.anchor_root,
         nullifier: common.nullifier,
         asset_id: common.asset_id,
+        fee_amount: u32::from_le_bytes(crate::atomic_statement::unwrap_fixed_slice(bytes[FEE_AMOUNT_OFFSET..FEE_PAYOUT_OFFSET].try_into())),
+        fee_payout_token_account: crate::atomic_statement::unwrap_fixed_slice(bytes[FEE_PAYOUT_OFFSET..DELIVERY_DIGEST_OFFSET].try_into()),
+        delivery_digest: crate::atomic_statement::unwrap_fixed_slice(bytes[DELIVERY_DIGEST_OFFSET..].try_into()),
         recipient_commitment: decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
             bytes[FIRST_OUTPUT_OR_DESTINATION_OFFSET..SECOND_OUTPUT_OFFSET].try_into(),
         ))
         .map_err(|_| PoolV1PaymentStatementFormatError::NonCanonicalDigest)?,
         change_commitment: decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[SECOND_OUTPUT_OFFSET..].try_into(),
+            bytes[SECOND_OUTPUT_OFFSET..FEE_AMOUNT_OFFSET].try_into(),
         ))
         .map_err(|_| PoolV1PaymentStatementFormatError::NonCanonicalDigest)?,
     };
@@ -430,6 +454,9 @@ pub fn decode_pool_v1_withdrawal_public_v1(
         anchor_root: common.anchor_root,
         nullifier: common.nullifier,
         asset_id: common.asset_id,
+        fee_amount: u32::from_le_bytes(crate::atomic_statement::unwrap_fixed_slice(bytes[FEE_AMOUNT_OFFSET..FEE_PAYOUT_OFFSET].try_into())),
+        fee_payout_token_account: crate::atomic_statement::unwrap_fixed_slice(bytes[FEE_PAYOUT_OFFSET..DELIVERY_DIGEST_OFFSET].try_into()),
+        delivery_digest: crate::atomic_statement::unwrap_fixed_slice(bytes[DELIVERY_DIGEST_OFFSET..].try_into()),
         amount: u32::from_le_bytes(crate::atomic_statement::unwrap_fixed_slice(
             bytes[AMOUNT_OR_RESERVED_OFFSET..FIRST_OUTPUT_OR_DESTINATION_OFFSET].try_into(),
         )),
@@ -437,7 +464,7 @@ pub fn decode_pool_v1_withdrawal_public_v1(
             bytes[FIRST_OUTPUT_OR_DESTINATION_OFFSET..SECOND_OUTPUT_OFFSET].try_into(),
         ),
         change_commitment: decode_digest_canonical(crate::atomic_statement::unwrap_fixed_slice(
-            bytes[SECOND_OUTPUT_OFFSET..].try_into(),
+            bytes[SECOND_OUTPUT_OFFSET..FEE_AMOUNT_OFFSET].try_into(),
         ))
         .map_err(|_| PoolV1PaymentStatementFormatError::NonCanonicalDigest)?,
     };
@@ -585,6 +612,7 @@ pub fn evaluate_pool_v1_private_transfer_v1(
         .recipient
         .value
         .checked_add(witness.change.value)
+        .and_then(|sum| sum.checked_add(public.fee_amount))
         .ok_or(PoolV1PaymentRelationError::ConservationOverflow)?;
     validate_input_and_path(&witness.input)?;
     if witness.recipient.value >= VALUE_LIMIT {
@@ -632,6 +660,7 @@ pub fn evaluate_pool_v1_withdrawal_v1(
         .change
         .value
         .checked_add(public.amount)
+        .and_then(|sum| sum.checked_add(public.fee_amount))
         .ok_or(PoolV1PaymentRelationError::ConservationOverflow)?;
     validate_input_and_path(&witness.input)?;
     if witness.change.value >= VALUE_LIMIT {
@@ -753,6 +782,9 @@ mod tests {
         let anchor_root =
             pool_v1_membership_root_v1(input_leaf, &witness.input.membership).unwrap();
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1u8; 32],
             deployment_domain: [2u8; 32],
             anchor_sequence: 42,
@@ -805,6 +837,9 @@ mod tests {
         let anchor_root =
             pool_v1_membership_root_v1(input_leaf, &witness.input.membership).unwrap();
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1u8; 32],
             deployment_domain: [2u8; 32],
             anchor_sequence: 42,
@@ -880,8 +915,8 @@ mod tests {
     fn exact_statement_encodings_roundtrip_and_pin_zero_fee() {
         let (transfer, _, _) = transfer_fixture();
         let transfer_bytes = encode_pool_v1_private_transfer_public_v1(&transfer).unwrap();
-        assert_eq!(transfer_bytes.len(), 216);
-        assert_eq!(&transfer_bytes[..8], &[b'A', b'S', b'C', b'P', 1, 1, 1, 0]);
+        assert_eq!(transfer_bytes.len(), 284);
+        assert_eq!(&transfer_bytes[..8], &[b'A', b'S', b'C', b'P', 2, 1, 1, 0]);
         assert_eq!(&transfer_bytes[148..152], &[0u8; 4]);
         assert_eq!(
             decode_pool_v1_private_transfer_public_v1(&transfer_bytes),
@@ -890,10 +925,10 @@ mod tests {
 
         let (withdrawal, _, _) = withdrawal_fixture();
         let withdrawal_bytes = encode_pool_v1_withdrawal_public_v1(&withdrawal).unwrap();
-        assert_eq!(withdrawal_bytes.len(), 216);
+        assert_eq!(withdrawal_bytes.len(), 284);
         assert_eq!(
             &withdrawal_bytes[..8],
-            &[b'A', b'S', b'W', b'P', 1, 2, 1, 0]
+            &[b'A', b'S', b'W', b'P', 2, 2, 1, 0]
         );
         assert_eq!(
             &withdrawal_bytes[148..152],
@@ -916,6 +951,82 @@ mod tests {
             decode_pool_v1_withdrawal_public_v1(&trailing_fee),
             Err(PoolV1PaymentStatementFormatError::WrongLength)
         );
+    }
+
+    #[test]
+    fn relayer_fee_codec_and_conservation_boundaries() {
+        let (mut t, mut tw, _) = transfer_fixture();
+        let (mut w, mut ww, _) = withdrawal_fixture();
+        for fee in [0, 37] {
+            t.fee_amount = fee; w.fee_amount = fee;
+            let payout = if fee == 0 { [0; 32] } else { [9; 32] };
+            t.fee_payout_token_account = payout; w.fee_payout_token_account = payout;
+            tw.change.value = 400 - fee; ww.change.value = 750 - fee;
+            t.change_commitment = pool_v1_note_commitment(&tw.change.owner_key, tw.change.value, t.asset_id, &tw.change.salt);
+            w.change_commitment = pool_v1_note_commitment(&ww.change.owner_key, ww.change.value, w.asset_id, &ww.change.salt);
+            let tb = encode_pool_v1_private_transfer_public_v1(&t).unwrap();
+            let wb = encode_pool_v1_withdrawal_public_v1(&w).unwrap();
+            assert_eq!(decode_pool_v1_private_transfer_public_v1(&tb), Ok(t));
+            assert_eq!(decode_pool_v1_withdrawal_public_v1(&wb), Ok(w));
+            assert_eq!(&tb[216..220], &fee.to_le_bytes());
+            assert_eq!(&wb[220..252], &payout);
+            assert_eq!(&wb[252..], &[0u8; 32]);
+            assert_eq!(&tb[252..], &[0u8; 32]);
+            assert_eq!(evaluate_pool_v1_private_transfer_v1(&t, &tw, transfer_context(&t, &[])), Ok(()));
+            assert_eq!(evaluate_pool_v1_withdrawal_v1(&w, &ww, withdrawal_context(&w, &[])), Ok(()));
+            for withdrawal in [false, true] {
+                let b = if withdrawal { wb } else { tb };
+                let decode = |b: &[u8]| if withdrawal {
+                    decode_pool_v1_withdrawal_public_v1(b).map(|_| ())
+                } else { decode_pool_v1_private_transfer_public_v1(b).map(|_| ()) };
+                assert_eq!(decode(&b[..216]), Err(PoolV1PaymentStatementFormatError::WrongLength));
+                assert_eq!(decode(&b[..251]), Err(PoolV1PaymentStatementFormatError::WrongLength));
+                // the stage-1 252-byte layout is rejected
+                assert_eq!(decode(&b[..252]), Err(PoolV1PaymentStatementFormatError::WrongLength));
+                assert_eq!(decode(&b[..283]), Err(PoolV1PaymentStatementFormatError::WrongLength));
+                let mut longer = b.to_vec(); longer.push(0);
+                assert_eq!(decode(&longer), Err(PoolV1PaymentStatementFormatError::WrongLength));
+                let mut old = b; old[4] = 1;
+                assert_eq!(decode(&old), Err(PoolV1PaymentStatementFormatError::WrongVersion));
+                for (amount, payout) in [(1u32, [0;32]), (0, [9;32])] {
+                    let mut bad = b; bad[216..220].copy_from_slice(&amount.to_le_bytes()); bad[220..252].copy_from_slice(&payout);
+                    assert_eq!(decode(&bad), Err(PoolV1PaymentStatementFormatError::InvalidFee));
+                }
+            }
+        }
+        // The delivery digest is carried verbatim at 252..284 for both variants, any value.
+        for digest in [[0u8; 32], [0xa5; 32], [0xff; 32]] {
+            let (mut dt, _, _) = transfer_fixture();
+            let (mut dw, _, _) = withdrawal_fixture();
+            dt.delivery_digest = digest; dw.delivery_digest = digest;
+            let tb = encode_pool_v1_private_transfer_public_v1(&dt).unwrap();
+            let wb = encode_pool_v1_withdrawal_public_v1(&dw).unwrap();
+            assert_eq!((&tb[252..], &wb[252..]), (&digest[..], &digest[..]));
+            assert_eq!(decode_pool_v1_private_transfer_public_v1(&tb), Ok(dt));
+            assert_eq!(decode_pool_v1_withdrawal_public_v1(&wb), Ok(dw));
+            for byte in [252usize, 267, 283] {
+                let mut m = tb; m[byte] ^= 1;
+                assert_ne!(decode_pool_v1_private_transfer_public_v1(&m), Ok(dt));
+                let mut m = wb; m[byte] ^= 1;
+                assert_ne!(decode_pool_v1_withdrawal_public_v1(&m), Ok(dw));
+            }
+        }
+        // A fee at or above VALUE_LIMIT is no longer encodable or decodable (it was a conservation overflow before).
+        let mut large = t; large.fee_amount = u32::MAX;
+        assert_eq!(encode_pool_v1_private_transfer_public_v1(&large), Err(PoolV1PaymentStatementFormatError::InvalidFee));
+        let mut large = w; large.fee_amount = u32::MAX;
+        assert_eq!(encode_pool_v1_withdrawal_public_v1(&large), Err(PoolV1PaymentStatementFormatError::InvalidFee));
+        // One base unit above the exact remainder fails, with otherwise valid witnesses.
+        t.fee_amount += 1; w.fee_amount += 1;
+        assert_eq!(evaluate_pool_v1_private_transfer_v1(&t, &tw, transfer_context(&t, &[])), Err(PoolV1PaymentRelationError::ConservationMismatch));
+        assert_eq!(evaluate_pool_v1_withdrawal_v1(&w, &ww, withdrawal_context(&w, &[])), Err(PoolV1PaymentRelationError::ConservationMismatch));
+        tw.change.value = u32::MAX; ww.change.value = u32::MAX;
+        assert_eq!(evaluate_pool_v1_private_transfer_v1(&t, &tw, transfer_context(&t, &[])), Err(PoolV1PaymentRelationError::ConservationOverflow));
+        assert_eq!(evaluate_pool_v1_withdrawal_v1(&w, &ww, withdrawal_context(&w, &[])), Err(PoolV1PaymentRelationError::ConservationOverflow));
+        t.fee_amount = 1001; w.fee_amount = 1001;
+        tw.change.value = 0; ww.change.value = 0;
+        assert_eq!(evaluate_pool_v1_private_transfer_v1(&t, &tw, transfer_context(&t, &[])), Err(PoolV1PaymentRelationError::ConservationMismatch));
+        assert_eq!(evaluate_pool_v1_withdrawal_v1(&w, &ww, withdrawal_context(&w, &[])), Err(PoolV1PaymentRelationError::ConservationMismatch));
     }
 
     #[test]
@@ -1156,5 +1267,18 @@ mod tests {
                 PoolV1PaymentStatementFormatError::InvalidDestination
             ))
         );
+    }
+
+    #[test]
+    fn fee_must_be_below_value_limit_in_both_validators() {
+        let (mut t, _, _) = transfer_fixture();
+        let (mut w, _, _) = withdrawal_fixture();
+        for (fee, ok) in [(crate::VALUE_LIMIT - 1, true), (crate::VALUE_LIMIT, false), (u32::MAX, false)] {
+            t.fee_amount = fee; w.fee_amount = fee;
+            t.fee_payout_token_account = [9; 32]; w.fee_payout_token_account = [9; 32];
+            let expected = if ok { Ok(()) } else { Err(PoolV1PaymentStatementFormatError::InvalidFee) };
+            assert_eq!(validate_pool_v1_private_transfer_public_v1(&t), expected, "transfer fee {fee}");
+            assert_eq!(validate_pool_v1_withdrawal_public_v1(&w), expected, "withdrawal fee {fee}");
+        }
     }
 }

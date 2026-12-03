@@ -66,7 +66,7 @@ theorem settle_delta_runtime_world
     (p : vault.LegacyWithdrawalTransferPlanV1)
     (h : pair_forest.settle_terminal_withdrawal_v1
       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
-      runtime accounts master start (some p) = .ok (.Ok (),runtimeOut)) :
+      runtime accounts master start (some (.Spl p)) = .ok (.Ok (),runtimeOut)) :
     ∃ (infos : Array solana_account_info.AccountInfo 5#usize)
       (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1),
       executeAndCopy p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) ∧

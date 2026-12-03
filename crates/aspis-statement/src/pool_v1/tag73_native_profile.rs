@@ -41,5 +41,5 @@ pub const fn v7_pool_native_tag73_proof_body_bytes(frontier_nodes: usize) -> Opt
     Some(bytes as u32)
 }
 
-const _: () = assert!(V7_POOL_NATIVE_TAG73_REQUEST_BYTES == 600);
+const _: () = assert!(V7_POOL_NATIVE_TAG73_REQUEST_BYTES == 668);
 const _: () = assert!(V7_POOL_NATIVE_TAG73_MIN_FRONTIER_NODES == 14);

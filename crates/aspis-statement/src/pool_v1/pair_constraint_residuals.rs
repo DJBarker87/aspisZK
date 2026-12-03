@@ -937,6 +937,9 @@ mod tests {
         let asset_id = M31(77);
         let anchor = input_anchor(&witness.input);
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -976,6 +979,9 @@ mod tests {
         let asset_id = M31(77);
         let anchor = input_anchor(&witness.input);
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,

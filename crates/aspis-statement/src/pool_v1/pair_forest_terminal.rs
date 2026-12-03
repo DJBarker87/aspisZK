@@ -28,12 +28,12 @@ use super::{
 
 pub const POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_MAGIC: [u8; 4] = *b"ASF8";
 pub const POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC: [u8; 4] = *b"ASR8";
-pub const POOL_V1_PAIR_FOREST_TERMINAL_VERSION: u8 = 1;
+pub const POOL_V1_PAIR_FOREST_TERMINAL_VERSION: u8 = 2;
 pub const POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_BYTES: usize =
     144 + POOL_V1_PAIR_LATE_PUBLIC_STATEMENT_BYTES + POOL_V1_PAYMENT_STATEMENT_BYTES;
 pub const POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES: usize =
     8 + 3 * 32 + POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES;
-/// Compact transaction/CPI request.  The full 1,880-byte ASF8 statement is
+/// Compact transaction/CPI request.  The full 1,916-byte ASF8 statement is
 /// reconstructed by the verifier from this payment public input and the four
 /// canonical read-only accounts `[proof, master, checkpoint, lane]`.
 pub const POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC: [u8; 4] = *b"ASQ8";
@@ -819,9 +819,9 @@ pub use host::{
     verify_pool_v1_pair_forest_terminal_inactive_v1, PoolV1PairForestTerminalHostErrorV1,
 };
 
-const _: () = assert!(POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_BYTES == 1_880);
+const _: () = assert!(POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_BYTES == 1_948);
 const _: () = assert!(POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES == 792);
-const _: () = assert!(POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES == 320);
+const _: () = assert!(POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES == 388);
 const _: () = assert!(P > 8);
 
 #[cfg(test)]
@@ -1020,6 +1020,9 @@ mod tests {
             change,
         };
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -1068,6 +1071,9 @@ mod tests {
         let anchor = global_anchor(&input);
         let witness = PoolV1PairForestWithdrawalWitnessV1 { input, change };
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -1130,7 +1136,7 @@ mod tests {
         for fixture in [transfer_fixture(), withdrawal_fixture()] {
             let statement_bytes =
                 encode_pool_v1_pair_forest_terminal_statement_v1(&fixture.statement).unwrap();
-            assert_eq!(statement_bytes.len(), 1_880);
+            assert_eq!(statement_bytes.len(), 1_948);
             assert_eq!(
                 decode_pool_v1_pair_forest_terminal_statement_v1(&statement_bytes),
                 Ok(fixture.statement)
@@ -1178,7 +1184,7 @@ mod tests {
                 public,
             };
             let encoded = encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap();
-            assert_eq!(encoded.len(), 320);
+            assert_eq!(encoded.len(), 388);
             assert_eq!(
                 decode_pool_v1_pair_forest_terminal_request_v1(&encoded),
                 Ok(request)
@@ -1218,6 +1224,51 @@ mod tests {
             let mut trailing = encoded.to_vec();
             trailing.push(0);
             assert!(decode_pool_v1_pair_forest_terminal_request_v1(&trailing).is_err());
+        }
+    }
+
+    #[test]
+    fn relayer_fee_envelopes_bind_appended_fields_and_reject_old_versions() {
+        for fixture in [transfer_fixture(), withdrawal_fixture()] {
+            for fee in [0u32, 37] {
+                let mut statement = fixture.statement;
+                let payout = if fee == 0 { [0;32] } else { [9;32] };
+                let digest = [0x5d; 32];
+                let payment = match &mut statement {
+                    PoolV1PairForestTerminalStatementV1::PrivateTransfer {public,..} => {
+                        public.fee_amount = fee; public.fee_payout_token_account = payout; public.delivery_digest = digest;
+                        PoolV1PairForestTerminalPaymentV1::PrivateTransfer(*public)
+                    }
+                    PoolV1PairForestTerminalStatementV1::Withdrawal {public,..} => {
+                        public.fee_amount = fee; public.fee_payout_token_account = payout; public.delivery_digest = digest;
+                        PoolV1PairForestTerminalPaymentV1::Withdrawal(*public)
+                    }
+                };
+                let request = PoolV1PairForestTerminalRequestV1 {verifier_profile:[11;32], verifier_release:[12;32], pool_program:[13;32], public:payment};
+                let bytes = encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap();
+                assert_eq!(decode_pool_v1_pair_forest_terminal_request_v1(&bytes), Ok(request));
+                assert_eq!(encode_pool_v1_pair_forest_terminal_request_reference_v1(&request), Ok(bytes));
+                assert_eq!(&bytes[320..324], &fee.to_le_bytes());
+                assert_eq!(&bytes[324..356], &payout);
+                assert_eq!(&bytes[356..388], &digest);
+                for index in [4, 108] {
+                    let mut old = bytes; old[index] = 1;
+                    assert!(decode_pool_v1_pair_forest_terminal_request_v1(&old).is_err());
+                }
+                assert!(decode_pool_v1_pair_forest_terminal_request_v1(&bytes[..320]).is_err());
+                assert!(decode_pool_v1_pair_forest_terminal_request_v1(&bytes[..356]).is_err());
+                let full = encode_pool_v1_pair_forest_terminal_statement_v1(&statement).unwrap();
+                assert_eq!(decode_pool_v1_pair_forest_terminal_statement_v1(&full), Ok(statement));
+                assert_eq!(&full[1880..1884], &fee.to_le_bytes());
+                assert_eq!(&full[1884..1916], &payout);
+                assert_eq!(&full[1916..1948], &digest);
+                for index in [4, 1668] {
+                    let mut old = full; old[index] = 1;
+                    assert!(decode_pool_v1_pair_forest_terminal_statement_v1(&old).is_err());
+                }
+                assert!(decode_pool_v1_pair_forest_terminal_statement_v1(&full[..1880]).is_err());
+                assert!(decode_pool_v1_pair_forest_terminal_statement_v1(&full[..1916]).is_err());
+            }
         }
     }
 
@@ -1498,7 +1549,7 @@ fn asq8_reference_envelope(
 mod asq8_kani;
 
 // Fixed-admitted-size parser reference: constructor closures avoid the pinned
-// translator's constructor-coercion name collision. Kani checks all 320 bytes.
+// translator's constructor-coercion name collision. Kani checks all 388 bytes.
 #[cfg(any(test, kani, aeneas_ref))]
 pub fn decode_pool_v1_pair_forest_terminal_request_reference_v1(
     bytes: &[u8; POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES],

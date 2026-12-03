@@ -72,15 +72,15 @@ theorem helper_run31w
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,settled,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,plan1,idx,len,upd,runtime1,loaded,notNative,selected,planned,prepared,settled,written⟩ :=
     handler_decompose30 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count30 pool a inputs start count plan planned
+  have countEq := plan_count30 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨next,bump,hm,hs⟩ := select_eleven30 fixed.1 pool system a systemId ownerInfo different inputs.lane
-    inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv30 pool a next bump rent runtime runtime1
-    idx len prepared
+  obtain ⟨next,bump,hm,hs,hn⟩ := select_eleven30 fixed.1 pool system a systemId ownerInfo different inputs.lane
+    inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv30 pool a next bump 4#usize rent runtime runtime1
+    idx len upd prepared
   exact ⟨runtime,runtime1,_,copy,created⟩
 
 theorem antecedentB40_of40w (systemTokenRow : AspisContracts.SdkConstant.poolSystemTokenDistinct)
@@ -114,9 +114,9 @@ theorem stages40w
       (s : Slice U8) (runtime1 : processor.SolanaPoolCpiRuntimeV1),
       pair_forest.load_deposit_inputs_v1 pool (Entry30 a) data = .ok (.Ok inputs) ∧
       pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshRollover .CreateOrAllocateSystemOwned next bump,4#usize,11#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize = .ok (.Ok plan) ∧
+      (∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false r = .ok (.Ok (.Spl plan))) ∧
       history.new_root_page_prefix_one_v1 (a 1).key next inputs.append.root_sequence inputs.append.root =
         .ok prefixBytes ∧
       pair_forest.account_data_len_v1 (a 1) = .ok (.Ok laneLen) ∧
@@ -144,19 +144,21 @@ theorem stages40w
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,settled,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,plan1,idx,len,upd,runtime1,loaded,notNative,selected,planned,prepared,settled,written⟩ :=
     handler_decompose30 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count30 pool a inputs start count plan planned
+  have countEq := plan_count30 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨next,bump,hm,hs⟩ := select_eleven30 fixed.1 pool system a systemId ownerInfo different inputs.lane
-    inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv30 pool a next bump rent runtime runtime1
-    idx len prepared
+  obtain ⟨next,bump,hm,hs,hn⟩ := select_eleven30 fixed.1 pool system a systemId ownerInfo different inputs.lane
+    inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv30 pool a next bump 4#usize rent runtime runtime1
+    idx len upd prepared
   subst hi hl
+  obtain ⟨p,hp⟩ := plan_spl30 pool a inputs rent plan planned
+  subst hp
   obtain ⟨prefixBytes,laneLen,prefixOk,laneRead,laneFit,pageFit,laneWrite,pageWrite⟩ :=
     write_rollover_inv30 a inputs next bump _ written
-  exact ⟨inputs,next,bump,plan,prefixBytes,laneLen,copy,s,runtime1,loaded,selected,planned,prefixOk,laneRead,
+  exact ⟨inputs,next,bump,p,prefixBytes,laneLen,copy,s,runtime1,loaded,selected,⟨rent,planned⟩,prefixOk,laneRead,
     laneFit,pageFit,hs,created,laneWrite,pageWrite⟩
 
 theorem shape40w

@@ -692,6 +692,9 @@ mod tests {
             &witness.input.salt,
         );
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1u8; 32],
             deployment_domain: [2u8; 32],
             anchor_sequence: 42,
@@ -728,6 +731,9 @@ mod tests {
             &witness.input.salt,
         );
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1u8; 32],
             deployment_domain: [2u8; 32],
             anchor_sequence: 42,

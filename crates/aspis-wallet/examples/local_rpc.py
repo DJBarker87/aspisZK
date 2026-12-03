@@ -119,7 +119,7 @@ def dispatch(v):
         durable(records/('session-approval-'+str(number)+'.json'),json.dumps(dict(status='target not yet established',request=v['request'],allowance=v['allowance'],calls=v['calls'],approval='local harness user approval')).encode())
         return True
     if op=='keys': return {n:str(key(n).pubkey()) for n in ['payer','governance','mint','source','destination']}
-    if op=='failed_request':
+    if op=='failed_request':  # compares the semantic request (first 356 bytes); the delivery digest (356..388) differs between attempts
         for path in records.glob('*.finalized.json'):
             final=json.loads(path.read_text())['transaction']
             if final['meta']['err'] is None:continue
@@ -127,7 +127,7 @@ def dispatch(v):
             if not raw.exists():continue
             previous=json.loads(raw.read_text())
             tx=VersionedTransaction.from_bytes(bytes.fromhex(previous['wire_hex']))
-            if any(bytes(i.data).startswith(b'ASQ8') and bytes(i.data)[:320].hex()==v['request'] for i in tx.message.instructions):return True
+            if any(bytes(i.data).startswith(b'ASQ8') and bytes(i.data)[:356].hex()==v['request'][:712] for i in tx.message.instructions):return True
         return False
     if op=='deposited_opening':
         found=[]

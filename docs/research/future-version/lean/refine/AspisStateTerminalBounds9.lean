@@ -143,18 +143,18 @@ theorem terminal_computed_write_bounds9
     have he := Result.ok_injective h
     try casesm* _ × _
     cases he
-    obtain ⟨inputs,layout,ready,plan,created,r1,verified,host1,settlementMaster,image,l1,l2,l3,hp,hv,hs,hw⟩ :=
+    obtain ⟨inputs,layout,ready,plan,feePlan,created,r1,r2,verified,host1,settlementMaster,image,l1,l2,l3,l4,hp,hv,hs,hf,hw⟩ :=
       terminal_stages solana program accounts data slot rent runtime _ _ _ (by assumption)
     unfold prepareTrace at hp
     obtain ⟨pre,hprep,hl1⟩ := collect_inv _ Entry.pool [] l1 _ r1 hp
     simp only [List.nil_append] at hl1
-    obtain ⟨master,ma,payer,system,planned,hm,hma,hpayer,hsystem,hplan,hmake⟩ :=
+    obtain ⟨master,is_native,ma,payer,system,planned,hm,_,hma,hpayer,hsystem,hplan,hmake⟩ :=
       prepare_terminal_creation_exact (logged solana) program accounts inputs rent (runtime,[]) (r1,pre)
-        layout ready plan created hprep
-    have hLayout := prepare_layout_call (logged solana) program accounts inputs rent (runtime,[]) (r1,pre)
-      layout ready plan created hprep
+        layout ready plan feePlan created hprep
+    obtain ⟨is_native',_,hLayout⟩ := prepare_layout_call (logged solana) program accounts inputs rent (runtime,[]) (r1,pre)
+      layout ready plan feePlan created hprep
     obtain ⟨hunique,hmarker,hpayerIndex,htoken,pageShape⟩ :=
-      spend_layout_checks program accounts inputs.lane inputs.withdrawal inputs.hints layout hLayout
+      spend_layout_checks program accounts inputs.lane inputs.withdrawal inputs.has_fee is_native' inputs.hints layout hLayout
     obtain ⟨markerLength,shortcut,existing,createdOwner⟩ := marker_log_fields eqRow clone createExecute
       createBoundary unsigned signed verifier writePost createVisible before borrow runtime r1 pre
       program master ma payer system (terminalMarkerSeeds inputs) planned ready rent created hmake
@@ -167,45 +167,91 @@ theorem terminal_computed_write_bounds9
     obtain ⟨post,hsettle,hl3⟩ := collect_inv _ Entry.pool l2 l3 _ _ hs
     have settleFrame := settlement_prefix_frame eqRow metas execute boundary unsigned signed verifier writePost frame
       (fold unsigned signed verifier writePost before l2) r1 _ program accounts inputs master settlementMaster
-      layout.token_start plan hunique hplan post hsettle
-    have stable (i : Usize) (a : solana_account_info.AccountInfo)
+      layout.token_start is_native rent plan hunique hplan post hsettle
+    have stable3 (i : Usize) (a : solana_account_info.AccountInfo)
         (hi : i.val < layout.token_start.val) (ha : Slice.index_usize accounts i = .ok a) :
         fold unsigned signed verifier writePost before l3 a.key =
           fold unsigned signed verifier writePost before (pre.map Entry.pool) a.key := by
       rw [hl3,fold_append]
       exact (settleFrame i a hi ha).trans (congrFun (hver.trans (congrArg
         (fold unsigned signed verifier writePost before) hl1)) a.key)
+    have hs12 : layout.token_start.val ≤ 12 := by omega
+    obtain ⟨post2,hl4,feeFrame⟩ : ∃ post2 : List (CallRecord processor.SolanaPoolCpiRuntimeV1),
+        l4 = l3 ++ post2.map Entry.pool ∧
+        ∀ (i : Usize) (a : solana_account_info.AccountInfo), i.val < layout.token_start.val →
+          Slice.index_usize accounts i = .ok a →
+          fold unsigned signed verifier writePost (fold unsigned signed verifier writePost before l3)
+            (post2.map Entry.pool) a.key = fold unsigned signed verifier writePost before l3 a.key := by
+      cases hfp : feePlan with
+      | none =>
+        rw [hfp] at hf
+        exact ⟨[],by simp [hf.2],fun _ _ _ _ => rfl⟩
+      | some ftp =>
+        cases ftp with
+        | Native nfp =>
+          rw [hfp] at hf
+          unfold feeTrace at hf
+          obtain ⟨post2,hfs,h4⟩ := collect_inv _ Entry.pool l3 l4 _ _ hf
+          have he := fee_settlement_native_log solana _ _ [] post2 accounts settlementMaster
+            layout.token_start inputs.withdrawal nfp hfs
+          have hp2 : post2 = [] := congrArg Prod.snd he
+          subst hp2
+          exact ⟨[], h4, fun _ _ _ _ => rfl⟩
+        | Spl fp =>
+          rw [hfp] at hf hprep
+          have hn : inputs.has_fee = true := by
+            by_contra hne
+            have hz : inputs.has_fee = false := by simpa using hne
+            have := AspisRefine.Pool.FeeV2.zero_fee_preparation (logged solana) program accounts inputs rent
+              (runtime,[]) (r1,pre) layout ready plan (some (.Spl fp)) created hz hprep
+            cases this
+          obtain ⟨master',raw,hm',hraw,hins,hvault,hdest⟩ :=
+            AspisRefine.State.MarkerFold33.FeeV3.prepared_fee_plan_source eqRow (logged solana) program
+              accounts inputs rent (runtime,[]) (r1,pre) layout ready plan fp created hn hprep
+          unfold feeTrace at hf
+          obtain ⟨post2,hfs,h4⟩ := collect_inv _ Entry.pool l3 l4 _ _ hf
+          exact ⟨post2,h4,AspisRefine.State.MarkerFold33.FeeV3.fee_settlement_prefix_frame eqRow metas clone
+            execute boundary unsigned signed verifier writePost frame
+            (fold unsigned signed verifier writePost before l3) r2 _ program accounts inputs master'
+            settlementMaster layout.token_start inputs.withdrawal rent fp raw hunique hs12 hraw hins hvault hdest
+            post2 hfs⟩
+    have stable (i : Usize) (a : solana_account_info.AccountInfo)
+        (hi : i.val < layout.token_start.val) (ha : Slice.index_usize accounts i = .ok a) :
+        fold unsigned signed verifier writePost before l4 a.key =
+          fold unsigned signed verifier writePost before (pre.map Entry.pool) a.key := by
+      rw [hl4,fold_append,feeFrame i a hi ha]
+      exact stable3 i a hi ha
     have markerStable := stable layout.marker_index ma (by omega) hma
-    have size3 : (fold unsigned signed verifier writePost before l3 ma.key).copied_data.deref.val.length = 208 := by
+    have size3 : (fold unsigned signed verifier writePost before l4 ma.key).copied_data.deref.val.length = 208 := by
       rw [markerStable]
       exact markerLength
     obtain ⟨la,pa,ma',pi,pw,pe,le,ll,pl,ml,hla,hpa,hma',hpage,hle,hll,hpl,hml,fl,fp,fm,wl,wp,wm,hfold,writePrefix,writeLog,prefixFold⟩ :=
       terminalWrites_fold unsigned signed verifier writePost before accounts layout inputs.lane verified image
-        created l3 _ hw
+        created l4 _ hw
     have em := Result.ok_injective (hma'.symm.trans hma)
     subst ma'
-    obtain ⟨hpi,hpiMarker⟩ := terminal_page_index_source program accounts inputs.lane inputs.withdrawal inputs.hints
+    obtain ⟨hpi,hpiMarker⟩ := terminal_page_index_source program accounts inputs.lane inputs.withdrawal inputs.has_fee is_native' inputs.hints
       layout hLayout la.key verified.authenticated.value.verified_afterstate pi pw pe hpage
     have unique (i j : Usize) (a b : solana_account_info.AccountInfo)
         (ha : Slice.index_usize accounts i = .ok a) (hb : Slice.index_usize accounts j = .ok b)
         (hne : i.val ≠ j.val) : a.key ≠ b.key :=
       unique_accounts_disjoint eqRow accounts hunique i j a b
         (fun he => hne (congrArg UScalar.val he)) ha hb
-    have stableLa : fold unsigned signed verifier writePost before l3 la.key = before la.key :=
+    have stableLa : fold unsigned signed verifier writePost before l4 la.key = before la.key :=
       (stable 2#usize la (by simp; omega) hla).trans (creationFrame la.key
         (unique 2#usize layout.payer_index la payer hla hpayer (by simp; omega))
         (unique 2#usize layout.marker_index la ma hla hma (by simp; omega)))
-    have stablePa : fold unsigned signed verifier writePost before l3 pa.key = before pa.key :=
+    have stablePa : fold unsigned signed verifier writePost before l4 pa.key = before pa.key :=
       (stable pi pa (by omega) hpa).trans (creationFrame pa.key
         (unique pi layout.payer_index pa payer hpa hpayer (by omega))
         (unique pi layout.marker_index pa ma hpa hma (by omega)))
-    have lenL : ll.val = (fold unsigned signed verifier writePost before l3 la.key).copied_data.deref.val.length := by
+    have lenL : ll.val = (fold unsigned signed verifier writePost before l4 la.key).copied_data.deref.val.length := by
       rw [stableLa]
       exact account_data_length before borrow la ll hll
-    have lenP : pl.val = (fold unsigned signed verifier writePost before l3 pa.key).copied_data.deref.val.length := by
+    have lenP : pl.val = (fold unsigned signed verifier writePost before l4 pa.key).copied_data.deref.val.length := by
       rw [stablePa]
       exact account_data_length before borrow pa pl hpl
-    have lenM : ml.val = (fold unsigned signed verifier writePost before l3 ma.key).copied_data.deref.val.length := by
+    have lenM : ml.val = (fold unsigned signed verifier writePost before l4 ma.key).copied_data.deref.val.length := by
       cases hc : created with
       | none =>
         rw [hc] at hml
@@ -218,8 +264,8 @@ theorem terminal_computed_write_bounds9
         exact shortcut n hc
     obtain ⟨vi,vinfos,vprogram,vdata,vcall,verLog,vreadonly⟩ :=
       verifyTrace_readonly metas program accounts inputs layout slot () verified host1 l1 l2 hv
-    have noWritePrefix : l3.all (fun e => !e.isWrite) = true := by
-      rw [hl3,verLog,hl1]
+    have noWritePrefix : l4.all (fun e => !e.isWrite) = true := by
+      rw [hl4,hl3,verLog,hl1]
       simp [List.all_append,List.all_map,Entry.isWrite]
     have stage := hw
     unfold terminalWrites at stage
@@ -240,16 +286,16 @@ theorem terminal_computed_write_bounds9
       name_root_occurrence9
       change rootWrites pa pw lanePrior9 = .ok (.Ok (),pageOut9) at rootCall9
       have laneLog := emitted_write_log9 la 0#usize le
-        (Array.to_slice verified.next_lane_image) l3 lanePrior9 (by assumption)
+        (Array.to_slice verified.next_lane_image) l4 lanePrior9 (by assumption)
       rw [laneLog] at rootCall9
       have laneCheck := checked_singleton9 (R := processor.SolanaPoolCpiRuntimeV1)
-        writePost (fold unsigned signed verifier writePost before l3) la 0#usize le
+        writePost (fold unsigned signed verifier writePost before l4) la 0#usize le
         (Array.to_slice verified.next_lane_image) ll lenL fl wl
       have laneFields := (checked_write_physical writePost writeBoundary la 0#usize le
         (Array.to_slice verified.next_lane_image) _ ll lenL fl wl).1
       have pageLength : pl.val =
           (writePost la 0#usize le (Array.to_slice verified.next_lane_image)
-            (fold unsigned signed verifier writePost before l3) pa.key).copied_data.deref.val.length :=
+            (fold unsigned signed verifier writePost before l4) pa.key).copied_data.deref.val.length :=
         lenP.trans (laneFields pa.key).symm
       obtain ⟨pageLog,pageEq,pageCheck⟩ := rootWrites_checked9 writePost writeBoundary _ pa pw pl pageLength fp _ _ rootCall9
       have pageFold := MarkerFold33.rootWrites_fold unsigned signed verifier writePost before pa pw _ _ rootCall9
@@ -257,7 +303,7 @@ theorem terminal_computed_write_bounds9
       have markerLength : ml.val =
           (rootPagePost writePost pa pw (writePost la 0#usize le
             (Array.to_slice verified.next_lane_image)
-            (fold unsigned signed verifier writePost before l3)) ma.key).copied_data.deref.val.length :=
+            (fold unsigned signed verifier writePost before l4)) ma.key).copied_data.deref.val.length :=
         lenM.trans ((pageFields.1 ma.key).trans (laneFields ma.key)).symm
       have markerCheck := checked_singleton9 (R := processor.SolanaPoolCpiRuntimeV1)
         writePost _ ma 0#usize
@@ -265,10 +311,10 @@ theorem terminal_computed_write_bounds9
         (Array.to_slice image) ml markerLength fm wm
       have pageInterpretation : fold unsigned signed verifier writePost
           (writePost la 0#usize le (Array.to_slice verified.next_lane_image)
-            (fold unsigned signed verifier writePost before l3)) pageLog =
+            (fold unsigned signed verifier writePost before l4)) pageLog =
           rootPagePost writePost pa pw (writePost la 0#usize le
             (Array.to_slice verified.next_lane_image)
-            (fold unsigned signed verifier writePost before l3)) := by
+            (fold unsigned signed verifier writePost before l4)) := by
         rw [pageEq,fold_append] at pageFold
         simpa only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect] using pageFold
       let writes : List (Entry processor.SolanaPoolCpiRuntimeV1) :=
@@ -278,19 +324,19 @@ theorem terminal_computed_write_bounds9
             (Array.to_slice image) (.Ok ())])
       have outputLog : pageOut9 ++ [.WRITE ma 0#usize
           aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
-          (Array.to_slice image) (.Ok ())] = l3 ++ writes := by
+          (Array.to_slice image) (.Ok ())] = l4 ++ writes := by
         rw [pageEq]
         simp only [writes,List.append_assoc,List.cons_append,List.nil_append]
       have suffixChecked : CheckedWrites9 writePost
-          (fold unsigned signed verifier writePost before l3) writes := by
+          (fold unsigned signed verifier writePost before l4) writes := by
         refine ⟨laneCheck.1,laneCheck.2.1,laneCheck.2.2.1,laneCheck.2.2.2.1,
           laneCheck.2.2.2.2.1,?_⟩
         apply checked_append9 unsigned signed verifier writePost _ pageLog _ pageCheck
         rw [pageInterpretation]
         exact markerCheck
-      refine ⟨inputs,layout,verified,image,created,l3,writes,hw,outputLog,noWritePrefix,suffixChecked,?_⟩
+      refine ⟨inputs,layout,verified,image,created,l4,writes,hw,outputLog,noWritePrefix,suffixChecked,?_⟩
       rw [outputLog]
-      exact checked_suffix_bounds9 unsigned signed verifier writePost before l3 writes noWritePrefix suffixChecked
+      exact checked_suffix_bounds9 unsigned signed verifier writePost before l4 writes noWritePrefix suffixChecked
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true

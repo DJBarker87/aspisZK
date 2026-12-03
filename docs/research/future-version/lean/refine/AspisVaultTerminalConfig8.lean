@@ -1,4 +1,5 @@
 import AspisVaultTerminalPrefix8
+import AspisFeeConfig8
 
 /-! Complete successful TERMINAL configuration invariant under adopted
 RuntimeFaithful31. EntryOwner and RuntimeAtomic6 remain named and pending.
@@ -42,14 +43,14 @@ theorem terminal_cpi_prefix8
     have he := Result.ok_injective h
     try casesm* _ × _
     cases he
-    obtain ⟨inputs,layout,ready,plan,created,r1,verified,host1,settlementMaster,image,l1,l2,l3,hp,hv,hs,hw⟩ :=
+    obtain ⟨inputs,layout,ready,plan,feePlan,created,r1,r2,verified,host1,settlementMaster,image,l1,l2,l3,l4,hp,hv,hs,hf,hw⟩ :=
       terminal_stages solana program accounts data slot rent runtime _ _ _ (by assumption)
     unfold prepareTrace at hp
     obtain ⟨pre,hprep,hl1⟩ := collect_inv _ Entry.pool [] l1 _ r1 hp
     simp only [List.nil_append] at hl1
-    obtain ⟨master,ma,payer,systemAccount,planned,hm,hma,hpayer,hsystem,hplan,hmake⟩ :=
+    obtain ⟨master,is_native,ma,payer,systemAccount,planned,hm,_,hma,hpayer,hsystem,hplan,hmake⟩ :=
       prepare_terminal_creation_exact (logged solana) program accounts inputs rent (runtime,[]) (r1,pre)
-        layout ready plan created hprep
+        layout ready plan feePlan created hprep
     have notSystem : (entry key).copied_owner ≠ system := by
       rw [owner]; exact Ne.symm systemDistinct
     have preparation := marker_system8 clone u s v w systemRow copySuccess system key systemId entry runtime r1 pre
@@ -59,19 +60,58 @@ theorem terminal_cpi_prefix8
     have config : systemConfig5 (fold u s v w entry l2 key) = systemConfig5 (entry key) := by
       rw [verifierEq,hl1]
       exact preparation
-    have settlement := settlement_config8 eqRow clone metas u s v w tokenRow copySuccess execute boundary frame
-      entry borrow program accounts inputs master settlementMaster layout.token_start plan hplan
-      r1 _ l2 l3 hs key token tokenId owner config
-    have prefixEq := terminalWrites_prefix8 accounts layout inputs.lane verified image created l3 _ hw
+    have settlement := FeeV3.settlement_variant8 eqRow metas u s v w tokenRow copySuccess execute boundary
+      frame entry borrow program accounts inputs master settlementMaster layout.token_start is_native rent plan hplan
+      r1 _ l2 l3 hs key token tokenId owner (variant_of_config8 _ _ config)
+    have prefixEq := terminalWrites_prefix8 accounts layout inputs.lane verified image created l4 _ hw
     obtain ⟨vi,vinfos,vprogram,vdata,vcall,verLog,vreadonly⟩ :=
       verifyTrace_readonly metas program accounts inputs layout slot () verified host1 l1 l2 hv
     unfold settleTrace at hs
     obtain ⟨post,hsettle,hl3⟩ := collect_inv _ Entry.pool l2 l3 _ _ hs
-    have noWrite : l3.all (fun e => !e.isWrite) = true := by
-      rw [hl3,verLog,hl1]
-      simp [List.all_append,List.all_map,Entry.isWrite]
-    rw [prefixEq,noWrite_prefix8 l3 noWrite]
-    exact settlement
+    have final : Variant8 (entry key) (fold u s v w entry l4 key) := by
+      cases hfp : feePlan with
+      | none =>
+        rw [hfp] at hf
+        rw [hf.2]; exact settlement
+      | some ftp =>
+        cases ftp with
+        | Native nfp =>
+          rw [hfp] at hf
+          unfold feeTrace at hf
+          obtain ⟨post2,hfs,h4⟩ := collect_inv _ Entry.pool l3 l4 _ _ hf
+          have he := fee_settlement_native_log solana _ _ [] post2 accounts settlementMaster
+            layout.token_start inputs.withdrawal nfp hfs
+          have hp2 : post2 = [] := congrArg Prod.snd he
+          rw [h4, hp2]
+          simpa only [List.map_nil, List.append_nil] using settlement
+        | Spl fp =>
+          rw [hfp] at hf hprep
+          have hn : inputs.has_fee = true := by
+            by_contra hne
+            have hz : inputs.has_fee = false := by simpa using hne
+            have := AspisRefine.Pool.FeeV2.zero_fee_preparation (logged solana) program accounts inputs rent
+              (runtime,[]) (r1,pre) layout ready plan (some (.Spl fp)) created hz hprep
+            cases this
+          obtain ⟨master',raw,hm',hraw,hins,hvault,hdest⟩ :=
+            AspisRefine.State.MarkerFold33.FeeV3.prepared_fee_plan_source eqRow (logged solana) program
+              accounts inputs rent (runtime,[]) (r1,pre) layout ready plan fp created hn hprep
+          exact FeeV3.fee_settlement_variant8 eqRow clone metas u s v w tokenRow copySuccess execute boundary
+            frame entry borrow program accounts inputs master' settlementMaster layout.token_start
+            inputs.withdrawal rent fp raw hraw hins r2 _ l3 l4 hf key token tokenId owner settlement
+    have noWrite : l4.all (fun e => !e.isWrite) = true := by
+      cases hfp : feePlan with
+      | none =>
+        rw [hfp] at hf
+        rw [hf.2, hl3, verLog, hl1]
+        simp [List.all_append,List.all_map,Entry.isWrite]
+      | some fp =>
+        rw [hfp] at hf
+        unfold feeTrace at hf
+        obtain ⟨post2,_,h4⟩ := collect_inv _ Entry.pool l3 l4 _ _ hf
+        rw [h4, hl3, verLog, hl1]
+        simp [List.all_append,List.all_map,Entry.isWrite]
+    rw [prefixEq,noWrite_prefix8 l4 noWrite]
+    exact variant_config8 _ _ final
 
 theorem terminal_configuration8
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)

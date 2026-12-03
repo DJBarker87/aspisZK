@@ -45,6 +45,17 @@ pub fn statement_public(statement: &PoolV1PairForestTerminalStatementV1) -> Publ
     }
 }
 pub fn prepare(withdrawal: bool) -> Fixture {
+    prepare_with_fee(withdrawal, 0)
+}
+
+/// Insecure fixture: pay the fee by reducing change before compiling the relation.
+pub fn prepare_with_fee(withdrawal: bool, fee: u32) -> Fixture {
+    prepare_with_delivery(withdrawal, fee, [0; 32])
+}
+
+/// Insecure fixture with an explicit statement delivery digest (the digest does not enter the trace).
+pub fn prepare_with_delivery(withdrawal: bool, fee: u32, delivery_digest: [u8; 32]) -> Fixture {
+    assert!(fee < 400);
     let mut empty = [[M31::ZERO; 8]; 21];
     empty[0] = pool_v1_tree_parent(&[M31::ZERO; 8], &[M31::ZERO; 8]);
     for i in 0..20 {
@@ -58,7 +69,7 @@ pub fn prepare(withdrawal: bool) -> Fixture {
         current_root: empty[20],
         frontier: core::array::from_fn(|i| empty[i]),
     };
-    let f = crate::v7_pair_forest_fixture::prepare_v7_pair_forest_transfer_fixture_v1(
+    let mut f = crate::v7_pair_forest_fixture::prepare_v7_pair_forest_transfer_fixture_v1(
         [1; 32], [2; 32], [3; 32], 0, [5; 32], snapshot,
     )
     .unwrap();
@@ -73,21 +84,32 @@ pub fn prepare(withdrawal: bool) -> Fixture {
         spent_nullifiers: &[],
     };
     if !withdrawal {
+        f.witness.change.value -= fee;
+        f.public.fee_amount = fee;
+        f.public.fee_payout_token_account = if fee == 0 { [0; 32] } else { [9; 32] };
+        f.public.delivery_digest = delivery_digest;
+        f.public.change_commitment = pool_v1_note_commitment(&f.witness.change.owner_key,
+            f.witness.change.value, f.public.asset_id, &f.witness.change.salt);
         let compiled = compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(
             &f.public, &f.witness, context, snapshot,
         )
         .unwrap();
+        let mut common = *f.statement.common();
+        common.lane_transition = compiled.public_statement;
         return Fixture {
-            statement: f.statement,
+            statement: PoolV1PairForestTerminalStatementV1::PrivateTransfer { common, public: f.public },
             compiled,
         };
     }
     let change = PoolV1OutputNoteWitnessV1 {
         owner_key: core::array::from_fn(|i| M31(701 + 17 * i as u32)),
         salt: core::array::from_fn(|i| M31(801 + 17 * i as u32)),
-        value: 750,
+        value: 750 - fee,
     };
     let public = PoolV1WithdrawalPublicV1 {
+        fee_amount: fee,
+        fee_payout_token_account: if fee == 0 { [0; 32] } else { [9; 32] },
+        delivery_digest,
         pool: f.public.pool,
         deployment_domain: f.public.deployment_domain,
         anchor_sequence: f.public.anchor_sequence,

@@ -120,7 +120,7 @@ theorem variant_stage8
     (writable : ∀ key, instructionWritable p.instruction key ↔ key = source.key ∨ key = dest.key)
     (r after : processor.SolanaPoolCpiRuntimeV1) (initial : List (Entry processor.SolanaPoolCpiRuntimeV1))
     (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
-    (hc : pair_forest.settle_terminal_withdrawal_v1 (logged solana) (r,[]) accs master st (some p) =
+    (hc : pair_forest.settle_terminal_withdrawal_v1 (logged solana) (r,[]) accs master st (some (.Spl p)) =
       .ok (.Ok (),(after,calls)))
     (key token : solana_pubkey.Pubkey) (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
     (owner : (entry key).copied_owner = token)

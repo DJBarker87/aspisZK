@@ -71,7 +71,7 @@ def SourceSites19 (pool : solana_pubkey.Pubkey)
     (append : history.RootPageAppendOneV1) : Prop :=
   pair_forest.load_terminal_inputs_v1 pool (Entry19 a) data = .ok (.Ok inputs) ∧
   pair_forest.prepare_terminal_marker_v1 solana pool (Entry19 a) inputs rent runtime =
-    .ok (.Ok (Layout19 header,marker,some plan,some fplan,none),runtime) ∧
+    .ok (.Ok (Layout19 header,marker,some (.Spl plan),some (.Spl fplan),none),runtime) ∧
   marker.preparation = .PopulateProgramOwnedZeroed ∧
   pair_forest_dispatch.plan_pair_forest_terminal_dispatch_v1 pool (a 0) (a 1) (a 2)
     inputs.master.verifier_policy (Registry18 (V19 a)) (a 9) (a 10) (VerifierCheckpoint18 (V19 a))
@@ -79,9 +79,9 @@ def SourceSites19 (pool : solana_pubkey.Pubkey)
   pair_forest.verify_terminal_v1
     pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1
     pool (Entry19 a) inputs (Layout19 header) slot () = .ok (.Ok verified,()) ∧
-  pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry19 a) (a 0) 11#usize (some plan) =
+  pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry19 a) (a 0) 11#usize (some (.Spl plan)) =
     .ok (.Ok (),runtime) ∧
-  pair_forest.settle_terminal_fee_v1 solana runtime (Entry19 a) (a 0) 11#usize true fplan =
+  pair_forest.settle_terminal_fee_v1 solana runtime (Entry19 a) (a 0) 11#usize true (.Spl fplan) =
     .ok (.Ok (),runtimeOut) ∧
   history.root_page_append_one_v1 header verified.authenticated.value.verified_afterstate.next_root = .ok append
 

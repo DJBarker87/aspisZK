@@ -193,6 +193,9 @@ pub fn prepare_v7_pair_forest_transfer_fixture_v1(
         change,
     };
     let public = PoolV1PrivateTransferPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: master_account,
         deployment_domain,
         anchor_sequence: checkpoint_sequence,
@@ -393,6 +396,9 @@ pub fn build_v7_pair_forest_withdrawal_fixture_unmined_v1(
     let anchor_root = global_anchor_v1(&input)?;
     let witness = PoolV1PairForestWithdrawalWitnessV1 { input, change };
     let public = PoolV1WithdrawalPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: master_account,
         deployment_domain,
         anchor_sequence: checkpoint_sequence,

@@ -204,11 +204,12 @@ theorem withdrawal_plan32 (fixed : Fixed10) (pool token loader system : solana_p
       .ok (.Ok (a 12).key))
     (loaderId : solana_sdk_ids.bpf_loader.id = .ok loader)
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token) (systemId : solana_sdk_ids.system_program.id = .ok system)
-    (hmeta : FiveMeta32 system token (a 11) (a 12) (a 13) (a 14) (a 15)) (o15 : (a 15).owner = loader) :
+    (hmeta : FiveMeta32 system token (a 11) (a 12) (a 13) (a 14) (a 15)) (o15 : (a 15).owner = loader)
+    (rent : solana_rent.Rent) :
     pair_forest.plan_terminal_withdrawal_v1 pool (Entry19 a) (a 0)
       (MasterValue12 masterB mintB tokenB deployment registry authority binding 1#u32 masterBump)
-      ⟨profile,release,progB,.Withdrawal (WithdrawalValue19 masterB deployment dstB delivery fee payout)⟩ 11#usize hints =
-      .ok (.Ok (some (WPlan32 token a hints.vault_authority))) := by
+      ⟨profile,release,progB,.Withdrawal (WithdrawalValue19 masterB deployment dstB delivery fee payout)⟩ 11#usize hints false rent =
+      .ok (.Ok (some (.Spl (WPlan32 token a hints.vault_authority)))) := by
   have end16 : Usize.wrapping_add 11#usize 5#usize = 16#usize := usize_add_eq _ _ _ (by decide)
   have tokenAt : Slice.index_usize (Token18 (V19 a)) 4#usize = .ok (a 15) := by
     simp [Token18,Slice.index_usize,V19]
@@ -229,7 +230,7 @@ theorem withdrawal_plan32 (fixed : Fixed10) (pool token loader system : solana_p
     ⟨hints.vault_authority,hints.vault_token_account⟩ base gm gv gd rm rv rd 2#u8 five masterBytes tbytes mCtor dCtor aCtor
     bm rm' bv rv' bd rd' empty authPda vaultPda loaderId tokenId systemId
     ⟨o11,o12,o13,e11,e12,e13,s11,s12,s13,w11,w12,w13,o14,s14,w14,e14,k15,s15,w15,e15⟩ distinct
-  simp only [pair_forest.plan_terminal_withdrawal_v1,end16,lift,bind_ok,token_suffix19,tokenAt,programOk,
+  simp only [pair_forest.plan_terminal_withdrawal_v1,Bool.false_eq_true,ite_false,end16,lift,bind_ok,token_suffix19,tokenAt,programOk,
     WithdrawalValue19,dCtor,pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault,
     core.result.Result.Insts.CoreOpsTry.branch,hcore]
   rfl
@@ -267,11 +268,12 @@ theorem fee_plan32 (fixed : Fixed10) (pool token loader system : solana_pubkey.P
       .ok (.Ok (a 12).key))
     (loaderId : solana_sdk_ids.bpf_loader.id = .ok loader)
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token) (systemId : solana_sdk_ids.system_program.id = .ok system)
-    (hmeta : FiveMeta32 system token (a 11) (a 12) (a 16) (a 14) (a 15)) (o15 : (a 15).owner = loader) :
+    (hmeta : FiveMeta32 system token (a 11) (a 12) (a 16) (a 14) (a 15)) (o15 : (a 15).owner = loader)
+    (rent : solana_rent.Rent) :
     pair_forest.plan_terminal_fee_v1 pool (Entry19 a) (a 0)
       (MasterValue12 masterB mintB tokenB deployment registry authority binding 1#u32 masterBump)
-      ⟨profile,release,progB,.Withdrawal (WithdrawalValue19 masterB deployment dstB delivery 1#u32 payoutB)⟩ 11#usize hints true =
-      .ok (.Ok (FRaw32 token a hints.vault_authority)) := by
+      ⟨profile,release,progB,.Withdrawal (WithdrawalValue19 masterB deployment dstB delivery 1#u32 payoutB)⟩ 11#usize hints true false rent =
+      .ok (.Ok (.Spl (FRaw32 token a hints.vault_authority))) := by
   have b1 : core.convert.num.FromUsizeBool.from true = 1#usize := by rfl
   have w1 : Usize.wrapping_add (11#usize) (1#usize) = 12#usize := usize_add_eq _ _ _ (by decide)
   have w4 : Usize.wrapping_add (11#usize) (4#usize) = 15#usize := usize_add_eq _ _ _ (by decide)
@@ -308,7 +310,7 @@ theorem fee_plan32 (fixed : Fixed10) (pool token loader system : solana_pubkey.P
     bm rm' bv rv' bp rp' empty authPda vaultPda loaderId tokenId systemId
     ⟨o11,o12,o13,x11,x12,x13,s11,s12,s13,w11,w12,w13,o14,s14,w14,x14,k15,s15,w15,x15⟩ distinct
   unfold pair_forest.plan_terminal_fee_v1 pair_forest.terminal_fee_account_indices_v1
-  simp only [Aeneas.Std.lift, bind_ok, b1, w1, w4, w2, w3, v15, v13, v14]
+  simp only [Bool.false_eq_true, ite_false, Aeneas.Std.lift, bind_ok, b1, w1, w4, w2, w3, v15, v13, v14]
   obtain ⟨i0,i1,i2,i3,i4⟩ := AspisRefine.State.MarkerFold33.FeeV3.idx5 (11#usize) (12#usize) (16#usize)
     (14#usize) (15#usize)
   rw [i0,i1,i2,i3,i4]

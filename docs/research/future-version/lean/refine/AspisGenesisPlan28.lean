@@ -56,11 +56,11 @@ theorem unique_ten28 (a : Nat → solana_account_info.AccountInfo) (d : Distinct
     iff,lift,bind_tc_eq,Array.index_usize,Array.make_val,w0,w1,w2,w3,w4,w5,w6,w7,w8,w9])
 
 theorem plan_reduce28 (pool : solana_pubkey.Pubkey) (a : Nat → solana_account_info.AccountInfo)
-    (inputs : pair_forest.DepositInputsV1)
+    (inputs : pair_forest.DepositInputsV1) (rent : solana_rent.Rent)
     (scan : processor.require_unique_accounts (Entry28 a) = .ok (.Ok ()))
     (scan8 : processor.require_unique_accounts (EntrySlice10 (View8 a)) = .ok (.Ok ())) :
-    pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize =
-      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 (View8 a)) inputs 3#usize 8#usize := by
+    pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize false rent =
+      pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 (View8 a)) inputs 3#usize 8#usize false rent := by
   have count10 : pair_forest.require_exact_account_count (Entry28 a) 10#usize = .ok (.Ok ()) := by
     simp [pair_forest.require_exact_account_count,Entry28,Slice.len]
   have count8 : pair_forest.require_exact_account_count (EntrySlice10 (View8 a)) 8#usize = .ok (.Ok ()) := by
@@ -69,13 +69,14 @@ theorem plan_reduce28 (pool : solana_pubkey.Pubkey) (a : Nat → solana_account_
       .ok (a 0) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,View8]
   unfold pair_forest.plan_deposit_transfer_v1
-  simp only [count10,count8,scan,scan8,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,
+  simp only [Bool.false_eq_true,ite_false,count10,count8,scan,scan8,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,
     token_suffix28,token_suffix10,entry28_master,masterAt8]
 
-theorem settle_reduce28 {R : Type} (inst : processor.PoolCpiRuntimeV1 R) (runtime : R)
+theorem settle_reduce28 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (pool : solana_pubkey.Pubkey) (runtime : R)
     (a : Nat → solana_account_info.AccountInfo) (plan : vault.LegacyDepositTransferPlanV1) :
-    pair_forest.settle_deposit_transfer_v1 inst runtime (Entry28 a) 3#usize plan =
-      pair_forest.settle_deposit_transfer_v1 inst runtime (EntrySlice10 (View8 a)) 3#usize plan := by
+    pair_forest.settle_deposit_transfer_v1 inst pool runtime (Entry28 a) 3#usize (.Spl plan) =
+      pair_forest.settle_deposit_transfer_v1 inst pool runtime (EntrySlice10 (View8 a)) 3#usize (.Spl plan) := by
   unfold pair_forest.settle_deposit_transfer_v1
   simp only [lift,bind_ok,uncurry_apply_pair,token_end10,token_suffix28,token_suffix10]
 

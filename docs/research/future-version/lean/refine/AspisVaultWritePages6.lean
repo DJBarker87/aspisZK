@@ -45,10 +45,10 @@ theorem deposit_page_input_owner
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (program system : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (la current : solana_account_info.AccountInfo) (lane : PoolV1PairForestLaneStateV1)
-    (sequence : U64) (mode : pair_forest.PairForestDepositPageModeV1) (tokenStart count : Usize)
+    (sequence : U64) (is_native : Bool) (mode : pair_forest.PairForestDepositPageModeV1) (tokenStart count : Usize)
     (systemId : solana_sdk_ids.system_program.id = .ok system)
     (currentInput : Slice.index_usize accounts pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok current)
-    (h : pair_forest.select_deposit_page_mode_v1 program accounts la current lane sequence = .ok (.Ok (mode,tokenStart,count))) :
+    (h : pair_forest.select_deposit_page_mode_v1 program accounts la current lane sequence is_native = .ok (.Ok (mode,tokenStart,count))) :
     ∃ page, Slice.index_usize accounts (selected_deposit_page mode) = .ok page ∧
       (page.owner = program ∨ page.owner = system) := by
   unfold pair_forest.select_deposit_page_mode_v1 at h
@@ -69,10 +69,10 @@ theorem deposit_page_input_owner
 theorem prepared_deposit_page_index {R : Type}
     (inst : processor.PoolCpiRuntimeV1 R) (program : solana_pubkey.Pubkey)
     (accounts : Slice solana_account_info.AccountInfo) (la current : solana_account_info.AccountInfo)
-    (mode : pair_forest.PairForestDepositPageModeV1) (rent : solana_rent.Rent)
-    (r s : R) (index : Usize) (created : Option Usize)
-    (h : pair_forest.prepare_deposit_writable_page_v1 inst program accounts la current mode rent r =
-      .ok (.Ok (index,created),s)) : index = selected_deposit_page mode := by
+    (mode : pair_forest.PairForestDepositPageModeV1) (is_native : Bool) (tokenStart : Usize) (rent : solana_rent.Rent)
+    (r s : R) (index : Usize) (created : Option Usize) (updatedLamports : Option U64)
+    (h : pair_forest.prepare_deposit_writable_page_v1 inst program accounts la current mode is_native tokenStart rent r =
+      .ok (.Ok (index,created,updatedLamports),s)) : index = selected_deposit_page mode := by
   unfold pair_forest.prepare_deposit_writable_page_v1 at h
   trace_steps h
   all_goals

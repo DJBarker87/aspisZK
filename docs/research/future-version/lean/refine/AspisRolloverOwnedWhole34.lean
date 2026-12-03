@@ -29,13 +29,14 @@ theorem handler_rollover34 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (data : Slice U8) (rent : solana_rent.Rent) (runtime runtimeOut : R)
     (inputs : pair_forest.DepositInputsV1) (bump : U8) (plan : vault.LegacyDepositTransferPlanV1)
     (load : pair_forest.load_deposit_inputs_v1 pool (Entry30 a) data = .ok (.Ok inputs))
+    (notNative : vault.is_native_sol_identity_v1 inputs.master.identity = .ok false)
     (select : pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2)
-      inputs.lane inputs.append.root_sequence =
+      inputs.lane inputs.append.root_sequence false =
       .ok (.Ok (.FreshRollover .ProgramOwnedZeroed 1#u64 bump,4#usize,11#usize)))
-    (planOk : pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize = .ok (.Ok plan))
+    (planOk : pair_forest.plan_deposit_transfer_v1 pool (Entry30 a) inputs 4#usize 11#usize false rent = .ok (.Ok (.Spl plan)))
     (prepare : pair_forest.prepare_deposit_writable_page_v1 inst pool (Entry30 a) (a 1) (a 2)
-      (.FreshRollover .ProgramOwnedZeroed 1#u64 bump) rent runtime = .ok (.Ok (3#usize,none),runtime))
-    (settle : pair_forest.settle_deposit_transfer_v1 inst runtime (Entry30 a) 4#usize plan =
+      (.FreshRollover .ProgramOwnedZeroed 1#u64 bump) false 4#usize rent runtime = .ok (.Ok (3#usize,none,none),runtime))
+    (settle : pair_forest.settle_deposit_transfer_v1 inst pool runtime (Entry30 a) 4#usize (.Spl plan) =
       .ok (.Ok (),runtimeOut))
     (writes : pair_forest.write_deposit_accounts_v1 (Entry30 a) 3#usize none
       (.FreshRollover .ProgramOwnedZeroed 1#u64 bump) inputs = .ok (.Ok ())) :
@@ -43,13 +44,13 @@ theorem handler_rollover34 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
       .ok (.Ok (),runtimeOut) := by
   unfold pair_forest.process_pair_forest_deposit_with_runtime_v1
   simp only [load,bind_ok]
-  simp only [entry30_lane,entry30_page,bind_ok,select]
+  simp only [entry30_lane,entry30_page,notNative,bind_ok,select]
   simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [planOk]
   simp only [bind_ok]
   rw [prepare]
   simp only [bind_ok]
-  simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
+  simp only [uncurry_apply_pair,bind_tc_eq,bind_ok,pair_forest.adjust_deposit_transfer_plan_v1]
   rw [settle]
   simp only [bind_ok]
   simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
@@ -161,7 +162,7 @@ theorem rollover_owned_witness34
     cells_at30 a images handlesA,returned,?_⟩
   intro carried cloneRow obs
   obtain ⟨obsLoad,obsSelect,obsPlan,obsSettle,obsPrepare,obsWrite,lengths,emptyTable,balances,heightSdk,topSdk,
-    systemId,nativeId⟩ := obs
+    systemId,nativeId,notNative⟩ := obs
   have loadOk := load (g 0) (g 1) (r 0) (r 1) obsLoad
   have owner1 : (a 1).owner = pool := by simp [a,Accounts34,Accounts30]
   have owner2 : (a 2).owner = pool := by simp [a,Accounts34,Accounts30]
@@ -188,7 +189,7 @@ theorem rollover_owned_witness34
     ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩
   have planOk := plan_relative34 pool token loader system nativeLoader vaultAuthority raw (bytes 0) (bytes 3)
     (bytes 2) (bytes 4) (bytes 5) vaultBump authorityBump base (fun i => g (TokenIndex30 i))
-    (fun i => r (TokenIndex30 i)) inputs fixed distinct tokenKey amount mintBinding tokenBinding masterBytes planObs
+    (fun i => r (TokenIndex30 i)) inputs rent fixed distinct tokenKey amount mintBinding tokenBinding masterBytes planObs
   have settleOk := settle_relative34 pool token loader system nativeLoader vaultAuthority raw distinct tokenKey fixed
     cells lamports base runtime (bytes 3) (bytes 4) (bytes 5)
     (by simpa [V,V30,Accounts13,Raw8R,Map8_30] using mctor) (by simpa [V,V30,Accounts13,Raw8R,Map8_30] using sctor)
@@ -200,10 +201,10 @@ theorem rollover_owned_witness34
   have writeOk := write_rollover34 a inputs pageBump prefixBytes (g 1) (g 3) (r 1) (r 3) laneImage sequenceEq
     wLaneBorrow wLaneRead pageBorrow pageRead prefixOk wLane wPage
   have handlerOk := handler_rollover34 solana pool a OneData10 rent runtime runtime inputs pageBump
-    (Plan14 token V) loadOk selectOk planOk prepareOk settleOk writeOk
+    (Plan14 token V) loadOk notNative selectOk planOk prepareOk settleOk writeOk
   have ours : SourceSites26 pool .rollover a OneData10 inputs .ProgramOwnedZeroed pageBump
       (Plan14 token V) (Array.to_slice prefixBytes) :=
-    ⟨loadOk,1#u64,selectOk,planOk,prefixBytes,by rw [sequenceEq]; exact prefixOk,rfl⟩
+    ⟨loadOk,1#u64,selectOk,⟨rent,planOk⟩,prefixBytes,by rw [sequenceEq]; exact prefixOk,rfl⟩
   have sBorrow : solana_account_info.AccountInfo.try_borrow_data (a 5) = .ok (.Ok (g 5),r 5) := by
     rw [← v4']; simpa [TokenIndex30] using bs
   have sRead : core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 5) =

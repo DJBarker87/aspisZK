@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "format": "pin3",
+  "description": "Single-source module selection config for frozen pin 141b8f6681f (2 Dec 2026). Leave unfixed lane slots empty; gen_selection_pin3.py refuses to emit a final selection until every required slot is filled.",
+  "base_published": {
+    "branch": "origin/artefact/aspis-20261124",
+    "commit": "3f1f23cdc50172e5247883f6623fa47762d8a406",
+    "selection_tsv": "artefact/selection/SELECTION.tsv"
+  },
+  "pin": {
+    "source_commit": "141b8f6681fb64695ad3334d3af3aec08433f838",
+    "branch": "archive/codex/pin-20261202",
+    "commit": "7b98d2a7219983b1359e27cca08d966893ea75bc",
+    "host_packages_dir": "OFFLOADS/pin-20261202-v2/packages",
+    "emissions_root": "evidence/pin-20261202/emissions",
+    "packages": {
+      "verifier": "verifier",
+      "pool": "pool",
+      "client": "client-default"
+    },
+    "expected_package_sha256sums": {
+      "verifier": "4938a4cecf82dd7b168bf853e2001ea5070fb045c3e782fa2394f40225e6643d",
+      "pool": "e15fb1d180e52cf507fd725c8f40310db36ab79cb8536892fdda74c797f8bfb4",
+      "client-default": "7e03331425d5d9e55075e0800dc97ca32ab95e17d20df8bf801dd9a2b748f6f6"
+    }
+  },
+  "policy": {
+    "drop_modules": [
+      {
+        "module": "SpecToy",
+        "reason": "Dropped by privacy lead ruling (landing-items-20261201-switch-audit item 5)."
+      },
+      {
+        "module": "FundAxioms",
+        "reason": "Superseded fund audit; replaced by FundAxiomsV14 (RECORD-G23-V14 Goal 4)."
+      },
+      {
+        "module": "FundAxiomsV10",
+        "reason": "Superseded fund audit; replaced by FundAxiomsV14 (RECORD-G23-V14 Goal 4)."
+      },
+      {
+        "module": "FundV3Audit",
+        "reason": "Superseded fund audit; replaced by FundAxiomsV14 (RECORD-G23-V14 Goal 4)."
+      },
+      {
+        "module": "AspisBlitzRustCleanNonVac",
+        "reason": "rustVerdict_true_of_honest_run in it is vacuous (zk-c4, AspisBlitzRustNV0Vacuity at ae003d3aa47): its example payment is rejected by the emitted validate_transition_loop. The soundness headline does not use it."
+      },
+      {
+        "module": "CompilerRowNoFire34a",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34b",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34c",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34cR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34d",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34dR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34e",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34eR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34f",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "CompilerRowNoFire34fR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3AdjacentCallback",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3AdjacentCallbackR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3AdjacentRoundValues",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3AdjacentRoundValuesR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3AdjacentSampleSum",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3AdjacentSampleSumR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedProveRound",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedProveRoundR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedRoundBoundary",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedRoundBoundaryR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedRoundInterpolation",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedRoundInterpolationR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedRoundValues",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedRoundValuesR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedSampleSum",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3FixedSampleSumR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3LastTerminalCheck",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3ProveRoundTail",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3ProveRoundTailCalls",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3ProveRoundTailReadback",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3RoundBoundaryPolynomial",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3RoundValuesFromSamples",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3RoundValuesLaw",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SampleSumLoop",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SampleSumReadback",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SampleSumStep",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckClaim",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckClaimR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckComplete",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckCompleteR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckHonest",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckHonestR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckInvariant",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckLoopG",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckLoopGR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckRoundStep",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3SumcheckRoundStepR35",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      },
+      {
+        "module": "I3TerminalCheck",
+        "reason": "Old sumcheck chain, replaced by the Pin3Fold / Pin3Redo proof (privacy lead, DROP.txt at 69472be8)."
+      }
+    ],
+    "forbidden_modules": [
+      "SpecToy",
+      "ProposedClaimsBoxArray3Success"
+    ],
+    "forbidden_axioms": [
+      "ProposedClaimsBoxArray3Success"
+    ],
+    "old_format_identifiers": [
+      "host_sumcheck.prove_sumcheck",
+      "host_sumcheck.sample_sum_loop.body",
+      "host_sumcheck.round_values",
+      "host_sumcheck.prove_sumcheck_loop.body",
+      "build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutTupleShared6ArrayQM3110ResultQM31Error"
+    ],
+    "completeness_included": false,
+    "completeness_note": "Completeness is excluded unless the landing lead explicitly adds it.",
+    "old_format_note": "closure_3 itself still exists at the pin with a new argument type; only its OLD instance name is forbidden."
+  },
+  "lanes": {
+    "fund": {
+      "required": true,
+      "manifest_type": "tsv",
+      "branch": "archive/codex/fund-native-finish-20261202",
+      "commit": "63a9ad6900e7c7a3803975eddb8ce454ad06db3b",
+      "manifest": "evidence/fund-v3-20261201/MANIFEST-ADD-V3.tsv",
+      "headline": "FundAxiomsV14"
+    },
+    "soundness_rust": {
+      "required": true,
+      "manifest_type": "ledger",
+      "branch": "archive/aspis/blitz-rustconv-20261202",
+      "commit": "03ed02133db4e5f90c924717f253e0bb89a05672",
+      "manifest": "docs/research/future-version/refine/replay-rust-pin3-20261202/result/LEDGER.tsv",
+      "headline": "AspisBlitzRustClean.rust_campaign_soundness_final",
+      "search": [
+        "docs/research/future-version/refine/replay-rust-20261202/src"
+      ]
+    },
+    "privacy_one_spend": {
+      "required": true,
+      "manifest_type": "tsv",
+      "branch": "archive/wip/privacy/pv-pin3",
+      "commit": "69472be81787716e79be27b32c582d597b203eb0",
+      "manifest": "PRIVACY-ONE-SPEND-69472be8.tsv",
+      "provisional_fallback": "published",
+      "note": "57 changed or new modules, exactly those compiled by the independent rerun OFFLOADS/pin3-redo2b-20261203 (351 of 351 privacy modules passed).",
+      "manifest_in": "selection"
+    },
+    "privacy_many_payments": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/wip/privacy/pv-mf-pin3",
+      "commit": "830aa15079a2f00acc1b5f725e0259b562301840",
+      "manifest": "evidence/pin3-mf-20261202/LEDGER.tsv",
+      "provisional_fallback": "published",
+      "note": "651 modules, each from its last passing row of the lane ledger.",
+      "search": [
+        "evidence/ms-carry-20261202/lean",
+        "evidence/ms-carry-20261202/lean-emcarry",
+        "evidence/ms-carry-20261202/lean-mfcarry",
+        "evidence/ms-carry-20261202/lean-mffix"
+      ],
+      "ignore": [
+        "evidence/pin3-mf-20261202/tools"
+      ],
+      "headline": "ManySpend.MfFix.privacy_many_payments, privacy_many_payments_unbounded, privacy_two_exhibited_payments and its unbounded form"
+    },
+    "redirect_resistance": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/aspis/rr-released-20261202",
+      "commit": "03d68e7363200d7c1b75fb41d4c9efed4ba940b7",
+      "manifest": "docs/research/future-version/refine/replay-pin3-20261202/result/LEDGER.tsv",
+      "search": [
+        "docs/research/future-version/refine/replay-20261202/extra",
+        "lean/refine"
+      ],
+      "closure_only": true
+    },
+    "prover_rust": {
+      "required": false,
+      "manifest_type": "tsv",
+      "branch": "",
+      "commit": "",
+      "manifest": "",
+      "provisional_fallback": "published",
+      "note": "OPTIONAL SLOT: while empty, the generator names this lane as MISSING in its output."
+    },
+    "privacy_companion": {
+      "required": false,
+      "manifest_type": "tsv",
+      "branch": "archive/wip/privacy/pv-r2l-pin3",
+      "commit": "ada53683cb9008cc28e930b89c962c3ab73927f2",
+      "manifest": "PRIVACY-COMPANION-ada53683.tsv",
+      "manifest_in": "selection",
+      "note": "Pin3FoldedNewOk: Folded.new succeeds on the built columns, and the two I3 statements that changed form are restated with that table."
+    },
+    "redirect_joint": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/aspis/rr-released-20261202",
+      "commit": "03d68e7363200d7c1b75fb41d4c9efed4ba940b7",
+      "manifest": "docs/research/future-version/refine/joint-pin3-20261202/result/LEDGER.tsv",
+      "search": [
+        "lean/refine"
+      ],
+      "path_map": {
+        "src": "lean/refine"
+      },
+      "closure_only": true
+    },
+    "redirect_joint2": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/aspis/rr-released-20261202",
+      "commit": "03d68e7363200d7c1b75fb41d4c9efed4ba940b7",
+      "manifest": "docs/research/future-version/refine/joint2-pin3-20261203/result/LEDGER.tsv",
+      "search": [
+        "lean/refine"
+      ],
+      "path_map": {
+        "src": "lean/refine"
+      },
+      "closure_only": true
+    },
+    "redirect_assembly": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/wip/privacy/pv-rr-line",
+      "commit": "5f46c95d5038ef5f590c08df07d7e9e6f2af0a0b",
+      "manifest": "evidence/redirect-pin3-20261203/LEDGER.tsv",
+      "search": [
+        "evidence/redirect-pin3-20261203/lean"
+      ],
+      "headline": "ManySpend.RrFinalM2.redirect_resistance_table and the nine others of the privacy lead's list",
+      "note": "Privacy lead: all 202 provider, table and assembly modules the headlines import, one folder, one ledger."
+    },
+    "rust_accepting_example": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/aspis/blitz-rustconv-20261202",
+      "commit": "defc8025dc691b0b4e10d52a46d8852b359f17ae",
+      "manifest": "docs/research/future-version/refine/replay-nv2-pin3-20261203/result/LEDGER.tsv",
+      "search": [
+        "docs/research/future-version/lean/refine"
+      ],
+      "path_map": {
+        "src": "docs/research/future-version/lean/refine"
+      },
+      "headline": "AspisBlitzRustNV.rust_verifier_nonvacuous_real",
+      "note": "There are an entry context, a hash oracle and an input that the modelled Rust verifier accepts, under the six library rows and stated facts about opaque library and Solana functions. Not a real transaction, not completeness."
+    },
+    "redirect_averaged": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/wip/privacy/pv-rr-line",
+      "commit": "c65c107ae7208070b0364f6039a8b3f273ab9e73",
+      "manifest": "evidence/redirect-avg-pin3-20261203/LEDGER.tsv",
+      "search": [
+        "evidence/redirect-avg-pin3-20261203/lean"
+      ],
+      "headline": "ManySpend.RrFix.redirect_resistance_table_compiled_averaged_public (and _public_of_dom)",
+      "note": "Payments drawn at random, only public data compared. The concrete examples (RrFix2AvgSat, RrFix2FixedSat) are not to be quoted before the privacy lead has read them."
+    },
+    "privacy_quick_model": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/wip/privacy/pv-rr-line",
+      "commit": "625285abbc820b97cfd6c1176f48f19ac26d051a",
+      "manifest": "evidence/quick-pin3-20261203/LEDGER.tsv",
+      "search": [
+        "evidence/quick-pin3-20261203/lean"
+      ],
+      "headline": "ManySpend.Quick.privacy_many_payments_quick_real, quickSufficient_real_uncond",
+      "note": "Model only: the model prover with the quick check. Says nothing about the emitted client-quick program or the page."
+    },
+    "examples": {
+      "required": false,
+      "manifest_type": "ledger",
+      "branch": "archive/wip/privacy/pv-rr-line",
+      "commit": "cd96c7a4443cac9275b1c204aa9464413e74c2cb",
+      "manifest": "evidence/examples-pin3-20261203/LEDGER.tsv",
+      "search": [
+        "evidence/examples-pin3-20261203/lean"
+      ],
+      "headline": "ManySpend.RrFix3.compiled_payment_realSourceParser and the three real_parse corollaries",
+      "note": "The two real payments of the redirect examples parse. Limits: the examples' release checks are constantly true; they show the theorems are not empty by form, not that an attack succeeds."
+    },
+    "quick_example": {
+      "required": false,
+      "manifest_type": "tsv",
+      "branch": "archive/wip/privacy/pv-rr-line",
+      "commit": "1b5c1de6272398645407bccdd9ea752b091653bf",
+      "manifest": "QUICK-EXAMPLE-1b5c1de6.tsv",
+      "manifest_in": "selection",
+      "headline": "ManySpend.QuickSat.privacy_two_exhibited_payments_quick_real",
+      "note": "The quick model theorem at two concrete payments with the model's real guards. No row of the privacy lane: compiled only in the clean replay, at -M7000."
+    }
+  }
+}

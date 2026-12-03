@@ -80,10 +80,12 @@ pub use pair_forest::{
     POOL_V1_PAIR_FOREST_CHECKPOINT_INSTRUCTION_MAGIC, POOL_V1_PAIR_FOREST_CHECKPOINT_SEED,
     POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC, POOL_V1_PAIR_FOREST_INITIALIZE_ACCOUNT_COUNT,
     POOL_V1_PAIR_FOREST_INITIALIZE_INSTRUCTION_MAGIC, POOL_V1_PAIR_FOREST_LANE_SEED,
-    POOL_V1_PAIR_FOREST_MASTER_SEED,
+    POOL_V1_PAIR_FOREST_MASTER_SEED, POOL_V1_PAIR_FOREST_NATIVE_INITIALIZE_ACCOUNT_COUNT,
 };
 #[cfg(all(feature = "pair-forest-account-evidence", not(target_os = "solana")))]
-pub use pair_forest::pool_v1_pair_forest_terminal_bump_hints_v1;
+pub use pair_forest::{
+    pool_v1_pair_forest_native_terminal_bump_hints_v1, pool_v1_pair_forest_terminal_bump_hints_v1,
+};
 pub use pair_state::{
     pool_v1_pair_state_address, PairAppendReceiptV1, PairPoolStateV1,
     PairVerifiedAfterstateReceiptV1, POOL_V1_PAIR_STATE_ACCOUNT_BYTES,
@@ -96,10 +98,13 @@ pub use registry::{
 };
 pub use state::PoolInitializationV1;
 pub use vault::{
+    is_native_sol_identity_v1, is_native_sol_initialization_v1, pool_v1_native_vault_address,
     pool_v1_vault_authority_address, pool_v1_vault_token_account_address,
     LEGACY_SPL_TOKEN_ACCOUNT_BYTES, LEGACY_SPL_TOKEN_MINT_ACCOUNT_BYTES,
-    LEGACY_SPL_TOKEN_PROGRAM_ID, POOL_V1_VAULT_AUTHORITY_SEED, POOL_V1_VAULT_TOKEN_ACCOUNT_SEED,
-    VaultBumpHintsV1,
+    LEGACY_SPL_TOKEN_PROGRAM_ID, NATIVE_SOL_ASSET_MINT, NATIVE_SOL_DECIMALS,
+    NATIVE_SOL_TOKEN_PROGRAM_ID, POOL_V1_NATIVE_VAULT_SEED, POOL_V1_VAULT_AUTHORITY_SEED,
+    POOL_V1_VAULT_TOKEN_ACCOUNT_SEED, value_to_base_units_v1, value_unit_from_decimals,
+    VaultBumpHintsV1, VALUE_UNIT_BASE_DECIMALS_V1, VALUE_UNIT_MAX_DECIMALS_V1,
 };
 pub use verifier_dispatch::{
     authenticate_verifier_return_data_v1, dispatch_authenticated_verifier_readonly_v1,

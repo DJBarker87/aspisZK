@@ -815,6 +815,9 @@ fn finalized_terminal_observation_without_notes(
     let recipient = digest(0x9b01);
     let change = digest(0x9b02);
     let public = PoolV1PrivateTransferPublicV1 {
+        fee_amount: 0,
+        fee_payout_token_account: [0; 32],
+        delivery_digest: [0; 32],
         pool: state.master().address,
         deployment_domain: state.master().value.identity.deployment_domain,
         anchor_sequence: 0,

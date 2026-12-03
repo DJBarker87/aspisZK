@@ -1,3 +1,4 @@
+import AspisPoolDepositUnit
 import AspisDepositPlan10
 
 /-! Exact successful wire classification for the satisfier. Source-only:
@@ -66,6 +67,20 @@ theorem encoded_one10 : core.num.U64.to_le_bytes (1#u64) = AmountArray10 (1#u8) 
   simp [core.num.U64.to_le_bytes,AmountArray10,BitVec.toLEBytes]
   <;> decide
 
+theorem decode_built_one10' (token src mint dst authority : solana_pubkey.Pubkey)
+    (metas : alloc.vec.Vec solana_instruction.account_meta.AccountMeta) (decimals : U8)
+    (first middle out : alloc.vec.Vec U8) (amount : U64)
+    (metaValues : metas.val = [⟨src,false,true⟩,⟨mint,false,false⟩,⟨dst,false,true⟩,⟨authority,true,false⟩])
+    (beginOk : alloc.vec.Vec.push (alloc.vec.Vec.with_capacity U8 10#usize) 12#u8 = .ok first)
+    (extendOk : alloc.vec.Vec.extend_from_slice core.clone.CloneU8 first
+      (Array.to_slice (core.num.U64.to_le_bytes amount)) = .ok middle)
+    (lastOk : alloc.vec.Vec.push middle decimals = .ok out)
+    (one : amount = 1#u64) :
+    instructionOp3 ({program_id := token,accounts := metas,data := out},[]) = some (.transfer src dst 1) := by
+  subst one
+  rw [encoded_one10] at extendOk
+  exact decode_built_one10 token src mint dst authority metas decimals first middle out metaValues beginOk extendOk lastOk
+
 open Lean Meta Elab Tactic in
 elab "source_option10" h:ident : tactic => withMainContext do
   let decl ← (← getFVarId h).getDecl
@@ -92,7 +107,9 @@ theorem identity_wire_one10 (pool token : solana_pubkey.Pubkey)
     (success : vault.plan_legacy_deposit_transfer_from_identity_v1 pool (a 0).key identity
       (TokenSlice10 a) 1#u32 = .ok (.Ok plan)) :
     plan.instruction.program_id = token ∧
-    instructionOp3 (plan.instruction,[]) = some (.transfer (a 4).key (a 6).key 1) := by
+    (plan.decimals.val ≤ 3 →
+      instructionOp3 (plan.instruction,[]) = some (.transfer (a 4).key (a 6).key 1)) := by
+  obtain ⟨unit0,hunit0,hamt0⟩ := AspisRefine.Pool.deposit_plan_unit pool (a 0).key identity (TokenSlice10 a) 1#u32 plan success
   unfold AspisContracts.SdkInstructionBuilders.poolAccountMeta at metaRow
   unfold vault.plan_legacy_deposit_transfer_from_identity_v1 at success
   rw [exact_five10 a unique eqRow] at success
@@ -106,12 +123,19 @@ theorem identity_wire_one10 (pool token : solana_pubkey.Pubkey)
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
-    refine ⟨rfl,?_⟩
-    apply decode_built_one10 token (a 4).key (a 3).key (a 6).key (a 5).key
+    refine ⟨rfl,fun small => ?_⟩
+    dsimp only at hunit0 hamt0 small
+    have hone : unit0.val = 1 := by
+      rw [(AspisRefine.Pool.value_unit_spec _ _ hunit0).2, show (Std.UScalar.val _ - 3) = 0 by omega]
+      rfl
+    apply decode_built_one10' token (a 4).key (a 3).key (a 6).key (a 5).key
     · simp [alloc.slice.Slice.into_vec,Array.to_slice,Array.make,alloc.vec.Vec.val]
     · assumption
     · assumption
     · assumption
+    · apply UScalar.eq_of_val_eq
+      rw [hamt0, hone]
+      rfl
 
 /-- Width-generic no-wrap fact at this path's one token-slice end. -/
 theorem token_end10 : Usize.wrapping_add (3#usize) (5#usize) = 8#usize := by
@@ -130,15 +154,19 @@ theorem token_suffix10 (a : Fin 8 → solana_account_info.AccountInfo) :
 theorem plan_wire_one10 (pool token : solana_pubkey.Pubkey)
     (a : Fin 8 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key))
-    (inputs : pair_forest.DepositInputsV1) (plan : vault.LegacyDepositTransferPlanV1)
+    (inputs : pair_forest.DepositInputsV1)
+    (plan : vault.LegacyDepositTransferPlanV1)
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (metaRow : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
     (amountOne : inputs.amount = 1#u32)
-    (success : pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok plan)) :
+    (success : ∃ rent, pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize false rent = .ok (.Ok (.Spl plan))) :
     plan.instruction.program_id = token ∧
-    instructionOp3 (plan.instruction,[]) = some (.transfer (a 4).key (a 6).key 1) := by
+    (plan.decimals.val ≤ 3 →
+      instructionOp3 (plan.instruction,[]) = some (.transfer (a 4).key (a 6).key 1)) := by
+  obtain ⟨rent, success⟩ := success
   unfold pair_forest.plan_deposit_transfer_v1 at success
+  simp only [Bool.false_eq_true, ite_false] at success
   rw [token_end10,amountOne] at success
   simp only [Aeneas.Std.lift,bind_ok,uncurry_apply_pair] at success
   rw [token_suffix10] at success
@@ -148,7 +176,13 @@ theorem plan_wire_one10 (pool token : solana_pubkey.Pubkey)
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX]
   simp only [tokenAt,masterAt,bind_ok,uncurry_apply_pair] at success
   accepted_steps success
-  all_goals exact identity_wire_one10 pool token a unique inputs.master.identity plan eqRow metaRow tokenId success
+  all_goals
+    have hpe := pair_forest.DepositTransferPlanV1.Spl.inj (core.result.Result.Ok.inj (Result.ok_injective success))
+    subst hpe
+    cases ‹core.result.Result vault.LegacyDepositTransferPlanV1 _› <;>
+      simp [core.result.Result.Insts.CoreOpsTry.branch] at *
+    subst_vars
+    exact identity_wire_one10 pool token a unique inputs.master.identity _ eqRow metaRow tokenId (by assumption)
 
 #print axioms token_end10
 #print axioms token_suffix10

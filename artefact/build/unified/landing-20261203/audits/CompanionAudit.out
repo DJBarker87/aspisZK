@@ -1,0 +1,225 @@
+I3.folded_new_ok_of_built : I1.PlatformWord64 →
+  I3.StdVecAsSliceQM31Adopted16Nov →
+    ∀ {H T1 : Type} (dg : ProverAspis.aspis_core.digest.Digest32 H) (ci : ProverAspis.host_semantic.Commitments T1)
+      (pub : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public) (compiled : I1.Compilation)
+      (noised : ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation)
+      (mask_only : Aeneas.Std.Array (Aeneas.Std.alloc.vec.Vec ProverAspis.aspis_core.field.M31) 10#usize)
+      (d g h1_padding : Aeneas.Std.Array ProverAspis.aspis_core.field.QM31 1024#usize) (commitments : T1) (hash : H)
+      (variant : ProverAspis.transport.Variant) (built : ProverAspis.host_semantic.BuiltSemantics H)
+      (commitments' : T1),
+      ProverAspis.host_semantic.build_with_material dg ci pub compiled noised mask_only d g h1_padding commitments hash
+            variant =
+          Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok built, commitments') →
+        ProverAspis.host_sumcheck.full_columns built.columns = Aeneas.Std.Result.ok Bool.true ∧
+          ∃ tables0, ProverAspis.host_sumcheck.Folded.new built.columns = Aeneas.Std.Result.ok tables0
+'I3.folded_new_ok_of_built' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.sort_unstable,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.ops.range.Range.Insts.CoreCloneClone.clone]
+I3.entry_sumcheck_corollary38_exists : I1.PlatformWord64 →
+  I3.StdMemTakeVecQM31ReturnsOld →
+    I2.StdVecReserveContents →
+      I3.StdSortUnstableU16Adopted16Nov →
+        I3.StdVecDedupU16Adopted16Nov →
+          I3.StdU16TrailingZerosAdopted16Nov →
+            I3.StdVecAsSliceQM31Adopted16Nov →
+              I2.StdRangeInclusiveContains →
+                I2.StdArrayMapIdentityM31 →
+                  I1.StdOptionEqU32 →
+                    I1.StdFeeAndThenTransfer22 →
+                      I1.StdFeeAndThenWithdrawal22 →
+                        AspisContracts.CoreIteratorAny.rangeUsizeProver →
+                          AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver →
+                            I3.MapRows35S7 →
+                              I3.StdRangeCloneUsize19 →
+                                ∀ {H C T2 : Type} (dg : ProverAspis.aspis_core.digest.Digest32 H)
+                                  (chk : ProverAspis.prover.AttemptCheck C)
+                                  (st : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
+                                  (pub : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
+                                  (compiled : I1.Compilation) (variant : ProverAspis.transport.Variant) (hash : H),
+                                  I3.SpendInputPair28 pub compiled →
+                                    ∀
+                                      (sp :
+                                        ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic),
+                                      pub.semantic = Aeneas.Std.Result.ok sp →
+                                        ∀
+                                          (noised_c1 noised :
+                                            ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation)
+                                          (material : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskMaterial)
+                                          (applied : ProverAspis.aspis_prover.state_only_hiding.AppliedStateOnlyMasks)
+                                          (d g h1p : Aeneas.Std.Array ProverAspis.aspis_core.field.QM31 1024#usize)
+                                          (built : ProverAspis.host_semantic.BuiltSemantics H)
+                                          (commitments be' : ProverAspis.prover.Backend H),
+                                          ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation.Insts.CoreCloneClone.clone
+                                                compiled.semantic_c1 =
+                                              Aeneas.Std.Result.ok noised_c1 →
+                                            ProverAspis.aspis_prover.state_only_hiding.apply_pool_v1_pair_forest_mask_material_v1
+                                                  noised_c1 material =
+                                                Aeneas.Std.Result.ok
+                                                  (Aeneas.Std.core.result.Result.Ok applied, noised) →
+                                              (∀ r < 1024, PVQM31.CanonQM31 (↑h1p)[r]!) →
+                                                ProverAspis.host_semantic.build_with_material dg
+                                                      (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
+                                                        dg)
+                                                      pub compiled noised applied.mask_only_c1 d g h1p commitments hash
+                                                      variant =
+                                                    Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok built, be') →
+                                                  ∃ dc total q0 q1 q2 q3 s1 s2 tr out,
+                                                    ProverAspis.host_semantic.rows_mask_sum built.columns =
+                                                        Aeneas.Std.Result.ok total ∧
+                                                      ProverAspis.transport.Variant.coefficients
+                                                            ProverAspis.aspis_core.field.QM31.Insts.CoreMarkerCopy
+                                                            variant d =
+                                                          Aeneas.Std.Result.ok dc ∧
+                                                        ⋯ = Aeneas.Std.Result.ok q0 ∧ ⋯ ∧ ⋯
+'I3.entry_sumcheck_corollary38_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.ops.range.Range.Insts.CoreCloneClone.clone,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+I3.checks_never_fire38_exists : I1.PlatformWord64 →
+  I3.StdMemTakeVecM31ReturnsOld →
+    I3.StdMemTakeArrVecM31ReturnsOld →
+      I3.StdMemTakeVecQM31ReturnsOld →
+        I3.StdArrayTryFromVecAdopted16Nov →
+          I2.StdVecReserveContents →
+            I3.StdSortUnstableU16Adopted16Nov →
+              I3.StdVecDedupU16Adopted16Nov →
+                I3.StdU16TrailingZerosAdopted16Nov →
+                  I3.StdVecAsSliceQM31Adopted16Nov →
+                    I2.StdRangeInclusiveContains →
+                      I2.StdArrayMapIdentityM31 →
+                        I1.StdOptionEqU32 →
+                          I1.StdFeeAndThenTransfer22 →
+                            I1.StdFeeAndThenWithdrawal22 →
+                              AspisContracts.CoreIteratorAny.rangeUsizeProver →
+                                AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver →
+                                  I3.MapRows35S7 →
+                                    I3.StdRangeCloneUsize19 →
+                                      I3.StdOptionEqQM31 →
+                                        ∀ {H C T2 T1 : Type} (dg : ProverAspis.aspis_core.digest.Digest32 H)
+                                          (chk : ProverAspis.prover.AttemptCheck C)
+                                          (st : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
+                                          (store :
+                                            ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T1)
+                                          (payment : I3.Payment32) (compiled : I1.Compilation),
+                                          I3.CompileReturn32 payment compiled →
+                                            ∀
+                                              (pub :
+                                                ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public),
+                                              pub = I3.publicOf32 payment compiled →
+                                                ∀ (variant : ProverAspis.transport.Variant)
+                                                  (attempt :
+                                                    ProverAspis.aspis_prover.state_only_entropy.StateOnlyAttemptSecrets)
+                                                  (hash : H) (binding : Aeneas.Std.Array Aeneas.Std.U8 32#usize)
+                                                  (ctx :
+                                                    ProverAspis.aspis_core.state_only_hiding.StateOnlyHidingContext)
+                                                  (ns0 ns1 : T1)
+                                                  (reserved :
+                                                    ProverAspis.aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets)
+                                                  (material :
+                                                    ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskMaterial)
+                                                  (noised_c1 noised_c11 :
+                                                    ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation)
+                                                  (val1 :
+                                                    ProverAspis.aspis_prover.state_only_hiding.AppliedStateOnlyMasks)
+                                                  (val2 : Aeneas.Std.Array Aeneas.Std.U16 64#usize)
+                                                  (val3 : Aeneas.Std.alloc.vec.Vec ProverAspis.aspis_core.field.QM31)
+                                                  (val4 g h1p :
+                                                    Aeneas.Std.Array ProverAspis.aspis_core.field.QM31 1024#usize),
+                                                  ProverAspis.aspis_prover.state_only_entropy.StateOnlyAttemptSecrets.reserve_and_build_pool_v1_pair_forest_mask_material_v1_with_digest
+                                                        dg store attempt hash binding ctx ns0 =
+                                                      Aeneas.Std.Result.ok
+                                                        (Aeneas.Std.core.result.Result.Ok (reserved, material), ns1) →
+                                                    ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation.Insts.CoreCloneClone.clone
+                                                          compiled.semantic_c1 =
+                                                        Aeneas.Std.Result.ok noised_c1 →
+                                                      ProverAspis.aspis_prover.state_only_hiding.apply_pool_v1_pair_forest_mask_material_v1
+                                                            noised_c1 material =
+                                                          Aeneas.Std.Result.ok
+                                                            (Aeneas.Std.core.result.Result.Ok val1, noised_c11) →
+                                                        ProverAspis.aspis_statement.pool_v1.pair_forest_hiding.pool_v1_pair_forest_copy_active_row_masks_v1 =
+                                                            Aeneas.Std.Result.ok
+                                                              (Aeneas.Std.core.result.Result.Ok val2) →
+                                                          ProverAspis.aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets.derive_pool_v1_pair_forest_zero_factor_d_with_digest
+                                                                dg reserved hash ctx =
+                                                              Aeneas.Std.Result.ok
+                                                                (Aeneas.Std.core.result.Result.Ok val3) →
+                                                            Array.Insts.CoreConvertTryFromVecVec.try_from
+                                                                  Aeneas.Std.alloc.alloc.Global ⋯ val3 =
+                                                                Aeneas.Std.Result.ok ⋯ →
+                                                              ⋯ = ⋯ → ⋯ → ⋯
+'I3.checks_never_fire38_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ zeroize.Zeroizing.new,
+ Array.Insts.CoreConvertTryFromVecVec.try_from,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.ops.range.Range.Insts.CoreCloneClone.clone,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]

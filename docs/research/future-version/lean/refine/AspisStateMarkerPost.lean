@@ -42,44 +42,46 @@ theorem preparation_encodes_nullifier {R : Type}
     (rent : solana_rent.Rent) (runtime runtimeOut : R)
     (layout : pair_forest.PairForestSpendLayoutV1)
     (ready : nullifier.PlannedPairForestNullifierMarkerV1)
-    (plan : Option vault.LegacyWithdrawalTransferPlanV1) (created : Option Usize)
+    (plan feePlan : Option pair_forest.TerminalWithdrawalPlanV1) (created : Option Usize)
     (h : pair_forest.prepare_terminal_marker_v1 inst program accounts inputs rent runtime =
-      .ok (.Ok (layout,ready,plan,created),runtimeOut)) :
+      .ok (.Ok (layout,ready,plan,feePlan,created),runtimeOut)) :
     ∃ payload,
       aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.nullifier
         inputs.request.public = .ok payload.nullifier ∧
       aspis_statement.pool_v1.nullifier_marker.encode_pool_v1_nullifier_marker payload =
         .ok (.Ok ready.encoded_marker) := by
   unfold pair_forest.prepare_terminal_marker_v1 at h
-  obtain ⟨master,hm,h⟩ := bind_ok_inv _ _ _ h
-  pool_try
-  pool_take
-  pool_take
-  pool_try
-  pool_take
-  pool_take
-  pool_take
-  pool_take
-  pool_try
-  obtain ⟨res,hplan,h⟩ := bind_ok_inv _ _ _ h
-  cases res with
-  | Err e => simp [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-  | Ok planned =>
-    simp only [Aeneas.Std.lift,bind_ok] at h
-    obtain ⟨⟨made,runtime1⟩,hmake,h⟩ := bind_ok_inv _ _ _ h
-    dsimp only [Aeneas.Std.uncurry] at h
-    cases made with
-    | Err e => simp [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-    | Ok result =>
-      rcases result with ⟨ready1,created1⟩
-      simp only [bind_ok] at h
-      have he := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective h))
-      have unchanged := (marker_creation_result inst runtime runtime1 program master _ _ _ _
-        _ ready1 rent created1 hmake).1
-      have encoded := planner_encodes_payload program _ _ _ (by assumption)
-      rw [← unchanged] at encoded
-      cases he
-      exact ⟨_,by assumption,encoded⟩
+  simp only [core.convert.FromSame, bind_ok] at h
+  layout_steps h
+  all_goals
+    first
+    | (have hp := Result.ok_injective h
+       have he := core.result.Result.Ok.inj (congrArg Prod.fst hp)
+       have hr := congrArg Prod.snd hp
+       cases he
+       cases hr
+       cases ‹core.result.Result (nullifier.PlannedPairForestNullifierMarkerV1 × Option Usize)
+         solana_program_error.ProgramError × R› with
+       | mk xr xrt =>
+         cases xr with
+         | Err e =>
+           dsimp only at *
+           simp only [Result.ok.injEq, reduceCtorEq] at *
+         | Ok a =>
+           have ha := core.ops.control_flow.ControlFlow.Continue.inj
+             (Result.ok_injective ‹Result.ok (core.ops.control_flow.ControlFlow.Continue a) = _›)
+           subst ha
+           have unchanged := (marker_creation_result inst _ xrt program _ _ _ _ _ _ a.1 rent a.2
+             (by assumption)).1
+           have encoded := planner_encodes_payload program _ _ _ (by assumption)
+           rw [← unchanged] at encoded
+           exact ⟨_,by assumption,encoded⟩)
+    | (simp only [bind_ok, Result.ok.injEq, Prod.mk.injEq, reduceCtorEq, false_and,
+        core.convert.FromSame,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+       obtain ⟨h1,-⟩ := h; subst h1
+       have hb := ‹Aeneas.Std.bind _ (fun v => Result.ok (core.result.Result.Err v)) = _›
+       simp only [bind_ok, Result.ok.injEq, reduceCtorEq] at hb)
 
 /-- Every successful public terminal calls its last marker boundary with an
 image produced by the emitted encoder from the loaded request's nullifier.
@@ -103,11 +105,11 @@ theorem terminal_marker_image
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
         (Array.to_slice image) = .ok (.Ok ()) := by
   obtain ⟨hostOut,hhost⟩ := terminal_process_call _ program accounts data slot rent runtime runtimeOut h
-  obtain ⟨inputs,layout,ready,plan,created,rt1,rt2,host1,verified,master,image,
+  obtain ⟨inputs,layout,ready,plan,feePlan,created,rt1,rt2,host1,verified,master,image,
     hload,hprepare,hverify,hmaster,hsettle,himage,hwrite⟩ := terminal_handler_calls _ _
       program accounts data slot rent runtime runtimeOut () hostOut hhost
   obtain ⟨payload,hnull,hencode⟩ := preparation_encodes_nullifier _ program accounts inputs rent
-    runtime rt1 layout ready plan created hprepare
+    runtime rt1 layout ready plan feePlan created hprepare
   have hi : ready.encoded_marker = image := Result.ok_injective himage
   rw [hi] at hencode
   obtain ⟨la,pa,ma,pw,le,hla,hma,wl,wp,wm⟩ :=

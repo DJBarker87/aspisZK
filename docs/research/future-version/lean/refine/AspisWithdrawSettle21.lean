@@ -15,7 +15,7 @@ local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProc
 /-- Validation parses the returned copies; it does not borrow either
 source account again after the signed Token CPI. -/
 theorem withdrawal_delta21 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (bump : U8)
+    (a : Fin 18 → solana_account_info.AccountInfo) (bump : U8)
     (unique : Function.Injective (fun i => (a i).key)) (tokenKey : (a 15).key = token)
     (base : account_write.AccountCopyV1) (mint authority destination : Array U8 32#usize)
     (mintCtor : solana_pubkey.Pubkey.new_from_array mint = .ok (a 11).key)
@@ -36,18 +36,18 @@ theorem withdrawal_delta21 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
     core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,vp,dp,
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,d0,d1]
 
-def ObsSigned21 (token : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_info.AccountInfo)
+def ObsSigned21 (token : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (master : Array U8 32#usize) (bump : U8) (v d : account_write.AccountCopyV1)
-    (back : Fin 17 → solana_account_info.AccountInfo → Unit) : Prop :=
-  (∀ i ∈ ([12,11,13,14,15] : List (Fin 17)),
+    (back : Fin 18 → solana_account_info.AccountInfo → Unit) : Prop :=
+  (∀ i ∈ ([12,11,13,14,15] : List (Fin 18)),
     solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a i) = .ok (a i,back i)) ∧
   account_write.invoke_signed_copy_two_v1 (Plan21 token a bump).instruction (Settlement18 a)
     (SignedSeeds18 master bump) 0#usize 2#usize = .ok (.Ok (v,d))
 
-theorem withdrawal_infos21 (fixed : Fixed10) (a : Fin 17 → solana_account_info.AccountInfo)
+theorem withdrawal_infos21 (fixed : Fixed10) (a : Fin 18 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key))
-    (back : Fin 17 → solana_account_info.AccountInfo → Unit)
-    (clones : ∀ i ∈ ([12,11,13,14,15] : List (Fin 17)),
+    (back : Fin 18 → solana_account_info.AccountInfo → Unit)
+    (clones : ∀ i ∈ ([12,11,13,14,15] : List (Fin 18)),
       solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a i) = .ok (a i,back i)) :
     ∃ release, vault.exact_withdrawal_transfer_account_infos_v1 (Token18 a) =
       .ok (.Ok (Array.make 5#usize [a 12,a 11,a 13,a 14,a 15]),release) := by
@@ -59,10 +59,10 @@ theorem withdrawal_infos21 (fixed : Fixed10) (a : Fin 17 → solana_account_info
 /-- Signed settlement at the same five-info order and exact authority seed.
 Copy metadata is retained; its two byte projections feed the proven delta. -/
 theorem settle21 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (bump : U8)
+    (a : Fin 18 → solana_account_info.AccountInfo) (bump : U8)
     (unique : Function.Injective (fun i => (a i).key)) (tokenKey : (a 15).key = token)
     (base v d : account_write.AccountCopyV1) (master mint authority destination : Array U8 32#usize)
-    (back : Fin 17 → solana_account_info.AccountInfo → Unit) (runtime : processor.SolanaPoolCpiRuntimeV1)
+    (back : Fin 18 → solana_account_info.AccountInfo → Unit) (runtime : processor.SolanaPoolCpiRuntimeV1)
     (masterBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok master)
     (mintCtor : solana_pubkey.Pubkey.new_from_array mint = .ok (a 11).key)
     (authorityCtor : solana_pubkey.Pubkey.new_from_array authority = .ok (a 14).key)
@@ -70,9 +70,10 @@ theorem settle21 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
     (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
     (vbytes : v.copied_data.deref = (TokenImage10 base token (Head14 mint authority) 0#u8).copied_data.deref)
     (dbytes : d.copied_data.deref = (TokenImage10 base token (Head14 mint destination) 1#u8).copied_data.deref)
+    (pool : solana_pubkey.Pubkey)
     (obs : ObsSigned21 token a master bump v d back) :
     pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize
-      (some (Plan21 token a bump)) = .ok (.Ok (),runtime) := by
+      (some (.Spl (Plan21 token a bump))) = .ok (.Ok (),runtime) := by
   obtain ⟨release,infos⟩ := withdrawal_infos21 fixed a unique back obs.1
   have delta := withdrawal_delta21 fixed token a bump unique tokenKey base mint authority destination
     mintCtor authorityCtor destinationCtor tokenId

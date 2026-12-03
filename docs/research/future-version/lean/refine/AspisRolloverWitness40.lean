@@ -42,7 +42,8 @@ def Obs40R (pool token loader system nativeLoader vaultAuthority : solana_pubkey
   processor.runtime_stack_height_v1 = .ok (1#usize) ∧
   solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok (1#usize) ∧
   solana_sdk_ids.system_program.id = .ok system ∧
-  solana_sdk_ids.native_loader.id = .ok nativeLoader
+  solana_sdk_ids.native_loader.id = .ok nativeLoader ∧
+  vault.is_native_sol_identity_v1 inputs.master.identity = .ok false
 
 end AspisRefine.BorrowFix40R
 end

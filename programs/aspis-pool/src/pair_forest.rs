@@ -38,7 +38,7 @@ use aspis_statement::{
         POOL_V1_ROOT_HISTORY_PAGE_SEED, POOL_V1_TREE_HASH_VERSION, POOL_V1_TREE_STATE_MAGIC,
         POOL_V1_TREE_STATE_VERSION,
     },
-    poseidon2::Digest,
+    poseidon2::Digest, VALUE_LIMIT,
 };
 use solana_program::{
     account_info::AccountInfo, entrypoint::ProgramResult, program_error::ProgramError,
@@ -70,19 +70,25 @@ use crate::{
     },
     account_write::AccountCopyV1,
     processor::{
-        create_or_allocate_pda_copy_owner_and_account_v1, create_or_allocate_pda_copy_v1,
-        create_pair_forest_nullifier_marker_if_needed_v1, initialize_vault_account,
-        plan_fresh_program_pda, plan_vault_initialization, require_payer_and_system_program,
-        require_token_program_account, require_unique_accounts, FreshPdaPreparationV1,
-        PoolCpiRuntimeV1,
+        create_or_allocate_pda_copy_owner_and_account_v1, create_or_allocate_pda_copy_two_v1,
+        create_or_allocate_pda_copy_v1, create_pair_forest_nullifier_marker_if_needed_v1,
+        initialize_native_vault_account, initialize_vault_account, plan_fresh_program_pda,
+        plan_native_vault_initialization, plan_vault_initialization,
+        require_payer_and_system_program, require_token_program_account, require_unique_accounts,
+        FreshPdaPreparationV1, PoolCpiRuntimeV1,
     },
     state::PoolInitializationV1,
     vault::{
-        exact_transfer_account_infos_v1, exact_withdrawal_transfer_account_infos_v1,
-        parse_legacy_mint_v1, plan_legacy_deposit_transfer_from_identity_v1,
-        plan_legacy_withdrawal_transfer_from_identity_v1, validate_exact_deposit_delta_v1,
-        validate_exact_withdrawal_delta_v1, LEGACY_SPL_TOKEN_MINT_ACCOUNT_BYTES,
-        LEGACY_SPL_TOKEN_PROGRAM_ID, POOL_V1_VAULT_AUTHORITY_SEED, VaultBumpHintsV1,
+        exact_native_deposit_transfer_account_infos_v1, exact_transfer_account_infos_v1,
+        exact_withdrawal_transfer_account_infos_v1, is_native_sol_identity_v1,
+        is_native_sol_initialization_v1, parse_legacy_mint_v1,
+        plan_legacy_deposit_transfer_from_identity_v1,
+        plan_legacy_withdrawal_transfer_from_identity_v1,
+        plan_native_deposit_transfer_from_identity_v1,
+        plan_native_withdrawal_transfer_from_identity_v1, validate_exact_deposit_delta_v1,
+        validate_exact_native_deposit_delta_v1, validate_exact_withdrawal_delta_v1,
+        LEGACY_SPL_TOKEN_MINT_ACCOUNT_BYTES, LEGACY_SPL_TOKEN_PROGRAM_ID,
+        NATIVE_SOL_ASSET_MINT, POOL_V1_VAULT_AUTHORITY_SEED, VaultBumpHintsV1,
     },
 };
 
@@ -104,9 +110,9 @@ pub const POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_COUNT: usize = 12;
 /// receives only the re-encoded request (or, on the ASF8 audit route, the
 /// exact statement without the suffix). `current_page` authenticates the
 /// lane's current root page (page 0 in genesis mode); `next_page` the zeroed
-/// next page on rollover; the two vault bytes the withdrawal custody PDAs.
+/// next page on rollover; the two vault bytes the withdrawal or fee custody PDAs.
 /// Each is checked with one `create_program_address`; a byte the route does
-/// not use (next page without rollover, vault bytes on a transfer) must be
+/// not use (next page without rollover, vault bytes on a zero-fee transfer) must be
 /// zero. Bump 0 is never a canonical bump (`find_program_address` stops at 1),
 /// so zero is unambiguous.
 pub const POOL_V1_PAIR_FOREST_TERMINAL_BUMP_HINT_BYTES: usize = 4;
@@ -161,14 +167,15 @@ pub fn split_pair_forest_terminal_bump_hints_v1(
 
 /// Client-side derivation of the canonical hints for one terminal spend on a
 /// lane whose tree holds `next_leaf_index` leaves. Off chain only: it runs the
-/// canonical searches that the Pool no longer performs.
+/// canonical searches that the Pool no longer performs. `custody` is true for
+/// withdrawals and for private transfers with a nonzero fee.
 #[cfg(not(target_os = "solana"))]
 pub fn pool_v1_pair_forest_terminal_bump_hints_v1(
     program_id: &Pubkey,
     master: &Pubkey,
     lane: &Pubkey,
     next_leaf_index: u64,
-    withdrawal: bool,
+    custody: bool,
 ) -> PoolV1PairForestTerminalBumpHintsV1 {
     let current = root_history_location(next_leaf_index);
     let next = root_history_location(next_leaf_index + 1);
@@ -178,7 +185,7 @@ pub fn pool_v1_pair_forest_terminal_bump_hints_v1(
     } else {
         pool_v1_root_page_address(program_id, lane, next.page_number).1
     };
-    let (vault_authority, vault_token_account) = if withdrawal {
+    let (vault_authority, vault_token_account) = if custody {
         (
             crate::vault::pool_v1_vault_authority_address(program_id, master).1,
             crate::vault::pool_v1_vault_token_account_address(program_id, master).1,
@@ -194,6 +201,35 @@ pub fn pool_v1_pair_forest_terminal_bump_hints_v1(
     }
 }
 
+#[cfg(not(target_os = "solana"))]
+pub fn pool_v1_pair_forest_native_terminal_bump_hints_v1(
+    program_id: &Pubkey,
+    master: &Pubkey,
+    lane: &Pubkey,
+    next_leaf_index: u64,
+    custody: bool,
+) -> PoolV1PairForestTerminalBumpHintsV1 {
+    let current = root_history_location(next_leaf_index);
+    let next = root_history_location(next_leaf_index + 1);
+    let current_page = pool_v1_root_page_address(program_id, lane, current.page_number).1;
+    let next_page = if current.page_number == next.page_number {
+        0
+    } else {
+        pool_v1_root_page_address(program_id, lane, next.page_number).1
+    };
+    let vault_token_account = if custody {
+        crate::vault::pool_v1_native_vault_address(program_id, master).1
+    } else {
+        0
+    };
+    PoolV1PairForestTerminalBumpHintsV1 {
+        current_page,
+        next_page,
+        vault_authority: 0,
+        vault_token_account,
+    }
+}
+
 /// Exact terminal instruction data `request || hints` (client side).
 pub fn encode_pair_forest_terminal_instruction_data_v1(
     request: &[u8],
@@ -205,6 +241,8 @@ pub fn encode_pair_forest_terminal_instruction_data_v1(
     data
 }
 
+pub const POOL_V1_PAIR_FOREST_NATIVE_INITIALIZE_ACCOUNT_COUNT: usize = 12;
+
 const FOREST_MASTER_ACCOUNT_INDEX: usize = 0;
 const FOREST_FIRST_LANE_ACCOUNT_INDEX: usize = 1;
 const FOREST_MINT_OR_CHECKPOINT_ACCOUNT_INDEX: usize = 9;
@@ -212,6 +250,9 @@ const FOREST_INIT_VAULT_ACCOUNT_INDEX: usize = 10;
 const FOREST_INIT_TOKEN_PROGRAM_ACCOUNT_INDEX: usize = 11;
 const FOREST_INIT_PAYER_ACCOUNT_INDEX: usize = 12;
 const FOREST_INIT_SYSTEM_ACCOUNT_INDEX: usize = 13;
+const FOREST_NATIVE_INIT_VAULT_ACCOUNT_INDEX: usize = 9;
+const FOREST_NATIVE_INIT_PAYER_ACCOUNT_INDEX: usize = 10;
+const FOREST_NATIVE_INIT_SYSTEM_ACCOUNT_INDEX: usize = 11;
 const FOREST_CHECKPOINT_PAYER_ACCOUNT_INDEX: usize = 10;
 const FOREST_CHECKPOINT_SYSTEM_ACCOUNT_INDEX: usize = 11;
 
@@ -221,6 +262,9 @@ const FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX: usize = 2;
 const FOREST_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT: usize = 8;
 const FOREST_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT: usize = 10;
 const FOREST_DEPOSIT_ROLLOVER_ACCOUNT_COUNT: usize = 11;
+const FOREST_NATIVE_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT: usize = 6;
+const FOREST_NATIVE_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT: usize = 6;
+const FOREST_NATIVE_DEPOSIT_ROLLOVER_ACCOUNT_COUNT: usize = 7;
 
 pub fn encode_pair_forest_initialize_instruction_v1(
     initialization: &PoolInitializationV1,
@@ -402,7 +446,11 @@ fn require_forest_mint_account(
             Ok(data) => data,
             Err(err) => return Err(err),
         };
-        parse_legacy_mint_v1(&data)?;
+        let parsed = parse_legacy_mint_v1(&data)?;
+        // Value unit: the unit (10^(decimals - 3), else 1) is derived from the mint's decimals at every token site.
+        // Refuse at initialisation a mint for which the largest statement value (VALUE_LIMIT - 1) does not fit a
+        // u64 in base units: decimals above 13 ((2^30-1)*10^11 > u64::MAX; decimals above 18 have no unit).
+        crate::vault::value_to_base_units_v1(VALUE_LIMIT - 1, parsed.decimals)?;
     }
     Ok(())
 }
@@ -806,7 +854,7 @@ fn lane_keys_alias(
     let zero = Pubkey::new_from_array([0u8; 32]);
     let keys: [Pubkey; crate::processor::UNIQUE_ACCOUNTS_MAX] = [
         *master, *checkpoint, lanes[0], lanes[1], lanes[2], lanes[3], lanes[4], lanes[5], lanes[6], lanes[7], zero,
-        zero, zero, zero, zero, zero, zero, zero,
+        zero, zero, zero, zero, zero, zero, zero, zero, zero,
     ];
     crate::processor::keys_repeat(&keys, count + 2)
 }
@@ -1158,6 +1206,7 @@ pub(crate) fn process_pair_forest_deposit_with_runtime_v1<'info, R: PoolCpiRunti
     };
     let lane_account = &accounts[FOREST_DEPOSIT_LANE_ACCOUNT_INDEX];
     let current_page = &accounts[FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX];
+    let is_native = is_native_sol_identity_v1(&inputs.master.identity);
     // The page-mode selection is a named helper (same checks, same order, same errors), so
     // that the code after the three-way branch is not reconstructed once per branch.
     let (mode, token_start, expected_accounts) = match select_deposit_page_mode_v1(
@@ -1167,30 +1216,49 @@ pub(crate) fn process_pair_forest_deposit_with_runtime_v1<'info, R: PoolCpiRunti
         current_page,
         &inputs.lane,
         inputs.append.root_sequence,
+        is_native,
     ) {
         Ok(selected) => selected,
         Err(err) => return Err(err),
     };
-    let transfer_plan = match plan_deposit_transfer_v1(program_id, accounts, &inputs, token_start, expected_accounts) {
+    let transfer_plan = match plan_deposit_transfer_v1(
+        program_id,
+        accounts,
+        &inputs,
+        token_start,
+        expected_accounts,
+        is_native,
+        rent,
+    ) {
         Ok(plan) => plan,
         Err(err) => return Err(err),
     };
     // The writable-page preparation (payer checks, PDA creation CPI, zeroed check) is a named
     // helper returning the index of the writable page (current page, or the next page on rollover), and, when it
     // created the page, the page's data length after the creation (from the creation's CPI read boundary).
-    let (writable_page_index, created_page_data_len) = match prepare_deposit_writable_page_v1(
-        program_id,
-        accounts,
-        lane_account,
-        current_page,
-        mode,
-        rent,
-        runtime,
+    let (writable_page_index, created_page_data_len, updated_native_source_lamports) =
+        match prepare_deposit_writable_page_v1(
+            program_id,
+            accounts,
+            lane_account,
+            current_page,
+            mode,
+            is_native,
+            token_start,
+            rent,
+            runtime,
+        ) {
+            Ok(prepared) => prepared,
+            Err(err) => return Err(err),
+        };
+    let transfer_plan = match adjust_deposit_transfer_plan_v1(
+        transfer_plan,
+        updated_native_source_lamports,
     ) {
-        Ok(prepared) => prepared,
+        Ok(plan) => plan,
         Err(err) => return Err(err),
     };
-    match settle_deposit_transfer_v1(runtime, accounts, token_start, &transfer_plan) {
+    match settle_deposit_transfer_v1(program_id, runtime, accounts, token_start, &transfer_plan) {
         Ok(()) => {}
         Err(err) => return Err(err),
     }
@@ -1245,48 +1313,110 @@ fn load_deposit_inputs_v1(
     })
 }
 
-/// Deposit stage 3: exact account count, key uniqueness, token program, and the transfer plan.
+enum DepositTransferPlanV1 {
+    Spl(crate::vault::LegacyDepositTransferPlanV1),
+    Native(crate::vault::NativeDepositTransferPlanV1),
+}
+
+fn adjust_deposit_transfer_plan_v1(
+    plan: DepositTransferPlanV1,
+    updated_source_lamports: Option<u64>,
+) -> Result<DepositTransferPlanV1, ProgramError> {
+    match (plan, updated_source_lamports) {
+        (DepositTransferPlanV1::Native(mut native_plan), Some(post_page_lamports)) => {
+            native_plan.source_before = post_page_lamports;
+            native_plan.source_after = match post_page_lamports.checked_sub(native_plan.amount) {
+                Some(value) => value,
+                None => return Err(PoolV1ProgramError::InsufficientDepositFunds.into()),
+            };
+            Ok(DepositTransferPlanV1::Native(native_plan))
+        }
+        (plan, _) => Ok(plan),
+    }
+}
+
+/// Deposit stage 3: exact account count, key uniqueness, token/native program, and the transfer plan.
+#[allow(clippy::too_many_arguments)]
 fn plan_deposit_transfer_v1(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'_>],
     inputs: &DepositInputsV1,
     token_start: usize,
     expected_accounts: usize,
-) -> Result<crate::vault::LegacyDepositTransferPlanV1, ProgramError> {
+    is_native: bool,
+    rent: &Rent,
+) -> Result<DepositTransferPlanV1, ProgramError> {
     require_exact_account_count(accounts, expected_accounts)?;
     require_unique_accounts(accounts)?;
-    let token_accounts = &accounts[token_start..token_start + 5];
-    require_token_program_account(&token_accounts[4])?;
-    plan_legacy_deposit_transfer_from_identity_v1(
-        program_id,
-        accounts[FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX].key,
-        &inputs.master.identity,
-        token_accounts,
-        inputs.amount,
-    )
+    if is_native {
+        let native_accounts = &accounts[token_start..token_start + 3];
+        let plan = plan_native_deposit_transfer_from_identity_v1(
+            program_id,
+            accounts[FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX].key,
+            &inputs.master.identity,
+            native_accounts,
+            inputs.amount,
+            rent,
+        )?;
+        Ok(DepositTransferPlanV1::Native(plan))
+    } else {
+        let token_accounts = &accounts[token_start..token_start + 5];
+        require_token_program_account(&token_accounts[4])?;
+        let plan = plan_legacy_deposit_transfer_from_identity_v1(
+            program_id,
+            accounts[FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX].key,
+            &inputs.master.identity,
+            token_accounts,
+            inputs.amount,
+        )?;
+        Ok(DepositTransferPlanV1::Spl(plan))
+    }
 }
 
-/// Deposit stage 5: the token transfer's account infos, the CPI and the exact balance check. The frozen handler
-/// built the infos before the writable-page preparation; returning them from a helper does not elaborate (a result
-/// holding account references), so they are built here, as `settle_terminal_withdrawal_v1` does. Their only check,
-/// `exact_five_accounts` on the same five-account slice, already passed inside
-/// `plan_legacy_deposit_transfer_from_identity_v1` in stage 3, so it cannot fail here and no outcome changes.
+/// Deposit stage 5: the transfer's account infos, the CPI and the exact balance check.
 fn settle_deposit_transfer_v1<R: PoolCpiRuntimeV1>(
+    program_id: &Pubkey,
     runtime: &mut R,
     accounts: &[AccountInfo<'_>],
     token_start: usize,
-    transfer_plan: &crate::vault::LegacyDepositTransferPlanV1,
+    transfer_plan: &DepositTransferPlanV1,
 ) -> ProgramResult {
-    let token_accounts = &accounts[token_start..token_start + 5];
-    let transfer_infos = match exact_transfer_account_infos_v1(token_accounts) {
-        Ok(infos) => infos,
-        Err(err) => return Err(err),
-    };
-    // Round 2f: the call passes the source and the vault writable, so their data after it comes from the CPI read
-    // boundary (`transfer_infos` is [source, mint, vault, authority, token program]).
-    let (source_after, vault_after) =
-        runtime.invoke_copy_two_v1(&transfer_plan.instruction, &transfer_infos, 0, 2)?;
-    validate_exact_deposit_delta_v1(token_accounts, transfer_plan, &source_after.copied_data, &vault_after.copied_data)
+    match transfer_plan {
+        DepositTransferPlanV1::Spl(plan) => {
+            let token_accounts = &accounts[token_start..token_start + 5];
+            let transfer_infos = match exact_transfer_account_infos_v1(token_accounts) {
+                Ok(infos) => infos,
+                Err(err) => return Err(err),
+            };
+            // Round 2f: the call passes the source and the vault writable, so their data after it comes from the CPI read
+            // boundary (`transfer_infos` is [source, mint, vault, authority, token program]).
+            let (source_after, vault_after) =
+                runtime.invoke_copy_two_v1(&plan.instruction, &transfer_infos, 0, 2)?;
+            validate_exact_deposit_delta_v1(
+                token_accounts,
+                plan,
+                &source_after.copied_data,
+                &vault_after.copied_data,
+            )
+        }
+        DepositTransferPlanV1::Native(plan) => {
+            let native_accounts = &accounts[token_start..token_start + 3];
+            let transfer_infos = match exact_native_deposit_transfer_account_infos_v1(native_accounts) {
+                Ok(infos) => infos,
+                Err(err) => return Err(err),
+            };
+            // System transfer passes source and vault writable (`transfer_infos` is [source, vault, system program]).
+            let (source_after, vault_after) =
+                runtime.invoke_copy_two_v1(&plan.instruction, &transfer_infos, 0, 1)?;
+            validate_exact_native_deposit_delta_v1(
+                program_id,
+                native_accounts,
+                plan,
+                &source_after,
+                &vault_after,
+            )
+        }
+    }
 }
 
 /// Deposit stage 6: the two writes in the frozen order (lane image, root-history page) through the write boundary.
@@ -1483,6 +1613,10 @@ fn write_root_page_v1(page: &AccountInfo<'_>, write: &RootPageWriteV1) -> Progra
 
 /// Deposit stage (split into stages): select the page mode from the lane state and the current page, in the former
 /// handler's order. Returns (mode, token_start, expected_accounts).
+fn deposit_expected_accounts_v1(is_native: bool, spl_count: usize, native_count: usize) -> usize {
+    if is_native { native_count } else { spl_count }
+}
+
 fn select_deposit_page_mode_v1<'info>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
@@ -1490,6 +1624,7 @@ fn select_deposit_page_mode_v1<'info>(
     current_page: &AccountInfo<'info>,
     lane: &PoolV1PairForestLaneStateV1,
     append_root_sequence: u64,
+    is_native: bool,
 ) -> Result<(PairForestDepositPageModeV1, usize, usize), ProgramError> {
     let current_location = root_history_location(lane.tree.next_leaf_index);
     let next_location = root_history_location(append_root_sequence);
@@ -1508,7 +1643,11 @@ fn select_deposit_page_mode_v1<'info>(
         (
             PairForestDepositPageModeV1::FreshGenesis { preparation, bump },
             3,
-            FOREST_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT,
+            deposit_expected_accounts_v1(
+                is_native,
+                FOREST_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT,
+                FOREST_NATIVE_DEPOSIT_GENESIS_PAGE_ACCOUNT_COUNT,
+            ),
         )
     } else if next_location.page_number == current_location.page_number {
         let header =
@@ -1516,7 +1655,11 @@ fn select_deposit_page_mode_v1<'info>(
         (
             PairForestDepositPageModeV1::ExistingSamePage { header },
             3,
-            FOREST_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT,
+            deposit_expected_accounts_v1(
+                is_native,
+                FOREST_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT,
+                FOREST_NATIVE_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT,
+            ),
         )
     } else {
         let current_header =
@@ -1543,116 +1686,151 @@ fn select_deposit_page_mode_v1<'info>(
                 bump,
             },
             4,
-            FOREST_DEPOSIT_ROLLOVER_ACCOUNT_COUNT,
+            deposit_expected_accounts_v1(
+                is_native,
+                FOREST_DEPOSIT_ROLLOVER_ACCOUNT_COUNT,
+                FOREST_NATIVE_DEPOSIT_ROLLOVER_ACCOUNT_COUNT,
+            ),
         )
     };
     Ok(selected)
 }
 
-/// Deposit stage (split into stages): prepare the writable root-history page for the selected mode, in the former
-/// handler's order (payer and system program checks, PDA creation when system-owned, zeroed program-owned check).
-/// Returns the index in `accounts` of the writable page, and, when this call created the page, its data length after
-/// the creation.
-///
-/// Round 2f: when the page is created, the zeroed check runs on the creation's CPI read boundary copy (the creation
-/// passes the page writable); otherwise no call precedes the zeroed check, which reads the page as before. Same checks,
-/// order and errors.
+#[allow(clippy::too_many_arguments)]
+fn prepare_fresh_deposit_page_v1<'info, R: PoolCpiRuntimeV1>(
+    program_id: &Pubkey,
+    payer: &AccountInfo<'info>,
+    page: &AccountInfo<'info>,
+    system_program: &AccountInfo<'info>,
+    lane_key: &Pubkey,
+    page_number: u64,
+    bump: u8,
+    preparation: FreshPdaPreparationV1,
+    is_native: bool,
+    rent: &Rent,
+    runtime: &mut R,
+) -> Result<(Option<usize>, Option<u64>), ProgramError> {
+    require_payer_and_system_program(payer, system_program)?;
+    if preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
+        let page_number_bytes = page_number.to_le_bytes();
+        let bump_bytes = [bump];
+        let seeds: &[&[u8]] = &[
+            POOL_V1_ROOT_HISTORY_PAGE_SEED,
+            lane_key.as_ref(),
+            &page_number_bytes,
+            &bump_bytes,
+        ];
+        if is_native {
+            let (payer_copy, page_copy) = create_or_allocate_pda_copy_two_v1(
+                runtime,
+                payer,
+                page,
+                system_program,
+                POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+                program_id,
+                seeds,
+            )?;
+            require_program_owned_zeroed_copy_v1(
+                page,
+                &page_copy,
+                program_id,
+                POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+                rent,
+            )?;
+            Ok((Some(page_copy.copied_data.len()), Some(payer_copy.copied_lamports)))
+        } else {
+            let page_copy = create_or_allocate_pda_copy_v1(
+                runtime,
+                payer,
+                page,
+                system_program,
+                POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+                program_id,
+                seeds,
+            )?;
+            require_program_owned_zeroed_copy_v1(
+                page,
+                &page_copy,
+                program_id,
+                POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+                rent,
+            )?;
+            Ok((Some(page_copy.copied_data.len()), None))
+        }
+    } else {
+        require_program_owned_zeroed(
+            page,
+            program_id,
+            POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+            rent,
+        )?;
+        Ok((None, None))
+    }
+}
+
+/// Deposit stage (split into stages): prepare the writable root-history page for the selected mode.
+#[allow(clippy::too_many_arguments)]
 fn prepare_deposit_writable_page_v1<'info, R: PoolCpiRuntimeV1>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
     lane_account: &AccountInfo<'info>,
     current_page: &AccountInfo<'info>,
     mode: PairForestDepositPageModeV1,
+    is_native: bool,
+    token_start: usize,
     rent: &Rent,
     runtime: &mut R,
-) -> Result<(usize, Option<usize>), ProgramError> {
+) -> Result<(usize, Option<usize>, Option<u64>), ProgramError> {
     let prepared = match mode {
         PairForestDepositPageModeV1::FreshGenesis { preparation, bump } => {
-            let payer = &accounts[8];
-            let system_program = &accounts[9];
-            require_payer_and_system_program(payer, system_program)?;
-            if preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
-                let page_number = 0u64.to_le_bytes();
-                let bump = [bump];
-                let seeds: &[&[u8]] = &[
-                    POOL_V1_ROOT_HISTORY_PAGE_SEED,
-                    lane_account.key.as_ref(),
-                    &page_number,
-                    &bump,
-                ];
-                let page_copy = create_or_allocate_pda_copy_v1(
-                    runtime,
-                    payer,
-                    current_page,
-                    system_program,
-                    POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
-                    program_id,
-                    seeds,
-                )?;
-                require_program_owned_zeroed_copy_v1(
-                    current_page,
-                    &page_copy,
-                    program_id,
-                    POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
-                    rent,
-                )?;
-                (FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX, Some(page_copy.copied_data.len()))
+            let (payer_idx, sys_idx) = if is_native {
+                (token_start, token_start + 2)
             } else {
-                require_program_owned_zeroed(
-                    current_page,
-                    program_id,
-                    POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
-                    rent,
-                )?;
-                (FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX, None)
-            }
+                (8, 9)
+            };
+            let (created_len, updated_lamports) = prepare_fresh_deposit_page_v1(
+                program_id,
+                &accounts[payer_idx],
+                current_page,
+                &accounts[sys_idx],
+                lane_account.key,
+                0,
+                bump,
+                preparation,
+                is_native,
+                rent,
+                runtime,
+            )?;
+            (FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX, created_len, updated_lamports)
         }
-        PairForestDepositPageModeV1::ExistingSamePage { .. } => (FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX, None),
+        PairForestDepositPageModeV1::ExistingSamePage { .. } => {
+            (FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX, None, None)
+        }
         PairForestDepositPageModeV1::FreshRollover {
             preparation,
             next_page_number,
             bump,
             ..
         } => {
-            let next_page = &accounts[3];
-            let payer = &accounts[9];
-            let system_program = &accounts[10];
-            require_payer_and_system_program(payer, system_program)?;
-            if preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
-                let page_number = next_page_number.to_le_bytes();
-                let bump = [bump];
-                let seeds: &[&[u8]] = &[
-                    POOL_V1_ROOT_HISTORY_PAGE_SEED,
-                    lane_account.key.as_ref(),
-                    &page_number,
-                    &bump,
-                ];
-                let page_copy = create_or_allocate_pda_copy_v1(
-                    runtime,
-                    payer,
-                    next_page,
-                    system_program,
-                    POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
-                    program_id,
-                    seeds,
-                )?;
-                require_program_owned_zeroed_copy_v1(
-                    next_page,
-                    &page_copy,
-                    program_id,
-                    POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
-                    rent,
-                )?;
-                (3, Some(page_copy.copied_data.len()))
+            let (payer_idx, sys_idx) = if is_native {
+                (token_start, token_start + 2)
             } else {
-                require_program_owned_zeroed(
-                    next_page,
-                    program_id,
-                    POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
-                    rent,
-                )?;
-                (3, None)
-            }
+                (9, 10)
+            };
+            let (created_len, updated_lamports) = prepare_fresh_deposit_page_v1(
+                program_id,
+                &accounts[payer_idx],
+                &accounts[3],
+                &accounts[sys_idx],
+                lane_account.key,
+                next_page_number,
+                bump,
+                preparation,
+                is_native,
+                rent,
+                runtime,
+            )?;
+            (3, created_len, updated_lamports)
         }
     };
     Ok(prepared)
@@ -1675,7 +1853,23 @@ struct PairForestSpendLayoutV1 {
     verifier_index: usize,
     proof_index: usize,
     verifier_checkpoint_index: Option<usize>,
+    /// Read-only Instructions sysvar: the last account, after the optional verifier checkpoint.
+    delivery_sysvar_index: usize,
     token_start: usize,
+}
+
+fn spend_layout_custody_count_v1(withdrawal: bool, has_fee: bool, is_native: bool) -> usize {
+    if is_native {
+        if withdrawal && has_fee {
+            3
+        } else if withdrawal || has_fee {
+            2
+        } else {
+            0
+        }
+    } else {
+        (if withdrawal { 5 } else if has_fee { 4 } else { 0 }) + usize::from(has_fee)
+    }
 }
 
 fn plan_pair_forest_spend_layout_v1(
@@ -1683,6 +1877,8 @@ fn plan_pair_forest_spend_layout_v1(
     accounts: &[AccountInfo<'_>],
     lane: &PoolV1PairForestLaneStateV1,
     withdrawal: bool,
+    has_fee: bool,
+    is_native: bool,
     hints: PoolV1PairForestTerminalBumpHintsV1,
 ) -> Result<PairForestSpendLayoutV1, ProgramError> {
     if lane.tree.next_leaf_index >= POOL_V1_PAIR_CAPACITY {
@@ -1768,14 +1964,19 @@ fn plan_pair_forest_spend_layout_v1(
     let verifier_index = cursor + 5;
     let proof_index = cursor + 6;
     let token_start: usize = cursor + 7;
-    let expected = match token_start.checked_add(if withdrawal { 5 } else { 0 }) {
+    let custody_count = spend_layout_custody_count_v1(withdrawal, has_fee, is_native);
+    let expected = match token_start.checked_add(custody_count) {
         Some(value) => value,
         None => return Err(PoolV1ProgramError::ArithmeticOverflow.into()),
     };
-    // Append the R1 verifier checkpoint after the complete legacy layout,
-    // including withdrawal custody accounts. Proof and token indices stay fixed.
+    // Append the R1 verifier checkpoint after the complete custody layout,
+    // including optional fee payout. Proof indices stay fixed.
     let verifier_checkpoint_index = cfg!(feature = "r1-split-checkpoint").then_some(expected);
     let expected = expected + usize::from(verifier_checkpoint_index.is_some());
+    // The Instructions sysvar is the final account (read-only), used to authenticate the
+    // ASC8 delivery carrier of this transaction against the statement's delivery digest.
+    let delivery_sysvar_index = expected;
+    let expected = expected + 1;
     require_exact_account_count(accounts, expected)?;
     require_unique_accounts(accounts)?;
     Ok(PairForestSpendLayoutV1 {
@@ -1787,6 +1988,7 @@ fn plan_pair_forest_spend_layout_v1(
         verifier_index,
         proof_index,
         verifier_checkpoint_index,
+        delivery_sysvar_index,
         token_start,
     })
 }
@@ -2255,6 +2457,7 @@ struct TerminalInputsV1 {
     lane: Box<PoolV1PairForestLaneStateV1>,
     output_lane: u8,
     withdrawal: bool,
+    has_fee: bool,
 }
 
 /// What the settlement handler writes, decided before any write (stage 3).
@@ -2287,7 +2490,7 @@ where
         Ok(inputs) => inputs,
         Err(err) => return Err(err),
     };
-    let (layout, ready_marker, withdrawal_plan, created_marker_data_len) =
+    let (layout, ready_marker, withdrawal_plan, fee_plan, created_marker_data_len) =
         match prepare_terminal_marker_v1(program_id, accounts, &inputs, rent, runtime) {
             Ok(prepared) => prepared,
             Err(err) => return Err(err),
@@ -2300,6 +2503,9 @@ where
     match settle_terminal_withdrawal_v1(runtime, accounts, &accounts[0], layout.token_start, withdrawal_plan) {
         Ok(()) => {}
         Err(err) => return Err(err),
+    }
+    if let Some(plan) = fee_plan {
+        settle_terminal_fee_v1(runtime, accounts, &accounts[0], layout.token_start, inputs.withdrawal, plan)?;
     }
     match write_terminal_accounts_v1(
         accounts,
@@ -2363,8 +2569,13 @@ fn load_terminal_inputs_v1(
         request.public,
         PoolV1PairForestTerminalPaymentV1::Withdrawal(_)
     );
-    if !withdrawal && (hints.vault_authority != 0 || hints.vault_token_account != 0) {
-        // Canonical encoding: a transfer carries no custody hints.
+    let (fee_amount, _) = terminal_fee_v1(&request);
+    if fee_amount >= VALUE_LIMIT {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    let has_fee = fee_amount != 0;
+    if !withdrawal && !has_fee && (hints.vault_authority != 0 || hints.vault_token_account != 0) {
+        // Canonical encoding: a zero-fee transfer carries no custody hints.
         return Err(ProgramError::InvalidInstructionData);
     }
     Ok(TerminalInputsV1 {
@@ -2375,7 +2586,141 @@ fn load_terminal_inputs_v1(
         lane,
         output_lane,
         withdrawal,
+        has_fee,
     })
+}
+
+/// Instructions-sysvar parsing helper: a little-endian u16 at `offset`, or `None` out of range.
+fn sysvar_u16_v1(data: &[u8], offset: usize) -> Option<usize> {
+    let end = offset.checked_add(2)?;
+    if end > data.len() {
+        return None;
+    }
+    Some(usize::from(u16::from_le_bytes([data[offset], data[offset + 1]])))
+}
+
+/// Locate instruction `index` in serialized Instructions-sysvar bytes and return its program id range
+/// and data range. Mirrors the runtime serialization: u16 count, u16 offsets, then per instruction
+/// u16 account count, 33 bytes per account meta, 32-byte program id, u16 data length, data. Bounded and panic-free.
+fn sysvar_instruction_ranges_v1(data: &[u8], index: usize) -> Option<(usize, usize, usize)> {
+    let count = sysvar_u16_v1(data, 0)?;
+    if index >= count {
+        return None;
+    }
+    let start = sysvar_u16_v1(data, 2usize.checked_add(index.checked_mul(2)?)?)?;
+    let accounts = sysvar_u16_v1(data, start)?;
+    let program = start.checked_add(2)?.checked_add(accounts.checked_mul(33)?)?;
+    let data_len = sysvar_u16_v1(data, program.checked_add(32)?)?;
+    let body = program.checked_add(34)?;
+    if body.checked_add(data_len)? > data.len() || program.checked_add(32)? > data.len() {
+        return None;
+    }
+    Some((program, body, data_len))
+}
+
+/// Pure check of the delivery carrier against the statement digest. `sysvar_data` is the serialized
+/// Instructions sysvar. The current (top-level) instruction must be this program's; the instruction at
+/// index - 1 must be the Noop program with an exact ASC8 payload of the expected transition kind,
+/// whose ciphertext range hashes (with the domain tag) to `expected_digest`.
+fn check_delivery_carrier_bytes_v1(
+    sysvar_data: &[u8],
+    program_id: &[u8; 32],
+    withdrawal: bool,
+    expected_digest: &[u8; 32],
+) -> ProgramResult {
+    use aspis_statement::pool_v1::{
+        POOL_V1_DELIVERY_CARRIER_BYTES, POOL_V1_DELIVERY_CARRIER_KIND_OFFSET,
+        POOL_V1_DELIVERY_CARRIER_MAGIC, POOL_V1_DELIVERY_CARRIER_PROGRAM,
+        POOL_V1_DELIVERY_CARRIER_VERSION, POOL_V1_DELIVERY_DIGEST_DOMAIN,
+        POOL_V1_DELIVERY_TRANSFER_RANGE_START, POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START,
+    };
+    if sysvar_data.len() < 2 {
+        return Err(PoolV1ProgramError::InvalidInstructionsSysvar.into());
+    }
+    let current = match sysvar_u16_v1(sysvar_data, sysvar_data.len() - 2) {
+        Some(value) => value,
+        None => return Err(PoolV1ProgramError::InvalidInstructionsSysvar.into()),
+    };
+    if current == 0 {
+        return Err(PoolV1ProgramError::InvalidDeliveryCarrier.into());
+    }
+    let (current_program, _, _) = match sysvar_instruction_ranges_v1(sysvar_data, current) {
+        Some(ranges) => ranges,
+        None => return Err(PoolV1ProgramError::InvalidInstructionsSysvar.into()),
+    };
+    if sysvar_data[current_program..current_program + 32] != program_id[..] {
+        return Err(PoolV1ProgramError::InvalidDeliveryCarrier.into());
+    }
+    // TEST-ONLY control (relayer stage 6): `test-weaken-carrier-position` reads the carrier from instruction 0.
+    #[cfg(feature = "test-weaken-carrier-position")]
+    let current = 1;
+    let (program, body, len) = match sysvar_instruction_ranges_v1(sysvar_data, current - 1) {
+        Some(ranges) => ranges,
+        None => return Err(PoolV1ProgramError::InvalidInstructionsSysvar.into()),
+    };
+    if sysvar_data[program..program + 32] != POOL_V1_DELIVERY_CARRIER_PROGRAM[..]
+        || len != POOL_V1_DELIVERY_CARRIER_BYTES
+    {
+        return Err(PoolV1ProgramError::InvalidDeliveryCarrier.into());
+    }
+    let carrier = &sysvar_data[body..body + len];
+    let kind = if withdrawal { 2u8 } else { 1u8 };
+    if carrier[..4] != POOL_V1_DELIVERY_CARRIER_MAGIC[..]
+        || carrier[4] != POOL_V1_DELIVERY_CARRIER_VERSION
+        || carrier[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] != kind
+    {
+        return Err(PoolV1ProgramError::InvalidDeliveryCarrier.into());
+    }
+    let start = if withdrawal {
+        POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START
+    } else {
+        POOL_V1_DELIVERY_TRANSFER_RANGE_START
+    };
+    if withdrawal {
+        // The withdrawal has no recipient note: its slot is not covered by the digest, so it must be empty.
+        // No early return inside the loop (the extractor does not support one): accumulate, then decide.
+        let mut index = POOL_V1_DELIVERY_TRANSFER_RANGE_START;
+        let mut nonzero = false;
+        while index < POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START {
+            if carrier[index] != 0 {
+                nonzero = true;
+            }
+            index += 1;
+        }
+        if nonzero {
+            return Err(PoolV1ProgramError::InvalidDeliveryCarrier.into());
+        }
+    }
+    let digest = solana_program::hash::hashv(&[POOL_V1_DELIVERY_DIGEST_DOMAIN, &carrier[start..]]).to_bytes();
+    if digest != *expected_digest {
+        return Err(PoolV1ProgramError::DeliveryDigestMismatch.into());
+    }
+    Ok(())
+}
+
+/// Account-level wrapper: exact Instructions sysvar key, read-only, then the pure check.
+pub(crate) fn require_delivery_carrier_v1(
+    program_id: &Pubkey,
+    sysvar: &AccountInfo<'_>,
+    request: &PoolV1PairForestTerminalRequestV1,
+) -> ProgramResult {
+    if *sysvar.key != solana_sdk_ids::sysvar::instructions::ID || sysvar.is_writable || sysvar.is_signer {
+        return Err(PoolV1ProgramError::InvalidInstructionsSysvar.into());
+    }
+    let (withdrawal, digest) = match &request.public {
+        PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => (false, p.delivery_digest),
+        PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => (true, p.delivery_digest),
+    };
+    let data = match sysvar.try_borrow_data() {
+        Ok(data) => data,
+        Err(_) => return Err(PoolV1ProgramError::InvalidInstructionsSysvar.into()),
+    };
+    check_delivery_carrier_bytes_v1(&data, &program_id.to_bytes(), withdrawal, &digest)
+}
+
+enum TerminalWithdrawalPlanV1 {
+    Spl(crate::vault::LegacyWithdrawalTransferPlanV1),
+    Native(crate::vault::NativeWithdrawalTransferPlanV1),
 }
 
 /// Settlement stage 2: account layout, payer checks, nullifier marker plan, withdrawal plan, and the marker's
@@ -2391,17 +2736,29 @@ fn prepare_terminal_marker_v1<'info, R: PoolCpiRuntimeV1>(
     (
         PairForestSpendLayoutV1,
         crate::nullifier::PlannedPairForestNullifierMarkerV1,
-        Option<crate::vault::LegacyWithdrawalTransferPlanV1>,
+        Option<TerminalWithdrawalPlanV1>,
+        Option<TerminalWithdrawalPlanV1>,
         Option<usize>,
     ),
     ProgramError,
 > {
     let master_account = &accounts[0];
-    let layout =
-        plan_pair_forest_spend_layout_v1(program_id, accounts, &inputs.lane, inputs.withdrawal, inputs.hints)?;
+    let is_native = is_native_sol_identity_v1(&inputs.master.identity);
+    let layout = plan_pair_forest_spend_layout_v1(
+        program_id,
+        accounts,
+        &inputs.lane,
+        inputs.withdrawal,
+        inputs.has_fee,
+        is_native,
+        inputs.hints,
+    )?;
     let payer = &accounts[layout.payer_index];
     let system_program_account = &accounts[layout.system_program_index];
     require_payer_and_system_program(payer, system_program_account)?;
+    // Before any marker creation, CPI or write: the carrier immediately before this
+    // instruction must carry exactly the ciphertexts the proved statement committed to.
+    require_delivery_carrier_v1(program_id, &accounts[layout.delivery_sysvar_index], &inputs.request)?;
 
     let marker = &accounts[layout.marker_index];
     let marker_payload = PoolV1NullifierMarkerV1 {
@@ -2427,6 +2784,23 @@ fn prepare_terminal_marker_v1<'info, R: PoolCpiRuntimeV1>(
         &inputs.request,
         layout.token_start,
         inputs.hints,
+        is_native,
+        rent,
+    )?;
+
+    let fee_plan = plan_terminal_fee_after_withdrawal_v1(
+        program_id,
+        accounts,
+        master_account,
+        &inputs.master,
+        &inputs.request,
+        layout.token_start,
+        inputs.hints,
+        inputs.withdrawal,
+        inputs.has_fee,
+        is_native,
+        &withdrawal_plan,
+        rent,
     )?;
 
     let master_bump = [inputs.master.bump];
@@ -2446,7 +2820,7 @@ fn prepare_terminal_marker_v1<'info, R: PoolCpiRuntimeV1>(
         planned_marker,
         rent,
     )?;
-    Ok((layout, ready_marker, withdrawal_plan, created_marker_data_len))
+    Ok((layout, ready_marker, withdrawal_plan, fee_plan, created_marker_data_len))
 }
 
 /// Settlement stage 3: the verifier call (host), the result checks, and the new lane image and result bytes.
@@ -2634,7 +3008,182 @@ fn terminal_page_write_v1(
     }
 }
 
+/// The verifier-bound fee is copied verbatim; settlement never quotes a fee.
+fn terminal_fee_v1(request: &PoolV1PairForestTerminalRequestV1) -> (u32, [u8; 32]) {
+    match request.public {
+        PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => (p.fee_amount, p.fee_payout_token_account),
+        PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => (p.fee_amount, p.fee_payout_token_account),
+    }
+}
+
+/// Transfer fee suffix: mint, vault, authority, token program, payout.
+/// Withdrawal fee suffix: mint, vault, destination, authority, token program, payout.
+/// The layout's exact count and global uniqueness check precede this selection.
+fn terminal_fee_account_indices_v1(start: usize, withdrawal: bool) -> [usize; 5] {
+    let shift = usize::from(withdrawal);
+    [start, start + 1, start + 4 + shift, start + 2 + shift, start + 3 + shift]
+}
+
+#[allow(clippy::too_many_arguments)]
+fn plan_terminal_fee_after_withdrawal_v1(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'_>],
+    master_account: &AccountInfo<'_>,
+    master: &PoolV1PairForestMasterV1,
+    request: &PoolV1PairForestTerminalRequestV1,
+    token_start: usize,
+    hints: PoolV1PairForestTerminalBumpHintsV1,
+    withdrawal: bool,
+    has_fee: bool,
+    is_native: bool,
+    withdrawal_plan: &Option<TerminalWithdrawalPlanV1>,
+    rent: &Rent,
+) -> Result<Option<TerminalWithdrawalPlanV1>, ProgramError> {
+    if !has_fee {
+        return Ok(None);
+    }
+    let mut plan = plan_terminal_fee_v1(
+        program_id,
+        accounts,
+        master_account,
+        master,
+        request,
+        token_start,
+        hints,
+        withdrawal,
+        is_native,
+        rent,
+    )?;
+    match (withdrawal_plan, &mut plan) {
+        (
+            Some(TerminalWithdrawalPlanV1::Spl(w)),
+            TerminalWithdrawalPlanV1::Spl(fee),
+        ) => {
+            fee.vault_before = match fee.vault_before.checked_sub(w.amount) {
+                Some(value) => value,
+                None => return Err(PoolV1ProgramError::InsufficientVaultFunds.into()),
+            };
+            fee.vault_after = match fee.vault_before.checked_sub(fee.amount) {
+                Some(value) => value,
+                None => return Err(PoolV1ProgramError::InsufficientVaultFunds.into()),
+            };
+        }
+        (
+            Some(TerminalWithdrawalPlanV1::Native(w)),
+            TerminalWithdrawalPlanV1::Native(fee),
+        ) => {
+            fee.vault_before = match fee.vault_before.checked_sub(w.amount) {
+                Some(value) => value,
+                None => return Err(PoolV1ProgramError::InsufficientVaultFunds.into()),
+            };
+            fee.vault_after = match fee.vault_before.checked_sub(fee.amount) {
+                Some(value) => value,
+                None => return Err(PoolV1ProgramError::InsufficientVaultFunds.into()),
+            };
+            if fee.vault_after < rent.minimum_balance(0) {
+                return Err(PoolV1ProgramError::InsufficientVaultFunds.into());
+            }
+        }
+        _ => {}
+    }
+    Ok(Some(plan))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn plan_terminal_fee_v1(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'_>],
+    master_account: &AccountInfo<'_>,
+    master: &PoolV1PairForestMasterV1,
+    request: &PoolV1PairForestTerminalRequestV1,
+    token_start: usize,
+    hints: PoolV1PairForestTerminalBumpHintsV1,
+    withdrawal: bool,
+    is_native: bool,
+    rent: &Rent,
+) -> Result<TerminalWithdrawalPlanV1, ProgramError> {
+    let (fee_amount, payout) = terminal_fee_v1(request);
+    if is_native {
+        let vault_account = &accounts[token_start];
+        let payout_account = &accounts[token_start + if withdrawal { 2 } else { 1 }];
+        #[cfg(feature = "test-weaken-payout-key")]
+        let payout = payout_account.key.to_bytes();
+        let plan = plan_native_withdrawal_transfer_from_identity_v1(
+            program_id,
+            master_account.key,
+            &master.identity,
+            vault_account,
+            payout_account,
+            &Pubkey::new_from_array(payout),
+            fee_amount,
+            Some(hints.vault()),
+            rent,
+        )?;
+        Ok(TerminalWithdrawalPlanV1::Native(plan))
+    } else {
+        // Only scalar indices cross the helper boundary. Keep AccountInfo arrays
+        // local because the pinned translator cannot return their borrowed fields.
+        let i = terminal_fee_account_indices_v1(token_start, withdrawal);
+        let token_accounts = [
+            accounts[i[0]].clone(),
+            accounts[i[1]].clone(),
+            accounts[i[2]].clone(),
+            accounts[i[3]].clone(),
+            accounts[i[4]].clone(),
+        ];
+        require_token_program_account(&token_accounts[4])?;
+        // TEST-ONLY control (relayer stage 6): the payout account is no longer compared with the statement's payout key.
+        #[cfg(feature = "test-weaken-payout-key")]
+        let payout = token_accounts[2].key.to_bytes();
+        let plan = plan_legacy_withdrawal_transfer_from_identity_v1(
+            program_id,
+            master_account.key,
+            &master.identity,
+            &token_accounts,
+            &Pubkey::new_from_array(payout),
+            fee_amount,
+            Some(hints.vault()),
+        )?;
+        Ok(TerminalWithdrawalPlanV1::Spl(plan))
+    }
+}
+
+fn settle_terminal_fee_v1<R: PoolCpiRuntimeV1>(
+    runtime: &mut R,
+    accounts: &[AccountInfo<'_>],
+    master_account: &AccountInfo<'_>,
+    token_start: usize,
+    withdrawal: bool,
+    plan: TerminalWithdrawalPlanV1,
+) -> ProgramResult {
+    match plan {
+        TerminalWithdrawalPlanV1::Spl(spl_plan) => {
+            let i = terminal_fee_account_indices_v1(token_start, withdrawal);
+            let token_accounts = [
+                accounts[i[0]].clone(),
+                accounts[i[1]].clone(),
+                accounts[i[2]].clone(),
+                accounts[i[3]].clone(),
+                accounts[i[4]].clone(),
+            ];
+            settle_terminal_withdrawal_v1(
+                runtime,
+                &token_accounts,
+                master_account,
+                0,
+                Some(TerminalWithdrawalPlanV1::Spl(spl_plan)),
+            )
+        }
+        TerminalWithdrawalPlanV1::Native(native_plan) => {
+            let vault_account = &accounts[token_start];
+            let payout_account = &accounts[token_start + if withdrawal { 2 } else { 1 }];
+            crate::account_write::transfer_lamports_v1(vault_account, payout_account, native_plan.amount)
+        }
+    }
+}
+
 /// Settlement stage (split into stages): the withdrawal transfer plan, or None for a private transfer.
+#[allow(clippy::too_many_arguments)]
 fn plan_terminal_withdrawal_v1(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'_>],
@@ -2643,22 +3192,57 @@ fn plan_terminal_withdrawal_v1(
     request: &PoolV1PairForestTerminalRequestV1,
     token_start: usize,
     hints: PoolV1PairForestTerminalBumpHintsV1,
-) -> Result<Option<crate::vault::LegacyWithdrawalTransferPlanV1>, ProgramError> {
+    is_native: bool,
+    rent: &Rent,
+) -> Result<Option<TerminalWithdrawalPlanV1>, ProgramError> {
     let withdrawal_plan = if let PoolV1PairForestTerminalPaymentV1::Withdrawal(public) = request.public {
+        if is_native {
+            let vault_account = &accounts[token_start];
+            let destination_account = &accounts[token_start + 1];
+            #[cfg(feature = "test-weaken-destination-key")]
+            let public = {
+                let mut public = public;
+                public.destination_token_account = destination_account.key.to_bytes();
+                public
+            };
+            Some(TerminalWithdrawalPlanV1::Native(
+                plan_native_withdrawal_transfer_from_identity_v1(
+                    program_id,
+                    master_account.key,
+                    &master.identity,
+                    vault_account,
+                    destination_account,
+                    &Pubkey::new_from_array(public.destination_token_account),
+                    public.amount,
+                    Some(hints.vault()),
+                    rent,
+                )?,
+            ))
+        } else {
             let token_accounts = &accounts[token_start..token_start + 5];
             require_token_program_account(&token_accounts[4])?;
-            Some(plan_legacy_withdrawal_transfer_from_identity_v1(
-                program_id,
-                master_account.key,
-                &master.identity,
-                token_accounts,
-                &Pubkey::new_from_array(public.destination_token_account),
-                public.amount,
-                Some(hints.vault()),
-            )?)
-        } else {
-            None
-        };
+            // TEST-ONLY control (relayer stage 6): `test-weaken-destination-key` compares nothing against the statement's key.
+            #[cfg(feature = "test-weaken-destination-key")]
+            let public = {
+                let mut public = public;
+                public.destination_token_account = token_accounts[2].key.to_bytes();
+                public
+            };
+            Some(TerminalWithdrawalPlanV1::Spl(
+                plan_legacy_withdrawal_transfer_from_identity_v1(
+                    program_id,
+                    master_account.key,
+                    &master.identity,
+                    token_accounts,
+                    &Pubkey::new_from_array(public.destination_token_account),
+                    public.amount,
+                    Some(hints.vault()),
+                )?,
+            ))
+        }
+    } else {
+        None
+    };
 
     // Reserve the exact nullifier marker immediately before verifier CPI.
     // Solana rolls this System CPI back with every later write if
@@ -2668,32 +3252,45 @@ fn plan_terminal_withdrawal_v1(
     Ok(withdrawal_plan)
 }
 
-/// Settlement stage (split into stages): the withdrawal CPI (vault authority signs) and the exact balance check.
+/// Settlement stage (split into stages): the withdrawal CPI (SPL) or direct lamport debit (native SOL).
 fn settle_terminal_withdrawal_v1<R: PoolCpiRuntimeV1>(
     runtime: &mut R,
     accounts: &[AccountInfo<'_>],
     master_account: &AccountInfo<'_>,
     token_start: usize,
-    withdrawal_plan: Option<crate::vault::LegacyWithdrawalTransferPlanV1>,
+    withdrawal_plan: Option<TerminalWithdrawalPlanV1>,
 ) -> ProgramResult {
-    if let Some(plan) = withdrawal_plan {
-        let token_accounts = &accounts[token_start..token_start + 5];
-        let infos = match exact_withdrawal_transfer_account_infos_v1(token_accounts) {
-            Ok(infos) => infos,
-            Err(err) => return Err(err),
-        };
-        let bump = [plan.authority_bump];
-        let seeds: &[&[u8]] = &[
-            POOL_V1_VAULT_AUTHORITY_SEED,
-            master_account.key.as_ref(),
-            &bump,
-        ];
-        // Round 2f: the call passes the vault and the destination writable, so their data after it comes from the CPI
-        // read boundary (`infos` is [vault, mint, destination, authority, token program]).
-        let (vault_after, destination_after) = runtime.invoke_signed_copy_two_v1(&plan.instruction, &infos, &[seeds], 0, 2)?;
-        validate_exact_withdrawal_delta_v1(token_accounts, &plan, &vault_after.copied_data, &destination_after.copied_data)?;
+    match withdrawal_plan {
+        Some(TerminalWithdrawalPlanV1::Spl(plan)) => {
+            let token_accounts = &accounts[token_start..token_start + 5];
+            let infos = match exact_withdrawal_transfer_account_infos_v1(token_accounts) {
+                Ok(infos) => infos,
+                Err(err) => return Err(err),
+            };
+            let bump = [plan.authority_bump];
+            let seeds: &[&[u8]] = &[
+                POOL_V1_VAULT_AUTHORITY_SEED,
+                master_account.key.as_ref(),
+                &bump,
+            ];
+            // Round 2f: the call passes the vault and the destination writable, so their data after it comes from the CPI
+            // read boundary (`infos` is [vault, mint, destination, authority, token program]).
+            let (vault_after, destination_after) =
+                runtime.invoke_signed_copy_two_v1(&plan.instruction, &infos, &[seeds], 0, 2)?;
+            validate_exact_withdrawal_delta_v1(
+                token_accounts,
+                &plan,
+                &vault_after.copied_data,
+                &destination_after.copied_data,
+            )
+        }
+        Some(TerminalWithdrawalPlanV1::Native(plan)) => {
+            let vault_account = &accounts[token_start];
+            let destination_account = &accounts[token_start + 1];
+            crate::account_write::transfer_lamports_v1(vault_account, destination_account, plan.amount)
+        }
+        None => Ok(()),
     }
-    Ok(())
 }
 
 pub(crate) fn process_pair_forest_terminal_v1<'info, R: PoolCpiRuntimeV1>(
@@ -2887,6 +3484,16 @@ struct InitializePlanV1 {
 /// (master, then lanes 0 to 7) go through the write boundary. The frozen code pushed the eight lane `RefMut` guards
 /// into a `Vec` before the first write; the accounts are distinct (`require_unique_accounts`), no other borrow is live
 /// and no CPI follows, so no borrow can fail at either point.
+fn is_native_initialize_instruction_v1(instruction_data: &[u8]) -> bool {
+    match decode_forest_initialization_box_v1(instruction_data) {
+        Ok(initialization) => is_native_sol_initialization_v1(
+            &initialization.asset_mint,
+            &initialization.token_program,
+        ),
+        Err(_) => false,
+    }
+}
+
 pub(crate) fn process_pair_forest_initialize_with_runtime_v1<'info, R: PoolCpiRuntimeV1>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
@@ -2894,6 +3501,16 @@ pub(crate) fn process_pair_forest_initialize_with_runtime_v1<'info, R: PoolCpiRu
     rent: &Rent,
     runtime: &mut R,
 ) -> ProgramResult {
+    if is_native_initialize_instruction_v1(instruction_data) {
+        let initialization = decode_forest_initialization_box_v1(instruction_data)?;
+        return process_pair_forest_native_initialize_with_runtime_v1(
+            program_id,
+            accounts,
+            &initialization,
+            rent,
+            runtime,
+        );
+    }
     require_exact_account_count(accounts, POOL_V1_PAIR_FOREST_INITIALIZE_ACCOUNT_COUNT)?;
     require_unique_accounts(accounts)?;
     let initialization = decode_forest_initialization_box_v1(instruction_data)?;
@@ -2927,6 +3544,234 @@ pub(crate) fn process_pair_forest_initialize_with_runtime_v1<'info, R: PoolCpiRu
         Err(err) => return Err(err),
     }
     write_initialize_accounts_v1(accounts, &created, &master_image, &lane_images)
+}
+
+/// Initialize the native-SOL (lamport-vault) pool:
+/// `[master, lane_0, ..., lane_7, native_vault, payer, system_program]` (12 accounts).
+fn process_pair_forest_native_initialize_with_runtime_v1<'info, R: PoolCpiRuntimeV1>(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'info>],
+    initialization: &PoolInitializationV1,
+    rent: &Rent,
+    runtime: &mut R,
+) -> ProgramResult {
+    require_exact_account_count(accounts, POOL_V1_PAIR_FOREST_NATIVE_INITIALIZE_ACCOUNT_COUNT)?;
+    require_unique_accounts(accounts)?;
+    let payer = &accounts[FOREST_NATIVE_INIT_PAYER_ACCOUNT_INDEX];
+    let system_program_account = &accounts[FOREST_NATIVE_INIT_SYSTEM_ACCOUNT_INDEX];
+    require_payer_and_system_program(payer, system_program_account)?;
+
+    let plan = match plan_native_initialize_accounts_v1(program_id, accounts, rent) {
+        Ok(plan) => plan,
+        Err(err) => return Err(err),
+    };
+    let master_image = match forest_master_image_box_v1(&plan.expected_master, initialization, plan.master_bump) {
+        Ok(image) => image,
+        Err(err) => return Err(err),
+    };
+    let lane_images = match genesis_lane_images_v1(&plan.expected_master, &plan.lane_bumps) {
+        Ok(images) => images,
+        Err(err) => return Err(err),
+    };
+    let created = match create_native_initialize_accounts_v1(program_id, accounts, &plan, rent, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    match require_initialize_accounts_zeroed_v1(program_id, accounts, &created, rent) {
+        Ok(()) => {}
+        Err(err) => return Err(err),
+    }
+    write_initialize_accounts_v1(accounts, &created, &master_image, &lane_images)
+}
+
+fn plan_native_initialize_accounts_v1(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'_>],
+    rent: &Rent,
+) -> Result<InitializePlanV1, ProgramError> {
+    let master = &accounts[FOREST_MASTER_ACCOUNT_INDEX];
+    let vault_account = &accounts[FOREST_NATIVE_INIT_VAULT_ACCOUNT_INDEX];
+    let (expected_master, master_bump) =
+        pool_v1_pair_forest_master_address(program_id, &NATIVE_SOL_ASSET_MINT);
+    let master_preparation = plan_fresh_program_pda(
+        master,
+        program_id,
+        &expected_master,
+        POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES,
+    )?;
+    let vault_preparation =
+        plan_native_vault_initialization(program_id, &expected_master, vault_account, rent)?;
+    const _: () = assert!(POOL_V1_PAIR_FOREST_LANE_COUNT == 8);
+    let (lane_preparation_0, lane_bump_0) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 0], 0) {
+        Ok(planned) => planned,
+        Err(err) => return Err(err),
+    };
+    let (lane_preparation_1, lane_bump_1) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 1], 1) {
+        Ok(planned) => planned,
+        Err(err) => return Err(err),
+    };
+    let (lane_preparation_2, lane_bump_2) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 2], 2) {
+        Ok(planned) => planned,
+        Err(err) => return Err(err),
+    };
+    let (lane_preparation_3, lane_bump_3) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 3], 3) {
+        Ok(planned) => planned,
+        Err(err) => return Err(err),
+    };
+    let (lane_preparation_4, lane_bump_4) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 4], 4) {
+        Ok(planned) => planned,
+        Err(err) => return Err(err),
+    };
+    let (lane_preparation_5, lane_bump_5) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 5], 5) {
+        Ok(planned) => planned,
+        Err(err) => return Err(err),
+    };
+    let (lane_preparation_6, lane_bump_6) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 6], 6) {
+        Ok(planned) => planned,
+        Err(err) => return Err(err),
+    };
+    let (lane_preparation_7, lane_bump_7) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 7], 7) {
+        Ok(planned) => planned,
+        Err(err) => return Err(err),
+    };
+    Ok(InitializePlanV1 {
+        expected_master,
+        master_bump,
+        master_preparation,
+        vault_preparation,
+        lane_preparations: [lane_preparation_0, lane_preparation_1, lane_preparation_2, lane_preparation_3, lane_preparation_4, lane_preparation_5, lane_preparation_6, lane_preparation_7],
+        lane_bumps: [lane_bump_0, lane_bump_1, lane_bump_2, lane_bump_3, lane_bump_4, lane_bump_5, lane_bump_6, lane_bump_7],
+    })
+}
+
+fn create_native_initialize_accounts_v1<'info, R: PoolCpiRuntimeV1>(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'info>],
+    plan: &InitializePlanV1,
+    rent: &Rent,
+    runtime: &mut R,
+) -> Result<InitializeCreatedV1, ProgramError> {
+    let master = &accounts[FOREST_MASTER_ACCOUNT_INDEX];
+    let vault_account = &accounts[FOREST_NATIVE_INIT_VAULT_ACCOUNT_INDEX];
+    let payer = &accounts[FOREST_NATIVE_INIT_PAYER_ACCOUNT_INDEX];
+    let system_program_account = &accounts[FOREST_NATIVE_INIT_SYSTEM_ACCOUNT_INDEX];
+    let (payer_owner_0, master_copy) =
+        if plan.master_preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
+            let native_mint_bytes = NATIVE_SOL_ASSET_MINT.to_bytes();
+            let bump = [plan.master_bump];
+            let seeds: &[&[u8]] = &[
+                POOL_V1_PAIR_FOREST_MASTER_SEED,
+                &native_mint_bytes,
+                &bump,
+            ];
+            let (payer_owner, copy) = create_or_allocate_pda_copy_owner_and_account_v1(
+                runtime,
+                payer,
+                &initialize_payer_owner_v1(payer, None),
+                master,
+                system_program_account,
+                POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES,
+                program_id,
+                seeds,
+            )?;
+            (Some(payer_owner), Some(copy))
+        } else {
+            (None, None)
+        };
+    let (payer_owner_1, lane_copy_0) = match create_native_initialize_lane_if_needed_v1(program_id, accounts, plan, 0, payer_owner_0, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    let (payer_owner_2, lane_copy_1) = match create_native_initialize_lane_if_needed_v1(program_id, accounts, plan, 1, payer_owner_1, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    let (payer_owner_3, lane_copy_2) = match create_native_initialize_lane_if_needed_v1(program_id, accounts, plan, 2, payer_owner_2, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    let (payer_owner_4, lane_copy_3) = match create_native_initialize_lane_if_needed_v1(program_id, accounts, plan, 3, payer_owner_3, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    let (payer_owner_5, lane_copy_4) = match create_native_initialize_lane_if_needed_v1(program_id, accounts, plan, 4, payer_owner_4, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    let (payer_owner_6, lane_copy_5) = match create_native_initialize_lane_if_needed_v1(program_id, accounts, plan, 5, payer_owner_5, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    let (payer_owner_7, lane_copy_6) = match create_native_initialize_lane_if_needed_v1(program_id, accounts, plan, 6, payer_owner_6, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    let (payer_owner_8, lane_copy_7) = match create_native_initialize_lane_if_needed_v1(program_id, accounts, plan, 7, payer_owner_7, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    match initialize_native_vault_account(
+        runtime,
+        program_id,
+        &plan.expected_master,
+        vault_account,
+        payer,
+        &initialize_payer_owner_v1(payer, payer_owner_8),
+        system_program_account,
+        plan.vault_preparation,
+        rent,
+    ) {
+        Ok(()) => {}
+        Err(err) => return Err(err),
+    }
+    Ok(InitializeCreatedV1 {
+        created: [
+            master_copy,
+            lane_copy_0,
+            lane_copy_1,
+            lane_copy_2,
+            lane_copy_3,
+            lane_copy_4,
+            lane_copy_5,
+            lane_copy_6,
+            lane_copy_7,
+        ],
+    })
+}
+
+fn create_native_initialize_lane_if_needed_v1<'info, R: PoolCpiRuntimeV1>(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'info>],
+    plan: &InitializePlanV1,
+    lane: usize,
+    payer_owner_after_creation: Option<Pubkey>,
+    runtime: &mut R,
+) -> Result<(Option<Pubkey>, Option<AccountCopyV1>), ProgramError> {
+    if plan.lane_preparations[lane] == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
+        let lane_id = [lane as u8];
+        let bump = [plan.lane_bumps[lane]];
+        let seeds: &[&[u8]] = &[
+            POOL_V1_PAIR_FOREST_LANE_SEED,
+            plan.expected_master.as_ref(),
+            &lane_id,
+            &bump,
+        ];
+        let (payer_owner, copy) = create_or_allocate_pda_copy_owner_and_account_v1(
+            runtime,
+            &accounts[FOREST_NATIVE_INIT_PAYER_ACCOUNT_INDEX],
+            &initialize_payer_owner_v1(
+                &accounts[FOREST_NATIVE_INIT_PAYER_ACCOUNT_INDEX],
+                payer_owner_after_creation,
+            ),
+            &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + lane],
+            &accounts[FOREST_NATIVE_INIT_SYSTEM_ACCOUNT_INDEX],
+            aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
+            program_id,
+            seeds,
+        )?;
+        return Ok((Some(payer_owner), Some(copy)));
+    }
+    Ok((payer_owner_after_creation, None))
 }
 
 /// The master and lanes 0 to 7 that initialize's creation stage created (round 2f): for each, the copy that the last
@@ -3654,6 +4499,12 @@ pub fn decode_retained_pair_forest_checkpoint_account_v1(
     // B4: the checkpoint stores its canonical bump at byte 7 (as the R1
     // verifier adapter reads it); one `create_program_address` authenticates
     // this existing Pool-owned image (F6). A mismatch keeps the old error.
+    // TEST-ONLY control (relayer stage 6): `test-weaken-checkpoint-pda` accepts the checkpoint at any address.
+    #[cfg(feature = "test-weaken-checkpoint-pda")]
+    if checkpoint.master != expected_master.to_bytes() {
+        return Err(PoolV1ProgramError::StateHistoryMismatch.into());
+    }
+    #[cfg(not(feature = "test-weaken-checkpoint-pda"))]
     if checkpoint.master != expected_master.to_bytes()
         || !crate::registry::stored_bump_address_matches(
             &[
@@ -3806,7 +4657,7 @@ mod x2b_lane_differential {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::{vec, vec::Vec};
 
     use aspis_core::field::M31;
@@ -3958,6 +4809,37 @@ mod tests {
     }
 
     impl TestAccount {
+        fn new(
+            key: Pubkey,
+            owner: Pubkey,
+            signer: bool,
+            writable: bool,
+            lamports: u64,
+            data: Vec<u8>,
+        ) -> Self {
+            Self {
+                key,
+                owner,
+                lamports,
+                data,
+                signer,
+                writable,
+                executable: false,
+            }
+        }
+
+        fn executable(key: Pubkey) -> Self {
+            Self {
+                key,
+                owner: solana_sdk_ids::native_loader::id(),
+                lamports: 1,
+                data: Vec::new(),
+                signer: false,
+                writable: false,
+                executable: true,
+            }
+        }
+
         fn info(&mut self) -> AccountInfo<'_> {
             AccountInfo::new(
                 &self.key,
@@ -4720,6 +5602,17 @@ mod tests {
         data
     }
 
+    /// Rent-exempt reserve of a 165-byte token account at the default rent (the native reserve the Token program records).
+    const NATIVE_RESERVE: u64 = 2_039_280;
+
+    /// A wrapped-SOL token account image: as `initialized_token_data` with is_native = Some(NATIVE_RESERVE).
+    fn native_token_data(mint: Pubkey, authority: Pubkey, amount: u64) -> Vec<u8> {
+        let mut data = initialized_token_data(mint, authority, amount);
+        data[109..113].copy_from_slice(&1u32.to_le_bytes());
+        data[113..121].copy_from_slice(&NATIVE_RESERVE.to_le_bytes());
+        data
+    }
+
     fn initialized_token_data(mint: Pubkey, authority: Pubkey, amount: u64) -> Vec<u8> {
         let mut data = vec![0u8; crate::vault::LEGACY_SPL_TOKEN_ACCOUNT_BYTES];
         data[..32].copy_from_slice(mint.as_ref());
@@ -4760,7 +5653,203 @@ mod tests {
         Rent::default().minimum_balance(bytes).max(1)
     }
 
-    fn append_test_verifier_checkpoint(accounts: &mut Vec<TestAccount>) {
+    /// Deterministic test carrier ciphertext bytes (not valid ciphertexts: the Pool only hashes them).
+    pub(crate) fn test_carrier_payload(withdrawal: bool, ciphertext_fill: u8) -> Vec<u8> {
+        use aspis_statement::pool_v1::*;
+        let mut payload = vec![0u8; POOL_V1_DELIVERY_CARRIER_BYTES];
+        payload[..4].copy_from_slice(&POOL_V1_DELIVERY_CARRIER_MAGIC);
+        payload[4] = POOL_V1_DELIVERY_CARRIER_VERSION;
+        payload[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] = if withdrawal { 2 } else { 1 };
+        let start = if withdrawal { POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START } else { POOL_V1_DELIVERY_TRANSFER_RANGE_START };
+        for byte in &mut payload[start..] {
+            *byte = ciphertext_fill;
+        }
+        payload
+    }
+
+    pub(crate) fn test_delivery_digest(withdrawal: bool) -> [u8; 32] {
+        use aspis_statement::pool_v1::*;
+        let payload = test_carrier_payload(withdrawal, 0x5a);
+        let start = if withdrawal { POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START } else { POOL_V1_DELIVERY_TRANSFER_RANGE_START };
+        solana_program::hash::hashv(&[POOL_V1_DELIVERY_DIGEST_DOMAIN, &payload[start..]]).to_bytes()
+    }
+
+    /// Serialize an Instructions sysvar image exactly as the runtime does: each entry is
+    /// (program id, data); the Pool's instruction is the last (current) one.
+    pub(crate) fn serialize_test_instructions(entries: &[([u8; 32], Vec<u8>)], current: u16) -> Vec<u8> {
+        let mut out = Vec::new();
+        out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+        let table = out.len();
+        out.resize(table + 2 * entries.len(), 0);
+        for (i, (program, data)) in entries.iter().enumerate() {
+            let offset = out.len() as u16;
+            out[table + 2 * i..table + 2 * i + 2].copy_from_slice(&offset.to_le_bytes());
+            out.extend_from_slice(&1u16.to_le_bytes());
+            out.push(0b10);
+            out.extend_from_slice(&[9u8; 32]);
+            out.extend_from_slice(program);
+            out.extend_from_slice(&(data.len() as u16).to_le_bytes());
+            out.extend_from_slice(data);
+        }
+        out.extend_from_slice(&current.to_le_bytes());
+        out
+    }
+
+    pub(crate) fn test_sysvar_account(data: Vec<u8>) -> TestAccount {
+        TestAccount {
+            key: solana_sdk_ids::sysvar::instructions::ID,
+            owner: solana_sdk_ids::sysvar::id(),
+            lamports: 1,
+            data,
+            signer: false,
+            writable: false,
+            executable: false,
+        }
+    }
+
+    pub(crate) fn good_test_sysvar(program_id: &Pubkey, withdrawal: bool) -> Vec<u8> {
+        serialize_test_instructions(
+            &[
+                (aspis_statement::pool_v1::POOL_V1_DELIVERY_CARRIER_PROGRAM, test_carrier_payload(withdrawal, 0x5a)),
+                (program_id.to_bytes(), vec![1, 2, 3]),
+            ],
+            1,
+        )
+    }
+
+    /// Tampered Instructions-sysvar images and the exact error each must produce.
+    pub(crate) fn tampered_delivery_sysvars(program_id: &Pubkey, withdrawal: bool) -> Vec<(&'static str, Vec<u8>, ProgramError)> {
+        use aspis_statement::pool_v1::*;
+        let noop = POOL_V1_DELIVERY_CARRIER_PROGRAM;
+        let pool = program_id.to_bytes();
+        let pool_ix = (pool, vec![1u8, 2, 3]);
+        let good = test_carrier_payload(withdrawal, 0x5a);
+        let mismatch: ProgramError = PoolV1ProgramError::DeliveryDigestMismatch.into();
+        let invalid: ProgramError = PoolV1ProgramError::InvalidDeliveryCarrier.into();
+        let mut out: Vec<(&'static str, Vec<u8>, ProgramError)> = Vec::new();
+        if !withdrawal {
+            let mut p = good.clone();
+            p[POOL_V1_DELIVERY_TRANSFER_RANGE_START + 5] ^= 1;
+            out.push(("modified recipient ciphertext", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
+        } else {
+            let mut p = good.clone();
+            p[POOL_V1_DELIVERY_TRANSFER_RANGE_START + 5] = 1;
+            out.push(("nonzero unused recipient slot", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), invalid.clone()));
+        }
+        let mut p = good.clone();
+        p[POOL_V1_DELIVERY_CARRIER_BYTES - 1] ^= 1;
+        out.push(("modified change ciphertext", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
+        let mut p = good.clone();
+        p[POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START] ^= 0x80;
+        out.push(("modified first change byte", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
+        out.push(("missing carrier", serialize_test_instructions(&[pool_ix.clone()], 0), invalid.clone()));
+        out.push(("carrier from another program", serialize_test_instructions(&[([7u8; 32], good.clone()), pool_ix.clone()], 1), invalid.clone()));
+        out.push(("carrier not adjacent", serialize_test_instructions(&[(noop, good.clone()), ([8u8; 32], vec![0]), pool_ix.clone()], 2), invalid.clone()));
+        out.push(("carrier after the pool instruction", serialize_test_instructions(&[pool_ix.clone(), (noop, good.clone())], 0), invalid.clone()));
+        let mut p = good.clone();
+        p[5] = if withdrawal { 1 } else { 2 };
+        out.push(("wrong transition kind", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), invalid.clone()));
+        out.push(("short carrier", serialize_test_instructions(&[(noop, good[..POOL_V1_DELIVERY_CARRIER_BYTES - 1].to_vec()), pool_ix.clone()], 1), invalid.clone()));
+        out.push(("long carrier", serialize_test_instructions(&[(noop, [good.clone(), vec![0]].concat()), pool_ix.clone()], 1), invalid.clone()));
+        let mut p = good.clone();
+        p[..4].copy_from_slice(b"ASC9");
+        out.push(("wrong magic", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), invalid.clone()));
+        out.push(("current instruction is another program", serialize_test_instructions(&[(noop, good.clone()), ([9u8; 32], vec![1])], 1), invalid.clone()));
+        out.push(("truncated sysvar", good_test_sysvar(program_id, withdrawal)[..3].to_vec(), PoolV1ProgramError::InvalidInstructionsSysvar.into()));
+        out
+    }
+
+    /// Run the terminal handler on every tampered sysvar: each must fail with the expected error, before the
+    /// verifier and before any CPI, and leave every account byte-for-byte unchanged.
+    fn assert_delivery_tampering_rejected<R: PoolCpiRuntimeV1>(
+        program_id: &Pubkey,
+        accounts: &mut Vec<TestAccount>,
+        instruction: &[u8],
+        withdrawal: bool,
+        runtime: &mut R,
+    ) {
+        let sysvar_index = accounts.len() - 1;
+        let original = accounts[sysvar_index].data.clone();
+        let before: Vec<_> = accounts.iter().map(|a| (a.owner, a.lamports, a.data.clone())).collect();
+        for (name, data, expected) in tampered_delivery_sysvars(program_id, withdrawal) {
+            accounts[sysvar_index].data = data;
+            let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+            let outcome = process_pair_forest_terminal_with_verifier_v1(
+                program_id, &infos, instruction, 1, &Rent::default(), runtime,
+                |_, _, _, _, _, _, _, _, _, _, _| panic!("{name}: reached the verifier"),
+                |_| panic!("{name}: wrote return data"),
+            );
+            drop(infos);
+            assert_eq!(outcome, Err(expected), "{name}");
+            accounts[sysvar_index].data = original.clone();
+            assert_eq!(
+                before,
+                accounts.iter().map(|a| (a.owner, a.lamports, a.data.clone())).collect::<Vec<_>>(),
+                "{name}: account bytes changed"
+            );
+        }
+        // Wrong key, writable, signer or missing sysvar account.
+        for variant in 0..4 {
+            let mut changed = accounts.clone();
+            match variant {
+                0 => changed[sysvar_index].key = Pubkey::new_unique(),
+                1 => changed[sysvar_index].writable = true,
+                2 => changed[sysvar_index].signer = true,
+                _ => {
+                    changed.pop();
+                }
+            }
+            let infos: Vec<_> = changed.iter_mut().map(TestAccount::info).collect();
+            let outcome = process_pair_forest_terminal_with_verifier_v1(
+                program_id, &infos, instruction, 1, &Rent::default(), runtime,
+                |_, _, _, _, _, _, _, _, _, _, _| panic!("sysvar variant {variant} reached the verifier"),
+                |_| panic!("wrote return data"),
+            );
+            let expected: ProgramError = if variant == 3 { ProgramError::NotEnoughAccountKeys } else { PoolV1ProgramError::InvalidInstructionsSysvar.into() };
+            assert_eq!(outcome, Err(expected), "sysvar variant {variant}");
+        }
+    }
+
+    #[test]
+    fn delivery_carrier_digest_binding_for_both_transitions() {
+        let program_id = Pubkey::new_unique();
+        // Transfer: full handler over the system-marker fixture.
+        {
+            let (mut accounts, instruction, result) = system_marker_terminal_transfer_fixture(program_id);
+            assert_delivery_tampering_rejected(&program_id, &mut accounts, &instruction, false, &mut NoCpi);
+            // The correct carrier is accepted up to and including the verifier call.
+            let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+            let mut reached = false;
+            let _ = process_pair_forest_terminal_with_verifier_v1(
+                &program_id, &infos, &instruction, 1, &Rent::default(), &mut MarkerSystemCpi { pool_program: program_id, calls: 0 },
+                |_, _, _, _, _, _, _, _, _, _, _| { reached = true; Ok(AuthenticatedPairForestResultV1::for_test(result)) },
+                |_| {},
+            );
+            assert!(reached, "the correct carrier must reach the verifier");
+        }
+        // Withdrawal: pure checker plus the full-handler cases in the custody test.
+        let digest = test_delivery_digest(true);
+        let data = good_test_sysvar(&program_id, true);
+        assert_eq!(check_delivery_carrier_bytes_v1(&data, &program_id.to_bytes(), true, &digest), Ok(()));
+        for (name, data, expected) in tampered_delivery_sysvars(&program_id, true) {
+            assert_eq!(check_delivery_carrier_bytes_v1(&data, &program_id.to_bytes(), true, &digest), Err(expected), "{name}");
+        }
+        // A digest that differs in one bit never matches.
+        let mut other = digest;
+        other[0] ^= 1;
+        assert_eq!(
+            check_delivery_carrier_bytes_v1(&data, &program_id.to_bytes(), true, &other),
+            Err(PoolV1ProgramError::DeliveryDigestMismatch.into())
+        );
+        // The transfer digest is over recipient then change ciphertext; the withdrawal digest over change only.
+        assert_ne!(test_delivery_digest(true), test_delivery_digest(false));
+        assert_eq!(
+            aspis_statement::pool_v1::POOL_V1_DELIVERY_CARRIER_PROGRAM,
+            solana_program::pubkey!("noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV").to_bytes()
+        );
+    }
+
+    fn append_test_verifier_checkpoint(accounts: &mut Vec<TestAccount>, program_id: &Pubkey, withdrawal: bool) {
         if cfg!(feature = "r1-split-checkpoint") {
             // These fixtures have one history page and retain the V7 indices.
             accounts.push(TestAccount {
@@ -4773,6 +5862,7 @@ mod tests {
                 executable: false,
             });
         }
+        accounts.push(test_sysvar_account(good_test_sysvar(program_id, withdrawal)));
     }
 
     fn terminal_base_accounts(
@@ -4930,6 +6020,9 @@ mod tests {
             pool_program: program_id.to_bytes(),
             public: PoolV1PairForestTerminalPaymentV1::PrivateTransfer(
                 PoolV1PrivateTransferPublicV1 {
+                    fee_amount: 0,
+                    fee_payout_token_account: [0; 32],
+                    delivery_digest: test_delivery_digest(false),
                     pool: master_key.to_bytes(),
                     deployment_domain: master_state.identity.deployment_domain,
                     anchor_sequence: 0,
@@ -4973,7 +6066,7 @@ mod tests {
         accounts[4].owner = system_program::id();
         accounts[4].lamports = 0;
         accounts[4].data.clear();
-        append_test_verifier_checkpoint(&mut accounts);
+        append_test_verifier_checkpoint(&mut accounts, &program_id, false);
         (
             accounts,
             terminal_instruction(&program_id, &request, &lane_key, 0),
@@ -5044,31 +6137,47 @@ mod tests {
                     false,
                 );
                 let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
-                let layout =
-                    plan_pair_forest_spend_layout_v1(&program_id, &infos, &lane, withdrawal, hints)
-                        .unwrap();
+                let layout = plan_pair_forest_spend_layout_v1(
+                    &program_id,
+                    &infos,
+                    &lane,
+                    withdrawal,
+                    false,
+                    false,
+                    hints,
+                )
+                .unwrap();
                 assert_eq!(layout.verifier_index, 9 + shift);
                 assert_eq!(layout.proof_index, 10 + shift);
                 assert_eq!(layout.token_start, token_start);
                 assert_eq!(layout.verifier_checkpoint_index, checkpoint_index);
                 assert_eq!(
                     infos.len(),
-                    legacy_count + usize::from(checkpoint_index.is_some())
+                    legacy_count + usize::from(checkpoint_index.is_some()) + 1
                 );
+                assert_eq!(layout.delivery_sysvar_index, infos.len() - 1);
                 assert!(plan_pair_forest_spend_layout_v1(
                     &program_id,
                     &infos[..infos.len() - 1],
                     &lane,
                     withdrawal,
+                    false,
+                    false,
                     hints,
                 )
                 .is_err());
                 let mut extra = infos.clone();
                 extra.push(infos[0].clone());
-                assert!(
-                    plan_pair_forest_spend_layout_v1(&program_id, &extra, &lane, withdrawal, hints)
-                        .is_err()
-                );
+                assert!(plan_pair_forest_spend_layout_v1(
+                    &program_id,
+                    &extra,
+                    &lane,
+                    withdrawal,
+                    false,
+                    false,
+                    hints,
+                )
+                .is_err());
                 if let Some(index) = checkpoint_index {
                     // The checkpoint cannot alias any preceding top-level account,
                     // including the existing Pool checkpoint and custody accounts.
@@ -5080,6 +6189,8 @@ mod tests {
                             &aliased,
                             &lane,
                             withdrawal,
+                            false,
+                            false,
                             hints,
                         )
                         .is_err());
@@ -5169,6 +6280,17 @@ mod tests {
         program_id: Pubkey,
         mint: Pubkey,
     ) -> (Vec<TestAccount>, Vec<u8>, u8, Digest) {
+        genesis_deposit_fixture_with(program_id, mint, 0, 7, 100)
+    }
+
+    /// As `genesis_deposit_fixture` with the mint's decimals, the deposit's statement value and the source balance (base units).
+    fn genesis_deposit_fixture_with(
+        program_id: Pubkey,
+        mint: Pubkey,
+        decimals: u8,
+        value: u32,
+        source_balance: u64,
+    ) -> (Vec<TestAccount>, Vec<u8>, u8, Digest) {
         let initialization = forest_initialization(mint);
         let mut initialized = initialization_accounts(program_id, mint);
         let initialize_instruction =
@@ -5186,7 +6308,7 @@ mod tests {
         }
         let request = DepositRequestV1 {
             owner_key: digest(700),
-            amount: 7,
+            amount: value,
             salt: digest(900),
             encrypted_note_payload: b"forest-note",
         };
@@ -5218,12 +6340,12 @@ mod tests {
                 writable: true,
                 executable: false,
             },
-            initialized[9].clone(),
+            { let mut m = initialized[9].clone(); m.data[44] = decimals; m },
             TestAccount {
                 key: source,
                 owner: LEGACY_SPL_TOKEN_PROGRAM_ID,
                 lamports: 1,
-                data: initialized_token_data(mint, source_authority, 100),
+                data: initialized_token_data(mint, source_authority, source_balance),
                 signer: false,
                 writable: true,
                 executable: false,
@@ -5804,6 +6926,323 @@ mod tests {
             &account.info()
         )
         .is_ok());
+    }
+
+    /// Value unit, initialisation: a mint whose unit would overflow u64 at VALUE_LIMIT - 1 is refused (above 13).
+    #[test]
+    fn value_unit_initialisation_rejects_decimals_that_overflow() {
+        for (decimals, ok) in [(0u8, true), (3, true), (6, true), (9, true), (13, true), (14, false), (16, false), (17, false), (18, false), (19, false), (255, false)] {
+            let program_id = Pubkey::new_unique();
+            let mint = Pubkey::new_unique();
+            let initialization = forest_initialization(mint);
+            let mut initialized = initialization_accounts(program_id, mint);
+            initialized[9].data[44] = decimals;
+            let instruction = encode_pair_forest_initialize_instruction_v1(&initialization).unwrap();
+            let infos: Vec<_> = initialized.iter_mut().map(TestAccount::info).collect();
+            let outcome = process_pair_forest_initialize_with_runtime_v1(&program_id, &infos, &instruction, &Rent::default(), &mut NoCpi);
+            if ok {
+                outcome.unwrap();
+            } else {
+                assert!(outcome.is_err(), "decimals {decimals}");
+            }
+        }
+    }
+
+    /// Value unit (stage 8), deposit: the vault gains and the source loses exactly value x unit, at 6 and 9 decimals,
+    /// for value 7 and the boundary value VALUE_LIMIT - 1 (2^30 - 1 units).
+    #[test]
+    fn value_unit_deposit_moves_exactly_value_times_unit() {
+        for (decimals, unit) in [(0u8, 1u64), (3, 1), (4, 10), (6, 1_000), (9, 1_000_000), (13, 10_000_000_000)] {
+            for value in [7u32, VALUE_LIMIT - 1] {
+                let program_id = Pubkey::new_unique();
+                let mint = Pubkey::new_unique();
+                let base = u64::from(value) * unit;
+                let funds = base + 5;
+                let (mut accounts, instruction, _, _) =
+                    genesis_deposit_fixture_with(program_id, mint, decimals, value, funds);
+                let mut runtime = DepositCpi { apply_exact_delta: true, calls: 0 };
+                let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+                process_pair_forest_deposit_with_runtime_v1(&program_id, &infos, &instruction, &Rent::default(), &mut runtime).unwrap();
+                drop(infos);
+                assert_eq!(runtime.calls, 1);
+                assert_eq!(u64::from_le_bytes(accounts[4].data[64..72].try_into().unwrap()), 5, "decimals {decimals} value {value}");
+                assert_eq!(u64::from_le_bytes(accounts[6].data[64..72].try_into().unwrap()), base, "decimals {decimals} value {value}");
+            }
+        }
+        // One base unit short of value x unit is InsufficientDepositFunds: 7 units at 9 decimals are 7,000,000
+        // lamports, and a source holding 6,999,999 cannot deposit them.
+        let program_id = Pubkey::new_unique();
+        let mint = Pubkey::new_unique();
+        let (mut accounts, instruction, _, _) =
+            genesis_deposit_fixture_with(program_id, mint, 9, 7, 6_999_999);
+        let mut runtime = DepositCpi { apply_exact_delta: true, calls: 0 };
+        let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+        assert_eq!(
+            process_pair_forest_deposit_with_runtime_v1(&program_id, &infos, &instruction, &Rent::default(), &mut runtime),
+            Err(PoolV1ProgramError::InsufficientDepositFunds.into())
+        );
+        assert_eq!(runtime.calls, 0);
+    }
+
+    /// Native SOL deposits: wrapped-SOL source and vault at 9 decimals (unit 10^6 lamports), value VALUE_LIMIT - 1 and
+    /// 7. Deposit, then an outside donation plus SyncNative raises the vault's lamports and token amount between
+    /// Wrapped SOL (is_native) is refused on SPL deposit; native SOL uses the Pool-owned lamport vault.
+    #[test]
+    fn wrapped_sol_vault_deposit_is_refused() {
+        let program_id = Pubkey::new_unique();
+        let mint = Pubkey::new_unique();
+        let (mut accounts, instruction, _, _) =
+            genesis_deposit_fixture_with(program_id, mint, 9, 7, 100_000_000);
+        accounts[6].data[109..113].copy_from_slice(&1u32.to_le_bytes());
+        accounts[6].data[113..121].copy_from_slice(&NATIVE_RESERVE.to_le_bytes());
+        let mut runtime = DepositCpi { apply_exact_delta: true, calls: 0 };
+        let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+        let err = process_pair_forest_deposit_with_runtime_v1(
+            &program_id,
+            &infos,
+            &instruction,
+            &Rent::default(),
+            &mut runtime,
+        )
+        .unwrap_err();
+        assert_eq!(err, PoolV1ProgramError::UnsupportedTokenConfiguration.into());
+        assert_eq!(runtime.calls, 0);
+    }
+
+    /// Wrapped SOL (is_native) is refused on SPL init; non-native SPL vault must start at 0.
+    #[test]
+    fn wrapped_sol_vault_initialisation_is_refused() {
+        for (native, amount, close_authority, ok) in [
+            (true, 0u64, false, false),
+            (true, 1_234_567, false, false),
+            (false, 0, false, true),
+            (false, 1, false, false),
+            (true, 1_234_567, true, false),
+        ] {
+            let program_id = Pubkey::new_unique();
+            let mint = Pubkey::new_unique();
+            let initialization = forest_initialization(mint);
+            let mut initialized = initialization_accounts(program_id, mint);
+            initialized[9].data[44] = 9;
+            let vault = &mut initialized[10];
+            vault.data[64..72].copy_from_slice(&amount.to_le_bytes());
+            if native {
+                vault.data[109..113].copy_from_slice(&1u32.to_le_bytes());
+                vault.data[113..121].copy_from_slice(&NATIVE_RESERVE.to_le_bytes());
+                vault.lamports = NATIVE_RESERVE + amount;
+            }
+            if close_authority {
+                vault.data[129..133].copy_from_slice(&1u32.to_le_bytes());
+                vault.data[133] = 7;
+            }
+            let instruction = encode_pair_forest_initialize_instruction_v1(&initialization).unwrap();
+            let infos: Vec<_> = initialized.iter_mut().map(TestAccount::info).collect();
+            let outcome = process_pair_forest_initialize_with_runtime_v1(&program_id, &infos, &instruction, &Rent::default(), &mut NoCpi);
+            if ok {
+                outcome.unwrap();
+            } else {
+                assert_eq!(outcome, Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into()), "native {native} amount {amount}");
+            }
+        }
+    }
+
+    fn native_forest_initialization() -> PoolInitializationV1 {
+        let mut init = forest_initialization(NATIVE_SOL_ASSET_MINT);
+        init.token_program = crate::vault::NATIVE_SOL_TOKEN_PROGRAM_ID.to_bytes();
+        init
+    }
+
+    fn native_initialization_accounts(
+        program_id: Pubkey,
+        prefund_vault_lamports: u64,
+    ) -> Vec<TestAccount> {
+        let master = pool_v1_pair_forest_master_address(&program_id, &NATIVE_SOL_ASSET_MINT).0;
+        let vault = crate::vault::pool_v1_native_vault_address(&program_id, &master).0;
+        let mut accounts = vec![TestAccount::new(master, system_program::id(), false, true, 0, Vec::new())];
+        for lane_id in 0..POOL_V1_PAIR_FOREST_LANE_COUNT as u8 {
+            let lane = pool_v1_pair_forest_lane_address(&program_id, &master, lane_id).unwrap().0;
+            accounts.push(TestAccount::new(lane, system_program::id(), false, true, 0, Vec::new()));
+        }
+        accounts.push(TestAccount::new(
+            vault,
+            system_program::id(),
+            false,
+            true,
+            prefund_vault_lamports,
+            Vec::new(),
+        ));
+        accounts.push(TestAccount::new(
+            Pubkey::new_unique(),
+            system_program::id(),
+            true,
+            true,
+            10_000_000_000,
+            Vec::new(),
+        ));
+        accounts.push(TestAccount::executable(system_program::id()));
+        accounts
+    }
+
+    /// Native SOL init: fresh init creates a 0-byte Pool-owned vault at rent_min; a prefunded
+    /// donation is preserved on top of rent_min; a pre-created vault below rent_min is refused.
+    #[test]
+    fn native_sol_pool_initialize_preserves_rent_minimum_and_prefunded_donation() {
+        let rent = Rent::default();
+        let rent_min = rent.minimum_balance(0);
+        let init = native_forest_initialization();
+        let instruction = encode_pair_forest_initialize_instruction_v1(&init).unwrap();
+
+        for (prefund, expected_vault_lamports) in [
+            (0u64, rent_min),
+            (rent_min + 1_234_567, rent_min + 1_234_567),
+            (100, rent_min),
+        ] {
+            let program_id = Pubkey::new_unique();
+            let mut accounts = native_initialization_accounts(program_id, prefund);
+            let mut runtime = MarkerSystemCpi { pool_program: program_id, calls: 0 };
+            let (vault_owner, vault_data) = {
+                let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+                process_pair_forest_initialize_with_runtime_v1(
+                    &program_id,
+                    &infos,
+                    &instruction,
+                    &rent,
+                    &mut runtime,
+                )
+                .unwrap();
+                let owner = *infos[FOREST_NATIVE_INIT_VAULT_ACCOUNT_INDEX].owner;
+                let data = infos[FOREST_NATIVE_INIT_VAULT_ACCOUNT_INDEX]
+                    .try_borrow_data()
+                    .unwrap()
+                    .to_vec();
+                (owner, data)
+            };
+            assert_eq!(vault_owner, program_id);
+            assert!(vault_data.is_empty());
+            assert_eq!(
+                accounts[FOREST_NATIVE_INIT_VAULT_ACCOUNT_INDEX].lamports,
+                expected_vault_lamports
+            );
+        }
+
+        // Pre-created Pool-owned vault below rent_min is refused.
+        let program_id = Pubkey::new_unique();
+        let mut accounts = native_initialization_accounts(program_id, rent_min - 1);
+        accounts[FOREST_NATIVE_INIT_VAULT_ACCOUNT_INDEX].owner = program_id;
+        let mut runtime = MarkerSystemCpi { pool_program: program_id, calls: 0 };
+        let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+        let err = process_pair_forest_initialize_with_runtime_v1(
+            &program_id,
+            &infos,
+            &instruction,
+            &rent,
+            &mut runtime,
+        )
+        .unwrap_err();
+        assert_eq!(err, PoolV1ProgramError::InsufficientVaultFunds.into());
+    }
+
+    /// Native SOL deposit: regular value (7) and max value (VALUE_LIMIT - 1), genesis page
+    /// creation (source also pays page rent), outside lamport donations between deposits, and
+    /// same-page deposit.
+    #[test]
+    fn native_sol_deposit_at_regular_and_max_value_with_donations() {
+        let rent = Rent::default();
+        let rent_min = rent.minimum_balance(0);
+        let page_rent = rent.minimum_balance(POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES);
+
+        for value in [7u32, VALUE_LIMIT - 1] {
+            let program_id = Pubkey::new_unique();
+            let (master_key, mut master_state) = master(program_id, NATIVE_SOL_ASSET_MINT);
+            master_state.identity.asset_mint = NATIVE_SOL_ASSET_MINT.to_bytes();
+            master_state.identity.token_program = crate::vault::NATIVE_SOL_TOKEN_PROGRAM_ID.to_bytes();
+            let master_bytes = encode_pool_v1_pair_forest_master_v1(&master_state).unwrap().to_vec();
+
+            let owner_key = digest(11);
+            let salt = digest(12);
+            let commitment = pool_v1_note_commitment(&owner_key, value, master_state.identity.asset_id, &salt);
+            let lane_id = pool_v1_pair_forest_deposit_lane_v1(&commitment).unwrap();
+            let lane_key = pool_v1_pair_forest_lane_address(&program_id, &master_key, lane_id).unwrap().0;
+            let lane = canonical_genesis_lane(&program_id, &master_key, lane_id);
+            let lane_bytes = encode_pool_v1_pair_forest_lane_state_v1(&lane, &POOL_V1_PAIR_EMPTY_ROOTS).unwrap().to_vec();
+            let page_key = pool_v1_root_page_address(&program_id, &lane_key, 0).0;
+            let vault_key = crate::vault::pool_v1_native_vault_address(&program_id, &master_key).0;
+
+            let lamports = u64::from(value) * 1_000_000;
+            let initial_source = page_rent + 2 * lamports + 5;
+            let mut accounts = vec![
+                TestAccount::new(master_key, program_id, false, false, 1, master_bytes),
+                TestAccount::new(lane_key, program_id, false, true, 1, lane_bytes),
+                TestAccount::new(page_key, system_program::id(), false, true, 0, Vec::new()),
+                TestAccount::new(Pubkey::new_unique(), system_program::id(), true, true, initial_source, Vec::new()),
+                TestAccount::new(vault_key, program_id, false, true, rent_min, Vec::new()),
+                TestAccount::executable(system_program::id()),
+            ];
+            let payload = [0xA5u8; 64];
+            let instruction = encode_pair_forest_deposit_instruction_v1(&DepositRequestV1 {
+                owner_key,
+                amount: value,
+                salt,
+                encrypted_note_payload: &payload,
+            })
+            .unwrap();
+            let mut runtime = MarkerSystemCpi { pool_program: program_id, calls: 0 };
+
+            // 1. Genesis deposit with System-owned empty page: source pays page rent and deposits `lamports`.
+            let (created_page_owner, created_page_data) = {
+                let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+                process_pair_forest_deposit_with_runtime_v1(
+                    &program_id,
+                    &infos,
+                    &instruction,
+                    &rent,
+                    &mut runtime,
+                )
+                .unwrap();
+                let owner = *infos[2].owner;
+                let data = infos[2].try_borrow_data().unwrap().to_vec();
+                (owner, data)
+            };
+            accounts[2].owner = created_page_owner;
+            accounts[2].data = created_page_data;
+            assert_eq!(accounts[3].lamports, lamports + 5);
+            assert_eq!(accounts[4].lamports, rent_min + lamports);
+
+            // 2. Outside lamport donation directly to vault PDA.
+            let donation = 3_000_017u64;
+            accounts[4].lamports += donation;
+
+            // 3. Same-page second deposit: moves `lamports` again, preserving rent_min + donation.
+            {
+                let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+                process_pair_forest_deposit_with_runtime_v1(
+                    &program_id,
+                    &infos,
+                    &instruction,
+                    &rent,
+                    &mut runtime,
+                )
+                .unwrap();
+            }
+            assert_eq!(accounts[3].lamports, 5);
+            assert_eq!(accounts[4].lamports, rent_min + 2 * lamports + donation);
+
+            // 4. Insufficient source funds rejected before any state change.
+            let err = {
+                let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+                process_pair_forest_deposit_with_runtime_v1(
+                    &program_id,
+                    &infos,
+                    &instruction,
+                    &rent,
+                    &mut runtime,
+                )
+                .unwrap_err()
+            };
+            assert_eq!(err, PoolV1ProgramError::InsufficientDepositFunds.into());
+            assert_eq!(accounts[3].lamports, 5);
+            assert_eq!(accounts[4].lamports, rent_min + 2 * lamports + donation);
+        }
     }
 
     #[test]
@@ -6985,9 +8424,16 @@ mod tests {
             );
             assert_eq!(hints.next_page != 0, page_kind == 2);
             let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
-            assert!(
-                plan_pair_forest_spend_layout_v1(&program_id, &infos, &lane, false, hints).is_ok()
-            );
+            assert!(plan_pair_forest_spend_layout_v1(
+                &program_id,
+                &infos,
+                &lane,
+                false,
+                false,
+                false,
+                hints
+            )
+            .is_ok());
             let mut rejected = 0;
             for bump in 0..=255u8 {
                 if bump != hints.current_page {
@@ -6996,8 +8442,16 @@ mod tests {
                         ..hints
                     };
                     assert_eq!(
-                        plan_pair_forest_spend_layout_v1(&program_id, &infos, &lane, false, wrong)
-                            .err(),
+                        plan_pair_forest_spend_layout_v1(
+                            &program_id,
+                            &infos,
+                            &lane,
+                            false,
+                            false,
+                            false,
+                            wrong
+                        )
+                        .err(),
                         Some(PoolV1ProgramError::InvalidRootPageAddress.into())
                     );
                     rejected += 1;
@@ -7008,8 +8462,16 @@ mod tests {
                         ..hints
                     };
                     assert_eq!(
-                        plan_pair_forest_spend_layout_v1(&program_id, &infos, &lane, false, wrong)
-                            .err(),
+                        plan_pair_forest_spend_layout_v1(
+                            &program_id,
+                            &infos,
+                            &lane,
+                            false,
+                            false,
+                            false,
+                            wrong
+                        )
+                        .err(),
                         Some(PoolV1ProgramError::InvalidRootPageAddress.into())
                     );
                     rejected += 1;
@@ -7022,7 +8484,7 @@ mod tests {
                     ..hints
                 };
                 assert_eq!(
-                    plan_pair_forest_spend_layout_v1(&program_id, &infos, &lane, false, stray)
+                    plan_pair_forest_spend_layout_v1(&program_id, &infos, &lane, false, false, false, stray)
                         .err(),
                     Some(ProgramError::InvalidInstructionData)
                 );
@@ -7064,6 +8526,9 @@ mod tests {
             pool_program: program_id.to_bytes(),
             public: PoolV1PairForestTerminalPaymentV1::PrivateTransfer(
                 PoolV1PrivateTransferPublicV1 {
+                    fee_amount: 0,
+                    fee_payout_token_account: [0; 32],
+                    delivery_digest: test_delivery_digest(false),
                     pool: master_key.to_bytes(),
                     deployment_domain: master_state.identity.deployment_domain,
                     anchor_sequence: 0,
@@ -7206,7 +8671,7 @@ mod tests {
                 executable: false,
             },
         ];
-        append_test_verifier_checkpoint(&mut accounts);
+        append_test_verifier_checkpoint(&mut accounts, &program_id, false);
         let mut bad_requests = Vec::new();
         let mut wrong = request;
         wrong.pool_program[0] ^= 1;
@@ -7302,6 +8767,309 @@ mod tests {
 
     #[test]
     fn one_terminal_withdrawal_authenticates_loader_and_checks_custody_delta_before_writes() {
+        terminal_withdrawal_custody_body(0);
+    }
+
+    #[test]
+    fn value_unit_terminal_withdrawal_and_fee_at_6_decimals_unit_1000() {
+        terminal_withdrawal_custody_body(6);
+    }
+
+    #[test]
+    fn value_unit_terminal_withdrawal_and_fee_at_9_decimals_unit_10_pow_6() {
+        terminal_withdrawal_custody_body(9);
+    }
+
+    #[test]
+    fn value_unit_terminal_withdrawal_and_fee_at_3_and_13_decimals() {
+        terminal_withdrawal_custody_body(3);
+        terminal_withdrawal_custody_body(13);
+    }
+
+    /// Wrapped SOL (is_native) is refused on SPL withdrawal (both vault and destination).
+    #[test]
+    fn wrapped_sol_withdrawal_vault_and_destination_are_refused() {
+        let program_id = Pubkey::new_unique();
+        let mint = Pubkey::new_unique();
+        let (master_key, mut master_state) = master(program_id, mint);
+        master_state.identity.asset_mint = mint.to_bytes();
+        master_state.identity.token_program = LEGACY_SPL_TOKEN_PROGRAM_ID.to_bytes();
+        let destination = Pubkey::new_unique();
+        let vault_key = crate::vault::pool_v1_vault_token_account_address(&program_id, &master_key).0;
+        let authority_key = crate::vault::pool_v1_vault_authority_address(&program_id, &master_key).0;
+
+        for (vault_native, dest_native) in [(true, false), (false, true), (true, true)] {
+            let mut mint_data = initialized_mint_data();
+            mint_data[44] = 9;
+            let mut accounts = vec![
+                TestAccount::new(mint, LEGACY_SPL_TOKEN_PROGRAM_ID, false, false, 1, mint_data),
+                TestAccount::new(
+                    vault_key,
+                    LEGACY_SPL_TOKEN_PROGRAM_ID,
+                    false,
+                    true,
+                    NATIVE_RESERVE + 100_000_000,
+                    if vault_native {
+                        native_token_data(mint, authority_key, 100_000_000)
+                    } else {
+                        initialized_token_data(mint, authority_key, 100_000_000)
+                    },
+                ),
+                TestAccount::new(
+                    destination,
+                    LEGACY_SPL_TOKEN_PROGRAM_ID,
+                    false,
+                    true,
+                    NATIVE_RESERVE,
+                    if dest_native {
+                        native_token_data(mint, Pubkey::new_unique(), 0)
+                    } else {
+                        initialized_token_data(mint, Pubkey::new_unique(), 0)
+                    },
+                ),
+                TestAccount::new(authority_key, system_program::id(), false, false, 0, Vec::new()),
+                TestAccount::executable(LEGACY_SPL_TOKEN_PROGRAM_ID),
+            ];
+            let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+            let err = plan_legacy_withdrawal_transfer_from_identity_v1(
+                &program_id,
+                &master_key,
+                &master_state.identity,
+                &infos,
+                &destination,
+                1,
+                None,
+            )
+            .unwrap_err();
+            assert_eq!(err, PoolV1ProgramError::UnsupportedTokenConfiguration.into());
+        }
+    }
+
+    /// Native SOL terminal withdrawal at regular and max value (VALUE_LIMIT - 1), fee payout
+    /// (standalone and combined with withdrawal), outside lamport donations, rent-minimum
+    /// preservation, and refusal of attempts to drain below rent_min.
+    #[test]
+    fn native_sol_terminal_withdrawal_fee_donations_and_rent_floor() {
+        let rent = Rent::default();
+        let rent_min = rent.minimum_balance(0);
+        let unit: u64 = 1_000_000;
+
+        let run_case = |withdrawal_amount: Option<u32>,
+                        fee_amount: u32,
+                        vault_lamports: u64,
+                        dest_lamports: u64,
+                        payout_lamports: u64|
+         -> Result<(u64, u64, u64), ProgramError> {
+            let program_id = Pubkey::new_unique();
+            let (master_key, mut master_state) = master(program_id, NATIVE_SOL_ASSET_MINT);
+            master_state.identity.asset_mint = NATIVE_SOL_ASSET_MINT.to_bytes();
+            master_state.identity.token_program = crate::vault::NATIVE_SOL_TOKEN_PROGRAM_ID.to_bytes();
+            master_state.has_checkpoint = true;
+            master_state.next_checkpoint_sequence = 1;
+            let nullifier = digest(2);
+            let lane_id = aspis_statement::pool_v1::pool_v1_pair_forest_output_lane_v1(&nullifier).unwrap();
+            let lane_key = pool_v1_pair_forest_lane_address(&program_id, &master_key, lane_id).unwrap().0;
+            let lane = canonical_genesis_lane(&program_id, &master_key, lane_id);
+            let (next_tree, _) = lane
+                .tree
+                .append_one_with_empty_roots(digest(9_100), &POOL_V1_PAIR_EMPTY_ROOTS)
+                .unwrap();
+            let checkpoint = PoolV1PairForestCheckpointV1 {
+                bump: pool_v1_pair_forest_checkpoint_address(&program_id, &master_key, 0).1,
+                master: master_key.to_bytes(),
+                deployment_domain: master_state.identity.deployment_domain,
+                checkpoint_sequence: 0,
+                global_root: digest(7_100),
+                lane_sequences: [0; 8],
+            };
+            let checkpoint_key = pool_v1_pair_forest_checkpoint_address(&program_id, &master_key, 0).0;
+            let destination = Pubkey::new_unique();
+            let payout = Pubkey::new_unique();
+            let is_withdrawal = withdrawal_amount.is_some();
+            let request = PoolV1PairForestTerminalRequestV1 {
+                verifier_profile: [41; 32],
+                verifier_release: [42; 32],
+                pool_program: program_id.to_bytes(),
+                public: match withdrawal_amount {
+                    Some(amount) => PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                        fee_amount,
+                        fee_payout_token_account: if fee_amount > 0 { payout.to_bytes() } else { [0; 32] },
+                        delivery_digest: test_delivery_digest(true),
+                        pool: master_key.to_bytes(),
+                        deployment_domain: master_state.identity.deployment_domain,
+                        anchor_sequence: 0,
+                        anchor_root: checkpoint.global_root,
+                        nullifier,
+                        asset_id: master_state.identity.asset_id,
+                        amount,
+                        destination_token_account: destination.to_bytes(),
+                        change_commitment: digest(300),
+                    }),
+                    None => PoolV1PairForestTerminalPaymentV1::PrivateTransfer(
+                        aspis_statement::pool_v1::PoolV1PrivateTransferPublicV1 {
+                            fee_amount,
+                            fee_payout_token_account: if fee_amount > 0 { payout.to_bytes() } else { [0; 32] },
+                            delivery_digest: test_delivery_digest(false),
+                            pool: master_key.to_bytes(),
+                            deployment_domain: master_state.identity.deployment_domain,
+                            anchor_sequence: 0,
+                            anchor_root: checkpoint.global_root,
+                            nullifier,
+                            asset_id: master_state.identity.asset_id,
+                            recipient_commitment: digest(301),
+                            change_commitment: digest(300),
+                        },
+                    ),
+                },
+            };
+            let result = PoolV1PairForestTerminalResultV1 {
+                transition_kind: if is_withdrawal {
+                    PoolV1TransitionKind::Withdrawal
+                } else {
+                    PoolV1TransitionKind::PrivateTransfer
+                },
+                master_account: master_key.to_bytes(),
+                selected_lane_account: lane_key.to_bytes(),
+                output_lane: lane_id,
+                nullifier,
+                verified_afterstate: PoolV1PairVerifiedAfterstateV1 {
+                    next_pair_index: next_tree.next_leaf_index,
+                    next_root: next_tree.root,
+                    next_frontier: next_tree.frontier,
+                },
+            };
+            let result_bytes = encode_pool_v1_pair_forest_terminal_result_v1(&result).unwrap();
+            let page_key = pool_v1_root_page_address(&program_id, &lane_key, 0).0;
+            let marker_key = crate::pool_v1_pair_forest_nullifier_marker_address(
+                &program_id,
+                &master_key,
+                &encode_digest_canonical(&nullifier),
+            )
+            .unwrap()
+            .0;
+            let registry_program = Pubkey::new_from_array(master_state.verifier_policy.registry_program);
+            let registry_key = crate::registry::pool_v1_verifier_registry_address(&registry_program, &master_key).0;
+            let entry_key = crate::registry::pool_v1_verifier_entry_address(
+                &registry_program,
+                &master_key,
+                &request.verifier_profile,
+                &request.verifier_release,
+            )
+            .0;
+            let vault_key = crate::vault::pool_v1_native_vault_address(&program_id, &master_key).0;
+            let mut accounts = vec![
+                TestAccount::new(master_key, program_id, false, false, 1, encode_pool_v1_pair_forest_master_v1(&master_state).unwrap().to_vec()),
+                TestAccount::new(checkpoint_key, program_id, false, false, 1, encode_pool_v1_pair_forest_checkpoint_v1(&checkpoint).unwrap().to_vec()),
+                TestAccount::new(lane_key, program_id, false, true, 1, encode_pool_v1_pair_forest_lane_state_v1(&lane, &POOL_V1_PAIR_EMPTY_ROOTS).unwrap().to_vec()),
+                TestAccount::new(page_key, program_id, false, true, 1, vec![0u8; POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES]),
+                TestAccount::new(marker_key, program_id, false, true, rent.minimum_balance(aspis_statement::pool_v1::POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES), vec![0u8; aspis_statement::pool_v1::POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES]),
+                TestAccount::new(Pubkey::new_unique(), system_program::id(), true, true, 10_000_000, Vec::new()),
+                TestAccount::executable(system_program::id()),
+                TestAccount::new(registry_key, registry_program, false, false, 1, Vec::new()),
+                TestAccount::new(entry_key, registry_program, false, false, 1, Vec::new()),
+                TestAccount::executable(Pubkey::new_unique()),
+                TestAccount::new(Pubkey::new_unique(), Pubkey::new_unique(), false, false, 1, Vec::new()),
+            ];
+            let vault_idx = accounts.len();
+            if is_withdrawal || fee_amount > 0 {
+                accounts.push(TestAccount::new(vault_key, program_id, false, true, vault_lamports, Vec::new()));
+            }
+            let dest_idx = accounts.len();
+            if is_withdrawal {
+                accounts.push(TestAccount::new(destination, system_program::id(), false, true, dest_lamports, Vec::new()));
+            }
+            let payout_idx = accounts.len();
+            if fee_amount > 0 {
+                accounts.push(TestAccount::new(payout, system_program::id(), false, true, payout_lamports, Vec::new()));
+            }
+            let _ = result_bytes;
+            append_test_verifier_checkpoint(&mut accounts, &program_id, is_withdrawal);
+
+            let hints = pool_v1_pair_forest_native_terminal_bump_hints_v1(
+                &program_id,
+                &master_key,
+                &lane_key,
+                0,
+                is_withdrawal || fee_amount > 0,
+            );
+            let data = encode_pair_forest_terminal_instruction_data_v1(
+                &encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap(),
+                hints,
+            );
+            let mut runtime = NoCpi;
+            let mut return_data = Vec::new();
+            let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+            process_pair_forest_terminal_with_verifier_v1(
+                &program_id,
+                &infos,
+                &data,
+                10,
+                &rent,
+                &mut runtime,
+                |_p, _m, _c, _l, _pol, _reg, _v, _pr, _vc, _req, _slot| {
+                    Ok(AuthenticatedPairForestResultV1::for_test(result))
+                },
+                |bytes| return_data = bytes.to_vec(),
+            )?;
+            let v_out = if is_withdrawal || fee_amount > 0 { accounts[vault_idx].lamports } else { vault_lamports };
+            let d_out = if is_withdrawal { accounts[dest_idx].lamports } else { dest_lamports };
+            let p_out = if fee_amount > 0 { accounts[payout_idx].lamports } else { payout_lamports };
+            Ok((v_out, d_out, p_out))
+        };
+
+        // 1. Max-value withdrawal + max-value fee + outside donation: exact lamport deltas, donation & rent_min preserved.
+        let max_v = VALUE_LIMIT - 1;
+        let max_lamports = u64::from(max_v) * unit;
+        let donation = 4_321_987u64;
+        let (v, d, p) = run_case(Some(max_v), max_v, rent_min + 2 * max_lamports + donation, 0, 0).unwrap();
+        assert_eq!(v, rent_min + donation);
+        assert_eq!(d, max_lamports);
+        assert_eq!(p, max_lamports);
+
+        // 2. Exact rent-minimum boundary: draining down to exactly rent_min succeeds.
+        let (v, d, _) = run_case(Some(25), 0, rent_min + 25 * unit, 0, 0).unwrap();
+        assert_eq!(v, rent_min);
+        assert_eq!(d, 25 * unit);
+
+        // 3. Transfer with fee payout only (2-account custody [vault, payout]) down to exact rent_min succeeds.
+        let (v, _, p) = run_case(None, 37, rent_min + 37 * unit, 0, 123).unwrap();
+        assert_eq!(v, rent_min);
+        assert_eq!(p, 123 + 37 * unit);
+
+        // 4. Attempt to drain 1 lamport below rent_min via withdrawal alone is refused.
+        assert_eq!(
+            run_case(Some(25), 0, rent_min + 25 * unit - 1, 0, 0).unwrap_err(),
+            PoolV1ProgramError::InsufficientVaultFunds.into()
+        );
+
+        // 5. Attempt to drain 1 lamport below rent_min via fee alone is refused.
+        assert_eq!(
+            run_case(None, 37, rent_min + 37 * unit - 1, 0, 0).unwrap_err(),
+            PoolV1ProgramError::InsufficientVaultFunds.into()
+        );
+
+        // 6. Attempt to drain 1 lamport below rent_min via withdrawal + fee combined (each alone fits!) is refused.
+        assert_eq!(
+            run_case(Some(25), 37, rent_min + (25 + 37) * unit - 1, 0, 0).unwrap_err(),
+            PoolV1ProgramError::InsufficientVaultFunds.into()
+        );
+    }
+
+    /// Value unit: the unit is `10^(decimals - 3)` above 3 decimals, else 1. The mint of the pool decides it;
+    /// every token delta below is value x unit, including the boundary fee VALUE_LIMIT - 1.
+    fn terminal_withdrawal_custody_body(decimals: u8) {
+        terminal_withdrawal_custody_body_with(decimals, false)
+    }
+
+    /// As `terminal_withdrawal_custody_body`; `native` makes the vault, the destination and the fee payout wrapped-SOL
+    /// token accounts (is_native = Some(rent reserve), lamports = reserve + amount) and, before the final withdrawal,
+    /// adds an outside donation to the vault (lamports plus SyncNative, i.e. both lamports and amount rise by the
+    /// same number). The Pool's deltas are on the token amount only; the donation stays in the vault.
+    fn terminal_withdrawal_custody_body_with(decimals: u8, native: bool) {
+        let unit: u64 = 10u64.pow(u32::from(decimals.saturating_sub(3)));
+        let token = |mint: Pubkey, authority: Pubkey, amount: u64| {
+            if native { native_token_data(mint, authority, amount) } else { initialized_token_data(mint, authority, amount) }
+        };
         let program_id = Pubkey::new_unique();
         let mint = Pubkey::new_unique();
         let (master_key, mut master_state) = master(program_id, mint);
@@ -7335,6 +9103,9 @@ mod tests {
             verifier_release: [42; 32],
             pool_program: program_id.to_bytes(),
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: test_delivery_digest(true),
                 pool: master_key.to_bytes(),
                 deployment_domain: master_state.identity.deployment_domain,
                 anchor_sequence: 0,
@@ -7381,7 +9152,7 @@ mod tests {
                 key: mint,
                 owner: LEGACY_SPL_TOKEN_PROGRAM_ID,
                 lamports: 1,
-                data: initialized_mint_data(),
+                data: { let mut d = initialized_mint_data(); d[44] = decimals; d },
                 signer: false,
                 writable: false,
                 executable: false,
@@ -7389,8 +9160,9 @@ mod tests {
             TestAccount {
                 key: crate::pool_v1_vault_token_account_address(&program_id, &master_key).0,
                 owner: LEGACY_SPL_TOKEN_PROGRAM_ID,
-                lamports: 1,
-                data: initialized_token_data(mint, authority, 100),
+                // native: rent reserve + amount + 123 unsynced lamports, which the Pool never reads
+                lamports: if native { NATIVE_RESERVE + 100 * unit + 123 } else { 1 },
+                data: token(mint, authority, 100 * unit),
                 signer: false,
                 writable: true,
                 executable: false,
@@ -7399,7 +9171,7 @@ mod tests {
                 key: destination,
                 owner: LEGACY_SPL_TOKEN_PROGRAM_ID,
                 lamports: 1,
-                data: initialized_token_data(mint, Pubkey::new_unique(), 10),
+                data: token(mint, Pubkey::new_unique(), 10 * unit),
                 signer: false,
                 writable: true,
                 executable: false,
@@ -7429,7 +9201,7 @@ mod tests {
         // authenticate that the program is itself owned by a supported loader,
         // and reject before either verifier execution or custody CPI.
         let token_program_index = accounts.len() - 1;
-        append_test_verifier_checkpoint(&mut accounts);
+        append_test_verifier_checkpoint(&mut accounts, &program_id, true);
         accounts[token_program_index].owner = native_loader::id();
         let invalid_loader_before = accounts
             .iter()
@@ -7491,6 +9263,49 @@ mod tests {
         }
         assert_eq!(vault_rejections, 510);
 
+        // Fee boundary uses the shared relation limit, before verifier or CPI.
+        // A funded vault permits the largest fee and both token deltas are exact.
+        // Stage 8: the fee VALUE_LIMIT itself can no longer be encoded (stage 7 rule; the statement crate rejects it), so only
+        // the largest legal fee is replayed here.
+        for fee in [VALUE_LIMIT - 1] {
+            let mut bounded_accounts = accounts.clone();
+            let payout = Pubkey::new_unique();
+            let mut bounded_request = request.clone();
+            if let PoolV1PairForestTerminalPaymentV1::Withdrawal(ref mut public) = bounded_request.public {
+                public.fee_amount = fee;
+                public.fee_payout_token_account = payout.to_bytes();
+            }
+            bounded_accounts[12].data[64..72].copy_from_slice(&((u64::from(VALUE_LIMIT) + 25) * unit).to_le_bytes());
+            bounded_accounts.insert(bounded_accounts.len() - 2, TestAccount {
+                key: payout, owner: LEGACY_SPL_TOKEN_PROGRAM_ID, lamports: 1,
+                data: token(mint, Pubkey::new_unique(), 0),
+                signer: false, writable: true, executable: false,
+            });
+            let bounded_instruction = terminal_instruction(&program_id, &bounded_request, &lane_key, 0);
+            let before = bounded_accounts.iter().map(|a| a.data.clone()).collect::<Vec<_>>();
+            let infos: Vec<_> = bounded_accounts.iter_mut().map(TestAccount::info).collect();
+            let mut cpi = WithdrawalCpi { fail: false, calls: 0 };
+            let outcome = process_pair_forest_terminal_with_verifier_v1(
+                &program_id, &infos, &bounded_instruction, 1, &Rent::default(), &mut cpi,
+                |_, _, _, _, _, _, _, _, _, _, _| {
+                    assert!(fee < VALUE_LIMIT, "out-of-range fee reached verifier");
+                    Ok(AuthenticatedPairForestResultV1::for_test(result))
+                }, |_| {},
+            );
+            drop(infos);
+            if fee == VALUE_LIMIT {
+                assert_eq!(outcome, Err(ProgramError::InvalidInstructionData));
+                assert_eq!(cpi.calls, 0);
+                assert_eq!(bounded_accounts.iter().map(|a| a.data.clone()).collect::<Vec<_>>(), before);
+            } else {
+                outcome.unwrap();
+                assert_eq!(cpi.calls, 2);
+                assert_eq!(u64::from_le_bytes(bounded_accounts[12].data[64..72].try_into().unwrap()), unit);
+                let payout_index = bounded_accounts.len() - 3;
+                assert_eq!(u64::from_le_bytes(bounded_accounts[payout_index].data[64..72].try_into().unwrap()), u64::from(fee) * unit);
+            }
+        }
+
         let before = accounts
             .iter()
             .map(|account| account.data.clone())
@@ -7518,6 +9333,21 @@ mod tests {
             before
         );
 
+        // The carrier of the same transaction must match the statement digest: no CPI, nothing paid.
+        {
+            let mut cpi = WithdrawalCpi { fail: false, calls: 0 };
+            assert_delivery_tampering_rejected(&program_id, &mut accounts, &instruction, true, &mut cpi);
+            assert_eq!(cpi.calls, 0);
+        }
+        // Native: between transactions anyone may send lamports to the vault and SyncNative it; the vault's token
+        // amount (and lamports) rise by the donation. The next withdrawal still debits exactly value x unit.
+        let donation: u64 = if native { 5 * unit + 17 } else { 0 };
+        if native {
+            let raised = u64::from_le_bytes(accounts[12].data[64..72].try_into().unwrap()) + donation;
+            accounts[12].data[64..72].copy_from_slice(&raised.to_le_bytes());
+            accounts[12].lamports += donation;
+        }
+        let vault_lamports_before = accounts[12].lamports;
         let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
         let mut success = WithdrawalCpi {
             fail: false,
@@ -7538,11 +9368,14 @@ mod tests {
         assert_eq!(success.calls, 1);
         assert_eq!(
             u64::from_le_bytes(accounts[12].data[64..72].try_into().unwrap()),
-            75
+            75 * unit + donation
         );
+        // the Pool wrote no lamports (the test CPI moves token amounts only; on chain the Token program moves lamports
+        // of native accounts together with the amount)
+        assert_eq!(accounts[12].lamports, vault_lamports_before);
         assert_eq!(
             u64::from_le_bytes(accounts[13].data[64..72].try_into().unwrap()),
-            35
+            35 * unit
         );
         assert!(accounts[4].data.iter().any(|byte| *byte != 0));
     }
@@ -8208,6 +10041,7 @@ mod x2f_write_stage_errors {
             verifier_index: 6,
             proof_index: 6,
             verifier_checkpoint_index: None,
+            delivery_sysvar_index: 0,
             token_start: 6,
         };
         let lane = genesis_lane_state(&Pubkey::new_from_array([70u8; 32]), 1, 254);

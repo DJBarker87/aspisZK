@@ -128,7 +128,7 @@ theorem rollover_whole_and_consistent30
     cells_at30 a images handlesA,returned,?_⟩
   intro carried cloneRow obs
   obtain ⟨obsLoad,obsSelect,obsPlan,obsSettle,obsCreate,exempt,obsWrite,lengths,emptyTable,balances,heightSdk,topSdk,
-    systemId,nativeId⟩ := obs
+    systemId,nativeId,notNative⟩ := obs
   have loadOk := load (g 0) (g 1) (r 0) (r 1) obsLoad
   have owner1 : (a 1).owner = pool := by simp [a,Accounts30]
   have owner2 : (a 2).owner = pool := by simp [a,Accounts30]
@@ -154,7 +154,7 @@ theorem rollover_whole_and_consistent30
     ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩
   have planOk := plan_relative30 pool token loader system nativeLoader vaultAuthority raw (bytes 0) (bytes 3)
     (bytes 2) (bytes 4) (bytes 5) vaultBump authorityBump base (fun i => g (TokenIndex30 i))
-    (fun i => r (TokenIndex30 i)) inputs fixed distinct tokenKey amount mintBinding tokenBinding masterBytes planObs
+    (fun i => r (TokenIndex30 i)) inputs fixed distinct tokenKey amount mintBinding tokenBinding masterBytes rent planObs
   have settleOk := settle_relative30 pool token loader system nativeLoader vaultAuthority raw distinct tokenKey fixed
     cells lamports base runtime (bytes 3) (bytes 4) (bytes 5)
     (by simpa [V,V30,Accounts13,Raw8R,Map8_30] using mctor) (by simpa [V,V30,Accounts13,Raw8R,Map8_30] using sctor)
@@ -171,10 +171,10 @@ theorem rollover_whole_and_consistent30
   have writeOk := write_rollover30 a inputs pageBump prefixBytes (g 1) (r 1) laneImage sequenceEq
     wLaneBorrow wLaneRead prefixOk wLane wPage
   have handlerOk := handler_rollover30 solana pool a OneData10 rent runtime runtime runtime inputs pageBump
-    (Plan14 token V) 8256#usize loadOk selectOk planOk prepareOk settleOk writeOk
+    (Plan14 token V) 8256#usize loadOk notNative selectOk planOk prepareOk settleOk writeOk
   have ours : SourceSites26 pool .rollover a OneData10 inputs .CreateOrAllocateSystemOwned pageBump
       (Plan14 token V) (Array.to_slice prefixBytes) :=
-    ⟨loadOk,1#u64,selectOk,planOk,prefixBytes,by rw [sequenceEq]; exact prefixOk,rfl⟩
+    ⟨loadOk,1#u64,selectOk,⟨rent,planOk⟩,prefixBytes,by rw [sequenceEq]; exact prefixOk,rfl⟩
   have sBorrow : solana_account_info.AccountInfo.try_borrow_data (a 5) = .ok (.Ok (g 5),r 5) := by
     rw [← v4']; simpa [TokenIndex30] using bs
   have sRead : core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 5) =

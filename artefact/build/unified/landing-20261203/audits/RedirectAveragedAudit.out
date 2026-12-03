@@ -1,0 +1,549 @@
+@ManySpend.RrFix.redirect_resistance_table_compiled_averaged_public : ∀ {I : Type} (Phi : HonestCall.Law I)
+  (sched : I → List ManySpend.Multi.CompiledPayment) (hnonempty : ∀ (i : I), 0 < (sched i).length)
+  (earlyGuard : List PVSim.Causal.Q4 → Bool) (traceGuard guard4 : PVSim.Causal.PublicChallenges7 → Bool)
+  (readyFn : ℕ → Fin 16 → Bool) (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
+  (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31) (optionEq : I1.StdOptionEqU32)
+  (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ)
+  (nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ)
+  (walletKeys :
+    PTOP.AspisPrivacyCertificate55fP.KeysProduct55 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+      PTOP.AspisPrivacyCertificate62.nonceKey63 mu 190 nu)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFix.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public)
+  (rest :
+    (xs : List ManySpend.RrFix.TypedPublic) →
+      ManySpend.MultiCampaign.Rest (ManySpend.RrFix.protOfSchedule earlyGuard traceGuard guard4 xs))
+  (b : HonestCall.Budget)
+  (camp :
+    List ManySpend.RrFix.TypedPublic →
+      HonestCall.Campaign AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request ManySpend.RrFix.RplWire✝
+        AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  1 ≤ b.work + b.submissions + b.calls →
+    b.work ≤ 2 ^ 100 →
+      b.submissions ≤ 2 ^ 100 →
+        b.calls ≤ 2 ^ 20 →
+          List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+            (∀ i ∈ List.map Prod.fst Phi.weights, (sched i).length ≤ 2 ^ 20) →
+              ∀
+                (hdistinct :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    Function.Injective fun j => (ManySpend.Multi.compiledRows (sched i) j).publicInput)
+                (hreturned :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length), I3.CompileReturn32 (sched i)[j].payment (sched i)[j].compiled)
+                (hwt :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length) (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+                      (sched i)[j].effects.allocateWeights material key = Bool.true)
+                (het :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length) (query : PVSim.Causal.Vector5 256),
+                      (sched i)[j].effects.allocateEvaluation query = Bool.true)
+                (hmu : ∀ i ∈ List.map Prod.fst Phi.weights, ∀ (j : Fin (sched i).length), (sched i)[j].effects.mu = mu)
+                (hnu : ∀ i ∈ List.map Prod.fst Phi.weights, ∀ (j : Fin (sched i).length), (sched i)[j].effects.nu = nu)
+                (hguards :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length),
+                      (sched i)[j].effects.earlyGuard = earlyGuard ∧
+                        ⋯.effects.traceGuard = traceGuard ∧ ⋯.effects.guard4 = guard4)
+                (hready :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length) (t : ℕ), (⋯.data t).available = readyFn t),
+                (∀ i ∈ List.map Prod.fst Phi.weights,
+                    AspisRREnv.InClass b (camp (ManySpend.RrFix.publicSchedule (sched i)))) →
+                  have dom :=
+                    ManySpend.RrFinalM2.tableUnionCarrier (List.map Prod.fst Phi.weights) fun i' =>
+                      if hi' : i' ∈ List.map Prod.fst Phi.weights then
+                        let rows :=
+                          ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+                            (fun p => ManySpend.RrFix.protOfSchedule earlyGuard traceGuard guard4 ↑p)
+                            (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) ⋯ (fun x x_1 => Bool.true)
+                            (fun x => Bool.true) (ManySpend.RrFix.pdOfCompiled sched hnonempty)
+                            (ManySpend.RrFix.witOfCompiled sched hnonempty)
+                            (ManySpend.RrFix.walOfCompiled sched hnonempty) i';
+                        have side' := ⋯;
+                        ⋯
+                      else ∅;
+                  have A := fun p c =>
+                    if h : ∃ j ∈ List.map Prod.fst Phi.weights, ManySpend.RrFix.pdOfCompiled sched hnonempty j = p then
+                      let j := h.choose;
+                      have hj := ⋯;
+                      ⋯
+                    else fun x => HonestCall.Program.done [];
+                  (ManySpend.RrFinalM2.tableLawExp Phi fun i =>
+                      if hi : i ∈ List.map Prod.fst Phi.weights then ⋯ else 0) ≤
+                    ↑(b.work + b.submissions + b.calls) / 2 ^ 101 + ManySpend.RrFinalM2.tableLawExp Phi fun i => ⋯
+'ManySpend.RrFix.redirect_resistance_table_compiled_averaged_public' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+@ManySpend.RrFix.redirect_resistance_table_compiled_averaged_public_of_dom : ∀ {I : Type} (Phi : HonestCall.Law I)
+  (sched : I → List ManySpend.Multi.CompiledPayment) (hnonempty : ∀ (i : I), 0 < (sched i).length)
+  (earlyGuard : List PVSim.Causal.Q4 → Bool) (traceGuard guard4 : PVSim.Causal.PublicChallenges7 → Bool)
+  (readyFn : ℕ → Fin 16 → Bool) (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
+  (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31) (optionEq : I1.StdOptionEqU32)
+  (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ)
+  (nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ)
+  (walletKeys :
+    PTOP.AspisPrivacyCertificate55fP.KeysProduct55 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+      PTOP.AspisPrivacyCertificate62.nonceKey63 mu 190 nu)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFix.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public)
+  (rest :
+    (xs : List ManySpend.RrFix.TypedPublic) →
+      ManySpend.MultiCampaign.Rest (ManySpend.RrFix.protOfSchedule earlyGuard traceGuard guard4 xs))
+  (b : HonestCall.Budget) (dom : Finset AspisV8R19.DuplexFrames.Bytes)
+  (camp :
+    List ManySpend.RrFix.TypedPublic →
+      HonestCall.Campaign AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request ManySpend.RrFix.RplWire✝
+        AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  1 ≤ b.work + b.submissions + b.calls →
+    b.work ≤ 2 ^ 100 →
+      b.submissions ≤ 2 ^ 100 →
+        b.calls ≤ 2 ^ 20 →
+          List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+            (∀ i ∈ List.map Prod.fst Phi.weights, (sched i).length ≤ 2 ^ 20) →
+              ∀
+                (hdistinct :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    Function.Injective fun j => (ManySpend.Multi.compiledRows (sched i) j).publicInput)
+                (hreturned :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length), I3.CompileReturn32 (sched i)[j].payment (sched i)[j].compiled)
+                (hwt :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length) (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+                      (sched i)[j].effects.allocateWeights material key = Bool.true)
+                (het :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length) (query : PVSim.Causal.Vector5 256),
+                      (sched i)[j].effects.allocateEvaluation query = Bool.true)
+                (hmu : ∀ i ∈ List.map Prod.fst Phi.weights, ∀ (j : Fin (sched i).length), (sched i)[j].effects.mu = mu)
+                (hnu : ∀ i ∈ List.map Prod.fst Phi.weights, ∀ (j : Fin (sched i).length), (sched i)[j].effects.nu = nu)
+                (hguards :
+                  ∀ i ∈ List.map Prod.fst Phi.weights,
+                    ∀ (j : Fin (sched i).length),
+                      ⋯.effects.earlyGuard = earlyGuard ∧ ⋯.traceGuard = traceGuard ∧ ⋯.guard4 = guard4)
+                (hready :
+                  ∀ i ∈ List.map Prod.fst Phi.weights, ∀ (j : Fin (sched i).length) (t : ℕ), ⋯.available = readyFn t),
+                (∀ i ∈ List.map Prod.fst Phi.weights,
+                    AspisRREnv.InClass b (camp (ManySpend.RrFix.publicSchedule (sched i)))) →
+                  (ManySpend.RrFinalM2.tableUnionCarrier (List.map Prod.fst Phi.weights) fun i' =>
+                        if hi' : i' ∈ List.map Prod.fst Phi.weights then ⋯ else ∅) ⊆
+                      dom →
+                    have A := fun p c =>
+                      if h :
+                          ∃ j ∈ List.map Prod.fst Phi.weights, ManySpend.RrFix.pdOfCompiled sched hnonempty j = p then
+                        let j := ⋯;
+                        ⋯
+                      else fun x => HonestCall.Program.done [];
+                    (ManySpend.RrFinalM2.tableLawExp Phi fun i => ⋯) ≤
+                      ↑(b.work + b.submissions + b.calls) / 2 ^ 101 + ManySpend.RrFinalM2.tableLawExp Phi ⋯
+'ManySpend.RrFix.redirect_resistance_table_compiled_averaged_public_of_dom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+ManySpend.RrFix2.redirect_resistance_averaged_public_concrete_two_payments : ∀ (std : PTOP.R2L.Inhab3.StdRows3)
+  (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (reserve : I2.StdVecReserveContents)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFix2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (pad : AspisR1.OraclePortStoredExperimentC4.Input) (x0 : AspisRR.Public)
+  (rest :
+    (xs : List ManySpend.RrFix.TypedPublic) →
+      ManySpend.MultiCampaign.Rest
+        (ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+          ManySpend.MfFix.concreteGuard4 xs))
+  (addr proofBytes : AspisV8R19.DuplexFrames.Bytes) (usedKey : AspisV8R19.SourceDuplexStep.State),
+  have dom :=
+    ManySpend.RrFinalM2.tableUnionCarrier (List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights) fun i' =>
+      if hi' : i' ∈ List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights then
+        let pd := ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯;
+        let rows :=
+          ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+            (fun p =>
+              ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                ManySpend.MfFix.concreteGuard4 ↑p)
+            (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) (fun x x_1 x_2 x_3 x_4 => Bool.true) (fun x x_1 => Bool.true)
+            (fun x => Bool.true) pd (ManySpend.RrFix.witOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+            (ManySpend.RrFix.walOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯) i';
+        have side' := ⋯;
+        ManySpend.RrFinalM2.rrTableCarrier rows (ManySpend.RrFix.fixedFallback (↑(pd i')).length ⋯)
+          (ManySpend.RrFix.fixedEntry (↑(pd i')).length ⋯) side'
+          (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory)
+          (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory) cost charges serialize exposed D
+          ManySpend2.AspisPublication.fullParser pad (rest ↑(pd i')) ManySpend.RrFinalM2.twoPayBudget
+          (ManySpend.RrFix2.avgNonReplayCampaign addr proofBytes usedKey ↑(pd i'))
+      else ∅;
+  have A := fun p c =>
+    if h :
+        ∃ j ∈ List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights,
+          ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j = p then
+      let j := h.choose;
+      have hj := ⋯;
+      have hpd := ⋯;
+      hpd ▸
+        AspisRR.RealAssemble.witnessAdversaryC
+          (ManySpend.MultiRpl.provider
+            (ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+              (fun p =>
+                ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                  ManySpend.MfFix.concreteGuard4 ↑p)
+              (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) (fun x x_1 x_2 x_3 x_4 => Bool.true)
+              (fun x x_1 => Bool.true) (fun x => Bool.true)
+              (ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+              (ManySpend.RrFix.witOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+              (ManySpend.RrFix.walOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯) j)
+            (ManySpend.RrFix.fixedFallback
+              (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j)).length ⋯)
+            (ManySpend.RrFix.fixedEntry
+              (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j)).length ⋯)
+            ⋯ (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory)
+            (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory) cost charges serialize exposed)
+          (AspisRR.TableEnv.modelEnvT
+            (ManySpend.Multi.TableSeed
+              (ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                ManySpend.MfFix.concreteGuard4
+                ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j)))
+            D ManySpend2.AspisPublication.fullParser)
+          AspisRREnv.realSourceParser () x0
+          (ManySpend.RrFix2.avgNonReplayCampaign addr proofBytes usedKey
+            ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j))
+          (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput ManySpend2.AspisPublication.fullParser) D c)
+    else fun x => HonestCall.Program.done [];
+  (ManySpend.RrFinalM2.tableLawExp ManySpend.RrFix2.twoTableLaw fun i =>
+      if hi : i ∈ List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights then
+        let rows :=
+          ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+            (fun p =>
+              ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                ManySpend.MfFix.concreteGuard4 ↑p)
+            (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) (fun x x_1 x_2 x_3 x_4 => Bool.true) (fun x x_1 => Bool.true)
+            (fun x => Bool.true) (ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+            (ManySpend.RrFix.witOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+            (ManySpend.RrFix.walOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯) i;
+        have Env :=
+          AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D ManySpend2.AspisPublication.fullParser;
+        have RP :=
+          ManySpend.MultiTable.provider rows
+            (ManySpend.RrFix.fixedFallback
+              (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)).length ⋯)
+            (ManySpend.RrFix.fixedEntry
+              (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)).length ⋯)
+            ⋯ (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory)
+            (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory) cost charges serialize exposed;
+        have wallet := ManySpend.PublicCampaign.walletLaw PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu ⋯;
+        have lawB :=
+          ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom ManySpend.RrFinalM2.twoPayBudget.calls
+            (rest ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)) wallet;
+        lawB.mass fun d =>
+          AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+            (AspisRR.RealStatement.realLog RP Env ()
+              (ManySpend.RrFix2.avgNonReplayCampaign addr proofBytes usedKey
+                ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i))
+              d)
+      else 0) ≤
+    ↑(ManySpend.RrFinalM2.twoPayBudget.work + ManySpend.RrFinalM2.twoPayBudget.submissions +
+            ManySpend.RrFinalM2.twoPayBudget.calls) /
+        2 ^ 101 +
+      ManySpend.RrFinalM2.tableLawExp ManySpend.RrFix2.twoTableLaw fun i =>
+        if hi : i ∈ List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights then
+          let rows :=
+            ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+              (fun p =>
+                ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                  ManySpend.MfFix.concreteGuard4 ↑p)
+              (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) (fun x x_1 x_2 x_3 x_4 => Bool.true)
+              (fun x x_1 => Bool.true) (fun x => Bool.true)
+              (ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+              (ManySpend.RrFix.witOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+              (ManySpend.RrFix.walOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯) i;
+          have RPL :=
+            ManySpend.MultiRpl.provider rows
+              (ManySpend.RrFix.fixedFallback
+                (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)).length ⋯)
+              (ManySpend.RrFix.fixedEntry
+                (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)).length ⋯)
+              ⋯ (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory)
+              (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory) cost charges serialize exposed;
+          have wallet := ManySpend.PublicCampaign.walletLaw PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu ⋯;
+          have lawB :=
+            ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom ManySpend.RrFinalM2.twoPayBudget.calls
+              (rest ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)) wallet;
+          AspisV8R19.OracleResampling.mean fun c =>
+            AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser AspisRR.RealKSBridge.RelS
+              lawB (A (ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i) c)
+        else 0
+'ManySpend.RrFix2.redirect_resistance_averaged_public_concrete_two_payments' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+ManySpend.RrFix2.redirect_resistance_averaged_public_concrete_two_payments_of_dom : ∀ (std : PTOP.R2L.Inhab3.StdRows3)
+  (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (reserve : I2.StdVecReserveContents)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFix2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (pad : AspisR1.OraclePortStoredExperimentC4.Input) (x0 : AspisRR.Public)
+  (rest :
+    (xs : List ManySpend.RrFix.TypedPublic) →
+      ManySpend.MultiCampaign.Rest
+        (ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+          ManySpend.MfFix.concreteGuard4 xs))
+  (addr proofBytes : AspisV8R19.DuplexFrames.Bytes) (usedKey : AspisV8R19.SourceDuplexStep.State)
+  (dom : Finset AspisV8R19.DuplexFrames.Bytes),
+  (ManySpend.RrFinalM2.tableUnionCarrier (List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights) fun i' =>
+        if hi' : i' ∈ List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights then
+          let pd := ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯;
+          let rows :=
+            ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+              (fun p =>
+                ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                  ManySpend.MfFix.concreteGuard4 ↑p)
+              (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) (fun x x_1 x_2 x_3 x_4 => Bool.true)
+              (fun x x_1 => Bool.true) (fun x => Bool.true) pd
+              (ManySpend.RrFix.witOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+              (ManySpend.RrFix.walOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯) i';
+          have side' := ⋯;
+          ManySpend.RrFinalM2.rrTableCarrier rows (ManySpend.RrFix.fixedFallback (↑(pd i')).length ⋯)
+            (ManySpend.RrFix.fixedEntry (↑(pd i')).length ⋯) side'
+            (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory)
+            (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory) cost charges serialize exposed D
+            ManySpend2.AspisPublication.fullParser pad (rest ↑(pd i')) ManySpend.RrFinalM2.twoPayBudget
+            (ManySpend.RrFix2.avgNonReplayCampaign addr proofBytes usedKey ↑(pd i'))
+        else ∅) ⊆
+      dom →
+    have A := fun p c =>
+      if h :
+          ∃ j ∈ List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights,
+            ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j = p then
+        let j := h.choose;
+        have hj := ⋯;
+        have hpd := ⋯;
+        hpd ▸
+          AspisRR.RealAssemble.witnessAdversaryC
+            (ManySpend.MultiRpl.provider
+              (ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+                (fun p =>
+                  ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                    ManySpend.MfFix.concreteGuard4 ↑p)
+                (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) (fun x x_1 x_2 x_3 x_4 => Bool.true)
+                (fun x x_1 => Bool.true) (fun x => Bool.true)
+                (ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+                (ManySpend.RrFix.witOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+                (ManySpend.RrFix.walOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯) j)
+              (ManySpend.RrFix.fixedFallback
+                (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j)).length ⋯)
+              (ManySpend.RrFix.fixedEntry
+                (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j)).length ⋯)
+              ⋯ (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory)
+              (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory) cost charges serialize exposed)
+            (AspisRR.TableEnv.modelEnvT
+              (ManySpend.Multi.TableSeed
+                (ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                  ManySpend.MfFix.concreteGuard4
+                  ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j)))
+              D ManySpend2.AspisPublication.fullParser)
+            AspisRREnv.realSourceParser () x0
+            (ManySpend.RrFix2.avgNonReplayCampaign addr proofBytes usedKey
+              ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ j))
+            (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput ManySpend2.AspisPublication.fullParser) D c)
+      else fun x => HonestCall.Program.done [];
+    (ManySpend.RrFinalM2.tableLawExp ManySpend.RrFix2.twoTableLaw fun i =>
+        if hi : i ∈ List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights then
+          let rows :=
+            ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+              (fun p =>
+                ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                  ManySpend.MfFix.concreteGuard4 ↑p)
+              (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) (fun x x_1 x_2 x_3 x_4 => Bool.true)
+              (fun x x_1 => Bool.true) (fun x => Bool.true)
+              (ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+              (ManySpend.RrFix.witOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+              (ManySpend.RrFix.walOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯) i;
+          have Env :=
+            AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D ManySpend2.AspisPublication.fullParser;
+          have RP :=
+            ManySpend.MultiTable.provider rows
+              (ManySpend.RrFix.fixedFallback
+                (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)).length ⋯)
+              (ManySpend.RrFix.fixedEntry
+                (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)).length ⋯)
+              ⋯ (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory)
+              (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory) cost charges serialize exposed;
+          have wallet := ManySpend.PublicCampaign.walletLaw PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu ⋯;
+          have lawB :=
+            ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom ManySpend.RrFinalM2.twoPayBudget.calls
+              (rest ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)) wallet;
+          lawB.mass fun d =>
+            AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+              (AspisRR.RealStatement.realLog RP Env ()
+                (ManySpend.RrFix2.avgNonReplayCampaign addr proofBytes usedKey
+                  ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i))
+                d)
+        else 0) ≤
+      ↑(ManySpend.RrFinalM2.twoPayBudget.work + ManySpend.RrFinalM2.twoPayBudget.submissions +
+              ManySpend.RrFinalM2.twoPayBudget.calls) /
+          2 ^ 101 +
+        ManySpend.RrFinalM2.tableLawExp ManySpend.RrFix2.twoTableLaw fun i =>
+          if hi : i ∈ List.map Prod.fst ManySpend.RrFix2.twoTableLaw.weights then
+            let rows :=
+              ManySpend.RrFinalM2.avgRows (fun x => PTOP.R2L.Compile.maskPivot) (fun p => (↑p).length)
+                (fun p =>
+                  ManySpend.RrFix.protOfSchedule ManySpend.MfFix.concreteEarlyGuard ManySpend.MfFix.concreteTraceGuard
+                    ManySpend.MfFix.concreteGuard4 ↑p)
+                (fun p => ManySpend.RrFix.pubInOfSchedule ↑p) (fun x x_1 x_2 x_3 x_4 => Bool.true)
+                (fun x x_1 => Bool.true) (fun x => Bool.true)
+                (ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+                (ManySpend.RrFix.witOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯)
+                (ManySpend.RrFix.walOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯) i;
+            have RPL :=
+              ManySpend.MultiRpl.provider rows
+                (ManySpend.RrFix.fixedFallback
+                  (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)).length ⋯)
+                (ManySpend.RrFix.fixedEntry
+                  (↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)).length ⋯)
+                ⋯ (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory)
+                (ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory) cost charges serialize exposed;
+            have wallet := ManySpend.PublicCampaign.walletLaw PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu ⋯;
+            have lawB :=
+              ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom ManySpend.RrFinalM2.twoPayBudget.calls
+                (rest ↑(ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i)) wallet;
+            AspisV8R19.OracleResampling.mean fun c =>
+              AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser AspisRR.RealKSBridge.RelS
+                lawB (A (ManySpend.RrFix.pdOfCompiled (ManySpend.RrFix2.twoTableSched std andT andW) ⋯ i) c)
+          else 0
+'ManySpend.RrFix2.redirect_resistance_averaged_public_concrete_two_payments_of_dom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+ManySpend.RrFix2Fixed.redirect_resistance_fixed_table_concrete_two_payments : ∀ (std : PTOP.R2L.Inhab3.StdRows3)
+  (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (reserve : I2.StdVecReserveContents)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFix2Fixed.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (pad : AspisR1.OraclePortStoredExperimentC4.Input) (x0 : AspisRR.Public)
+  (rest :
+    ManySpend.MultiCampaign.Rest
+      (ManySpend.MultiTable.protocols
+        (ManySpend.Multi.compiledRows (ManySpend.RrFix2Fixed.concreteTwoSchedule std andT andW))))
+  (addr proofBytes : AspisV8R19.DuplexFrames.Bytes) (usedKey : AspisV8R19.SourceDuplexStep.State),
+  let p₀ := ManySpend.RrFix2Fixed.concreteWithdrawal std andW;
+  let p₁ := ManySpend.RrFix2Fixed.concreteTransfer std andT;
+  let schedule := [p₀, p₁];
+  let rows := ManySpend.Multi.compiledRows schedule;
+  have s₀ := ManySpend.RrFix2Fixed.stmtOfPublic (ManySpend.Multi.compiledRow p₀).publicInput;
+  have s₁ := ManySpend.RrFix2Fixed.stmtOfPublic (ManySpend.Multi.compiledRow p₁).publicInput;
+  have C :=
+    ManySpend.RrFinalM2.twoPayNonReplayCampaign addr (ManySpend.Multi.compiledRow p₀).publicInput
+      (ManySpend.Multi.compiledRow p₁).publicInput s₀ s₁ proofBytes usedKey;
+  have side := ⋯;
+  have init := ManySpend.RrFinalM2.emptyWallet PTOP.Satisfier.Payment.initialHistory;
+  have RP :=
+    ManySpend.MultiTable.provider rows ⟨0, Nat.zero_lt_two⟩ ManySpend.RrFinalM2.twoEntry side init init cost charges
+      serialize exposed;
+  have RPL :=
+    ManySpend.MultiRpl.provider rows ⟨0, Nat.zero_lt_two⟩ ManySpend.RrFinalM2.twoEntry side init init cost charges
+      serialize exposed;
+  have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D ManySpend2.AspisPublication.fullParser;
+  have wallet := ManySpend.PublicCampaign.walletLaw PTOP.Satisfier.walletMu PTOP.Satisfier.walletNu ⋯;
+  have dom :=
+    ManySpend.RrFinalM2.rrTableCarrier rows ⟨0, Nat.zero_lt_two⟩ ManySpend.RrFinalM2.twoEntry side init init cost
+      charges serialize exposed D ManySpend2.AspisPublication.fullParser pad rest ManySpend.RrFinalM2.twoPayBudget C;
+  have lawB :=
+    ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom ManySpend.RrFinalM2.twoPayBudget.calls rest
+      wallet;
+  (lawB.mass fun d =>
+      AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+        (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+    4 / 2 ^ 101 +
+      AspisV8R19.OracleResampling.mean fun c =>
+        AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser AspisRR.RealKSBridge.RelS lawB
+          (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+            (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput ManySpend2.AspisPublication.fullParser) D c))
+'ManySpend.RrFix2Fixed.redirect_resistance_fixed_table_concrete_two_payments' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]

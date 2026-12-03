@@ -1,5 +1,6 @@
 import AspisTransactionRealisation21
 import AspisPoolWithdrawalDelta
+import AspisPoolValueUnit
 import contracts.SdkTypeModels_poolPubkeyBytes
 
 set_option autoImplicit false
@@ -21,16 +22,16 @@ def SourceSettlement22 (r : PaymentRun19)
     (p : vault.LegacyWithdrawalTransferPlanV1)
     (infos : Array solana_account_info.AccountInfo 5#usize)
     (seeds : Slice (Slice (Slice U8))) : Prop :=
-  ∃ inputs layout marker created rt1 rt2 master tokens back v d,
+  ∃ inputs layout marker feePlan created rt1 rt2 master tokens back v d,
     pair_forest.load_terminal_inputs_v1 r.program r.accounts r.data = .ok (.Ok inputs) ∧
     pair_forest.prepare_terminal_marker_v1
       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
       r.program r.accounts inputs r.rent r.before =
-        .ok (.Ok (layout,marker,some p,created),rt1) ∧
+        .ok (.Ok (layout,marker,some (.Spl p),feePlan,created),rt1) ∧
     Slice.index_usize r.accounts 0#usize = .ok master ∧
     pair_forest.settle_terminal_withdrawal_v1
       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
-      rt1 r.accounts master layout.token_start (some p) = .ok (.Ok (),rt2) ∧
+      rt1 r.accounts master layout.token_start (some (.Spl p)) = .ok (.Ok (),rt2) ∧
     vault.exact_withdrawal_transfer_account_infos_v1 tokens = .ok (.Ok infos,back) ∧
     processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1
       rt1 p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d),rt2)
@@ -77,18 +78,21 @@ def settlementPayout22
     ∃ inputs pub, ∃ vs ds : vault.LegacyTokenAccountV1,
       pair_forest.load_terminal_inputs_v1 r.program r.accounts r.data = .ok (.Ok inputs) ∧
       inputs.request.public = .Withdrawal pub ∧
-      pub.amount.val = amount ∧ pub.destination_token_account = destination ∧
+      (∃ unit : U64, vault.value_unit_from_decimals p.decimals = .ok (.Ok unit) ∧
+        pub.amount.val * unit.val = amount) ∧ pub.destination_token_account = destination ∧
       vs.amount.val + amount = p.vault_before.val ∧
       ds.amount.val = p.destination_before.val + amount ∧
       vs.mint = p.mint ∧ ds.mint = p.mint := by
-  obtain ⟨inputs,layout,marker,created,rt1,rt2,master,tokens,back,v,d,
+  obtain ⟨inputs,layout,marker,feePlan,created,rt1,rt2,master,tokens,back,v,d,
     hl,hp,hm,hs,hi,hc⟩ := attributed
-  obtain ⟨master',hm',hplan⟩ := prepare_terminal_plan _ r.program r.accounts inputs
-    r.rent r.before rt1 layout marker (some p) created hp
+  obtain ⟨master',is_native,hm',_,hplan⟩ := prepare_terminal_plan _ r.program r.accounts inputs
+    r.rent r.before rt1 layout marker (some (.Spl p)) feePlan created hp
   have he : master' = master := Result.ok_injective (hm'.symm.trans hm)
   subst master'
-  obtain ⟨pub,ht,hkey,hamount,hpos,hv,hdes⟩ := planned_payment_fields eqContract
-    r.program r.accounts master inputs.master inputs.request layout.token_start inputs.hints p hplan
+  have hnf := terminal_plan_not_native_of_spl _ _ _ _ _ _ _ _ _ _ hplan
+  subst hnf
+  obtain ⟨pub,unit,ht,hkey,hunit,hamount,hpos,hv,hdes⟩ := planned_payment_fields eqContract
+    r.program r.accounts master inputs.master inputs.request layout.token_start inputs.hints r.rent p hplan
   -- Reuse the exact emitted settlement theorem, including its checked delta.
   obtain ⟨_,ts,is,bs,ss,vc,dc,hr,his,hcall,hdelta⟩ :=
     settle_withdrawal_calls _ rt1 rt2 r.accounts master layout.token_start p hs
@@ -96,7 +100,7 @@ def settlementPayout22
   obtain ⟨key,hnew,hbytes⟩ := keyBytes.2 pub.destination_token_account
   have hk : key = p.destination := Result.ok_injective (hnew.symm.trans hkey)
   subst key
-  refine ⟨inputs,pub,vs,ds,hl,ht,hamount.symm.trans ha,
+  refine ⟨inputs,pub,vs,ds,hl,ht,⟨unit,hunit,by rw [← ha]; exact hamount.symm⟩,
     Result.ok_injective (hbytes.symm.trans hd),?_,?_,hvm,hdm⟩
   · rw [hvb, ← ha]; exact hv
   · rw [hdb, ← ha]; exact hdes
@@ -121,16 +125,17 @@ theorem settlement_event_payout_fields22
     (x : AspisR1.LiteralTranscript.Public) (amount : Nat) (destination : Adapter.Address)
     (hp : settlementPayout22 atom invoke rollback run tx statementAt vaultAt
       rootIndex cpiIndex H x amount destination) :
-    ∃ inputs pub,
+    ∃ inputs pub, ∃ p : vault.LegacyWithdrawalTransferPlanV1, ∃ unit : U64,
       pair_forest.load_terminal_inputs_v1 (run H).program (run H).accounts (run H).data = .ok (.Ok inputs) ∧
       inputs.request.public = .Withdrawal pub ∧
-      pub.amount.val = amount ∧ pub.destination_token_account = destination := by
+      vault.value_unit_from_decimals p.decimals = .ok (.Ok unit) ∧
+      pub.amount.val * unit.val = amount ∧ pub.destination_token_account = destination := by
   obtain ⟨_,_,_,ix,accounts,signers,b,a,body,p,infos,seeds,cpiSigners,cb,ca,child,
     hroot,hsource,hchild,hattributed,hvault,ha,hd⟩ := hp
-  obtain ⟨inputs,pub,vs,ds,hl,ht,hamount,hdestination,_⟩ :=
+  obtain ⟨inputs,pub,vs,ds,hl,ht,⟨unit,hunit,hamount⟩,hdestination,_⟩ :=
     settlement_payout_fields22 eqContract keyBytes (run H) p infos seeds
       hattributed amount destination ha hd
-  exact ⟨inputs,pub,hl,ht,hamount,hdestination⟩
+  exact ⟨inputs,pub,p,unit,hl,ht,hunit,hamount,hdestination⟩
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true

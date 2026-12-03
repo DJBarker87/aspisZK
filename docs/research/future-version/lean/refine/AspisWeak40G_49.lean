@@ -70,15 +70,15 @@ theorem helper_run40w
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,idx,len,upd,runtime1,loaded,notNative,selected,planned,prepared,written⟩ :=
     handler_decompose29 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count29 pool a inputs start count plan planned
+  have countEq := plan_count29 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨bump,hm,hs⟩ := select_ten38 fixed.1 pool system (Entry28 a) (a 1) (a 2) systemId ownerInfo different
-    inputs.lane inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv38 pool a bump rent runtime runtime1
-    idx len prepared
+  obtain ⟨bump,hm,hs,hn⟩ := select_ten38 fixed.1 pool system (Entry28 a) (a 1) (a 2) systemId ownerInfo different
+    inputs.lane inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv38 pool a bump 3#usize rent runtime runtime1
+    idx len upd prepared
   exact ⟨runtime,runtime1,_,copy,created⟩
 
 theorem antecedentB40_of40w (systemTokenRow : AspisContracts.SdkConstant.poolSystemTokenDistinct)
@@ -112,9 +112,9 @@ theorem stages40w
       (s : Slice U8) (runtime1 : processor.SolanaPoolCpiRuntimeV1),
       pair_forest.load_deposit_inputs_v1 pool (Entry28 a) data = .ok (.Ok inputs) ∧
       pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2)
-        inputs.lane inputs.append.root_sequence =
+        inputs.lane inputs.append.root_sequence false =
         .ok (.Ok (.FreshGenesis .CreateOrAllocateSystemOwned bump,3#usize,10#usize)) ∧
-      pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize = .ok (.Ok plan) ∧
+      (∃ r, pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize false r = .ok (.Ok (.Spl plan))) ∧
       history.new_root_page_prefix_two_v1 (a 1).key 0#u64 0#u64 inputs.lane.tree.root
         inputs.append.root = .ok prefixBytes ∧
       pair_forest.account_data_len_v1 (a 1) = .ok (.Ok laneLen) ∧
@@ -142,19 +142,21 @@ theorem stages40w
     have := entryOwner _ _ member
     rw [← this]
     exact pageOwned
-  obtain ⟨inputs,mode,start,count,plan,idx,len,runtime1,loaded,selected,planned,prepared,written⟩ :=
+  obtain ⟨inputs,is_native,mode,start,count,plan,idx,len,upd,runtime1,loaded,notNative,selected,planned,prepared,written⟩ :=
     handler_decompose29 pool a data rent runtime runtimeOut handler'
-  have countEq := plan_count29 pool a inputs start count plan planned
+  have countEq := plan_count29 pool a inputs start count is_native rent plan planned
   subst count
-  obtain ⟨bump,hm,hs⟩ := select_ten38 fixed.1 pool system (Entry28 a) (a 1) (a 2) systemId ownerInfo different
-    inputs.lane inputs.append.root_sequence mode start selected
-  subst hm hs
-  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv38 pool a bump rent runtime runtime1
-    idx len prepared
+  obtain ⟨bump,hm,hs,hn⟩ := select_ten38 fixed.1 pool system (Entry28 a) (a 1) (a 2) systemId ownerInfo different
+    inputs.lane inputs.append.root_sequence is_native mode start selected
+  subst hm hs hn
+  obtain ⟨hi,copy,s,hs,hl,created,required,payer⟩ := prepare_create_inv38 pool a bump 3#usize rent runtime runtime1
+    idx len upd prepared
   subst hi hl
+  obtain ⟨p,hp⟩ := plan_spl29 pool a inputs rent plan planned
+  subst hp
   obtain ⟨prefixBytes,laneLen,prefixOk,laneRead,laneFit,pageFit,laneWrite,pageWrite⟩ :=
     write_genesis_create_inv38 a inputs bump _ written
-  exact ⟨inputs,bump,plan,prefixBytes,laneLen,copy,s,runtime1,loaded,selected,planned,prefixOk,laneRead,
+  exact ⟨inputs,bump,p,prefixBytes,laneLen,copy,s,runtime1,loaded,selected,⟨rent,planned⟩,prefixOk,laneRead,
     laneFit,pageFit,hs,created,laneWrite,pageWrite⟩
 
 theorem shape40w

@@ -82,14 +82,15 @@ theorem handler_genesis_system38 {R : Type} (inst : processor.PoolCpiRuntimeV1 R
     (inputs : pair_forest.DepositInputsV1) (bump : U8) (plan : vault.LegacyDepositTransferPlanV1)
     (created : Usize)
     (load : pair_forest.load_deposit_inputs_v1 pool (Entry28 a) data = .ok (.Ok inputs))
+    (notNative : vault.is_native_sol_identity_v1 inputs.master.identity = .ok false)
     (select : pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2)
-      inputs.lane inputs.append.root_sequence =
+      inputs.lane inputs.append.root_sequence false =
       .ok (.Ok (.FreshGenesis .CreateOrAllocateSystemOwned bump,3#usize,10#usize)))
-    (planOk : pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize = .ok (.Ok plan))
+    (planOk : pair_forest.plan_deposit_transfer_v1 pool (Entry28 a) inputs 3#usize 10#usize false rent = .ok (.Ok (.Spl plan)))
     (prepare : pair_forest.prepare_deposit_writable_page_v1 inst pool (Entry28 a) (a 1) (a 2)
-      (.FreshGenesis .CreateOrAllocateSystemOwned bump) rent runtime =
-      .ok (.Ok (2#usize,some created),runtime1))
-    (settle : pair_forest.settle_deposit_transfer_v1 inst runtime1 (Entry28 a) 3#usize plan =
+      (.FreshGenesis .CreateOrAllocateSystemOwned bump) false 3#usize rent runtime =
+      .ok (.Ok (2#usize,some created,none),runtime1))
+    (settle : pair_forest.settle_deposit_transfer_v1 inst pool runtime1 (Entry28 a) 3#usize (.Spl plan) =
       .ok (.Ok (),runtimeOut))
     (writes : pair_forest.write_deposit_accounts_v1 (Entry28 a) 2#usize (some created)
       (.FreshGenesis .CreateOrAllocateSystemOwned bump) inputs = .ok (.Ok ())) :
@@ -97,12 +98,12 @@ theorem handler_genesis_system38 {R : Type} (inst : processor.PoolCpiRuntimeV1 R
       .ok (.Ok (),runtimeOut) := by
   unfold pair_forest.process_pair_forest_deposit_with_runtime_v1
   simp only [load,bind_ok]
-  simp only [entry28_lane,entry28_page,bind_ok,select]
+  simp only [entry28_lane,entry28_page,notNative,bind_ok,select]
   simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [planOk]
   simp only [bind_ok]
   rw [prepare]
-  simp only [bind_ok]
+  simp only [bind_ok,pair_forest.adjust_deposit_transfer_plan_v1]
   simp only [uncurry_apply_pair,bind_tc_eq,bind_ok]
   rw [settle]
   simp only [bind_ok]

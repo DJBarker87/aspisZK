@@ -266,6 +266,9 @@ mod tests {
         let statement = match kind {
             PoolV1TransitionKind::PrivateTransfer => {
                 encode_pool_v1_private_transfer_public_v1(&PoolV1PrivateTransferPublicV1 {
+                    fee_amount: 0,
+                    fee_payout_token_account: [0; 32],
+                    delivery_digest: [0; 32],
                     pool,
                     deployment_domain,
                     anchor_sequence,
@@ -279,6 +282,9 @@ mod tests {
             }
             PoolV1TransitionKind::Withdrawal => {
                 encode_pool_v1_withdrawal_public_v1(&PoolV1WithdrawalPublicV1 {
+                    fee_amount: 0,
+                    fee_payout_token_account: [0; 32],
+                    delivery_digest: [0; 32],
                     pool,
                     deployment_domain,
                     anchor_sequence,

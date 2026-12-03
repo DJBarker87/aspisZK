@@ -94,6 +94,10 @@ struct SemanticPublic<'a> {
     recipient: Option<Digest>,
     change: Digest,
     withdrawal_amount: Option<u32>,
+    fee_amount: u32,
+    fee_payout_token_account: [u8; 32],
+    delivery_digest: [u8; 32],
+    anchor_sequence: u64,
     // Read only by the R0 public-input serializer.
     #[cfg_attr(not(feature = "r0"), allow(dead_code))]
     destination: Option<[u8; 32]>,
@@ -481,6 +485,7 @@ fn path_lanes_factored(path_selector: QM31, openings: &StateOnlyPoseidonOpenings
 
 #[inline(never)]
 fn add_value_lanes(
+    fee_amount: u32,
     packed: &mut [QM31; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1],
     openings: &StateOnlyPoseidonOpenings,
     selectors: &Selectors,
@@ -528,9 +533,18 @@ fn add_value_lanes(
     add_preweighted_shared_selector(packed, 49, &range, range_selector);
 
     let conservation_selector = selectors.row(16 * VALUE_AUXILIARY_BLOCK + 6);
+    // Disjoint row selectors let the extra range reuse the existing packed lanes.
+    let partial = super::fee_conservation::partial_range(openings);
+    #[cfg(not(feature = "pool-v1-pair-forest-packed-range-audit"))]
+    {
+        let partial = partial.map(|r| conservation_selector.mul(r));
+        add_preweighted(packed, 49, &partial);
+    }
+    #[cfg(feature = "pool-v1-pair-forest-packed-range-audit")]
+    add_preweighted_shared_selector(packed, 49, &partial, conservation_selector);
     let conservation = [
         conservation_selector.mul(openings.z[0].sub(openings.z[1]).sub(openings.z[2])),
-        conservation_selector.mul(openings.succ_z[0].sub(openings.succ_z[1])),
+        conservation_selector.mul(openings.succ_z[0].sub(openings.succ_z[1]).sub(lift_m31(M31(fee_amount)))),
     ];
     add_preweighted(packed, 82, &conservation);
 }
@@ -1165,7 +1179,7 @@ fn semantic_packed(
     let mut packed = [QM31::ZERO; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1];
     add_schedule_lanes(&mut packed, public, openings, selectors);
     add_path_lanes(&mut packed, openings, selectors);
-    add_value_lanes(&mut packed, openings, selectors);
+    add_value_lanes(public.fee_amount, &mut packed, openings, selectors);
     add_occupancy_lanes(&mut packed, public, openings, selectors);
     #[cfg(not(feature = "pool-v1-pair-forest-packed-digest-audit"))]
     add_preweighted(
@@ -1259,7 +1273,10 @@ fn composition_parts(
     PoolV1PairForestSemanticTerminalErrorV1,
 > {
     let invalid_amount = invalid_withdrawal_amount(public.withdrawal_amount);
-    if invalid_amount {
+    if invalid_amount || public.fee_amount >= crate::VALUE_LIMIT {
+        return Err(PoolV1PairForestSemanticTerminalErrorV1::InvalidPublicAmount);
+    }
+    if let Err(_) = super::payment_relation::validate_fee(public.fee_amount, &public.fee_payout_token_account) {
         return Err(PoolV1PairForestSemanticTerminalErrorV1::InvalidPublicAmount);
     }
     validate_transition(public)?;
@@ -1348,6 +1365,10 @@ fn private_public<'a>(
         recipient: Some(public.recipient_commitment),
         change: public.change_commitment,
         withdrawal_amount: None,
+        fee_amount: public.fee_amount,
+        fee_payout_token_account: public.fee_payout_token_account,
+        delivery_digest: public.delivery_digest,
+        anchor_sequence: public.anchor_sequence,
         destination: None,
         transition,
     }
@@ -1367,6 +1388,10 @@ fn withdrawal_public<'a>(
         recipient: None,
         change: public.change_commitment,
         withdrawal_amount: Some(public.amount),
+        fee_amount: public.fee_amount,
+        fee_payout_token_account: public.fee_payout_token_account,
+        delivery_digest: public.delivery_digest,
+        anchor_sequence: public.anchor_sequence,
         destination: Some(public.destination_token_account),
         transition,
     }
@@ -1620,6 +1645,9 @@ mod tests {
         let asset_id = M31(77);
         let anchor = global_anchor(&witness.input);
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -1666,6 +1694,9 @@ mod tests {
         let asset_id = M31(77);
         let anchor = global_anchor(&witness.input);
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 42,
@@ -1816,6 +1847,13 @@ mod tests {
                 factored, literal,
                 "packed range mismatch at off-domain sample {sample}"
             );
+            // The version-2 partial uses 31 lanes at the same unaligned offset.
+            let short: [QM31; 31] = core::array::from_fn(|i| residuals[i]);
+            let mut literal = [QM31::ZERO; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1];
+            let mut factored = literal;
+            add_preweighted(&mut literal, 49, &short.map(|r| selector.mul(r)));
+            add_preweighted_shared_selector(&mut factored, 49, &short, selector);
+            assert_eq!(factored, literal, "partial range sample {sample}");
         }
     }
 
@@ -2214,6 +2252,7 @@ pub mod r0 {
                 Ok(())
             }
             let p = self.semantic();
+            crate::pool_v1::payment_relation::validate_fee(p.fee_amount, &p.fee_payout_token_account).map_err(|_| Error::Public)?;
             let mut out = Vec::new();
             out.push(match p.variant {
                 CompiledVariant::PrivateTransfer => 0,
@@ -2243,6 +2282,11 @@ pub mod r0 {
             if let Some(destination) = p.destination {
                 out.extend_from_slice(&destination);
             }
+            out.extend_from_slice(&p.fee_amount.to_le_bytes());
+            out.extend_from_slice(&p.fee_payout_token_account);
+            out.extend_from_slice(&p.delivery_digest);
+            // The payment's anchor sequence, exactly as in the payment (u64 LE), last.
+            out.extend_from_slice(&p.anchor_sequence.to_le_bytes());
             Ok(out)
         }
         /// Fast K path. D is deliberately absent from the terminal formula,
@@ -2338,6 +2382,9 @@ mod public_serializer_tests {
         PoolV1PairLatePublicStatementV1,
     ) {
         let transfer = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [1; 32],
             deployment_domain: [2; 32],
             anchor_sequence: 3,
@@ -2348,6 +2395,9 @@ mod public_serializer_tests {
             change_commitment: digest(50),
         };
         let withdrawal = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: transfer.pool,
             deployment_domain: transfer.deployment_domain,
             anchor_sequence: transfer.anchor_sequence,
@@ -2439,6 +2489,14 @@ mod public_serializer_tests {
         if let Some(destination) = destination {
             out.extend_from_slice(&destination);
         }
+        let (amount, payout, delivery, sequence) = match public {
+            r0::Public::Transfer(p, _) => (p.fee_amount, p.fee_payout_token_account, p.delivery_digest, p.anchor_sequence),
+            r0::Public::Withdrawal(p, _) => (p.fee_amount, p.fee_payout_token_account, p.delivery_digest, p.anchor_sequence),
+        };
+        crate::pool_v1::payment_relation::validate_fee(amount, &payout).map_err(|_| Error::Public)?;
+        out.extend_from_slice(&amount.to_le_bytes()); out.extend_from_slice(&payout);
+        out.extend_from_slice(&delivery);
+        out.extend_from_slice(&sequence.to_le_bytes());
         Ok(out)
     }
 
@@ -2447,8 +2505,8 @@ mod public_serializer_tests {
     const OLD_WITHDRAWAL_BYTES: usize = 1427;
     // With pool[32] || deployment_domain[32] || has_destination[1]
     // || destination[32] iff withdrawal.
-    const TRANSFER_BYTES: usize = OLD_TRANSFER_BYTES + 32 + 32 + 1;
-    const WITHDRAWAL_BYTES: usize = OLD_WITHDRAWAL_BYTES + 32 + 32 + 1 + 32;
+    const TRANSFER_BYTES: usize = OLD_TRANSFER_BYTES + 32 + 32 + 1 + 76;
+    const WITHDRAWAL_BYTES: usize = OLD_WITHDRAWAL_BYTES + 32 + 32 + 1 + 32 + 76;
 
     fn rejects_like_reference(public: r0::Public<'_>) {
         assert_eq!(loop_reference(public), Err(Error::Public));
@@ -2531,13 +2589,13 @@ mod public_serializer_tests {
 
     #[test]
     fn binding_tail_lengths_are_exact_for_both_variants() {
-        assert_eq!(TRANSFER_BYTES, 1520);
-        assert_eq!(WITHDRAWAL_BYTES, 1524);
+        assert_eq!(TRANSFER_BYTES, 1596);
+        assert_eq!(WITHDRAWAL_BYTES, 1600);
         let (transfer, withdrawal, transition) = fixture();
         let t = r0::Public::Transfer(&transfer, &transition).public_bytes().unwrap();
         let w = r0::Public::Withdrawal(&withdrawal, &transition).public_bytes().unwrap();
-        assert_eq!(t.len(), 1520);
-        assert_eq!(w.len(), 1524);
+        assert_eq!(t.len(), 1596);
+        assert_eq!(w.len(), 1600);
         // Transfer tail: pool, domain, has_destination = 0, no destination.
         assert_eq!(&t[1455..1487], &[1; 32]);
         assert_eq!(&t[1487..1519], &[2; 32]);
@@ -2547,6 +2605,15 @@ mod public_serializer_tests {
         assert_eq!(&w[1459..1491], &[2; 32]);
         assert_eq!(w[1491], 1);
         assert_eq!(&w[1492..1524], &[7; 32]);
+        assert_eq!(&t[1520..1588], &[0; 68]);
+        assert_eq!(&t[1588..], &3u64.to_le_bytes());
+        assert_eq!(&w[1524..1592], &[0; 68]);
+        assert_eq!(&w[1592..], &3u64.to_le_bytes());
+        // Changing only anchor_sequence changes the public bytes (and so the transcript) in both variants.
+        let mut t2 = transfer; t2.anchor_sequence ^= 1;
+        let mut w2 = withdrawal; w2.anchor_sequence ^= 1;
+        assert_ne!(r0::Public::Transfer(&t2, &transition).public_bytes().unwrap(), t);
+        assert_ne!(r0::Public::Withdrawal(&w2, &transition).public_bytes().unwrap(), w);
     }
 
     #[test]
@@ -2843,6 +2910,10 @@ mod differential_composition_parts {
             recipient: if withdrawal { None } else { Some(rng.digest()) },
             change: rng.digest(),
             withdrawal_amount: if withdrawal { Some(amount) } else { None },
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
+            anchor_sequence: 42,
             destination: if withdrawal { Some(rng.bytes32()) } else { None },
             transition,
         }
@@ -3051,6 +3122,10 @@ mod pv_aspis_r3d_public_digest_lanes {
                 recipient,
                 change: d(&mut s),
                 withdrawal_amount: if recipient.is_some() { None } else { Some(7) },
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
+                anchor_sequence: 42,
                 destination: None,
                 transition: &transition,
             };

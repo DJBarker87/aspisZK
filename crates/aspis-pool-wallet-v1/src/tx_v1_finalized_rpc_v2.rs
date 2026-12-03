@@ -1278,6 +1278,9 @@ mod tests {
                 .unwrap()
                 .0;
         let public = PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: master.to_bytes(),
             deployment_domain: [0x53; 32],
             anchor_sequence: 0,

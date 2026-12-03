@@ -129,7 +129,7 @@ theorem select_rollover30
     (guard : core.cell.Ref (Slice U8))
     (release : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit)
     (obs : ObsSelect30 pool system a laneBytes zero lane.tree.root bump0 bump guard release) :
-    pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2) lane sequence =
+    pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2) lane sequence false =
       .ok (.Ok (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump,4#usize,11#usize)) := by
   obtain ⟨systemId,keyBytes,borrow,read,find0,find1,emptyOk⟩ := obs
   obtain ⟨sliceComparisonTotality13,pubkeyEqTotality13,isOkAndTotality13,optionResultTotality13,asRefTotality13⟩ :=
@@ -151,8 +151,8 @@ theorem select_rollover30
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   have size := page_size3
   subst sequenceEq
-  unfold pair_forest.select_deposit_page_mode_v1
-  simp only [indexEq,loc0Ok,loc1Ok,p0,p1,ne,ne01,validate,cast256_30,root_capacity,findNext,size,count,entry30_len,
+  unfold pair_forest.select_deposit_page_mode_v1 pair_forest.deposit_expected_accounts_v1
+  simp only [Bool.false_eq_true,indexEq,loc0Ok,loc1Ok,p0,p1,ne,ne01,validate,cast256_30,root_capacity,findNext,size,count,entry30_len,
     entry30_next,systemId,eqRow,poolNotSystem,owner3,signer3,writable3,executable3,emptyOk,
     processor.plan_fresh_program_pda,core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,
     core.cmp.impls.PartialEqShared.ne,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,bind_ok,

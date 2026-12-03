@@ -1,0 +1,25 @@
+import RrFinalM2Core
+import RrFinalM2AllPay
+import RrFinalM2Avg
+import RrFinalM2NonVacuity
+set_option pp.fullNames true
+#check @ManySpend.RrFinalM2.redirect_resistance_table_of_dom
+#print axioms ManySpend.RrFinalM2.redirect_resistance_table_of_dom
+#check @ManySpend.RrFinalM2.redirect_resistance_table
+#print axioms ManySpend.RrFinalM2.redirect_resistance_table
+#check @ManySpend.RrFinalM2.redirect_resistance_one_row_of_dom
+#print axioms ManySpend.RrFinalM2.redirect_resistance_one_row_of_dom
+#check @ManySpend.RrFinalM2.redirect_resistance_one_row
+#print axioms ManySpend.RrFinalM2.redirect_resistance_one_row
+#check @ManySpend.RrFinalM2.redirect_resistance_table_compiled_of_dom
+#print axioms ManySpend.RrFinalM2.redirect_resistance_table_compiled_of_dom
+#check @ManySpend.RrFinalM2.redirect_resistance_table_compiled
+#print axioms ManySpend.RrFinalM2.redirect_resistance_table_compiled
+#check @ManySpend.RrFinalM2.redirect_resistance_one_compiled_of_dom
+#print axioms ManySpend.RrFinalM2.redirect_resistance_one_compiled_of_dom
+#check @ManySpend.RrFinalM2.redirect_resistance_one_compiled
+#print axioms ManySpend.RrFinalM2.redirect_resistance_one_compiled
+#check @ManySpend.RrFinalM2.redirect_resistance_table_averaged_of_dom
+#print axioms ManySpend.RrFinalM2.redirect_resistance_table_averaged_of_dom
+#check @ManySpend.RrFinalM2.redirect_resistance_table_nonvacuity
+#print axioms ManySpend.RrFinalM2.redirect_resistance_table_nonvacuity

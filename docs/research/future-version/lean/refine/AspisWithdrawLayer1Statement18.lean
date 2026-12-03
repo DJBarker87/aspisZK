@@ -16,19 +16,19 @@ local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProc
 
 
 /-- SamePage withdrawal with the split verifier checkpoint installed in X21. -/
-def Entry18 (a : Fin 17 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
+def Entry18 (a : Fin 18 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
   Slice.from (List.ofFn a) (by simp; scalar_tac)
-def Token18 (a : Fin 17 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
+def Token18 (a : Fin 18 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
   Slice.from [a 11,a 12,a 13,a 14,a 15] (by scalar_tac)
-def Settlement18 (a : Fin 17 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
+def Settlement18 (a : Fin 18 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
   Slice.from [a 12,a 11,a 13,a 14,a 15] (by scalar_tac)
-def Registry18 (a : Fin 17 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
+def Registry18 (a : Fin 18 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
   Slice.from [a 7,a 8] (by scalar_tac)
-def VerifierCheckpoint18 (a : Fin 17 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
+def VerifierCheckpoint18 (a : Fin 18 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
   Slice.from [a 16] (by scalar_tac)
-def VerifierInfos18 (a : Fin 17 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
+def VerifierInfos18 (a : Fin 18 → solana_account_info.AccountInfo) : Slice solana_account_info.AccountInfo :=
   Slice.from [a 10,a 0,a 1,a 2,a 7,a 8,a 16,a 9] (by scalar_tac)
-def VerifierInstruction18 (a : Fin 17 → solana_account_info.AccountInfo)
+def VerifierInstruction18 (a : Fin 18 → solana_account_info.AccountInfo)
     (p : pair_forest_dispatch.PlannedPairForestDispatchV1) : solana_instruction.Instruction :=
   {program_id := p.selected_verifier, data := p.request_bytes,
    accounts := ⟨Slice.from [⟨(a 10).key,false,false⟩,⟨(a 0).key,false,false⟩,
@@ -36,7 +36,7 @@ def VerifierInstruction18 (a : Fin 17 → solana_account_info.AccountInfo)
      ⟨(a 8).key,false,false⟩,⟨(a 16).key,false,false⟩] (by scalar_tac)⟩}
 
 def Layout18 (header : history.RootPageHeaderV1) : pair_forest.PairForestSpendLayoutV1 :=
-  ⟨.SamePage header,4#usize,5#usize,6#usize,7#usize,9#usize,10#usize,some (16#usize),11#usize⟩
+  ⟨.SamePage header,4#usize,5#usize,6#usize,7#usize,9#usize,10#usize,some (16#usize),17#usize,11#usize⟩
 
 /-- These are the actual ordered invoke_signed seeds, including its bump. -/
 def AuthoritySeeds18 (masterBytes : Array U8 32#usize) (bump : U8) : Slice (Slice U8) :=
@@ -51,7 +51,7 @@ def VaultSeeds18 (masterBytes : Array U8 32#usize) (bump : U8) : Slice (Slice U8
 /-- Stage snapshots guard the source/runtime identification, as in SourceSites10.
 None is a hypothesis asserting that a stage succeeds. -/
 def SourceSites18 (pool : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (data : Slice U8)
+    (a : Fin 18 → solana_account_info.AccountInfo) (data : Slice U8)
     (slot : U64) (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (inputs : pair_forest.TerminalInputsV1) (header : history.RootPageHeaderV1)
     (marker : nullifier.PlannedPairForestNullifierMarkerV1)
@@ -61,7 +61,7 @@ def SourceSites18 (pool : solana_pubkey.Pubkey)
     (append : history.RootPageAppendOneV1) : Prop :=
   pair_forest.load_terminal_inputs_v1 pool (Entry18 a) data = .ok (.Ok inputs) ∧
   pair_forest.prepare_terminal_marker_v1 solana pool (Entry18 a) inputs rent runtime =
-    .ok (.Ok (Layout18 header,marker,some plan,none),runtime) ∧
+    .ok (.Ok (Layout18 header,marker,some (.Spl plan),none,none),runtime) ∧
   marker.preparation = .PopulateProgramOwnedZeroed ∧
   pair_forest_dispatch.plan_pair_forest_terminal_dispatch_v1 pool (a 0) (a 1) (a 2)
     inputs.master.verifier_policy (Registry18 a) (a 9) (a 10) (VerifierCheckpoint18 a)
@@ -69,14 +69,14 @@ def SourceSites18 (pool : solana_pubkey.Pubkey)
   pair_forest.verify_terminal_v1
     pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1
     pool (Entry18 a) inputs (Layout18 header) slot () = .ok (.Ok verified,()) ∧
-  pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize (some plan) =
+  pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry18 a) (a 0) 11#usize (some (.Spl plan)) =
     .ok (.Ok (),runtimeOut) ∧
   history.root_page_append_one_v1 header verified.authenticated.value.verified_afterstate.next_root = .ok append
 
 /-- Four direct writes follow the readonly verifier and the one Token call.
 The selected verifier invocation has no descendant CPI; Token is summarized. -/
 def Body18 (verifyIx tokenIx : solana_instruction.Instruction)
-    (a : Fin 17 → solana_account_info.AccountInfo) (signers : List solana_pubkey.Pubkey)
+    (a : Fin 18 → solana_account_info.AccountInfo) (signers : List solana_pubkey.Pubkey)
     (b v c w1 w2 w3 w4 : PhysicalAccountState) (tokenBody : Execution21) : Execution21 :=
   .seq (.call verifyIx (VerifierInfos18 a) [] b v true (.atom b v))
     (.seq (.call tokenIx (Settlement18 a) signers v c true tokenBody)
@@ -85,7 +85,7 @@ def Body18 (verifyIx tokenIx : solana_instruction.Instruction)
 /-- Once-only adopted occurrence rows on the actual identified nodes.
 No physical clause or numerical guard is contained in this identification. -/
 def AtSuccessfulSites18 (pool token : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (data : Slice U8)
+    (a : Fin 18 → solana_account_info.AccountInfo) (data : Slice U8)
     (slot : U64) (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (root : Execution21) : Prop :=
   ∀ inputs header marker plan verified dispatch append,
@@ -114,9 +114,11 @@ def AtSuccessfulSites18 (pool token : solana_pubkey.Pubkey)
     WriteAt10 (a 4) 0#usize 208#usize (Array.to_slice marker.encoded_marker) w3 w4
 
 /-- Branch, entry, runtime and source-success antecedent. The wire's tag 2
-selects Withdrawal; its four trailing bump hints are consumed by the source. -/
+selects Withdrawal; its four trailing bump hints are consumed by the source.
+Round 7: the antecedent states the tag byte only. That a successful load then has
+`withdrawal = true` is proved (`AspisRefine.TagFlag26.load_tag_withdrawal26`), not assumed. -/
 def WithdrawAntecedent18 (pool token : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (data : Slice U8)
+    (a : Fin 18 → solana_account_info.AccountInfo) (data : Slice U8)
     (slot : U64) (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (cells : PoolCellBytes) (lamports : PoolCellLamports) (root : Execution21)
     (entryIx : solana_instruction.Instruction) (depth top : Usize) (n : Nat) : Prop :=
@@ -145,7 +147,7 @@ def WithdrawAntecedent18 (pool token : solana_pubkey.Pubkey)
 
 /-- Statement only. Clause proofs belong to the next round. -/
 def WithdrawLayer1Statement18 : Prop :=
-  ∀ (pool token : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_info.AccountInfo)
+  ∀ (pool token : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
     (cells : PoolCellBytes) (lamports : PoolCellLamports) (root : Execution21)
@@ -162,7 +164,7 @@ def WithdrawLayer1Statement18 : Prop :=
     inputs.request.public = .Withdrawal pub ∧
     plan.instruction.program_id = token ∧ plan.vault = (a 12).key ∧ plan.mint = (a 11).key ∧
     plan.destination = (a 13).key ∧ plan.authority = (a 14).key ∧
-    plan.amount.val = pub.amount.val ∧ 0 < plan.amount.val ∧
+    (∃ unit : U64, vault.value_unit_from_decimals plan.decimals = .ok (.Ok unit) ∧ plan.amount.val = pub.amount.val * unit.val) ∧ 0 < plan.amount.val ∧
     TransferChecked10 token (a 12).key (a 11).key (a 13).key (a 14).key
       plan.amount plan.decimals = .ok plan.instruction ∧
     instructionOp3 (plan.instruction,[pool]) = some (.transfer (a 12).key (a 13).key plan.amount.val) ∧

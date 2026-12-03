@@ -1,5 +1,6 @@
 //! Status: target not yet established. Immutable compilation/publication boundary.
 use crate::{
+    delivery::SealedDelivery,
     ledger::DeviceLedger,
     notes::{accepted_commitment, positive_value, change_value},
     upload::{CallKeys, RetainBase, SelectedUpload},
@@ -13,10 +14,14 @@ pub struct PreparedSpend {
     compiled: PoolV1PairForestMergedC1CompilationV1,
     remaining_calls: u32,
     calls: u32,
+    /// The ciphertexts sealed for this request's `delivery_digest`. Consumed by `prove`: one carrier per
+    /// prover call, never reused by a later call (see `reseal`).
+    delivery: Option<SealedDelivery>,
 }
 impl PreparedSpend {
     pub fn transfer(
         request: PoolV1PairForestTerminalRequestV1,
+        delivery: SealedDelivery,
         witness: &PoolV1PairForestPrivateTransferWitnessV1,
         context: PoolV1PaymentRelationContextV1<'_>,
         live: PoolV1PairLiveSnapshotV1,
@@ -39,10 +44,11 @@ impl PreparedSpend {
             &public, witness, context, live,
         )
         .map_err(|_| Error::Failed)?;
-        Self::new(request, compiled, max_calls)
+        Self::new(request, delivery, compiled, max_calls)
     }
     pub fn withdrawal(
         request: PoolV1PairForestTerminalRequestV1,
+        delivery: SealedDelivery,
         witness: &PoolV1PairForestWithdrawalWitnessV1,
         context: PoolV1PaymentRelationContextV1<'_>,
         live: PoolV1PairLiveSnapshotV1,
@@ -62,20 +68,40 @@ impl PreparedSpend {
         let compiled =
             compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(&public, witness, context, live)
                 .map_err(|_| Error::Failed)?;
-        Self::new(request, compiled, max_calls)
+        Self::new(request, delivery, compiled, max_calls)
     }
     fn new(
         request: PoolV1PairForestTerminalRequestV1,
+        delivery: SealedDelivery,
         compiled: PoolV1PairForestMergedC1CompilationV1,
         max_calls: u32,
     ) -> Result<Self, Error> {
         crate::validate_call_budget(max_calls)?;
+        // The proved statement must carry exactly the digest of the ciphertexts that will be carried.
+        if !delivery.matches(&request) {
+            return Err(Error::InvalidBinding);
+        }
         Ok(Self {
             request,
             compiled,
             remaining_calls: max_calls,
             calls: 0,
+            delivery: Some(delivery),
         })
+    }
+    /// Install freshly sealed ciphertexts for the next prover call. The digest is part of the proved
+    /// statement, so the request changes with it; identical ciphertext bytes (an unchanged digest) are
+    /// refused: a reproof after a refusal or a moved lane must not repeat the earlier carrier.
+    /// The trace and compilation do not depend on the digest, which only enters the transcript's public bytes.
+    pub fn reseal(&mut self, delivery: SealedDelivery) -> Result<(), Error> {
+        if crate::delivery::request_delivery_digest(&self.request) == delivery.digest()
+            || !delivery.matches(&delivery.bind(self.request))
+        {
+            return Err(Error::InvalidBinding);
+        }
+        self.request = delivery.bind(self.request);
+        self.delivery = Some(delivery);
+        Ok(())
     }
     pub fn request(&self) -> &PoolV1PairForestTerminalRequestV1 {
         &self.request
@@ -96,6 +122,9 @@ impl PreparedSpend {
         upload_program: solana_program::pubkey::Pubkey,
         retain: &mut impl RetainBase,
     ) -> Result<ProofArtifact, Error> {
+        // The sealed ciphertexts are single use: take them before anything else, so a failed call
+        // cannot leave them available to a later call.
+        let delivery = self.delivery.take().ok_or(Error::DeliveryConsumed)?;
         charge_call(&mut self.remaining_calls)?;
         self.calls += 1;
         let path = ledger.checked_path()?;
@@ -115,6 +144,7 @@ impl PreparedSpend {
         let result = result.map_err(|_| Error::Failed)?;
         project_publication(
             self.request,
+            delivery,
             self.compiled.public_statement.live_snapshot.next_pair_index,
             keys,
             result,
@@ -132,10 +162,11 @@ pub fn charge_call(remaining: &mut u32) -> Result<(), Error> {
 }
 
 pub struct ProofArtifact {
-    request: PoolV1PairForestTerminalRequestV1,
-    proof: Vec<u8>,
-    upload: SelectedUpload,
-    next_pair_index: u64,
+    pub(crate) request: PoolV1PairForestTerminalRequestV1,
+    pub(crate) delivery: SealedDelivery,
+    pub(crate) proof: Vec<u8>,
+    pub(crate) upload: SelectedUpload,
+    pub(crate) next_pair_index: u64,
 }
 impl ProofArtifact {
     pub fn request(&self) -> &PoolV1PairForestTerminalRequestV1 {
@@ -143,6 +174,10 @@ impl ProofArtifact {
     }
     pub fn upload(&self) -> &SelectedUpload {
         &self.upload
+    }
+    /// The sealed ciphertexts whose digest is in `request()`; they stay on the device with the artifact.
+    pub fn delivery(&self) -> &SealedDelivery {
+        &self.delivery
     }
     pub fn proof(&self) -> &[u8] {
         &self.proof
@@ -156,6 +191,7 @@ impl ProofArtifact {
 }
 fn project_publication(
     request: PoolV1PairForestTerminalRequestV1,
+    delivery: SealedDelivery,
     next_pair_index: u64,
     keys: [[u8; 32]; 8],
     result: RealR1_client::Publication,
@@ -170,6 +206,7 @@ fn project_publication(
     // Audit, attempt order and unused keys do not enter the returned object.
     Ok(ProofArtifact {
         request,
+        delivery,
         next_pair_index,
         proof: result.proof,
         upload: {
@@ -192,6 +229,9 @@ mod tests {
             verifier_release: [2; 32],
             pool_program: [3; 32],
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: [4; 32],
                 deployment_domain: [5; 32],
                 anchor_sequence: 0,
@@ -226,6 +266,7 @@ mod tests {
             let keys = call.keys;
             let artifact = project_publication(
                 request(),
+                crate::delivery::test_delivery(false),
                 20,
                 keys,
                 publication(attempts, attempts - 1),
@@ -243,7 +284,7 @@ mod tests {
             let call = crate::upload::test_call();
             let keys = call.keys;
             assert!(
-                project_publication(request(), 0, keys, publication(count, index), call).is_err()
+                project_publication(request(), crate::delivery::test_delivery(false), 0, keys, publication(count, index), call).is_err()
             );
         }
     }
@@ -266,8 +307,11 @@ pub(crate) fn test_artifact(
 #[cfg(test)]
 pub(crate) fn test_artifact_at(request: PoolV1PairForestTerminalRequestV1, proof: Vec<u8>, next_pair_index: u64) -> ProofArtifact {
     let call = crate::upload::test_call();
+    let transfer = matches!(request.public, PoolV1PairForestTerminalPaymentV1::PrivateTransfer(_));
+    let delivery = crate::delivery::test_delivery(transfer);
     ProofArtifact {
-        request,
+        request: delivery.bind(request),
+        delivery,
         proof,
         upload: call.select(3).unwrap(),
         next_pair_index,
@@ -316,6 +360,9 @@ pub(crate) mod entry_failure_tests {
         }
         let nf = pool_v1_nullifier(input_note.nullifier_key(), &salt);
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [4; 32],
             deployment_domain: [5; 32],
             anchor_sequence: 0,
@@ -373,7 +420,10 @@ pub(crate) mod entry_failure_tests {
             pool_program: [3; 32],
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
         };
-        PreparedSpend::withdrawal(request, &witness, context, live, calls)
+        let viewing = crate::envelope::ViewingSecretKeyV1::from_bytes([13; 32]).unwrap().public_key().unwrap();
+        let delivery = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), viewing_key: &viewing })?;
+        let request = delivery.bind(request);
+        PreparedSpend::withdrawal(request, delivery, &witness, context, live, calls)
     }
     #[test]
     fn wallet6_call_cap() {
@@ -390,7 +440,13 @@ pub(crate) mod entry_failure_tests {
         fs::DirBuilder::new().mode(0o700).create(&root).unwrap();
         let ledger = DeviceLedger::open(&root).unwrap();
         let mut prepared = redemption_budget(1, 1, 0, 2).unwrap();
-        for _ in 0..2 { assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::Failed))); }
+        assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::Failed)));
+        // The first call consumed the sealed ciphertexts, even though it failed: no call without fresh ones.
+        assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::DeliveryConsumed)));
+        assert_eq!(prepared.calls(), 1);
+        prepared.reseal(crate::delivery::test_delivery(false)).unwrap();
+        assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::Failed)));
+        prepared.reseal(crate::delivery::test_delivery(false)).unwrap();
         assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::ReproofLimit)));
         assert_eq!(prepared.calls(), 2);
     }
@@ -432,6 +488,9 @@ pub(crate) mod entry_failure_tests {
         }
         let nf = pool_v1_nullifier(input_note.nullifier_key(), &salt);
         let public = PoolV1WithdrawalPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [4; 32],
             deployment_domain: [5; 32],
             anchor_sequence: 0,
@@ -489,7 +548,10 @@ pub(crate) mod entry_failure_tests {
             pool_program: [3; 32],
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
         };
-        let mut prepared = PreparedSpend::withdrawal(request, &witness, context, live, 1).unwrap();
+        let viewing = crate::envelope::ViewingSecretKeyV1::from_bytes([13; 32]).unwrap().public_key().unwrap();
+        let delivery = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), viewing_key: &viewing }).unwrap();
+        let request = delivery.bind(request);
+        let mut prepared = PreparedSpend::withdrawal(request, delivery, &witness, context, live, 1).unwrap();
         let root = std::env::temp_dir()
             .canonicalize()
             .unwrap()
@@ -542,6 +604,7 @@ pub(crate) mod entry_failure_tests {
         ));
         assert_eq!(prepared.calls(), 1);
         assert_eq!(refusal.calls, 1);
+        prepared.reseal(crate::delivery::test_delivery(false)).unwrap();
         assert!(matches!(
             prepared.prove(&ledger, Pubkey::new_from_array([88; 32]), &mut refusal),
             Err(Error::ReproofLimit)

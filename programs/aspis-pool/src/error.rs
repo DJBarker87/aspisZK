@@ -57,6 +57,9 @@ pub enum PoolV1ProgramError {
     InvalidPayer = 0x4153_2034,
     InvalidFreshAccount = 0x4153_2035,
     CpiInvocationForbidden = 0x4153_2036,
+    InvalidInstructionsSysvar = 0x4153_2037,
+    InvalidDeliveryCarrier = 0x4153_2038,
+    DeliveryDigestMismatch = 0x4153_2039,
 }
 
 impl From<PoolV1ProgramError> for ProgramError {

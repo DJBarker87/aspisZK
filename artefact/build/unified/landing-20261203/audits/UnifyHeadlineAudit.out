@@ -1,0 +1,1218 @@
+I3.validCov_join49_literal {E C D : Type} [Field E] (std : I2.StdRangeInclusiveContains)
+  (contents : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32)
+  (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (platform : I1.PlatformWord64) (pivot : Fin 10 → Bool)
+  (g :
+    PTOP.SpecAttempt.Public AspisV8R15.ExactTowerBase.QM31Exact E
+      (PTOP.ComposeArithmetic22P.SemanticChallenges22 AspisV8R15.ExactTowerBase.QM31Exact) 10 64 22)
+  (base : Subfield AspisV8R15.ExactTowerBase.QM31Exact) (rep : PVSim.Causal.Q4 ≃ AspisV8R15.ExactTowerBase.QM31Exact)
+  (ext : PVSim.Causal.E5 ≃ E) (payment : I3.Payment32) (compiled : I1.Compilation)
+  (queryPoint : ℕ → AspisV8R15.ExactTowerBase.QM31Exact × AspisV8R15.ExactTowerBase.QM31Exact) (foldPoint : ℕ → E × E)
+  (s : PVSim.Causal.CallInputs21 C D) (store : PVSim.Prelude.Store) (sp : I3.DigestPublic)
+  (shape : PTOP.TraceReadsP.TerminalShape pivot g)
+  (added_public49 : (I3.publicOf32 payment compiled).semantic = Aeneas.Std.Result.ok sp)
+  (added_shift49 : I3.PublicShiftOn10_45 g.shift) :
+  I3.ValidCovTarget46 pivot g base rep ext payment compiled (I3.indexOf47 compiled) (I3.modelVariantOf48 payment)
+    queryPoint foldPoint s store sp
+'I3.validCov_join49_literal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.vec.Vec.reserve,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+I3.composeFinalV_degree42 {E C D : Type} [Field E] (pivot : Fin 10 → Bool)
+  (g :
+    PTOP.SpecAttempt.Public AspisV8R15.ExactTowerBase.QM31Exact E
+      (PTOP.ComposeArithmetic22P.SemanticChallenges22 AspisV8R15.ExactTowerBase.QM31Exact) 10 64 22)
+  (base : Subfield AspisV8R15.ExactTowerBase.QM31Exact) (rep : PVSim.Causal.Q4 ≃ AspisV8R15.ExactTowerBase.QM31Exact)
+  (ext : PVSim.Causal.E5 ≃ E)
+  (queryPoint : ℕ → AspisV8R15.ExactTowerBase.QM31Exact × AspisV8R15.ExactTowerBase.QM31Exact) (foldPoint : ℕ → E × E)
+  (s : PVSim.Causal.CallInputs21 C D) (store : PVSim.Prelude.Store) (sp : I3.DigestPublic)
+  (platform : I1.PlatformWord64) (variant : ProverAspis.transport.Variant)
+  (added_record : I3.OraclePublicRecord42 g variant) :
+  I3.ComposeFinalVDegree40 pivot g base rep ext queryPoint foldPoint s store
+    (I3.terminal40 (I3.terminalTransport42 base (I3.canonicalEmbedding42 base)) sp)
+'I3.composeFinalV_degree42' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros]
+I3.checks_never_fire38 (platform : I1.PlatformWord64) (t1 : I3.StdMemTakeVecM31ReturnsOld)
+  (t2 : I3.StdMemTakeArrVecM31ReturnsOld) (t3 : I3.StdMemTakeVecQM31ReturnsOld) (tf : I3.StdArrayTryFromVecAdopted16Nov)
+  (contents : I2.StdVecReserveContents) (sortRow : I3.StdSortUnstableU16Adopted16Nov)
+  (dedupRow : I3.StdVecDedupU16Adopted16Nov) (trailing : I3.StdU16TrailingZerosAdopted16Nov)
+  (asSlice : I3.StdVecAsSliceQM31Adopted16Nov) (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
+  (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+  (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
+  (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver) (mapRowG : I3.MapRows35S7)
+  (cloneRow : I3.StdRangeCloneUsize19) (optEq : I3.StdOptionEqQM31) {H C T2 T1 : Type}
+  (dg : ProverAspis.aspis_core.digest.Digest32 H) (chk : ProverAspis.prover.AttemptCheck C)
+  (st : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
+  (store : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T1) (payment : I3.Payment32)
+  (compiled : I1.Compilation) (hcomp : I3.CompileReturn32 payment compiled)
+  (pub : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
+  (hpub : pub = I3.publicOf32 payment compiled) (variant : ProverAspis.transport.Variant)
+  (attempt : ProverAspis.aspis_prover.state_only_entropy.StateOnlyAttemptSecrets) (hash : H)
+  (binding : Aeneas.Std.Array Aeneas.Std.U8 32#usize)
+  (ctx : ProverAspis.aspis_core.state_only_hiding.StateOnlyHidingContext) (ns0 ns1 : T1)
+  (reserved : ProverAspis.aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets)
+  (material : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskMaterial)
+  (noised_c1 noised_c11 : ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation)
+  (val1 : ProverAspis.aspis_prover.state_only_hiding.AppliedStateOnlyMasks)
+  (val2 : Aeneas.Std.Array Aeneas.Std.U16 64#usize) (val3 : Aeneas.Std.alloc.vec.Vec ProverAspis.aspis_core.field.QM31)
+  (val4 g h1p : Aeneas.Std.Array ProverAspis.aspis_core.field.QM31 1024#usize)
+  (hres :
+    ProverAspis.aspis_prover.state_only_entropy.StateOnlyAttemptSecrets.reserve_and_build_pool_v1_pair_forest_mask_material_v1_with_digest
+        dg store attempt hash binding ctx ns0 =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok (reserved, material), ns1))
+  (hcl :
+    ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation.Insts.CoreCloneClone.clone
+        compiled.semantic_c1 =
+      Aeneas.Std.Result.ok noised_c1)
+  (happ :
+    ProverAspis.aspis_prover.state_only_hiding.apply_pool_v1_pair_forest_mask_material_v1 noised_c1 material =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok val1, noised_c11))
+  (hmask :
+    ProverAspis.aspis_statement.pool_v1.pair_forest_hiding.pool_v1_pair_forest_copy_active_row_masks_v1 =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok val2))
+  (hd :
+    ProverAspis.aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets.derive_pool_v1_pair_forest_zero_factor_d_with_digest
+        dg reserved hash ctx =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok val3))
+  (htf :
+    Array.Insts.CoreConvertTryFromVecVec.try_from Aeneas.Std.alloc.alloc.Global 1024#usize val3 =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok val4))
+  (hg :
+    Aeneas.Std.core.array.from_fn 1024#usize
+        (ProverAspis.prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st)
+        val1.g =
+      Aeneas.Std.Result.ok g)
+  (hh :
+    Aeneas.Std.core.array.from_fn 1024#usize
+        (ProverAspis.prover.prove_masked_with_attempt.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st)
+        val1.h1_padding =
+      Aeneas.Std.Result.ok h1p) :
+  (val1.g.len = 1024#usize ∧
+      val1.h1_padding.len = 1024#usize ∧
+        ProverAspis.prover.count_inactive_balanced noised_c11.c1.to_slice val2 = Aeneas.Std.Result.ok 16#usize ∧
+          ProverAspis.prover.count_inactive_balanced val1.mask_only_c1.to_slice val2 = Aeneas.Std.Result.ok 10#usize ∧
+            ProverAspis.prover.inactive_sum_k val4.to_slice val2 =
+                Aeneas.Std.Result.ok ProverAspis.aspis_core.field.QM31.ZERO ∧
+              ProverAspis.prover.inactive_sum_k g.to_slice val2 =
+                  Aeneas.Std.Result.ok ProverAspis.aspis_core.field.QM31.ZERO ∧
+                ProverAspis.prover.inactive_sum_k h1p.to_slice val2 =
+                  Aeneas.Std.Result.ok ProverAspis.aspis_core.field.QM31.ZERO) ∧
+    (∀ (c1 : Aeneas.Std.Array (Aeneas.Std.alloc.vec.Vec ProverAspis.aspis_core.field.M31) 26#usize),
+        Aeneas.Std.core.array.from_fn 26#usize
+              (ProverAspis.host_semantic.build_with_material.closure.Insts.CoreOpsFunctionFnMutTupleUsizeVecM31 dg
+                (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+              (noised_c11, val1.mask_only_c1) =
+            Aeneas.Std.Result.ok c1 →
+          ProverAspis.host_semantic.noncanonical_inputs c1 val4 g = Aeneas.Std.Result.ok false) ∧
+      (∀ (lam chi : ProverAspis.aspis_core.field.QM31),
+          PVQM31.CanonQM31 lam →
+            PVQM31.CanonQM31 chi →
+              ∀ (hv : Aeneas.Std.alloc.vec.Vec ProverAspis.aspis_core.field.QM31),
+                (ProverAspis.host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
+                          dg
+                          (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)).call_once
+                      (compiled, pub) (lam, chi) =
+                    Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok hv) →
+                  ∀ (s4 : Aeneas.Std.Slice ProverAspis.aspis_core.field.QM31)
+                    (back :
+                      Aeneas.Std.Slice ProverAspis.aspis_core.field.QM31 →
+                        Aeneas.Std.alloc.vec.Vec ProverAspis.aspis_core.field.QM31),
+                    Aeneas.Std.lift hv.deref_mut = Aeneas.Std.Result.ok (s4, back) →
+                      ∀ (s6 : Aeneas.Std.Slice ProverAspis.aspis_core.field.QM31)
+                        (r7 :
+                          Aeneas.Std.core.result.Result Unit
+                            ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskBuildError),
+                        ProverAspis.aspis_prover.state_only_hiding.apply_pool_v1_pair_forest_h1_padding_mask_v1 s4
+                              h1p.to_slice =
+                            Aeneas.Std.Result.ok (r7, s6) →
+                          ∀ (s7 : Aeneas.Std.Slice ProverAspis.aspis_core.field.QM31),
+                            alloc.vec.Vec.as_slice Aeneas.Std.alloc.alloc.Global (back s6) = Aeneas.Std.Result.ok s7 →
+                              ∀
+                                (r9 :
+                                  Aeneas.Std.core.result.Result
+                                    (Aeneas.Std.Array ProverAspis.aspis_core.field.QM31 1024#usize)
+                                    Aeneas.Std.core.array.TryFromSliceError),
+                                Aeneas.Std.core.array.TryFromSharedArraySlice.try_from 1024#usize s7 =
+                                    Aeneas.Std.Result.ok r9 →
+                                  r7 = Aeneas.Std.core.result.Result.Ok () ∧
+                                    ∃ a,
+                                      r9 = Aeneas.Std.core.result.Result.Ok a ∧
+                                        ∀ (o : Option ProverAspis.aspis_core.field.QM31) (b : Bool),
+                                          ProverAspis.aspis_statement.state_only_semantic.state_only_copy_helper_sum
+                                                a.to_slice =
+                                              Aeneas.Std.Result.ok o →
+                                            Aeneas.Std.core.cmp.PartialEq.ne.trait_default
+                                                  (ProverAspis.core.option.Option.Insts.CoreCmpPartialEqOption
+                                                    ProverAspis.aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31)
+                                                  o (some ProverAspis.aspis_core.field.QM31.ZERO) =
+                                                Aeneas.Std.Result.ok b →
+                                              b = false) ∧
+        ∀ (sp : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic),
+          pub.semantic = Aeneas.Std.Result.ok sp →
+            ∀ (built : ProverAspis.host_semantic.BuiltSemantics H) (commitments be' : ProverAspis.prover.Backend H),
+              ProverAspis.host_semantic.build_with_material dg
+                    (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) pub compiled
+                    noised_c11 val1.mask_only_c1 val4 g h1p commitments hash variant =
+                  Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok built, be') →
+                (∀ (v1 : Aeneas.Std.alloc.vec.Vec ProverAspis.aspis_core.field.QM31),
+                    built.columns.index_usize 26#usize = Aeneas.Std.Result.ok v1 →
+                      ∀ (o : Option ProverAspis.aspis_core.field.QM31) (b : Bool),
+                        ProverAspis.aspis_statement.state_only_semantic.state_only_copy_helper_sum v1.deref =
+                            Aeneas.Std.Result.ok o →
+                          ProverAspis.prover.is_some_zero o = Aeneas.Std.Result.ok b → b = true) ∧
+                  ∃ dc total q0 q1 q2 q3 s1 s2 tr out,
+                    ProverAspis.host_semantic.rows_mask_sum built.columns = Aeneas.Std.Result.ok total ∧
+                      ProverAspis.transport.Variant.coefficients ProverAspis.aspis_core.field.QM31.Insts.CoreMarkerCopy
+                            variant val4 =
+                          Aeneas.Std.Result.ok dc ∧
+                        ProverAspis.host_semantic.side_fold dc 0#usize = Aeneas.Std.Result.ok q0 ∧
+                          q0.mul_m31 512#u32 = Aeneas.Std.Result.ok q1 ∧
+                            total.add q1 = Aeneas.Std.Result.ok s1 ∧
+                              ProverAspis.host_semantic.side_fold dc 1#usize = Aeneas.Std.Result.ok q2 ∧
+                                q2.mul_m31 512#u32 = Aeneas.Std.Result.ok q3 ∧
+                                  s1.add q3 = Aeneas.Std.Result.ok s2 ∧
+                                    (∀ (base : ℕ → AspisV8R15.ExactTowerBase.QM31Exact),
+                                        ∑ a ∈ Finset.range 512,
+                                              Polynomial.eval 0
+                                                (I3.actualTerminalPolynomial sp built.columns built.challenges
+                                                  (I3.selectorLine
+                                                    (I3.suffixBase base 0#u32 (Aeneas.Std.U32.wrapping_sub 9#u32 0#u32)
+                                                      (I2.usizen9 a) ↑(Aeneas.Std.U32.wrapping_sub 9#u32 0#u32))
+                                                    ↑0#u32)) +
+                                            ∑ a ∈ Finset.range 512,
+                                              Polynomial.eval 1
+                                                (I3.actualTerminalPolynomial sp built.columns built.challenges
+                                                  (I3.selectorLine
+                                                    (I3.suffixBase base 0#u32 (Aeneas.Std.U32.wrapping_sub 9#u32 0#u32)
+                                                      (I2.usizen9 a) ↑(Aeneas.Std.U32.wrapping_sub 9#u32 0#u32))
+                                                    ↑0#u32)) =
+                                          0) ∧
+                                      (∀ (tables0 : ProverAspis.host_sumcheck.Folded),
+                                          ProverAspis.host_sumcheck.Folded.new built.columns =
+                                              Aeneas.Std.Result.ok tables0 →
+                                            ∀
+                                              (x :
+                                                Pin3Redo.FoldLoopState H
+                                                  (ProverAspis.host_semantic.build_with_helper_mode.closure_3 H
+                                                    (ProverAspis.host_semantic.build_with_material.closure_1 H
+                                                      (ProverAspis.prover.Backend H))
+                                                    (ProverAspis.prover.Backend H))),
+                                              Relation.ReflTransGen
+                                                  (Pin3Redo.FoldStep dg
+                                                    (ProverAspis.host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error
+                                                      dg
+                                                      (ProverAspis.host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
+                                                        dg
+                                                        (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
+                                                          dg))
+                                                      (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
+                                                        dg))
+                                                    built.columns)
+                                                  (tr, out, (pub, built.challenges, built.challenges.eta, dc), tables0,
+                                                    Aeneas.Std.Array.repeat 10#usize
+                                                      ProverAspis.aspis_core.field.QM31.ZERO,
+                                                    s2, 0#u32)
+                                                  x →
+                                                I3.NoFireAt34_r35 dg
+                                                  (ProverAspis.host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
+                                                    dg
+                                                    (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
+                                                      dg))
+                                                  (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
+                                                    dg)
+                                                  built.columns x) ∧
+                                        ∃ pF rF tF oF,
+                                          ProverAspis.host_sumcheck.prove_sumcheck_folded dg
+                                                (ProverAspis.host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error
+                                                  dg
+                                                  (ProverAspis.host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
+                                                    dg
+                                                    (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
+                                                      dg))
+                                                  (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
+                                                    dg))
+                                                tr out s2 built.columns
+                                                (pub, built.challenges, built.challenges.eta, dc) =
+                                              Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok (pF, rF), tF, oF) ∧
+                                            (∀ q ∈ ↑pF, PVQM31.CanonQM31 q) ∧
+                                              PVQM31.CanonQM31 rF ∧
+                                                ∃ base,
+                                                  (∀ i < 10,
+                                                      Polynomial.eval (PVQM31.absQM31 pF[9]!)
+                                                          (I3.selectorLine base 9 i) =
+                                                        PVQM31.absQM31 pF[i]!) ∧
+                                                    PVQM31.absQM31 rF =
+                                                      Polynomial.eval (PVQM31.absQM31 pF[9]!)
+                                                        (I3.sampleSumPolynomial
+                                                          (fun a =>
+                                                            I3.actualMaskPolynomial built.columns
+                                                                  (I3.selectorLine
+                                                                    (I3.suffixBase base 9#u32
+                                                                      (Aeneas.Std.U32.wrapping_sub 9#u32 9#u32)
+                                                                      (I2.usizen9 a)
+                                                                      ↑(Aeneas.Std.U32.wrapping_sub 9#u32 9#u32))
+                                                                    ↑9#u32) +
+                                                                Polynomial.C (PVQM31.absQM31 built.challenges.eta) *
+                                                                  I3.actualTerminalPolynomial sp built.columns
+                                                                    built.challenges
+                                                                    (I3.selectorLine
+                                                                      (I3.suffixBase base 9#u32
+                                                                        (Aeneas.Std.U32.wrapping_sub 9#u32 9#u32)
+                                                                        (I2.usizen9 a)
+                                                                        ↑(Aeneas.Std.U32.wrapping_sub 9#u32 9#u32))
+                                                                      ↑9#u32) +
+                                                              I3.actualExtraPolynomial dc
+                                                                (I3.selectorLine
+                                                                  (I3.suffixBase base 9#u32
+                                                                    (Aeneas.Std.U32.wrapping_sub 9#u32 9#u32)
+                                                                    (I2.usizen9 a)
+                                                                    ↑(Aeneas.Std.U32.wrapping_sub 9#u32 9#u32))
+                                                                  ↑9#u32))
+                                                          ↑(Aeneas.Std.Usize.wrapping_shl 1#usize
+                                                              (Aeneas.Std.U32.wrapping_sub 9#u32 9#u32)))
+'I3.checks_never_fire38' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ zeroize.Zeroizing.new,
+ Array.Insts.CoreConvertTryFromVecVec.try_from,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.ops.range.Range.Insts.CoreCloneClone.clone,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+I3.entry_sumcheck_corollary38 (platform : I1.PlatformWord64) (takeRow : I3.StdMemTakeVecQM31ReturnsOld)
+  (contents : I2.StdVecReserveContents) (sortRow : I3.StdSortUnstableU16Adopted16Nov)
+  (dedupRow : I3.StdVecDedupU16Adopted16Nov) (trailing : I3.StdU16TrailingZerosAdopted16Nov)
+  (asSlice : I3.StdVecAsSliceQM31Adopted16Nov) (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
+  (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+  (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
+  (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver) (mapRowG : I3.MapRows35S7)
+  (cloneRow : I3.StdRangeCloneUsize19) {H C T2 : Type} (dg : ProverAspis.aspis_core.digest.Digest32 H)
+  (chk : ProverAspis.prover.AttemptCheck C) (st : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
+  (pub : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public) (compiled : I1.Compilation)
+  (variant : ProverAspis.transport.Variant) (hash : H) (hspend : I3.SpendInputPair28 pub compiled)
+  (sp : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
+  (hsp : pub.semantic = Aeneas.Std.Result.ok sp)
+  (noised_c1 noised : ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation)
+  (material : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskMaterial)
+  (applied : ProverAspis.aspis_prover.state_only_hiding.AppliedStateOnlyMasks)
+  (d g h1p : Aeneas.Std.Array ProverAspis.aspis_core.field.QM31 1024#usize)
+  (built : ProverAspis.host_semantic.BuiltSemantics H) (commitments be' : ProverAspis.prover.Backend H)
+  (hcl :
+    ProverAspis.aspis_statement.state_only_trace.StateOnlyTraceFoundation.Insts.CoreCloneClone.clone
+        compiled.semantic_c1 =
+      Aeneas.Std.Result.ok noised_c1)
+  (hap :
+    ProverAspis.aspis_prover.state_only_hiding.apply_pool_v1_pair_forest_mask_material_v1 noised_c1 material =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok applied, noised))
+  (hpad : ∀ r < 1024, PVQM31.CanonQM31 (↑h1p)[r]!)
+  (hbm :
+    ProverAspis.host_semantic.build_with_material dg
+        (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) pub compiled noised
+        applied.mask_only_c1 d g h1p commitments hash variant =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok built, be')) :
+  ∃ dc total q0 q1 q2 q3 s1 s2 tr out,
+    ProverAspis.host_semantic.rows_mask_sum built.columns = Aeneas.Std.Result.ok total ∧
+      ProverAspis.transport.Variant.coefficients ProverAspis.aspis_core.field.QM31.Insts.CoreMarkerCopy variant d =
+          Aeneas.Std.Result.ok dc ∧
+        ProverAspis.host_semantic.side_fold dc 0#usize = Aeneas.Std.Result.ok q0 ∧
+          q0.mul_m31 512#u32 = Aeneas.Std.Result.ok q1 ∧
+            total.add q1 = Aeneas.Std.Result.ok s1 ∧
+              ProverAspis.host_semantic.side_fold dc 1#usize = Aeneas.Std.Result.ok q2 ∧
+                q2.mul_m31 512#u32 = Aeneas.Std.Result.ok q3 ∧
+                  s1.add q3 = Aeneas.Std.Result.ok s2 ∧
+                    (∀ (base : ℕ → AspisV8R15.ExactTowerBase.QM31Exact),
+                        ∑ a ∈ Finset.range 512,
+                              Polynomial.eval 0
+                                (I3.actualTerminalPolynomial sp built.columns built.challenges
+                                  (I3.selectorLine
+                                    (I3.suffixBase base 0#u32 (Aeneas.Std.U32.wrapping_sub 9#u32 0#u32) (I2.usizen9 a)
+                                      ↑(Aeneas.Std.U32.wrapping_sub 9#u32 0#u32))
+                                    ↑0#u32)) +
+                            ∑ a ∈ Finset.range 512,
+                              Polynomial.eval 1
+                                (I3.actualTerminalPolynomial sp built.columns built.challenges
+                                  (I3.selectorLine
+                                    (I3.suffixBase base 0#u32 (Aeneas.Std.U32.wrapping_sub 9#u32 0#u32) (I2.usizen9 a)
+                                      ↑(Aeneas.Std.U32.wrapping_sub 9#u32 0#u32))
+                                    ↑0#u32)) =
+                          0) ∧
+                      (∀ (tables0 : ProverAspis.host_sumcheck.Folded),
+                          ProverAspis.host_sumcheck.Folded.new built.columns = Aeneas.Std.Result.ok tables0 →
+                            ∀
+                              (x :
+                                Pin3Redo.FoldLoopState H
+                                  (ProverAspis.host_semantic.build_with_helper_mode.closure_3 H
+                                    (ProverAspis.host_semantic.build_with_material.closure_1 H
+                                      (ProverAspis.prover.Backend H))
+                                    (ProverAspis.prover.Backend H))),
+                              Relation.ReflTransGen
+                                  (Pin3Redo.FoldStep dg
+                                    (ProverAspis.host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error
+                                      dg
+                                      (ProverAspis.host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
+                                        dg
+                                        (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
+                                          dg))
+                                      (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+                                    built.columns)
+                                  (tr, out, (pub, built.challenges, built.challenges.eta, dc), tables0,
+                                    Aeneas.Std.Array.repeat 10#usize ProverAspis.aspis_core.field.QM31.ZERO, s2, 0#u32)
+                                  x →
+                                I3.NoFireAt34_r35 dg
+                                  (ProverAspis.host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
+                                    dg
+                                    (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+                                  (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)
+                                  built.columns x) ∧
+                        ∃ pF rF tF oF,
+                          ProverAspis.host_sumcheck.prove_sumcheck_folded dg
+                                (ProverAspis.host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error
+                                  dg
+                                  (ProverAspis.host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
+                                    dg
+                                    (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+                                  (ProverAspis.prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg))
+                                tr out s2 built.columns (pub, built.challenges, built.challenges.eta, dc) =
+                              Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok (pF, rF), tF, oF) ∧
+                            (∀ q ∈ ↑pF, PVQM31.CanonQM31 q) ∧
+                              PVQM31.CanonQM31 rF ∧
+                                ∃ base,
+                                  (∀ i < 10,
+                                      Polynomial.eval (PVQM31.absQM31 pF[9]!) (I3.selectorLine base 9 i) =
+                                        PVQM31.absQM31 pF[i]!) ∧
+                                    PVQM31.absQM31 rF =
+                                      Polynomial.eval (PVQM31.absQM31 pF[9]!)
+                                        (I3.sampleSumPolynomial
+                                          (fun a =>
+                                            I3.actualMaskPolynomial built.columns
+                                                  (I3.selectorLine
+                                                    (I3.suffixBase base 9#u32 (Aeneas.Std.U32.wrapping_sub 9#u32 9#u32)
+                                                      (I2.usizen9 a) ↑(Aeneas.Std.U32.wrapping_sub 9#u32 9#u32))
+                                                    ↑9#u32) +
+                                                Polynomial.C (PVQM31.absQM31 built.challenges.eta) *
+                                                  I3.actualTerminalPolynomial sp built.columns built.challenges
+                                                    (I3.selectorLine
+                                                      (I3.suffixBase base 9#u32
+                                                        (Aeneas.Std.U32.wrapping_sub 9#u32 9#u32) (I2.usizen9 a)
+                                                        ↑(Aeneas.Std.U32.wrapping_sub 9#u32 9#u32))
+                                                      ↑9#u32) +
+                                              I3.actualExtraPolynomial dc
+                                                (I3.selectorLine
+                                                  (I3.suffixBase base 9#u32 (Aeneas.Std.U32.wrapping_sub 9#u32 9#u32)
+                                                    (I2.usizen9 a) ↑(Aeneas.Std.U32.wrapping_sub 9#u32 9#u32))
+                                                  ↑9#u32))
+                                          ↑(Aeneas.Std.Usize.wrapping_shl 1#usize
+                                              (Aeneas.Std.U32.wrapping_sub 9#u32 9#u32)))
+'I3.entry_sumcheck_corollary38' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.option.Option.and_then,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.ops.range.Range.Insts.CoreCloneClone.clone,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+I3.bind_entry32 (payment : I3.Payment32) (compiled : I1.Compilation) (directory : std.path.PathBuf)
+  (keys : Aeneas.Std.Array (Aeneas.Std.Array Aeneas.Std.U8 32#usize) 8#usize)
+  (v : ProverAspis.RealR1_client.publication.Publication)
+  (h :
+    ProverAspis.publication_binding.prove_payment_for_publication_os payment compiled directory keys =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok v)) :
+  ProverAspis.RealR1_client.publication.prove_for_publication_os (I3.publicOf32 payment compiled) compiled directory
+        keys =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok v) ∧
+    I3.AttemptRan28 ProverAspis.prover.HostSha256.Insts.Aspis_coreDigestDigest32
+      ProverAspis.prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      (ProverAspis.aspis_prover.state_only_entropy.NonceLedger.Insts.Aspis_proverState_only_hidingStateOnlyMaskNonceStore
+        ProverAspis.aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind)
+      (I3.publicOf32 payment compiled) compiled ProverAspis.transport.Variant.S2 ()
+'I3.bind_entry32' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ aspis_prover.host_hashv,
+ prover.r1p_verdict_or_reject,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ getrandom_1.error.Error,
+ std.fs.File,
+ std.path.Path,
+ std.path.PathBuf,
+ zeroize.Zeroizing.new,
+ Array.Insts.CoreConvertTryFromVecVec.try_from,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ Pair.Insts.CoreCmpPartialEqPair.ne,
+ Slice.Insts.CoreCmpPartialEqArray.eq,
+ Slice.Insts.CoreCmpPartialEqArray.ne,
+ alloc.vec.Vec.as_slice,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.reserve,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.io.error.Error,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.option.Option.as_ref,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.sort_unstable,
+ zeroize.Zeroize.Blanket.zeroize,
+ aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.create,
+ aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.directory_status,
+ aspis_prover.state_only_entropy.NonceLedgerDirectoryPStdFsError.Blanket.into_fs,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ aspis_prover.state_only_entropy.OsEntropy.Insts.Aspis_proverState_only_entropyEntropySource.fill,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.already_exists,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.create_dir_all,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.create_new,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.error_kind,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.is_dir,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.not_a_directory,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.sync_dir,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.sync_file,
+ aspis_prover.state_only_entropy.StdFs.Insts.Aspis_proverState_only_entropyNonceLedgerFsFileErrorErrorKind.write_all,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ std.path.PathBuf.Insts.CoreConvertAsRefPath.as_ref,
+ core.io.error.ErrorKind.Insts.CoreCloneClone.clone,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.ops.range.Range.Insts.CoreCloneClone.clone]
+I3.hpre_join39 {F : Type} [Field F] (base : Subfield F) (embedding : I3.Embedding39 F base)
+  (platform : I1.PlatformWord64) (payment : I3.Payment32) (compiled : I1.Compilation)
+  (hcompile : I3.CompileReturn32 payment compiled) :
+  I3.preOf39 embedding compiled ∈ PTOP.TypedSpecPivot.typedColumns base
+'I3.hpre_join39' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ core.array.Array.map,
+ core.option.Option.and_then,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.ops.range.Range.contains,
+ core.ops.range.RangeInclusive.contains,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+PTOP.ComposeReplayX.compose_finalW (pivot : Fin 10 → Bool) {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+  (g : PTOP.SpecAttempt.Public F E (PTOP.ComposeArithmetic22P.SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+  (words : PTOP.ComposeArithmetic18P.CanonicalWords18 base) (ext : PVSim.Causal.E5 ≃ E)
+  (tower : PTOP.LinkModel.TowerBasis base) (pre : PTOP.EarlyRows.Columns F 10) (index : ℕ) (variant : R0P.Variant)
+  (terminal : (Fin 3 → Fin 17 → F) → List F → PTOP.ComposeArithmetic22P.SemanticChallenges22 F → F)
+  (allocateWeights : PVSim.Causal.OpeningMaterial21 → PVSim.Causal.E5 → Bool)
+  (allocateEvaluation : PVSim.Causal.Vector5 256 → Bool) (data : ℕ → PVSim.Causal.AttemptData)
+  (publicInput : AspisRR.Public) (history : AspisRR.History) (domain queryPoint : ℕ → F × F) (foldPoint : ℕ → E × E)
+  (earlyGuard : List PVSim.Causal.Q4 → Bool) (traceGuard guard4 : PVSim.Causal.PublicChallenges7 → Bool)
+  (terminalShape : PTOP.TraceReadsP.TerminalShape pivot g) (Code : Finset (Fin 10 → Bool))
+  (hfacts : PTOP.ComposeFinal53.FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+  (store : PVSim.Prelude.Store)
+  (sigma :
+    ↥(PTOP.ComposeWidths35P.sourceShared35
+          (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+            index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+            allocateWeights allocateEvaluation)
+          store) →
+      AspisV8R19.SourceDuplexStep.State)
+  {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+  (guard : PVSim.Causal.sourcePublicCheck publicInput = true) (w26 : ∀ (x : List F), g.w 26 x = 0)
+  (hpre : pre ∈ PTOP.TypedSpecPivot.typedColumns base) (geometry : PTOP.ComposeFinal52P.GeoPoint52 g base queryPoint)
+  (chart : PTOP.ComposeFinal52P.ChartPoint52 domain queryPoint)
+  (degree :
+    ∀
+      (c :
+        PTOP.ComposeInstance42P.TCs42
+          (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+            index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+            allocateWeights allocateEvaluation)
+          store),
+      PTOP.TypedSpecPivot.specPassT pivot base (PTOP.ConcreteSources.aSource base 10)
+          (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g)
+            (PTOP.TraceModelP.depR pivot g))
+          (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+            foldPoint
+            (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+              pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+              guard4 allocateWeights allocateEvaluation)
+            store c)
+          ⋯ →
+        PTOP.SpecAttemptPivot.terminalDegree terminal
+          (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+            foldPoint
+            (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+              pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+              guard4 allocateWeights allocateEvaluation)
+            store c))
+  (valid :
+    PTOP.ComposeFinalW.validCov pivot base (PTOP.ConcreteSources.aSource base 10)
+      (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g) (PTOP.TraceModelP.depR pivot g))
+      terminal ⋯
+      (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+        foldPoint
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      (PTOP.ComposeStopV.CovPrefix37
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      (fun tc =>
+        ¬PTOP.ComposeStop45P.poleTC45
+            (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+              pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+              guard4 allocateWeights allocateEvaluation)
+            store (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant tc)
+      (PTOP.ComposeInstance42P.W42 pivot g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext pre index
+        variant queryPoint foldPoint
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store))
+  (epsChk : ℚ)
+  (hChk :
+    ∀ (j : Fin 8),
+      (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun x =>
+          PTOP.ComposeStop45P.CheckedCut45
+            (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+              pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+              guard4 allocateWeights allocateEvaluation)
+            store sigma (↑j) x) ≤
+        epsChk)
+  (observe :
+    PTOP.ComposeTerminal31P.Observation31
+        (Pi × List (AspisV8R19.DuplexFrames.Bytes × AspisV8R19.SourceDuplexStep.State)) →
+      Prop) :
+  have v := fun j =>
+    PTOP.ComposeStaged32P.attemptLaw32 pivot base (PTOP.ConcreteSources.aSource base 10)
+      (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g) (PTOP.TraceModelP.depR pivot g))
+      terminal ⋯
+      (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+        foldPoint
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      id
+      (PTOP.ComposeInstance42P.joint42 pivot g base words (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) tower
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      (PTOP.ComposeReplayX.finitePublishX g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store publish0
+        (PTOP.ComposeFactor38P.dig38
+          (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+            index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+            allocateWeights allocateEvaluation)
+          store sigma)
+        j)
+      (PTOP.ComposeInstance42P.env42
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store sigma j)
+      (PTOP.ComposeInstance42P.gates42
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      ();
+  have baseline :=
+    PTOP.PrivacyGame.mass (PTOP.ComposeTerminal31P.callLaw31 v PTOP.ComposeTerminal31P.retry31 8 0) fun z =>
+      observe (PTOP.ComposeReplayX.mapObservationX Subtype.val (PTOP.ComposeTerminal31P.modelOutput31 z));
+  (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun t =>
+        observe
+            (PTOP.ComposeTerminal31P.modelOutput31
+              (PTOP.ComposeTerminal31P.call31
+                (PTOP.ComposeReplayX.attemptFX
+                  (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower
+                    ext pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard
+                    traceGuard guard4 allocateWeights allocateEvaluation)
+                  store sigma publish0
+                  (PTOP.ComposeFactor38P.dig38
+                    (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words
+                      tower ext pre index variant terminal data publicInput history domain queryPoint foldPoint
+                      earlyGuard traceGuard guard4 allocateWeights allocateEvaluation)
+                    store sigma)
+                  ())
+                PTOP.ComposeTerminal31P.retry31 8 0 t)) ∧
+          ¬PTOP.ComposeFactor38P.BadT38
+              (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+                pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+                guard4 allocateWeights allocateEvaluation)
+              store sigma t) ≤
+      baseline + ↑PTOP.CallLawPivot.K * (↑(4096 * PTOP.ComposeStop45P.fibre45) / ↑(256 ^ 32) + epsChk) ∧
+    baseline ≤
+      (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun t =>
+            observe
+                (PTOP.ComposeTerminal31P.modelOutput31
+                  (PTOP.ComposeTerminal31P.call31
+                    (PTOP.ComposeReplayX.attemptFX
+                      (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words
+                        tower ext pre index variant terminal data publicInput history domain queryPoint foldPoint
+                        earlyGuard traceGuard guard4 allocateWeights allocateEvaluation)
+                      store sigma publish0
+                      (PTOP.ComposeFactor38P.dig38
+                        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words
+                          tower ext pre index variant terminal data publicInput history domain queryPoint foldPoint
+                          earlyGuard traceGuard guard4 allocateWeights allocateEvaluation)
+                        store sigma)
+                      ())
+                    PTOP.ComposeTerminal31P.retry31 8 0 t)) ∧
+              ¬PTOP.ComposeFactor38P.BadT38
+                  (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower
+                    ext pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard
+                    traceGuard guard4 allocateWeights allocateEvaluation)
+                  store sigma t) +
+          PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform
+            (PTOP.ComposeFactor38P.BadT38
+              (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+                pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+                guard4 allocateWeights allocateEvaluation)
+              store sigma) +
+        ↑PTOP.CallLawPivot.K * (↑(4096 * PTOP.ComposeStop45P.fibre45) / ↑(256 ^ 32) + epsChk)
+'PTOP.ComposeReplayX.compose_finalW' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.ComposeReplayX.compose_finalX (pivot : Fin 10 → Bool) {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+  (g : PTOP.SpecAttempt.Public F E (PTOP.ComposeArithmetic22P.SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+  (words : PTOP.ComposeArithmetic18P.CanonicalWords18 base) (ext : PVSim.Causal.E5 ≃ E)
+  (tower : PTOP.LinkModel.TowerBasis base) (pre : PTOP.EarlyRows.Columns F 10) (index : ℕ) (variant : R0P.Variant)
+  (terminal : (Fin 3 → Fin 17 → F) → List F → PTOP.ComposeArithmetic22P.SemanticChallenges22 F → F)
+  (allocateWeights : PVSim.Causal.OpeningMaterial21 → PVSim.Causal.E5 → Bool)
+  (allocateEvaluation : PVSim.Causal.Vector5 256 → Bool) (data : ℕ → PVSim.Causal.AttemptData)
+  (publicInput : AspisRR.Public) (history : AspisRR.History) (domain queryPoint : ℕ → F × F) (foldPoint : ℕ → E × E)
+  (earlyGuard : List PVSim.Causal.Q4 → Bool) (traceGuard guard4 : PVSim.Causal.PublicChallenges7 → Bool)
+  (terminalShape : PTOP.TraceReadsP.TerminalShape pivot g) (Code : Finset (Fin 10 → Bool))
+  (hfacts : PTOP.ComposeFinal53.FamilyInactiveFacts pivot g.inactive Code) (hcode : Code.card = 810)
+  (store : PVSim.Prelude.Store)
+  (sigma :
+    ↥(PTOP.ComposeWidths35P.sourceShared35
+          (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+            index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+            allocateWeights allocateEvaluation)
+          store) →
+      AspisV8R19.SourceDuplexStep.State)
+  {Pi : Type} [Fintype Pi] (publish0 : PVSim.Causal.Publication → Pi)
+  (guard : PVSim.Causal.sourcePublicCheck publicInput = true) (w26 : ∀ (x : List F), g.w 26 x = 0)
+  (hpre : pre ∈ PTOP.TypedSpecPivot.typedColumns base) (geometry : PTOP.ComposeFinal52P.GeoPoint52 g base queryPoint)
+  (chart : PTOP.ComposeFinal52P.ChartPoint52 domain queryPoint)
+  (degree :
+    ∀
+      (c :
+        PTOP.ComposeInstance42P.TCs42
+          (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+            index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+            allocateWeights allocateEvaluation)
+          store),
+      PTOP.TypedSpecPivot.specPassT pivot base (PTOP.ConcreteSources.aSource base 10)
+          (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g)
+            (PTOP.TraceModelP.depR pivot g))
+          (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+            foldPoint
+            (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+              pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+              guard4 allocateWeights allocateEvaluation)
+            store c)
+          ⋯ →
+        PTOP.SpecAttemptPivot.terminalDegree terminal
+          (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+            foldPoint
+            (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+              pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+              guard4 allocateWeights allocateEvaluation)
+            store c))
+  (valid :
+    PTOP.CausalWitness20V.validClear pivot base (PTOP.ConcreteSources.aSource base 10)
+      (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g) (PTOP.TraceModelP.depR pivot g))
+      terminal ⋯
+      (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+        foldPoint
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      (fun tc =>
+        ¬PTOP.ComposeStopV.poleV
+            (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+              pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+              guard4 allocateWeights allocateEvaluation)
+            store (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) pre index variant tc)
+      (PTOP.ComposeInstance42P.W42 pivot g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext pre index
+        variant queryPoint foldPoint
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store))
+  (epsChk : ℚ)
+  (hChk :
+    ∀ (j : Fin 8),
+      (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun x =>
+          PTOP.ComposeStop45P.CheckedCut45
+            (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+              pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+              guard4 allocateWeights allocateEvaluation)
+            store sigma (↑j) x) ≤
+        epsChk)
+  (observe :
+    PTOP.ComposeTerminal31P.Observation31
+        (Pi × List (AspisV8R19.DuplexFrames.Bytes × AspisV8R19.SourceDuplexStep.State)) →
+      Prop) :
+  have v := fun j =>
+    PTOP.ComposeStaged32P.attemptLaw32 pivot base (PTOP.ConcreteSources.aSource base 10)
+      (PTOP.ConcreteSources2Pivot.bSource2 pivot g base (PTOP.TraceModelP.elig pivot g) (PTOP.TraceModelP.depR pivot g))
+      terminal ⋯
+      (PTOP.ComposeInstance42P.issued42 g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext queryPoint
+        foldPoint
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      id
+      (PTOP.ComposeInstance42P.joint42 pivot g base words (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) tower
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      (PTOP.ComposeReplayX.finitePublishX g (PTOP.ComposeArithmetic22P.canonicalRep22 base words tower) ext
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store publish0
+        (PTOP.ComposeFactor38P.dig38
+          (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+            index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+            allocateWeights allocateEvaluation)
+          store sigma)
+        j)
+      (PTOP.ComposeInstance42P.env42
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store sigma j)
+      (PTOP.ComposeInstance42P.gates42
+        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext pre
+          index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
+          allocateWeights allocateEvaluation)
+        store)
+      ();
+  have baseline :=
+    PTOP.PrivacyGame.mass (PTOP.ComposeTerminal31P.callLaw31 v PTOP.ComposeTerminal31P.retry31 8 0) fun z =>
+      observe (PTOP.ComposeReplayX.mapObservationX Subtype.val (PTOP.ComposeTerminal31P.modelOutput31 z));
+  (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun t =>
+        observe
+            (PTOP.ComposeTerminal31P.modelOutput31
+              (PTOP.ComposeTerminal31P.call31
+                (PTOP.ComposeReplayX.attemptFX
+                  (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower
+                    ext pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard
+                    traceGuard guard4 allocateWeights allocateEvaluation)
+                  store sigma publish0
+                  (PTOP.ComposeFactor38P.dig38
+                    (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words
+                      tower ext pre index variant terminal data publicInput history domain queryPoint foldPoint
+                      earlyGuard traceGuard guard4 allocateWeights allocateEvaluation)
+                    store sigma)
+                  ())
+                PTOP.ComposeTerminal31P.retry31 8 0 t)) ∧
+          ¬PTOP.ComposeFactor38P.BadT38
+              (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+                pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+                guard4 allocateWeights allocateEvaluation)
+              store sigma t) ≤
+      baseline + ↑PTOP.CallLawPivot.K * (↑(4096 * PTOP.ComposeStop45P.fibre45) / ↑(256 ^ 32) + epsChk) ∧
+    baseline ≤
+      (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun t =>
+            observe
+                (PTOP.ComposeTerminal31P.modelOutput31
+                  (PTOP.ComposeTerminal31P.call31
+                    (PTOP.ComposeReplayX.attemptFX
+                      (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words
+                        tower ext pre index variant terminal data publicInput history domain queryPoint foldPoint
+                        earlyGuard traceGuard guard4 allocateWeights allocateEvaluation)
+                      store sigma publish0
+                      (PTOP.ComposeFactor38P.dig38
+                        (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words
+                          tower ext pre index variant terminal data publicInput history domain queryPoint foldPoint
+                          earlyGuard traceGuard guard4 allocateWeights allocateEvaluation)
+                        store sigma)
+                      ())
+                    PTOP.ComposeTerminal31P.retry31 8 0 t)) ∧
+              ¬PTOP.ComposeFactor38P.BadT38
+                  (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower
+                    ext pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard
+                    traceGuard guard4 allocateWeights allocateEvaluation)
+                  store sigma t) +
+          PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform
+            (PTOP.ComposeFactor38P.BadT38
+              (PTOP.ComposeFinal52P.I52 pivot g base (PTOP.ComposeArithmetic25P.layout25 pivot g ⋯ ⋯ ⋯) words tower ext
+                pre index variant terminal data publicInput history domain queryPoint foldPoint earlyGuard traceGuard
+                guard4 allocateWeights allocateEvaluation)
+              store sigma) +
+        ↑PTOP.CallLawPivot.K * (↑(4096 * PTOP.ComposeStop45P.fibre45) / ↑(256 ^ 32) + epsChk)
+'PTOP.ComposeReplayX.compose_finalX' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.ComposeStop46P.total_numeric46 :
+  1 / 2 ^ 109 ≤ 8 * (↑(4096 * PTOP.ComposeStop45P.fibre45) / ↑(256 ^ 32)) ∧
+    8 * (↑(4096 * PTOP.ComposeStop45P.fibre45) / ↑(256 ^ 32)) ≤ 1 / 2 ^ 109 + 1 / 2 ^ 137
+'PTOP.ComposeStop46P.total_numeric46' depends on axioms: [propext, Classical.choice, Quot.sound]
+PVSim.Causal.class_count21 :
+  Fintype.card PVSim.Causal.Refusal21 = 9 ∧
+    Fintype.card PVSim.Causal.Terminal21 = 20 ∧ Fintype.card PVSim.Causal.PathClass21 = 30
+'PVSim.Causal.class_count21' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.ComposeWidths35P.different_kinds35 (P : ℕ) (publicWidth : P % 4 = 0) (k l : PTOP.ComposeWidths35P.Kind35)
+  (a b : AspisV8R19.DuplexFrames.Bytes) (ha : PTOP.ComposeWidths35P.Shape35 P k a)
+  (hb : PTOP.ComposeWidths35P.Shape35 P l b) (different : k ≠ l) : a ≠ b
+'PTOP.ComposeWidths35P.different_kinds35' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.ComposeReplayX.replayLogX_member {C D : Type} {s : PVSim.Causal.CallInputs21 C D} {store : PVSim.Prelude.Store}
+  {sigma : ↥(PTOP.ComposeWidths35P.sourceShared35 s store) → AspisV8R19.SourceDuplexStep.State}
+  (t : Fin 8 → PTOP.ComposeFactor38P.Slice38 s store)
+  (G : PTOP.ComposeFactor38P.Glob38 s store sigma (PTOP.ComposeFactor38P.rhoT38 s store t)) (k : ℕ)
+  (st : PVSim.Prelude.Store)
+  (reached :
+    PTOP.ComposeWidths35P.Reached35
+      (PTOP.ComposeWidths35P.sourceHash35 s store (PTOP.ComposeFactor38P.cut38 store)
+        (PTOP.ComposeFactor38P.replay38 s store G.g) sigma)
+      s 8 0 store k st)
+  (pub : PVSim.Causal.Publication)
+  (q :
+    PTOP.ComposeArithmetic27P.Stage27
+      (PTOP.ComposeWidths35P.sourceHash35 s store (PTOP.ComposeFactor38P.cut38 store)
+        (PTOP.ComposeFactor38P.replay38 s store G.g) sigma)
+      (PTOP.ComposeArithmetic27P.attemptInput27
+        (PTOP.ComposeWidths35P.sourceHash35 s store (PTOP.ComposeFactor38P.cut38 store)
+          (PTOP.ComposeFactor38P.replay38 s store G.g) sigma)
+        s k st)
+      (PVSim.Causal.attemptData7 (PVSim.Causal.backbone21 s).data k st) pub) :
+  have H :=
+    PTOP.ComposeWidths35P.sourceHash35 s store (PTOP.ComposeFactor38P.cut38 store)
+      (PTOP.ComposeFactor38P.replay38 s store G.g) sigma;
+  ∀
+    e ∈
+      PTOP.ComposeReplayX.replayLogX s.publicInput pub s.variant (H s.publicInput.pubBytes) (s.data k).coins.1
+        (PTOP.ComposeChallenge40P.tcReader40 (PTOP.ComposeFactor33P.guarded33 s store) (t ⟨k % 8, ⋯⟩).1)
+        (PTOP.ComposeReadback50P.trAt50 s store (t ⟨k % 8, ⋯⟩).2.2),
+    ∃ ev ∈ G.g.evs, ev.ra.1.1 = k ∧ ev.ra.2 = e.1 ∧ ev.val = e.2
+'PTOP.ComposeReplayX.replayLogX_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldInstanceW.instW (pivot : Fin 10 → Bool)
+  (hpi : pivot ∈ Finset.image PTOP.TraceModelP.physicalRow R0P.copyInactiveRows) :
+  have v := fun j =>
+    PTOP.ComposeStaged32P.attemptLaw32 pivot FieldInstanceVb.baseF
+      (PTOP.ConcreteSources.aSource FieldInstanceVb.baseF 10)
+      (PTOP.ConcreteSources2Pivot.bSource2 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+        (PTOP.TraceModelP.elig pivot (FieldInstanceV.g54V pivot))
+        (PTOP.TraceModelP.depR pivot (FieldInstanceV.g54V pivot)))
+      (fun x x_1 x_2 => 0) ⋯
+      (PTOP.ComposeInstance42P.issued42 (FieldInstanceV.g54V pivot)
+        (PTOP.ComposeArithmetic22P.canonicalRep22 FieldInstanceVb.baseF FieldInstanceVb.words54 FieldInstanceVb.tower54)
+        FieldInstanceVb.ext54 FieldInstanceV.qp54 (fun x => (0, 0))
+        (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+          (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+          FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+          (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+          FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true) (fun x x_1 => true)
+          fun x => true)
+        [])
+      id
+      (PTOP.ComposeInstance42P.joint42 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF FieldInstanceVb.words54
+        (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.tower54
+        (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+          (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+          FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+          (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+          FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true) (fun x x_1 => true)
+          fun x => true)
+        [])
+      (PTOP.ComposeReplayX.finitePublishX (FieldInstanceV.g54V pivot)
+        (PTOP.ComposeArithmetic22P.canonicalRep22 FieldInstanceVb.baseF FieldInstanceVb.words54 FieldInstanceVb.tower54)
+        FieldInstanceVb.ext54
+        (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+          (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+          FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+          (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+          FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true) (fun x x_1 => true)
+          fun x => true)
+        [] (fun x => ())
+        (PTOP.ComposeFactor38P.dig38
+          (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+            (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+            FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+            (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+            FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true) (fun x x_1 => true)
+            fun x => true)
+          [] fun x x_1 => 0)
+        j)
+      (PTOP.ComposeInstance42P.env42
+        (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+          (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+          FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+          (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+          FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true) (fun x x_1 => true)
+          fun x => true)
+        [] (fun x x_1 => 0) j)
+      (PTOP.ComposeInstance42P.gates42
+        (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+          (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+          FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+          (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+          FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true) (fun x x_1 => true)
+          fun x => true)
+        [])
+      ();
+  have baseline :=
+    PTOP.PrivacyGame.mass (PTOP.ComposeTerminal31P.callLaw31 v PTOP.ComposeTerminal31P.retry31 8 0) fun z => True;
+  (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun t =>
+        True ∧
+          ¬PTOP.ComposeFactor38P.BadT38
+              (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+                (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+                FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+                (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+                FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true)
+                (fun x x_1 => true) fun x => true)
+              [] (fun x x_1 => 0) t) ≤
+      baseline + ↑PTOP.CallLawPivot.K * (↑(4096 * PTOP.ComposeStop45P.fibre45) / ↑(256 ^ 32) + 1) ∧
+    baseline ≤
+      (PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform fun t =>
+            True ∧
+              ¬PTOP.ComposeFactor38P.BadT38
+                  (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+                    (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+                    FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+                    (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+                    FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true)
+                    (fun x x_1 => true) fun x => true)
+                  [] (fun x x_1 => 0) t) +
+          PTOP.PrivacyGame.mass PTOP.PrivacyGame.uniform
+            (PTOP.ComposeFactor38P.BadT38
+              (PTOP.ComposeFinal52P.I52 pivot (FieldInstanceV.g54V pivot) FieldInstanceVb.baseF
+                (PTOP.ComposeArithmetic25P.layout25 pivot (FieldInstanceV.g54V pivot) ⋯ ⋯ ⋯) FieldInstanceVb.words54
+                FieldInstanceVb.tower54 FieldInstanceVb.ext54 0 0 R0P.Variant.privateTransfer (fun x x_1 x_2 => 0)
+                (fun x => FieldInstanceV.ad54) FieldInstanceV.pub54 FieldInstanceV.hist54 FieldInstanceV.dom54V
+                FieldInstanceV.qp54 (fun x => (0, 0)) (fun x => true) (fun x => true) (fun x => true)
+                (fun x x_1 => true) fun x => true)
+              [] fun x x_1 => 0) +
+        ↑PTOP.CallLawPivot.K * (↑(4096 * PTOP.ComposeStop45P.fibre45) / ↑(256 ^ 32) + 1)
+'FieldInstanceW.instW' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.SpecAttemptPivot.top_code_pivot.{u_1, u_2, u_3, u_4, u_5, u_6} {F : Type u_1} {E : Type u_2} {Ch : Type u_3}
+  {A : Type u_4} {B : Type u_5} {C : Type u_6} [Field F] [Field E] [AddCommGroup A] [AddCommGroup B] [Fintype F]
+  [Fintype E] [Fintype A] [Fintype B] [Fintype C] {m nq : ℕ} {pv : Fin 10 → Bool} {Iss Code : Finset (Fin 10 → Bool)}
+  (facts : PTOP.SpecAttemptPivot.DomainInactiveFacts pv Iss Code) (aSource : A →+ PTOP.EarlyRows.Columns F 10)
+  (bSource : B →+ PTOP.EarlyRows.Columns F 10) (terminal : (Fin 3 → Fin 17 → F) → List F → Ch → F)
+  (issued : C → PTOP.SpecAttempt.Public F E Ch 10 m nq) (hI : ∀ (i : C), (issued i).inactive = Iss) :
+  (∀ (i : C),
+      ¬PTOP.SpecAttempt.geo (issued i) ∧
+        (PTOP.SpecAttemptPivot.geo PTOP.SpecAttemptPivot.allTrue (issued i) ↔
+          PTOP.SpecAttemptPivot.geoRest (issued i))) ∧
+    Set.range ⇑(PTOP.LateRowsPivot.balancedAt PTOP.SpecAttemptPivot.allTrue Iss) = {X | ∑ j ∈ Code, X j = 0} ∧
+      (∀ (i : C),
+          PTOP.SpecAttemptPivot.terminalDegree terminal (issued i) →
+            ∀ (T : PTOP.EarlyRows.Columns F 10),
+              PTOP.SpecAttemptPivot.boundaryValid PTOP.SpecAttemptPivot.allTrue aSource bSource terminal (issued i) T →
+                Function.Surjective ⇑(PTOP.SpecAttemptPivot.sE PTOP.SpecAttemptPivot.allTrue aSource (issued i)) →
+                  Function.Surjective ⇑(PTOP.SpecAttemptPivot.sM PTOP.SpecAttemptPivot.allTrue bSource (issued i)) →
+                    PTOP.EndRecord.endGuard (PTOP.SpecAttemptPivot.sE PTOP.SpecAttemptPivot.allTrue aSource (issued i))
+                        (PTOP.SpecAttemptPivot.sL PTOP.SpecAttemptPivot.allTrue aSource (issued i))
+                        (PTOP.SpecAttemptPivot.sVP PTOP.SpecAttemptPivot.allTrue (issued i)) →
+                      PTOP.SpecAttemptPivot.geoRest (issued i) →
+                        ∀ (a : A) (b : B),
+                          (PTOP.SpecAttemptPivot.sVP PTOP.SpecAttemptPivot.allTrue (issued i))
+                              (PTOP.SpecAttemptPivot.value PTOP.SpecAttemptPivot.allTrue aSource bSource terminal
+                                  (issued i) T (a, b)).2 =
+                            PTOP.SpecAttemptPivot.sRhs PTOP.SpecAttemptPivot.allTrue terminal (issued i)
+                              (PTOP.SpecAttemptPivot.value PTOP.SpecAttemptPivot.allTrue aSource bSource terminal
+                                  (issued i) T (a, b)).1) ∧
+        (∀ (T : PTOP.EarlyRows.Columns F 10)
+            (a :
+              (j : C) →
+                PTOP.MaskValidity2Pivot.MaskNoninterferenceAt PTOP.SpecAttemptPivot.allTrue terminal (issued j) bSource
+                  T),
+            (∀ (j : C),
+                (PTOP.EarlyRows.cube 10 fun x =>
+                    terminal (PTOP.MaskValidity2.view (issued j).shift T x) x (issued j).challenge) =
+                  0) →
+              PTOP.SpecAttemptPivot.specValid PTOP.SpecAttemptPivot.allTrue aSource bSource terminal issued T) ∧
+          ((∀ (i : C), PTOP.SpecAttemptPivot.terminalDegree terminal (issued i)) →
+              ∀ (joint : PTOP.EarlyRows.Columns F 10 → C → A × B → ℚ),
+                (∀ (T : PTOP.EarlyRows.Columns F 10),
+                    PTOP.SpecAttemptPivot.specValid PTOP.SpecAttemptPivot.allTrue aSource bSource terminal issued T →
+                      ∀ (i : C) (p : A × B),
+                        joint T i p = 1 / ↑(Fintype.card C) * (1 / ↑(Fintype.card A)) * (1 / ↑(Fintype.card B))) →
+                  ∀ (T T' : PTOP.EarlyRows.Columns F 10)
+                    (a :
+                      (j : C) →
+                        PTOP.MaskValidity2Pivot.MaskNoninterferenceAt PTOP.SpecAttemptPivot.allTrue terminal (issued j)
+                          bSource T),
+                    (∀ (j : C),
+                        (PTOP.EarlyRows.cube 10 fun x =>
+                            terminal (PTOP.MaskValidity2.view (issued j).shift T x) x (issued j).challenge) =
+                          0) →
+                      ∀
+                        (a :
+                          (j : C) →
+                            PTOP.MaskValidity2Pivot.MaskNoninterferenceAt PTOP.SpecAttemptPivot.allTrue terminal
+                              (issued j) bSource T'),
+                        (∀ (j : C),
+                            (PTOP.EarlyRows.cube 10 fun x =>
+                                terminal (PTOP.MaskValidity2.view (issued j).shift T' x) x (issued j).challenge) =
+                              0) →
+                          PTOP.SpecAttemptPivot.law PTOP.SpecAttemptPivot.allTrue aSource bSource terminal issued joint
+                              T =
+                            PTOP.SpecAttemptPivot.law PTOP.SpecAttemptPivot.allTrue aSource bSource terminal issued
+                              joint T') ∧
+            ∀ (base : Subfield F) (bTyped : ∀ (b : B), bSource b ∈ PTOP.TypedSpecPivot.typedColumns base),
+              (∀ (a : A), aSource a ∈ PTOP.TypedSpecPivot.typedColumns base) →
+                ∀ (i : C),
+                  PTOP.SpecAttemptPivot.terminalDegree terminal (issued i) →
+                    ∀ (T : PTOP.EarlyRows.Columns F 10) (hT : T ∈ PTOP.TypedSpecPivot.typedColumns base),
+                      PTOP.SpecAttemptPivot.boundaryValid PTOP.SpecAttemptPivot.allTrue aSource bSource terminal
+                          (issued i) T →
+                        PTOP.SpecAttemptPivot.geoRest (issued i) →
+                          PTOP.TypedSpecPivot.geoBase base (issued i) →
+                            ∀ (a : A) (b : B),
+                              (PTOP.TypedSpecPivot.VPT PTOP.SpecAttemptPivot.allTrue base (issued i))
+                                  (PTOP.TypedSpecPivot.valueT PTOP.SpecAttemptPivot.allTrue base aSource bSource
+                                      terminal (issued i) bTyped T hT (a, b)).2 =
+                                PTOP.TypedSpecPivot.rhsT PTOP.SpecAttemptPivot.allTrue base terminal (issued i)
+                                  (PTOP.TypedSpecPivot.valueT PTOP.SpecAttemptPivot.allTrue base aSource bSource
+                                      terminal (issued i) bTyped T hT (a, b)).1
+'PTOP.SpecAttemptPivot.top_code_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.SearchRank.searchColumns_rank_eq.{u_1} {k : Type u_1} [Field k] {rows : ℕ} (cols : List (Fin rows → k)) :
+  (PTOP.EndLink.searchColumns cols).rank = Module.finrank k ↥(Submodule.span k {v | v ∈ cols})
+'PTOP.SearchRank.searchColumns_rank_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardChartPivot.chart_rank.{u_1, u_2, u_3} {K : Type u_1} [Field K] {R : Type u_2} {C : Type u_3} [DecidableEq R]
+  [Fintype C] (S : Finset R) (d : R) (hd : d ∈ S) (raw : R → C → K) :
+  Module.finrank K ↥(PTOP.GuardChartPivot.functionals S raw).range = (PTOP.GuardChartPivot.chartMatrix raw S d).rank
+'PTOP.GuardChartPivot.chart_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardChartPivot.support_transpose.{u_1, u_2, u_3} {K : Type u_1} [Field K] {R : Type u_2} {C : Type u_3}
+  [DecidableEq R] (I S : Finset R) (hS : S ⊆ I) (raw : R → C → K) (m : R → K) (hm0 : ∀ r ∈ I, r ∉ S → m r = 0)
+  (hsum : ∑ r ∈ S, m r = 0) (c : C → K) (k : C) : ∑ r ∈ I, raw r k * m r = ∑ r ∈ S, (raw r k - c k) * m r
+'PTOP.GuardChartPivot.support_transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardChartPivot.subblock_surjective.{u_1, u_2, u_3} {K : Type u_1} [Field K] {R : Type u_2} {C : Type u_3}
+  [DecidableEq R] [Fintype C] (S : Finset R) (d : R) (hd : d ∈ S) (Rs : Finset R) (hR : Rs ⊆ S.erase d)
+  (raw : R → C → K) (hrank : (PTOP.GuardChartPivot.shiftMatrix raw Rs d).rank = Fintype.card C) :
+  (PTOP.GuardChartPivot.chartMatrix raw S d).rank = Fintype.card C ∧
+    Function.Surjective ⇑(PTOP.GuardChartPivot.functionals S raw)
+'PTOP.GuardChartPivot.subblock_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardChartPivot.G4aAt_full_carrier_surjective.{u_1, u_2, u_3} {f : Type u_1} {K : Type u_2} {E : Type u_3}
+  [Field f] [Field K] [Field E] (g : PTOP.EndLink.GuardMatrices f K E) (pivotRow : Fin 1024)
+  (raw : Fin 1024 → Fin 94 → K) (hE : PTOP.GuardChartPivot.PaddingEntriesAreChart g pivotRow raw)
+  (hI : PTOP.GuardChartPivot.PaddingRowsInjective g) (I : Finset (Fin 1024)) (hpivot : pivotRow ∈ I)
+  (hrows : ∀ (j : Fin 94), g.paddingRows j ∈ I) (h : PTOP.EndLinkPivot.G4aAt pivotRow g) :
+  Function.Surjective ⇑(PTOP.GuardChartPivot.functionals I raw)
+'PTOP.GuardChartPivot.G4aAt_full_carrier_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardChartPivot.early_guard_of_full_guard.{u_1, u_2} {K : Type u_1} [Field K] {R : Type u_2} [DecidableEq R]
+  {N n : ℕ} (h : n ≤ N) {S S' A A' : Finset R} (hS : S ⊆ S') (hA : A ⊆ A') (hdisj : Disjoint S' A')
+  (raw : R → Fin N → K) (hfull : PTOP.GuardChartPivot.EarlyTraceGuard N ⋯ S S' A A' raw) :
+  PTOP.GuardChartPivot.EarlyTraceGuard n h S S' A A' raw
+'PTOP.GuardChartPivot.early_guard_of_full_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+PTOP.GuardChartPivot.lane_accept_iff_rank_eq.{u_1, u_2} {K : Type u_1} [Field K] {R : Type u_2} [DecidableEq R] {n : ℕ}
+  {S S' A A' : Finset R} (hS : S ⊆ S') (hA : A ⊆ A') (hdisj : Disjoint S' A') (raw : R → Fin n → K) :
+  n ≤ Module.finrank K ↥(PTOP.GuardChartPivot.functionalsF S A raw).range ∨
+      Module.finrank K ↥(PTOP.GuardChartPivot.functionalsF S A raw).range =
+        Module.finrank K ↥(PTOP.GuardChartPivot.functionalsF S' A' raw).range ↔
+    Module.finrank K ↥(PTOP.GuardChartPivot.functionalsF S A raw).range =
+      Module.finrank K ↥(PTOP.GuardChartPivot.functionalsF S' A' raw).range
+'PTOP.GuardChartPivot.lane_accept_iff_rank_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+NO_REJECTED_ROW	I3.validCov_join49_literal	28749
+NO_REJECTED_ROW	I3.composeFinalV_degree42	21406
+NO_REJECTED_ROW	I3.checks_never_fire38	36778
+NO_REJECTED_ROW	I3.entry_sumcheck_corollary38	36046
+NO_REJECTED_ROW	I3.bind_entry32	15491
+NO_REJECTED_ROW	I3.hpre_join39	9304
+NO_REJECTED_ROW	PTOP.ComposeReplayX.compose_finalW	25093
+NO_REJECTED_ROW	PTOP.ComposeReplayX.compose_finalX	25066
+NO_REJECTED_ROW	PTOP.ComposeStop46P.total_numeric46	4848
+NO_REJECTED_ROW	PVSim.Causal.class_count21	2364
+NO_REJECTED_ROW	PTOP.ComposeWidths35P.different_kinds35	2901
+NO_REJECTED_ROW	PTOP.ComposeReplayX.replayLogX_member	13046
+NO_REJECTED_ROW	FieldInstanceW.instW	28458
+NO_REJECTED_ROW	PTOP.SpecAttemptPivot.top_code_pivot	14854
+NO_REJECTED_ROW	PTOP.SearchRank.searchColumns_rank_eq	14865
+NO_REJECTED_ROW	PTOP.GuardChartPivot.chart_rank	8373
+NO_REJECTED_ROW	PTOP.GuardChartPivot.support_transpose	3629
+NO_REJECTED_ROW	PTOP.GuardChartPivot.subblock_surjective	15429
+NO_REJECTED_ROW	PTOP.GuardChartPivot.G4aAt_full_carrier_surjective	15876
+NO_REJECTED_ROW	PTOP.GuardChartPivot.early_guard_of_full_guard	12645
+NO_REJECTED_ROW	PTOP.GuardChartPivot.lane_accept_iff_rank_eq	14512

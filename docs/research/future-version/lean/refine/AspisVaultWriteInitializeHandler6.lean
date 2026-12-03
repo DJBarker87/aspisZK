@@ -44,7 +44,7 @@ theorem initialize_source_facts {R : Type}
           pair_forest.initialize_data_len_v1 accounts created slot = .ok (.Ok len) ∧
           Checked len start stop bytes ∧ answer = .Ok () ∧
           account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ()) := by
-  unfold initializeTrace at h
+  unfold initializeTrace nativeInitializeTrace at h
   trace_steps h
   all_goals
     try casesm* _ × _
@@ -55,9 +55,14 @@ theorem initialize_source_facts {R : Type}
     try casesm* Unit
     simp only [Aeneas.Std.lift,Result.ok.injEq] at *
     subst_vars
-    have owners := initialize_plan_owners eqRow program system accounts _ systemId (by assumption)
+    have owners : ∀ slot : Usize, slot.val < 9 → ∀ a,
+        Slice.index_usize accounts slot = .ok a → a.owner = program ∨ a.owner = system := by
+      first
+      | exact initialize_plan_owners eqRow program system accounts _ systemId (by assumption)
+      | exact native_initialize_plan_owners eqRow program system accounts _ _ systemId (by assumption)
     obtain ⟨writes,writeEq,facts⟩ := initialize_log_ranges (R := R) _ _ _ _ _ _ (by assumption)
-    unfold create_initialize_accounts_v1Trace at *
+    try unfold create_initialize_accounts_v1Trace at *
+    try unfold create_native_initialize_accounts_v1Trace at *
     obtain ⟨pre,source,logEq⟩ := collect_inv _ Entry.pool [] _ _ _ (by assumption)
     simp only [List.nil_append] at logEq
     select_initialize_stage6

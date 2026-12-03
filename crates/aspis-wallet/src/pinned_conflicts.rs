@@ -42,6 +42,9 @@ fn pinned_asq8_rejects_ciphertext_extension() {
         verifier_release: [2; 32],
         pool_program: [3; 32],
         public: PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+            fee_amount: 0,
+            fee_payout_token_account: [0; 32],
+            delivery_digest: [0; 32],
             pool: [4; 32],
             deployment_domain: [5; 32],
             anchor_sequence: 0,

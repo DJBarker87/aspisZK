@@ -13,7 +13,7 @@ theorem settle_withdrawal_calls {R : Type}
     (accounts : Slice solana_account_info.AccountInfo)
     (master : solana_account_info.AccountInfo) (start : Usize)
     (p : vault.LegacyWithdrawalTransferPlanV1)
-    (h : pair_forest.settle_terminal_withdrawal_v1 inst runtime accounts master start (some p) =
+    (h : pair_forest.settle_terminal_withdrawal_v1 inst runtime accounts master start (some (.Spl p)) =
       .ok (.Ok (),runtimeOut)) :
     (Usize.wrapping_add start 5#usize).val = start.val + 5 ∧
     ∃ tokenAccounts infos back seeds v d,
@@ -44,15 +44,13 @@ theorem settle_withdrawal_calls {R : Type}
       rcases copies with ⟨v,d⟩
       simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
       obtain ⟨checked,hd,h⟩ := bind_ok_inv _ _ _ h
-      cases checked with
-      | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-      | Ok u =>
-        simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
-        have hrt := congrArg Prod.snd (Result.ok_injective h)
-        simp only at hrt
-        subst rt
-        exact ⟨by simpa using nowrap,tokens,infos,back,_,v,d,htokens,hinfo,hi,hd⟩
+      have hpair := Result.ok_injective h
+      have hfst := congrArg Prod.fst hpair
+      have hsnd := congrArg Prod.snd hpair
+      simp only at hfst hsnd
+      subst hfst
+      subst hsnd
+      exact ⟨by simpa using nowrap,tokens,infos,back,_,v,d,htokens,hinfo,hi,hd⟩
 
 /-- Concrete runtime instance reaches the named RuntimeCpi form-4 boundary. -/
 theorem solana_signed_copy_two
@@ -80,7 +78,7 @@ theorem settle_solana_boundary
     (p : vault.LegacyWithdrawalTransferPlanV1)
     (h : pair_forest.settle_terminal_withdrawal_v1
       processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1 runtime accounts master
-      start (some p) = .ok (.Ok (),runtimeOut)) :
+      start (some (.Spl p)) = .ok (.Ok (),runtimeOut)) :
     ∃ tokens infos back seeds v d,
       vault.exact_withdrawal_transfer_account_infos_v1 tokens = .ok (.Ok infos,back) ∧
       executeAndCopy p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) ∧

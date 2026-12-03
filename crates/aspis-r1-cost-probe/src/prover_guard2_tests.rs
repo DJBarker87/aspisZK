@@ -237,13 +237,22 @@ fn fixed_layout_matches_source_inventory() {
     let active=pool_v1_pair_forest_copy_active_row_masks_v1().unwrap();
     assert_eq!(active,aspis_core::r0::opening::COPY_ACTIVE_ROW_MASKS);
     let mut selected=[[false;1024];16];
+    assert_eq!(cells.len(),3773);
     for c in cells {selected[c.column as usize][c.row as usize]=true;}
+    let mut guard_count=0;
+    let mut check_count=0;
     for lane in 0..16 {
-        let mut count=0;
-        for row in 0..1024 {assert_eq!(guard_eligible(row,lane),selected[lane][row],"lane {lane}, row {row}");count+=usize::from(selected[lane][row] && row!=1023);}
-        assert_eq!(count,[221,221,222,223,223,223,223,223,223,247,248,258,258,258,258,258][lane]);
+        for row in 0..1024 {
+            let guard=guard_eligible(row,lane);
+            let check=aspis_z4b_probe::p_r1_free_cell(lane,row);
+            assert_eq!(guard,selected[lane][row],"guard lane {lane}, row {row}");
+            assert_eq!(check,selected[lane][row],"check lane {lane}, row {row}");
+            guard_count+=usize::from(guard);
+            check_count+=usize::from(check);
+        }
         assert!(selected[lane][1023]);assert_eq!(active[63]&(1u16<<15u32),0);
     }
+    assert_eq!((guard_count,check_count),(3773,3773));
 }
 fn reference_rank(mut a:Vec<Vec<M31>>,n:usize,m:usize)->usize {
     let mut rank=0;

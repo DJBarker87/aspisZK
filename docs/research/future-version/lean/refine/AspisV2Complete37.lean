@@ -22,7 +22,7 @@ open AspisRefine.BorrowFix25 (EntryValueV2_25)
 attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
-def VerifierConclusionV2_37 (a : Fin 17 → solana_account_info.AccountInfo)
+def VerifierConclusionV2_37 (a : Fin 18 → solana_account_info.AccountInfo)
     (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1) (reported : solana_pubkey.Pubkey)
     (returnedBytes : alloc.vec.Vec U8) (entry : EntryValueV2_25) : Prop :=
   dispatch.selected_verifier = (a 9).key ∧
@@ -39,14 +39,14 @@ def VerifierConclusionV2_37 (a : Fin 17 → solana_account_info.AccountInfo)
 
 /-- One common execution's source stages, whole antecedent, and exact
 registered verifier observation. This is a conclusion, never a hypothesis. -/
-def CompletedV2_37 (pool token : solana_pubkey.Pubkey) (a : Fin 17 → solana_account_info.AccountInfo)
+def CompletedV2_37 (pool token : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (wire : Slice U8) (slot : U64) (rent : solana_rent.Rent) (runtime : processor.SolanaPoolCpiRuntimeV1)
-    (images : Fin 17 → Slice U8) (lamports : PoolCellLamports) (rest : PhysicalAccountState)
-    (base : account_write.AccountCopyV1) (bytes : Fin 18 → Array U8 32#usize)
+    (images : Fin 18 → Slice U8) (lamports : PoolCellLamports) (rest : PhysicalAccountState)
+    (base : account_write.AccountCopyV1) (bytes : Fin 19 → Array U8 32#usize)
     (inputs : pair_forest.TerminalInputsV1) (markerImage : Array U8 208#usize) (seed : Array U8 32#usize)
     (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1) (verified : pair_forest.TerminalVerifiedV1)
     (entry : EntryValueV2_25) (entryImage : Array U8 320#usize)
-    (g : Fin 17 → Guard14) (r : Fin 17 → Release14) (bump : U8) : Prop :=
+    (g : Fin 18 → Guard14) (r : Fin 18 → Release14) (bump : U8) : Prop :=
   let plan := Plan21 token a bump
   let marker : nullifier.PlannedPairForestNullifierMarkerV1 := ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩
   let append := PageAppend12 (digestEncoderBytes verified.authenticated.value.verified_afterstate.next_root)
@@ -65,9 +65,9 @@ def CompletedV2_37 (pool token : solana_pubkey.Pubkey) (a : Fin 17 → solana_ac
 
 
 theorem verifier_invoke_v2_37 (fixed : Fixed10)
-    (a : Fin 17 → solana_account_info.AccountInfo) (legacy upgradeable : solana_pubkey.Pubkey)
+    (a : Fin 18 → solana_account_info.AccountInfo) (legacy upgradeable : solana_pubkey.Pubkey)
     (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1) (result : TerminalResult18)
-    (bytes : Array U8 792#usize) (back : Fin 17 → solana_account_info.AccountInfo → Unit)
+    (bytes : Array U8 792#usize) (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (unique : Function.Injective (fun i => (a i).key))
     (selected : dispatch.selected_verifier = (a 9).key)
     (metadata : (a 9).owner = upgradeable ∧ (a 9).is_signer = false ∧ (a 9).is_writable = false ∧ (a 9).executable = true)
@@ -132,15 +132,15 @@ theorem nz_subset37 {l₁ l₂ : List (Array U8 32#usize)} (sub : l₁ ⊆ l₂)
 
 /-- Finite primitive SDK/runtime observations of the V2 branch. The registry group is `ObsRegistryV2_36`. -/
 def ObsV2_37 (pool token loader system nativeLoader registryKey upgradeable : solana_pubkey.Pubkey)
-    (a : Fin 17 → solana_account_info.AccountInfo) (bytes : Fin 18 → Array U8 32#usize)
+    (a : Fin 18 → solana_account_info.AccountInfo) (bytes : Fin 19 → Array U8 32#usize)
     (inputs : pair_forest.TerminalInputsV1) (m : Array U8 384#usize) (c : Array U8 192#usize)
     (l : Array U8 768#usize) (ri : Array U8 256#usize) (ei : Array U8 320#usize)
-    (images : Fin 17 → Slice U8) (profile release registry binding loaderBytes pdR pdE hashR hashE : Array U8 32#usize)
+    (images : Fin 18 → Slice U8) (profile release registry binding loaderBytes pdR pdE hashR hashE : Array U8 32#usize)
     (rb rpb eb epb : U8) (generation delay activation : U64)
     (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (digest seed : Array U8 32#usize)
     (hash : solana_hash.Hash) (base : account_write.AccountCopyV1) (rent : solana_rent.Rent)
-    (lamports : PoolCellLamports) (g : Fin 17 → Guard14) (r : Fin 17 → Release14)
-    (back : Fin 17 → solana_account_info.AccountInfo → Unit)
+    (lamports : PoolCellLamports) (g : Fin 18 → Guard14) (r : Fin 18 → Release14)
+    (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1) (verified : pair_forest.TerminalVerifiedV1)
     (markerImage : Array U8 208#usize) : Prop :=
   ObsPrepare21 pool token loader system nativeLoader a bytes inputs m c l (Page20 (bytes 2) inputs.lane)
@@ -161,18 +161,18 @@ def ObsV2_37 (pool token loader system nativeLoader registryKey upgradeable : so
   solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok 1#usize ∧
   solana_program.program.set_return_data (Array.to_slice verified.result_bytes) = .ok ()
 
-theorem complete_observed_v2_37
+theorem complete_observed_v2_37 {delivery : Array U8 32#usize}
     (pool token loader upgradeable system nativeLoader registryKey : solana_pubkey.Pubkey)
-    (raw : Fin 17 → solana_account_info.AccountInfo) (bytes : Fin 18 → Array U8 32#usize)
+    (raw : Fin 18 → solana_account_info.AccountInfo) (bytes : Fin 19 → Array U8 32#usize)
     (deployment registry binding profile release loaderBytes pdR pdE hashR hashE : Array U8 32#usize)
     (masterBump checkpointBump rb rpb eb epb : U8) (generation delay activation : U64)
     (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
-    (background : Fin 17 → Slice U8) (wire : Slice U8) (requestImage : Array U8 320#usize)
+    (background : Fin 18 → Slice U8) (wire : Slice U8) (requestImage : Array U8 388#usize)
     (m : Array U8 384#usize) (c : Array U8 192#usize) (l : Array U8 768#usize)
     (inputs : pair_forest.TerminalInputsV1) (markerImage : Array U8 208#usize) (digest seed : Array U8 32#usize)
     (hash : solana_hash.Hash) (base : account_write.AccountCopyV1) (rent : solana_rent.Rent)
     (runtime : processor.SolanaPoolCpiRuntimeV1) (lamports : PoolCellLamports) (rest : PhysicalAccountState)
-    (g : Fin 17 → Guard14) (r : Fin 17 → Release14) (back : Fin 17 → solana_account_info.AccountInfo → Unit)
+    (g : Fin 18 → Guard14) (r : Fin 18 → Release14) (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (result : TerminalResult18) (next : Lane12)
     (nextImage : Array U8 768#usize) (resultImage : Array U8 792#usize) (slot : U64)
     (fixed : Fixed10) (unique : Function.Injective (fun i => (raw i).key))
@@ -185,15 +185,16 @@ theorem complete_observed_v2_37
     (returned : ∀ i, solana_pubkey.Pubkey.to_bytes (Key19 pool (AccountsTwoLoader36 pool token loader upgradeable system nativeLoader registryKey raw) i) = .ok (bytes i))
     (nonzero : ∀ b ∈ [bytes 0,bytes 9,registry,binding,profile,release,loaderBytes,pdR,pdE,hashR,hashE], NonzeroBytes18 b)
     (hslot : activation ≤ slot) (positive : delay ≠ 0#u64)
-    (requestEq : inputs.request = ⟨profile,release,bytes 17,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13))⟩)
+    (requestEq : inputs.request = ⟨profile,release,bytes 18,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery)⟩)
     (masterEq : inputs.master = MasterValueV2_36 (bytes 0) (bytes 11) (bytes 15) deployment registry binding 1#u32 masterBump)
     (checkpointEq : inputs.checkpoint = CheckpointValue19 (bytes 0) deployment checkpointBump)
     (counter : ∃ headBytes : Array U8 88#usize, ∃ tailBytes : Array U8 672#usize, Array.to_slice l = LaneCounter10 headBytes tailBytes)
     (requestEncoded : aspis_statement.pool_v1.pair_forest_terminal.encode_pool_v1_pair_forest_terminal_request_v1 inputs.request = .ok (.Ok requestImage))
     (tag : wire.val[5]? = some (2#u8))
+    (splitOk : pair_forest.split_pair_forest_terminal_bump_hints_v1 wire = .ok (.Ok (Array.to_slice requestImage,hints)))
     (against : aspis_statement.pool_v1.pair_forest_terminal.validate_pool_v1_pair_forest_terminal_result_against_statement_v1
       (.Withdrawal (Common22 (bytes 0) (bytes 1) (bytes 2) deployment inputs.lane inputs.output_lane result)
-        (WithdrawalValue19 (bytes 0) deployment (bytes 13))) result = .ok (.Ok ()))
+        (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery)) result = .ok (.Ok ()))
     (nextOk : pair_forest.next_pair_forest_lane_v1 inputs.lane result = .ok (.Ok next))
     (nextEncoded : pair_forest.encode_lane_from_authenticated_result_v1 next = .ok (.Ok nextImage))
     (resultEncoded : aspis_statement.pool_v1.pair_forest_terminal.encode_pool_v1_pair_forest_terminal_result_v1 result = .ok (.Ok resultImage))
@@ -204,7 +205,7 @@ theorem complete_observed_v2_37
       pair_forest.load_terminal_inputs_v1 pool (Entry18 a) wire = .ok (.Ok inputs) ∧ inputs.hints = hints ∧
       pair_forest.prepare_terminal_marker_v1 solana pool (Entry18 a) inputs rent runtime =
         .ok (.Ok (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩,
-          ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩,some (Plan21 token a hints.vault_authority),none),runtime)) :
+          ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩,some (.Spl (Plan21 token a hints.vault_authority)),none,none),runtime)) :
     let a := AccountsTwoLoader36 pool token loader upgradeable system nativeLoader registryKey raw
     let images := FullImagesV2_36 (registryV2Image35 (bytes 0) binding registry loaderBytes pdR hashR rb rpb generation delay) (entryV2Image35 (bytes 0) (bytes 9) profile release loaderBytes pdE hashE binding eb epb activation)
       (PrefixImages21 background m c l (Page20 (bytes 2) inputs.lane) token base bytes)
@@ -245,9 +246,9 @@ theorem complete_observed_v2_37
     (nz_subset37 (by simp [List.cons_subset]) nonzero)
     (nz_subset37 (by simp [List.cons_subset]) nonzero)
     registryBack (returned 9) g r readonly (returned 0) registryCtor (fixed.2.1.1 _ _ (returned 9)) loaderBack obsRegistry
-  have dispatched := dispatch_v2_36 fixed pool loader upgradeable a (bytes 17) (bytes 0) (bytes 9) registry binding profile release
-    loaderBytes generation (WithdrawalValue19 (bytes 0) deployment (bytes 13)) slot requestImage uniqueA hr hb
-    (returned 17) (returned 0) (returned 9) metadata transport entry legacyId upgradeableId loaderBack
+  have dispatched := dispatch_v2_36 fixed pool loader upgradeable a (bytes 18) (bytes 0) (bytes 9) registry binding profile release
+    loaderBytes generation (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery) slot requestImage uniqueA hr hb
+    (returned 18) (returned 0) (returned 9) metadata transport entry legacyId upgradeableId loaderBack
     (by rw [←requestEq]; exact requestEncoded) auth
   have dispatched' : pair_forest_dispatch.plan_pair_forest_terminal_dispatch_v1 pool (a 0) (a 1) (a 2)
       inputs.master.verifier_policy (Registry18 a) (a 9) (a 10) (VerifierCheckpoint18 a) inputs.request slot = .ok (.Ok dispatch) := by
@@ -269,7 +270,7 @@ theorem complete_observed_v2_37
   have checked := verify_from_calls22 pool a inputs slot dispatch result next nextImage resultImage dispatched' invoked validated nextOk nextEncoded resultEncoded
   have settled := settle21 fixed token a hints.vault_authority uniqueA tokenKeyA base _ _ (bytes 0) (bytes 11) (bytes 14) (bytes 13)
     back runtime (returned 0) (fixed.2.1.1 _ _ (returned 11)) (fixed.2.1.1 _ _ (returned 14))
-    (fixed.2.1.1 _ _ (returned 13)) tokenId rfl rfl signed
+    (fixed.2.1.1 _ _ (returned 13)) tokenId rfl rfl pool signed
   have wrote := writes21 a inputs.lane verified markerImage l (Page20 (bytes 2) inputs.lane) g r
     obsPrepare.1.1.2.2.2.2.2.1 obsPrepare.1.1.2.2.2.2.2.2.1 obsPrepare.1.2.1.1 obsPrepare.1.2.1.2.1
     obsPrepare.2.1.2.1 obsPrepare.2.1.2.2 writes
@@ -281,13 +282,15 @@ theorem complete_observed_v2_37
       ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩ (Plan21 token a hints.vault_authority) verified dispatch
       (PageAppend12 (digestEncoderBytes result.verified_afterstate.next_root)) :=
     ⟨loaded,preparedOk,rfl,dispatched',checked,settled,appendOk⟩
+  have flagFields := load_fields20 pool a wire (Array.to_slice requestImage) hints inputs splitOk loaded
+  have flagOk : inputs.withdrawal = true := by simpa only [requestEq] using flagFields.2
   have whole := antecedent_from_source22 pool token a wire slot rent runtime images lamports rest base inputs _
     ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩ (Plan21 token a hints.vault_authority) verified dispatch
     (PageAppend12 (digestEncoderBytes result.verified_afterstate.next_root)) (bytes 0) (bytes 11) (bytes 14) (bytes 13)
     fixed uniqueA handlesA different
     (by simpa only [a,two_loader_key36] using verifierPool)
     (by simpa only [a,two_loader_key36] using verifierToken)
-    (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19]) tag
+    (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19]) tag flagOk
     (by simpa [images,ri,ei,FullImagesV2_36,PrefixImages21,LayoutImages20,LoadImages19] using counter)
     (by simp [-List.reduceReplicate,images,ri,ei,FullImagesV2_36,PrefixImages21,zeroBytes3,Array.to_slice])
     (by simp [images,ri,ei,FullImagesV2_36,PrefixImages21]) (by simp [images,ri,ei,FullImagesV2_36,PrefixImages21]) sites

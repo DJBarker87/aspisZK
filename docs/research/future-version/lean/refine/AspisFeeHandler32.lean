@@ -66,12 +66,12 @@ theorem handler_from_stages32 (pool : solana_pubkey.Pubkey)
     (verified : pair_forest.TerminalVerifiedV1)
     (loaded : pair_forest.load_terminal_inputs_v1 pool (Entry19 a) wire = .ok (.Ok inputs))
     (prepared : pair_forest.prepare_terminal_marker_v1 solana pool (Entry19 a) inputs rent runtime =
-      .ok (.Ok (Layout19 ⟨(a 2).key,0#u64,0#u64,2#u16⟩,marker,some plan,some fplan,none),runtime))
+      .ok (.Ok (Layout19 ⟨(a 2).key,0#u64,0#u64,2#u16⟩,marker,some (.Spl plan),some (.Spl fplan),none),runtime))
     (checked : pair_forest.verify_terminal_v1 hostRuntime pool (Entry19 a) inputs
       (Layout19 ⟨(a 2).key,0#u64,0#u64,2#u16⟩) slot () = .ok (.Ok verified,()))
-    (settled : pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry19 a) (a 0) 11#usize (some plan) =
+    (settled : pair_forest.settle_terminal_withdrawal_v1 solana runtime (Entry19 a) (a 0) 11#usize (some (.Spl plan)) =
       .ok (.Ok (),runtime))
-    (feeSettled : pair_forest.settle_terminal_fee_v1 solana runtime (Entry19 a) (a 0) 11#usize inputs.withdrawal fplan =
+    (feeSettled : pair_forest.settle_terminal_fee_v1 solana runtime (Entry19 a) (a 0) 11#usize inputs.withdrawal (.Spl fplan) =
       .ok (.Ok (),runtime))
     (written : pair_forest.write_terminal_accounts_v1 (Entry19 a)
       (Layout19 ⟨(a 2).key,0#u64,0#u64,2#u16⟩) inputs.lane verified marker.encoded_marker none = .ok (.Ok ()))

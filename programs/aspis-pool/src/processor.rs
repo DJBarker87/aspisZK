@@ -369,8 +369,8 @@ pub(crate) fn account_key_or_zero(accounts: &[AccountInfo<'_>], index: usize) ->
 }
 
 /// Largest account list `require_unique_accounts` accepts. Every caller first requires an exact account count no
-/// larger than this (terminal at most 18, initialize 14, checkpoint 12, deposit at most 11).
-pub(crate) const UNIQUE_ACCOUNTS_MAX: usize = 18;
+/// larger than this (terminal at most 20 including the Instructions sysvar, initialize 14, checkpoint 12, deposit at most 11).
+pub(crate) const UNIQUE_ACCOUNTS_MAX: usize = 20;
 
 /// Pairwise scan over plain keys, in the order of the former nested loop (left ascending, then right ascending);
 /// stops at the first repeated pair.
@@ -420,6 +420,8 @@ pub(crate) fn require_unique_accounts(accounts: &[AccountInfo<'_>]) -> ProgramRe
         account_key_or_zero(accounts, 15),
         account_key_or_zero(accounts, 16),
         account_key_or_zero(accounts, 17),
+        account_key_or_zero(accounts, 18),
+        account_key_or_zero(accounts, 19),
     ];
     if keys_repeat(&keys, count) {
         return Err(ProgramError::InvalidArgument);
@@ -720,6 +722,70 @@ pub(crate) fn create_or_allocate_pda_copy_v1<'info, R: PoolCpiRuntimeV1>(
     }
 }
 
+/// The frozen `create_or_allocate_pda` returning both payer and created account copies after creation
+/// (native-SOL deposit genesis/rollover, where the depositor's plain SOL account also pays page rent).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn create_or_allocate_pda_copy_two_v1<'info, R: PoolCpiRuntimeV1>(
+    runtime: &mut R,
+    payer: &AccountInfo<'info>,
+    account: &AccountInfo<'info>,
+    system_program_account: &AccountInfo<'info>,
+    exact_bytes: usize,
+    owner: &Pubkey,
+    signer_seeds: &[&[u8]],
+) -> Result<(AccountCopyV1, AccountCopyV1), ProgramError> {
+    let rent = Rent::get()?;
+    let (required_lamports, account_lamports) = fresh_account_creation_amounts_v1(
+        payer,
+        payer.owner,
+        account,
+        system_program_account,
+        exact_bytes,
+        &rent,
+    )?;
+    let infos = [
+        payer.clone(),
+        account.clone(),
+        system_program_account.clone(),
+    ];
+    let signer_seed_sets = [signer_seeds];
+    if account_lamports == 0 {
+        runtime.invoke_signed_copy_two_v1(
+            &system_instruction::create_account(
+                payer.key,
+                account.key,
+                required_lamports,
+                exact_bytes as u64,
+                owner,
+            ),
+            &infos,
+            &signer_seed_sets,
+            0,
+            1,
+        )
+    } else {
+        let deficit = required_lamports.saturating_sub(account_lamports);
+        if deficit != 0 {
+            runtime.invoke(
+                &system_instruction::transfer(payer.key, account.key, deficit),
+                &infos,
+            )?;
+        }
+        runtime.invoke_signed(
+            &system_instruction::allocate(account.key, exact_bytes as u64),
+            &infos,
+            &signer_seed_sets,
+        )?;
+        runtime.invoke_signed_copy_two_v1(
+            &system_instruction::assign(account.key, owner),
+            &infos,
+            &signer_seed_sets,
+            0,
+            1,
+        )
+    }
+}
+
 /// The frozen `create_or_allocate_pda` for the master and lanes in initialize, where a later creation checks the payer
 /// again: the payer's owner comes in as a value (from the previous creation's boundary, or read from the account when
 /// no creation preceded), and the last call of each branch is a CPI read boundary returning the payer's owner (index 0
@@ -877,6 +943,7 @@ pub(crate) fn require_token_program_account(account: &AccountInfo<'_>) -> Progra
     Ok(())
 }
 
+/// An SPL vault must start empty and non-native (wrapped SOL is refused; native SOL uses the Pool-owned lamport vault).
 fn require_initialized_empty_vault(
     program_id: &Pubkey,
     pool: &Pubkey,
@@ -943,6 +1010,105 @@ fn require_initialized_empty_vault_copy_v1(
         return Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into());
     }
     Ok(())
+}
+
+fn require_initialized_native_vault(
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    vault_account: &AccountInfo<'_>,
+    rent: &Rent,
+) -> ProgramResult {
+    if *vault_account.key != crate::vault::pool_v1_native_vault_address(program_id, pool).0
+        || *vault_account.owner != *program_id
+        || vault_account.executable
+        || vault_account.is_signer
+        || !vault_account.is_writable
+        || !vault_account.data_is_empty()
+    {
+        return Err(PoolV1ProgramError::InvalidVaultTokenAddress.into());
+    }
+    if vault_account.lamports() < rent.minimum_balance(0) {
+        return Err(PoolV1ProgramError::InsufficientVaultFunds.into());
+    }
+    Ok(())
+}
+
+fn require_initialized_native_vault_copy_v1(
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    vault_account: &AccountInfo<'_>,
+    vault_copy: &AccountCopyV1,
+    rent: &Rent,
+) -> ProgramResult {
+    if *vault_account.key != crate::vault::pool_v1_native_vault_address(program_id, pool).0
+        || vault_copy.copied_owner != *program_id
+        || vault_account.executable
+        || vault_account.is_signer
+        || !vault_account.is_writable
+        || !vault_copy.copied_data.is_empty()
+    {
+        return Err(PoolV1ProgramError::InvalidVaultTokenAddress.into());
+    }
+    if vault_copy.copied_lamports < rent.minimum_balance(0) {
+        return Err(PoolV1ProgramError::InsufficientVaultFunds.into());
+    }
+    Ok(())
+}
+
+pub(crate) fn plan_native_vault_initialization(
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    vault_account: &AccountInfo<'_>,
+    rent: &Rent,
+) -> Result<VaultPreparationV1, ProgramError> {
+    if *vault_account.key != crate::vault::pool_v1_native_vault_address(program_id, pool).0
+        || vault_account.executable
+        || vault_account.is_signer
+        || !vault_account.is_writable
+    {
+        return Err(PoolV1ProgramError::InvalidVaultTokenAddress.into());
+    }
+    if *vault_account.owner == system_program::id() && vault_account.data_is_empty() {
+        Ok(VaultPreparationV1::CreateAndInitialize)
+    } else {
+        require_initialized_native_vault(program_id, pool, vault_account, rent)?;
+        Ok(VaultPreparationV1::InitializedEmpty)
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn initialize_native_vault_account<'info, R: PoolCpiRuntimeV1>(
+    runtime: &mut R,
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    vault_account: &AccountInfo<'info>,
+    payer: &AccountInfo<'info>,
+    payer_owner: &Pubkey,
+    system_program_account: &AccountInfo<'info>,
+    preparation: VaultPreparationV1,
+    rent: &Rent,
+) -> ProgramResult {
+    if preparation == VaultPreparationV1::InitializedEmpty {
+        return Ok(());
+    }
+    let (_, bump) = crate::vault::pool_v1_native_vault_address(program_id, pool);
+    let bump_seed = [bump];
+    let seeds: &[&[u8]] = &[
+        crate::vault::POOL_V1_NATIVE_VAULT_SEED,
+        pool.as_ref(),
+        &bump_seed,
+    ];
+    let (_, vault_copy) = create_or_allocate_pda_copy_owner_and_account_v1(
+        runtime,
+        payer,
+        payer_owner,
+        vault_account,
+        system_program_account,
+        0,
+        program_id,
+        seeds,
+    )?;
+    require_initialized_native_vault_copy_v1(program_id, pool, vault_account, &vault_copy, rent)
 }
 
 pub(crate) fn plan_vault_initialization(

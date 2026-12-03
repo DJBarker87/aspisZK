@@ -1,6 +1,6 @@
 //! Status: target not yet established. Effect boundaries for one-approval payment.
 use crate::{
-    delivery::{terminal_with_delivery, Delivery},
+    delivery::terminal_with_delivery,
     spend::ProofArtifact,
     terminal::Deployment,
     upload::SelectedUpload,
@@ -21,8 +21,8 @@ pub enum Finalized {
 /// A transport signs only the supplied instructions, with one explicit user
 /// approval for funding and ephemeral base signatures for the remaining path.
 /// execute_batch may submit writes concurrently, but returns only after every
-/// transaction is finalized. Implementations must retain public signed bytes
-/// and inspect all of them for unused-key disclosure in conformance tests.
+/// transaction is finalized. Retain public signed bytes while an outcome is
+/// unknown; inspect every transaction for unused-key disclosure in tests.
 pub trait Rpc {
     /// Explicit v1 capability gate. Never select an alternate wire plan.
     fn require_transaction_v1(&mut self) -> Result<(), Error> {
@@ -105,8 +105,6 @@ pub fn submit(
     deployment: &Deployment,
     retained_payer: Pubkey,
     verifier_checkpoint: Pubkey,
-    recipient: Option<Delivery<'_>>,
-    change: Delivery<'_>,
     resources: &[Instruction],
     reserve_lamports: u64,
 ) -> Result<Finalized, Error> {
@@ -116,10 +114,9 @@ pub fn submit(
         deployment,
         retained_payer,
         verifier_checkpoint,
-        recipient,
-        change,
         resources,
         reserve_lamports,
+        None,
         None,
     )
 }
@@ -133,8 +130,6 @@ pub fn submit_session(
     deployment: &Deployment,
     retained_payer: Pubkey,
     verifier_checkpoint: Pubkey,
-    recipient: Option<Delivery<'_>>,
-    change: Delivery<'_>,
     resources: &[Instruction],
     reserve_lamports: u64,
 ) -> Result<Finalized, Error> {
@@ -145,26 +140,24 @@ pub fn submit_session(
         deployment,
         retained_payer,
         verifier_checkpoint,
-        recipient,
-        change,
         resources,
         reserve_lamports,
         Some(&mut session.budget),
+        None,
     )
 }
 
 #[allow(clippy::too_many_arguments)]
-fn submit_inner(
+pub(crate) fn submit_inner(
     rpc: &mut impl Rpc,
     artifact: ProofArtifact,
     deployment: &Deployment,
     retained_payer: Pubkey,
     verifier_checkpoint: Pubkey,
-    recipient: Option<Delivery<'_>>,
-    change: Delivery<'_>,
     resources: &[Instruction],
     reserve_lamports: u64,
     session: Option<&mut crate::session::SessionBudget>,
+    relayed: Option<&crate::relayer::PublicationRequest>,
 ) -> Result<Finalized, Error> {
     let signer = artifact.upload();
     // Retain the old argument for source compatibility; a payment now owns its
@@ -185,15 +178,15 @@ fn submit_inner(
     }
     rpc.require_transaction_v1()?;
     // Finish all pure validation before even asking for funding.
-    let pair = terminal_with_delivery(
+    let pair = if let Some(request) = relayed {
+        request.terminal_pair(&artifact, deployment, verifier_checkpoint)?
+    } else { terminal_with_delivery(
         &artifact,
         deployment,
         signer.base(),
         verifier_checkpoint,
-        recipient,
-        change,
         0,
-    )?;
+    )? };
     let mut terminal = resources.to_vec();
     terminal.extend(pair);
     signed_transaction(&terminal, signer, [1; 32], None)?;
@@ -223,7 +216,9 @@ fn submit_inner(
     #[allow(deprecated)]
     let fund =
         solana_program::system_instruction::transfer(&retained_payer, &signer.base(), funding);
-    let mut funding_instructions = vec![fund, create.clone(), create_checkpoint.clone()];
+    let mut funding_instructions = if relayed.is_some() {
+        vec![create.clone(), create_checkpoint.clone()]
+    } else { vec![fund.clone(), create.clone(), create_checkpoint.clone()] };
     if let Some(tail) = tail {
         funding_instructions.push(tail);
     }
@@ -241,7 +236,14 @@ fn submit_inner(
         artifact.request(),
         artifact.next_pair_index(),
     )?;
-    let approved = if let Some(session) = session {
+    let approved = if relayed.is_some() {
+        if rpc.approve_funding(retained_payer, signer, &[fund])? != Finalized::Success {
+            return Err(Error::Failed);
+        }
+        let results = rpc.execute_batch(&[funding_instructions.clone()], signer, None)?;
+        require_success(results, 1)?;
+        Finalized::Success
+    } else if let Some(session) = session {
         let fee = rpc.fee(&funding_instructions, retained_payer)?;
         session.debit(funding.checked_add(fee).ok_or(Error::SessionAllowance)?)?;
         rpc.fund_authorized(retained_payer, signer, &funding_instructions)?
@@ -364,6 +366,50 @@ mod tests {
     use crate::{envelope::ViewingSecretKeyV1, notes::generate_note};
     use aspis_core::field::M31;
     use aspis_statement::pool_v1::*;
+    use crate::delivery::Delivery;
+    // The ciphertexts are sealed before proving and travel in the artifact; these shims keep the
+    // historical test call shapes (the passed notes are no longer used to encrypt at submit time).
+    #[allow(clippy::too_many_arguments)]
+    fn submit(
+        rpc: &mut impl Rpc,
+        artifact: ProofArtifact,
+        deployment: &Deployment,
+        payer: Pubkey,
+        checkpoint: Pubkey,
+        _recipient: Option<Delivery<'_>>,
+        _change: Delivery<'_>,
+        resources: &[Instruction],
+        reserve: u64,
+    ) -> Result<Finalized, Error> {
+        super::submit(rpc, artifact, deployment, payer, checkpoint, resources, reserve)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn submit_inner(
+        rpc: &mut impl Rpc,
+        artifact: ProofArtifact,
+        deployment: &Deployment,
+        payer: Pubkey,
+        checkpoint: Pubkey,
+        _recipient: Option<Delivery<'_>>,
+        _change: Option<Delivery<'_>>,
+        resources: &[Instruction],
+        reserve: u64,
+        session: Option<&mut crate::session::SessionBudget>,
+        relayed: Option<&crate::relayer::PublicationRequest>,
+    ) -> Result<Finalized, Error> {
+        super::submit_inner(rpc, artifact, deployment, payer, checkpoint, resources, reserve, session, relayed)
+    }
+    fn terminal_with_delivery(
+        artifact: &ProofArtifact,
+        deployment: &Deployment,
+        payer: Pubkey,
+        checkpoint: Pubkey,
+        _recipient: Option<Delivery<'_>>,
+        _change: Delivery<'_>,
+        ordinal: u16,
+    ) -> Result<[Instruction; 2], Error> {
+        super::terminal_with_delivery(artifact, deployment, payer, checkpoint, ordinal)
+    }
     struct Mock {
         trace: Vec<Vec<u8>>,
         proof: Vec<u8>,
@@ -514,6 +560,9 @@ mod tests {
             verifier_release: [11; 32],
             pool_program: d.pool.to_bytes(),
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 0,
+                fee_payout_token_account: [0; 32],
+                delivery_digest: [0; 32],
                 pool: aspis_pool::pool_v1_pair_forest_master_address(&d.pool, &d.mint)
                     .0
                     .to_bytes(),
@@ -692,13 +741,14 @@ mod tests {
                 payer,
                 Pubkey::new_from_array([15; 32]),
                 None,
-                Delivery {
+                Some(Delivery {
                     opening: &n,
                     viewing_key: &k,
-                },
+                }),
                 &terminal_resources(1_400_000).unwrap(),
                 1_000_000,
                 Some(&mut session),
+                None,
             );
             assert_eq!(result, Ok(m.terminal));
         }
@@ -717,13 +767,14 @@ mod tests {
                 payer,
                 Pubkey::new_from_array([15; 32]),
                 None,
-                Delivery {
+                Some(Delivery {
                     opening: &n,
                     viewing_key: &k
-                },
+                }),
                 &terminal_resources(1_400_000).unwrap(),
                 1_000_000,
-                Some(&mut tiny)
+                Some(&mut tiny),
+                None,
             ),
             Err(Error::SessionAllowance)
         );
@@ -738,6 +789,9 @@ mod tests {
                 if let PoolV1PairForestTerminalPaymentV1::Withdrawal(p) = request.public {
                     request.public = PoolV1PairForestTerminalPaymentV1::PrivateTransfer(
                         PoolV1PrivateTransferPublicV1 {
+                            fee_amount: 0,
+                            fee_payout_token_account: [0; 32],
+                            delivery_digest: [0; 32],
                             pool: p.pool,
                             deployment_domain: p.deployment_domain,
                             anchor_sequence: p.anchor_sequence,
@@ -878,6 +932,9 @@ mod tests {
         if let PoolV1PairForestTerminalPaymentV1::Withdrawal(p) = request.public {
             request.public =
                 PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                    fee_amount: 0,
+                    fee_payout_token_account: [0; 32],
+                    delivery_digest: [0; 32],
                     pool: p.pool,
                     deployment_domain: p.deployment_domain,
                     anchor_sequence: p.anchor_sequence,

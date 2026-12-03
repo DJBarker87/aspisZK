@@ -221,7 +221,7 @@ theorem settlement_fold_frame
     (start : Usize) (p : vault.LegacyWithdrawalTransferPlanV1)
     (writable : ∀ key, instructionWritable p.instruction key ↔ key = p.vault ∨ key = p.destination)
     (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
-    (h : pair_forest.settle_terminal_withdrawal_v1 (logged solana) (r,[]) accounts master start (some p) =
+    (h : pair_forest.settle_terminal_withdrawal_v1 (logged solana) (r,[]) accounts master start (some (.Spl p)) =
       .ok (.Ok (),(after,calls))) :
     ∀ key, key ≠ p.vault → key ≠ p.destination →
       fold u s v w before (calls.map Entry.pool) key = before key := by
