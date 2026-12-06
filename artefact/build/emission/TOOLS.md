@@ -13,9 +13,9 @@ How the binaries of record were built (build host, 10 November 2026, runs PCWH_T
   - toolchain `nightly-2026-09-17`, the repository's `rust-toolchain`;
   - `CARGO_BUILD_JOBS=3`;
   - `RUSTFLAGS='-Zthreads=1 -C link-arg=-Wl,--threads=1'`.
-- **Charon-ML and Aeneas:** built inside a Docker image with OCaml 5.2, image id `sha256:ef96e46342a4159b6a62663e1ff5474a5f5deaf260daf08ea7b0963974418db7`.
+- **Charon-ML and Aeneas:** built inside a local Docker image with OCaml 5.2 (local id `sha256:ef96e46342a4159b6a62663e1ff5474a5f5deaf260daf08ea7b0963974418db7`, not published). The public image `ocaml/opam:ubuntu-24.04-ocaml-5.2` serves the same purpose: the fresh builds of 6 December 2026 used it, and their emissions are byte-identical (README).
   - The build used a fresh opam switch on `ocaml-base-compiler.5.2.1`, with the packages of `tools-build/opam-installed.tsv` (52 packages).
   - Charon-ML: `dune build --profile release @install` in `charon`.
   - Aeneas: `AENEAS_VERSION=0d21a9ec… dune build --profile release main.exe` in `aeneas/src`.
 
-`tools-build/build-tools.sh` repeats these steps without the container. A fresh build is not expected to reproduce the binary hashes above, because the build is not bit-for-bit reproducible across machines. For a fresh build, the gate is the emitted Lean: `run_all.sh` with `ASPIS_TOOL_HASHES=record` must give every published `.lean` file byte for byte.
+`tools-build/build-tools.sh` repeats these steps without the container. It installs every package of `opam-installed.tsv` at its recorded version. Prerequisites are listed in the README. A fresh build is not expected to reproduce the binary hashes above, because the build is not bit-for-bit reproducible across machines. For a fresh build, the gate is the emitted Lean: `run_all.sh` with `ASPIS_TOOL_HASHES=record` must give every published `.lean` file byte for byte.

@@ -8,6 +8,7 @@
 # result: <dir>/bin/{charon,charon-driver,aeneas}; use it as ASPIS_TOOLS_BIN with ASPIS_TOOL_HASHES=record.
 # A fresh build need not reproduce the recorded binary hashes (TOOLS.md). The gate for a fresh build is run_all.sh:
 # every emitted .lean file must be byte-identical to the published one.
+# Prerequisites: git, gcc, pkg-config, libgmp-dev, curl, rustup, opam (initialised). See the README.
 # Expected work: one Rust release build (about 10 minutes) and one OCaml build (about 15 minutes), under 6 GiB.
 set -euo pipefail
 W=${1:?empty dir}; mkdir -p "$W"; W=$(cd "$W" && pwd)
@@ -33,9 +34,8 @@ mkdir -p "$W/bin"; cp "$W/charon-target/release/charon" "$W/charon-target/releas
 export OPAMYES=1 OPAMCOLOR=never OPAMJOBS=2
 opam switch create "$W/opam" ocaml-base-compiler.5.2.1
 eval "$(opam env --switch="$W/opam" --set-switch)"
-opam install -j2 dune.3.24.2 menhir.20260209 ppxlib.0.37.0 ppx_deriving.6.2.0 ppx_deriving_yojson.3.10.0 \
-  ppx_deriving_hash.0.1.5 visitors.20260520 yojson.3.0.0 zarith.1.14 unionFind.20250818 logs.0.10.0 calendar.3.0.0 domainslib.0.5.2 easy_logging.0.8.2 \
-  ocamlgraph.2.2.0 progress.0.5.0 re.1.14.0
+# every non-compiler package at the version recorded on 10 November 2026
+opam install -j2 $(awk -F'\t' '$2!="base" && $1!~/^(ocaml|ocaml-base-compiler|ocaml-config|ocaml-options-vanilla|host-arch-x86_64|host-system-other|base-.*)$/ {print $1"."$2}' "$(dirname "$0")/opam-installed.tsv")
 opam list --installed > "$W/opam-installed.txt"
 export OCAMLPATH="$W/charon/_build/install/default/lib:$(opam var lib)"
 ( cd "$W/charon" && dune build --profile release -j2 @install )

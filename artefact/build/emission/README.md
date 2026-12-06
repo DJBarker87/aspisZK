@@ -9,12 +9,12 @@ This directory rebuilds the four Lean translations of the pinned Rust from a che
 | `client-default` | `ProverAspis` | the prover, default features |
 | `client-quick` | `ProverAspis` | the prover with `release-quick`: the prover the demo page runs |
 
-The published translations are listed with their sha256 in `artefact/build/unified/landing-20261203/pin/packages/*/SHA256SUMS`, and the Lean sources themselves are in `artefact/selection/SELECTION.tsv`.
+The published translations are listed with their sha256 in `artefact/build/unified/landing-20261203/pin/packages/*/SHA256SUMS`. The Lean files of `verifier`, `pool` and `client-default` are rows of `artefact/selection/SELECTION.tsv`. The four `client-quick` files are in `artefact/build/unified/landing-20261203/pin/packages/client-quick/src/`.
 
 Until 6 December 2026 these steps existed only on the build host. The public tree lacked four inputs, so the Lean proofs could be rebuilt from the published Lean but the published Lean could not be rebuilt from the published Rust:
 
-1. **The prover tool crate.** The full `tools/r1-cost-probe` crate, with its `Cargo.toml` and `Cargo.lock`, was trimmed from main on 26 November. It is restored here, byte-equal to the pin commit `141b8f6681f`. Charon reads the prover through this crate's manifest.
-2. **The extraction roots.** `config/client-lib-overlay.rs` (sha256 `3b66939d…bd154`) is a module of two wrapper functions, compiled only under feature `prover`. Each calls the payment compiler entry once.
+1. **The prover tool crate.** The full `tools/r1-cost-probe` crate, with its `Cargo.toml` and `Cargo.lock`, was trimmed from main on 26 November. It is restored here, all 22 files byte-equal to the pin commit `141b8f6681f`. Against the trimmed copy, that adds 16 files and changes `src/bin/devnet_spend/plan.rs` (fee fields in two struct literals) back to the pin's version. Charon reads the prover through this crate's manifest. The emission uses only its library target; the binaries are restored because the rule is byte-equality with the pin.
+2. **The extraction roots.** `config/client-lib-overlay.rs` (sha256 `3b66939dcda503426e00aa38aa11987d3492a541a3087305109a6117872bd154`) is a module of two wrapper functions, compiled only under feature `prover`. Each calls the payment compiler entry once.
    - The client recipe inserts it into a staged copy of `crates/aspis-r1-cost-probe/src/lib.rs`, so that Charon has these functions as roots.
    - The published `ProverAspis` is the translation of the pinned source plus this module. The module calls existing functions and defines no behaviour of its own.
    - It is in no deployed program and in no build of the demo page.
@@ -23,7 +23,16 @@ Until 6 December 2026 these steps existed only on the build host. The public tre
 
 ## Running it
 
+Prerequisites:
+- Linux with git, gcc, pkg-config, libgmp-dev, Python 3 and GNU time (`/usr/bin/time -v`);
+- rustup with the toolchain `nightly-2026-09-17` (components `rustc-dev`, `llvm-tools`, `rust-src`);
+- for building the translators, opam with an initialised root (`opam init`, `opam update`). Both independent checks of this recipe used the public image `ocaml/opam:ubuntu-24.04-ocaml-5.2`, with curl, pkg-config and libgmp-dev added and rustup installed.
+
+The recipe runs cargo offline, so fetch the crates once with network access:
+
 ```
+cargo fetch --locked --manifest-path Cargo.toml
+cargo fetch --locked --manifest-path tools/r1-cost-probe/Cargo.toml
 tools-build/build-tools.sh <empty dir>                      # or use the binaries of record
 ASPIS_TOOLS_BIN=<dir>/bin ASPIS_TOOL_HASHES=record \
   run_all.sh <checkout of this repository> <empty work dir>
