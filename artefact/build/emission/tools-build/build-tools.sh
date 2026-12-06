@@ -22,7 +22,9 @@ if [ -d "$W/charon/crates/minirust/.git" ] || [ -f "$W/charon/crates/minirust/.g
 fi
 git clone -q https://github.com/AeneasVerif/aeneas "$W/aeneas"; git -C "$W/aeneas" checkout -q "$AENEAS_REV"
 
-# Charon, Rust part (rust-toolchain in the repository: nightly-2026-09-17).
+# Charon, Rust part (rust-toolchain in the repository: nightly-2026-09-17). RUSTUP_TOOLCHAIN overrides the toolchain
+# file, so its components are installed explicitly here.
+rustup toolchain install nightly-2026-09-17 --profile minimal --component rustc-dev,llvm-tools,rust-src
 ( cd "$W/charon/charon" && RUSTUP_TOOLCHAIN=nightly-2026-09-17 CARGO_TARGET_DIR="$W/charon-target" CARGO_BUILD_JOBS=3 \
     RUSTFLAGS='-Zthreads=1 -C link-arg=-Wl,--threads=1' cargo build --release --locked )
 mkdir -p "$W/bin"; cp "$W/charon-target/release/charon" "$W/charon-target/release/charon-driver" "$W/bin/"
