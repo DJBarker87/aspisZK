@@ -753,7 +753,7 @@ def aspis_prover.state_only_hiding.apply_pool_v1_pair_forest_mask_material_v1.cl
 Unit
 
 /-- [aspis_r0_writer_copies::OccRecord]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 70:0-70:20
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 70:0-70:20
     Name pattern: [aspis_r0_writer_copies::OccRecord]
     Visibility: public -/
 @[rust_type "aspis_r0_writer_copies::OccRecord"]
@@ -765,7 +765,7 @@ structure aspis_r0_writer_copies.OccRecord where
   has_selected : Bool
 
 /-- [aspis_r1_cert_check::Pub]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 299:0-299:14
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 299:0-299:14
     Name pattern: [aspis_r1_cert_check::Pub]
     Visibility: public -/
 @[rust_type "aspis_r1_cert_check::Pub"]
@@ -794,7 +794,7 @@ structure aspis_r1_cert_check.Pub where
   lo : alloc.vec.Vec Std.U32
 
 /-- [aspis_r1_cert_check::Cert]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 333:0-333:15
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 333:0-333:15
     Name pattern: [aspis_r1_cert_check::Cert]
     Visibility: public -/
 @[rust_type "aspis_r1_cert_check::Cert"]
@@ -2111,7 +2111,7 @@ inductive aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportError
   aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1
 
 /-- [aspis_z4b_probe::probe::z9::r1::Weights]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 82:4-82:22
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 82:4-82:22
     Name pattern: [aspis_z4b_probe::probe::z9::r1::Weights]
     Visibility: public -/
 @[rust_type "aspis_z4b_probe::probe::z9::r1::Weights"]
@@ -2121,14 +2121,14 @@ structure aspis_z4b_probe.probe.z9.r1.Weights where
   extra : Array aspis_core.field.QM31 2#usize
 
 /-- [aspis_z4b_probe::probe::z9::Geo]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 342:0-342:10
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 342:0-342:10
     Name pattern: [aspis_z4b_probe::probe::z9::Geo] -/
 @[rust_type "aspis_z4b_probe::probe::z9::Geo"]
 structure aspis_z4b_probe.probe.z9.Geo where
   levels : alloc.vec.Vec (alloc.vec.Vec aspis_core.field.M31)
 
 /-- [aspis_z4b_probe::probe::z9::Opening]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 721:0-721:14
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 721:0-721:14
     Name pattern: [aspis_z4b_probe::probe::z9::Opening] -/
 @[rust_type "aspis_z4b_probe::probe::z9::Opening"]
 structure aspis_z4b_probe.probe.z9.Opening where
@@ -2138,7 +2138,7 @@ structure aspis_z4b_probe.probe.z9.Opening where
   alpha1 : aspis_core.field.wide_exact.WideExact
 
 /-- [aspis_z4b_probe::probe::z9::Lay]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 751:0-751:10
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 751:0-751:10
     Name pattern: [aspis_z4b_probe::probe::z9::Lay] -/
 @[rust_type "aspis_z4b_probe::probe::z9::Lay"]
 structure aspis_z4b_probe.probe.z9.Lay where
@@ -2149,7 +2149,7 @@ structure aspis_z4b_probe.probe.z9.Lay where
   tw : Std.Usize
 
 /-- [aspis_z4b_probe::probe::z9::Ctx]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 811:0-811:10
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 811:0-811:10
     Name pattern: [aspis_z4b_probe::probe::z9::Ctx] -/
 @[rust_type "aspis_z4b_probe::probe::z9::Ctx"]
 structure aspis_z4b_probe.probe.z9.Ctx where
@@ -2162,7 +2162,7 @@ structure aspis_z4b_probe.probe.z9.Ctx where
   lay : aspis_z4b_probe.probe.z9.Lay
 
 /-- [aspis_z4b_probe::probe::z9::Lanes]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1300:0-1300:12
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1300:0-1300:12
     Name pattern: [aspis_z4b_probe::probe::z9::Lanes] -/
 @[rust_type "aspis_z4b_probe::probe::z9::Lanes"]
 structure aspis_z4b_probe.probe.z9.Lanes where
@@ -2172,7 +2172,7 @@ structure aspis_z4b_probe.probe.z9.Lanes where
     aspis_core.field.QM31)))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::DesignCoeffs]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 164:0-164:19
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 164:0-164:19
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::DesignCoeffs] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::DesignCoeffs"]
 structure aspis_z4b_probe.probe.z9.z9b.DesignCoeffs where
@@ -2186,7 +2186,7 @@ structure aspis_z4b_probe.probe.z9.z9b.DesignCoeffs where
   parents : alloc.vec.Vec Std.Usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::TagEch]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 116:0-116:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 116:0-116:13
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::TagEch] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::TagEch"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.TagEch where
@@ -2195,7 +2195,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.TagEch where
   cols : alloc.vec.Vec Std.Usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::Ins]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 121:0-121:8
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 121:0-121:8
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Ins] -/
 @[discriminant isize, rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Ins"]
 inductive aspis_z4b_probe.probe.z9.z9b.z9c.Ins where
@@ -2203,7 +2203,7 @@ inductive aspis_z4b_probe.probe.z9.z9b.z9c.Ins where
 | Zero : alloc.vec.Vec Std.U32 → aspis_z4b_probe.probe.z9.z9b.z9c.Ins
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::Pub]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 279:0-279:10
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 279:0-279:10
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Pub] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Pub"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.Pub where
@@ -2216,7 +2216,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.Pub where
   op : aspis_z4b_probe.probe.z9.Opening
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::Src3]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 289:0-289:11
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 289:0-289:11
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Src3] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Src3"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.Src3 where
@@ -2225,7 +2225,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.Src3 where
   bat : alloc.vec.Vec Std.U32
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::LaneKer]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 466:0-466:14
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 466:0-466:14
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::LaneKer] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::LaneKer"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.LaneKer where
@@ -2234,7 +2234,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.LaneKer where
   ents : alloc.vec.Vec (Std.U32 × (alloc.vec.Vec Std.U32))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::Lift]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 472:0-472:11
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 472:0-472:11
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Lift] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Lift"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.Lift where
@@ -2242,7 +2242,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.Lift where
   uinv : alloc.vec.Vec (alloc.vec.Vec Std.U32)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::Cert]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 477:0-477:11
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 477:0-477:11
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Cert] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Cert"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.Cert where
@@ -2257,7 +2257,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.Cert where
   lifts : alloc.vec.Vec aspis_z4b_probe.probe.z9.z9b.z9c.Lift
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::EmitFail]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 573:0-573:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 573:0-573:13
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::EmitFail] -/
 @[discriminant isize, rust_type
   "aspis_z4b_probe::probe::z9::z9b::z9c::EmitFail"]
@@ -2269,7 +2269,7 @@ inductive aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail where
 | QueryCard : aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::EmitStats]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 592:0-592:16
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 592:0-592:16
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::EmitStats] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::EmitStats"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.EmitStats where
@@ -2283,7 +2283,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.EmitStats where
   fail : Option aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail
 
 /-- Trait declaration: [aspis_z4b_probe::probe::z9::z9b::z9c::Laps]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 604:0-604:10
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 604:0-604:10
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Laps] -/
 @[rust_trait "aspis_z4b_probe::probe::z9::z9b::z9c::Laps"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.Laps (Self : Type _) where
@@ -2291,13 +2291,13 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.Laps (Self : Type _) where
   lap : Self → Std.Usize → Result Self
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 608:0-608:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 608:0-608:13
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps] -/
 @[reducible, rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.NoLaps := Unit
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::LaneSt]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 692:0-692:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 692:0-692:13
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::LaneSt] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::LaneSt"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.LaneSt where
@@ -2307,7 +2307,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.LaneSt where
   ents : alloc.vec.Vec (Std.U32 × (alloc.vec.Vec Std.U32))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::Fam]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 34:0-34:10
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 34:0-34:10
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::Fam] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::Fam"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.Fam where
@@ -2322,7 +2322,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.Fam where
   sid : alloc.vec.Vec (Std.U32 × Std.U32)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::SrcField]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 148:0-148:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 148:0-148:13
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::SrcField] -/
 @[discriminant isize, rust_type
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::SrcField"]
@@ -2331,7 +2331,7 @@ inductive aspis_z4b_probe.probe.z9.z9b.z9c.z9d.SrcField where
 | Bat : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.SrcField
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::LiftAcc]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 493:0-493:14
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 493:0-493:14
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::LiftAcc] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::LiftAcc"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.LiftAcc where
@@ -2342,7 +2342,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.LiftAcc where
   lid : alloc.vec.Vec Std.U32
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 26:0-26:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 26:0-26:29
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges]
     Visibility: public -/
 @[rust_type
@@ -2357,7 +2357,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges where
   queries : alloc.vec.Vec Std.U32
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::RelAcc]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 418:0-418:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 418:0-418:13
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::RelAcc] -/
 @[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::RelAcc"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.RelAcc where
@@ -2367,7 +2367,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.RelAcc where
   xs : alloc.vec.Vec Std.U32
 
 /-- Trait declaration: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 524:0-524:16
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 524:0-524:16
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock] -/
 @[rust_trait "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock"]
 structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.StageClock (Self : Type _)
@@ -2376,7 +2376,7 @@ structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.StageClock (Self : Type _)
   stop : Self → Std.Usize → Result Self
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 529:0-529:14
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 529:0-529:14
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock] -/
 @[reducible, rust_type
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock"]

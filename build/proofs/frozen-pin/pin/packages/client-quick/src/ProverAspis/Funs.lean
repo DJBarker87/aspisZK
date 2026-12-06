@@ -12516,21 +12516,21 @@ def aspis_prover.state_only_hiding.apply_pool_v1_pair_forest_mask_material_v1
     ok (r2, trace)
 
 /-- [aspis_r0_block_writer_copies::P]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 18:0-18:16
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 18:0-18:16
     Name pattern: [aspis_r0_block_writer_copies::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r0_block_writer_copies::P"]
 def aspis_r0_block_writer_copies.P : Std.U32 := 2147483647#u32
 
 /-- [aspis_r0_block_writer_copies::TWEAK]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 19:0-19:20
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 19:0-19:20
     Name pattern: [aspis_r0_block_writer_copies::TWEAK]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r0_block_writer_copies::TWEAK"]
 def aspis_r0_block_writer_copies.TWEAK : Std.U32 := 1095962629#u32
 
 /-- [aspis_r0_block_writer_copies::m31_add]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 23:0-23:37
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 23:0-23:37
     Name pattern: [aspis_r0_block_writer_copies::m31_add]
     Visibility: public -/
 @[rust_fun "aspis_r0_block_writer_copies::m31_add"]
@@ -12542,7 +12542,7 @@ def aspis_r0_block_writer_copies.m31_add
   else ok s
 
 /-- [aspis_r0_block_writer_copies::write_block_rounds]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 48:8-51:9
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 48:8-51:9
     Name pattern: [aspis_r0_block_writer_copies::write_block_rounds]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_block_writer_copies::write_block_rounds"]
@@ -12565,7 +12565,7 @@ def aspis_r0_block_writer_copies.write_block_rounds_loop0_loop0.body
   else ok (done block)
 
 /-- [aspis_r0_block_writer_copies::write_block_rounds]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 48:8-51:9
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 48:8-51:9
     Name pattern: [aspis_r0_block_writer_copies::write_block_rounds]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_block_writer_copies::write_block_rounds"]
@@ -12581,7 +12581,7 @@ def aspis_r0_block_writer_copies.write_block_rounds_loop0_loop0
     (block, lane)
 
 /-- [aspis_r0_block_writer_copies::write_block_rounds]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 46:4-53:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 46:4-53:5
     Name pattern: [aspis_r0_block_writer_copies::write_block_rounds]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_block_writer_copies::write_block_rounds"]
@@ -12601,7 +12601,7 @@ def aspis_r0_block_writer_copies.write_block_rounds_loop0.body
   else ok (done block)
 
 /-- [aspis_r0_block_writer_copies::write_block_rounds]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 46:4-53:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 46:4-53:5
     Name pattern: [aspis_r0_block_writer_copies::write_block_rounds]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_block_writer_copies::write_block_rounds"]
@@ -12617,7 +12617,7 @@ def aspis_r0_block_writer_copies.write_block_rounds_loop0
     (block, r)
 
 /-- [aspis_r0_block_writer_copies::write_block_rounds]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 43:0-43:100
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 43:0-43:100
     Name pattern: [aspis_r0_block_writer_copies::write_block_rounds]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r0_block_writer_copies::write_block_rounds"]
@@ -12629,7 +12629,7 @@ def aspis_r0_block_writer_copies.write_block_rounds
   aspis_r0_block_writer_copies.write_block_rounds_loop0 rounds block 0#usize
 
 /-- [aspis_r0_block_writer_copies::write_block_ends]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 61:4-65:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 61:4-65:5
     Name pattern: [aspis_r0_block_writer_copies::write_block_ends]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_block_writer_copies::write_block_ends"]
@@ -12651,7 +12651,7 @@ def aspis_r0_block_writer_copies.write_block_ends_loop.body
   else ok (done block)
 
 /-- [aspis_r0_block_writer_copies::write_block_ends]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 61:4-65:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 61:4-65:5
     Name pattern: [aspis_r0_block_writer_copies::write_block_ends]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_block_writer_copies::write_block_ends"]
@@ -12667,7 +12667,7 @@ def aspis_r0_block_writer_copies.write_block_ends_loop
     (block, lane)
 
 /-- [aspis_r0_block_writer_copies::write_block_ends]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 58:0-58:109
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 58:0-58:109
     Name pattern: [aspis_r0_block_writer_copies::write_block_ends]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r0_block_writer_copies::write_block_ends"]
@@ -12679,7 +12679,7 @@ def aspis_r0_block_writer_copies.write_block_ends
   aspis_r0_block_writer_copies.write_block_ends_loop pre absorb block 0#usize
 
 /-- [aspis_r0_block_writer_copies::write_block]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 70:0-70:103
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 70:0-70:103
     Name pattern: [aspis_r0_block_writer_copies::write_block]
     Visibility: public -/
 @[rust_fun "aspis_r0_block_writer_copies::write_block"]
@@ -12693,7 +12693,7 @@ def aspis_r0_block_writer_copies.write_block
   aspis_r0_block_writer_copies.write_block_rounds block rounds
 
 /-- [aspis_r0_block_writer_copies::node_pre]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 79:4-82:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 79:4-82:5
     Name pattern: [aspis_r0_block_writer_copies::node_pre]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_block_writer_copies::node_pre"]
@@ -12713,7 +12713,7 @@ def aspis_r0_block_writer_copies.node_pre_loop.body
   else ok (done pre)
 
 /-- [aspis_r0_block_writer_copies::node_pre]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 79:4-82:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 79:4-82:5
     Name pattern: [aspis_r0_block_writer_copies::node_pre]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_block_writer_copies::node_pre"]
@@ -12728,7 +12728,7 @@ def aspis_r0_block_writer_copies.node_pre_loop
     (pre, lane)
 
 /-- [aspis_r0_block_writer_copies::node_pre]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 76:0-76:46
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 76:0-76:46
     Name pattern: [aspis_r0_block_writer_copies::node_pre]
     Visibility: public -/
 @[rust_fun "aspis_r0_block_writer_copies::node_pre"]
@@ -12742,7 +12742,7 @@ def aspis_r0_block_writer_copies.node_pre
   Array.update pre1 15#usize i1
 
 /-- [aspis_r0_block_writer_copies::node_absorb]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 91:4-94:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 91:4-94:5
     Name pattern: [aspis_r0_block_writer_copies::node_absorb]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_block_writer_copies::node_absorb"]
@@ -12761,7 +12761,7 @@ def aspis_r0_block_writer_copies.node_absorb_loop.body
   else ok (done absorb)
 
 /-- [aspis_r0_block_writer_copies::node_absorb]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 91:4-94:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 91:4-94:5
     Name pattern: [aspis_r0_block_writer_copies::node_absorb]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_block_writer_copies::node_absorb"]
@@ -12776,7 +12776,7 @@ def aspis_r0_block_writer_copies.node_absorb_loop
     (absorb, lane)
 
 /-- [aspis_r0_block_writer_copies::node_absorb]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 88:0-88:48
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 88:0-88:48
     Name pattern: [aspis_r0_block_writer_copies::node_absorb]
     Visibility: public -/
 @[rust_fun "aspis_r0_block_writer_copies::node_absorb"]
@@ -12786,7 +12786,7 @@ def aspis_r0_block_writer_copies.node_absorb
   aspis_r0_block_writer_copies.node_absorb_loop left absorb 0#usize
 
 /-- [aspis_r0_block_writer_copies::sponge_init]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 104:0-104:54
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 104:0-104:54
     Name pattern: [aspis_r0_block_writer_copies::sponge_init]
     Visibility: public -/
 @[rust_fun "aspis_r0_block_writer_copies::sponge_init"]
@@ -12797,7 +12797,7 @@ def aspis_r0_block_writer_copies.sponge_init
   Array.update state1 9#usize len
 
 /-- [aspis_r0_block_writer_copies::sponge_absorb]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 115:4-120:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 115:4-120:5
     Name pattern: [aspis_r0_block_writer_copies::sponge_absorb]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_block_writer_copies::sponge_absorb"]
@@ -12820,7 +12820,7 @@ def aspis_r0_block_writer_copies.sponge_absorb_loop.body
   else ok (done absorb)
 
 /-- [aspis_r0_block_writer_copies::sponge_absorb]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 115:4-120:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 115:4-120:5
     Name pattern: [aspis_r0_block_writer_copies::sponge_absorb]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_block_writer_copies::sponge_absorb"]
@@ -12836,7 +12836,7 @@ def aspis_r0_block_writer_copies.sponge_absorb_loop
     (absorb, lane)
 
 /-- [aspis_r0_block_writer_copies::sponge_absorb]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/blockwriters/src/lib.rs', lines 112:0-112:63
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/blockwriters/src/lib.rs', lines 112:0-112:63
     Name pattern: [aspis_r0_block_writer_copies::sponge_absorb]
     Visibility: public -/
 @[rust_fun "aspis_r0_block_writer_copies::sponge_absorb"]
@@ -12848,14 +12848,14 @@ def aspis_r0_block_writer_copies.sponge_absorb
   aspis_r0_block_writer_copies.sponge_absorb_loop chunk len absorb 0#usize
 
 /-- [aspis_r0_poseidon_copy::P]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 10:0-10:16
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 10:0-10:16
     Name pattern: [aspis_r0_poseidon_copy::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r0_poseidon_copy::P"]
 def aspis_r0_poseidon_copy.P : Std.U32 := 2147483647#u32
 
 /-- [aspis_r0_poseidon_copy::EXTERNAL_INITIAL]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 12:0-12:42
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 12:0-12:42
     Name pattern: [aspis_r0_poseidon_copy::EXTERNAL_INITIAL]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -12890,7 +12890,7 @@ def aspis_r0_poseidon_copy.EXTERNAL_INITIAL
     ]
 
 /-- [aspis_r0_poseidon_copy::EXTERNAL_FINAL]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 34:0-34:40
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 34:0-34:40
     Name pattern: [aspis_r0_poseidon_copy::EXTERNAL_FINAL]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -12925,7 +12925,7 @@ def aspis_r0_poseidon_copy.EXTERNAL_FINAL
     ]
 
 /-- [aspis_r0_poseidon_copy::INTERNAL]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 56:0-56:29
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 56:0-56:29
     Name pattern: [aspis_r0_poseidon_copy::INTERNAL]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r0_poseidon_copy::INTERNAL"]
@@ -12938,7 +12938,7 @@ def aspis_r0_poseidon_copy.INTERNAL : Array Std.U32 14#usize :=
     ]
 
 /-- [aspis_r0_poseidon_copy::INTERNAL_SHIFTS]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 60:0-60:36
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 60:0-60:36
     Name pattern: [aspis_r0_poseidon_copy::INTERNAL_SHIFTS]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -12950,7 +12950,7 @@ def aspis_r0_poseidon_copy.INTERNAL_SHIFTS : Array Std.U32 15#usize :=
     ]
 
 /-- [aspis_r0_poseidon_copy::m31_add]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 62:0-62:37
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 62:0-62:37
     Name pattern: [aspis_r0_poseidon_copy::m31_add]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::m31_add"]
@@ -12964,7 +12964,7 @@ def aspis_r0_poseidon_copy.m31_add
   ok (UScalar.cast .U32 i4)
 
 /-- [aspis_r0_poseidon_copy::m31_mul]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 66:0-66:37
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 66:0-66:37
     Name pattern: [aspis_r0_poseidon_copy::m31_mul]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::m31_mul"]
@@ -12978,7 +12978,7 @@ def aspis_r0_poseidon_copy.m31_mul
   ok (UScalar.cast .U32 i4)
 
 /-- [aspis_r0_poseidon_copy::pow5]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 71:0-71:26
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 71:0-71:26
     Name pattern: [aspis_r0_poseidon_copy::pow5]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::pow5"]
@@ -12988,7 +12988,7 @@ def aspis_r0_poseidon_copy.pow5 (x : Std.U32) : Result Std.U32 := do
   aspis_r0_poseidon_copy.m31_mul i x
 
 /-- [aspis_r0_poseidon_copy::mat4]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 77:0-77:55
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 77:0-77:55
     Name pattern: [aspis_r0_poseidon_copy::mat4]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::mat4"]
@@ -13032,7 +13032,7 @@ def aspis_r0_poseidon_copy.mat4
   ok (Array.make 4#usize [ i6, i13, i20, i27 ])
 
 /-- [aspis_r0_poseidon_copy::ext_groups]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 92:4-99:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 92:4-99:5
     Name pattern: [aspis_r0_poseidon_copy::ext_groups]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_poseidon_copy::ext_groups"]
@@ -13076,7 +13076,7 @@ def aspis_r0_poseidon_copy.ext_groups_loop.body
   else ok (done out)
 
 /-- [aspis_r0_poseidon_copy::ext_groups]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 92:4-99:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 92:4-99:5
     Name pattern: [aspis_r0_poseidon_copy::ext_groups]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_poseidon_copy::ext_groups"]
@@ -13091,7 +13091,7 @@ def aspis_r0_poseidon_copy.ext_groups_loop
     (out, g)
 
 /-- [aspis_r0_poseidon_copy::ext_groups]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 89:0-89:49
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 89:0-89:49
     Name pattern: [aspis_r0_poseidon_copy::ext_groups]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::ext_groups"]
@@ -13101,7 +13101,7 @@ def aspis_r0_poseidon_copy.ext_groups
   aspis_r0_poseidon_copy.ext_groups_loop state out 0#usize
 
 /-- [aspis_r0_poseidon_copy::ext_sums]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 107:4-111:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 107:4-111:5
     Name pattern: [aspis_r0_poseidon_copy::ext_sums]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_poseidon_copy::ext_sums"]
@@ -13136,7 +13136,7 @@ def aspis_r0_poseidon_copy.ext_sums_loop.body
   else ok (done sums)
 
 /-- [aspis_r0_poseidon_copy::ext_sums]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 107:4-111:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 107:4-111:5
     Name pattern: [aspis_r0_poseidon_copy::ext_sums]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_poseidon_copy::ext_sums"]
@@ -13151,7 +13151,7 @@ def aspis_r0_poseidon_copy.ext_sums_loop
     (sums, col)
 
 /-- [aspis_r0_poseidon_copy::ext_sums]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 104:0-104:48
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 104:0-104:48
     Name pattern: [aspis_r0_poseidon_copy::ext_sums]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::ext_sums"]
@@ -13161,7 +13161,7 @@ def aspis_r0_poseidon_copy.ext_sums
   aspis_r0_poseidon_copy.ext_sums_loop grouped sums 0#usize
 
 /-- [aspis_r0_poseidon_copy::ext_add]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 119:4-122:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 119:4-122:5
     Name pattern: [aspis_r0_poseidon_copy::ext_add]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_poseidon_copy::ext_add"]
@@ -13183,7 +13183,7 @@ def aspis_r0_poseidon_copy.ext_add_loop.body
   else ok (done out)
 
 /-- [aspis_r0_poseidon_copy::ext_add]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 119:4-122:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 119:4-122:5
     Name pattern: [aspis_r0_poseidon_copy::ext_add]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_poseidon_copy::ext_add"]
@@ -13198,7 +13198,7 @@ def aspis_r0_poseidon_copy.ext_add_loop
     (out, i)
 
 /-- [aspis_r0_poseidon_copy::ext_add]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 116:0-116:65
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 116:0-116:65
     Name pattern: [aspis_r0_poseidon_copy::ext_add]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::ext_add"]
@@ -13210,7 +13210,7 @@ def aspis_r0_poseidon_copy.ext_add
   aspis_r0_poseidon_copy.ext_add_loop grouped sums out 0#usize
 
 /-- [aspis_r0_poseidon_copy::external_linear]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 127:0-127:54
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 127:0-127:54
     Name pattern: [aspis_r0_poseidon_copy::external_linear]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::external_linear"]
@@ -13221,7 +13221,7 @@ def aspis_r0_poseidon_copy.external_linear
   aspis_r0_poseidon_copy.ext_add grouped sums
 
 /-- [aspis_r0_poseidon_copy::int_part_sum]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 137:4-140:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 137:4-140:5
     Name pattern: [aspis_r0_poseidon_copy::int_part_sum]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_poseidon_copy::int_part_sum"]
@@ -13239,7 +13239,7 @@ def aspis_r0_poseidon_copy.int_part_sum_loop.body
   else ok (done acc)
 
 /-- [aspis_r0_poseidon_copy::int_part_sum]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 137:4-140:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 137:4-140:5
     Name pattern: [aspis_r0_poseidon_copy::int_part_sum]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_poseidon_copy::int_part_sum"]
@@ -13253,7 +13253,7 @@ def aspis_r0_poseidon_copy.int_part_sum_loop
     (acc, i)
 
 /-- [aspis_r0_poseidon_copy::int_part_sum]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 134:0-134:45
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 134:0-134:45
     Name pattern: [aspis_r0_poseidon_copy::int_part_sum]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::int_part_sum"]
@@ -13265,7 +13265,7 @@ def aspis_r0_poseidon_copy.int_part_sum
   ok (UScalar.cast .U32 i1)
 
 /-- [aspis_r0_poseidon_copy::internal_linear]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 151:4-154:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 151:4-154:5
     Name pattern: [aspis_r0_poseidon_copy::internal_linear]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_poseidon_copy::internal_linear"]
@@ -13293,7 +13293,7 @@ def aspis_r0_poseidon_copy.internal_linear_loop.body
   else ok (done out)
 
 /-- [aspis_r0_poseidon_copy::internal_linear]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 151:4-154:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 151:4-154:5
     Name pattern: [aspis_r0_poseidon_copy::internal_linear]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_poseidon_copy::internal_linear"]
@@ -13308,7 +13308,7 @@ def aspis_r0_poseidon_copy.internal_linear_loop
     (out, i)
 
 /-- [aspis_r0_poseidon_copy::internal_linear]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 145:0-145:74
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 145:0-145:74
     Name pattern: [aspis_r0_poseidon_copy::internal_linear]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::internal_linear"]
@@ -13332,7 +13332,7 @@ def aspis_r0_poseidon_copy.internal_linear
   aspis_r0_poseidon_copy.internal_linear_loop state shifts full a 1#usize
 
 /-- [aspis_r0_poseidon_copy::sbox_full]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 162:4-165:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 162:4-165:5
     Name pattern: [aspis_r0_poseidon_copy::sbox_full]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_poseidon_copy::sbox_full"]
@@ -13354,7 +13354,7 @@ def aspis_r0_poseidon_copy.sbox_full_loop.body
   else ok (done out)
 
 /-- [aspis_r0_poseidon_copy::sbox_full]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 162:4-165:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 162:4-165:5
     Name pattern: [aspis_r0_poseidon_copy::sbox_full]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_poseidon_copy::sbox_full"]
@@ -13369,7 +13369,7 @@ def aspis_r0_poseidon_copy.sbox_full_loop
     (out, i)
 
 /-- [aspis_r0_poseidon_copy::sbox_full]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 159:0-159:63
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 159:0-159:63
     Name pattern: [aspis_r0_poseidon_copy::sbox_full]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::sbox_full"]
@@ -13381,7 +13381,7 @@ def aspis_r0_poseidon_copy.sbox_full
   aspis_r0_poseidon_copy.sbox_full_loop state c out 0#usize
 
 /-- [aspis_r0_poseidon_copy::full_round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 170:0-170:64
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 170:0-170:64
     Name pattern: [aspis_r0_poseidon_copy::full_round]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::full_round"]
@@ -13393,7 +13393,7 @@ def aspis_r0_poseidon_copy.full_round
   aspis_r0_poseidon_copy.external_linear a
 
 /-- [aspis_r0_poseidon_copy::internal_round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 175:0-175:82
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 175:0-175:82
     Name pattern: [aspis_r0_poseidon_copy::internal_round]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::internal_round"]
@@ -13409,7 +13409,7 @@ def aspis_r0_poseidon_copy.internal_round
   aspis_r0_poseidon_copy.internal_linear state1 shifts
 
 /-- [aspis_r0_poseidon_copy::absorb_into]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 185:4-188:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 185:4-188:5
     Name pattern: [aspis_r0_poseidon_copy::absorb_into]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_poseidon_copy::absorb_into"]
@@ -13430,7 +13430,7 @@ def aspis_r0_poseidon_copy.absorb_into_loop.body
   else ok (done out)
 
 /-- [aspis_r0_poseidon_copy::absorb_into]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 185:4-188:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 185:4-188:5
     Name pattern: [aspis_r0_poseidon_copy::absorb_into]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_poseidon_copy::absorb_into"]
@@ -13445,7 +13445,7 @@ def aspis_r0_poseidon_copy.absorb_into_loop
     (out, i)
 
 /-- [aspis_r0_poseidon_copy::absorb_into]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 182:0-182:68
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 182:0-182:68
     Name pattern: [aspis_r0_poseidon_copy::absorb_into]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r0_poseidon_copy::absorb_into"]
@@ -13456,7 +13456,7 @@ def aspis_r0_poseidon_copy.absorb_into
   aspis_r0_poseidon_copy.absorb_into_loop pre absorb pre 0#usize
 
 /-- [aspis_r0_poseidon_copy::leading_pair]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 193:0-193:101
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 193:0-193:101
     Name pattern: [aspis_r0_poseidon_copy::leading_pair]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::leading_pair"]
@@ -13471,7 +13471,7 @@ def aspis_r0_poseidon_copy.leading_pair
   aspis_r0_poseidon_copy.full_round a1 c1
 
 /-- [aspis_r0_poseidon_copy::apply_round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 199:0-199:64
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 199:0-199:64
     Name pattern: [aspis_r0_poseidon_copy::apply_round]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::apply_round"]
@@ -13496,7 +13496,7 @@ def aspis_r0_poseidon_copy.apply_round
       aspis_r0_poseidon_copy.full_round state a
 
 /-- [aspis_r0_poseidon_copy::perm_rounds]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 215:4-219:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 215:4-219:5
     Name pattern: [aspis_r0_poseidon_copy::perm_rounds]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_poseidon_copy::perm_rounds"]
@@ -13519,7 +13519,7 @@ def aspis_r0_poseidon_copy.perm_rounds_loop.body
   else ok (done rounds)
 
 /-- [aspis_r0_poseidon_copy::perm_rounds]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 215:4-219:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 215:4-219:5
     Name pattern: [aspis_r0_poseidon_copy::perm_rounds]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_poseidon_copy::perm_rounds"]
@@ -13534,7 +13534,7 @@ def aspis_r0_poseidon_copy.perm_rounds_loop
     (rounds, state, k)
 
 /-- [aspis_r0_poseidon_copy::perm_rounds]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/poseidon/src/lib.rs', lines 210:0-210:74
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/poseidon/src/lib.rs', lines 210:0-210:74
     Name pattern: [aspis_r0_poseidon_copy::perm_rounds]
     Visibility: public -/
 @[rust_fun "aspis_r0_poseidon_copy::perm_rounds"]
@@ -13551,14 +13551,14 @@ def aspis_r0_poseidon_copy.perm_rounds
   aspis_r0_poseidon_copy.perm_rounds_loop a3 state 1#usize
 
 /-- [aspis_r0_writer_copies::P]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 17:0-17:16
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 17:0-17:16
     Name pattern: [aspis_r0_writer_copies::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r0_writer_copies::P"]
 def aspis_r0_writer_copies.P : Std.U32 := 2147483647#u32
 
 /-- [aspis_r0_writer_copies::m31_sub]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 22:0-22:37
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 22:0-22:37
     Name pattern: [aspis_r0_writer_copies::m31_sub]
     Visibility: public -/
 @[rust_fun "aspis_r0_writer_copies::m31_sub"]
@@ -13571,7 +13571,7 @@ def aspis_r0_writer_copies.m31_sub
   else ok s
 
 /-- [aspis_r0_writer_copies::write_value_block]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 44:8-54:9
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 44:8-54:9
     Name pattern: [aspis_r0_writer_copies::write_value_block]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_writer_copies::write_value_block"]
@@ -13602,7 +13602,7 @@ def aspis_r0_writer_copies.write_value_block_loop0_loop0.body
   else ok (done block)
 
 /-- [aspis_r0_writer_copies::write_value_block]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 44:8-54:9
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 44:8-54:9
     Name pattern: [aspis_r0_writer_copies::write_value_block]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_writer_copies::write_value_block"]
@@ -13618,7 +13618,7 @@ def aspis_r0_writer_copies.write_value_block_loop0_loop0
     (block, bit)
 
 /-- [aspis_r0_writer_copies::write_value_block]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 40:4-57:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 40:4-57:5
     Name pattern: [aspis_r0_writer_copies::write_value_block]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_writer_copies::write_value_block"]
@@ -13642,7 +13642,7 @@ def aspis_r0_writer_copies.write_value_block_loop0.body
   else ok (done block)
 
 /-- [aspis_r0_writer_copies::write_value_block]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 40:4-57:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 40:4-57:5
     Name pattern: [aspis_r0_writer_copies::write_value_block]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_writer_copies::write_value_block"]
@@ -13657,7 +13657,7 @@ def aspis_r0_writer_copies.write_value_block_loop0
     (block, j)
 
 /-- [aspis_r0_writer_copies::write_value_block]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 37:0-37:68
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 37:0-37:68
     Name pattern: [aspis_r0_writer_copies::write_value_block]
     Visibility: public -/
 @[rust_fun "aspis_r0_writer_copies::write_value_block"]
@@ -13685,7 +13685,7 @@ def aspis_r0_writer_copies.write_value_block
   Array.update block5 i10 i8
 
 /-- [aspis_r0_writer_copies::write_occupancy_row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 89:4-92:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 89:4-92:5
     Name pattern: [aspis_r0_writer_copies::write_occupancy_row]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_writer_copies::write_occupancy_row"]
@@ -13706,7 +13706,7 @@ def aspis_r0_writer_copies.write_occupancy_row_loop.body
   else ok (done block)
 
 /-- [aspis_r0_writer_copies::write_occupancy_row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 89:4-92:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 89:4-92:5
     Name pattern: [aspis_r0_writer_copies::write_occupancy_row]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_writer_copies::write_occupancy_row"]
@@ -13721,7 +13721,7 @@ def aspis_r0_writer_copies.write_occupancy_row_loop
     (block, lane)
 
 /-- [aspis_r0_writer_copies::write_occupancy_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 79:0-83:27
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 79:0-83:27
     Name pattern: [aspis_r0_writer_copies::write_occupancy_row]
     Visibility: public -/
 @[rust_fun "aspis_r0_writer_copies::write_occupancy_row"]
@@ -13744,7 +13744,7 @@ def aspis_r0_writer_copies.write_occupancy_row
   else ok block2
 
 /-- [aspis_r0_writer_copies::write_aux_block]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 101:0-101:103
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 101:0-101:103
     Name pattern: [aspis_r0_writer_copies::write_aux_block]
     Visibility: public -/
 @[rust_fun "aspis_r0_writer_copies::write_aux_block"]
@@ -13758,7 +13758,7 @@ def aspis_r0_writer_copies.write_aux_block
   aspis_r0_writer_copies.write_occupancy_row block1 10#usize output
 
 /-- [aspis_r0_writer_copies::path_base_local_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 111:0-111:49
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 111:0-111:49
     Name pattern: [aspis_r0_writer_copies::path_base_local_row]
     Visibility: public -/
 @[rust_fun "aspis_r0_writer_copies::path_base_local_row"]
@@ -13772,7 +13772,7 @@ def aspis_r0_writer_copies.path_base_local_row
   ok (Std.Usize.wrapping_add i2 i4)
 
 /-- [aspis_r0_writer_copies::write_path_level]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 128:4-133:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 128:4-133:5
     Name pattern: [aspis_r0_writer_copies::write_path_level]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_writer_copies::write_path_level"]
@@ -13803,7 +13803,7 @@ def aspis_r0_writer_copies.write_path_level_loop.body
   else ok (done buf)
 
 /-- [aspis_r0_writer_copies::write_path_level]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 128:4-133:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 128:4-133:5
     Name pattern: [aspis_r0_writer_copies::write_path_level]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_writer_copies::write_path_level"]
@@ -13819,7 +13819,7 @@ def aspis_r0_writer_copies.write_path_level_loop
     (buf, lane)
 
 /-- [aspis_r0_writer_copies::write_path_level]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 116:0-123:28
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 116:0-123:28
     Name pattern: [aspis_r0_writer_copies::write_path_level]
     Visibility: public -/
 @[rust_fun "aspis_r0_writer_copies::write_path_level"]
@@ -13836,7 +13836,7 @@ def aspis_r0_writer_copies.write_path_level
     0#usize
 
 /-- [aspis_r0_writer_copies::write_path_block]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 146:4-149:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 146:4-149:5
     Name pattern: [aspis_r0_writer_copies::write_path_block]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_writer_copies::write_path_block"]
@@ -13861,7 +13861,7 @@ def aspis_r0_writer_copies.write_path_block_loop.body
   else ok (done buf)
 
 /-- [aspis_r0_writer_copies::write_path_block]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 146:4-149:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 146:4-149:5
     Name pattern: [aspis_r0_writer_copies::write_path_block]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_writer_copies::write_path_block"]
@@ -13879,7 +13879,7 @@ def aspis_r0_writer_copies.write_path_block_loop
     (buf, level)
 
 /-- [aspis_r0_writer_copies::write_path_block]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 138:0-143:28
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 138:0-143:28
     Name pattern: [aspis_r0_writer_copies::write_path_block]
     Visibility: public -/
 @[rust_fun "aspis_r0_writer_copies::write_path_block"]
@@ -13895,7 +13895,7 @@ def aspis_r0_writer_copies.write_path_block
     0#usize
 
 /-- [aspis_r0_writer_copies::TRACE_CELLS]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 160:0-160:28
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 160:0-160:28
     Name pattern: [aspis_r0_writer_copies::TRACE_CELLS]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r0_writer_copies::TRACE_CELLS"]
@@ -13903,7 +13903,7 @@ def aspis_r0_writer_copies.TRACE_CELLS : Result Std.Usize :=
   16#usize * 1024#usize
 
 /-- [aspis_r0_writer_copies::merge_check]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 167:4-177:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 167:4-177:5
     Name pattern: [aspis_r0_writer_copies::merge_check]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_writer_copies::merge_check"]
@@ -13943,7 +13943,7 @@ def aspis_r0_writer_copies.merge_check_loop.body
   else ok (done ok1)
 
 /-- [aspis_r0_writer_copies::merge_check]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 167:4-177:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 167:4-177:5
     Name pattern: [aspis_r0_writer_copies::merge_check]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_writer_copies::merge_check"]
@@ -13958,7 +13958,7 @@ def aspis_r0_writer_copies.merge_check_loop
     (ok1, i)
 
 /-- [aspis_r0_writer_copies::merge_check]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 164:0-164:82
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 164:0-164:82
     Name pattern: [aspis_r0_writer_copies::merge_check]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r0_writer_copies::merge_check"]
@@ -13969,7 +13969,7 @@ def aspis_r0_writer_copies.merge_check
   aspis_r0_writer_copies.merge_check_loop stable late true 0#usize
 
 /-- [aspis_r0_writer_copies::merge_copy]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 185:4-189:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 185:4-189:5
     Name pattern: [aspis_r0_writer_copies::merge_copy]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r0_writer_copies::merge_copy"]
@@ -13996,7 +13996,7 @@ def aspis_r0_writer_copies.merge_copy_loop.body
   else ok (done out)
 
 /-- [aspis_r0_writer_copies::merge_copy]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 185:4-189:5
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 185:4-189:5
     Name pattern: [aspis_r0_writer_copies::merge_copy]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r0_writer_copies::merge_copy"]
@@ -14011,7 +14011,7 @@ def aspis_r0_writer_copies.merge_copy_loop
     (out, i)
 
 /-- [aspis_r0_writer_copies::merge_copy]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/refine/writers/src/lib.rs', lines 182:0-182:95
+    Source: '<SOURCE_TREE>/crates/aspis-trace-writers/writers/src/lib.rs', lines 182:0-182:95
     Name pattern: [aspis_r0_writer_copies::merge_copy]
     Visibility: public -/
 @[rust_fun "aspis_r0_writer_copies::merge_copy"]
@@ -14023,14 +14023,14 @@ def aspis_r0_writer_copies.merge_copy
   aspis_r0_writer_copies.merge_copy_loop stable late out 0#usize
 
 /-- [aspis_r1_cert_build::P]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 19:0-19:16
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 19:0-19:16
     Name pattern: [aspis_r1_cert_build::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r1_cert_build::P"]
 def aspis_r1_cert_build.P : Std.U64 := 2147483647#u64
 
 /-- [aspis_r1_cert_build::fadd]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 21:0-21:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 21:0-21:34
     Name pattern: [aspis_r1_cert_build::fadd]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::fadd"]
@@ -14042,7 +14042,7 @@ def aspis_r1_cert_build.fadd (x : Std.U32) (y : Std.U32) : Result Std.U32 := do
   ok (UScalar.cast .U32 i3)
 
 /-- [aspis_r1_cert_build::fsub]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 24:0-24:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 24:0-24:34
     Name pattern: [aspis_r1_cert_build::fsub]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::fsub"]
@@ -14057,7 +14057,7 @@ def aspis_r1_cert_build.fsub (x : Std.U32) (y : Std.U32) : Result Std.U32 := do
   ok (UScalar.cast .U32 i6)
 
 /-- [aspis_r1_cert_build::fmul]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 27:0-27:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 27:0-27:34
     Name pattern: [aspis_r1_cert_build::fmul]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::fmul"]
@@ -14069,7 +14069,7 @@ def aspis_r1_cert_build.fmul (x : Std.U32) (y : Std.U32) : Result Std.U32 := do
   ok (UScalar.cast .U32 i3)
 
 /-- [aspis_r1_cert_build::qadd]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 30:0-30:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 30:0-30:49
     Name pattern: [aspis_r1_cert_build::qadd]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::qadd"]
@@ -14092,7 +14092,7 @@ def aspis_r1_cert_build.qadd
   ok (Array.make 4#usize [ i2, i5, i8, i11 ])
 
 /-- [aspis_r1_cert_build::qsub]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 33:0-33:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 33:0-33:49
     Name pattern: [aspis_r1_cert_build::qsub]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::qsub"]
@@ -14115,7 +14115,7 @@ def aspis_r1_cert_build.qsub
   ok (Array.make 4#usize [ i2, i5, i8, i11 ])
 
 /-- [aspis_r1_cert_build::qmul]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 37:0-37:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 37:0-37:49
     Name pattern: [aspis_r1_cert_build::qmul]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::qmul"]
@@ -14166,7 +14166,7 @@ def aspis_r1_cert_build.qmul
   ok (Array.make 4#usize [ r0, r1, r2, r3 ])
 
 /-- [aspis_r1_cert_build::vget]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 47:0-47:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 47:0-47:53
     Name pattern: [aspis_r1_cert_build::vget]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::vget"]
@@ -14181,7 +14181,7 @@ def aspis_r1_cert_build.vget
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [aspis_r1_cert_build::rsum]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 55:4-58:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 55:4-58:5
     Name pattern: [aspis_r1_cert_build::rsum]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::rsum"]
@@ -14203,7 +14203,7 @@ def aspis_r1_cert_build.rsum_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::rsum]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 55:4-58:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 55:4-58:5
     Name pattern: [aspis_r1_cert_build::rsum]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::rsum"]
@@ -14217,7 +14217,7 @@ def aspis_r1_cert_build.rsum_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::rsum]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 52:0-52:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 52:0-52:53
     Name pattern: [aspis_r1_cert_build::rsum]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::rsum"]
@@ -14229,7 +14229,7 @@ def aspis_r1_cert_build.rsum
   aspis_r1_cert_build.rsum_loop p k j acc 1#usize
 
 /-- [aspis_r1_cert_build::rhorner]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 65:4-68:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 65:4-68:5
     Name pattern: [aspis_r1_cert_build::rhorner]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::rhorner"]
@@ -14253,7 +14253,7 @@ def aspis_r1_cert_build.rhorner_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::rhorner]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 65:4-68:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 65:4-68:5
     Name pattern: [aspis_r1_cert_build::rhorner]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::rhorner"]
@@ -14267,7 +14267,7 @@ def aspis_r1_cert_build.rhorner_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::rhorner]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 62:0-62:69
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 62:0-62:69
     Name pattern: [aspis_r1_cert_build::rhorner]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::rhorner"]
@@ -14279,7 +14279,7 @@ def aspis_r1_cert_build.rhorner
   aspis_r1_cert_build.rhorner_loop p k j a acc 0#usize
 
 /-- [aspis_r1_cert_build::round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 72:0-72:83
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 72:0-72:83
     Name pattern: [aspis_r1_cert_build::round]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::round"]
@@ -14302,7 +14302,7 @@ def aspis_r1_cert_build.round
   aspis_r1_cert_build.qadd a5 co0
 
 /-- [aspis_r1_cert_build::final_value]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 83:4-87:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 83:4-87:5
     Name pattern: [aspis_r1_cert_build::final_value]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::final_value"]
@@ -14333,7 +14333,7 @@ def aspis_r1_cert_build.final_value_loop.body
   else ok (done prev)
 
 /-- [aspis_r1_cert_build::final_value]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 83:4-87:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 83:4-87:5
     Name pattern: [aspis_r1_cert_build::final_value]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::final_value"]
@@ -14348,7 +14348,7 @@ def aspis_r1_cert_build.final_value_loop
     (prev, j)
 
 /-- [aspis_r1_cert_build::final_value]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 80:0-80:62
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 80:0-80:62
     Name pattern: [aspis_r1_cert_build::final_value]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::final_value"]
@@ -14360,7 +14360,7 @@ def aspis_r1_cert_build.final_value
   aspis_r1_cert_build.final_value_loop p k al prev 0#usize
 
 /-- [aspis_r1_cert_build::corr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 91:0-91:59
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 91:0-91:59
     Name pattern: [aspis_r1_cert_build::corr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::corr"]
@@ -14380,7 +14380,7 @@ def aspis_r1_cert_build.corr
     (Array.make 4#usize [ 1073741824#u32, 0#u32, 0#u32, 0#u32 ])
 
 /-- [aspis_r1_cert_build::fill_row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 100:4-104:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 100:4-104:5
     Name pattern: [aspis_r1_cert_build::fill_row]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::fill_row"]
@@ -14405,7 +14405,7 @@ def aspis_r1_cert_build.fill_row_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::fill_row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 100:4-104:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 100:4-104:5
     Name pattern: [aspis_r1_cert_build::fill_row]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::fill_row"]
@@ -14419,7 +14419,7 @@ def aspis_r1_cert_build.fill_row_loop
     (out, t)
 
 /-- [aspis_r1_cert_build::fill_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 97:0-97:65
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 97:0-97:65
     Name pattern: [aspis_r1_cert_build::fill_row]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::fill_row"]
@@ -14430,7 +14430,7 @@ def aspis_r1_cert_build.fill_row
   aspis_r1_cert_build.fill_row_loop i c out 0#usize
 
 /-- [aspis_r1_cert_build::fill_tq]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 111:4-115:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 111:4-115:5
     Name pattern: [aspis_r1_cert_build::fill_tq]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::fill_tq"]
@@ -14449,7 +14449,7 @@ def aspis_r1_cert_build.fill_tq_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::fill_tq]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 111:4-115:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 111:4-115:5
     Name pattern: [aspis_r1_cert_build::fill_tq]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::fill_tq"]
@@ -14463,7 +14463,7 @@ def aspis_r1_cert_build.fill_tq_loop
     (out, i)
 
 /-- [aspis_r1_cert_build::fill_tq]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 108:0-108:52
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 108:0-108:52
     Name pattern: [aspis_r1_cert_build::fill_tq]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::fill_tq"]
@@ -14474,7 +14474,7 @@ def aspis_r1_cert_build.fill_tq
   aspis_r1_cert_build.fill_tq_loop al hinv (alloc.vec.Vec.new Std.U32) 0#usize
 
 /-- [aspis_r1_cert_build::P2]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 127:0-127:25
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 127:0-127:25
     Name pattern: [aspis_r1_cert_build::P2]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r1_cert_build::P2"]
@@ -14485,7 +14485,7 @@ def aspis_r1_cert_build.P2 : Array Std.Usize 10#usize :=
     ]
 
 /-- [aspis_r1_cert_build::qone]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 129:0-129:25
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 129:0-129:25
     Name pattern: [aspis_r1_cert_build::qone]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::qone"]
@@ -14493,7 +14493,7 @@ def aspis_r1_cert_build.qone : Result (Array Std.U32 4#usize) := do
   ok (Array.make 4#usize [ 1#u32, 0#u32, 0#u32, 0#u32 ])
 
 /-- [aspis_r1_cert_build::qbase]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 132:0-132:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 132:0-132:32
     Name pattern: [aspis_r1_cert_build::qbase]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::qbase"]
@@ -14502,7 +14502,7 @@ def aspis_r1_cert_build.qbase
   ok (Array.make 4#usize [ v, 0#u32, 0#u32, 0#u32 ])
 
 /-- [aspis_r1_cert_build::aget]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 135:0-135:45
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 135:0-135:45
     Name pattern: [aspis_r1_cert_build::aget]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::aget"]
@@ -14522,7 +14522,7 @@ def aspis_r1_cert_build.aget
   ok (Array.make 4#usize [ i1, i4, i7, i10 ])
 
 /-- [aspis_r1_cert_build::scarry]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 142:4-145:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 142:4-145:5
     Name pattern: [aspis_r1_cert_build::scarry]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::scarry"]
@@ -14542,7 +14542,7 @@ def aspis_r1_cert_build.scarry_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::scarry]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 142:4-145:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 142:4-145:5
     Name pattern: [aspis_r1_cert_build::scarry]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::scarry"]
@@ -14556,7 +14556,7 @@ def aspis_r1_cert_build.scarry_loop
     (acc, k)
 
 /-- [aspis_r1_cert_build::scarry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 139:0-139:47
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 139:0-139:47
     Name pattern: [aspis_r1_cert_build::scarry]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::scarry"]
@@ -14566,7 +14566,7 @@ def aspis_r1_cert_build.scarry
   aspis_r1_cert_build.scarry_loop al n acc 0#usize
 
 /-- [aspis_r1_cert_build::point_coord]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 149:0-149:62
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 149:0-149:62
     Name pattern: [aspis_r1_cert_build::point_coord]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::point_coord"]
@@ -14601,7 +14601,7 @@ def aspis_r1_cert_build.point_coord
         else aspis_r1_cert_build.aget al c
 
 /-- [aspis_r1_cert_build::eqw]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 166:4-172:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 166:4-172:5
     Name pattern: [aspis_r1_cert_build::eqw]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::eqw"]
@@ -14630,7 +14630,7 @@ def aspis_r1_cert_build.eqw_loop.body
   else ok (done acc1)
 
 /-- [aspis_r1_cert_build::eqw]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 166:4-172:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 166:4-172:5
     Name pattern: [aspis_r1_cert_build::eqw]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::eqw"]
@@ -14644,7 +14644,7 @@ def aspis_r1_cert_build.eqw_loop
     (acc1, i)
 
 /-- [aspis_r1_cert_build::eqw]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 163:0-163:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 163:0-163:54
     Name pattern: [aspis_r1_cert_build::eqw]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::eqw"]
@@ -14656,7 +14656,7 @@ def aspis_r1_cert_build.eqw
   aspis_r1_cert_build.eqw_loop acc al g r acc 0#usize
 
 /-- [aspis_r1_cert_build::qpow]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 178:4-181:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 178:4-181:5
     Name pattern: [aspis_r1_cert_build::qpow]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::qpow"]
@@ -14674,7 +14674,7 @@ def aspis_r1_cert_build.qpow_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::qpow]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 178:4-181:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 178:4-181:5
     Name pattern: [aspis_r1_cert_build::qpow]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::qpow"]
@@ -14688,7 +14688,7 @@ def aspis_r1_cert_build.qpow_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::qpow]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 175:0-175:46
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 175:0-175:46
     Name pattern: [aspis_r1_cert_build::qpow]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::qpow"]
@@ -14700,7 +14700,7 @@ def aspis_r1_cert_build.qpow
   aspis_r1_cert_build.qpow_loop x e acc 0#usize
 
 /-- [aspis_r1_cert_build::hw]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 185:0-185:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 185:0-185:44
     Name pattern: [aspis_r1_cert_build::hw]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::hw"]
@@ -14719,7 +14719,7 @@ def aspis_r1_cert_build.hw
     else ok (Array.repeat 4#usize 0#u32)
 
 /-- [aspis_r1_cert_build::nat_loop]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 200:4-206:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 200:4-206:5
     Name pattern: [aspis_r1_cert_build::nat_loop]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::nat_loop"]
@@ -14748,7 +14748,7 @@ def aspis_r1_cert_build.nat_loop_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::nat_loop]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 200:4-206:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 200:4-206:5
     Name pattern: [aspis_r1_cert_build::nat_loop]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::nat_loop"]
@@ -14763,7 +14763,7 @@ def aspis_r1_cert_build.nat_loop_loop
     (out, f, m, b)
 
 /-- [aspis_r1_cert_build::nat_loop]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 195:0-195:75
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 195:0-195:75
     Name pattern: [aspis_r1_cert_build::nat_loop]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::nat_loop"]
@@ -14775,7 +14775,7 @@ def aspis_r1_cert_build.nat_loop
   aspis_r1_cert_build.nat_loop_loop out f m b
 
 /-- [aspis_r1_cert_build::nat_q]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 209:0-209:47
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 209:0-209:47
     Name pattern: [aspis_r1_cert_build::nat_q]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::nat_q"]
@@ -14787,7 +14787,7 @@ def aspis_r1_cert_build.nat_q
   aspis_r1_cert_build.nat_loop a x n 0#usize
 
 /-- [aspis_r1_cert_build::evq]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 213:0-213:59
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 213:0-213:59
     Name pattern: [aspis_r1_cert_build::evq]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::evq"]
@@ -14803,7 +14803,7 @@ def aspis_r1_cert_build.evq
   else aspis_r1_cert_build.qmul v y
 
 /-- [aspis_r1_cert_build::head_q]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 222:0-222:81
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 222:0-222:81
     Name pattern: [aspis_r1_cert_build::head_q]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::head_q"]
@@ -14830,7 +14830,7 @@ def aspis_r1_cert_build.head_q
       aspis_r1_cert_build.evq co a a1
 
 /-- [aspis_r1_cert_build::c1_val]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 233:0-233:100
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 233:0-233:100
     Name pattern: [aspis_r1_cert_build::c1_val]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::c1_val"]
@@ -14858,7 +14858,7 @@ def aspis_r1_cert_build.c1_val
     Array.index_usize v 0#usize
 
 /-- [aspis_r1_cert_build::c1_entry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 243:0-243:117
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 243:0-243:117
     Name pattern: [aspis_r1_cert_build::c1_entry]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::c1_entry"]
@@ -14875,7 +14875,7 @@ def aspis_r1_cert_build.c1_entry
   aspis_r1_cert_build.fsub i1 i4
 
 /-- [aspis_r1_cert_build::tbq]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 247:0-247:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 247:0-247:32
     Name pattern: [aspis_r1_cert_build::tbq]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::tbq"]
@@ -14888,7 +14888,7 @@ def aspis_r1_cert_build.tbq
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [aspis_r1_cert_build::h1_val]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 251:0-251:110
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 251:0-251:110
     Name pattern: [aspis_r1_cert_build::h1_val]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::h1_val"]
@@ -14926,7 +14926,7 @@ def aspis_r1_cert_build.h1_val
     Array.index_usize q i9
 
 /-- [aspis_r1_cert_build::h1_entry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 264:0-264:127
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 264:0-264:127
     Name pattern: [aspis_r1_cert_build::h1_entry]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::h1_entry"]
@@ -14943,7 +14943,7 @@ def aspis_r1_cert_build.h1_entry
   aspis_r1_cert_build.fsub i1 i4
 
 /-- [aspis_r1_cert_build::c1_row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 271:4-274:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 271:4-274:5
     Name pattern: [aspis_r1_cert_build::c1_row]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::c1_row"]
@@ -14968,7 +14968,7 @@ def aspis_r1_cert_build.c1_row_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::c1_row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 271:4-274:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 271:4-274:5
     Name pattern: [aspis_r1_cert_build::c1_row]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::c1_row"]
@@ -14985,7 +14985,7 @@ def aspis_r1_cert_build.c1_row_loop
     (out, x)
 
 /-- [aspis_r1_cert_build::c1_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 268:0-268:159
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 268:0-268:159
     Name pattern: [aspis_r1_cert_build::c1_row]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::c1_row"]
@@ -14999,7 +14999,7 @@ def aspis_r1_cert_build.c1_row
   aspis_r1_cert_build.c1_row_loop al zz tr sx sy inact sel1 l w i out 0#usize
 
 /-- [aspis_r1_cert_build::c1_lift]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 280:4-283:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 280:4-283:5
     Name pattern: [aspis_r1_cert_build::c1_lift]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::c1_lift"]
@@ -15019,7 +15019,7 @@ def aspis_r1_cert_build.c1_lift_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::c1_lift]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 280:4-283:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 280:4-283:5
     Name pattern: [aspis_r1_cert_build::c1_lift]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::c1_lift"]
@@ -15036,7 +15036,7 @@ def aspis_r1_cert_build.c1_lift_loop
     (out, i)
 
 /-- [aspis_r1_cert_build::c1_lift]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 277:0-277:150
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 277:0-277:150
     Name pattern: [aspis_r1_cert_build::c1_lift]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::c1_lift"]
@@ -15050,7 +15050,7 @@ def aspis_r1_cert_build.c1_lift
   aspis_r1_cert_build.c1_lift_loop al zz tr sx sy inact sel1 l w out 0#usize
 
 /-- [aspis_r1_cert_build::c1_lifts]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 289:4-292:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 289:4-292:5
     Name pattern: [aspis_r1_cert_build::c1_lifts]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::c1_lifts"]
@@ -15070,7 +15070,7 @@ def aspis_r1_cert_build.c1_lifts_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::c1_lifts]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 289:4-292:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 289:4-292:5
     Name pattern: [aspis_r1_cert_build::c1_lifts]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::c1_lifts"]
@@ -15087,7 +15087,7 @@ def aspis_r1_cert_build.c1_lifts_loop
     (out, l)
 
 /-- [aspis_r1_cert_build::c1_lifts]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 286:0-286:141
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 286:0-286:141
     Name pattern: [aspis_r1_cert_build::c1_lifts]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::c1_lifts"]
@@ -15100,7 +15100,7 @@ def aspis_r1_cert_build.c1_lifts
   aspis_r1_cert_build.c1_lifts_loop al zz tr sx sy inact sel1 w out 0#usize
 
 /-- [aspis_r1_cert_build::h1_row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 299:4-303:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 299:4-303:5
     Name pattern: [aspis_r1_cert_build::h1_row]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::h1_row"]
@@ -15125,7 +15125,7 @@ def aspis_r1_cert_build.h1_row_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::h1_row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 299:4-303:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 299:4-303:5
     Name pattern: [aspis_r1_cert_build::h1_row]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::h1_row"]
@@ -15142,7 +15142,7 @@ def aspis_r1_cert_build.h1_row_loop
     (out, x)
 
 /-- [aspis_r1_cert_build::h1_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 296:0-296:149
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 296:0-296:149
     Name pattern: [aspis_r1_cert_build::h1_row]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::h1_row"]
@@ -15156,7 +15156,7 @@ def aspis_r1_cert_build.h1_row
   aspis_r1_cert_build.h1_row_loop al zz tr sx sy inact selh w i out 0#usize
 
 /-- [aspis_r1_cert_build::h1_lift]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 309:4-312:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 309:4-312:5
     Name pattern: [aspis_r1_cert_build::h1_lift]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::h1_lift"]
@@ -15176,7 +15176,7 @@ def aspis_r1_cert_build.h1_lift_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::h1_lift]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 309:4-312:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 309:4-312:5
     Name pattern: [aspis_r1_cert_build::h1_lift]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::h1_lift"]
@@ -15193,7 +15193,7 @@ def aspis_r1_cert_build.h1_lift_loop
     (out, i)
 
 /-- [aspis_r1_cert_build::h1_lift]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 306:0-306:140
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 306:0-306:140
     Name pattern: [aspis_r1_cert_build::h1_lift]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::h1_lift"]
@@ -15206,7 +15206,7 @@ def aspis_r1_cert_build.h1_lift
   aspis_r1_cert_build.h1_lift_loop al zz tr sx sy inact selh w out 0#usize
 
 /-- [aspis_r1_cert_build::fill_lo]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 317:0-317:140
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 317:0-317:140
     Name pattern: [aspis_r1_cert_build::fill_lo]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::fill_lo"]
@@ -15226,7 +15226,7 @@ def aspis_r1_cert_build.fill_lo
   aspis_r1_cert_build.h1_lift out al zz tr sx sy inact selh i3
 
 /-- [aspis_r1_cert_build::own_c1]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 331:0-331:115
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 331:0-331:115
     Name pattern: [aspis_r1_cert_build::own_c1]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::own_c1"]
@@ -15243,7 +15243,7 @@ def aspis_r1_cert_build.own_c1
   aspis_r1_cert_build.fsub i1 i4
 
 /-- [aspis_r1_cert_build::own_val]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 335:0-335:161
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 335:0-335:161
     Name pattern: [aspis_r1_cert_build::own_val]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::own_val"]
@@ -15265,7 +15265,7 @@ def aspis_r1_cert_build.own_val
     else ok 0#u32
 
 /-- [aspis_r1_cert_build::own_col]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 351:4-354:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 351:4-354:5
     Name pattern: [aspis_r1_cert_build::own_col]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::own_col"]
@@ -15288,7 +15288,7 @@ def aspis_r1_cert_build.own_col_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::own_col]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 351:4-354:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 351:4-354:5
     Name pattern: [aspis_r1_cert_build::own_col]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::own_col"]
@@ -15306,7 +15306,7 @@ def aspis_r1_cert_build.own_col_loop
     (out, i)
 
 /-- [aspis_r1_cert_build::own_col]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 348:0-348:182
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 348:0-348:182
     Name pattern: [aspis_r1_cert_build::own_col]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::own_col"]
@@ -15321,7 +15321,7 @@ def aspis_r1_cert_build.own_col
     0#usize
 
 /-- [aspis_r1_cert_build::fill_own]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 361:4-364:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 361:4-364:5
     Name pattern: [aspis_r1_cert_build::fill_own]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::fill_own"]
@@ -15353,7 +15353,7 @@ def aspis_r1_cert_build.fill_own_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::fill_own]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 361:4-364:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 361:4-364:5
     Name pattern: [aspis_r1_cert_build::fill_own]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::fill_own"]
@@ -15371,7 +15371,7 @@ def aspis_r1_cert_build.fill_own_loop
     (out, t)
 
 /-- [aspis_r1_cert_build::fill_own]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 358:0-358:177
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 358:0-358:177
     Name pattern: [aspis_r1_cert_build::fill_own]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::fill_own"]
@@ -15386,7 +15386,7 @@ def aspis_r1_cert_build.fill_own
     nq (alloc.vec.Vec.new Std.U32) 0#usize
 
 /-- [aspis_r1_cert_build::wlo]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 379:0-379:35
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 379:0-379:35
     Name pattern: [aspis_r1_cert_build::wlo]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wlo"]
@@ -15399,7 +15399,7 @@ def aspis_r1_cert_build.wlo
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [aspis_r1_cert_build::whi]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 382:0-382:35
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 382:0-382:35
     Name pattern: [aspis_r1_cert_build::whi]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::whi"]
@@ -15412,7 +15412,7 @@ def aspis_r1_cert_build.whi
   ok (Array.make 4#usize [ i, i1, i2, i3 ])
 
 /-- [aspis_r1_cert_build::wmk]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 385:0-385:48
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 385:0-385:48
     Name pattern: [aspis_r1_cert_build::wmk]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wmk"]
@@ -15431,7 +15431,7 @@ def aspis_r1_cert_build.wmk
   ok (Array.make 8#usize [ i, i1, i2, i3, i4, i5, i6, i7 ])
 
 /-- [aspis_r1_cert_build::wadd]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 388:0-388:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 388:0-388:49
     Name pattern: [aspis_r1_cert_build::wadd]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wadd"]
@@ -15448,7 +15448,7 @@ def aspis_r1_cert_build.wadd
   aspis_r1_cert_build.wmk a2 a5
 
 /-- [aspis_r1_cert_build::wsub]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 391:0-391:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 391:0-391:49
     Name pattern: [aspis_r1_cert_build::wsub]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wsub"]
@@ -15465,7 +15465,7 @@ def aspis_r1_cert_build.wsub
   aspis_r1_cert_build.wmk a2 a5
 
 /-- [aspis_r1_cert_build::wmul]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 395:0-395:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 395:0-395:49
     Name pattern: [aspis_r1_cert_build::wmul]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wmul"]
@@ -15489,7 +15489,7 @@ def aspis_r1_cert_build.wmul
   aspis_r1_cert_build.wmk a4 a7
 
 /-- [aspis_r1_cert_build::wq]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 402:0-402:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 402:0-402:34
     Name pattern: [aspis_r1_cert_build::wq]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wq"]
@@ -15499,7 +15499,7 @@ def aspis_r1_cert_build.wq
   aspis_r1_cert_build.wmk a a1
 
 /-- [aspis_r1_cert_build::wbase]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 405:0-405:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 405:0-405:32
     Name pattern: [aspis_r1_cert_build::wbase]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wbase"]
@@ -15509,7 +15509,7 @@ def aspis_r1_cert_build.wbase
   aspis_r1_cert_build.wq a
 
 /-- [aspis_r1_cert_build::wzero]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 408:0-408:26
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 408:0-408:26
     Name pattern: [aspis_r1_cert_build::wzero]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wzero"]
@@ -15518,7 +15518,7 @@ def aspis_r1_cert_build.wzero : Result (Array Std.U32 8#usize) := do
   aspis_r1_cert_build.wq a
 
 /-- [aspis_r1_cert_build::wunit]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 412:0-412:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 412:0-412:34
     Name pattern: [aspis_r1_cert_build::wunit]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wunit"]
@@ -15535,7 +15535,7 @@ def aspis_r1_cert_build.wunit
   ok (Array.make 8#usize [ i, i1, i2, i3, i4, i5, i6, i7 ])
 
 /-- [aspis_r1_cert_build::wget]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 415:0-415:45
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 415:0-415:45
     Name pattern: [aspis_r1_cert_build::wget]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wget"]
@@ -15567,7 +15567,7 @@ def aspis_r1_cert_build.wget
   ok (Array.make 8#usize [ i2, i5, i8, i11, i14, i17, i20, i23 ])
 
 /-- [aspis_r1_cert_build::wpow]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 421:4-424:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 421:4-424:5
     Name pattern: [aspis_r1_cert_build::wpow]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::wpow"]
@@ -15585,7 +15585,7 @@ def aspis_r1_cert_build.wpow_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::wpow]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 421:4-424:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 421:4-424:5
     Name pattern: [aspis_r1_cert_build::wpow]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::wpow"]
@@ -15599,7 +15599,7 @@ def aspis_r1_cert_build.wpow_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::wpow]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 418:0-418:46
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 418:0-418:46
     Name pattern: [aspis_r1_cert_build::wpow]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wpow"]
@@ -15612,7 +15612,7 @@ def aspis_r1_cert_build.wpow
   aspis_r1_cert_build.wpow_loop x e acc 0#usize
 
 /-- [aspis_r1_cert_build::ellq]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 428:0-428:94
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 428:0-428:94
     Name pattern: [aspis_r1_cert_build::ellq]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::ellq"]
@@ -15629,7 +15629,7 @@ def aspis_r1_cert_build.ellq
     aspis_r1_cert_build.head_q al zz tr r i
 
 /-- [aspis_r1_cert_build::wt_loop]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 438:4-441:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 438:4-441:5
     Name pattern: [aspis_r1_cert_build::wt_loop]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::wt_loop"]
@@ -15653,7 +15653,7 @@ def aspis_r1_cert_build.wt_loop_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::wt_loop]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 438:4-441:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 438:4-441:5
     Name pattern: [aspis_r1_cert_build::wt_loop]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::wt_loop"]
@@ -15669,7 +15669,7 @@ def aspis_r1_cert_build.wt_loop_loop
     (acc, k)
 
 /-- [aspis_r1_cert_build::wt_loop]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 435:0-435:124
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 435:0-435:124
     Name pattern: [aspis_r1_cert_build::wt_loop]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::wt_loop"]
@@ -15682,7 +15682,7 @@ def aspis_r1_cert_build.wt_loop
   aspis_r1_cert_build.wt_loop_loop al zz tr inact op r acc k
 
 /-- [aspis_r1_cert_build::wt]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 445:0-445:106
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 445:0-445:106
     Name pattern: [aspis_r1_cert_build::wt]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wt"]
@@ -15698,7 +15698,7 @@ def aspis_r1_cert_build.wt
   aspis_r1_cert_build.wt_loop a al zz tr inact op i1 0#usize
 
 /-- [aspis_r1_cert_build::df1_loop]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 451:4-454:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 451:4-454:5
     Name pattern: [aspis_r1_cert_build::df1_loop]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::df1_loop"]
@@ -15725,7 +15725,7 @@ def aspis_r1_cert_build.df1_loop_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::df1_loop]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 451:4-454:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 451:4-454:5
     Name pattern: [aspis_r1_cert_build::df1_loop]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::df1_loop"]
@@ -15741,7 +15741,7 @@ def aspis_r1_cert_build.df1_loop_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::df1_loop]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 448:0-448:137
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 448:0-448:137
     Name pattern: [aspis_r1_cert_build::df1_loop]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::df1_loop"]
@@ -15754,7 +15754,7 @@ def aspis_r1_cert_build.df1_loop
   aspis_r1_cert_build.df1_loop_loop al zz tr inact ti op d acc t
 
 /-- [aspis_r1_cert_build::df1]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 458:0-458:107
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 458:0-458:107
     Name pattern: [aspis_r1_cert_build::df1]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::df1"]
@@ -15770,7 +15770,7 @@ def aspis_r1_cert_build.df1
   aspis_r1_cert_build.wmul a a2
 
 /-- [aspis_r1_cert_build::df2_loop]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 464:4-467:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 464:4-467:5
     Name pattern: [aspis_r1_cert_build::df2_loop]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::df2_loop"]
@@ -15797,7 +15797,7 @@ def aspis_r1_cert_build.df2_loop_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::df2_loop]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 464:4-467:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 464:4-467:5
     Name pattern: [aspis_r1_cert_build::df2_loop]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::df2_loop"]
@@ -15813,7 +15813,7 @@ def aspis_r1_cert_build.df2_loop_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::df2_loop]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 461:0-461:137
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 461:0-461:137
     Name pattern: [aspis_r1_cert_build::df2_loop]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::df2_loop"]
@@ -15826,7 +15826,7 @@ def aspis_r1_cert_build.df2_loop
   aspis_r1_cert_build.df2_loop_loop al zz tr inact ti op e acc t
 
 /-- [aspis_r1_cert_build::df2]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 471:0-471:107
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 471:0-471:107
     Name pattern: [aspis_r1_cert_build::df2]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::df2"]
@@ -15842,7 +15842,7 @@ def aspis_r1_cert_build.df2
   aspis_r1_cert_build.wmul a a2
 
 /-- [aspis_r1_cert_build::pfold]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 475:0-475:78
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 475:0-475:78
     Name pattern: [aspis_r1_cert_build::pfold]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::pfold"]
@@ -15860,7 +15860,7 @@ def aspis_r1_cert_build.pfold
   aspis_r1_cert_build.wadd a2 a5
 
 /-- [aspis_r1_cert_build::lfv]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 479:0-479:87
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 479:0-479:87
     Name pattern: [aspis_r1_cert_build::lfv]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::lfv"]
@@ -15883,7 +15883,7 @@ def aspis_r1_cert_build.lfv
   aspis_r1_cert_build.pfold a1 i2 a4 a7
 
 /-- [aspis_r1_cert_build::line_fold]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 483:0-483:86
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 483:0-483:86
     Name pattern: [aspis_r1_cert_build::line_fold]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::line_fold"]
@@ -15915,7 +15915,7 @@ def aspis_r1_cert_build.line_fold
   aspis_r1_cert_build.wmul a a5
 
 /-- [aspis_r1_cert_build::coef]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 488:0-488:194
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 488:0-488:194
     Name pattern: [aspis_r1_cert_build::coef]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::coef"]
@@ -16007,7 +16007,7 @@ def aspis_r1_cert_build.coef
               aspis_r1_cert_build.wsub a a3
 
 /-- [aspis_r1_cert_build::rel_entry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 525:0-525:192
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 525:0-525:192
     Name pattern: [aspis_r1_cert_build::rel_entry]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::rel_entry"]
@@ -16030,7 +16030,7 @@ def aspis_r1_cert_build.rel_entry
   Array.index_usize z i3
 
 /-- [aspis_r1_cert_build::rel_row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 532:4-535:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 532:4-535:5
     Name pattern: [aspis_r1_cert_build::rel_row]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::rel_row"]
@@ -16056,7 +16056,7 @@ def aspis_r1_cert_build.rel_row_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::rel_row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 532:4-535:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 532:4-535:5
     Name pattern: [aspis_r1_cert_build::rel_row]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::rel_row"]
@@ -16074,7 +16074,7 @@ def aspis_r1_cert_build.rel_row_loop
     (out, c)
 
 /-- [aspis_r1_cert_build::rel_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 529:0-529:200
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 529:0-529:200
     Name pattern: [aspis_r1_cert_build::rel_row]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::rel_row"]
@@ -16090,7 +16090,7 @@ def aspis_r1_cert_build.rel_row
     out 0#usize
 
 /-- [aspis_r1_cert_build::fill_rel]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 542:4-545:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 542:4-545:5
     Name pattern: [aspis_r1_cert_build::fill_rel]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::fill_rel"]
@@ -16113,7 +16113,7 @@ def aspis_r1_cert_build.fill_rel_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::fill_rel]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 542:4-545:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 542:4-545:5
     Name pattern: [aspis_r1_cert_build::fill_rel]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::fill_rel"]
@@ -16131,7 +16131,7 @@ def aspis_r1_cert_build.fill_rel_loop
     (out, x)
 
 /-- [aspis_r1_cert_build::fill_rel]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 539:0-539:186
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 539:0-539:186
     Name pattern: [aspis_r1_cert_build::fill_rel]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::fill_rel"]
@@ -16146,7 +16146,7 @@ def aspis_r1_cert_build.fill_rel
     (alloc.vec.Vec.new Std.U32) 0#usize
 
 /-- [aspis_r1_cert_build::EXP]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 562:0-562:26
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 562:0-562:26
     Name pattern: [aspis_r1_cert_build::EXP]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r1_cert_build::EXP"]
@@ -16157,7 +16157,7 @@ def aspis_r1_cert_build.EXP : Array Std.Usize 10#usize :=
     ]
 
 /-- [aspis_r1_cert_build::famr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 565:0-565:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 565:0-565:30
     Name pattern: [aspis_r1_cert_build::famr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::famr"]
@@ -16167,7 +16167,7 @@ def aspis_r1_cert_build.famr (c : Std.Usize) : Result Std.Usize := do
   else ok 0#usize
 
 /-- [aspis_r1_cert_build::exr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 573:0-573:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 573:0-573:29
     Name pattern: [aspis_r1_cert_build::exr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::exr"]
@@ -16180,7 +16180,7 @@ def aspis_r1_cert_build.exr (c : Std.Usize) : Result Std.Usize := do
     else ok 0#usize
 
 /-- [aspis_r1_cert_build::rotr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 583:0-583:33
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 583:0-583:33
     Name pattern: [aspis_r1_cert_build::rotr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::rotr"]
@@ -16192,7 +16192,7 @@ def aspis_r1_cert_build.rotr
        aspis_r1_cert_build.tbq i
 
 /-- [aspis_r1_cert_build::wr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 591:0-591:38
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 591:0-591:38
     Name pattern: [aspis_r1_cert_build::wr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::wr"]
@@ -16207,7 +16207,7 @@ def aspis_r1_cert_build.wr
   ok (UScalar.cast .U32 i6)
 
 /-- [aspis_r1_cert_build::bitr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 595:0-595:40
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 595:0-595:40
     Name pattern: [aspis_r1_cert_build::bitr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::bitr"]
@@ -16218,7 +16218,7 @@ def aspis_r1_cert_build.bitr
   i2 % 2#usize
 
 /-- [aspis_r1_cert_build::fpow]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 602:4-605:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 602:4-605:5
     Name pattern: [aspis_r1_cert_build::fpow]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::fpow"]
@@ -16234,7 +16234,7 @@ def aspis_r1_cert_build.fpow_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::fpow]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 602:4-605:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 602:4-605:5
     Name pattern: [aspis_r1_cert_build::fpow]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::fpow"]
@@ -16247,7 +16247,7 @@ def aspis_r1_cert_build.fpow_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::fpow]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 599:0-599:36
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 599:0-599:36
     Name pattern: [aspis_r1_cert_build::fpow]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::fpow"]
@@ -16256,7 +16256,7 @@ def aspis_r1_cert_build.fpow
   aspis_r1_cert_build.fpow_loop x e 1#u32 0#usize
 
 /-- [aspis_r1_cert_build::binom]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 612:4-615:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 612:4-615:5
     Name pattern: [aspis_r1_cert_build::binom]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::binom"]
@@ -16277,7 +16277,7 @@ def aspis_r1_cert_build.binom_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::binom]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 612:4-615:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 612:4-615:5
     Name pattern: [aspis_r1_cert_build::binom]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::binom"]
@@ -16290,7 +16290,7 @@ def aspis_r1_cert_build.binom_loop
     (acc, i)
 
 /-- [aspis_r1_cert_build::binom]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 609:0-609:39
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 609:0-609:39
     Name pattern: [aspis_r1_cert_build::binom]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::binom"]
@@ -16301,7 +16301,7 @@ def aspis_r1_cert_build.binom
   ok (UScalar.cast .U32 i)
 
 /-- [aspis_r1_cert_build::pcoef]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 619:0-619:65
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 619:0-619:65
     Name pattern: [aspis_r1_cert_build::pcoef]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::pcoef"]
@@ -16321,7 +16321,7 @@ def aspis_r1_cert_build.pcoef
   else ok (Array.repeat 4#usize 0#u32)
 
 /-- [aspis_r1_cert_build::pgv]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 627:0-627:79
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 627:0-627:79
     Name pattern: [aspis_r1_cert_build::pgv]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::pgv"]
@@ -16341,7 +16341,7 @@ def aspis_r1_cert_build.pgv
   aspis_r1_cert_build.qmul a2 a3
 
 /-- [aspis_r1_cert_build::bwt]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 632:0-632:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 632:0-632:49
     Name pattern: [aspis_r1_cert_build::bwt]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::bwt"]
@@ -16353,7 +16353,7 @@ def aspis_r1_cert_build.bwt
   else ok 0#u32
 
 /-- [aspis_r1_cert_build::boolw]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 643:4-646:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 643:4-646:5
     Name pattern: [aspis_r1_cert_build::boolw]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::boolw"]
@@ -16373,7 +16373,7 @@ def aspis_r1_cert_build.boolw_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::boolw]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 643:4-646:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 643:4-646:5
     Name pattern: [aspis_r1_cert_build::boolw]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::boolw"]
@@ -16387,7 +16387,7 @@ def aspis_r1_cert_build.boolw_loop
     (acc, i)
 
 /-- [aspis_r1_cert_build::boolw]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 640:0-640:46
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 640:0-640:46
     Name pattern: [aspis_r1_cert_build::boolw]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::boolw"]
@@ -16397,7 +16397,7 @@ def aspis_r1_cert_build.boolw
   aspis_r1_cert_build.boolw_loop fam r acc 0#usize
 
 /-- [aspis_r1_cert_build::rr0]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 650:0-650:42
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 650:0-650:42
     Name pattern: [aspis_r1_cert_build::rr0]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::rr0"]
@@ -16414,7 +16414,7 @@ def aspis_r1_cert_build.rr0
   aspis_r1_cert_build.qadd a3 a4
 
 /-- [aspis_r1_cert_build::bterm]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 654:0-654:78
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 654:0-654:78
     Name pattern: [aspis_r1_cert_build::bterm]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::bterm"]
@@ -16437,7 +16437,7 @@ def aspis_r1_cert_build.bterm
     else ok (Array.repeat 4#usize 0#u32)
 
 /-- [aspis_r1_cert_build::bsum]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 667:4-670:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 667:4-670:5
     Name pattern: [aspis_r1_cert_build::bsum]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::bsum"]
@@ -16456,7 +16456,7 @@ def aspis_r1_cert_build.bsum_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::bsum]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 667:4-670:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 667:4-670:5
     Name pattern: [aspis_r1_cert_build::bsum]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::bsum"]
@@ -16470,7 +16470,7 @@ def aspis_r1_cert_build.bsum_loop
     (acc, i)
 
 /-- [aspis_r1_cert_build::bsum]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 664:0-664:67
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 664:0-664:67
     Name pattern: [aspis_r1_cert_build::bsum]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::bsum"]
@@ -16482,7 +16482,7 @@ def aspis_r1_cert_build.bsum
   aspis_r1_cert_build.bsum_loop al fam j r acc 0#usize
 
 /-- [aspis_r1_cert_build::pfac]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 674:0-674:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 674:0-674:55
     Name pattern: [aspis_r1_cert_build::pfac]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::pfac"]
@@ -16499,7 +16499,7 @@ def aspis_r1_cert_build.pfac
     aspis_r1_cert_build.qsub a a1
 
 /-- [aspis_r1_cert_build::prefr]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 685:4-688:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 685:4-688:5
     Name pattern: [aspis_r1_cert_build::prefr]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::prefr"]
@@ -16518,7 +16518,7 @@ def aspis_r1_cert_build.prefr_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::prefr]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 685:4-688:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 685:4-688:5
     Name pattern: [aspis_r1_cert_build::prefr]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::prefr"]
@@ -16532,7 +16532,7 @@ def aspis_r1_cert_build.prefr_loop
     (acc, i)
 
 /-- [aspis_r1_cert_build::prefr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 682:0-682:56
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 682:0-682:56
     Name pattern: [aspis_r1_cert_build::prefr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::prefr"]
@@ -16544,7 +16544,7 @@ def aspis_r1_cert_build.prefr
   aspis_r1_cert_build.prefr_loop al j r acc 0#usize
 
 /-- [aspis_r1_cert_build::coeffr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 692:0-692:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 692:0-692:32
     Name pattern: [aspis_r1_cert_build::coeffr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::coeffr"]
@@ -16554,7 +16554,7 @@ def aspis_r1_cert_build.coeffr (k : Std.Usize) : Result Std.Usize := do
   else ok (Std.Usize.wrapping_add k 1#usize)
 
 /-- [aspis_r1_cert_build::pgv1]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 700:0-700:80
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 700:0-700:80
     Name pattern: [aspis_r1_cert_build::pgv1]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::pgv1"]
@@ -16570,7 +16570,7 @@ def aspis_r1_cert_build.pgv1
     aspis_r1_cert_build.pgv c b w pref i
 
 /-- [aspis_r1_cert_build::fullv]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 708:0-708:64
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 708:0-708:64
     Name pattern: [aspis_r1_cert_build::fullv]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::fullv"]
@@ -16583,7 +16583,7 @@ def aspis_r1_cert_build.fullv
   else aspis_r1_cert_build.qsub v0 v1
 
 /-- [aspis_r1_cert_build::rr_ent]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 716:0-716:67
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 716:0-716:67
     Name pattern: [aspis_r1_cert_build::rr_ent]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::rr_ent"]
@@ -16606,7 +16606,7 @@ def aspis_r1_cert_build.rr_ent
   aspis_r1_cert_build.fullv i2 a a1
 
 /-- [aspis_r1_cert_build::rr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 727:0-727:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 727:0-727:63
     Name pattern: [aspis_r1_cert_build::rr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::rr"]
@@ -16619,7 +16619,7 @@ def aspis_r1_cert_build.rr
   else aspis_r1_cert_build.rr_ent al c r p
 
 /-- [aspis_r1_cert_build::mr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 735:0-735:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 735:0-735:29
     Name pattern: [aspis_r1_cert_build::mr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::mr"]
@@ -16629,7 +16629,7 @@ def aspis_r1_cert_build.mr (co : Std.Usize) : Result Std.Usize := do
   else ok 9#usize
 
 /-- [aspis_r1_cert_build::esr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 743:0-743:27
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 743:0-743:27
     Name pattern: [aspis_r1_cert_build::esr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::esr"]
@@ -16639,7 +16639,7 @@ def aspis_r1_cert_build.esr (d : Std.Usize) : Result Std.U32 := do
   else ok 1#u32
 
 /-- [aspis_r1_cert_build::kkr]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 751:0-751:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 751:0-751:29
     Name pattern: [aspis_r1_cert_build::kkr]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::kkr"]
@@ -16649,7 +16649,7 @@ def aspis_r1_cert_build.kkr (d : Std.Usize) : Result Std.Usize := do
   else ok (Std.Usize.wrapping_sub d 1#usize)
 
 /-- [aspis_r1_cert_build::tmid]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 759:0-759:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 759:0-759:53
     Name pattern: [aspis_r1_cert_build::tmid]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::tmid"]
@@ -16666,7 +16666,7 @@ def aspis_r1_cert_build.tmid
   else ok (Array.repeat 4#usize 0#u32)
 
 /-- [aspis_r1_cert_build::tcell]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 767:0-767:67
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 767:0-767:67
     Name pattern: [aspis_r1_cert_build::tcell]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::tcell"]
@@ -16704,7 +16704,7 @@ def aspis_r1_cert_build.tcell
       else ok (Array.repeat 4#usize 0#u32)
 
 /-- [aspis_r1_cert_build::trow]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 783:0-783:56
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 783:0-783:56
     Name pattern: [aspis_r1_cert_build::trow]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::trow"]
@@ -16734,7 +16734,7 @@ def aspis_r1_cert_build.trow
         aspis_r1_cert_build.tcell al co i3 i5
 
 /-- [aspis_r1_cert_build::src_ent]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 795:0-795:105
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 795:0-795:105
     Name pattern: [aspis_r1_cert_build::src_ent]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::src_ent"]
@@ -16773,7 +16773,7 @@ def aspis_r1_cert_build.src_ent
       aspis_r1_cert_build.qmul a a4
 
 /-- [aspis_r1_cert_build::round_col]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 809:4-816:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 809:4-816:5
     Name pattern: [aspis_r1_cert_build::round_col]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::round_col"]
@@ -16800,7 +16800,7 @@ def aspis_r1_cert_build.round_col_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::round_col]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 809:4-816:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 809:4-816:5
     Name pattern: [aspis_r1_cert_build::round_col]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::round_col"]
@@ -16816,7 +16816,7 @@ def aspis_r1_cert_build.round_col_loop
     (out, p)
 
 /-- [aspis_r1_cert_build::round_col]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 806:0-806:112
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 806:0-806:112
     Name pattern: [aspis_r1_cert_build::round_col]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::round_col"]
@@ -16828,7 +16828,7 @@ def aspis_r1_cert_build.round_col
   aspis_r1_cert_build.round_col_loop al tr inact c r k out 0#usize
 
 /-- [aspis_r1_cert_build::fill_round]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 823:4-826:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 823:4-826:5
     Name pattern: [aspis_r1_cert_build::fill_round]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::fill_round"]
@@ -16853,7 +16853,7 @@ def aspis_r1_cert_build.fill_round_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::fill_round]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 823:4-826:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 823:4-826:5
     Name pattern: [aspis_r1_cert_build::fill_round]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::fill_round"]
@@ -16869,7 +16869,7 @@ def aspis_r1_cert_build.fill_round_loop
     (out, t)
 
 /-- [aspis_r1_cert_build::fill_round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 820:0-820:121
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 820:0-820:121
     Name pattern: [aspis_r1_cert_build::fill_round]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::fill_round"]
@@ -16883,7 +16883,7 @@ def aspis_r1_cert_build.fill_round
     (alloc.vec.Vec.new Std.U32) 0#usize
 
 /-- [aspis_r1_cert_build::u0term]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 841:0-841:131
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 841:0-841:131
     Name pattern: [aspis_r1_cert_build::u0term]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::u0term"]
@@ -16906,7 +16906,7 @@ def aspis_r1_cert_build.u0term
   else aspis_r1_cert_build.wzero
 
 /-- [aspis_r1_cert_build::ucell_r0]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 852:4-855:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 852:4-855:5
     Name pattern: [aspis_r1_cert_build::ucell_r0]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::ucell_r0"]
@@ -16927,7 +16927,7 @@ def aspis_r1_cert_build.ucell_r0_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::ucell_r0]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 852:4-855:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 852:4-855:5
     Name pattern: [aspis_r1_cert_build::ucell_r0]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::ucell_r0"]
@@ -16944,7 +16944,7 @@ def aspis_r1_cert_build.ucell_r0_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::ucell_r0]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 849:0-849:123
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 849:0-849:123
     Name pattern: [aspis_r1_cert_build::ucell_r0]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::ucell_r0"]
@@ -16958,7 +16958,7 @@ def aspis_r1_cert_build.ucell_r0
   aspis_r1_cert_build.ucell_r0_loop al zz tr inact ti op co c acc 0#usize
 
 /-- [aspis_r1_cert_build::u1term]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 859:0-859:131
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 859:0-859:131
     Name pattern: [aspis_r1_cert_build::u1term]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::u1term"]
@@ -16983,7 +16983,7 @@ def aspis_r1_cert_build.u1term
   else aspis_r1_cert_build.wzero
 
 /-- [aspis_r1_cert_build::ucell_r1]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 870:4-873:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 870:4-873:5
     Name pattern: [aspis_r1_cert_build::ucell_r1]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::ucell_r1"]
@@ -17004,7 +17004,7 @@ def aspis_r1_cert_build.ucell_r1_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_build::ucell_r1]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 870:4-873:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 870:4-873:5
     Name pattern: [aspis_r1_cert_build::ucell_r1]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::ucell_r1"]
@@ -17021,7 +17021,7 @@ def aspis_r1_cert_build.ucell_r1_loop
     (acc, t)
 
 /-- [aspis_r1_cert_build::ucell_r1]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 867:0-867:123
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 867:0-867:123
     Name pattern: [aspis_r1_cert_build::ucell_r1]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::ucell_r1"]
@@ -17035,7 +17035,7 @@ def aspis_r1_cert_build.ucell_r1
   aspis_r1_cert_build.ucell_r1_loop al zz tr inact ti op co c acc 0#usize
 
 /-- [aspis_r1_cert_build::ucell]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 877:0-877:144
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 877:0-877:144
     Name pattern: [aspis_r1_cert_build::ucell]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::ucell"]
@@ -17089,7 +17089,7 @@ def aspis_r1_cert_build.ucell
         else aspis_r1_cert_build.wzero
 
 /-- [aspis_r1_cert_build::gbat_cell]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 893:0-893:157
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 893:0-893:157
     Name pattern: [aspis_r1_cert_build::gbat_cell]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_build::gbat_cell"]
@@ -17118,7 +17118,7 @@ def aspis_r1_cert_build.gbat_cell
   aspis_r1_cert_build.wmul g a6
 
 /-- [aspis_r1_cert_build::gbat_col]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 903:4-914:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 903:4-914:5
     Name pattern: [aspis_r1_cert_build::gbat_col]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::gbat_col"]
@@ -17155,7 +17155,7 @@ def aspis_r1_cert_build.gbat_col_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::gbat_col]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 903:4-914:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 903:4-914:5
     Name pattern: [aspis_r1_cert_build::gbat_col]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::gbat_col"]
@@ -17172,7 +17172,7 @@ def aspis_r1_cert_build.gbat_col_loop
     (out, c)
 
 /-- [aspis_r1_cert_build::gbat_col]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 900:0-900:161
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 900:0-900:161
     Name pattern: [aspis_r1_cert_build::gbat_col]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::gbat_col"]
@@ -17186,7 +17186,7 @@ def aspis_r1_cert_build.gbat_col
   aspis_r1_cert_build.gbat_col_loop al zz tr inact ti op x18 nf r k out 0#usize
 
 /-- [aspis_r1_cert_build::fill_gbat]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 921:4-924:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 921:4-924:5
     Name pattern: [aspis_r1_cert_build::fill_gbat]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_build::fill_gbat"]
@@ -17212,7 +17212,7 @@ def aspis_r1_cert_build.fill_gbat_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cert_build::fill_gbat]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 921:4-924:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 921:4-924:5
     Name pattern: [aspis_r1_cert_build::fill_gbat]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_build::fill_gbat"]
@@ -17230,7 +17230,7 @@ def aspis_r1_cert_build.fill_gbat_loop
     (out, t)
 
 /-- [aspis_r1_cert_build::fill_gbat]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/build/src/lib.rs', lines 918:0-918:166
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/build/src/lib.rs', lines 918:0-918:166
     Name pattern: [aspis_r1_cert_build::fill_gbat]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_build::fill_gbat"]
@@ -17245,14 +17245,14 @@ def aspis_r1_cert_build.fill_gbat
     (alloc.vec.Vec.new Std.U32) 0#usize
 
 /-- [aspis_r1_cert_check::P]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 24:0-24:16
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 24:0-24:16
     Name pattern: [aspis_r1_cert_check::P]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_r1_cert_check::P"]
 def aspis_r1_cert_check.P : Std.U64 := 2147483647#u64
 
 /-- [aspis_r1_cert_check::dot]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 30:4-35:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 30:4-35:5
     Name pattern: [aspis_r1_cert_check::dot]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::dot"]
@@ -17280,7 +17280,7 @@ def aspis_r1_cert_check.dot_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_check::dot]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 30:4-35:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 30:4-35:5
     Name pattern: [aspis_r1_cert_check::dot]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::dot"]
@@ -17296,7 +17296,7 @@ def aspis_r1_cert_check.dot_loop
     (acc, p)
 
 /-- [aspis_r1_cert_check::dot]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 27:0-27:95
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 27:0-27:95
     Name pattern: [aspis_r1_cert_check::dot]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_check::dot"]
@@ -17309,7 +17309,7 @@ def aspis_r1_cert_check.dot
   acc % aspis_r1_cert_check.P
 
 /-- [aspis_r1_cert_check::kdot]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 43:4-49:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 43:4-49:5
     Name pattern: [aspis_r1_cert_check::kdot]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::kdot"]
@@ -17339,7 +17339,7 @@ def aspis_r1_cert_check.kdot_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cert_check::kdot]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 43:4-49:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 43:4-49:5
     Name pattern: [aspis_r1_cert_check::kdot]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::kdot"]
@@ -17355,7 +17355,7 @@ def aspis_r1_cert_check.kdot_loop
     (acc, p)
 
 /-- [aspis_r1_cert_check::kdot]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 40:0-40:106
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 40:0-40:106
     Name pattern: [aspis_r1_cert_check::kdot]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_check::kdot"]
@@ -17368,7 +17368,7 @@ def aspis_r1_cert_check.kdot
   acc % aspis_r1_cert_check.P
 
 /-- [aspis_r1_cert_check::kimg_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 72:4-76:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 72:4-76:5
     Name pattern: [aspis_r1_cert_check::kimg_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::kimg_ok"]
@@ -17397,7 +17397,7 @@ def aspis_r1_cert_check.kimg_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::kimg_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 72:4-76:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 72:4-76:5
     Name pattern: [aspis_r1_cert_check::kimg_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::kimg_ok"]
@@ -17414,7 +17414,7 @@ def aspis_r1_cert_check.kimg_ok_loop
     (ok1, i)
 
 /-- [aspis_r1_cert_check::kimg_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 56:0-69:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 56:0-69:9
     Name pattern: [aspis_r1_cert_check::kimg_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::kimg_ok"]
@@ -17428,7 +17428,7 @@ def aspis_r1_cert_check.kimg_ok
     true 0#usize
 
 /-- [aspis_r1_cert_check::piv_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 84:4-88:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 84:4-88:5
     Name pattern: [aspis_r1_cert_check::piv_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::piv_ok"]
@@ -17448,7 +17448,7 @@ def aspis_r1_cert_check.piv_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::piv_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 84:4-88:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 84:4-88:5
     Name pattern: [aspis_r1_cert_check::piv_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::piv_ok"]
@@ -17463,7 +17463,7 @@ def aspis_r1_cert_check.piv_ok_loop
     (ok1, p)
 
 /-- [aspis_r1_cert_check::piv_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 81:0-81:78
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 81:0-81:78
     Name pattern: [aspis_r1_cert_check::piv_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::piv_ok"]
@@ -17475,7 +17475,7 @@ def aspis_r1_cert_check.piv_ok
   aspis_r1_cert_check.piv_ok_loop idx io s lane lj true 0#usize
 
 /-- [aspis_r1_cert_check::ents_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 119:4-132:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 119:4-132:5
     Name pattern: [aspis_r1_cert_check::ents_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::ents_ok"]
@@ -17517,7 +17517,7 @@ def aspis_r1_cert_check.ents_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::ents_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 119:4-132:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 119:4-132:5
     Name pattern: [aspis_r1_cert_check::ents_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::ents_ok"]
@@ -17536,7 +17536,7 @@ def aspis_r1_cert_check.ents_ok_loop
     (ok1, e)
 
 /-- [aspis_r1_cert_check::ents_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 96:0-116:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 96:0-116:9
     Name pattern: [aspis_r1_cert_check::ents_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::ents_ok"]
@@ -17553,7 +17553,7 @@ def aspis_r1_cert_check.ents_ok
     n2 g sg ng out zero true 0#usize
 
 /-- [aspis_r1_cert_check::prod_row_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 141:4-144:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 141:4-144:5
     Name pattern: [aspis_r1_cert_check::prod_row_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::prod_row_ok"]
@@ -17579,7 +17579,7 @@ def aspis_r1_cert_check.prod_row_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::prod_row_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 141:4-144:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 141:4-144:5
     Name pattern: [aspis_r1_cert_check::prod_row_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::prod_row_ok"]
@@ -17595,7 +17595,7 @@ def aspis_r1_cert_check.prod_row_ok_loop
     (ok1, j)
 
 /-- [aspis_r1_cert_check::prod_row_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 138:0-138:125
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 138:0-138:125
     Name pattern: [aspis_r1_cert_check::prod_row_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::prod_row_ok"]
@@ -17608,7 +17608,7 @@ def aspis_r1_cert_check.prod_row_ok
   aspis_r1_cert_check.prod_row_ok_loop a ao b bo c co i nj len true 0#usize
 
 /-- [aspis_r1_cert_check::prod_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 152:4-155:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 152:4-155:5
     Name pattern: [aspis_r1_cert_check::prod_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::prod_ok"]
@@ -17626,7 +17626,7 @@ def aspis_r1_cert_check.prod_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::prod_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 152:4-155:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 152:4-155:5
     Name pattern: [aspis_r1_cert_check::prod_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::prod_ok"]
@@ -17642,7 +17642,7 @@ def aspis_r1_cert_check.prod_ok_loop
     (ok1, i)
 
 /-- [aspis_r1_cert_check::prod_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 149:0-149:122
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 149:0-149:122
     Name pattern: [aspis_r1_cert_check::prod_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::prod_ok"]
@@ -17655,7 +17655,7 @@ def aspis_r1_cert_check.prod_ok
   aspis_r1_cert_check.prod_ok_loop a ao b bo c co ni nj len true 0#usize
 
 /-- [aspis_r1_cert_check::id_row_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 163:4-166:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 163:4-166:5
     Name pattern: [aspis_r1_cert_check::id_row_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::id_row_ok"]
@@ -17677,7 +17677,7 @@ def aspis_r1_cert_check.id_row_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::id_row_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 163:4-166:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 163:4-166:5
     Name pattern: [aspis_r1_cert_check::id_row_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::id_row_ok"]
@@ -17691,7 +17691,7 @@ def aspis_r1_cert_check.id_row_ok_loop
     (ok1, j)
 
 /-- [aspis_r1_cert_check::id_row_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 160:0-160:66
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 160:0-160:66
     Name pattern: [aspis_r1_cert_check::id_row_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::id_row_ok"]
@@ -17702,7 +17702,7 @@ def aspis_r1_cert_check.id_row_ok
   aspis_r1_cert_check.id_row_ok_loop c co i w true 0#usize
 
 /-- [aspis_r1_cert_check::id_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 174:4-177:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 174:4-177:5
     Name pattern: [aspis_r1_cert_check::id_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::id_ok"]
@@ -17719,7 +17719,7 @@ def aspis_r1_cert_check.id_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::id_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 174:4-177:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 174:4-177:5
     Name pattern: [aspis_r1_cert_check::id_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::id_ok"]
@@ -17733,7 +17733,7 @@ def aspis_r1_cert_check.id_ok_loop
     (ok1, i)
 
 /-- [aspis_r1_cert_check::id_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 171:0-171:52
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 171:0-171:52
     Name pattern: [aspis_r1_cert_check::id_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::id_ok"]
@@ -17742,7 +17742,7 @@ def aspis_r1_cert_check.id_ok
   aspis_r1_cert_check.id_ok_loop c co w true 0#usize
 
 /-- [aspis_r1_cert_check::ech_row_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 185:4-188:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 185:4-188:5
     Name pattern: [aspis_r1_cert_check::ech_row_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::ech_row_ok"]
@@ -17765,7 +17765,7 @@ def aspis_r1_cert_check.ech_row_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::ech_row_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 185:4-188:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 185:4-188:5
     Name pattern: [aspis_r1_cert_check::ech_row_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::ech_row_ok"]
@@ -17780,7 +17780,7 @@ def aspis_r1_cert_check.ech_row_ok_loop
     (ok1, b)
 
 /-- [aspis_r1_cert_check::ech_row_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 182:0-182:79
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 182:0-182:79
     Name pattern: [aspis_r1_cert_check::ech_row_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::ech_row_ok"]
@@ -17792,7 +17792,7 @@ def aspis_r1_cert_check.ech_row_ok
   aspis_r1_cert_check.ech_row_ok_loop e n lst a r true 0#usize
 
 /-- [aspis_r1_cert_check::ech_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 196:4-199:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 196:4-199:5
     Name pattern: [aspis_r1_cert_check::ech_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::ech_ok"]
@@ -17809,7 +17809,7 @@ def aspis_r1_cert_check.ech_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::ech_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 196:4-199:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 196:4-199:5
     Name pattern: [aspis_r1_cert_check::ech_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::ech_ok"]
@@ -17823,7 +17823,7 @@ def aspis_r1_cert_check.ech_ok_loop
     (ok1, a)
 
 /-- [aspis_r1_cert_check::ech_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 193:0-193:65
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 193:0-193:65
     Name pattern: [aspis_r1_cert_check::ech_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::ech_ok"]
@@ -17834,7 +17834,7 @@ def aspis_r1_cert_check.ech_ok
   aspis_r1_cert_check.ech_ok_loop e n lst r true 0#usize
 
 /-- [aspis_r1_cert_check::perm_left_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 207:4-210:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 207:4-210:5
     Name pattern: [aspis_r1_cert_check::perm_left_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::perm_left_ok"]
@@ -17855,7 +17855,7 @@ def aspis_r1_cert_check.perm_left_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::perm_left_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 207:4-210:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 207:4-210:5
     Name pattern: [aspis_r1_cert_check::perm_left_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::perm_left_ok"]
@@ -17870,7 +17870,7 @@ def aspis_r1_cert_check.perm_left_ok_loop
     (ok1, x)
 
 /-- [aspis_r1_cert_check::perm_left_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 204:0-204:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 204:0-204:63
     Name pattern: [aspis_r1_cert_check::perm_left_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::perm_left_ok"]
@@ -17881,7 +17881,7 @@ def aspis_r1_cert_check.perm_left_ok
   aspis_r1_cert_check.perm_left_ok_loop lst tag n true 0#usize
 
 /-- [aspis_r1_cert_check::perm_right_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 218:4-221:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 218:4-221:5
     Name pattern: [aspis_r1_cert_check::perm_right_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::perm_right_ok"]
@@ -17902,7 +17902,7 @@ def aspis_r1_cert_check.perm_right_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::perm_right_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 218:4-221:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 218:4-221:5
     Name pattern: [aspis_r1_cert_check::perm_right_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::perm_right_ok"]
@@ -17917,7 +17917,7 @@ def aspis_r1_cert_check.perm_right_ok_loop
     (ok1, c)
 
 /-- [aspis_r1_cert_check::perm_right_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 215:0-215:64
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 215:0-215:64
     Name pattern: [aspis_r1_cert_check::perm_right_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::perm_right_ok"]
@@ -17928,7 +17928,7 @@ def aspis_r1_cert_check.perm_right_ok
   aspis_r1_cert_check.perm_right_ok_loop lst tag n true 0#usize
 
 /-- [aspis_r1_cert_check::nvec_row_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 230:4-238:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 230:4-238:5
     Name pattern: [aspis_r1_cert_check::nvec_row_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::nvec_row_ok"]
@@ -17963,7 +17963,7 @@ def aspis_r1_cert_check.nvec_row_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::nvec_row_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 230:4-238:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 230:4-238:5
     Name pattern: [aspis_r1_cert_check::nvec_row_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::nvec_row_ok"]
@@ -17979,7 +17979,7 @@ def aspis_r1_cert_check.nvec_row_ok_loop
     (ok1, t)
 
 /-- [aspis_r1_cert_check::nvec_row_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 227:0-227:103
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 227:0-227:103
     Name pattern: [aspis_r1_cert_check::nvec_row_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::nvec_row_ok"]
@@ -17991,7 +17991,7 @@ def aspis_r1_cert_check.nvec_row_ok
   aspis_r1_cert_check.nvec_row_ok_loop nm e n tag r f ff true 0#usize
 
 /-- [aspis_r1_cert_check::nvec_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 246:4-250:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 246:4-250:5
     Name pattern: [aspis_r1_cert_check::nvec_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::nvec_ok"]
@@ -18012,7 +18012,7 @@ def aspis_r1_cert_check.nvec_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::nvec_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 246:4-250:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 246:4-250:5
     Name pattern: [aspis_r1_cert_check::nvec_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::nvec_ok"]
@@ -18028,7 +18028,7 @@ def aspis_r1_cert_check.nvec_ok_loop
     (ok1, f)
 
 /-- [aspis_r1_cert_check::nvec_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 243:0-243:101
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 243:0-243:101
     Name pattern: [aspis_r1_cert_check::nvec_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::nvec_ok"]
@@ -18040,7 +18040,7 @@ def aspis_r1_cert_check.nvec_ok
   aspis_r1_cert_check.nvec_ok_loop nm e n lst tag r k true 0#usize
 
 /-- [aspis_r1_cert_check::lifts_ok]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 258:4-265:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 258:4-265:5
     Name pattern: [aspis_r1_cert_check::lifts_ok]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_r1_cert_check::lifts_ok"]
@@ -18063,7 +18063,7 @@ def aspis_r1_cert_check.lifts_ok_loop.body
   else ok (done ok1)
 
 /-- [aspis_r1_cert_check::lifts_ok]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 258:4-265:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 258:4-265:5
     Name pattern: [aspis_r1_cert_check::lifts_ok]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_r1_cert_check::lifts_ok"]
@@ -18079,7 +18079,7 @@ def aspis_r1_cert_check.lifts_ok_loop
     (ok1, l)
 
 /-- [aspis_r1_cert_check::lifts_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 255:0-255:94
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 255:0-255:94
     Name pattern: [aspis_r1_cert_check::lifts_ok]
     Visibility: public -/
 @[reducible, rust_fun "aspis_r1_cert_check::lifts_ok"]
@@ -18091,7 +18091,7 @@ def aspis_r1_cert_check.lifts_ok
   aspis_r1_cert_check.lifts_ok_loop o u id lw loff nl true 0#usize
 
 /-- [aspis_r1_cert_check::mm]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 270:0-270:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 270:0-270:32
     Name pattern: [aspis_r1_cert_check::mm]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_check::mm"]
@@ -18102,7 +18102,7 @@ def aspis_r1_cert_check.mm (x : Std.U32) (y : Std.U32) : Result Std.U64 := do
   i2 % aspis_r1_cert_check.P
 
 /-- [aspis_r1_cert_check::half_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 275:0-275:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 275:0-275:44
     Name pattern: [aspis_r1_cert_check::half_ok]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_check::half_ok"]
@@ -18168,7 +18168,7 @@ def aspis_r1_cert_check.half_ok
   ok ((((r0 = 1#u64) && (r1 = 0#u64)) && (r2 = 0#u64)) && (r3 = 0#u64))
 
 /-- [aspis_r1_cert_check::check_qprime]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 370:0-370:47
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 370:0-370:47
     Name pattern: [aspis_r1_cert_check::check_qprime]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_check::check_qprime"]
@@ -18203,7 +18203,7 @@ def aspis_r1_cert_check.check_qprime
   ok (a && b)
 
 /-- [aspis_r1_cert_check::check_bcond]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 384:0-384:46
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 384:0-384:46
     Name pattern: [aspis_r1_cert_check::check_bcond]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_check::check_bcond"]
@@ -18264,7 +18264,7 @@ def aspis_r1_cert_check.check_bcond
     g1) && g2) && g3)
 
 /-- [aspis_r1_cert_check::check]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/c3/check/src/lib.rs', lines 407:0-407:40
+    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 407:0-407:40
     Name pattern: [aspis_r1_cert_check::check]
     Visibility: public -/
 @[rust_fun "aspis_r1_cert_check::check"]
@@ -19224,7 +19224,7 @@ def aspis_statement.logup.build_copy_logup_helper
   | some error => ok (core.result.Result.Err error)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::init_owner]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 5:0-5:28
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 5:0-5:28
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::init_owner] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::init_owner"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.init_owner
@@ -19232,7 +19232,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.init_owner
   aspis_r0_block_writer_copies.sponge_init 1095958529#u32 8#u32
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::init_note]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 6:0-6:27
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 6:0-6:27
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::init_note] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::init_note"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.init_note
@@ -19240,7 +19240,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.init_note
   aspis_r0_block_writer_copies.sponge_init 1095958531#u32 18#u32
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::init_nul]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 7:0-7:26
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 7:0-7:26
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::init_nul] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::init_nul"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.init_nul
@@ -19271,7 +19271,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.sponge_step
   Array.index_usize a 10#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::sclen]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 42:0-42:27
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 42:0-42:27
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::sclen] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::sclen"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.sclen
@@ -19562,7 +19562,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.ZERO8
   Array.repeat 8#usize 0#u32
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::schunk]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 27:0-27:47
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 27:0-27:47
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::schunk] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::schunk"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.schunk
@@ -19620,7 +19620,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.schunk
                             aspis_statement.pool_v1.pair_forest_copy_builder.ZERO8
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::sponge_pre]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 9:0-9:52
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 9:0-9:52
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::sponge_pre] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::sponge_pre"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.sponge_pre
@@ -19868,7 +19868,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.tree_cur_r
 partial_fixpoint
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::children]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 44:0-44:61
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 44:0-44:61
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::children] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::children"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.children
@@ -19994,7 +19994,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.children
             aspis_statement.pool_v1.pair_forest_copy_builder.ZERO8)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::PATH_ROW0]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 54:0-54:22
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 54:0-54:22
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::PATH_ROW0] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_builder::PATH_ROW0"]
@@ -20002,7 +20002,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.PATH_ROW0 : Std.Usize :=
   912#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::AUX_ROW0]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 55:0-55:21
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 55:0-55:21
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::AUX_ROW0] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_builder::AUX_ROW0"]
@@ -20010,7 +20010,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.AUX_ROW0 : Std.Usize :=
   1008#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::C1_COLS]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs', lines 56:0-56:20
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 56:0-56:20
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::C1_COLS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_builder::C1_COLS"]
@@ -37611,13 +37611,13 @@ def
   ok { c1 := a }
 
 /-- [aspis_z4b_probe::probe::N]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 12:0-12:14
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 12:0-12:14
     Name pattern: [aspis_z4b_probe::probe::N] -/
 @[global_simps, irreducible, rust_const "aspis_z4b_probe::probe::N"]
 def aspis_z4b_probe.probe.N : Std.Usize := 1024#usize
 
 /-- [aspis_z4b_probe::probe::EXP]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 13:0-13:22
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 13:0-13:22
     Name pattern: [aspis_z4b_probe::probe::EXP] -/
 @[global_simps, irreducible, rust_const "aspis_z4b_probe::probe::EXP"]
 def aspis_z4b_probe.probe.EXP : Array Std.Usize 10#usize :=
@@ -37627,7 +37627,7 @@ def aspis_z4b_probe.probe.EXP : Array Std.Usize 10#usize :=
     ]
 
 /-- [aspis_z4b_probe::probe::ACTIVE]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 14:0-14:23
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 14:0-14:23
     Name pattern: [aspis_z4b_probe::probe::ACTIVE] -/
 @[global_simps, irreducible, rust_const "aspis_z4b_probe::probe::ACTIVE"]
 def aspis_z4b_probe.probe.ACTIVE : Array Std.U16 64#usize :=
@@ -37645,7 +37645,7 @@ def aspis_z4b_probe.probe.ACTIVE : Array Std.U16 64#usize :=
     ]
 
 /-- [aspis_z4b_probe::probe::sh]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 28:0-28:22
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 28:0-28:22
     Name pattern: [aspis_z4b_probe::probe::sh] -/
 @[rust_fun "aspis_z4b_probe::probe::sh"]
 def aspis_z4b_probe.probe.sh (n : Std.Usize) : Result Std.U32 := do
@@ -37655,7 +37655,7 @@ def aspis_z4b_probe.probe.sh (n : Std.Usize) : Result Std.U32 := do
   else ok (UScalar.cast .U32 n)
 
 /-- [aspis_z4b_probe::probe::inactive]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 35:0-35:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 35:0-35:29
     Name pattern: [aspis_z4b_probe::probe::inactive] -/
 @[rust_fun "aspis_z4b_probe::probe::inactive"]
 def aspis_z4b_probe.probe.inactive (r : Std.Usize) : Result Bool := do
@@ -37668,7 +37668,7 @@ def aspis_z4b_probe.probe.inactive (r : Std.Usize) : Result Bool := do
   ok (i5 = 0#u16)
 
 /-- [aspis_z4b_probe::probe::eligible]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 40:0-40:50
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 40:0-40:50
     Name pattern: [aspis_z4b_probe::probe::eligible] -/
 @[rust_fun "aspis_z4b_probe::probe::eligible"]
 def aspis_z4b_probe.probe.eligible
@@ -37677,7 +37677,7 @@ def aspis_z4b_probe.probe.eligible
     r c
 
 /-- [aspis_z4b_probe::probe::q]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 43:0-43:20
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 43:0-43:20
     Name pattern: [aspis_z4b_probe::probe::q] -/
 @[rust_fun "aspis_z4b_probe::probe::q"]
 def aspis_z4b_probe.probe.q (n : Std.U32) : Result aspis_core.field.QM31 := do
@@ -37685,7 +37685,7 @@ def aspis_z4b_probe.probe.q (n : Std.U32) : Result aspis_core.field.QM31 := do
   aspis_core.field.QM31.from_cm31 c
 
 /-- [aspis_z4b_probe::probe::limbs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 46:0-46:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 46:0-46:29
     Name pattern: [aspis_z4b_probe::probe::limbs] -/
 @[rust_fun "aspis_z4b_probe::probe::limbs"]
 def aspis_z4b_probe.probe.limbs
@@ -37695,7 +37695,7 @@ def aspis_z4b_probe.probe.limbs
   ok (Array.make 4#usize [ x.c0.a, x.c0.b, x.c1.a, x.c1.b ])
 
 /-- [aspis_z4b_probe::probe::tower]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 49:0-49:26
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 49:0-49:26
     Name pattern: [aspis_z4b_probe::probe::tower] -/
 @[rust_fun "aspis_z4b_probe::probe::tower"]
 def aspis_z4b_probe.probe.tower
@@ -37711,7 +37711,7 @@ def aspis_z4b_probe.probe.tower
   ok { c0 := c, c1 }
 
 /-- [aspis_z4b_probe::probe::eq]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 86:4-90:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 86:4-90:5
     Name pattern: [aspis_z4b_probe::probe::eq] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::eq"]
 def aspis_z4b_probe.probe.eq_loop.body
@@ -37737,7 +37737,7 @@ def aspis_z4b_probe.probe.eq_loop.body
   else ok (done v)
 
 /-- [aspis_z4b_probe::probe::eq]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 86:4-90:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 86:4-90:5
     Name pattern: [aspis_z4b_probe::probe::eq] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::eq"]
 def aspis_z4b_probe.probe.eq_loop
@@ -37750,7 +37750,7 @@ def aspis_z4b_probe.probe.eq_loop
     (v, i)
 
 /-- [aspis_z4b_probe::probe::eq]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 82:0-82:39
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 82:0-82:39
     Name pattern: [aspis_z4b_probe::probe::eq] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::eq"]
 def aspis_z4b_probe.probe.eq
@@ -37760,7 +37760,7 @@ def aspis_z4b_probe.probe.eq
   aspis_z4b_probe.probe.eq_loop a r aspis_core.field.QM31.ONE 0#usize
 
 /-- [aspis_z4b_probe::probe::points]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 99:4-105:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 99:4-105:5
     Name pattern: [aspis_z4b_probe::probe::points] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::points"]
 def aspis_z4b_probe.probe.points_loop.body
@@ -37784,7 +37784,7 @@ def aspis_z4b_probe.probe.points_loop.body
   else ok (done b)
 
 /-- [aspis_z4b_probe::probe::points]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 99:4-105:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 99:4-105:5
     Name pattern: [aspis_z4b_probe::probe::points] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::points"]
 def aspis_z4b_probe.probe.points_loop
@@ -37799,7 +37799,7 @@ def aspis_z4b_probe.probe.points_loop
     (b, carry, k)
 
 /-- [aspis_z4b_probe::probe::points]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 93:0-93:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 93:0-93:44
     Name pattern: [aspis_z4b_probe::probe::points] -/
 @[rust_fun "aspis_z4b_probe::probe::points"]
 def aspis_z4b_probe.probe.points
@@ -37817,7 +37817,7 @@ def aspis_z4b_probe.probe.points
   ok (Array.make 3#usize [ a, b, c1 ])
 
 /-- [aspis_z4b_probe::probe::evalrow]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 118:0-118:52
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 118:0-118:52
     Name pattern: [aspis_z4b_probe::probe::evalrow] -/
 @[rust_fun "aspis_z4b_probe::probe::evalrow"]
 def aspis_z4b_probe.probe.evalrow
@@ -37834,7 +37834,7 @@ def aspis_z4b_probe.probe.evalrow
   else aspis_corer0scalarCodeFieldInst.mul v z.y
 
 /-- [aspis_z4b_probe::probe::next_pref]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 398:0-398:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 398:0-398:54
     Name pattern: [aspis_z4b_probe::probe::next_pref] -/
 @[rust_fun "aspis_z4b_probe::probe::next_pref"]
 def aspis_z4b_probe.probe.next_pref
@@ -37849,7 +37849,7 @@ def aspis_z4b_probe.probe.next_pref
   aspis_core.field.QM31.mul pref aj1
 
 /-- [aspis_z4b_probe::probe::bump_first]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 392:0-392:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 392:0-392:55
     Name pattern: [aspis_z4b_probe::probe::bump_first] -/
 @[rust_fun "aspis_z4b_probe::probe::bump_first"]
 def aspis_z4b_probe.probe.bump_first
@@ -37869,7 +37869,7 @@ def aspis_z4b_probe.probe.bump_first
   else ok p
 
 /-- [aspis_z4b_probe::probe::push_round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 377:0-377:61
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 377:0-377:61
     Name pattern: [aspis_z4b_probe::probe::push_round] -/
 @[rust_fun "aspis_z4b_probe::probe::push_round"]
 def aspis_z4b_probe.probe.push_round
@@ -37887,7 +37887,7 @@ def aspis_z4b_probe.probe.push_round
     out1 s
 
 /-- [aspis_z4b_probe::probe::spread]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 364:4-373:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 364:4-373:5
     Name pattern: [aspis_z4b_probe::probe::spread] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::spread"]
 def aspis_z4b_probe.probe.spread_loop.body
@@ -37942,7 +37942,7 @@ def aspis_z4b_probe.probe.spread_loop.body
   else ok (done full)
 
 /-- [aspis_z4b_probe::probe::spread]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 364:4-373:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 364:4-373:5
     Name pattern: [aspis_z4b_probe::probe::spread] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::spread"]
 def aspis_z4b_probe.probe.spread_loop
@@ -37957,7 +37957,7 @@ def aspis_z4b_probe.probe.spread_loop
     (full, d)
 
 /-- [aspis_z4b_probe::probe::spread]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 361:0-361:69
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 361:0-361:69
     Name pattern: [aspis_z4b_probe::probe::spread] -/
 @[rust_fun "aspis_z4b_probe::probe::spread"]
 def aspis_z4b_probe.probe.spread
@@ -37971,7 +37971,7 @@ def aspis_z4b_probe.probe.spread
   aspis_z4b_probe.probe.spread_loop p pref rot bit full 0#usize
 
 /-- [aspis_z4b_probe::probe::poly_mul_linear]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 342:4-346:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 342:4-346:5
     Name pattern: [aspis_z4b_probe::probe::poly_mul_linear] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::poly_mul_linear"]
 def aspis_z4b_probe.probe.poly_mul_linear_loop.body
@@ -38010,7 +38010,7 @@ def aspis_z4b_probe.probe.poly_mul_linear_loop.body
   else ok (done t)
 
 /-- [aspis_z4b_probe::probe::poly_mul_linear]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 342:4-346:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 342:4-346:5
     Name pattern: [aspis_z4b_probe::probe::poly_mul_linear] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::poly_mul_linear"]
 def aspis_z4b_probe.probe.poly_mul_linear_loop
@@ -38025,7 +38025,7 @@ def aspis_z4b_probe.probe.poly_mul_linear_loop
     (t, d)
 
 /-- [aspis_z4b_probe::probe::poly_mul_linear]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 339:0-339:61
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 339:0-339:61
     Name pattern: [aspis_z4b_probe::probe::poly_mul_linear] -/
 @[rust_fun "aspis_z4b_probe::probe::poly_mul_linear"]
 def aspis_z4b_probe.probe.poly_mul_linear
@@ -38041,7 +38041,7 @@ def aspis_z4b_probe.probe.poly_mul_linear
   aspis_z4b_probe.probe.poly_mul_linear_loop p b wj t 0#usize
 
 /-- [aspis_z4b_probe::probe::poly_power]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 354:4-357:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 354:4-357:5
     Name pattern: [aspis_z4b_probe::probe::poly_power] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::poly_power"]
 def aspis_z4b_probe.probe.poly_power_loop.body
@@ -38059,7 +38059,7 @@ def aspis_z4b_probe.probe.poly_power_loop.body
   else ok (done p)
 
 /-- [aspis_z4b_probe::probe::poly_power]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 354:4-357:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 354:4-357:5
     Name pattern: [aspis_z4b_probe::probe::poly_power] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::poly_power"]
 def aspis_z4b_probe.probe.poly_power_loop
@@ -38072,7 +38072,7 @@ def aspis_z4b_probe.probe.poly_power_loop
     (p, k)
 
 /-- [aspis_z4b_probe::probe::poly_power]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 350:0-350:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 350:0-350:54
     Name pattern: [aspis_z4b_probe::probe::poly_power] -/
 @[rust_fun "aspis_z4b_probe::probe::poly_power"]
 def aspis_z4b_probe.probe.poly_power
@@ -38085,7 +38085,7 @@ def aspis_z4b_probe.probe.poly_power
   aspis_z4b_probe.probe.poly_power_loop b wj e p 0#usize
 
 /-- [aspis_z4b_probe::probe::round_b]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 325:4-328:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 325:4-328:5
     Name pattern: [aspis_z4b_probe::probe::round_b] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::round_b"]
 def aspis_z4b_probe.probe.round_b_loop0.body
@@ -38106,7 +38106,7 @@ def aspis_z4b_probe.probe.round_b_loop0.body
   else ok (done b)
 
 /-- [aspis_z4b_probe::probe::round_b]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 325:4-328:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 325:4-328:5
     Name pattern: [aspis_z4b_probe::probe::round_b] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::round_b"]
 def aspis_z4b_probe.probe.round_b_loop0
@@ -38120,7 +38120,7 @@ def aspis_z4b_probe.probe.round_b_loop0
     (b, i)
 
 /-- [aspis_z4b_probe::probe::round_b]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 330:4-335:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 330:4-335:5
     Name pattern: [aspis_z4b_probe::probe::round_b] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::round_b"]
 def aspis_z4b_probe.probe.round_b_loop1.body
@@ -38149,7 +38149,7 @@ def aspis_z4b_probe.probe.round_b_loop1.body
   else ok (done b)
 
 /-- [aspis_z4b_probe::probe::round_b]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 330:4-335:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 330:4-335:5
     Name pattern: [aspis_z4b_probe::probe::round_b] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::round_b"]
 def aspis_z4b_probe.probe.round_b_loop1
@@ -38162,7 +38162,7 @@ def aspis_z4b_probe.probe.round_b_loop1
     (b, i)
 
 /-- [aspis_z4b_probe::probe::round_b]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 322:0-322:69
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 322:0-322:69
     Name pattern: [aspis_z4b_probe::probe::round_b] -/
 @[rust_fun "aspis_z4b_probe::probe::round_b"]
 def aspis_z4b_probe.probe.round_b
@@ -38177,7 +38177,7 @@ def aspis_z4b_probe.probe.round_b
   aspis_z4b_probe.probe.round_b_loop1 w r b i
 
 /-- [aspis_z4b_probe::probe::round_row_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 383:0-383:148
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 383:0-383:148
     Name pattern: [aspis_z4b_probe::probe::round_row_step] -/
 @[rust_fun "aspis_z4b_probe::probe::round_row_step"]
 def aspis_z4b_probe.probe.round_row_step
@@ -38204,7 +38204,7 @@ def aspis_z4b_probe.probe.round_row_step
   ok (out1, q1)
 
 /-- [aspis_z4b_probe::probe::boolean_sum]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 313:4-318:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 313:4-318:5
     Name pattern: [aspis_z4b_probe::probe::boolean_sum] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::boolean_sum"]
 def aspis_z4b_probe.probe.boolean_sum_loop.body
@@ -38230,7 +38230,7 @@ def aspis_z4b_probe.probe.boolean_sum_loop.body
   else ok (done boolean)
 
 /-- [aspis_z4b_probe::probe::boolean_sum]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 313:4-318:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 313:4-318:5
     Name pattern: [aspis_z4b_probe::probe::boolean_sum] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::boolean_sum"]
 def aspis_z4b_probe.probe.boolean_sum_loop
@@ -38244,7 +38244,7 @@ def aspis_z4b_probe.probe.boolean_sum_loop
     (boolean, i)
 
 /-- [aspis_z4b_probe::probe::boolean_sum]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 310:0-310:46
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 310:0-310:46
     Name pattern: [aspis_z4b_probe::probe::boolean_sum] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::boolean_sum"]
 def aspis_z4b_probe.probe.boolean_sum
@@ -38254,7 +38254,7 @@ def aspis_z4b_probe.probe.boolean_sum
   aspis_z4b_probe.probe.boolean_sum_loop w r aspis_core.field.M31.ZERO 0#usize
 
 /-- [aspis_z4b_probe::probe::round_w]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 303:4-306:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 303:4-306:5
     Name pattern: [aspis_z4b_probe::probe::round_w] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::round_w"]
 def aspis_z4b_probe.probe.round_w_loop.body
@@ -38278,7 +38278,7 @@ def aspis_z4b_probe.probe.round_w_loop.body
   else ok (done w)
 
 /-- [aspis_z4b_probe::probe::round_w]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 303:4-306:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 303:4-306:5
     Name pattern: [aspis_z4b_probe::probe::round_w] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::round_w"]
 def aspis_z4b_probe.probe.round_w_loop
@@ -38291,7 +38291,7 @@ def aspis_z4b_probe.probe.round_w_loop
     (w, i)
 
 /-- [aspis_z4b_probe::probe::round_w]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 300:0-300:38
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 300:0-300:38
     Name pattern: [aspis_z4b_probe::probe::round_w] -/
 @[rust_fun "aspis_z4b_probe::probe::round_w"]
 def aspis_z4b_probe.probe.round_w
@@ -38300,7 +38300,7 @@ def aspis_z4b_probe.probe.round_w
   aspis_z4b_probe.probe.round_w_loop family w 0#usize
 
 /-- [aspis_z4b_probe::probe::round_params]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 287:0-287:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 287:0-287:49
     Name pattern: [aspis_z4b_probe::probe::round_params] -/
 @[rust_fun "aspis_z4b_probe::probe::round_params"]
 def aspis_z4b_probe.probe.round_params
@@ -38337,7 +38337,7 @@ def aspis_z4b_probe.probe.round_params
         ok (0#usize, i, q)
 
 /-- [aspis_z4b_probe::probe::round_row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 278:4-283:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 278:4-283:5
     Name pattern: [aspis_z4b_probe::probe::round_row] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::round_row"]
 def aspis_z4b_probe.probe.round_row_loop.body
@@ -38358,7 +38358,7 @@ def aspis_z4b_probe.probe.round_row_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::round_row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 278:4-283:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 278:4-283:5
     Name pattern: [aspis_z4b_probe::probe::round_row] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::round_row"]
 def aspis_z4b_probe.probe.round_row_loop
@@ -38375,7 +38375,7 @@ def aspis_z4b_probe.probe.round_row_loop
     (out, pref, j)
 
 /-- [aspis_z4b_probe::probe::round_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 266:0-266:61
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 266:0-266:61
     Name pattern: [aspis_z4b_probe::probe::round_row] -/
 @[rust_fun "aspis_z4b_probe::probe::round_row"]
 def aspis_z4b_probe.probe.round_row
@@ -38398,7 +38398,7 @@ def aspis_z4b_probe.probe.round_row
     aspis_core.field.QM31.ONE 0#usize
 
 /-- [aspis_z4b_probe::probe::flatten]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 405:4-412:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 405:4-412:5
     Name pattern: [aspis_z4b_probe::probe::flatten] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::flatten"]
 def aspis_z4b_probe.probe.flatten_loop.body
@@ -38425,7 +38425,7 @@ def aspis_z4b_probe.probe.flatten_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::flatten]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 405:4-412:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 405:4-412:5
     Name pattern: [aspis_z4b_probe::probe::flatten] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::flatten"]
 def aspis_z4b_probe.probe.flatten_loop
@@ -38438,7 +38438,7 @@ def aspis_z4b_probe.probe.flatten_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::flatten]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 401:0-401:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 401:0-401:34
     Name pattern: [aspis_z4b_probe::probe::flatten] -/
 @[rust_fun "aspis_z4b_probe::probe::flatten"]
 def aspis_z4b_probe.probe.flatten
@@ -38451,7 +38451,7 @@ def aspis_z4b_probe.probe.flatten
   aspis_z4b_probe.probe.flatten_loop v out 0#usize
 
 /-- [aspis_z4b_probe::probe::horner_rev]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2444:4-2447:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2444:4-2447:5
     Name pattern: [aspis_z4b_probe::probe::horner_rev] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::horner_rev"]
 def aspis_z4b_probe.probe.horner_rev_loop.body
@@ -38470,7 +38470,7 @@ def aspis_z4b_probe.probe.horner_rev_loop.body
   else ok (done sum)
 
 /-- [aspis_z4b_probe::probe::horner_rev]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2444:4-2447:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2444:4-2447:5
     Name pattern: [aspis_z4b_probe::probe::horner_rev] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::horner_rev"]
 def aspis_z4b_probe.probe.horner_rev_loop
@@ -38483,7 +38483,7 @@ def aspis_z4b_probe.probe.horner_rev_loop
     (sum, t)
 
 /-- [aspis_z4b_probe::probe::horner_rev]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2441:0-2441:43
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2441:0-2441:43
     Name pattern: [aspis_z4b_probe::probe::horner_rev] -/
 @[rust_fun "aspis_z4b_probe::probe::horner_rev"]
 def aspis_z4b_probe.probe.horner_rev
@@ -38494,7 +38494,7 @@ def aspis_z4b_probe.probe.horner_rev
   aspis_z4b_probe.probe.horner_rev_loop co x aspis_core.field.QM31.ZERO t
 
 /-- [aspis_z4b_probe::probe::sum_from2]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1958:4-1961:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1958:4-1961:5
     Name pattern: [aspis_z4b_probe::probe::sum_from2] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::sum_from2"]
 def aspis_z4b_probe.probe.sum_from2_loop.body
@@ -38512,7 +38512,7 @@ def aspis_z4b_probe.probe.sum_from2_loop.body
   else ok (done sum)
 
 /-- [aspis_z4b_probe::probe::sum_from2]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1958:4-1961:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1958:4-1961:5
     Name pattern: [aspis_z4b_probe::probe::sum_from2] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::sum_from2"]
 def aspis_z4b_probe.probe.sum_from2_loop
@@ -38525,7 +38525,7 @@ def aspis_z4b_probe.probe.sum_from2_loop
     (sum, t)
 
 /-- [aspis_z4b_probe::probe::sum_from2]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1955:0-1955:33
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1955:0-1955:33
     Name pattern: [aspis_z4b_probe::probe::sum_from2] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::sum_from2"]
 def aspis_z4b_probe.probe.sum_from2
@@ -38533,7 +38533,7 @@ def aspis_z4b_probe.probe.sum_from2
   aspis_z4b_probe.probe.sum_from2_loop co aspis_core.field.QM31.ZERO 2#usize
 
 /-- [aspis_z4b_probe::probe::copy_round]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1949:4-1952:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1949:4-1952:5
     Name pattern: [aspis_z4b_probe::probe::copy_round] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::copy_round"]
 def aspis_z4b_probe.probe.copy_round_loop.body
@@ -38555,7 +38555,7 @@ def aspis_z4b_probe.probe.copy_round_loop.body
   else ok (done co)
 
 /-- [aspis_z4b_probe::probe::copy_round]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1949:4-1952:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1949:4-1952:5
     Name pattern: [aspis_z4b_probe::probe::copy_round] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::copy_round"]
 def aspis_z4b_probe.probe.copy_round_loop
@@ -38568,7 +38568,7 @@ def aspis_z4b_probe.probe.copy_round_loop
     (co, t)
 
 /-- [aspis_z4b_probe::probe::copy_round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1947:0-1947:70
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1947:0-1947:70
     Name pattern: [aspis_z4b_probe::probe::copy_round] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::copy_round"]
 def aspis_z4b_probe.probe.copy_round
@@ -38579,7 +38579,7 @@ def aspis_z4b_probe.probe.copy_round
   aspis_z4b_probe.probe.copy_round_loop co v base 2#usize
 
 /-- [aspis_z4b_probe::probe::set_first]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1942:0-1942:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1942:0-1942:53
     Name pattern: [aspis_z4b_probe::probe::set_first] -/
 @[rust_fun "aspis_z4b_probe::probe::set_first"]
 def aspis_z4b_probe.probe.set_first
@@ -38592,7 +38592,7 @@ def aspis_z4b_probe.probe.set_first
   ok (index_mut_back x)
 
 /-- [aspis_z4b_probe::probe::load_round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1939:0-1939:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1939:0-1939:63
     Name pattern: [aspis_z4b_probe::probe::load_round] -/
 @[rust_fun "aspis_z4b_probe::probe::load_round"]
 def aspis_z4b_probe.probe.load_round
@@ -38608,7 +38608,7 @@ def aspis_z4b_probe.probe.load_round
   aspis_z4b_probe.probe.copy_round v1 v i2
 
 /-- [aspis_z4b_probe::probe::last_coeff_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1931:0-1931:98
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1931:0-1931:98
     Name pattern: [aspis_z4b_probe::probe::last_coeff_step] -/
 @[rust_fun "aspis_z4b_probe::probe::last_coeff_step"]
 def aspis_z4b_probe.probe.last_coeff_step
@@ -38635,7 +38635,7 @@ def aspis_z4b_probe.probe.last_coeff_step
   ok (co2, h)
 
 /-- [aspis_z4b_probe::probe::last_coeff_from]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1922:4-1927:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1922:4-1927:5
     Name pattern: [aspis_z4b_probe::probe::last_coeff_from] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::last_coeff_from"]
 def aspis_z4b_probe.probe.last_coeff_from_loop.body
@@ -38654,7 +38654,7 @@ def aspis_z4b_probe.probe.last_coeff_from_loop.body
   else ok (done co)
 
 /-- [aspis_z4b_probe::probe::last_coeff_from]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1922:4-1927:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1922:4-1927:5
     Name pattern: [aspis_z4b_probe::probe::last_coeff_from] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::last_coeff_from"]
 def aspis_z4b_probe.probe.last_coeff_from_loop
@@ -38669,7 +38669,7 @@ def aspis_z4b_probe.probe.last_coeff_from_loop
     (prev, co, j)
 
 /-- [aspis_z4b_probe::probe::last_coeff_from]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1918:0-1918:71
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1918:0-1918:71
     Name pattern: [aspis_z4b_probe::probe::last_coeff_from] -/
 @[rust_fun "aspis_z4b_probe::probe::last_coeff_from"]
 def aspis_z4b_probe.probe.last_coeff_from
@@ -38683,7 +38683,7 @@ def aspis_z4b_probe.probe.last_coeff_from
   aspis_z4b_probe.probe.last_coeff_from_loop v a seed co 0#usize
 
 /-- [aspis_z4b_probe::probe::last_coeff]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 1910:0-1910:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 1910:0-1910:54
     Name pattern: [aspis_z4b_probe::probe::last_coeff] -/
 @[rust_fun "aspis_z4b_probe::probe::last_coeff"]
 def aspis_z4b_probe.probe.last_coeff
@@ -38695,7 +38695,7 @@ def aspis_z4b_probe.probe.last_coeff
   aspis_z4b_probe.probe.last_coeff_from v a q
 
 /-- [aspis_z4b_probe::probe::h_weight]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2315:0-2315:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2315:0-2315:55
     Name pattern: [aspis_z4b_probe::probe::h_weight] -/
 @[rust_fun "aspis_z4b_probe::probe::h_weight"]
 def aspis_z4b_probe.probe.h_weight
@@ -38717,7 +38717,7 @@ def aspis_z4b_probe.probe.h_weight
     else ok aspis_core.field.QM31.ZERO
 
 /-- [aspis_z4b_probe::probe::raw_c_query_cols]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2366:8-2372:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2366:8-2372:9
     Name pattern: [aspis_z4b_probe::probe::raw_c_query_cols] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::raw_c_query_cols"]
 def aspis_z4b_probe.probe.raw_c_query_cols_loop0_loop0.body
@@ -38751,7 +38751,7 @@ def aspis_z4b_probe.probe.raw_c_query_cols_loop0_loop0.body
   else ok (done (b, e))
 
 /-- [aspis_z4b_probe::probe::raw_c_query_cols]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2366:8-2372:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2366:8-2372:9
     Name pattern: [aspis_z4b_probe::probe::raw_c_query_cols] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::raw_c_query_cols"]
 def aspis_z4b_probe.probe.raw_c_query_cols_loop0_loop0
@@ -38767,7 +38767,7 @@ def aspis_z4b_probe.probe.raw_c_query_cols_loop0_loop0
     (b, e, slot)
 
 /-- [aspis_z4b_probe::probe::raw_c_query_cols]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2363:4-2374:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2363:4-2374:5
     Name pattern: [aspis_z4b_probe::probe::raw_c_query_cols] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::raw_c_query_cols"]
 def aspis_z4b_probe.probe.raw_c_query_cols_loop0.body
@@ -38789,7 +38789,7 @@ def aspis_z4b_probe.probe.raw_c_query_cols_loop0.body
   else ok (done (b, e))
 
 /-- [aspis_z4b_probe::probe::raw_c_query_cols]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2363:4-2374:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2363:4-2374:5
     Name pattern: [aspis_z4b_probe::probe::raw_c_query_cols] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::raw_c_query_cols"]
 def aspis_z4b_probe.probe.raw_c_query_cols_loop0
@@ -38805,7 +38805,7 @@ def aspis_z4b_probe.probe.raw_c_query_cols_loop0
     (b, e, qi)
 
 /-- [aspis_z4b_probe::probe::raw_c_query_cols]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2361:0-2361:86
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2361:0-2361:86
     Name pattern: [aspis_z4b_probe::probe::raw_c_query_cols] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::raw_c_query_cols"]
 def aspis_z4b_probe.probe.raw_c_query_cols
@@ -38818,7 +38818,7 @@ def aspis_z4b_probe.probe.raw_c_query_cols
   aspis_z4b_probe.probe.raw_c_query_cols_loop0 queries co b e 0#usize
 
 /-- [aspis_z4b_probe::probe::push_limbs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2353:0-2353:40
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2353:0-2353:40
     Name pattern: [aspis_z4b_probe::probe::push_limbs] -/
 @[rust_fun "aspis_z4b_probe::probe::push_limbs"]
 def aspis_z4b_probe.probe.push_limbs
@@ -38836,7 +38836,7 @@ def aspis_z4b_probe.probe.push_limbs
   alloc.vec.Vec.push b3 m3
 
 /-- [aspis_z4b_probe::probe::raw_c_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2376:0-2376:138
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2376:0-2376:138
     Name pattern: [aspis_z4b_probe::probe::raw_c_row] -/
 @[rust_fun "aspis_z4b_probe::probe::raw_c_row"]
 def aspis_z4b_probe.probe.raw_c_row
@@ -39010,7 +39010,7 @@ def aspis_z4b_probe.probe.raw_c_row
       ok (b7, e7)
 
 /-- [aspis_z4b_probe::probe::raw_c_rows]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2345:4-2350:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2345:4-2350:5
     Name pattern: [aspis_z4b_probe::probe::raw_c_rows] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::raw_c_rows"]
 def aspis_z4b_probe.probe.raw_c_rows_loop.body
@@ -39038,7 +39038,7 @@ def aspis_z4b_probe.probe.raw_c_rows_loop.body
   else ok (done (base, ext))
 
 /-- [aspis_z4b_probe::probe::raw_c_rows]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2345:4-2350:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2345:4-2350:5
     Name pattern: [aspis_z4b_probe::probe::raw_c_rows] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::raw_c_rows"]
 def aspis_z4b_probe.probe.raw_c_rows_loop
@@ -39058,7 +39058,7 @@ def aspis_z4b_probe.probe.raw_c_rows_loop
     (base, ext, r)
 
 /-- [aspis_z4b_probe::probe::raw_c_rows]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2341:0-2341:159
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2341:0-2341:159
     Name pattern: [aspis_z4b_probe::probe::raw_c_rows] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::raw_c_rows"]
 def aspis_z4b_probe.probe.raw_c_rows
@@ -39075,7 +39075,7 @@ def aspis_z4b_probe.probe.raw_c_rows
     (alloc.vec.Vec aspis_core.field.QM31)) 0#usize
 
 /-- [aspis_z4b_probe::probe::raw_c_with_transport]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2331:0-2334:36
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2331:0-2334:36
     Name pattern: [aspis_z4b_probe::probe::raw_c_with_transport] -/
 @[rust_fun "aspis_z4b_probe::probe::raw_c_with_transport"]
 def aspis_z4b_probe.probe.raw_c_with_transport
@@ -39089,7 +39089,7 @@ def aspis_z4b_probe.probe.raw_c_with_transport
   aspis_z4b_probe.probe.raw_c_rows a z queries pts row_to_coefficient
 
 /-- [aspis_z4b_probe::probe::tail_row_co]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2423:4-2433:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2423:4-2433:5
     Name pattern: [aspis_z4b_probe::probe::tail_row_co] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::tail_row_co"]
 def aspis_z4b_probe.probe.tail_row_co_loop.body
@@ -39157,7 +39157,7 @@ def aspis_z4b_probe.probe.tail_row_co_loop.body
         ok (cont (iter1, out1))
 
 /-- [aspis_z4b_probe::probe::tail_row_co]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2423:4-2433:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2423:4-2433:5
     Name pattern: [aspis_z4b_probe::probe::tail_row_co] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::tail_row_co"]
 def aspis_z4b_probe.probe.tail_row_co_loop
@@ -39173,7 +39173,7 @@ def aspis_z4b_probe.probe.tail_row_co_loop
     (iter, out)
 
 /-- [aspis_z4b_probe::probe::tail_row_co]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2414:0-2414:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2414:0-2414:54
     Name pattern: [aspis_z4b_probe::probe::tail_row_co] -/
 @[rust_fun "aspis_z4b_probe::probe::tail_row_co"]
 def aspis_z4b_probe.probe.tail_row_co
@@ -39203,7 +39203,7 @@ def aspis_z4b_probe.probe.tail_row_co
       { start := 0#usize, «end» := 10#usize } a out1 m d endpoint_sum
 
 /-- [aspis_z4b_probe::probe::tail_row_with]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2409:0-2409:79
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2409:0-2409:79
     Name pattern: [aspis_z4b_probe::probe::tail_row_with] -/
 @[rust_fun "aspis_z4b_probe::probe::tail_row_with"]
 def aspis_z4b_probe.probe.tail_row_with
@@ -39216,7 +39216,7 @@ def aspis_z4b_probe.probe.tail_row_with
   aspis_z4b_probe.probe.tail_row_co a i1
 
 /-- [aspis_z4b_probe::probe::final_value]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2436:0-2436:50
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2436:0-2436:50
     Name pattern: [aspis_z4b_probe::probe::final_value] -/
 @[rust_fun "aspis_z4b_probe::probe::final_value"]
 def aspis_z4b_probe.probe.final_value
@@ -39230,7 +39230,7 @@ def aspis_z4b_probe.probe.final_value
   aspis_z4b_probe.probe.horner_rev s q
 
 /-- [aspis_z4b_probe::probe::normalize_d]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/probe.rs', lines 2455:0-2455:74
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/probe.rs', lines 2455:0-2455:74
     Name pattern: [aspis_z4b_probe::probe::normalize_d] -/
 @[rust_fun "aspis_z4b_probe::probe::normalize_d"]
 def aspis_z4b_probe.probe.normalize_d
@@ -39271,13 +39271,13 @@ def aspis_z4b_probe.probe.normalize_d
       (alloc.vec.Vec aspis_core.field.QM31) residual
 
 /-- [aspis_z4b_probe::probe::z9::RW]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 30:0-30:15
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 30:0-30:15
     Name pattern: [aspis_z4b_probe::probe::z9::RW] -/
 @[global_simps, irreducible, rust_const "aspis_z4b_probe::probe::z9::RW"]
 def aspis_z4b_probe.probe.z9.RW : Std.Usize := 1084#usize
 
 /-- [aspis_z4b_probe::probe::z9::r1::QUARTER]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 39:4-39:26
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 39:4-39:26
     Name pattern: [aspis_z4b_probe::probe::z9::r1::QUARTER]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -39285,7 +39285,7 @@ def aspis_z4b_probe.probe.z9.RW : Std.Usize := 1084#usize
 def aspis_z4b_probe.probe.z9.r1.QUARTER : aspis_core.field.M31 := 536870912#u32
 
 /-- [aspis_z4b_probe::probe::z9::r1::PERM]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 40:4-40:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 40:4-40:30
     Name pattern: [aspis_z4b_probe::probe::z9::r1::PERM]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_z4b_probe::probe::z9::r1::PERM"]
@@ -39293,7 +39293,7 @@ def aspis_z4b_probe.probe.z9.r1.PERM : Array Std.Usize 4#usize :=
   Array.make 4#usize [ 0#usize, 3#usize, 2#usize, 1#usize ]
 
 /-- [aspis_z4b_probe::probe::z9::r1::TAU]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 41:4-41:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 41:4-41:29
     Name pattern: [aspis_z4b_probe::probe::z9::r1::TAU]
     Visibility: public -/
 @[global_simps, irreducible, rust_const "aspis_z4b_probe::probe::z9::r1::TAU"]
@@ -39301,7 +39301,7 @@ def aspis_z4b_probe.probe.z9.r1.TAU : Array Std.Usize 5#usize :=
   Array.make 5#usize [ 3#usize, 4#usize, 2#usize, 0#usize, 1#usize ]
 
 /-- [aspis_z4b_probe::probe::z9::r1::row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 45:8-47:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 45:8-47:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::row]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::r1::row"]
@@ -39327,7 +39327,7 @@ def aspis_z4b_probe.probe.z9.r1.row_loop.body
     ok (cont (iter1, out1))
 
 /-- [aspis_z4b_probe::probe::z9::r1::row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 45:8-47:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 45:8-47:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::row]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::r1::row"]
@@ -39341,7 +39341,7 @@ def aspis_z4b_probe.probe.z9.r1.row_loop
     (iter, out)
 
 /-- [aspis_z4b_probe::probe::z9::r1::row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 43:4-43:33
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 43:4-43:33
     Name pattern: [aspis_z4b_probe::probe::z9::r1::row]
     Visibility: public -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::r1::row"]
@@ -39350,7 +39350,7 @@ def aspis_z4b_probe.probe.z9.r1.row (j : Std.Usize) : Result Std.Usize := do
     j 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::r1::powers]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 58:8-62:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 58:8-62:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::powers]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::r1::powers"]
@@ -39371,7 +39371,7 @@ def aspis_z4b_probe.probe.z9.r1.powers_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::r1::powers]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 58:8-62:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 58:8-62:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::powers]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::r1::powers"]
@@ -39387,7 +39387,7 @@ def aspis_z4b_probe.probe.z9.r1.powers_loop
     (out, p, i)
 
 /-- [aspis_z4b_probe::probe::z9::r1::powers]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 54:4-54:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 54:4-54:49
     Name pattern: [aspis_z4b_probe::probe::z9::r1::powers]
     Visibility: public -/
 @[rust_fun "aspis_z4b_probe::probe::z9::r1::powers"]
@@ -39400,7 +39400,7 @@ def aspis_z4b_probe.probe.z9.r1.powers
     aspis_core.field.wide_exact.WideExact.ONE 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::r1::double]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 76:4-76:28
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 76:4-76:28
     Name pattern: [aspis_z4b_probe::probe::z9::r1::double]
     Visibility: public -/
 @[rust_fun "aspis_z4b_probe::probe::z9::r1::double"]
@@ -39411,7 +39411,7 @@ def aspis_z4b_probe.probe.z9.r1.double
   aspis_core.field.QM31.sub q1 aspis_core.field.QM31.ONE
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::ood_factors]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 111:8-111:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 111:8-111:51
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::ood_factors] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::ood_factors"]
@@ -39442,7 +39442,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.ood_factors
       ])
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::point_factor]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 102:8-102:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 102:8-102:55
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::point_factor] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::point_factor"]
@@ -39466,7 +39466,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.point_factor
   ok (Array.make 4#usize [ q2, q3, q4, q5 ])
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::point_factors]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 107:8-107:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 107:8-107:51
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::point_factors] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::point_factors"]
@@ -39482,7 +39482,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.point_factors
   ok (Array.make 5#usize [ a, a1, a2, a3, a4 ])
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::new]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 90:8-90:60
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 90:8-90:60
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::new]
     Visibility: public -/
 @[rust_fun
@@ -39517,7 +39517,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.new
     }
 
 /-- [aspis_z4b_probe::probe::z9::r1::tensor_entry]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 280:8-283:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 280:8-283:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::tensor_entry] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::r1::tensor_entry"]
 def aspis_z4b_probe.probe.z9.r1.tensor_entry_loop.body
@@ -39541,7 +39541,7 @@ def aspis_z4b_probe.probe.z9.r1.tensor_entry_loop.body
   else ok (done v)
 
 /-- [aspis_z4b_probe::probe::z9::r1::tensor_entry]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 280:8-283:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 280:8-283:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::tensor_entry] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::r1::tensor_entry"]
 def aspis_z4b_probe.probe.z9.r1.tensor_entry_loop
@@ -39555,7 +39555,7 @@ def aspis_z4b_probe.probe.z9.r1.tensor_entry_loop
     (v, d)
 
 /-- [aspis_z4b_probe::probe::z9::r1::tensor_entry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 277:4-277:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 277:4-277:51
     Name pattern: [aspis_z4b_probe::probe::z9::r1::tensor_entry] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::r1::tensor_entry"]
 def aspis_z4b_probe.probe.z9.r1.tensor_entry
@@ -39566,7 +39566,7 @@ def aspis_z4b_probe.probe.z9.r1.tensor_entry
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::raw_flag]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 154:8-154:67
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 154:8-154:67
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::raw_flag] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::raw_flag"]
@@ -39598,7 +39598,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.raw_flag
     aspis_z4b_probe.probe.z9.r1.tensor_entry a j
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 147:12-150:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 147:12-150:13
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at"]
@@ -39621,7 +39621,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.materialized_at_loop.body
   else ok (done v)
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 147:12-150:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 147:12-150:13
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at"]
@@ -39639,7 +39639,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.materialized_at_loop
     (v, kind)
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 144:8-144:74
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 144:8-144:74
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialized_at"]
@@ -39653,7 +39653,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.materialized_at
     aspis_core.field.wide_exact.WideExact.ZERO 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 136:12-139:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 136:12-139:13
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp"]
@@ -39675,7 +39675,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.materialize_kp_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 136:12-139:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 136:12-139:13
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp"]
@@ -39692,7 +39692,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.materialize_kp_loop
     (out, j)
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 133:8-133:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 133:8-133:55
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_kp"]
@@ -39707,7 +39707,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.materialize_kp
   aspis_z4b_probe.probe.z9.r1.Weights.materialize_kp_loop self kp out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_inactive]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 129:8-129:62
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 129:8-129:62
     Name pattern: [aspis_z4b_probe::probe::z9::r1::{aspis_z4b_probe::probe::z9::r1::Weights}::materialize_inactive]
     Visibility: public -/
 @[rust_fun
@@ -39721,7 +39721,7 @@ def aspis_z4b_probe.probe.z9.r1.Weights.materialize_inactive
   aspis_z4b_probe.probe.z9.r1.Weights.materialize_kp self kp
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]: loop body 2:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 301:16-305:17
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 301:16-305:17
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39752,7 +39752,7 @@ def aspis_z4b_probe.probe.z9.r1.round_loop0_loop0_loop0.body
   else ok (done c)
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]: loop 2:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 301:16-305:17
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 301:16-305:17
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39769,7 +39769,7 @@ def aspis_z4b_probe.probe.z9.r1.round_loop0_loop0_loop0
     (c, t)
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 299:12-307:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 299:12-307:13
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39789,7 +39789,7 @@ def aspis_z4b_probe.probe.z9.r1.round_loop0_loop0.body
   else ok (done c)
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 299:12-307:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 299:12-307:13
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39806,7 +39806,7 @@ def aspis_z4b_probe.probe.z9.r1.round_loop0_loop0
     (c, s)
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 297:8-309:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 297:8-309:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39825,7 +39825,7 @@ def aspis_z4b_probe.probe.z9.r1.round_loop0.body
   else ok (done c)
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 297:8-309:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 297:8-309:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39841,7 +39841,7 @@ def aspis_z4b_probe.probe.z9.r1.round_loop0
     (c, d)
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]: loop body 3:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 311:8-314:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 311:8-314:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39862,7 +39862,7 @@ def aspis_z4b_probe.probe.z9.r1.round_loop1.body
   else ok (done c)
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]: loop 3:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 311:8-314:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 311:8-314:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39875,7 +39875,7 @@ def aspis_z4b_probe.probe.z9.r1.round_loop1
     (c, i)
 
 /-- [aspis_z4b_probe::probe::z9::r1::round]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 292:4-292:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 292:4-292:44
     Name pattern: [aspis_z4b_probe::probe::z9::r1::round]
     Visibility: public -/
 @[rust_fun "aspis_z4b_probe::probe::z9::r1::round"]
@@ -39894,7 +39894,7 @@ def aspis_z4b_probe.probe.z9.r1.round
   aspis_z4b_probe.probe.z9.r1.round_loop1 c1 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::r1::fold]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 323:8-331:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 323:8-331:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::fold]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::r1::fold"]
@@ -39949,7 +39949,7 @@ def aspis_z4b_probe.probe.z9.r1.fold_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::r1::fold]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 323:8-331:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 323:8-331:9
     Name pattern: [aspis_z4b_probe::probe::z9::r1::fold]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::r1::fold"]
@@ -39965,7 +39965,7 @@ def aspis_z4b_probe.probe.z9.r1.fold_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::r1::fold]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 318:4-318:56
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 318:4-318:56
     Name pattern: [aspis_z4b_probe::probe::z9::r1::fold]
     Visibility: public -/
 @[rust_fun "aspis_z4b_probe::probe::z9::r1::fold"]
@@ -39981,7 +39981,7 @@ def aspis_z4b_probe.probe.z9.r1.fold
   aspis_z4b_probe.probe.z9.r1.fold_loop q alpha dual n out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 372:8-375:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 372:8-375:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level"]
@@ -40006,7 +40006,7 @@ def aspis_z4b_probe.probe.z9.Geo.next_level_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 372:8-375:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 372:8-375:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level"]
@@ -40021,7 +40021,7 @@ def aspis_z4b_probe.probe.z9.Geo.next_level_loop
     (out, j)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 368:4-368:43
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 368:4-368:43
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::next_level"]
@@ -40035,7 +40035,7 @@ def aspis_z4b_probe.probe.z9.Geo.next_level
   aspis_z4b_probe.probe.z9.Geo.next_level_loop prev n out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 361:8-365:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 361:8-365:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level"]
@@ -40061,7 +40061,7 @@ def aspis_z4b_probe.probe.z9.Geo.first_level_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 361:8-365:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 361:8-365:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level"]
@@ -40075,7 +40075,7 @@ def aspis_z4b_probe.probe.z9.Geo.first_level_loop
     (out, u)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 358:4-358:40
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 358:4-358:40
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::first_level"]
@@ -40085,7 +40085,7 @@ def aspis_z4b_probe.probe.z9.Geo.first_level
   aspis_z4b_probe.probe.z9.Geo.first_level_loop n out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 351:8-355:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 351:8-355:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new"]
@@ -40108,7 +40108,7 @@ def aspis_z4b_probe.probe.z9.Geo.new_loop.body
   else ok (done levels)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 351:8-355:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 351:8-355:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new"]
@@ -40123,7 +40123,7 @@ def aspis_z4b_probe.probe.z9.Geo.new_loop
     (levels, depth)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 346:4-346:20
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 346:4-346:20
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Geo}::new"]
@@ -40138,7 +40138,7 @@ def aspis_z4b_probe.probe.z9.Geo.new
   ok { levels := levels2 }
 
 /-- [aspis_z4b_probe::probe::z9::unflat]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 502:4-506:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 502:4-506:5
     Name pattern: [aspis_z4b_probe::probe::z9::unflat] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::unflat"]
 def aspis_z4b_probe.probe.z9.unflat_loop.body
@@ -40167,7 +40167,7 @@ def aspis_z4b_probe.probe.z9.unflat_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::unflat]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 502:4-506:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 502:4-506:5
     Name pattern: [aspis_z4b_probe::probe::z9::unflat] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::unflat"]
 def aspis_z4b_probe.probe.z9.unflat_loop
@@ -40180,7 +40180,7 @@ def aspis_z4b_probe.probe.z9.unflat_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::unflat]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 497:0-497:33
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 497:0-497:33
     Name pattern: [aspis_z4b_probe::probe::z9::unflat] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::unflat"]
 def aspis_z4b_probe.probe.z9.unflat
@@ -40194,7 +40194,7 @@ def aspis_z4b_probe.probe.z9.unflat
   aspis_z4b_probe.probe.z9.unflat_loop v out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::wq]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 607:0-607:19
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 607:0-607:19
     Name pattern: [aspis_z4b_probe::probe::z9::wq] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::wq"]
 def aspis_z4b_probe.probe.z9.wq
@@ -40204,7 +40204,7 @@ def aspis_z4b_probe.probe.z9.wq
   aspis_core.field.wide_exact.WideExact.from_qm31 x
 
 /-- [aspis_z4b_probe::probe::z9::wlimbs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 610:0-610:27
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 610:0-610:27
     Name pattern: [aspis_z4b_probe::probe::z9::wlimbs] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::wlimbs"]
 def aspis_z4b_probe.probe.z9.wlimbs
@@ -40223,7 +40223,7 @@ def aspis_z4b_probe.probe.z9.wlimbs
   ok (Array.make 8#usize [ i, i1, i2, i3, i4, i5, i6, i7 ])
 
 /-- [aspis_z4b_probe::probe::z9::push_wlimbs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 632:0-632:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 632:0-632:51
     Name pattern: [aspis_z4b_probe::probe::z9::push_wlimbs] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::push_wlimbs"]
 def aspis_z4b_probe.probe.z9.push_wlimbs
@@ -40250,7 +40250,7 @@ def aspis_z4b_probe.probe.z9.push_wlimbs
   alloc.vec.Vec.push out7 m7
 
 /-- [aspis_z4b_probe::probe::z9::wflat]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 622:4-625:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 622:4-625:5
     Name pattern: [aspis_z4b_probe::probe::z9::wflat] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::wflat"]
 def aspis_z4b_probe.probe.z9.wflat_loop.body
@@ -40269,7 +40269,7 @@ def aspis_z4b_probe.probe.z9.wflat_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::wflat]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 622:4-625:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 622:4-625:5
     Name pattern: [aspis_z4b_probe::probe::z9::wflat] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::wflat"]
 def aspis_z4b_probe.probe.z9.wflat_loop
@@ -40282,7 +40282,7 @@ def aspis_z4b_probe.probe.z9.wflat_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::wflat]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 618:0-618:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 618:0-618:29
     Name pattern: [aspis_z4b_probe::probe::z9::wflat] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::wflat"]
 def aspis_z4b_probe.probe.z9.wflat
@@ -40295,7 +40295,7 @@ def aspis_z4b_probe.probe.z9.wflat
   aspis_z4b_probe.probe.z9.wflat_loop v out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::wunit]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 644:0-644:23
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 644:0-644:23
     Name pattern: [aspis_z4b_probe::probe::z9::wunit] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::wunit"]
 def aspis_z4b_probe.probe.z9.wunit
@@ -40306,7 +40306,7 @@ def aspis_z4b_probe.probe.z9.wunit
   core.option.Option.unwrap o
 
 /-- [aspis_z4b_probe::probe::z9::scale]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 655:4-658:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 655:4-658:5
     Name pattern: [aspis_z4b_probe::probe::z9::scale] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::scale"]
 def aspis_z4b_probe.probe.z9.scale_loop.body
@@ -40326,7 +40326,7 @@ def aspis_z4b_probe.probe.z9.scale_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::scale]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 655:4-658:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 655:4-658:5
     Name pattern: [aspis_z4b_probe::probe::z9::scale] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::scale"]
 def aspis_z4b_probe.probe.z9.scale_loop
@@ -40339,7 +40339,7 @@ def aspis_z4b_probe.probe.z9.scale_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::scale]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 652:0-652:42
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 652:0-652:42
     Name pattern: [aspis_z4b_probe::probe::z9::scale] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::scale"]
 def aspis_z4b_probe.probe.z9.scale
@@ -40351,7 +40351,7 @@ def aspis_z4b_probe.probe.z9.scale
   aspis_z4b_probe.probe.z9.scale_loop v x out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::scaled_ws]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 665:4-668:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 665:4-668:5
     Name pattern: [aspis_z4b_probe::probe::z9::scaled_ws] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::scaled_ws"]
 def aspis_z4b_probe.probe.z9.scaled_ws_loop.body
@@ -40372,7 +40372,7 @@ def aspis_z4b_probe.probe.z9.scaled_ws_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::scaled_ws]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 665:4-668:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 665:4-668:5
     Name pattern: [aspis_z4b_probe::probe::z9::scaled_ws] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::scaled_ws"]
 def aspis_z4b_probe.probe.z9.scaled_ws_loop
@@ -40387,7 +40387,7 @@ def aspis_z4b_probe.probe.z9.scaled_ws_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::scaled_ws]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 662:0-662:39
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 662:0-662:39
     Name pattern: [aspis_z4b_probe::probe::z9::scaled_ws] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::scaled_ws"]
 def aspis_z4b_probe.probe.z9.scaled_ws
@@ -40401,7 +40401,7 @@ def aspis_z4b_probe.probe.z9.scaled_ws
   aspis_z4b_probe.probe.z9.scaled_ws_loop row g out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::sub_m31s]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 677:4-680:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 677:4-680:5
     Name pattern: [aspis_z4b_probe::probe::z9::sub_m31s] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::sub_m31s"]
 def aspis_z4b_probe.probe.z9.sub_m31s_loop.body
@@ -40421,7 +40421,7 @@ def aspis_z4b_probe.probe.z9.sub_m31s_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::sub_m31s]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 677:4-680:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 677:4-680:5
     Name pattern: [aspis_z4b_probe::probe::z9::sub_m31s] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::sub_m31s"]
 def aspis_z4b_probe.probe.z9.sub_m31s_loop
@@ -40435,7 +40435,7 @@ def aspis_z4b_probe.probe.z9.sub_m31s_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::sub_m31s]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 673:0-673:45
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 673:0-673:45
     Name pattern: [aspis_z4b_probe::probe::z9::sub_m31s] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::sub_m31s"]
 def aspis_z4b_probe.probe.z9.sub_m31s
@@ -40451,7 +40451,7 @@ def aspis_z4b_probe.probe.z9.sub_m31s
   aspis_z4b_probe.probe.z9.sub_m31s_loop a b n out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::sub_qm31s]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 687:4-690:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 687:4-690:5
     Name pattern: [aspis_z4b_probe::probe::z9::sub_qm31s] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::sub_qm31s"]
 def aspis_z4b_probe.probe.z9.sub_qm31s_loop.body
@@ -40471,7 +40471,7 @@ def aspis_z4b_probe.probe.z9.sub_qm31s_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::sub_qm31s]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 687:4-690:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 687:4-690:5
     Name pattern: [aspis_z4b_probe::probe::z9::sub_qm31s] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::sub_qm31s"]
 def aspis_z4b_probe.probe.z9.sub_qm31s_loop
@@ -40485,7 +40485,7 @@ def aspis_z4b_probe.probe.z9.sub_qm31s_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::sub_qm31s]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 683:0-683:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 683:0-683:49
     Name pattern: [aspis_z4b_probe::probe::z9::sub_qm31s] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::sub_qm31s"]
 def aspis_z4b_probe.probe.z9.sub_qm31s
@@ -40501,7 +40501,7 @@ def aspis_z4b_probe.probe.z9.sub_qm31s
   aspis_z4b_probe.probe.z9.sub_qm31s_loop a b n out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::sub_ws]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 697:4-700:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 697:4-700:5
     Name pattern: [aspis_z4b_probe::probe::z9::sub_ws] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::sub_ws"]
 def aspis_z4b_probe.probe.z9.sub_ws_loop.body
@@ -40522,7 +40522,7 @@ def aspis_z4b_probe.probe.z9.sub_ws_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::sub_ws]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 697:4-700:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 697:4-700:5
     Name pattern: [aspis_z4b_probe::probe::z9::sub_ws] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::sub_ws"]
 def aspis_z4b_probe.probe.z9.sub_ws_loop
@@ -40536,7 +40536,7 @@ def aspis_z4b_probe.probe.z9.sub_ws_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::sub_ws]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 693:0-693:37
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 693:0-693:37
     Name pattern: [aspis_z4b_probe::probe::z9::sub_ws] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::sub_ws"]
 def aspis_z4b_probe.probe.z9.sub_ws
@@ -40554,7 +40554,7 @@ def aspis_z4b_probe.probe.z9.sub_ws
   aspis_z4b_probe.probe.z9.sub_ws_loop a b n out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::d18_entry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 744:0-744:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 744:0-744:29
     Name pattern: [aspis_z4b_probe::probe::z9::d18_entry] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::d18_entry"]
 def aspis_z4b_probe.probe.z9.d18_entry (r : Std.Usize) : Result Std.U16 := do
@@ -40578,7 +40578,7 @@ def aspis_z4b_probe.probe.z9.d18_entry (r : Std.Usize) : Result Std.U16 := do
   ok (UScalar.cast .U16 i16)
 
 /-- [aspis_z4b_probe::probe::z9::d18_transport]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 738:4-741:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 738:4-741:5
     Name pattern: [aspis_z4b_probe::probe::z9::d18_transport] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::d18_transport"]
 def aspis_z4b_probe.probe.z9.d18_transport_loop.body
@@ -40595,7 +40595,7 @@ def aspis_z4b_probe.probe.z9.d18_transport_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::d18_transport]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 738:4-741:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 738:4-741:5
     Name pattern: [aspis_z4b_probe::probe::z9::d18_transport] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::d18_transport"]
 def aspis_z4b_probe.probe.z9.d18_transport_loop
@@ -40608,7 +40608,7 @@ def aspis_z4b_probe.probe.z9.d18_transport_loop
     (out, r)
 
 /-- [aspis_z4b_probe::probe::z9::d18_transport]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 734:0-734:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 734:0-734:30
     Name pattern: [aspis_z4b_probe::probe::z9::d18_transport] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::d18_transport"]
 def aspis_z4b_probe.probe.z9.d18_transport
@@ -40617,7 +40617,7 @@ def aspis_z4b_probe.probe.z9.d18_transport
   aspis_z4b_probe.probe.z9.d18_transport_loop out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 763:8-770:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 763:8-770:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new"]
@@ -40644,7 +40644,7 @@ def aspis_z4b_probe.probe.z9.Lay.new_loop.body
   else ok (done fpos)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 763:8-770:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 763:8-770:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new"]
@@ -40657,7 +40657,7 @@ def aspis_z4b_probe.probe.z9.Lay.new_loop
     (fpos, i)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 759:4-759:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 759:4-759:32
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::new"]
@@ -40681,7 +40681,7 @@ def aspis_z4b_probe.probe.z9.Lay.new
   ok { fpos := fpos3, nf, nb, bw := i3, tw := i5 }
 
 /-- [aspis_z4b_probe::probe::z9::position_of]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 800:4-805:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 800:4-805:5
     Name pattern: [aspis_z4b_probe::probe::z9::position_of] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::position_of"]
 def aspis_z4b_probe.probe.z9.position_of_loop.body
@@ -40705,7 +40705,7 @@ def aspis_z4b_probe.probe.z9.position_of_loop.body
   else ok (done found)
 
 /-- [aspis_z4b_probe::probe::z9::position_of]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 800:4-805:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 800:4-805:5
     Name pattern: [aspis_z4b_probe::probe::z9::position_of] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::position_of"]
 def aspis_z4b_probe.probe.z9.position_of_loop
@@ -40719,7 +40719,7 @@ def aspis_z4b_probe.probe.z9.position_of_loop
     (found, i)
 
 /-- [aspis_z4b_probe::probe::z9::position_of]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 796:0-796:46
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 796:0-796:46
     Name pattern: [aspis_z4b_probe::probe::z9::position_of] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::position_of"]
 def aspis_z4b_probe.probe.z9.position_of
@@ -40730,7 +40730,7 @@ def aspis_z4b_probe.probe.z9.position_of
   ok found
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::fw]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 777:4-777:37
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 777:4-777:37
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::fw] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::fw"]
 def aspis_z4b_probe.probe.z9.Lay.fw
@@ -40742,7 +40742,7 @@ def aspis_z4b_probe.probe.z9.Lay.fw
   ok (Std.Usize.wrapping_add 15#usize i)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::fin]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 782:4-782:36
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 782:4-782:36
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::fin] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lay}::fin"]
@@ -40754,7 +40754,7 @@ def aspis_z4b_probe.probe.z9.Lay.fin
   ok (Std.Usize.wrapping_add i e)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Ctx}::batched]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 821:4-821:60
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 821:4-821:60
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Ctx}::batched] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Ctx}::batched"]
@@ -40774,7 +40774,7 @@ def aspis_z4b_probe.probe.z9.Ctx.batched
   aspis_z4b_probe.probe.z9.scaled_ws s we1
 
 /-- [aspis_z4b_probe::probe::z9::unit_eval_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 893:0-893:81
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 893:0-893:81
     Name pattern: [aspis_z4b_probe::probe::z9::unit_eval_step] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::unit_eval_step"]
 def aspis_z4b_probe.probe.z9.unit_eval_step
@@ -40796,7 +40796,7 @@ def aspis_z4b_probe.probe.z9.unit_eval_step
   else ok v
 
 /-- [aspis_z4b_probe::probe::z9::unit_eval_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 887:4-890:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 887:4-890:5
     Name pattern: [aspis_z4b_probe::probe::z9::unit_eval_on] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::unit_eval_on"]
 def aspis_z4b_probe.probe.z9.unit_eval_on_loop.body
@@ -40812,7 +40812,7 @@ def aspis_z4b_probe.probe.z9.unit_eval_on_loop.body
   else ok (done v)
 
 /-- [aspis_z4b_probe::probe::z9::unit_eval_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 887:4-890:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 887:4-890:5
     Name pattern: [aspis_z4b_probe::probe::z9::unit_eval_on] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::unit_eval_on"]
 def aspis_z4b_probe.probe.z9.unit_eval_on_loop
@@ -40826,7 +40826,7 @@ def aspis_z4b_probe.probe.z9.unit_eval_on_loop
     (v, b)
 
 /-- [aspis_z4b_probe::probe::z9::unit_eval_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 883:0-883:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 883:0-883:63
     Name pattern: [aspis_z4b_probe::probe::z9::unit_eval_on] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::unit_eval_on"]
 def aspis_z4b_probe.probe.z9.unit_eval_on
@@ -40838,7 +40838,7 @@ def aspis_z4b_probe.probe.z9.unit_eval_on
     aspis_core.field.M31.ONE 0#u32
 
 /-- [aspis_z4b_probe::probe::z9::folded_word_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 875:0-875:83
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 875:0-875:83
     Name pattern: [aspis_z4b_probe::probe::z9::folded_word_step] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::folded_word_step"]
 def aspis_z4b_probe.probe.z9.folded_word_step
@@ -40860,7 +40860,7 @@ def aspis_z4b_probe.probe.z9.folded_word_step
   else ok acc
 
 /-- [aspis_z4b_probe::probe::z9::folded_word_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 868:4-871:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 868:4-871:5
     Name pattern: [aspis_z4b_probe::probe::z9::folded_word_on] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::folded_word_on"]
 def aspis_z4b_probe.probe.z9.folded_word_on_loop.body
@@ -40878,7 +40878,7 @@ def aspis_z4b_probe.probe.z9.folded_word_on_loop.body
   else ok (done acc)
 
 /-- [aspis_z4b_probe::probe::z9::folded_word_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 868:4-871:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 868:4-871:5
     Name pattern: [aspis_z4b_probe::probe::z9::folded_word_on] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::folded_word_on"]
 def aspis_z4b_probe.probe.z9.folded_word_on_loop
@@ -40893,7 +40893,7 @@ def aspis_z4b_probe.probe.z9.folded_word_on_loop
     (acc, d)
 
 /-- [aspis_z4b_probe::probe::z9::folded_word_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 865:0-865:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 865:0-865:63
     Name pattern: [aspis_z4b_probe::probe::z9::folded_word_on] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::folded_word_on"]
 def aspis_z4b_probe.probe.z9.folded_word_on
@@ -40905,7 +40905,7 @@ def aspis_z4b_probe.probe.z9.folded_word_on
     aspis_core.field.wide_exact.WideExact.ZERO 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::folded_word]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 862:0-862:50
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 862:0-862:50
     Name pattern: [aspis_z4b_probe::probe::z9::folded_word] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::folded_word"]
 def aspis_z4b_probe.probe.z9.folded_word
@@ -40917,7 +40917,7 @@ def aspis_z4b_probe.probe.z9.folded_word
   aspis_z4b_probe.probe.z9.folded_word_on s q1 i
 
 /-- [aspis_z4b_probe::probe::z9::put_folded_words]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 856:4-859:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 856:4-859:5
     Name pattern: [aspis_z4b_probe::probe::z9::put_folded_words] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::put_folded_words"]
 def aspis_z4b_probe.probe.z9.put_folded_words_loop.body
@@ -40942,7 +40942,7 @@ def aspis_z4b_probe.probe.z9.put_folded_words_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::put_folded_words]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 856:4-859:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 856:4-859:5
     Name pattern: [aspis_z4b_probe::probe::z9::put_folded_words] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::put_folded_words"]
 def aspis_z4b_probe.probe.z9.put_folded_words_loop
@@ -40958,7 +40958,7 @@ def aspis_z4b_probe.probe.z9.put_folded_words_loop
     (out, n)
 
 /-- [aspis_z4b_probe::probe::z9::put_folded_words]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 854:0-854:83
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 854:0-854:83
     Name pattern: [aspis_z4b_probe::probe::z9::put_folded_words] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::put_folded_words"]
 def aspis_z4b_probe.probe.z9.put_folded_words
@@ -40970,7 +40970,7 @@ def aspis_z4b_probe.probe.z9.put_folded_words
   aspis_z4b_probe.probe.z9.put_folded_words_loop out geo q1 fpos 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::put_ws]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 847:4-850:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 847:4-850:5
     Name pattern: [aspis_z4b_probe::probe::z9::put_ws] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::put_ws"]
 def aspis_z4b_probe.probe.z9.put_ws_loop.body
@@ -40993,7 +40993,7 @@ def aspis_z4b_probe.probe.z9.put_ws_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::put_ws]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 847:4-850:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 847:4-850:5
     Name pattern: [aspis_z4b_probe::probe::z9::put_ws] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::put_ws"]
 def aspis_z4b_probe.probe.z9.put_ws_loop
@@ -41008,7 +41008,7 @@ def aspis_z4b_probe.probe.z9.put_ws_loop
     (out, t)
 
 /-- [aspis_z4b_probe::probe::z9::put_ws]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 845:0-845:69
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 845:0-845:69
     Name pattern: [aspis_z4b_probe::probe::z9::put_ws] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::put_ws"]
 def aspis_z4b_probe.probe.z9.put_ws
@@ -41019,7 +41019,7 @@ def aspis_z4b_probe.probe.z9.put_ws
   aspis_z4b_probe.probe.z9.put_ws_loop out off src n 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::unit_functional]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 831:0-831:93
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 831:0-831:93
     Name pattern: [aspis_z4b_probe::probe::z9::unit_functional] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::unit_functional"]
 def aspis_z4b_probe.probe.z9.unit_functional
@@ -41075,7 +41075,7 @@ def aspis_z4b_probe.probe.z9.unit_functional
   aspis_z4b_probe.probe.z9.put_ws out4 i1 s8 64#usize
 
 /-- [aspis_z4b_probe::probe::z9::unit_functionals_with]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 911:4-914:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 911:4-914:5
     Name pattern: [aspis_z4b_probe::probe::z9::unit_functionals_with] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::unit_functionals_with"]
 def aspis_z4b_probe.probe.z9.unit_functionals_with_loop.body
@@ -41098,7 +41098,7 @@ def aspis_z4b_probe.probe.z9.unit_functionals_with_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::unit_functionals_with]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 911:4-914:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 911:4-914:5
     Name pattern: [aspis_z4b_probe::probe::z9::unit_functionals_with] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::unit_functionals_with"]
 def aspis_z4b_probe.probe.z9.unit_functionals_with_loop
@@ -41116,7 +41116,7 @@ def aspis_z4b_probe.probe.z9.unit_functionals_with_loop
     (out, k)
 
 /-- [aspis_z4b_probe::probe::z9::unit_functionals_with]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 908:0-908:94
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 908:0-908:94
     Name pattern: [aspis_z4b_probe::probe::z9::unit_functionals_with] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::unit_functionals_with"]
 def aspis_z4b_probe.probe.z9.unit_functionals_with
@@ -41134,7 +41134,7 @@ def aspis_z4b_probe.probe.z9.unit_functionals_with
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::unit_functionals]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 903:0-903:79
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 903:0-903:79
     Name pattern: [aspis_z4b_probe::probe::z9::unit_functionals] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::unit_functionals"]
 def aspis_z4b_probe.probe.z9.unit_functionals
@@ -41149,7 +41149,7 @@ def aspis_z4b_probe.probe.z9.unit_functionals
   aspis_z4b_probe.probe.z9.unit_functionals_with geo w s op lay
 
 /-- [aspis_z4b_probe::probe::z9::add_coeff_limbs]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1034:4-1037:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1034:4-1037:5
     Name pattern: [aspis_z4b_probe::probe::z9::add_coeff_limbs] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::add_coeff_limbs"]
 def aspis_z4b_probe.probe.z9.add_coeff_limbs_loop.body
@@ -41181,7 +41181,7 @@ def aspis_z4b_probe.probe.z9.add_coeff_limbs_loop.body
   else ok (done v)
 
 /-- [aspis_z4b_probe::probe::z9::add_coeff_limbs]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1034:4-1037:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1034:4-1037:5
     Name pattern: [aspis_z4b_probe::probe::z9::add_coeff_limbs] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::add_coeff_limbs"]
 def aspis_z4b_probe.probe.z9.add_coeff_limbs_loop
@@ -41195,7 +41195,7 @@ def aspis_z4b_probe.probe.z9.add_coeff_limbs_loop
     (v, m)
 
 /-- [aspis_z4b_probe::probe::z9::add_coeff_limbs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1032:0-1032:73
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1032:0-1032:73
     Name pattern: [aspis_z4b_probe::probe::z9::add_coeff_limbs] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::add_coeff_limbs"]
 def aspis_z4b_probe.probe.z9.add_coeff_limbs
@@ -41206,7 +41206,7 @@ def aspis_z4b_probe.probe.z9.add_coeff_limbs
   aspis_z4b_probe.probe.z9.add_coeff_limbs_loop v i c k 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::limb_functional_k]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1026:4-1029:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1026:4-1029:5
     Name pattern: [aspis_z4b_probe::probe::z9::limb_functional_k] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::limb_functional_k"]
 def aspis_z4b_probe.probe.z9.limb_functional_k_loop.body
@@ -41225,7 +41225,7 @@ def aspis_z4b_probe.probe.z9.limb_functional_k_loop.body
   else ok (done v)
 
 /-- [aspis_z4b_probe::probe::z9::limb_functional_k]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1026:4-1029:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1026:4-1029:5
     Name pattern: [aspis_z4b_probe::probe::z9::limb_functional_k] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::limb_functional_k"]
 def aspis_z4b_probe.probe.z9.limb_functional_k_loop
@@ -41239,7 +41239,7 @@ def aspis_z4b_probe.probe.z9.limb_functional_k_loop
     (v, j)
 
 /-- [aspis_z4b_probe::probe::z9::limb_functional_k]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1023:0-1023:72
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1023:0-1023:72
     Name pattern: [aspis_z4b_probe::probe::z9::limb_functional_k] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::limb_functional_k"]
 def aspis_z4b_probe.probe.z9.limb_functional_k
@@ -41253,7 +41253,7 @@ def aspis_z4b_probe.probe.z9.limb_functional_k
   aspis_z4b_probe.probe.z9.limb_functional_k_loop cs k v 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::limb_functionals_of]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1015:4-1018:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1015:4-1018:5
     Name pattern: [aspis_z4b_probe::probe::z9::limb_functionals_of] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::limb_functionals_of"]
 def aspis_z4b_probe.probe.z9.limb_functionals_of_loop.body
@@ -41272,7 +41272,7 @@ def aspis_z4b_probe.probe.z9.limb_functionals_of_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::limb_functionals_of]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1015:4-1018:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1015:4-1018:5
     Name pattern: [aspis_z4b_probe::probe::z9::limb_functionals_of] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::limb_functionals_of"]
 def aspis_z4b_probe.probe.z9.limb_functionals_of_loop
@@ -41287,7 +41287,7 @@ def aspis_z4b_probe.probe.z9.limb_functionals_of_loop
     (out, k)
 
 /-- [aspis_z4b_probe::probe::z9::limb_functionals_of]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1012:0-1012:69
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1012:0-1012:69
     Name pattern: [aspis_z4b_probe::probe::z9::limb_functionals_of] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::limb_functionals_of"]
 def aspis_z4b_probe.probe.z9.limb_functionals_of
@@ -41300,19 +41300,19 @@ def aspis_z4b_probe.probe.z9.limb_functionals_of
   aspis_z4b_probe.probe.z9.limb_functionals_of_loop cs bw out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::LANES]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1247:0-1247:18
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1247:0-1247:18
     Name pattern: [aspis_z4b_probe::probe::z9::LANES] -/
 @[global_simps, irreducible, rust_const "aspis_z4b_probe::probe::z9::LANES"]
 def aspis_z4b_probe.probe.z9.LANES : Std.Usize := 12#usize
 
 /-- [aspis_z4b_probe::probe::z9::DW]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1248:0-1248:15
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1248:0-1248:15
     Name pattern: [aspis_z4b_probe::probe::z9::DW] -/
 @[global_simps, irreducible, rust_const "aspis_z4b_probe::probe::z9::DW"]
 def aspis_z4b_probe.probe.z9.DW : Std.Usize := 376#usize
 
 /-- [aspis_z4b_probe::probe::z9::phys]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1256:0-1256:27
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1256:0-1256:27
     Name pattern: [aspis_z4b_probe::probe::z9::phys] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::phys"]
 def aspis_z4b_probe.probe.z9.phys (li : Std.Usize) : Result Std.Usize := do
@@ -41328,7 +41328,7 @@ def aspis_z4b_probe.probe.z9.phys (li : Std.Usize) : Result Std.Usize := do
        | _ => ok 28#usize
 
 /-- [aspis_z4b_probe::probe::z9::per_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1263:0-1263:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1263:0-1263:30
     Name pattern: [aspis_z4b_probe::probe::z9::per_row] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::per_row"]
 def aspis_z4b_probe.probe.z9.per_row (li : Std.Usize) : Result Std.Usize := do
@@ -41337,7 +41337,7 @@ def aspis_z4b_probe.probe.z9.per_row (li : Std.Usize) : Result Std.Usize := do
   else ok 4#usize
 
 /-- [aspis_z4b_probe::probe::z9::own_width]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1266:0-1266:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1266:0-1266:32
     Name pattern: [aspis_z4b_probe::probe::z9::own_width] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::own_width"]
 def aspis_z4b_probe.probe.z9.own_width
@@ -41347,7 +41347,7 @@ def aspis_z4b_probe.probe.z9.own_width
   else ok aspis_z4b_probe.probe.z9.DW
 
 /-- [aspis_z4b_probe::probe::z9::d_own]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1269:0-1269:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1269:0-1269:49
     Name pattern: [aspis_z4b_probe::probe::z9::d_own] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::d_own"]
 def aspis_z4b_probe.probe.z9.d_own
@@ -41366,7 +41366,7 @@ def aspis_z4b_probe.probe.z9.d_own
   aspis_z4b_probe.probe.flatten s1
 
 /-- [aspis_z4b_probe::probe::z9::lane_rows]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1287:4-1290:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1287:4-1290:5
     Name pattern: [aspis_z4b_probe::probe::z9::lane_rows] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::lane_rows"]
 def aspis_z4b_probe.probe.z9.lane_rows_loop.body
@@ -41392,7 +41392,7 @@ def aspis_z4b_probe.probe.z9.lane_rows_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::lane_rows]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1287:4-1290:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1287:4-1290:5
     Name pattern: [aspis_z4b_probe::probe::z9::lane_rows] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::lane_rows"]
 def aspis_z4b_probe.probe.z9.lane_rows_loop
@@ -41407,7 +41407,7 @@ def aspis_z4b_probe.probe.z9.lane_rows_loop
     (out, r)
 
 /-- [aspis_z4b_probe::probe::z9::lane_rows]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1284:0-1284:72
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1284:0-1284:72
     Name pattern: [aspis_z4b_probe::probe::z9::lane_rows] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::lane_rows"]
 def aspis_z4b_probe.probe.z9.lane_rows
@@ -41421,7 +41421,7 @@ def aspis_z4b_probe.probe.z9.lane_rows
   aspis_z4b_probe.probe.z9.lane_rows_loop a li tr out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::all_lane_rows]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1277:4-1280:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1277:4-1280:5
     Name pattern: [aspis_z4b_probe::probe::z9::all_lane_rows] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::all_lane_rows"]
 def aspis_z4b_probe.probe.z9.all_lane_rows_loop.body
@@ -41441,7 +41441,7 @@ def aspis_z4b_probe.probe.z9.all_lane_rows_loop.body
   else ok (done rr)
 
 /-- [aspis_z4b_probe::probe::z9::all_lane_rows]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1277:4-1280:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1277:4-1280:5
     Name pattern: [aspis_z4b_probe::probe::z9::all_lane_rows] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::all_lane_rows"]
 def aspis_z4b_probe.probe.z9.all_lane_rows_loop
@@ -41456,7 +41456,7 @@ def aspis_z4b_probe.probe.z9.all_lane_rows_loop
     (rr, li)
 
 /-- [aspis_z4b_probe::probe::z9::all_lane_rows]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1274:0-1274:70
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1274:0-1274:70
     Name pattern: [aspis_z4b_probe::probe::z9::all_lane_rows] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::all_lane_rows"]
 def aspis_z4b_probe.probe.z9.all_lane_rows
@@ -41469,7 +41469,7 @@ def aspis_z4b_probe.probe.z9.all_lane_rows
   aspis_z4b_probe.probe.z9.all_lane_rows_loop a tr rr 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::raw]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1336:4-1336:65
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1336:4-1336:65
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::raw] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::raw"]
@@ -41520,7 +41520,7 @@ def aspis_z4b_probe.probe.z9.Lanes.raw
     ok (v, v1, v4)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1330:8-1333:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1330:8-1333:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane"]
@@ -41547,7 +41547,7 @@ def aspis_z4b_probe.probe.z9.Lanes.zero_lane_loop.body
   else ok (done zk)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1330:8-1333:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1330:8-1333:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane"]
@@ -41567,7 +41567,7 @@ def aspis_z4b_probe.probe.z9.Lanes.zero_lane_loop
     (zk, k)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1327:4-1327:56
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1327:4-1327:56
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_lane"]
@@ -41584,7 +41584,7 @@ def aspis_z4b_probe.probe.z9.Lanes.zero_lane
     aspis_core.field.QM31))) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1321:8-1324:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1321:8-1324:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources"]
@@ -41610,7 +41610,7 @@ def aspis_z4b_probe.probe.z9.Lanes.zero_sources_loop.body
   else ok (done zero)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1321:8-1324:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1321:8-1324:9
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources"]
@@ -41629,7 +41629,7 @@ def aspis_z4b_probe.probe.z9.Lanes.zero_sources_loop
     (zero, li)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1318:4-1318:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1318:4-1318:53
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::zero_sources"]
@@ -41647,7 +41647,7 @@ def aspis_z4b_probe.probe.z9.Lanes.zero_sources
   aspis_z4b_probe.probe.z9.Lanes.zero_sources_loop self cx zero 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::new_with]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1311:4-1311:48
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1311:4-1311:48
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::new_with] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::new_with"]
@@ -41675,7 +41675,7 @@ def aspis_z4b_probe.probe.z9.Lanes.new_with
   ok { rr, zero := v }
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::count]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1344:4-1344:39
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1344:4-1344:39
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::count] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::count"]
@@ -41688,7 +41688,7 @@ def aspis_z4b_probe.probe.z9.Lanes.count
   ok (Std.Usize.wrapping_mul i i1)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::row_of]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1347:4-1347:59
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1347:4-1347:59
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::row_of] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::row_of"]
@@ -41703,7 +41703,7 @@ def aspis_z4b_probe.probe.z9.Lanes.row_of
   ok (i3, i4)
 
 /-- [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::bal]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9.rs', lines 1350:4-1350:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1350:4-1350:55
     Name pattern: [aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::bal] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::{aspis_z4b_probe::probe::z9::Lanes}::bal"]
@@ -41744,7 +41744,7 @@ def aspis_z4b_probe.probe.z9.Lanes.bal
   else ok s
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rev]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 19:4-22:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 19:4-22:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rev] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::rev"]
 def aspis_z4b_probe.probe.z9.z9b.rev_loop.body
@@ -41764,7 +41764,7 @@ def aspis_z4b_probe.probe.z9.z9b.rev_loop.body
   else ok (done acc)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rev]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 19:4-22:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 19:4-22:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rev] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::rev"]
 def aspis_z4b_probe.probe.z9.z9b.rev_loop
@@ -41777,7 +41777,7 @@ def aspis_z4b_probe.probe.z9.z9b.rev_loop
     (acc, b)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rev]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 14:0-14:37
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 14:0-14:37
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rev] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::rev"]
 def aspis_z4b_probe.probe.z9.z9b.rev
@@ -41785,7 +41785,7 @@ def aspis_z4b_probe.probe.z9.z9b.rev
   aspis_z4b_probe.probe.z9.z9b.rev_loop width x 0#usize 0#u32
 
 /-- [aspis_z4b_probe::probe::z9::z9b::gx]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 26:0-26:20
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 26:0-26:20
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::gx] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::gx"]
 def aspis_z4b_probe.probe.z9.z9b.gx
@@ -41795,7 +41795,7 @@ def aspis_z4b_probe.probe.z9.z9b.gx
   ok c1.a
 
 /-- [aspis_z4b_probe::probe::z9::z9b::x18]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 30:0-30:23
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 30:0-30:23
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::x18] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::x18"]
 def aspis_z4b_probe.probe.z9.z9b.x18
@@ -41807,7 +41807,7 @@ def aspis_z4b_probe.probe.z9.z9b.x18
   aspis_z4b_probe.probe.z9.z9b.gx i3
 
 /-- [aspis_z4b_probe::probe::z9::z9b::x16]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 34:0-34:23
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 34:0-34:23
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::x16] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::x16"]
 def aspis_z4b_probe.probe.z9.z9b.x16
@@ -41819,7 +41819,7 @@ def aspis_z4b_probe.probe.z9.z9b.x16
   aspis_z4b_probe.probe.z9.z9b.gx i3
 
 /-- [aspis_z4b_probe::probe::z9::z9b::t2]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 37:0-37:20
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 37:0-37:20
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::t2] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::t2"]
 def aspis_z4b_probe.probe.z9.z9b.t2
@@ -41829,7 +41829,7 @@ def aspis_z4b_probe.probe.z9.z9b.t2
   aspis_core.field.M31.sub m1 aspis_core.field.M31.ONE
 
 /-- [aspis_z4b_probe::probe::z9::z9b::nat_line]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 45:4-51:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 45:4-51:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::nat_line] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::nat_line"]
 def aspis_z4b_probe.probe.z9.z9b.nat_line_loop.body
@@ -41849,7 +41849,7 @@ def aspis_z4b_probe.probe.z9.z9b.nat_line_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::nat_line]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 45:4-51:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 45:4-51:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::nat_line] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::nat_line"]
 def aspis_z4b_probe.probe.z9.z9b.nat_line_loop
@@ -41862,7 +41862,7 @@ def aspis_z4b_probe.probe.z9.z9b.nat_line_loop
     (out, t, j)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::nat_line]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 41:0-41:36
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 41:0-41:36
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::nat_line] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::nat_line"]
 def aspis_z4b_probe.probe.z9.z9b.nat_line
@@ -41872,7 +41872,7 @@ def aspis_z4b_probe.probe.z9.z9b.nat_line
   aspis_z4b_probe.probe.z9.z9b.nat_line_loop aspis_core.field.M31.ONE x j
 
 /-- [aspis_z4b_probe::probe::z9::z9b::wm]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 54:0-54:18
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 54:0-54:18
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::wm] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::wm"]
 def aspis_z4b_probe.probe.z9.z9b.wm
@@ -41883,7 +41883,7 @@ def aspis_z4b_probe.probe.z9.z9b.wm
     x
 
 /-- [aspis_z4b_probe::probe::z9::z9b::pair_fold]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 58:0-58:43
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 58:0-58:43
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::pair_fold] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::pair_fold"]
 def aspis_z4b_probe.probe.z9.z9b.pair_fold
@@ -41905,7 +41905,7 @@ def aspis_z4b_probe.probe.z9.z9b.pair_fold
   aspis_core.field.wide_exact.WideExact.add we1 we4
 
 /-- [aspis_z4b_probe::probe::z9::z9b::line_fold_value]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 62:0-62:57
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 62:0-62:57
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::line_fold_value] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::line_fold_value"]
 def aspis_z4b_probe.probe.z9.z9b.line_fold_value
@@ -41927,7 +41927,7 @@ def aspis_z4b_probe.probe.z9.z9b.line_fold_value
   aspis_z4b_probe.probe.z9.z9b.pair_fold we we1 we5 we9
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rp_dual_sum]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 83:4-86:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 83:4-86:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rp_dual_sum] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::rp_dual_sum"]
 def aspis_z4b_probe.probe.z9.z9b.rp_dual_sum_loop.body
@@ -41953,7 +41953,7 @@ def aspis_z4b_probe.probe.z9.z9b.rp_dual_sum_loop.body
   else ok (done s)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rp_dual_sum]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 83:4-86:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 83:4-86:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rp_dual_sum] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::rp_dual_sum"]
 def aspis_z4b_probe.probe.z9.z9b.rp_dual_sum_loop
@@ -41968,7 +41968,7 @@ def aspis_z4b_probe.probe.z9.z9b.rp_dual_sum_loop
     (s, t)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rp_dual_sum]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 80:0-80:48
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 80:0-80:48
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rp_dual_sum] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::rp_dual_sum"]
 def aspis_z4b_probe.probe.z9.z9b.rp_dual_sum
@@ -41980,7 +41980,7 @@ def aspis_z4b_probe.probe.z9.z9b.rp_dual_sum
     aspis_core.field.wide_exact.WideExact.ZERO 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 74:4-77:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 74:4-77:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q"]
 def aspis_z4b_probe.probe.z9.z9b.rp_dual_fold_q_loop.body
@@ -42001,7 +42001,7 @@ def aspis_z4b_probe.probe.z9.z9b.rp_dual_fold_q_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 74:4-77:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 74:4-77:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q"]
 def aspis_z4b_probe.probe.z9.z9b.rp_dual_fold_q_loop
@@ -42017,7 +42017,7 @@ def aspis_z4b_probe.probe.z9.z9b.rp_dual_fold_q_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 70:0-70:58
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 70:0-70:58
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::rp_dual_fold_q"]
 def aspis_z4b_probe.probe.z9.z9b.rp_dual_fold_q
@@ -42034,7 +42034,7 @@ def aspis_z4b_probe.probe.z9.z9b.rp_dual_fold_q
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::rp_dual_fold]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 66:0-66:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 66:0-66:44
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::rp_dual_fold] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::rp_dual_fold"]
 def aspis_z4b_probe.probe.z9.z9b.rp_dual_fold
@@ -42049,7 +42049,7 @@ def aspis_z4b_probe.probe.z9.z9b.rp_dual_fold
   aspis_z4b_probe.probe.z9.z9b.rp_dual_fold_q alpha w we
 
 /-- [aspis_z4b_probe::probe::z9::z9b::line_inverse]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 90:0-90:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 90:0-90:51
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::line_inverse] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::line_inverse"]
 def aspis_z4b_probe.probe.z9.z9b.line_inverse
@@ -42098,7 +42098,7 @@ def aspis_z4b_probe.probe.z9.z9b.line_inverse
     ok (Array.make 3#usize [ we, we1, we2 ])
 
 /-- [aspis_z4b_probe::probe::z9::z9b::dot7]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 143:4-146:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 143:4-146:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::dot7] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::dot7"]
 def aspis_z4b_probe.probe.z9.z9b.dot7_loop.body
@@ -42119,7 +42119,7 @@ def aspis_z4b_probe.probe.z9.z9b.dot7_loop.body
   else ok (done s)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::dot7]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 143:4-146:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 143:4-146:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::dot7] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::dot7"]
 def aspis_z4b_probe.probe.z9.z9b.dot7_loop
@@ -42133,7 +42133,7 @@ def aspis_z4b_probe.probe.z9.z9b.dot7_loop
     (s, k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::dot7]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 140:0-140:39
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 140:0-140:39
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::dot7] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::dot7"]
 def aspis_z4b_probe.probe.z9.z9b.dot7
@@ -42145,7 +42145,7 @@ def aspis_z4b_probe.probe.z9.z9b.dot7
     aspis_core.field.wide_exact.WideExact.ZERO 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::weights_design_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 123:0-123:107
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 123:0-123:107
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::weights_design_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::weights_design_at"]
 def aspis_z4b_probe.probe.z9.z9b.weights_design_at
@@ -42186,7 +42186,7 @@ def aspis_z4b_probe.probe.z9.z9b.weights_design_at
     (Array.make 7#usize [ we, we1, we2, we3, we4, we5, we6 ])
 
 /-- [aspis_z4b_probe::probe::z9::z9b::weights_design_rows]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 117:4-120:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 117:4-120:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::weights_design_rows] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::weights_design_rows"]
@@ -42208,7 +42208,7 @@ def aspis_z4b_probe.probe.z9.z9b.weights_design_rows_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::weights_design_rows]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 117:4-120:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 117:4-120:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::weights_design_rows] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::weights_design_rows"]
 def aspis_z4b_probe.probe.z9.z9b.weights_design_rows_loop
@@ -42226,7 +42226,7 @@ def aspis_z4b_probe.probe.z9.z9b.weights_design_rows_loop
     (out, j)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::weights_design_rows]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 114:0-114:104
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 114:0-114:104
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::weights_design_rows] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::weights_design_rows"]
 def aspis_z4b_probe.probe.z9.z9b.weights_design_rows
@@ -42242,7 +42242,7 @@ def aspis_z4b_probe.probe.z9.z9b.weights_design_rows
   aspis_z4b_probe.probe.z9.z9b.weights_design_rows_loop a z rw kp out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::weights_design]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 103:0-103:75
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 103:0-103:75
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::weights_design] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::weights_design"]
 def aspis_z4b_probe.probe.z9.z9b.weights_design
@@ -42285,7 +42285,7 @@ def aspis_z4b_probe.probe.z9.z9b.weights_design
     (Array.make 3#usize [ a2, a4, a6 ]) kp
 
 /-- [aspis_z4b_probe::probe::z9::z9b::unit_coeff]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 150:0-150:42
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 150:0-150:42
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::unit_coeff] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::unit_coeff"]
 def aspis_z4b_probe.probe.z9.z9b.unit_coeff
@@ -42297,7 +42297,7 @@ def aspis_z4b_probe.probe.z9.z9b.unit_coeff
     aspis_core.field.wide_exact.WideExact.ONE)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::negw]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 172:0-172:18
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 172:0-172:18
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::negw] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::negw"]
 def aspis_z4b_probe.probe.z9.z9b.negw
@@ -42308,7 +42308,7 @@ def aspis_z4b_probe.probe.z9.z9b.negw
     aspis_core.field.wide_exact.WideExact.ZERO x
 
 /-- [aspis_z4b_probe::probe::z9::z9b::push_nat_line]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 188:4-191:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 188:4-191:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::push_nat_line] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::push_nat_line"]
 def aspis_z4b_probe.probe.z9.z9b.push_nat_line_loop.body
@@ -42331,7 +42331,7 @@ def aspis_z4b_probe.probe.z9.z9b.push_nat_line_loop.body
   else ok (done c)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::push_nat_line]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 188:4-191:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 188:4-191:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::push_nat_line] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::push_nat_line"]
 def aspis_z4b_probe.probe.z9.z9b.push_nat_line_loop
@@ -42346,7 +42346,7 @@ def aspis_z4b_probe.probe.z9.z9b.push_nat_line_loop
     (c, e)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::push_nat_line]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 186:0-186:61
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 186:0-186:61
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::push_nat_line] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::push_nat_line"]
 def aspis_z4b_probe.probe.z9.z9b.push_nat_line
@@ -42357,7 +42357,7 @@ def aspis_z4b_probe.probe.z9.z9b.push_nat_line
   aspis_z4b_probe.probe.z9.z9b.push_nat_line_loop c lay xv 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_line]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 175:0-175:79
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 175:0-175:79
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_line] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::design_line"]
 def aspis_z4b_probe.probe.z9.z9b.design_line
@@ -42419,7 +42419,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_line
   aspis_z4b_probe.probe.z9.z9b.push_nat_line c3 lay m
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_circ]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 262:4-265:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 262:4-265:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_circ] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_circ"]
 def aspis_z4b_probe.probe.z9.z9b.design_circ_loop.body
@@ -42442,7 +42442,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_circ_loop.body
   else ok (done circ)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_circ]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 262:4-265:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 262:4-265:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_circ] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_circ"]
 def aspis_z4b_probe.probe.z9.z9b.design_circ_loop
@@ -42458,7 +42458,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_circ_loop
     (circ, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_circ]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 259:0-259:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 259:0-259:63
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_circ] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::design_circ"]
 def aspis_z4b_probe.probe.z9.z9b.design_circ
@@ -42473,7 +42473,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_circ
   aspis_z4b_probe.probe.z9.z9b.design_circ_loop qs lay circ 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_lines_rd]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 246:4-249:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 246:4-249:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_lines_rd] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_lines_rd"]
 def aspis_z4b_probe.probe.z9.z9b.design_lines_rd_loop.body
@@ -42496,7 +42496,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_lines_rd_loop.body
   else ok (done per)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_lines_rd]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 246:4-249:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 246:4-249:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_lines_rd] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_lines_rd"]
 def aspis_z4b_probe.probe.z9.z9b.design_lines_rd_loop
@@ -42513,7 +42513,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_lines_rd_loop
     (per, pi)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_lines_rd]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 243:0-243:97
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 243:0-243:97
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_lines_rd] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::design_lines_rd"]
 def aspis_z4b_probe.probe.z9.z9b.design_lines_rd
@@ -42530,7 +42530,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_lines_rd
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_lines]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 252:0-252:88
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 252:0-252:88
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_lines] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::design_lines"]
 def aspis_z4b_probe.probe.z9.z9b.design_lines
@@ -42552,7 +42552,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_lines
   alloc.vec.Vec.push line2 v2
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_parents]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 235:4-238:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 235:4-238:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_parents] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_parents"]
 def aspis_z4b_probe.probe.z9.z9b.design_parents_loop.body
@@ -42571,7 +42571,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_parents_loop.body
   else ok (done parents)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_parents]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 235:4-238:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 235:4-238:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_parents] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_parents"]
 def aspis_z4b_probe.probe.z9.z9b.design_parents_loop
@@ -42584,7 +42584,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_parents_loop
     (parents, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_parents]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 232:0-232:45
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 232:0-232:45
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_parents] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::design_parents"]
 def aspis_z4b_probe.probe.z9.z9b.design_parents
@@ -42599,7 +42599,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_parents
   alloc.vec.Vec.dedup alloc.alloc.Global core.cmp.PartialEqUsize parents2
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_s1]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 221:4-224:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 221:4-224:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_s1] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_s1"]
 def aspis_z4b_probe.probe.z9.z9b.design_s1_loop0.body
@@ -42621,7 +42621,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_s1_loop0.body
   else ok (done s1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_s1]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 221:4-224:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 221:4-224:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_s1] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_s1"]
 def aspis_z4b_probe.probe.z9.z9b.design_s1_loop0
@@ -42636,7 +42636,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_s1_loop0
     (s1, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_s1]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 226:4-229:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 226:4-229:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_s1] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_s1"]
 def aspis_z4b_probe.probe.z9.z9b.design_s1_loop1.body
@@ -42659,7 +42659,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_s1_loop1.body
   else ok (done s1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_s1]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 226:4-229:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 226:4-229:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_s1] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_s1"]
 def aspis_z4b_probe.probe.z9.z9b.design_s1_loop1
@@ -42675,7 +42675,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_s1_loop1
     (s1, e)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_s1]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 218:0-218:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 218:0-218:63
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_s1] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::design_s1"]
 def aspis_z4b_probe.probe.z9.z9b.design_s1
@@ -42690,7 +42690,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_s1
   aspis_z4b_probe.probe.z9.z9b.design_s1_loop1 w2 lay s1 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_s2b]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 212:4-215:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 212:4-215:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_s2b] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_s2b"]
 def aspis_z4b_probe.probe.z9.z9b.design_s2b_loop.body
@@ -42715,7 +42715,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_s2b_loop.body
   else ok (done s2b)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_s2b]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 212:4-215:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 212:4-215:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_s2b] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::design_s2b"]
 def aspis_z4b_probe.probe.z9.z9b.design_s2b_loop
@@ -42731,7 +42731,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_s2b_loop
     (s2b, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_s2b]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 207:0-207:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 207:0-207:55
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_s2b] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::design_s2b"]
 def aspis_z4b_probe.probe.z9.z9b.design_s2b
@@ -42749,7 +42749,7 @@ def aspis_z4b_probe.probe.z9.z9b.design_s2b
   aspis_z4b_probe.probe.z9.z9b.design_s2b_loop alpha0 quarter s2b1 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::design_coeffs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9b.rs', lines 193:0-193:81
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 193:0-193:81
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::design_coeffs] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::design_coeffs"]
 def aspis_z4b_probe.probe.z9.z9b.design_coeffs
@@ -42781,21 +42781,21 @@ def aspis_z4b_probe.probe.z9.z9b.design_coeffs
   ok { s2a := s2a1, s2b, s1 := s11, circ, line, parents }
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::PU]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 15:0-15:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 15:0-15:13
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::PU] -/
 @[global_simps, irreducible, rust_const
   "aspis_z4b_probe::probe::z9::z9b::z9c::PU"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.PU : Std.U32 := 2147483647#u32
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::PM]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 16:0-16:13
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 16:0-16:13
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::PM] -/
 @[global_simps, irreducible, rust_const
   "aspis_z4b_probe::probe::z9::z9b::z9c::PM"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.PM : Std.U64 := 2147483647#u64
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::red]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 18:0-18:21
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 18:0-18:21
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::red] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::red"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.red (x : Std.U64) : Result Std.U32 := do
@@ -42811,7 +42811,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.red (x : Std.U64) : Result Std.U32 := do
   else ok x3
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::mulm]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 25:0-25:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 25:0-25:30
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::mulm] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::mulm"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.mulm
@@ -42822,7 +42822,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.mulm
   aspis_z4b_probe.probe.z9.z9b.z9c.red i2
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::addm]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 29:0-29:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 29:0-29:30
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::addm] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::addm"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.addm
@@ -42833,7 +42833,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.addm
   else ok s
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::subm]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 34:0-34:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 34:0-34:30
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::subm] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::subm"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.subm
@@ -42845,7 +42845,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.subm
     ok (Std.U32.wrapping_sub i b)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::negm]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 38:0-38:22
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 38:0-38:22
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::negm] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::negm"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.negm (a : Std.U32) : Result Std.U32 := do
@@ -42854,14 +42854,14 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.negm (a : Std.U32) : Result Std.U32 := do
   else ok (Std.U32.wrapping_sub aspis_z4b_probe.probe.z9.z9b.z9c.PU a)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invm]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 41:0-41:22
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 41:0-41:22
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invm] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invm"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invm (a : Std.U32) : Result Std.U32 := do
   aspis_core.field.M31.inv a
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 71:4-74:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 71:4-74:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.axpy_sub_loop.body
@@ -42881,7 +42881,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.axpy_sub_loop.body
   else ok (done v)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 71:4-74:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 71:4-74:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.axpy_sub_loop
@@ -42895,7 +42895,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.axpy_sub_loop
     (v, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 67:0-67:45
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 67:0-67:45
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::axpy_sub"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.axpy_sub
@@ -42910,7 +42910,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.axpy_sub
   aspis_z4b_probe.probe.z9.z9b.z9c.axpy_sub_loop v s b n 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::scale_in]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 78:4-81:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 78:4-81:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::scale_in] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::scale_in"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.scale_in_loop.body
@@ -42928,7 +42928,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.scale_in_loop.body
   else ok (done v)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::scale_in]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 78:4-81:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 78:4-81:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::scale_in] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::scale_in"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.scale_in_loop
@@ -42941,7 +42941,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.scale_in_loop
     (v, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::scale_in]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 76:0-76:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 76:0-76:34
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::scale_in] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::scale_in"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.scale_in
@@ -42949,7 +42949,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.scale_in
   aspis_z4b_probe.probe.z9.z9b.z9c.scale_in_loop v s 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::u]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 86:4-89:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 86:4-89:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::u] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.u_loop.body
@@ -42968,7 +42968,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.u_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::u]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 86:4-89:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 86:4-89:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::u] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.u_loop
@@ -42981,7 +42981,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.u_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::u]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 83:0-83:27
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 83:0-83:27
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::u] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.u
@@ -42991,7 +42991,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.u
   aspis_z4b_probe.probe.z9.z9b.z9c.u_loop v out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 103:8-106:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 103:8-106:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned"]
@@ -43013,7 +43013,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned_loop0_loop0.body
   else ok (done row)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 103:8-106:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 103:8-106:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned_loop0_loop0
@@ -43028,7 +43028,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned_loop0_loop0
     (row, c)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 100:4-109:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 100:4-109:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned"]
@@ -43051,7 +43051,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned_loop0.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 100:4-109:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 100:4-109:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned_loop0
@@ -43066,7 +43066,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned_loop0
     (out, t)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 97:0-97:64
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 97:0-97:64
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::transpose_owned"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned
@@ -43077,7 +43077,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned
   aspis_z4b_probe.probe.z9.z9b.z9c.transpose_owned_loop0 cols h out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::new]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 127:4-127:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 127:4-127:32
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::new] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::new"]
@@ -43100,7 +43100,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.TagEch.new
     }
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::rank]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 130:4-130:27
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 130:4-130:27
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::rank] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::rank"]
@@ -43109,7 +43109,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.TagEch.rank
   ok (alloc.vec.Vec.len self.rows)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::normalize_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 252:0-252:83
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 252:0-252:83
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::normalize_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::normalize_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.normalize_at
@@ -43130,7 +43130,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.normalize_at
   ok (v1, t1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_with]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 245:0-245:105
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 245:0-245:105
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_with] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::reduce_with"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_with
@@ -43157,7 +43157,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_with
   ok (v1, t1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 193:0-193:154
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 193:0-193:154
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_step] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::reduce_step"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_step
@@ -43182,7 +43182,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_step
       ok (v3, t1, false)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::piv_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 190:0-190:59
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 190:0-190:59
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::piv_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::piv_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.piv_at
@@ -43192,7 +43192,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.piv_at
   Slice.index_usize piv i
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 176:4-184:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 176:4-184:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on"]
@@ -43221,7 +43221,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_new_on_loop.body
   else ok (done (v, t, pos))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 176:4-184:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 176:4-184:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_new_on_loop
@@ -43238,7 +43238,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_new_on_loop
     (v, t, pos, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 170:0-170:127
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 170:0-170:127
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::reduce_new_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_new_on
@@ -43251,7 +43251,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_new_on
   aspis_z4b_probe.probe.z9.z9b.z9c.reduce_new_on_loop piv rows n v t n 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::reduce_new]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 158:4-158:81
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 158:4-158:81
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::reduce_new] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::reduce_new"]
@@ -43265,7 +43265,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.TagEch.reduce_new
   aspis_z4b_probe.probe.z9.z9b.z9c.reduce_new_on s s1 v t
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::insert]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 138:4-138:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 138:4-138:44
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::insert] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::insert"]
@@ -43307,7 +43307,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.TagEch.insert
   else ok (i2, { piv := v2, rows := v3, cols := v4 })
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::add_tags]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 264:4-267:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 264:4-267:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::add_tags] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::add_tags"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.add_tags_loop.body
@@ -43333,7 +43333,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.add_tags_loop.body
   else ok (done y)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::add_tags]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 264:4-267:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 264:4-267:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::add_tags] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::add_tags"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.add_tags_loop
@@ -43347,7 +43347,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.add_tags_loop
     (y, e)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::add_tags]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 262:0-262:60
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 262:0-262:60
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::add_tags] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::add_tags"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.add_tags
@@ -43357,7 +43357,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.add_tags
   aspis_z4b_probe.probe.z9.z9b.z9c.add_tags_loop y s bt 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::sub_row_from]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 258:0-258:73
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 258:0-258:73
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::sub_row_from] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::sub_row_from"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.sub_row_from
@@ -43375,7 +43375,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.sub_row_from
   ok (index_mut_back s3)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::express_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 229:0-229:131
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 229:0-229:131
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::express_step] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::express_step"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.express_step
@@ -43400,7 +43400,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.express_step
       ok (v3, y1, true)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 219:4-225:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 219:4-225:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on"]
@@ -43425,7 +43425,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.express_loop_on_loop.body
   else ok (done (ok1, y))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 219:4-225:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 219:4-225:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.express_loop_on_loop
@@ -43442,7 +43442,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.express_loop_on_loop
     (v, y, ok1, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 213:0-213:118
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 213:0-213:118
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::express_loop_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.express_loop_on
@@ -43456,7 +43456,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.express_loop_on
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::express_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 206:0-206:100
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 206:0-206:100
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::express_on] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::express_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.express_on
@@ -43476,7 +43476,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.express_on
   else ok o
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::express]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 163:4-163:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 163:4-163:54
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::express] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::TagEch}::express"]
@@ -43490,7 +43490,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.TagEch.express
   aspis_z4b_probe.probe.z9.z9b.z9c.express_on s s1 v
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::kernel_coeffs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 273:0-273:41
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 273:0-273:41
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::kernel_coeffs] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::kernel_coeffs"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.kernel_coeffs
@@ -43498,14 +43498,14 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.kernel_coeffs
   ok t
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::BAT0]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 288:0-288:17
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 288:0-288:17
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::BAT0] -/
 @[global_simps, irreducible, rust_const
   "aspis_z4b_probe::probe::z9::z9b::z9c::BAT0"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.BAT0 : Std.Usize := 8#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::src3]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 325:0-325:58
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 325:0-325:58
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::src3] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::src3"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.src3
@@ -43530,7 +43530,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.src3
   ok { own := v, round := v2, bat := v4 }
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::chain_target]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 340:0-340:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 340:0-340:53
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::chain_target] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::chain_target"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.chain_target
@@ -43557,7 +43557,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.chain_target
   aspis_z4b_probe.probe.z9.z9b.z9c.u s4
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 334:4-337:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 334:4-337:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets"]
@@ -43576,7 +43576,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.chain_targets_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 334:4-337:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 334:4-337:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.chain_targets_loop
@@ -43590,7 +43590,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.chain_targets_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 330:0-330:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 330:0-330:49
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::chain_targets"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.chain_targets
@@ -43603,7 +43603,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.chain_targets
   aspis_z4b_probe.probe.z9.z9b.z9c.chain_targets_loop a out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 429:4-432:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 429:4-432:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q_loop.body
@@ -43623,7 +43623,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 429:4-432:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 429:4-432:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q_loop
@@ -43637,7 +43637,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 424:0-424:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 424:0-424:51
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q
@@ -43658,7 +43658,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q
   aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q_loop a b n out 1#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 386:0-386:70
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 386:0-386:70
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_q_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q_at
@@ -43673,7 +43673,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q_at
   aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_q s s1
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_q]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 417:4-420:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 417:4-420:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_q] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_q"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_q_loop.body
@@ -43692,7 +43692,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_q_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_q]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 417:4-420:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 417:4-420:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_q] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_q"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_q_loop
@@ -43706,7 +43706,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_q_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_q]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 413:0-413:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 413:0-413:34
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_q] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_q"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_q
@@ -43721,7 +43721,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_q
   aspis_z4b_probe.probe.z9.z9b.z9c.tail_q_loop a out 1#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_q_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 383:0-383:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 383:0-383:55
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_q_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_q_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_q_at
@@ -43733,7 +43733,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_q_at
   aspis_z4b_probe.probe.z9.z9b.z9c.tail_q s
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_src_h1]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 370:0-370:65
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 370:0-370:65
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_src_h1] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::lift_src_h1"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.lift_src_h1
@@ -43746,7 +43746,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_src_h1
   else aspis_z4b_probe.probe.z9.z9b.z9c.tail_q_at gr r
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 406:4-409:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 406:4-409:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u_loop.body
@@ -43766,7 +43766,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 406:4-409:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 406:4-409:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u_loop
@@ -43780,7 +43780,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 401:0-401:48
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 401:0-401:48
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u
@@ -43801,7 +43801,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u
   aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u_loop a b n out 1#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 380:0-380:68
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 380:0-380:68
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_diff_u_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u_at
@@ -43816,7 +43816,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u_at
   aspis_z4b_probe.probe.z9.z9b.z9c.tail_diff_u s s1
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_u]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 394:4-397:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 394:4-397:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_u] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_u_loop.body
@@ -43835,7 +43835,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_u_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_u]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 394:4-397:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 394:4-397:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_u] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_u_loop
@@ -43849,7 +43849,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_u_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_u]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 390:0-390:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 390:0-390:32
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_u] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_u"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_u
@@ -43862,7 +43862,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_u
   aspis_z4b_probe.probe.z9.z9b.z9c.tail_u_loop a out 1#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::tail_u_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 377:0-377:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 377:0-377:53
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::tail_u_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::tail_u_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.tail_u_at
@@ -43874,7 +43874,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.tail_u_at
   aspis_z4b_probe.probe.z9.z9b.z9c.tail_u s
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_src_c1]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 362:0-362:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 362:0-362:63
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_src_c1] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::lift_src_c1"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.lift_src_c1
@@ -43887,7 +43887,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_src_c1
   else aspis_z4b_probe.probe.z9.z9b.z9c.tail_u_at br r
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_src]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 349:0-349:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 349:0-349:53
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_src] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::lift_src"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.lift_src
@@ -43917,7 +43917,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_src
     aspis_z4b_probe.probe.z9.z9b.z9c.u s3
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 440:8-445:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 440:8-445:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::lift_members"]
@@ -43943,7 +43943,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_members_loop0.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 440:8-445:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 440:8-445:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::lift_members"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.lift_members_loop0
@@ -43956,7 +43956,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_members_loop0
     (out, r)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 448:8-456:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 448:8-456:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::lift_members"]
@@ -43993,7 +43993,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_members_loop1.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 448:8-456:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 448:8-456:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::lift_members"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.lift_members_loop1
@@ -44006,7 +44006,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_members_loop1
     (out, r)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 435:0-435:37
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 435:0-435:37
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_members] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::lift_members"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.lift_members
@@ -44020,7 +44020,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_members
       Std.U32) 1#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::lift_width]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 460:0-460:32
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 460:0-460:32
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::lift_width] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::lift_width"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.lift_width
@@ -44030,7 +44030,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.lift_width
   else ok aspis_z4b_probe.probe.z9.DW
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::ql]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 502:0-502:26
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 502:0-502:26
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::ql] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::ql"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.ql
@@ -44043,7 +44043,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.ql
   ok (Array.make 4#usize [ m, m1, m2, m3 ])
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 517:8-520:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 517:8-520:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop0_loop0.body
@@ -44060,7 +44060,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop0_loop0.body
   else ok (done x)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 517:8-520:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 517:8-520:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop0_loop0
@@ -44073,7 +44073,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop0_loop0
     (x, j)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 514:4-523:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 514:4-523:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop0.body
@@ -44094,7 +44094,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop0.body
   else ok (done a)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 514:4-523:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 514:4-523:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop0
@@ -44108,7 +44108,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop0
     (a, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop body 3:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 527:8-529:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 527:8-529:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop0.body
@@ -44130,7 +44130,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop0.body
   else ok (done p)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop 3:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 527:8-529:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 527:8-529:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop0
@@ -44144,7 +44144,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop0
     p
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop body 4:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 538:8-544:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 538:8-544:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop1.body
@@ -44184,7 +44184,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop1.body
   else ok (done a)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop 4:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 538:8-544:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 538:8-544:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop1
@@ -44198,7 +44198,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop1
     (a, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop body 5:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 549:4-552:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 549:4-552:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop2.body
@@ -44222,7 +44222,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop2.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop 5:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 549:4-552:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 549:4-552:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop2
@@ -44236,7 +44236,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1_loop2
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop body 2:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 525:4-554:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 525:4-554:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1.body
@@ -44281,7 +44281,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1.body
     ok (done (some out1))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]: loop 2:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 525:4-554:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 525:4-554:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1
@@ -44294,7 +44294,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1
     (a, c)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::invert]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 509:0-509:50
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 509:0-509:50
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::invert] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::invert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.invert
@@ -44307,7 +44307,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.invert
   aspis_z4b_probe.probe.z9.z9b.z9c.invert_loop1 n a1 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::{impl aspis_z4b_probe::probe::z9::z9b::z9c::Laps for aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps}::lap]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 611:4-611:36
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 611:4-611:36
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::Laps<aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps>}::lap] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::Laps<aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps>}::lap"]
@@ -44319,7 +44319,7 @@ def
   ok self
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::{impl aspis_z4b_probe::probe::z9::z9b::z9c::Laps for aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps}::start]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 610:4-610:23
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 610:4-610:23
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::Laps<aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps>}::start] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::{aspis_z4b_probe::probe::z9::z9b::z9c::Laps<aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps>}::start"]
@@ -44331,7 +44331,7 @@ def
   ok self
 
 /-- Trait implementation: [aspis_z4b_probe::probe::z9::z9b::z9c::{impl aspis_z4b_probe::probe::z9::z9b::z9c::Laps for aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps}]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 609:0-609:20
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 609:0-609:20
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Laps<aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps>] -/
 @[reducible, rust_trait_impl
   "aspis_z4b_probe::probe::z9::z9b::z9c::Laps<aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps>"]
@@ -44346,7 +44346,7 @@ def
 }
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 653:4-662:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 653:4-662:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift_loop0.body
@@ -44380,7 +44380,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift_loop0.body
   else ok (done sel)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 653:4-662:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 653:4-662:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift_loop0
@@ -44396,7 +44396,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift_loop0
     (e, sel, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 669:4-672:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 669:4-672:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift_loop1.body
@@ -44418,7 +44418,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift_loop1.body
   else ok (done cols)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 669:4-672:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 669:4-672:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift_loop1
@@ -44433,7 +44433,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift_loop1
     (cols, t)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 647:0-647:55
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 647:0-647:55
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_lift"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift
@@ -44463,7 +44463,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lift
     ok (core.result.Result.Ok { sel, uinv })
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::express_all]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 682:4-690:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 682:4-690:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::express_all] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::express_all"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.express_all_loop.body
@@ -44488,7 +44488,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.express_all_loop.body
   else ok (done (some out))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::express_all]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 682:4-690:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 682:4-690:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::express_all] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::express_all"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.express_all_loop
@@ -44503,7 +44503,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.express_all_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::express_all]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 679:0-679:76
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 679:0-679:76
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::express_all] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::express_all"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.express_all
@@ -44515,7 +44515,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.express_all
     (alloc.vec.Vec.new (alloc.vec.Vec Std.U32)) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 1006:4-1012:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 1006:4-1012:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_bat_loop.body
@@ -44544,7 +44544,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_bat_loop.body
   else ok (done b)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 1006:4-1012:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 1006:4-1012:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_bat_loop
@@ -44558,7 +44558,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_bat_loop
     (b, pidx)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 1004:0-1004:76
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 1004:0-1004:76
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::reduce_bat"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_bat
@@ -44569,7 +44569,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.reduce_bat
   aspis_z4b_probe.probe.z9.z9b.z9c.reduce_bat_loop b c gpiv_bat 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::qlane_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 700:0-700:144
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 700:0-700:144
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::qlane_step] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::qlane_step"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.qlane_step
@@ -44620,7 +44620,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.qlane_step
   else ok (({ own := te1, piv := v1, piv_round := v2, ents := v3 }, o), rech1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 737:4-748:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 737:4-748:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane"]
@@ -44654,7 +44654,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_lane_loop.body
   else ok (done (rech, st, y))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 737:4-748:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 737:4-748:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_lane_loop
@@ -44675,7 +44675,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_lane_loop
     (rech, st, y, done1, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 731:0-731:129
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 731:0-731:129
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lane"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_lane
@@ -44701,7 +44701,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_lane
   ok (({ lane := i1, piv := st.piv, ents := st.ents }, y), rech1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 756:4-770:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 756:4-770:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lifts_loop.body
@@ -44730,7 +44730,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lifts_loop.body
   else ok (done (some lifts, info))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 756:4-770:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 756:4-770:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lifts_loop
@@ -44747,7 +44747,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lifts_loop
     (info, lifts, c)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 753:0-753:66
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 753:0-753:66
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_lifts"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lifts
@@ -44760,7 +44760,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_lifts
     aspis_z4b_probe.probe.z9.z9b.z9c.Lift) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 775:0-775:154
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 775:0-775:154
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_step] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_step"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_step
@@ -44795,7 +44795,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_step
   else ok ((v, y), rech2)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::qp_lane_if]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 827:0-827:171
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 827:0-827:171
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::qp_lane_if] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::qp_lane_if"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.qp_lane_if
@@ -44815,7 +44815,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.qp_lane_if
   | some _ => ok (st, rech)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lanes]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 810:0-810:124
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 810:0-810:124
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lanes] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime_lanes"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_lanes
@@ -44854,7 +44854,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime_lanes
     st10
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::targets_or_retry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 801:0-801:110
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 801:0-801:110
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::targets_or_retry] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::targets_or_retry"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.targets_or_retry
@@ -44868,7 +44868,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.targets_or_retry
   | some _ => ok qp_y
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 793:0-793:106
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 793:0-793:106
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_qprime"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime
@@ -44887,7 +44887,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_qprime
   ok (kept, qp_y1, rank)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::count_ents]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 836:4-839:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 836:4-839:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::count_ents] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::count_ents"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.count_ents_loop.body
@@ -44906,7 +44906,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.count_ents_loop.body
   else ok (done ents)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::count_ents]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 836:4-839:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 836:4-839:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::count_ents] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::count_ents"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.count_ents_loop
@@ -44920,7 +44920,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.count_ents_loop
     (ents, k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::count_ents]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 833:0-833:40
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 833:0-833:40
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::count_ents] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::count_ents"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.count_ents
@@ -44930,7 +44930,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.count_ents
   aspis_z4b_probe.probe.z9.z9b.z9c.count_ents_loop kept 0#usize 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 847:4-852:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 847:4-852:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.rel_echelon_loop.body
@@ -44957,7 +44957,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.rel_echelon_loop.body
   else ok (done (re, relpiv_src))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 847:4-852:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 847:4-852:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.rel_echelon_loop
@@ -44973,7 +44973,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.rel_echelon_loop
     (re, relpiv_src, k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 843:0-843:69
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 843:0-843:69
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::rel_echelon"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.rel_echelon
@@ -44985,7 +44985,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.rel_echelon
     Std.Usize) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::map_tags]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 875:4-878:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 875:4-878:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::map_tags] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::map_tags"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.map_tags_loop.body
@@ -45008,7 +45008,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.map_tags_loop.body
   else ok (done uq)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::map_tags]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 875:4-878:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 875:4-878:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::map_tags] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::map_tags"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.map_tags_loop
@@ -45022,7 +45022,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.map_tags_loop
     (uq, e)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::map_tags]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 872:0-872:66
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 872:0-872:66
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::map_tags] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::map_tags"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.map_tags
@@ -45033,7 +45033,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.map_tags
   aspis_z4b_probe.probe.z9.z9b.z9c.map_tags_loop t relpiv_src uq 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 864:4-868:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 864:4-868:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows_on_loop.body
@@ -45059,7 +45059,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows_on_loop.body
   else ok (done (rv, rt))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 864:4-868:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 864:4-868:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows_on_loop
@@ -45077,7 +45077,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows_on_loop
     (rv, rt, k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 860:0-860:111
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 860:0-860:111
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows_on
@@ -45091,7 +45091,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows_on
     (alloc.vec.Vec Std.U32)) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 857:0-857:90
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 857:0-857:90
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::rel_rows"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows
@@ -45104,7 +45104,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows
   aspis_z4b_probe.probe.z9.z9b.z9c.rel_rows_on s relpiv_src q
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 889:8-896:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 889:8-896:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute"]
@@ -45157,7 +45157,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute_loop0_loop0.body
   else ok (done (rv, rt))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 889:8-896:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 889:8-896:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute_loop0_loop0
@@ -45175,7 +45175,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute_loop0_loop0
     (rv, rt, k2)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 884:4-898:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 884:4-898:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute"]
@@ -45206,7 +45206,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute_loop0.body
   else ok (done (rv, rt))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 884:4-898:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 884:4-898:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute_loop0
@@ -45223,7 +45223,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute_loop0
     (rv, rt, k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 882:0-882:92
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 882:0-882:92
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::back_substitute"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute
@@ -45236,7 +45236,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute
   aspis_z4b_probe.probe.z9.z9b.z9c.back_substitute_loop0 rv rt cols r 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 903:4-906:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 903:4-906:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.to_u32s_loop.body
@@ -45255,7 +45255,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.to_u32s_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 903:4-906:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 903:4-906:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.to_u32s_loop
@@ -45268,7 +45268,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.to_u32s_loop
     (out, k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 900:0-900:38
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 900:0-900:38
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::to_u32s"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.to_u32s
@@ -45278,7 +45278,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.to_u32s
   aspis_z4b_probe.probe.z9.z9b.z9c.to_u32s_loop cols out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::is_free]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 912:0-912:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 912:0-912:51
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::is_free] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::is_free"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.is_free
@@ -45289,7 +45289,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.is_free
   | some _ => ok false
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 921:4-926:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 921:4-926:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on"]
@@ -45313,7 +45313,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.free_cols_on_loop.body
   else ok (done bc_fr)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 921:4-926:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 921:4-926:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.free_cols_on_loop
@@ -45328,7 +45328,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.free_cols_on_loop
     (bc_fr, c)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 918:0-918:62
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 918:0-918:62
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::free_cols_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.free_cols_on
@@ -45339,7 +45339,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.free_cols_on
     Std.U32) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::free_cols]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 909:0-909:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 909:0-909:49
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::free_cols] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::free_cols"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.free_cols
@@ -45350,7 +45350,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.free_cols
   aspis_z4b_probe.probe.z9.z9b.z9c.free_cols_on s bwr
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 937:8-940:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 937:8-940:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors"]
@@ -45377,7 +45377,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.null_vectors_loop0_loop0.body
   else ok (done n)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 937:8-940:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 937:8-940:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.null_vectors_loop0_loop0
@@ -45392,7 +45392,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.null_vectors_loop0_loop0
     (n, k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 932:4-943:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 932:4-943:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors"]
@@ -45422,7 +45422,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.null_vectors_loop0.body
   else ok (done nvec)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 932:4-943:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 932:4-943:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.null_vectors_loop0
@@ -45438,7 +45438,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.null_vectors_loop0
     (nvec, fi)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 929:0-929:102
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 929:0-929:102
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::null_vectors"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.null_vectors
@@ -45450,7 +45450,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.null_vectors
     (alloc.vec.Vec.new (alloc.vec.Vec Std.U32)) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_rel_elim]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 947:0-947:108
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 947:0-947:108
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_rel_elim] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_rel_elim"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_rel_elim
@@ -45479,7 +45479,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_rel_elim
   ok (r, rt1, bc_piv, bc_fr, nvec)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 971:4-994:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 971:4-994:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_vg_loop.body
@@ -45541,7 +45541,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_vg_loop.body
   else ok (done (gpiv, v, vech, none))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 971:4-994:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 971:4-994:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_vg_loop
@@ -45564,7 +45564,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_vg_loop
     (zero, gpiv, gpiv_bat, v, vech, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 961:0-961:121
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 961:0-961:121
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_vg"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_vg
@@ -45597,7 +45597,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_vg
       { info with vg_rank := i4, g_piv := i3 })
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::emit_with]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9c.rs', lines 1018:0-1018:88
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 1018:0-1018:88
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::emit_with] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::emit_with"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.emit_with
@@ -45722,14 +45722,14 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.emit_with
               }, info1), laps6)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::OS]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 15:0-15:15
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 15:0-15:15
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::OS] -/
 @[global_simps, irreducible, rust_const
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::OS"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.OS : Std.Usize := 376#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 22:4-30:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 22:4-30:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.flat_loop.body
@@ -45753,7 +45753,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.flat_loop.body
   else ok (done (some v))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 22:4-30:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 22:4-30:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.flat_loop
@@ -45767,7 +45767,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.flat_loop
     (v, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 17:0-17:56
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 17:0-17:56
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::flat"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.flat
@@ -45780,7 +45780,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.flat
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.flat_loop m cols v 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_ix]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 47:0-47:39
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 47:0-47:39
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_ix] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_ix"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lane_ix
@@ -45790,7 +45790,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lane_ix
   else ok l
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 131:0-131:143
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 131:0-131:143
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entry] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entry"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_entry
@@ -45837,7 +45837,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_entry
       })
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 122:4-128:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 122:4-128:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries"]
@@ -45867,7 +45867,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_entries_loop.body
   else ok (done cur)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 122:4-128:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 122:4-128:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries"]
@@ -45886,7 +45886,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_entries_loop
     (cur, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 118:0-118:133
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 118:0-118:133
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_entries"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_entries
@@ -45901,7 +45901,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_entries
     po g_lane count (some f) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivot]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 109:0-109:122
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 109:0-109:122
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivot] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivot"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_pivot
@@ -45925,7 +45925,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_pivot
     ok (some { f with srcs := v1, pidx := v, sid := v2 })
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 100:4-106:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 100:4-106:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots"]
@@ -45953,7 +45953,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_pivots_loop.body
   else ok (done cur)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 100:4-106:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 100:4-106:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots"]
@@ -45971,7 +45971,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_pivots_loop
     (cur, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 96:0-96:110
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 96:0-96:110
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_pivots"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_pivots
@@ -45985,7 +45985,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_pivots
     g_lane count (some f) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_lane]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 87:0-87:86
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 87:0-87:86
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_lane] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_lane"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_lane
@@ -46015,7 +46015,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_lane
         aspis_z4b_probe.probe.z9.z9b.z9c.z9d.Fam residual
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::empty_fam]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 74:0-74:21
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 74:0-74:21
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::empty_fam] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::empty_fam"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.empty_fam
@@ -46035,7 +46035,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.empty_fam
     }
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_lane_flag]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 79:0-79:91
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 79:0-79:91
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_lane_flag] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_lane_flag"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_lane_flag
@@ -46052,7 +46052,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_lane_flag
   | some f1 => ok (f1, true)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 58:4-63:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 58:4-63:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_loop.body
@@ -46076,7 +46076,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_loop.body
   else ok (done (f, ok1))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 58:4-63:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 58:4-63:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_loop
@@ -46091,7 +46091,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_loop
     (f, ok1, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 50:0-50:77
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 50:0-50:77
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family
@@ -46111,7 +46111,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family
   else ok o
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_single]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 71:0-71:80
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 71:0-71:80
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_single] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::family_single"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_single
@@ -46123,7 +46123,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_single
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.family_lane cx ln k g_lane f
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_value]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 186:0-186:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 186:0-186:54
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_value] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_value"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_value
@@ -46139,7 +46139,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_value
     alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U32) s.bat t
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 192:0-192:124
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 192:0-192:124
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_step] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_step"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_step
@@ -46163,7 +46163,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_step
   i7 % aspis_z4b_probe.probe.z9.z9b.z9c.PM
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 178:4-181:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 178:4-181:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc"]
@@ -46185,7 +46185,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_acc_loop.body
   else ok (done acc)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 178:4-181:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 178:4-181:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_acc_loop
@@ -46201,7 +46201,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_acc_loop
     (acc, p)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 175:0-175:114
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 175:0-175:114
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_acc"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_acc
@@ -46215,7 +46215,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_acc
     seed 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 171:0-171:112
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 171:0-171:112
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_at
@@ -46232,7 +46232,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_at
   ok (UScalar.cast .U32 i2)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 165:4-168:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 165:4-168:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on"]
@@ -46254,7 +46254,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_on_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 165:4-168:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 165:4-168:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_on_loop
@@ -46270,7 +46270,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_on_loop
     (out, t)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 162:0-162:120
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 162:0-162:120
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::image_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_on
@@ -46284,7 +46284,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.image_on
     out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 230:4-237:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 230:4-237:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc"]
@@ -46314,7 +46314,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.axpy_acc_loop.body
   else ok (done acc)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 230:4-237:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 230:4-237:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.axpy_acc_loop
@@ -46328,7 +46328,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.axpy_acc_loop
     (acc, j)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 227:0-227:84
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 227:0-227:84
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::axpy_acc"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.axpy_acc
@@ -46342,7 +46342,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.axpy_acc
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.axpy_acc_loop acc x b off nj 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 218:4-224:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 218:4-224:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row"]
@@ -46369,7 +46369,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_row_loop.body
   else ok (done acc)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 218:4-224:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 218:4-224:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_row_loop
@@ -46384,7 +46384,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_row_loop
     (acc, p)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 212:0-212:80
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 212:0-212:80
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul_row"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_row
@@ -46400,7 +46400,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_row
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_row_loop a b i nj len acc 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 204:8-207:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 204:8-207:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0_loop0.body
@@ -46425,7 +46425,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0_loop0.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 204:8-207:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 204:8-207:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0_loop0
@@ -46440,7 +46440,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0_loop0
     (out, j)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 201:4-209:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 201:4-209:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0.body
@@ -46460,7 +46460,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 201:4-209:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 201:4-209:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0
@@ -46474,7 +46474,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 197:0-197:77
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 197:0-197:77
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::matmul"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul
@@ -46487,7 +46487,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.matmul_loop0 a b ni nj len out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 246:4-249:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 246:4-249:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at] -/
 @[rust_loop_body, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_at_loop.body
@@ -46506,7 +46506,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_at_loop.body
   else ok (done dst)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 246:4-249:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 246:4-249:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_at_loop
@@ -46520,7 +46520,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_at_loop
     (dst, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 243:0-243:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 243:0-243:51
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_at"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_at
@@ -46534,7 +46534,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_at
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_at_loop dst off src 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_exact]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 252:0-252:66
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 252:0-252:66
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_exact] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_exact"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_exact
@@ -46550,7 +46550,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_exact
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_at dst off src
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 263:4-268:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 263:4-268:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane"]
@@ -46578,7 +46578,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.prefix_in_lane_loop.body
   else ok (done ok1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 263:4-268:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 263:4-268:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane"]
@@ -46594,7 +46594,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.prefix_in_lane_loop
     (ok1, q)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 260:0-260:86
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 260:0-260:86
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::prefix_in_lane"]
@@ -46607,7 +46607,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.prefix_in_lane
     true 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 538:4-541:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 538:4-541:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on"]
@@ -46627,7 +46627,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_lanes_on_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 538:4-541:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 538:4-541:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on"]
@@ -46642,7 +46642,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_lanes_on_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 535:0-535:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 535:0-535:49
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_lanes_on
@@ -46654,7 +46654,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_lanes_on
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_lanes_on_loop srcs out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 532:0-532:33
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 532:0-532:33
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::src_lanes"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_lanes
@@ -46665,7 +46665,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_lanes
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.src_lanes_on s
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::entry_shape_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 286:0-286:80
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 286:0-286:80
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::entry_shape_ok] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::entry_shape_ok"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.entry_shape_ok
@@ -46685,7 +46685,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.entry_shape_ok
     aspis_z4b_probe.probe.z9.z9b.z9c.z9d.prefix_in_lane pidx lanes po1 s1 lane
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 278:4-283:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 278:4-283:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on"]
@@ -46711,7 +46711,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.qprime_shape_ok_on_loop.body
   else ok (done ok1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 278:4-283:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 278:4-283:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on"]
@@ -46727,7 +46727,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.qprime_shape_ok_on_loop
     (ok1, e)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 275:0-275:95
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 275:0-275:95
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok_on"]
@@ -46740,7 +46740,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.qprime_shape_ok_on
     lanes true 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 271:0-271:35
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 271:0-271:35
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::qprime_shape_ok"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.qprime_shape_ok
@@ -46754,7 +46754,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.qprime_shape_ok
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.qprime_shape_ok_on s s1 s2 s3 s4
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 302:4-307:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 302:4-307:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on"]
@@ -46783,7 +46783,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.g_shape_ok_on_loop.body
   else ok (done ok1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 302:4-307:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 302:4-307:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on"]
@@ -46799,7 +46799,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.g_shape_ok_on_loop
     (ok1, e)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 299:0-299:73
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 299:0-299:73
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok_on"]
@@ -46812,7 +46812,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.g_shape_ok_on
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 296:0-296:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 296:0-296:30
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::g_shape_ok"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.g_shape_ok
@@ -46824,7 +46824,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.g_shape_ok
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.g_shape_ok_on s s1 i i1
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_v]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 312:0-312:64
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 312:0-312:64
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_v] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_v
@@ -46836,7 +46836,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_v
   ok (deref_mut_back s1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_exact_v]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 316:0-316:82
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 316:0-316:82
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_exact_v] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::put_exact_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_exact_v
@@ -46849,7 +46849,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.put_exact_v
   ok (deref_mut_back s1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 322:4-325:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 322:4-325:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v"]
@@ -46869,7 +46869,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.concat_v_loop.body
   else ok (done a)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 322:4-325:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 322:4-325:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.concat_v_loop
@@ -46882,7 +46882,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.concat_v_loop
     (a, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 320:0-320:53
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 320:0-320:53
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::concat_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.concat_v
@@ -46892,7 +46892,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.concat_v
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.concat_v_loop a b 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 344:4-347:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 344:4-347:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks"]
@@ -46916,7 +46916,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.round_blocks_loop.body
   else ok (done round)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 344:4-347:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 344:4-347:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks"]
@@ -46932,7 +46932,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.round_blocks_loop
     (round, t)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 341:0-341:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 341:0-341:49
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::round_blocks"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.round_blocks
@@ -46945,7 +46945,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.round_blocks
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.round_blocks_loop srcs round 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 335:4-338:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 335:4-338:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks"]
@@ -46968,7 +46968,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.own_blocks_loop.body
   else ok (done own)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 335:4-338:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 335:4-338:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.own_blocks_loop
@@ -46982,7 +46982,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.own_blocks_loop
     (own, t)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 332:0-332:47
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 332:0-332:47
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_blocks"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.own_blocks
@@ -46996,7 +46996,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.own_blocks
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.own_blocks_loop srcs own 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_round_blocks]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 329:0-329:52
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 329:0-329:52
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_round_blocks] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::own_round_blocks"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.own_round_blocks
@@ -47010,7 +47010,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.own_round_blocks
   ok (v, v1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 356:4-359:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 356:4-359:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on"]
@@ -47032,7 +47032,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.bat_blocks_on_loop.body
   else ok (done bat)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 356:4-359:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 356:4-359:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on"]
@@ -47048,7 +47048,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.bat_blocks_on_loop
     (bat, t)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 353:0-353:62
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 353:0-353:62
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.bat_blocks_on
@@ -47062,7 +47062,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.bat_blocks_on
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.bat_blocks_on_loop srcs bwr bat 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 350:0-350:46
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 350:0-350:46
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::bat_blocks"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.bat_blocks
@@ -47073,7 +47073,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.bat_blocks
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.bat_blocks_on s bwr
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 370:4-373:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 370:4-373:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on"]
@@ -47102,7 +47102,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.images_on_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 370:4-373:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 370:4-373:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.images_on_loop
@@ -47119,7 +47119,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.images_on_loop
     (out, e)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 366:0-366:131
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 366:0-366:131
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images_on"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.images_on
@@ -47136,7 +47136,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.images_on
     sel m out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 363:0-363:58
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 363:0-363:58
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::images"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.images
@@ -47152,7 +47152,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.images
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.images_on s s1 s2 s3 s4 rows sel
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 383:4-392:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 383:4-392:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag"]
@@ -47181,7 +47181,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lst_tag_loop.body
   else ok (done (some (lst, tag)))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 383:4-392:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 383:4-392:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lst_tag_loop
@@ -47195,7 +47195,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lst_tag_loop
     (tag, x)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 377:0-377:79
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 377:0-377:79
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lst_tag"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lst_tag
@@ -47212,7 +47212,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lst_tag
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lst_tag_loop bwr lst2 tag 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_entry]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 403:0-403:85
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 403:0-403:85
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_entry] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_entry"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_entry
@@ -47237,7 +47237,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_entry
     else ok 0#u32
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 415:4-418:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 415:4-418:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row"]
@@ -47256,7 +47256,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_row_loop.body
   else ok (done row)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 415:4-418:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 415:4-418:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_row_loop
@@ -47270,7 +47270,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_row_loop
     (row, t)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 412:0-412:78
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 412:0-412:78
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_row"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_row
@@ -47282,7 +47282,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_row
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_row_loop tag e bwr r fc row 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 397:4-400:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 397:4-400:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix"]
@@ -47305,7 +47305,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_matrix_loop.body
   else ok (done nm)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 397:4-400:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 397:4-400:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_matrix_loop
@@ -47321,7 +47321,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_matrix_loop
     (nm, f)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 393:0-393:84
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 393:0-393:84
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::null_matrix"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_matrix
@@ -47336,7 +47336,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.null_matrix
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 423:4-430:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 423:4-430:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32"]
@@ -47355,7 +47355,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.contains_u32_loop.body
   else ok (done false)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 423:4-430:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 423:4-430:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32"]
@@ -47367,7 +47367,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.contains_u32_loop
     i
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 421:0-421:42
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 421:0-421:42
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::contains_u32"]
@@ -47376,7 +47376,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.contains_u32
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.contains_u32_loop v x 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 440:4-445:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 440:4-445:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members"]
@@ -47403,7 +47403,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.all_members_loop.body
   else ok (done ok1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 440:4-445:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 440:4-445:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.all_members_loop
@@ -47418,7 +47418,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.all_members_loop
     (ok1, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 437:0-437:52
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 437:0-437:52
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::all_members"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.all_members
@@ -47427,7 +47427,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.all_members
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_shape_ok]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 433:0-433:61
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 433:0-433:61
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_shape_ok] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_shape_ok"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_shape_ok
@@ -47447,7 +47447,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_shape_ok
   else ok false
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 453:4-456:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 453:4-456:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols"]
@@ -47468,7 +47468,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_cols_loop.body
   else ok (done cols)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 453:4-456:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 453:4-456:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_cols_loop
@@ -47483,7 +47483,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_cols_loop
     (cols, x)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 450:0-450:63
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 450:0-450:63
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_cols"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_cols
@@ -47495,7 +47495,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_cols
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_cols_loop cx ci sel cols 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 463:8-466:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 463:8-466:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v"]
@@ -47516,7 +47516,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v_loop0_loop0.body
   else ok (done lo)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 463:8-466:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 463:8-466:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v_loop0_loop0
@@ -47531,7 +47531,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v_loop0_loop0
     (lo, x)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 461:4-468:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 461:4-468:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v"]
@@ -47551,7 +47551,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v_loop0.body
   else ok (done lo)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 461:4-468:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 461:4-468:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v_loop0
@@ -47565,7 +47565,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v_loop0
     (lo, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 459:0-459:72
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 459:0-459:72
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_obs_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v
@@ -47576,7 +47576,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_obs_v_loop0 cols w lo 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 475:8-478:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 475:8-478:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v"]
@@ -47595,7 +47595,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v_loop0_loop0.body
   else ok (done lid)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 475:8-478:9
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 475:8-478:9
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v_loop0_loop0
@@ -47610,7 +47610,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v_loop0_loop0
     (lid, j)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 473:4-480:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 473:4-480:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v"]
@@ -47629,7 +47629,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v_loop0.body
   else ok (done lid)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 473:4-480:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 473:4-480:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v_loop0
@@ -47642,7 +47642,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v_loop0
     (lid, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 471:0-471:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 471:0-471:54
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v] -/
 @[reducible, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::identity_v"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v
@@ -47652,7 +47652,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.identity_v_loop0 lid w 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_block_step]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 501:0-501:84
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 501:0-501:84
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_block_step] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_block_step"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_block_step
@@ -47690,7 +47690,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_block_step
   else ok none
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 520:4-526:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 520:4-526:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks"]
@@ -47717,7 +47717,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_blocks_loop.body
   else ok (done cur)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 520:4-526:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 520:4-526:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_blocks_loop
@@ -47734,7 +47734,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_blocks_loop
     (cur, ci)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 517:0-517:102
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 517:0-517:102
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lift_blocks"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_blocks
@@ -47758,7 +47758,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lift_blocks
   | some a => ok (some (a.lw, a.loff, a.lo, a.lu, a.lid))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 547:4-550:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 547:4-550:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths"]
@@ -47777,7 +47777,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lane_widths_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 547:4-550:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 547:4-550:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lane_widths_loop
@@ -47790,7 +47790,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lane_widths_loop
     (out, li)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 544:0-544:28
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 544:0-544:28
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::lane_widths"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lane_widths
@@ -47799,7 +47799,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lane_widths
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.lane_widths_loop out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::convert]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9d.rs', lines 557:0-557:72
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 557:0-557:72
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::convert] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::convert"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.convert
@@ -48071,7 +48071,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.convert
       (aspis_r1_cert_check.Pub × aspis_r1_cert_check.Cert) residual
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 163:4-170:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 163:4-170:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range"]
@@ -48091,7 +48091,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.any_out_of_range_loop.body
   else ok (done false)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 163:4-170:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 163:4-170:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range"]
@@ -48104,7 +48104,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.any_out_of_range_loop
     i
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 161:0-161:41
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 161:0-161:41
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::any_out_of_range"]
@@ -48113,7 +48113,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.any_out_of_range
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.any_out_of_range_loop qs 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 175:4-178:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 175:4-178:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals"]
@@ -48140,7 +48140,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.push_rel_functionals_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 175:4-178:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 175:4-178:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals"]
@@ -48156,7 +48156,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.push_rel_functionals_loop
     (out, k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 172:0-172:77
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 172:0-172:77
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_functionals"]
@@ -48171,7 +48171,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.push_rel_functionals
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 155:4-158:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 155:4-158:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list"]
@@ -48194,7 +48194,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.push_rel_list_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 155:4-158:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 155:4-158:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list"]
@@ -48211,7 +48211,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.push_rel_list_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 153:0-153:76
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 153:0-153:76
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::push_rel_list"]
@@ -48224,7 +48224,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.push_rel_list
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.push_rel_list_loop out rs bw 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::design_functionals]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 144:0-144:68
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 144:0-144:68
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::design_functionals] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::design_functionals"]
@@ -48253,7 +48253,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.design_functionals
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.push_rel_list rels3 s4 bw
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 137:4-140:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 137:4-140:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows"]
@@ -48274,7 +48274,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.tail_rows_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 137:4-140:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 137:4-140:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows"]
@@ -48290,7 +48290,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.tail_rows_loop
     (out, r)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 134:0-134:61
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 134:0-134:61
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::tail_rows"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.tail_rows
@@ -48303,7 +48303,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.tail_rows
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.tail_rows_loop a tr out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 128:4-131:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 128:4-131:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers"]
@@ -48323,7 +48323,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.gamma_powers_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 128:4-131:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 128:4-131:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers"]
@@ -48339,7 +48339,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.gamma_powers_loop
     (out, l)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 125:0-125:31
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 125:0-125:31
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::gamma_powers"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.gamma_powers
@@ -48351,7 +48351,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.gamma_powers
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.gamma_powers_loop g out 0#i32
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 118:4-121:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 118:4-121:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows"]
@@ -48378,7 +48378,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.beta_rows_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 118:4-121:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 118:4-121:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows"]
@@ -48396,7 +48396,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.beta_rows_loop
     (out, r)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 115:0-115:58
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 115:0-115:58
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::beta_rows"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.beta_rows
@@ -48410,7 +48410,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.beta_rows
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.beta_rows_loop phi pi out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 108:4-111:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 108:4-111:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes"]
@@ -48430,7 +48430,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.to_usizes_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 108:4-111:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 108:4-111:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes"]
@@ -48444,7 +48444,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.to_usizes_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 105:0-105:37
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 105:0-105:37
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::to_usizes"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.to_usizes
@@ -48454,7 +48454,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.to_usizes
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.to_usizes_loop v out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::public_data_core]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 76:0-76:74
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 76:0-76:74
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::public_data_core] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::public_data_core"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.public_data_core
@@ -48566,7 +48566,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.public_data_core
         })
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::fam_per_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 248:0-248:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 248:0-248:30
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::fam_per_row] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::fam_per_row"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.fam_per_row
@@ -48576,7 +48576,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.fam_per_row
   else ok 4#u32
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limb]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 198:0-198:35
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 198:0-198:35
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limb] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limb"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_limb
@@ -48585,7 +48585,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_limb
   j % i
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 213:4-216:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 213:4-216:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs"]
@@ -48606,7 +48606,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_limbs_loop.body
   else ok (done l)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 213:4-216:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 213:4-216:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs"]
@@ -48621,7 +48621,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_limbs_loop
     (l, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 210:0-210:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 210:0-210:44
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_limbs"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_limbs
@@ -48631,7 +48631,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_limbs
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_limbs_loop sid l 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 195:0-195:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 195:0-195:34
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_row] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_row"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_row
@@ -48641,7 +48641,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_row
   ok (Std.U32.wrapping_add i1 1#u32)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 204:4-207:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 204:4-207:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows"]
@@ -48662,7 +48662,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_rows_loop.body
   else ok (done r)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 204:4-207:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 204:4-207:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows"]
@@ -48677,7 +48677,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_rows_loop
     (r, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 201:0-201:43
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 201:0-201:43
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_rows"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_rows
@@ -48687,7 +48687,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_rows
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_rows_loop sid r 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 189:4-192:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 189:4-192:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes"]
@@ -48707,7 +48707,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_lanes_loop.body
   else ok (done k)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 189:4-192:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 189:4-192:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes"]
@@ -48722,7 +48722,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_lanes_loop
     (k, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 186:0-186:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 186:0-186:44
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::sid_lanes"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_lanes
@@ -48732,7 +48732,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_lanes
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.sid_lanes_loop sid k 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::fam_desc]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 182:0-182:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 182:0-182:54
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::fam_desc] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::fam_desc"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.fam_desc
@@ -48749,7 +48749,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.fam_desc
   ok (v, v1, v2)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::slot_point]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 224:0-224:58
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 224:0-224:58
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::slot_point] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::slot_point"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.slot_point
@@ -48773,7 +48773,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.slot_point
   | core.result.Result.Err _ => ok none
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_points]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 221:0-221:52
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 221:0-221:52
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_points] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_points"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.query_points
@@ -48810,7 +48810,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.query_points
       (Array (Std.U32 × Std.U32) 4#usize) residual
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 239:4-246:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 239:4-246:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent"]
@@ -48830,7 +48830,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.first_with_parent_loop.body
   else ok (done none)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 239:4-246:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 239:4-246:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent"]
@@ -48845,7 +48845,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.first_with_parent_loop
     i
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 237:0-237:61
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 237:0-237:61
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::first_with_parent"]
@@ -48854,7 +48854,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.first_with_parent
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.first_with_parent_loop qs v 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::wl_limbs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 252:0-252:29
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 252:0-252:29
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::wl_limbs] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::wl_limbs"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.wl_limbs
@@ -48881,7 +48881,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.wl_limbs
   alloc.vec.Vec.push out7 m7
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 270:4-277:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 270:4-277:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all"]
@@ -48909,7 +48909,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.ql_all_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 270:4-277:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 270:4-277:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all] -/
 @[rust_loop, rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.ql_all_loop
@@ -48923,7 +48923,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.ql_all_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 267:0-267:34
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 267:0-267:34
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::ql_all"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.ql_all
@@ -48934,7 +48934,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.ql_all
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.ql_all_loop xs out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 474:4-477:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 474:4-477:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values"]
@@ -48954,7 +48954,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.x18_values_loop.body
   else ok (done x18s)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 474:4-477:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 474:4-477:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values"]
@@ -48969,7 +48969,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.x18_values_loop
     (x18s, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 471:0-471:41
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 471:0-471:41
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::x18_values"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.x18_values
@@ -48979,7 +48979,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.x18_values
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.x18_values_loop fpos x18s 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_parent_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 433:0-433:74
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 433:0-433:74
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_parent_row] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_parent_row"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_parent_row
@@ -49021,7 +49021,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_parent_row
       aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.RelAcc residual
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_query_row]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 424:0-424:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 424:0-424:51
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_query_row] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_query_row"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_query_row
@@ -49038,7 +49038,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_query_row
   ok { rk := v, ru := v1, li := v4, xs := v5 }
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 453:4-456:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 453:4-456:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout"]
@@ -49058,7 +49058,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_layout_loop0.body
   else ok (done a)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 453:4-456:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 453:4-456:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout"]
@@ -49073,7 +49073,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_layout_loop0
     (a, qi)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout]: loop body 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 459:4-465:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 459:4-465:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout"]
@@ -49100,7 +49100,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_layout_loop1.body
   else ok (done cur)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout]: loop 1:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 459:4-465:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 459:4-465:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout"]
@@ -49117,7 +49117,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_layout_loop1
     (cur, vi)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 446:0-446:98
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 446:0-446:98
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::rel_layout"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_layout
@@ -49141,7 +49141,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.rel_layout
   | some a1 => ok (some (a1.rk, a1.ru, a1.li, a1.xs))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 409:4-412:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 409:4-412:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents"]
@@ -49161,7 +49161,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.query_parents_loop.body
   else ok (done parents)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 409:4-412:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 409:4-412:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents"]
@@ -49176,7 +49176,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.query_parents_loop
     (parents, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 406:0-406:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 406:0-406:44
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::query_parents"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.query_parents
@@ -49192,7 +49192,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.query_parents
   alloc.vec.Vec.dedup alloc.alloc.Global core.cmp.PartialEqUsize parents2
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 399:4-402:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 399:4-402:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32"]
@@ -49212,7 +49212,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.usizes_u32_loop.body
   else ok (done out)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 399:4-402:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 399:4-402:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32"]
@@ -49226,7 +49226,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.usizes_u32_loop
     (out, i)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 396:0-396:38
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 396:0-396:38
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::usizes_u32"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.usizes_u32
@@ -49236,7 +49236,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.usizes_u32
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.usizes_u32_loop v out 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 390:4-393:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 390:4-393:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport"]
@@ -49260,7 +49260,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inverse_transport_loop.body
   else ok (done ti)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 390:4-393:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 390:4-393:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport"]
@@ -49275,7 +49275,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inverse_transport_loop
     (ti, r)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 387:0-387:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 387:0-387:44
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inverse_transport"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inverse_transport
@@ -49285,7 +49285,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inverse_transport
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inverse_transport_loop tr ti 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::opening_limbs]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 378:0-378:42
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 378:0-378:42
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::opening_limbs] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::opening_limbs"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.opening_limbs
@@ -49307,7 +49307,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.opening_limbs
   alloc.vec.Vec.extend_from_slice core.clone.CloneU32 opl3 s3
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::append_u32s]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 365:0-365:54
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 365:0-365:54
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::append_u32s] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::append_u32s"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.append_u32s
@@ -49317,7 +49317,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.append_u32s
   alloc.vec.Vec.extend_from_slice core.clone.CloneU32 a b
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 359:4-362:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 359:4-362:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections"]
@@ -49337,7 +49337,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.c1_selections_loop.body
   else ok (done sel1)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 359:4-362:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 359:4-362:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections"]
@@ -49353,7 +49353,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.c1_selections_loop
     (sel1, l)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 356:0-356:44
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 356:0-356:44
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::c1_selections"]
@@ -49365,7 +49365,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.c1_selections
     (alloc.vec.Vec.new Std.U32) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 349:4-352:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 349:4-352:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s"]
@@ -49384,7 +49384,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inactive_u32s_loop.body
   else ok (done inact)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 349:4-352:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 349:4-352:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s"]
@@ -49399,7 +49399,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inactive_u32s_loop
     (inact, r)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 346:0-346:30
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 346:0-346:30
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::inactive_u32s"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inactive_u32s
@@ -49408,7 +49408,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inactive_u32s
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.inactive_u32s_loop inact 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 332:4-345:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 332:4-345:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy"]
@@ -49448,7 +49448,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.queries_xy_loop.body
   else ok (done (some (sx, sy)))
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 332:4-345:1
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 332:4-345:1
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy"]
@@ -49464,7 +49464,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.queries_xy_loop
     (sx, sy, qi)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 329:0-329:59
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 329:0-329:59
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy] -/
 @[reducible, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::queries_xy"]
@@ -49476,7 +49476,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.queries_xy
     (alloc.vec.Vec.new Std.U32) (alloc.vec.Vec.new Std.U32) 0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s]: loop body 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 322:4-325:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 322:4-325:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s] -/
 @[rust_loop_body, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s"]
@@ -49496,7 +49496,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.transport_u32s_loop.body
   else ok (done tr)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s]: loop 0:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 322:4-325:5
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 322:4-325:5
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s] -/
 @[rust_loop, rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s"]
@@ -49512,7 +49512,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.transport_u32s_loop
     (tr, r)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 319:0-319:51
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 319:0-319:51
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::transport_u32s"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.transport_u32s
@@ -49522,7 +49522,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.transport_u32s
     0#usize
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::extracted_builders]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 284:0-284:109
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 284:0-284:109
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::extracted_builders] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::extracted_builders"]
@@ -49717,7 +49717,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.extracted_builders
     ok (o1, { pb with tq := v })
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::{impl aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock for aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock}::stop]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 532:4-532:37
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 532:4-532:37
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::{aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock<aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock>}::stop] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::{aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock<aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock>}::stop"]
@@ -49730,7 +49730,7 @@ def
   ok self
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::{impl aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock for aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock}::start]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 531:4-531:23
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 531:4-531:23
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::{aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock<aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock>}::start] -/
 @[rust_fun
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::{aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock<aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock>}::start"]
@@ -49742,7 +49742,7 @@ def
   ok self
 
 /-- Trait implementation: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::{impl aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock for aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock}]
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 530:0-530:27
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 530:0-530:27
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock<aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock>] -/
 @[reducible, rust_trait_impl
   "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock<aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock>"]
@@ -49757,7 +49757,7 @@ def
 }
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::emit_core]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 556:0-556:52
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 556:0-556:52
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::emit_core] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::emit_core"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.emit_core
@@ -49771,7 +49771,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.emit_core
   ok o
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::builders_core]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 561:0-561:84
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 561:0-561:84
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::builders_core] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::builders_core"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.builders_core
@@ -49800,7 +49800,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.builders_core
       (aspis_r1_cert_check.Pub × aspis_r1_cert_check.Cert) residual
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::p_r1_stages]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 570:0-570:75
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 570:0-570:75
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::p_r1_stages] -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::p_r1_stages"]
 def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.p_r1_stages
@@ -49836,7 +49836,7 @@ def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.p_r1_stages
         ok (ok1, clk8)
 
 /-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::p_r1_core]:
-    Source: '<SOURCE_TREE>/docs/research/v8-r0-zk-20261009/z4/z9e.rs', lines 600:0-600:49
+    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 600:0-600:49
     Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::p_r1_core]
     Visibility: public -/
 @[rust_fun "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::p_r1_core"]
