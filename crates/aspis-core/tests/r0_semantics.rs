@@ -4,13 +4,13 @@ use aspis_core::state_only_prefix::r0::*;
 use aspis_core::state_only_sumcheck::r0 as sumcheck;
 use sha2::{Digest, Sha256};
 use std::cell::RefCell;
-const PROOF: &[u8] = include_bytes!("../../../results/r0-samplers-20261009/semantic-kat.bin");
+const PROOF: &[u8] = include_bytes!("../../../history/test-vectors/r0-samplers/semantic-kat.bin");
 const PUBLIC: &[u8] =
-    include_bytes!("../../../results/r0-samplers-20261009/semantic-kat-public.bin");
+    include_bytes!("../../../history/test-vectors/r0-samplers/semantic-kat-public.bin");
 const STATES: &[u8] =
-    include_bytes!("../../../results/r0-samplers-20261009/semantic-kat-states.bin");
+    include_bytes!("../../../history/test-vectors/r0-samplers/semantic-kat-states.bin");
 const CHALLENGES: &[u8] =
-    include_bytes!("../../../results/r0-samplers-20261009/semantic-kat-challenges.bin");
+    include_bytes!("../../../history/test-vectors/r0-samplers/semantic-kat-challenges.bin");
 thread_local! { static READS: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) }; }
 fn hash(parts: &[&[u8]]) -> [u8; 32] {
     let input: Vec<u8> = parts.concat();

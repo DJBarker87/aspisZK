@@ -1441,8 +1441,8 @@ mod tests {
 
     #[test]
     fn v1_statement_and_proof_do_not_enter_the_v2_verifier() {
-        let old_public = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/transfer-13/r1-s2-public-asf8.bin"));
-        let old_proof = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/transfer-13/r1-s2-proof.bin"));
+        let old_public = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../history/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/transfer-13/r1-s2-public-asf8.bin"));
+        let old_proof = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../history/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/transfer-13/r1-s2-proof.bin"));
         assert!(decode_pool_v1_pair_forest_terminal_statement_v1(old_public).is_err());
         let current = decode(FIXTURES[0].2);
         if let Ok(packed) = pack(current.semantic_public(), old_proof, Sha) {

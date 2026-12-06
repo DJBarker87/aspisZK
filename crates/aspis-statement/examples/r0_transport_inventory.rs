@@ -34,7 +34,7 @@ fn main() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     for (path, expected) in [
         ("crates/aspis-core/src/r0/transport_pads.rs", source),
-        ("results/r0-opening-20261009/transport-kat.json", kat),
+        ("history/test-vectors/r0-opening/transport-kat.json", kat),
     ] {
         let path = root.join(path);
         if std::env::args().any(|x| x == "--check") {

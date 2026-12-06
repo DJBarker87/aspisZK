@@ -17,9 +17,9 @@ mod trace {
     pub use aspis_r1_cost_probe::trace::value;
 }
 
-#[path = "../../../tools/r1-shared-point-candidate/weights.baseline.rs"]
+#[path = "../../aspis-shared-point-test/weights.baseline.rs"]
 mod baseline;
-#[path = "../../../tools/r1-shared-point-candidate/weights.candidate.rs"]
+#[path = "../../aspis-shared-point-test/weights.candidate.rs"]
 mod candidate;
 
 use aspis_core::{

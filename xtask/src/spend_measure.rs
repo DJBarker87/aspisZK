@@ -1609,7 +1609,7 @@ fn marker_is_exact(snapshot: &RpcAccountSnapshot, pool: Pubkey, nullifier: &[u8;
 /// back to the committed byte-identical copy under `xtask/fixtures` when the
 /// results tree has not been populated yet.
 fn read_theorem_artifact(root: &Path, name: &str) -> Result<Value> {
-    let results_path = root.join("results/spend").join(name);
+    let results_path = root.join("history/earlier-versions/v7-devnet-spend").join(name);
     let path = if results_path.is_file() {
         results_path
     } else {

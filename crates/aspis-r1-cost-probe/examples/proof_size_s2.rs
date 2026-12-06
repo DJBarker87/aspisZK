@@ -27,7 +27,7 @@ fn main() {
     aspis_r1_cost_probe::dense::verify(fixture.public(), &proof, raw).expect("dense verifier accepts");
     // Eight-way control: a saved retired-format S2 proof (124,343 bytes).
     let shipped: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"),
-        "/../../docs/research/100bit-spend-path-20261013/evidence/p3-private-leaf-salts-20261013/p3-pool-13/transfer-1023-os-task/r1-s2-proof.bin"));
+        "/../../history/research/100bit-spend-path-20261013/evidence/p3-private-leaf-salts-20261013/p3-pool-13/transfer-1023-os-task/r1-s2-proof.bin"));
     assert_eq!(shipped.len(), 124_343);
 
     // `candidate::*` are the default `verifier::*` entrypoints (re-exports).

@@ -1709,7 +1709,7 @@ mod tests {
 
     #[test]
     fn frozen_obstruction_certificate_is_exact_canonical_and_has_teeth() {
-        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../results/spend");
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../history/earlier-versions/v7-devnet-spend");
         let nonce = format!(
             "aspis-v5-c-obstruction-{}-{}",
             std::process::id(),

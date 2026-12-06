@@ -8,7 +8,7 @@ use std::{cell::RefCell, vec, vec::Vec};
 
 fn kats() -> Value {
     serde_json::from_str(include_str!(
-        "../../../../results/r0-samplers-20261009/kats.json"
+        "../../../../history/test-vectors/r0-samplers/kats.json"
     ))
     .unwrap()
 }

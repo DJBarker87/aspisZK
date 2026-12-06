@@ -266,7 +266,7 @@ fn public_bytes_match_independent_p1_fixture() {
         Public::Transfer(&public, &transition)
             .public_bytes()
             .unwrap(),
-        include_bytes!("../../../results/r0-samplers-20261009/semantic-kat-public.bin")
+        include_bytes!("../../../history/test-vectors/r0-samplers/semantic-kat-public.bin")
     );
     assert_eq!(wire::C1_LANES[26], 28);
     assert_eq!(wire::C2_LANES, [26, 27]);
@@ -288,7 +288,7 @@ fn equal_circle_points_reject_without_resampling() {
     }
     ROW.with(|row| row.set(0));
     let f = fixture();
-    let proof = include_bytes!("../../../results/r0-samplers-20261009/semantic-honest-pf.bin");
+    let proof = include_bytes!("../../../history/test-vectors/r0-samplers/semantic-honest-pf.bin");
     assert!(matches!(
         verify_semantics(Public::Transfer(&f.public, &f.transition), proof, forced),
         Err(Error::EqualCirclePoints)
@@ -300,8 +300,8 @@ fn equal_circle_points_reject_without_resampling() {
 fn sparse_fixed_trace_prover_matches_independent_polynomials_claims_and_circle_values() {
     use aspis_core::r0::{domain::Point, encoder::eval_message};
     use aspis_core::state_only_prefix::r0::SemanticTranscript;
-    let proof = include_bytes!("../../../results/r0-samplers-20261009/semantic-kat.bin");
-    let public = include_bytes!("../../../results/r0-samplers-20261009/semantic-kat-public.bin");
+    let proof = include_bytes!("../../../history/test-vectors/r0-samplers/semantic-kat.bin");
+    let public = include_bytes!("../../../history/test-vectors/r0-samplers/semantic-kat-public.bin");
     let prefix = Prefix::parse(proof).unwrap();
     let mut transcript = SemanticTranscript::new(HOST_HASH, public, prefix.c1_root).unwrap();
     wire::begin(&prefix, &mut transcript).unwrap();

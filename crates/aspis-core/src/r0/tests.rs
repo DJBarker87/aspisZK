@@ -7,7 +7,7 @@ use std::{string::String, vec::Vec};
 
 const KATS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../results/r0-codes-20261009/kats.txt"
+    "/../../history/test-vectors/r0-codes/kats.txt"
 ));
 fn kat_tokens(name: &str) -> Vec<&str> {
     KATS.lines()

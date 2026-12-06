@@ -692,7 +692,7 @@ mod tests {
 
 // Proof-only owned callback route; production code above is unchanged.
 #[cfg(any(kani, aeneas_ref))]
-#[path = "../../../tools/r1-builder-reference/nullifier.rs"]
+#[path = "../../aspis-builder-reference/nullifier.rs"]
 mod nullifier_reference;
 
 #[cfg(test)]

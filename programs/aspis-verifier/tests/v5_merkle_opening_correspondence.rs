@@ -28,7 +28,7 @@ use aspis_verifier::v5_cu_probe::{
 use solana_program::hash::hashv;
 
 const MAINNET_PROOF: &[u8] =
-    include_bytes!("../../../release/aspis-v5-tag67-mainnet-v1/proof/v5-mainnet-proof.bin");
+    include_bytes!("../../../history/v5-mainnet-release/aspis-v5-tag67-mainnet-v1/proof/v5-mainnet-proof.bin");
 
 #[derive(Clone, Debug)]
 struct HashCall {

@@ -9,18 +9,18 @@ members = [
     "programs/aspis-upload",
     "programs/aspis-verifier",
     "programs/r1-cost-probe",
-    "audit/poseidon-pair-probe/program",
+    "history/probes/poseidon-pair-probe/program",
     "xtask",
     # Extracted builder copies (D68.2): the shipped pair-forest trace writers.
     # Their src/lib.rs files are the pinned extraction inputs; keep them byte-identical.
-    "docs/research/v8-r0-zk-20261009/refine/writers",
-    "docs/research/v8-r0-zk-20261009/refine/blockwriters",
-    "docs/research/v8-r0-zk-20261009/refine/poseidon",
+    "crates/aspis-trace-writers/writers",
+    "crates/aspis-trace-writers/blockwriters",
+    "crates/aspis-trace-writers/poseidon",
 ]
 # The research probes under docs/ are standalone crates with their own
 # [workspace]; the R1 cost probe uses the z4 probe library only behind its
 # `r1p-check` feature (LOG D38.3).
-exclude = ["docs", "archive"]
+exclude = ["docs", "archive", "crates/aspis-prover-check", "crates/aspis-prover-cert"]
 resolver = "2"
 
 [workspace.package]

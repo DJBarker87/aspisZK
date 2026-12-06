@@ -44,7 +44,7 @@ use aspis_verifier::v5_relation_stress::{
 use solana_program::hash::hashv;
 
 const MAINNET_PROOF: &[u8] =
-    include_bytes!("../../../release/aspis-v5-tag67-mainnet-v1/proof/v5-mainnet-proof.bin");
+    include_bytes!("../../../history/v5-mainnet-release/aspis-v5-tag67-mainnet-v1/proof/v5-mainnet-proof.bin");
 const PROFILE_DOMAIN: &[u8] = b"aspis-v5-real-witness-cu-v1";
 const QM31_BYTES: usize = 16;
 const PUBLIC_SALT_BYTES: usize = 32;

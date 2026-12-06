@@ -1327,11 +1327,11 @@ fn frozen_stage2_owned_one_tx(program_id: &Pubkey, accounts: &[OwnedAccount], da
     // --------------------------------------------- validate_asq8 / stage2_owned
     const PUBLIC_T: &[u8] = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/transfer-1023/r1-s2-public-asf8.bin"
+        "/../../history/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/transfer-1023/r1-s2-public-asf8.bin"
     ));
     const PUBLIC_W: &[u8] = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/withdrawal-1023/r1-s2-public-asf8.bin"
+        "/../../history/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/withdrawal-1023/r1-s2-public-asf8.bin"
     ));
     #[cfg(feature = "one-tx")]
     const PROOF_LEN: usize = verifier::candidate::one_tx::format::PROOF_BYTES;

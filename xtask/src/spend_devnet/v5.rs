@@ -7059,7 +7059,7 @@ mod tests {
     fn mainnet_runtime_replay_is_exactly_pinned() {
         let replay = workspace_root()
             .unwrap()
-            .join("results/spend/v5-mainnet-runtime-4.1.0-20260723/runtime-replay.json");
+            .join("history/earlier-versions/v7-devnet-spend/v5-mainnet-runtime-4.1.0-20260723/runtime-replay.json");
         let mut arguments = mainnet_execute_arguments();
         let replay_value = arguments
             .iter()
@@ -7074,7 +7074,7 @@ mod tests {
         wrong.runtime_replay = Some(
             workspace_root()
                 .unwrap()
-                .join("results/spend/v5-mainnet-runtime-4.1.0-20260723/README.md"),
+                .join("history/earlier-versions/v7-devnet-spend/v5-mainnet-runtime-4.1.0-20260723/README.md"),
         );
         assert!(validate_runtime_replay(&wrong).is_err());
     }

@@ -841,7 +841,7 @@ mod tests {
 
 // Proof/extraction-only owned reference; excluded from all shipped builds.
 #[cfg(any(kani, aeneas_ref))]
-#[path = "../../../../tools/r1-builder-reference/tree.rs"]
+#[path = "../../../aspis-builder-reference/tree.rs"]
 pub mod tree_reference;
 
 /// `decode_tree_image_unvalidated` against its frozen frontier loop (commit 3d700effcabe), kept here; and the

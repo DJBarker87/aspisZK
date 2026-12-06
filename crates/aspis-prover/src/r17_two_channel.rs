@@ -148,7 +148,7 @@ fn r17_active_minor_polynomial_witness() {
         transport().order.iter().position(|&original|original==r).unwrap()
     }).collect();
     let row_record=format!("{{\"original_rows\":{active:?},\"coefficient_indices\":{coefficient_indices:?}}}");
-    assert_eq!(row_record,include_str!("../../../docs/research/v8-full-view-zk-20260912/evidence/r17-active-source-rows.json").trim(),"frozen active source projection");
+    assert_eq!(row_record,include_str!("../../../history/test-vectors/two-channel-opening/evidence/r17-active-source-rows.json").trim(),"frozen active source projection");
     let mut possible=vec![vec![];active.len()];
     let powers=[alpha,alpha.square(),alpha.square().mul(alpha)];
     for degree in 22..255 { for channel in 0..3 {
@@ -179,7 +179,7 @@ fn r17_active_minor_polynomial_witness() {
     }}
     let (_,pivots)=reduce(&matrix);
     assert_eq!(pivots.len(),214);
-    let frozen=include_str!("../../../docs/research/v8-full-view-zk-20260912/evidence/r17-active-minor-columns.txt");
+    let frozen=include_str!("../../../history/test-vectors/two-channel-opening/evidence/r17-active-minor-columns.txt");
     assert_eq!(format!("{pivots:?}"),frozen.trim(),"fixed minor identity");
     // Overapproximate polynomial support using all six constant coefficients,
     // not zeros that happen only at this evaluation point.
@@ -228,7 +228,7 @@ fn minor_support_blocks(support:&[Vec<bool>],matrix:&[Vec<K>])->Vec<usize> {
         certificate.push_str(&record);certificate.push('\n');
         sizes.push(members.len());
     }}
-    assert_eq!(certificate,include_str!("../../../docs/research/v8-full-view-zk-20260912/evidence/r17-minor-blocks.jsonl"),"frozen block layout and base-field values");
+    assert_eq!(certificate,include_str!("../../../history/test-vectors/two-channel-opening/evidence/r17-minor-blocks.jsonl"),"frozen block layout and base-field values");
     assert_eq!(sizes.iter().sum::<usize>(),n);sizes.sort_unstable();sizes
 }
 

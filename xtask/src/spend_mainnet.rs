@@ -688,7 +688,7 @@ pub fn evaluate(workspace_root: &Path, arguments: &[String]) -> SpendMainnetRead
         format!("unknown_argument_count={}", unknown_arguments.len()),
     );
 
-    let release_rel = "results/spend/spend_one_transaction_release.json";
+    let release_rel = "history/earlier-versions/v7-devnet-spend/spend_one_transaction_release.json";
     let release_path = workspace_root.join(release_rel);
     let release_bytes = fs::read(&release_path).ok();
     let release_sha = release_bytes.as_deref().map(sha256);

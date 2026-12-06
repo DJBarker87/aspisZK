@@ -1891,7 +1891,7 @@ mod tests {
         let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         let sbf =
             fs::read(workspace.join(
-                "release/aspis-v5-tag67-frozen-candidate-v1/program/aspis_verifier_v5_tag67.so",
+                "history/v5-mainnet-release/aspis-v5-tag67-frozen-candidate-v1/program/aspis_verifier_v5_tag67.so",
             ))
             .unwrap();
         validate_frozen_sbf(&sbf).unwrap();

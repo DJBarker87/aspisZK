@@ -1233,7 +1233,7 @@ const EMPTY_ROOTS: [[M31; 8]; POOL_V1_PAIR_TREE_DEPTH + 1] = v7_pair_empty_roots
 fn fixture(name: &str) -> Vec<u8> {
     std::fs::read(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures")
+            .join("../../history/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures")
             .join(name)
             .join("r1-s2-public-asf8.bin"),
     )

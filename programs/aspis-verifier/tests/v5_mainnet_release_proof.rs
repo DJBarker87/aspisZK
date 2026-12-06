@@ -11,9 +11,9 @@ use solana_program::{account_info::AccountInfo, clock::Epoch, hash::hashv, pubke
 use std::str::FromStr;
 
 const MAINNET_PROOF: &[u8] =
-    include_bytes!("../../../release/aspis-v5-tag67-mainnet-v1/proof/v5-mainnet-proof.bin");
+    include_bytes!("../../../history/v5-mainnet-release/aspis-v5-tag67-mainnet-v1/proof/v5-mainnet-proof.bin");
 const MAINNET_STATEMENT_JSON: &[u8] = include_bytes!(
-    "../../../release/aspis-v5-tag67-mainnet-v1/statement/v5-mainnet-statement.json"
+    "../../../history/v5-mainnet-release/aspis-v5-tag67-mainnet-v1/statement/v5-mainnet-statement.json"
 );
 
 fn decode_hex_32(value: &str) -> [u8; 32] {

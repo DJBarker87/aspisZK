@@ -2279,7 +2279,7 @@ mod tests {
     fn cleanup_identity_is_the_exact_frozen_v5_program() {
         let sbf = include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../release/aspis-v5-tag67-frozen-candidate-v1/program/aspis_verifier_v5_tag67.so"
+            "/../history/v5-mainnet-release/aspis-v5-tag67-frozen-candidate-v1/program/aspis_verifier_v5_tag67.so"
         ));
         validate_exact_v5_cleanup_identity(&aspis_verifier::id(), sbf, V5_PROGRAM_MAX_LEN).unwrap();
         assert!(

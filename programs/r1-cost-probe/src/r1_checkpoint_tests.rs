@@ -21,12 +21,12 @@ use std::{cell::Cell, sync::OnceLock};
 
 const PROOF: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../docs/research/100bit-spend-path-20261013/evidence/",
+    "/../../history/research/100bit-spend-path-20261013/evidence/",
     "format-adopt-20261019/fixtures/transfer-1023/r1-s2-proof.bin"
 ));
 const PUBLIC: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../docs/research/100bit-spend-path-20261013/evidence/",
+    "/../../history/research/100bit-spend-path-20261013/evidence/",
     "format-adopt-20261019/fixtures/transfer-1023/r1-s2-public-asf8.bin"
 ));
 

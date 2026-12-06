@@ -21,7 +21,7 @@ use super::v5_a_full_view_rank::{
 use super::{qm31_rank, v5_encoder, V5_FIBRE_SIZE, V5_TRACE_ROWS};
 use crate::{multilinear_eval, multilinear_eval_extension, HOST_HASH};
 
-const CURRENT_V5_EMAT_ARTIFACT: &str = "../../results/spend/v5_component_c_frozen_q18_emat.bin";
+const CURRENT_V5_EMAT_ARTIFACT: &str = "../../history/earlier-versions/v7-devnet-spend/v5_component_c_frozen_q18_emat.bin";
 
 const RELEASE_PROOF: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),

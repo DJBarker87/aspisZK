@@ -1277,7 +1277,7 @@ fn workspace_results_dir() -> Result<std::path::PathBuf> {
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .ok_or_else(|| anyhow!("xtask has no workspace parent"))?;
-    Ok(workspace.join("results/spend"))
+    Ok(workspace.join("history/earlier-versions/v7-devnet-spend"))
 }
 
 fn main() -> Result<()> {

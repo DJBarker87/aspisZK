@@ -224,7 +224,7 @@ fn merged_banks(w: &RW, p: &RP) -> (bool, Box<[u32; cp::TRACE_CELLS]>, Box<[u32;
     (ok, stable, late, merged)
 }
 
-include!("../../../../docs/research/v8-r0-zk-20261009/refine/diffharness/tests/glue_gen.rs");
+include!("../../../aspis-trace-writers/diffharness/tests/glue_gen.rs");
 
 // ---------- the Wspend⁺ → record map on the Rust side ----------
 
@@ -385,12 +385,12 @@ pub(super) fn merge_banks(stable: &[Vec<M31>; 16], late: &[Vec<M31>; 16]) -> Opt
 
 // Extraction-only equivalence harness; absent from normal prover/program builds.
 #[cfg(kani)]
-#[path = "../../../../tools/r1-builder-reference/records.rs"]
+#[path = "../../../aspis-builder-reference/records.rs"]
 mod records_proofs;
 
 // Owned reference only for bounded proof/extraction builds.
 #[cfg(any(kani, aeneas_ref))]
-#[path = "../../../../tools/r1-builder-reference/records_reference.rs"]
+#[path = "../../../aspis-builder-reference/records_reference.rs"]
 mod records_reference;
 
 #[cfg(test)]

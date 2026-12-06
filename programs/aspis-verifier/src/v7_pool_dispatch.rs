@@ -1165,7 +1165,7 @@ mod tests {
             ),
         };
         let proof_body =
-            include_bytes!("../../../results/spend/v7-devnet-20260825-fullc2/v7-proof.bin")
+            include_bytes!("../../../history/earlier-versions/v7-devnet-spend/v7-devnet-20260825-fullc2/v7-proof.bin")
                 .to_vec();
         assert_eq!(
             verifier_proof_body_digest_v1(&proof_body, sha256),

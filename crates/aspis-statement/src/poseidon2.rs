@@ -995,7 +995,7 @@ mod tests {
 
 // Proof-only reference route; appended to preserve every shipped source location.
 #[cfg(any(kani, aeneas_ref))]
-#[path = "../../../tools/r1-builder-reference/poseidon.rs"]
+#[path = "../../aspis-builder-reference/poseidon.rs"]
 mod builder_reference;
 
 /// The rewritten Poseidon2 paths against the frozen ones (frozen commit 3d700effcabe). The frozen

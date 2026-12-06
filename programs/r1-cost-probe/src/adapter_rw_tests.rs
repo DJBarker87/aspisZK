@@ -319,7 +319,7 @@ fn owned_adapter_native_differential_six_fixtures_and_1200_mutations() {
     let _stub_lock = super::differential_adapter::stub_lock();
     let old_stubs=solana_program::program_stubs::set_syscall_stubs(Box::new(Stubs));
     let program=Pubkey::from_str("7Q2nGsPg8rbjdxKHK4jxTgEWLTyd9o1X4KMSjCieRmue").unwrap();
-    let base=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures");
+    let base=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../history/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures");
     let mut mutations=0;
     let mut unique=0;
     for kind in ["transfer","withdrawal"] {for count in [13,255,1023] {

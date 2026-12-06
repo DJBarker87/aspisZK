@@ -47,15 +47,15 @@ const SPEND_Q18_FOLD_ROW_PINS: [f64; 4] = [
     113.840_648_013_834_85,
 ];
 
-const ACCEPTANCE_PATH: &str = "results/spend/atomic_state_only_spend_acceptance.json";
-const MUTATION_PATH: &str = "results/spend/atomic_state_only_spend_mutation.json";
+const ACCEPTANCE_PATH: &str = "history/earlier-versions/v7-devnet-spend/atomic_state_only_spend_acceptance.json";
+const MUTATION_PATH: &str = "history/earlier-versions/v7-devnet-spend/atomic_state_only_spend_mutation.json";
 const PRODUCTION_ACCEPTANCE_PATH: &str =
-    "results/spend/atomic_state_only_spend_acceptance_production_mined.json";
+    "history/earlier-versions/v7-devnet-spend/atomic_state_only_spend_acceptance_production_mined.json";
 const PRODUCTION_MUTATION_PATH: &str =
-    "results/spend/atomic_state_only_spend_mutation_production_mined.json";
-const SOUNDNESS_PATH: &str = "results/spend/spend_d_after_g_soundness_epro.json";
-const COMPLETE_GOOD_PATH: &str = "results/spend/spend_complete_good_product.json";
-const HVZK_PATH: &str = "results/spend/spend_computational_hvzk_closure.json";
+    "history/earlier-versions/v7-devnet-spend/atomic_state_only_spend_mutation_production_mined.json";
+const SOUNDNESS_PATH: &str = "history/earlier-versions/v7-devnet-spend/spend_d_after_g_soundness_epro.json";
+const COMPLETE_GOOD_PATH: &str = "history/earlier-versions/v7-devnet-spend/spend_complete_good_product.json";
+const HVZK_PATH: &str = "history/earlier-versions/v7-devnet-spend/spend_computational_hvzk_closure.json";
 const PROGRAM_MANIFEST_PATH: &str = "programs/aspis-verifier/Cargo.toml";
 const WORKSPACE_MANIFEST_PATH: &str = "Cargo.toml";
 const XTASK_MANIFEST_PATH: &str = "xtask/Cargo.toml";

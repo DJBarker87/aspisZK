@@ -42,7 +42,7 @@ fn decode_hex(s: &str) -> [u8; 32] {
 fn fixture() -> serde_json::Value {
     serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../results/r0-opening-20261009/kats.json"
+        "/../../history/test-vectors/r0-opening/kats.json"
     )))
     .unwrap()
 }
@@ -92,7 +92,7 @@ fn transport_bijection_pairing_and_table_kat() {
     );
     let kat: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../results/r0-opening-20261009/transport-kat.json"
+        "/../../history/test-vectors/r0-opening/transport-kat.json"
     )))
     .unwrap();
     let bytes: Vec<_> = transport::ROW_TO_COEFFICIENT

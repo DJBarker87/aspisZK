@@ -71,8 +71,8 @@ We have not yet proven a bound on the running time of the extractor.
 
 ## Where to find it
 
-The theorem for the model is `AspisRR.RoundKSC5.campaign_D4_final`, in `docs/research/future-version/lean/refine/AspisRRKSC5Final.lean`. The finer bound is `campaign_count_final` in the same file. The theorem for the verifier's Rust code is `AspisBlitzRustClean.rust_campaign_soundness_final`, in the module `AspisBlitzRustCleanFinal`, and the example that the translated verifier accepts is `AspisBlitzRustNV.rust_verifier_nonvacuous_real`, in the module `AspisBlitzRustNV5Consistent`.
+The theorem for the model is `AspisRR.RoundKSC5.campaign_D4_final`, in `proofs/soundness/verifier-and-pool/refine/AspisRRKSC5Final.lean`. The finer bound is `campaign_count_final` in the same file. The theorem for the verifier's Rust code is `AspisBlitzRustClean.rust_campaign_soundness_final`, in the module `AspisBlitzRustCleanFinal`, and the example that the translated verifier accepts is `AspisBlitzRustNV.rust_verifier_nonvacuous_real`, in the module `AspisBlitzRustNV5Consistent`.
 
-The definition of a valid spend is `Rspend` in the module `SpendRelation`, and the theorem that every witness the extractor returns is valid is `returned_valid` in the module `GSByteJointSpendExtractor`. The file `artefact/selection/SELECTION.tsv` gives the source file of every module.
+The definition of a valid spend is `Rspend` in the module `SpendRelation`, and the theorem that every witness the extractor returns is valid is `returned_valid` in the module `GSByteJointSpendExtractor`. The file `build/proofs/selection/SELECTION.tsv` gives the source file of every module.
 
-The build prints each of these statements exactly as Lean checked it, together with the axioms it depends on. The recipe in `artefact/build/unified/` rebuilds these theorems and the others that the README describes.
+The build prints each of these statements exactly as Lean checked it, together with the axioms it depends on. The recipe in `build/proofs/` rebuilds these theorems and the others that the README describes.

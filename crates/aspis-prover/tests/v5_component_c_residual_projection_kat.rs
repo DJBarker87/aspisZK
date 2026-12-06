@@ -110,7 +110,7 @@ fn sha256_hex(bytes: &[u8]) -> String {
 
 fn results_path(file: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../results/spend")
+        .join("../../history/earlier-versions/v7-devnet-spend")
         .join(file)
 }
 

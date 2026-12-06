@@ -30,7 +30,7 @@ fn stage2_results_dir() -> Result<PathBuf> {
         .parent()
         .ok_or_else(|| anyhow!("no workspace root"))?
         .to_path_buf();
-    let dir = root.join("results/spend");
+    let dir = root.join("history/earlier-versions/v7-devnet-spend");
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }
