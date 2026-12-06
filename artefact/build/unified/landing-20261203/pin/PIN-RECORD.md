@@ -69,3 +69,9 @@ Per-module Lean compile receipts (all exit 0, swaps 0):
 - `h1`, `g` and `d` are `&[QM31; 1024]` by type, and `h1` comes from a `Vec` through `try_into` at line 333, which fails on any other length.
 
 So the error branch cannot be reached from production. The privacy lane keeps the shape as a hypothesis and is to prove it at the caller.
+
+## 7. Emission recipe in the tree (added 6 December 2026)
+
+Until 6 December 2026, the four emissions in section 4 could be rebuilt only on the build host. The public tree had the published Lean, but not the scripts, the prover tool crate's manifest, the extraction-root module or the Charon command. `artefact/build/emission/` now holds all of them, with the translator commits and how they were built, and `tools/r1-cost-probe` is restored byte-equal to `141b8f6681f`.
+
+The prover translation `ProverAspis` (client-default and client-quick) is the translation of the pinned source plus one module, `cemit2_extraction_roots`. The recipe inserts it into a staged copy of `crates/aspis-r1-cost-probe/src/lib.rs`. It holds two wrapper functions, compiled only under feature `prover`, each calling the payment compiler entry once, so that Charon has them as roots. The text is `artefact/build/emission/config/client-lib-overlay.rs`, sha256 `3b66939dcda503426e00aa38aa11987d3492a541a3087305109a6117872bd154`. It defines no behaviour of its own and is in no deployed program and in no build of the demo page. Section 4 did not mention it.
