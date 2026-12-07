@@ -77,3 +77,51 @@ Until 6 December 2026, the four emissions in section 4 could be rebuilt only on 
 Check of 6 December 2026: from a `git archive` export of the recipe commit in an empty directory, with nothing taken from the build host but the crate cache and, in the first run, the translator binaries of record, `run_all.sh` gave all 20 packaged files byte-identical to the published sha256 (wall 19:27, peak RSS 3.2 GiB). An independent run by the privacy lead's worker, with Charon and Aeneas built fresh from the public commits in the public image `ocaml/opam:ubuntu-24.04-ocaml-5.2`, gave the same 20 of 20 (wall 21:15, peak 2.9 GiB). The fresh binaries' hashes differ from the binaries of record, as expected.
 
 The prover translation `ProverAspis` (client-default and client-quick) is the translation of the pinned source plus one module, `cemit2_extraction_roots`. The recipe inserts it into a staged copy of `crates/aspis-r1-cost-probe/src/lib.rs`. It holds two wrapper functions, compiled only under feature `prover`, each calling the payment compiler entry once, so that Charon has them as roots. The text is `artefact/build/emission/config/client-lib-overlay.rs`, sha256 `3b66939dcda503426e00aa38aa11987d3492a541a3087305109a6117872bd154`. It defines no behaviour of its own and is in no deployed program and in no build of the demo page. Section 4 did not mention it.
+
+## 8. Path-only repin of 6 December 2026 (the repository layout of `build/`, `proofs/`, `history/`)
+
+Owner, 6 December 2026: "fix it and move the pin". The repository was reorganised by one table-driven move (tidy script, nothing held). The Rust sources changed in file paths only. Nothing in this section changes a theorem, a protocol rule or a deployed program.
+
+**What changed in Rust and Cargo files.**
+- 70 lines in 37 files, listed with their old and new text in `REPIN-EDITS-20261206.tsv` beside this record.
+- 69 of them change only a quoted path (Cargo `path`, `include!`, `include_str!`, `include_bytes!`, `#[path]`, test and xtask file paths).
+- One adds the two relocated standalone workspaces, `crates/aspis-prover-check` and `crates/aspis-prover-cert`, to the root `exclude` list.
+- In the prover tool crate, now `build/proofs/emission/r1-cost-probe`, the relative paths to the workspace crates gain two levels.
+- `Cargo.lock` is unchanged.
+
+**The new pin's Rust trees** (git tree ids, at the commit that adds this section):
+
+| Path | Tree id |
+|---|---|
+| `crates` | `7ae6ed24fc9d6fcd546c9331313c2f4848461166` |
+| `programs` | `5326e703b698c358baed64f6665f517c3c49b4bf` |
+| `xtask` | `921dc6e4eb2020948af4512b7792b2ed4b0ff291` |
+| `Cargo.toml` | `5d86d63dc64be6b2798eac59f1853c52c623a425` |
+| `Cargo.lock` | `d743083a1d07b5ad8a65c968f792b15b139aa9c1` |
+| `build/proofs/emission/r1-cost-probe` | `a4ecda48a9f776bfdd615d80ab4e2c518da1959f` |
+
+**Gates** on the moved tree, all on the build host in capped scopes (6G / 8G, no swap):
+- (a) `build/programs/build-programs.sh`: all four programs byte-identical to section 3. Verifier `a4ce4742…`, Pool `093ce4c2…`, Registry `7ad46f0d…`, Upload `9b2ab3d4…`.
+- (b) `cargo test --workspace --no-run --offline --locked -j 4`: exit 0.
+- (c) `build/proofs/emission/run_all.sh` with the translator binaries of record:
+  - verifier and Pool: all 12 packaged files byte-identical to section 4;
+  - client-default and client-quick: identical except generated `Source:` comment lines (950 in `Funs.lean`, 29 in `Types.lean`, every other line the same), because the moved source files have new paths;
+  - wall 19:08, peak RSS 3.2 GiB.
+- `cargo check --bins` of the prover tool crate fails identically on the old and the moved layout. `crates/aspis-r1-cost-probe` does not compile under feature `prover` alone (`r1_wire::Error::ActivePole` needs `r1p-check`). The emission builds it with `r1p-check` and is unaffected. This is recorded, not repaired, since no repair is allowed in a path-only pin.
+
+**Prover translation of the new pin.**
+- The re-emitted `ProverAspis.Types` and `ProverAspis.Funs` replace the earlier bytes in the selection: client-default `780b7afe…` and `ad21070b…`, in place of `609a92c9…` and `8ee0b198…`.
+- The client-quick package files are replaced the same way. Both `SHA256SUMS` files hold the new hashes.
+- The selection rows point at the new files.
+
+**Proof rebuild** (`build/proofs/frozen-pin/repin-20261206/`):
+- The 9,257-module selection was staged from this tree. The staged inputs equal those of `6ae7a248b5d` module for module, except the two `ProverAspis` files: same names, sha256, imports and flags.
+- From the clean replay of section 4's pin, the 7,703 modules whose source, flags and imports are unchanged were kept, checked by hash. The 1,554 modules that import `ProverAspis.Types` or `ProverAspis.Funs`, directly or transitively, were compiled from source.
+- Result: 9,257 of 9,257 passed, 0 failed, 0 blocked; wall 4,744 s; largest module 132.9 s; peak RSS 6.43 GiB; swap 0. `OBJECTS.sha256` checks.
+- The 26 audit modules of the landing ran against this build: all exit 0, no `sorryAx`. Each printed output is byte-identical to the one published in `../audits/`.
+- In the first audit run, eight audits stopped before elaborating. The audit `contracts.AccountWriteBoundary_transferLamports` puts an object under `contracts/` in the audit output directory, and Lean then looks for every `contracts.*` module there. Run 2 compiled those eight in a separate output directory. `AUDITS.tsv` gives the run of each row.
+
+**Which receipts belong to which pin.**
+- Sections 1 to 7, `../RECEIPTS.tsv`, `../OBJECTS.sha256` and `../audits/` belong to the earlier layout: source `141b8f6681f`, as published on main up to `f339cc1138b`.
+- `repin-20261206/` belongs to the layout of this section.
+- The theorems and their printed statements and axioms are the same in both.
