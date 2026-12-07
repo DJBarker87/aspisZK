@@ -8,9 +8,9 @@ G, REV, OUT = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
 def git(*a, inp=None): return subprocess.run(['git', '-C', G, *a], input=inp, capture_output=True, check=True).stdout
 rev = git('rev-parse', REV).decode().strip()
 sel = [r for r in csv.DictReader(io.StringIO(git('show', f'{rev}:build/proofs/selection/SELECTION.tsv').decode()), delimiter='\t') if r['rule'] != 'library']
-AUD = {'FundAxioms': 'history/runs/superseded-lean/docs/research/future-version/refine/fund-switch-20261125/FundAxioms.lean',
-       'UnifyHeadlineAudit': 'history/runs/superseded-lean/evidence/unify-20261125/lean/UnifyHeadlineAudit.lean',
-       'UnifyCertificateAudit': 'history/runs/superseded-lean/evidence/unify-20261125/lean/UnifyCertificateAudit.lean'}
+AUD = {'FundAxioms': 'history/research/future-version/refine/fund-switch-20261125/FundAxioms.lean',
+       'UnifyHeadlineAudit': 'history/runs/unify-20261125/lean/UnifyHeadlineAudit.lean',
+       'UnifyCertificateAudit': 'history/runs/unify-20261125/lean/UnifyCertificateAudit.lean'}
 items = [(r['module'], r['tip_path'], r['sha256'], r['rule'] + '/' + r['from']) for r in sel] + [(m, p, None, 'audit') for m, p in AUD.items()]
 if len(sys.argv) > 4:
     items += [tuple(l.rstrip('\n').split('\t')) for l in open(sys.argv[4]) if l.strip()]
