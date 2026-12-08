@@ -23,7 +23,7 @@ theorem forest_path_append10 (platform : I1.PlatformWord64) :
   simpa only [eq] using h
 
 theorem forest_schedule_returns10 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (success : StdVecReserveRows72Success) :
+    (contents : StdVecTryReserveExactContents) (success : StdVecTryReserveExactRows72Success) :
     build_pool_v1_pair_forest_copy_row_schedule_v1 = ok (.Ok forestVec10) := by
   have hreserve := reserve_rows72_identity10 contents success forestBeforeVec10
     (by change (legacyNonPath10.map shiftScheduled10).length = 64; simp [legacy_non_path_count10])
@@ -34,7 +34,8 @@ theorem forest_schedule_returns10 (platform : I1.PlatformWord64)
     exact hcounts
   have mul : Usize.wrapping_mul 3#usize POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 = 72#usize := by
     apply UScalar.eq_of_val_eq
-    simp [POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1,Usize.size,Usize.numBits,platform]
+    unfold POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1
+    exact PlatformWord.usize_wrapping_mul_val 3#usize 24#usize (by decide)
   unfold build_pool_v1_pair_forest_copy_row_schedule_v1
   rw [legacy_schedule_returns10 platform]
   simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq,bind_ok]
@@ -43,7 +44,7 @@ theorem forest_schedule_returns10 (platform : I1.PlatformWord64)
   rw [shifted_legacy10 platform]
   simp only [lift,bind_tc_eq,bind_ok,mul]
   rw [hreserve]
-  simp only [bind_tc_eq,bind_ok]
+  simp only [bind_tc_eq,bind_ok,Aeneas.Std.uncurry]
   rw [forest_path_append10 platform]
   simp only [bind_tc_eq,bind_ok,Aeneas.Std.uncurry]
   have hlen : forestVec10.val.length = 136 := forest_model_length10

@@ -135,46 +135,6 @@ axiom core.ops.range.Range.Insts.CoreCloneClone.clone
   {Idx : Type _} (cloneCloneInst : core.clone.Clone Idx) :
   core.ops.range.Range Idx → Result (core.ops.range.Range Idx)
 
-/-- [core::ops::range::{core::ops::range::Range<Idx>}::contains]:
-    Source: '/rustc/library/core/src/ops/range.rs', lines 127:4-130:44
-    Name pattern: [core::ops::range::{core::ops::range::Range<@Idx>}::contains]
-    Visibility: public -/
-@[rust_fun "core::ops::range::{core::ops::range::Range<@Idx>}::contains"]
-axiom core.ops.range.Range.contains
-  {Idx : Type _} {U : Type _} (cmpPartialOrdInst : core.cmp.PartialOrd Idx Idx)
-  (cmpPartialOrdInst1 : core.cmp.PartialOrd Idx U) (cmpPartialOrdInst2 :
-  core.cmp.PartialOrd U Idx) :
-  core.ops.range.Range Idx → U → Result Bool
-
-/-- [core::ops::range::{core::ops::range::RangeInclusive<Idx>}::contains]:
-    Source: '/rustc/library/core/src/ops/range.rs', lines 539:4-542:44
-    Name pattern: [core::ops::range::{core::ops::range::RangeInclusive<@Idx>}::contains]
-    Visibility: public -/
-@[rust_fun
-  "core::ops::range::{core::ops::range::RangeInclusive<@Idx>}::contains"]
-axiom core.ops.range.RangeInclusive.contains
-  {Idx : Type _} {U : Type _} (cmpPartialOrdInst : core.cmp.PartialOrd Idx Idx)
-  (cmpPartialOrdInst1 : core.cmp.PartialOrd Idx U) (cmpPartialOrdInst2 :
-  core.cmp.PartialOrd U Idx) :
-  core.ops.range.RangeInclusive Idx → U → Result Bool
-
-/-- [core::option::{core::option::Option<T>}::as_ref]:
-    Source: '/rustc/library/core/src/option.rs', lines 743:4-743:44
-    Name pattern: [core::option::{core::option::Option<@T>}::as_ref]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::as_ref"]
-axiom core.option.Option.as_ref {T : Type _} : Option T → Result (Option T)
-
-/-- [core::option::{core::option::Option<T>}::and_then]:
-    Source: '/rustc/library/core/src/option.rs', lines 1539:4-1541:61
-    Name pattern: [core::option::{core::option::Option<@T>}::and_then]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::and_then"]
-axiom core.option.Option.and_then
-  {T : Type _} {U : Type _} {F : Type _} (opsfunctionFnOnceFTupleTOptionInst :
-  core.ops.function.FnOnce F T (Option U)) :
-  Option T → F → Result (Option U)
-
 /-- [core::option::{impl core::clone::Clone for core::option::Option<T>}::clone]:
     Source: '/rustc/library/core/src/option.rs', lines 2278:4-2278:27
     Name pattern: [core::option::{core::clone::Clone<core::option::Option<@T>>}::clone]
@@ -337,15 +297,6 @@ axiom BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from
 axiom alloc.slice.Slice.sort
   {T : Type _} (corecmpOrdInst : core.cmp.Ord T) : Slice T → Result (Slice T)
 
-/-- [alloc::vec::{alloc::vec::Vec<T>}::reserve]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1468:4-1468:48
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::reserve]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::reserve"]
-axiom alloc.vec.Vec.reserve
-  {T : Type _} (A : Type _) :
-  alloc.vec.Vec T → Std.Usize → Result (alloc.vec.Vec T)
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::try_reserve_exact]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1578:4-1578:89
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::try_reserve_exact]
@@ -372,14 +323,6 @@ axiom alloc.vec.Vec.into_boxed_slice
 axiom alloc.vec.Vec.truncate
   {T : Type _} (A : Type _) :
   alloc.vec.Vec T → Std.Usize → Result (alloc.vec.Vec T)
-
-/-- [alloc::vec::{alloc::vec::Vec<T>}::as_slice]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1856:4-1856:40
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::as_slice]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::as_slice"]
-axiom alloc.vec.Vec.as_slice
-  {T : Type _} (A : Type _) : alloc.vec.Vec T → Result (Slice T)
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::dedup]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3802:4-3802:27
@@ -409,16 +352,6 @@ axiom MutAVec.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter
   "alloc::vec::{core::default::Default<alloc::vec::Vec<@T>>}::default"]
 axiom alloc.vec.Vec.Insts.CoreDefaultDefault.default
   (T : Type _) : Result (alloc.vec.Vec T)
-
-/-- [alloc::vec::{impl core::convert::TryFrom<alloc::vec::Vec<T>, alloc::vec::Vec<T>> for [T; N]}::try_from]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4650:4-4650:64
-    Name pattern: [alloc::vec::{core::convert::TryFrom<[@T; @N], alloc::vec::Vec<@T>, alloc::vec::Vec<@T>>}::try_from]
-    Visibility: public -/
-@[rust_fun
-  "alloc::vec::{core::convert::TryFrom<[@T; @N], alloc::vec::Vec<@T>, alloc::vec::Vec<@T>>}::try_from"]
-axiom Array.Insts.CoreConvertTryFromVecVec.try_from
-  {T : Type _} (A : Type _) (N : Std.Usize) :
-  alloc.vec.Vec T → Result (core.result.Result (Array T N) (alloc.vec.Vec T))
 
 /-- [aspis_prover::host_hashv]:
     Source: '<SOURCE_TREE>/crates/aspis-prover/src/lib.rs', lines 82:0-82:47
@@ -673,7 +606,7 @@ axiom host_commitment.clear_private_salt
   : Array Std.U8 32#usize → Result (Array Std.U8 32#usize)
 
 /-- [aspis_r1_cost_probe::prover::r1p_verdict_or_reject]:
-    Source: 'src/prover.rs', lines 808:0-810:1
+    Source: 'src/prover.rs', lines 811:0-813:1
     Visibility: public -/
 axiom prover.r1p_verdict_or_reject
   : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges → Result Bool

@@ -1,0 +1,35 @@
+# PQ Address Scan Button (`gm-pqscan`) — DONE | Files: `demo-solflare-browser/web/{index.html,ui.css,page.js,pq-address.js,qr-scan.js,vendor/qr/{index.js,decode.js,LICENSE-MIT,VENDOR.txt}}`, `demo-solflare-browser/test/{pq-scan.test.mjs,pq-scan-browser.py}`, `docs/pq-notes/phone-test/CHECKLIST.md`, `docs/pq-notes/PQ-SCAN-RESULT.md` (0 Rust/WASM changes) | Decoder: `BarcodeDetector` when present + vendored `qr@0.7.2` (`@paulmillr/qr`, MIT, 48/54 core = 88.9%, 60/69 total = 87.0%, 3/3 combined phone, 3.1 ms/frame vs `jsqr@1.4.0` 38/54 & 44/69 at 42.5 ms and `@nuintun/qrcode@5.1.0` 49/54 & 61/69 at 14.3 ms across 53 ESM files with 1/3 combined phone) | Tests: Node 4/4 pass (kit PNGs + WASM cross-check + 48/54 degraded + rejections), Headless Chrome 4/4 pass (native + forced pure-JS fallback + wrong QR + refusal/Choose image/Paste/visibilitychange) | Not tested: WebKit/Firefox (not installed in Playwright), real phone cameras/iOS Safari/Android Chrome, devnet tx/deploy | Page weight added: +23,740 B initial load (+191,848 B lazy fallback JS; +215,588 B runtime total; +217,519 B incl. license/provenance)
+
+## 1. Vendored Decoder Evaluation & Provenance (QR v27-L, 125×125, 2,011-char `ASPIS1…`)
+Three unminified pure-JS candidates were benchmarked on the 3 kit PNGs + 51 synthetic degradations (54 core) plus 15 realistic phone captures (69 total):
+
+| Candidate | Core (54) | Clean | Scale | Blur | Rot 5–15° | Persp | Uneven light | Combined phone | Extra phone (15) | Total (69) | Avg ms | Files |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `jsqr@1.4.0` | 38/54 (70.4%) | 3/3 | 9/12 | 9/9 | 8/9 | 0/9 | 9/9 | 0/3 | 6/15 | 44/69 (63.8%) | 42.5 | 1 |
+| `@nuintun/qrcode@5.1.0` | 49/54 (90.7%) | 3/3 | 12/12 | 9/9 | 9/9 | 6/9 | 9/9 | 1/3 | 12/15 | 61/69 (88.4%) | 14.3 | 53 |
+| **`qr@0.7.2` (chosen)** | **48/54 (88.9%)** | **3/3** | **12/12** | **9/9** | **9/9** | **3/9** | **9/9** | **3/3** | **12/15** | **60/69 (87.0%)** | **3.1** | **2** |
+
+- **Why `qr@0.7.2`:** 100% on clean, phone scales, blur, 5°–15° rotation, uneven lighting, and combined phone capture; 4.6× faster than `@nuintun/qrcode` (3.1 ms vs 14.3 ms) and 13× faster than `jsQR`; only 2 readable non-minified ESM files (lazy-loaded only if native `BarcodeDetector` is absent or misses) vs 53 separate ESM files for `@nuintun/qrcode`; zero deps; bounded memory arenas (`MAX_IMAGE_SIDE=4096`).
+- **Provenance (`demo-solflare-browser/web/vendor/qr/VENDOR.txt`):** package `qr` (`@paulmillr/qr`) `0.7.2`; repo `https://github.com/paulmillr/qr`; tarball `https://registry.npmjs.org/qr/-/qr-0.7.2.tgz`; integrity `sha512-yovYRuacJBJkG9fWSwcB2bKZhr58c04DpOXguDU+rAAoJZdi6/J3DtlomkKqdd1MutIptIK+kigWmT7LKz8y7A==`; license MIT (`demo-solflare-browser/web/vendor/qr/LICENSE-MIT`, dual MIT OR Apache-2.0).
+- **Vendored files (`sha256` & bytes):**
+  - `web/vendor/qr/index.js`: `43,717 B`, `sha256:3e3d38c37ecc5691b1edcc5b0dd6882b78280dc7f2130168bd7df074d1b21e47`
+  - `web/vendor/qr/decode.js`: `148,131 B`, `sha256:9d7c0bb9a53cf58db5499b437a92512847d560d2ac20eebfb17b1e3820552f29`
+  - `web/vendor/qr/LICENSE-MIT`: `1,109 B`, `sha256:07a9f887e9215644439b808628b09f8eece932d79130ff563f958f3a1783e684`
+
+## 2. Address Validation & Zero-Rust Integration
+- `pkg/demo_solflare_browser.js` exports `flow_identity_from_seed`, `bridge_hash`, and `BrowserPayment` (which calls `PqAddress::decode` in `local_payment.rs`), not a standalone address parser. No Rust/WASM edit was needed: `web/pq-address.js` implements the exact `PqAddress::decode` rules from `crates/aspis-pq-notes/src/address.rs` + FIPS 203 §7.2 (`ml-kem` 768 coefficients `< 3329`, M31 limbs `< 2^31-1`, domain-separated SHA-256 checksum & fingerprint, case/whitespace normalization accepting uppercase `ASPIS1…`), uses WASM `bridge_hash` once initialized (pure-JS SHA-256 otherwise), and passes `{owner, address}` to `flow-worker.js` so `BrowserPayment` also re-runs Rust `PqAddress::decode`.
+- Scan, Paste, Choose image, and direct input all share `parsePqAddress()`; invalid scans/pastes/images show a short plain message and leave the recipient field unchanged. No frame, image, or decoded text leaves the page or is written to storage.
+
+## 3. Tests Run & Results
+- **Node (`node --experimental-wasm-exnref --test demo-solflare-browser/test/pq-scan.test.mjs`):** **4/4 PASS** (1.38 s) — 3/3 kit PNGs match `test-addresses.json` (`QR8C-46ZE`, `PRUH-QQ9U`, `WYVM-Z352`); byte-for-byte agreement with compiled WASM `flow_identity_from_seed` & `bridge_hash`; degraded v27-L suite **48/54 (88.9%)** (`clean 3/3`, `phone_scale 12/12`, `blur 9/9`, `rotation 9/9`, `perspective 3/9`, `uneven_light 9/9`, `combined_phone 3/3`); all rejection cases pass (Solana Pay, plain Solana address, arbitrary text, empty, truncated, oversized, invalid char, single-char mutations, bad padding, wrong version, non-canonical `owner_key`, invalid ML-KEM coeff, plus QR-encoded wrong payloads).
+- **Headless Chrome (`python3 demo-solflare-browser/test/pq-scan-browser.py`):** **4/4 PASS** on `/Applications/Google Chrome.app` with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-video-capture=...y4m` over loopback:
+  - Run 1 (default Chrome, `BarcodeDetector` present): `facingMode: environment`, `playsInline=true`, Alice QR scanned → field filled (2,011 chars) → `QR8C-46ZE` shown → camera closed → tracks `['ended']`; loopback-only requests; zero storage writes.
+  - Run 2 (`delete window.BarcodeDetector`, forced vendored `qr@0.7.2`): loaded `/vendor/qr/decode.js` → Alice QR scanned → field filled → `QR8C-46ZE` shown → tracks `['ended']`.
+  - Run 3 (wrong QR feed: Solana Pay): showed `That is a Solana Pay code, not an Aspis address.`, left field empty & fingerprint hidden; Close stopped all tracks (`['ended']`).
+  - Run 4: camera `NotAllowedError` showed `Camera access was refused. Use Paste or Choose image instead.`; Choose image decoded Bob (`PRUH-QQ9U`) and rejected Solana Pay PNG leaving Bob unchanged; Paste normalized Carol uppercase `ASPIS1…` (`WYVM-Z352`); `visibilitychange` (hidden) closed camera and stopped tracks (`['ended']`).
+- **Second browser engine:** Playwright `webkit` and `firefox` binaries are **not installed** on this machine (`second_engines={"webkit": false, "firefox": false}`); not claimed.
+
+## 4. Page Weight Added (Bytes) & Not Tested
+- **Initial page load:** `index.html` +1,241 B, `ui.css` +1,706 B, `page.js` +4,280 B, `pq-address.js` +7,932 B, `qr-scan.js` +8,581 B = **+23,740 B**.
+- **Lazy fallback decoder (only fetched when `BarcodeDetector` is absent/misses):** `vendor/qr/index.js` +43,717 B, `vendor/qr/decode.js` +148,131 B = **+191,848 B** (**+215,588 B** runtime total; +1,931 B `LICENSE-MIT` + `VENDOR.txt` = **+217,519 B** total in `web/`).
+- **Not tested:** WebKit/Firefox automated runs (engines absent); real iPhone Safari & Android Chrome camera autofocus, glare, inline video, hardware LED, and OS permission dialogs (owner phone checklist added to `docs/pq-notes/phone-test/CHECKLIST.md` §4); live devnet settlement/deployment.

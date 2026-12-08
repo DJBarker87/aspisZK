@@ -25,18 +25,36 @@ use solana_program::{
     pubkey::Pubkey,
 };
 
-use crate::{validate_encrypted_note_payload_v1, POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES};
+use crate::{
+    validate_change_envelope_v2, validate_encrypted_note_payload_v1,
+    validate_recipient_envelope_v2, POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES,
+};
 
 pub const POOL_V1_TX_V1_CIPHERTEXT_CARRIER_MAGIC_V2: [u8; 4] = *b"ASC8";
 pub const POOL_V1_TX_V1_CIPHERTEXT_CARRIER_VERSION_V2: u8 = 1;
+pub const POOL_V2_TX_V1_CIPHERTEXT_CARRIER_VERSION: u8 =
+    aspis_statement::pool_v1::POOL_V2_DELIVERY_CARRIER_VERSION;
+pub const POOL_V2_TX_V1_CIPHERTEXT_CARRIER_SCHEME_XWING: u8 =
+    aspis_statement::pool_v1::POOL_V2_DELIVERY_CARRIER_SCHEME_XWING_V2;
 pub const POOL_V1_TX_V1_CIPHERTEXT_CARRIER_DIGEST_ENCODING_V2: u8 = 1;
 pub const POOL_V1_TX_V1_CIPHERTEXT_CARRIER_BYTES_V2: usize = 496;
+pub const POOL_V2_TX_V1_CIPHERTEXT_CARRIER_HEADER_BYTES: usize =
+    aspis_statement::pool_v1::POOL_V2_DELIVERY_CARRIER_HEADER_BYTES;
+pub const POOL_V2_RECIPIENT_CIPHERTEXT_BYTES: usize =
+    aspis_statement::pool_v1::POOL_V2_DELIVERY_RECIPIENT_CIPHERTEXT_BYTES;
+pub const POOL_V2_CHANGE_CIPHERTEXT_BYTES: usize =
+    aspis_statement::pool_v1::POOL_V2_DELIVERY_CHANGE_CIPHERTEXT_BYTES;
+pub const POOL_V2_TX_V1_TRANSFER_CARRIER_BYTES: usize =
+    aspis_statement::pool_v1::POOL_V2_DELIVERY_TRANSFER_CARRIER_BYTES;
+pub const POOL_V2_TX_V1_WITHDRAWAL_CARRIER_BYTES: usize =
+    aspis_statement::pool_v1::POOL_V2_DELIVERY_WITHDRAWAL_CARRIER_BYTES;
 
 /// Immutable SPL Noop program. It accepts arbitrary instruction data and is
 /// used only as a transaction-visible carrier; it owns no Aspis state.
 pub const POOL_V1_TX_V1_CIPHERTEXT_CARRIER_PROGRAM_V2: Pubkey =
     solana_program::pubkey!("noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV");
 
+const SCHEME_ID_OFFSET: usize = aspis_statement::pool_v1::POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET;
 const POOL_OFFSET: usize = 16;
 const ATTEMPT_OFFSET: usize = 48;
 const PROOF_ACCOUNT_OFFSET: usize = 80;
@@ -67,6 +85,8 @@ pub enum TxV1CiphertextCarrierErrorV2 {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TxV1CiphertextCarrierV2 {
+    version: u8,
+    scheme_id: u8,
     transition_kind: PoolV1TransitionKind,
     carrier_instruction_ordinal: u16,
     terminal_instruction_ordinal: u16,
@@ -76,11 +96,88 @@ pub struct TxV1CiphertextCarrierV2 {
     terminal_request_sha256: [u8; 32],
     recipient_commitment: [u8; 32],
     change_commitment: [u8; 32],
-    recipient_ciphertext: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
-    change_ciphertext: [u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES],
+    recipient_ciphertext: Option<Vec<u8>>,
+    change_ciphertext: Vec<u8>,
 }
 
 impl TxV1CiphertextCarrierV2 {
+    /// Construct an active v2 PQ carrier (`version = 2`, `presence_mask` at byte 6,
+    /// `scheme_id = 0x02` at byte 12, `bytes[13..16] == [0; 3]`):
+    /// - PrivateTransfer: `1,576 B` (`208` hdr + `1,232` X-Wing recipient + `136` symmetric change)
+    /// - Withdrawal: `344 B` (`208` hdr + `136` symmetric change, no empty recipient slot)
+    #[allow(clippy::too_many_arguments)]
+    pub fn from_terminal_pq_v2(
+        request: &PoolV1PairForestTerminalRequestV1,
+        proof_account: [u8; 32],
+        carrier_instruction_ordinal: u16,
+        terminal_instruction_ordinal: u16,
+        recipient_ciphertext: Option<[u8; POOL_V2_RECIPIENT_CIPHERTEXT_BYTES]>,
+        change_ciphertext: [u8; POOL_V2_CHANGE_CIPHERTEXT_BYTES],
+    ) -> Result<Self, TxV1CiphertextCarrierErrorV2> {
+        if proof_account == [0u8; 32] {
+            return Err(TxV1CiphertextCarrierErrorV2::ZeroIdentity);
+        }
+        if carrier_instruction_ordinal
+            .checked_add(1)
+            .is_none_or(|next| next != terminal_instruction_ordinal)
+        {
+            return Err(TxV1CiphertextCarrierErrorV2::InvalidOrdinal);
+        }
+        validate_change_envelope_v2(&change_ciphertext)
+            .map_err(|_| TxV1CiphertextCarrierErrorV2::InvalidCiphertext)?;
+        if let Some(recipient) = &recipient_ciphertext {
+            validate_recipient_envelope_v2(recipient)
+                .map_err(|_| TxV1CiphertextCarrierErrorV2::InvalidCiphertext)?;
+        }
+        let request_bytes = encode_pool_v1_pair_forest_terminal_request_v1(request)
+            .map_err(|_| TxV1CiphertextCarrierErrorV2::TerminalMismatch)?;
+        let (transition_kind, pool, recipient_commitment, change_commitment) = match request.public
+        {
+            PoolV1PairForestTerminalPaymentV1::PrivateTransfer(public) => {
+                if recipient_ciphertext.is_none() {
+                    return Err(TxV1CiphertextCarrierErrorV2::WrongPresenceMask);
+                }
+                (
+                    PoolV1TransitionKind::PrivateTransfer,
+                    public.pool,
+                    encode_digest_canonical(&public.recipient_commitment),
+                    encode_digest_canonical(&public.change_commitment),
+                )
+            }
+            PoolV1PairForestTerminalPaymentV1::Withdrawal(public) => {
+                if recipient_ciphertext.is_some() {
+                    return Err(TxV1CiphertextCarrierErrorV2::WrongPresenceMask);
+                }
+                (
+                    PoolV1TransitionKind::Withdrawal,
+                    public.pool,
+                    [0u8; 32],
+                    encode_digest_canonical(&public.change_commitment),
+                )
+            }
+        };
+        if pool == [0u8; 32] {
+            return Err(TxV1CiphertextCarrierErrorV2::ZeroIdentity);
+        }
+        Ok(Self {
+            version: POOL_V2_TX_V1_CIPHERTEXT_CARRIER_VERSION,
+            scheme_id: POOL_V2_TX_V1_CIPHERTEXT_CARRIER_SCHEME_XWING,
+            transition_kind,
+            carrier_instruction_ordinal,
+            terminal_instruction_ordinal,
+            pool,
+            attempt_id: proof_account,
+            proof_account,
+            terminal_request_sha256: Sha256::digest(request_bytes).into(),
+            recipient_commitment,
+            change_commitment,
+            recipient_ciphertext: recipient_ciphertext.map(|b| b.to_vec()),
+            change_ciphertext: change_ciphertext.to_vec(),
+        })
+    }
+
+    /// Construct a legacy v1 (`496 B`) carrier for historical/read-only scan tests.
+    /// The new Pool v2 rejects v1 carriers on chain.
     #[allow(clippy::too_many_arguments)]
     pub fn from_terminal_v2(
         request: &PoolV1PairForestTerminalRequestV1,
@@ -136,6 +233,8 @@ impl TxV1CiphertextCarrierV2 {
             return Err(TxV1CiphertextCarrierErrorV2::ZeroIdentity);
         }
         Ok(Self {
+            version: POOL_V1_TX_V1_CIPHERTEXT_CARRIER_VERSION_V2,
+            scheme_id: 0,
             transition_kind,
             carrier_instruction_ordinal,
             terminal_instruction_ordinal,
@@ -148,9 +247,17 @@ impl TxV1CiphertextCarrierV2 {
             terminal_request_sha256: Sha256::digest(request_bytes).into(),
             recipient_commitment,
             change_commitment,
-            recipient_ciphertext,
-            change_ciphertext,
+            recipient_ciphertext: recipient_ciphertext.map(|b| b.to_vec()),
+            change_ciphertext: change_ciphertext.to_vec(),
         })
+    }
+
+    pub fn version_v2(&self) -> u8 {
+        self.version
+    }
+
+    pub fn scheme_id_v2(&self) -> u8 {
+        self.scheme_id
     }
 
     pub fn transition_kind_v2(&self) -> PoolV1TransitionKind {
@@ -185,11 +292,11 @@ impl TxV1CiphertextCarrierV2 {
         &self.change_commitment
     }
 
-    pub fn recipient_ciphertext_v2(&self) -> Option<&[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]> {
-        self.recipient_ciphertext.as_ref()
+    pub fn recipient_ciphertext_v2(&self) -> Option<&[u8]> {
+        self.recipient_ciphertext.as_deref()
     }
 
-    pub fn change_ciphertext_v2(&self) -> &[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES] {
+    pub fn change_ciphertext_v2(&self) -> &[u8] {
         &self.change_ciphertext
     }
 
@@ -246,7 +353,7 @@ fn transition_byte_v2(kind: PoolV1TransitionKind) -> u8 {
 
 pub fn encode_tx_v1_ciphertext_carrier_v2(
     carrier: &TxV1CiphertextCarrierV2,
-) -> Result<[u8; POOL_V1_TX_V1_CIPHERTEXT_CARRIER_BYTES_V2], TxV1CiphertextCarrierErrorV2> {
+) -> Result<Vec<u8>, TxV1CiphertextCarrierErrorV2> {
     if carrier.pool == [0u8; 32]
         || carrier.attempt_id == [0u8; 32]
         || carrier.proof_account == [0u8; 32]
@@ -272,12 +379,6 @@ pub fn encode_tx_v1_ciphertext_carrier_v2(
     }
     decode_digest_canonical(&carrier.change_commitment)
         .map_err(|_| TxV1CiphertextCarrierErrorV2::NonCanonicalDigest)?;
-    validate_encrypted_note_payload_v1(&carrier.change_ciphertext)
-        .map_err(|_| TxV1CiphertextCarrierErrorV2::InvalidCiphertext)?;
-    if let Some(recipient) = &carrier.recipient_ciphertext {
-        validate_encrypted_note_payload_v1(recipient)
-            .map_err(|_| TxV1CiphertextCarrierErrorV2::InvalidCiphertext)?;
-    }
     let mask = match carrier.transition_kind {
         PoolV1TransitionKind::PrivateTransfer if carrier.recipient_ciphertext.is_some() => {
             PRIVATE_TRANSFER_PRESENT_MASK
@@ -290,14 +391,46 @@ pub fn encode_tx_v1_ciphertext_carrier_v2(
         }
         _ => return Err(TxV1CiphertextCarrierErrorV2::WrongPresenceMask),
     };
-    let mut output = [0u8; POOL_V1_TX_V1_CIPHERTEXT_CARRIER_BYTES_V2];
+
+    let total_len = match carrier.version {
+        POOL_V2_TX_V1_CIPHERTEXT_CARRIER_VERSION => {
+            if carrier.scheme_id != POOL_V2_TX_V1_CIPHERTEXT_CARRIER_SCHEME_XWING {
+                return Err(TxV1CiphertextCarrierErrorV2::WrongVersion);
+            }
+            validate_change_envelope_v2(&carrier.change_ciphertext)
+                .map_err(|_| TxV1CiphertextCarrierErrorV2::InvalidCiphertext)?;
+            if let Some(recipient) = &carrier.recipient_ciphertext {
+                validate_recipient_envelope_v2(recipient)
+                    .map_err(|_| TxV1CiphertextCarrierErrorV2::InvalidCiphertext)?;
+                POOL_V2_TX_V1_TRANSFER_CARRIER_BYTES
+            } else {
+                POOL_V2_TX_V1_WITHDRAWAL_CARRIER_BYTES
+            }
+        }
+        POOL_V1_TX_V1_CIPHERTEXT_CARRIER_VERSION_V2 => {
+            if carrier.scheme_id != 0 {
+                return Err(TxV1CiphertextCarrierErrorV2::NonZeroReserved);
+            }
+            validate_encrypted_note_payload_v1(&carrier.change_ciphertext)
+                .map_err(|_| TxV1CiphertextCarrierErrorV2::InvalidCiphertext)?;
+            if let Some(recipient) = &carrier.recipient_ciphertext {
+                validate_encrypted_note_payload_v1(recipient)
+                    .map_err(|_| TxV1CiphertextCarrierErrorV2::InvalidCiphertext)?;
+            }
+            POOL_V1_TX_V1_CIPHERTEXT_CARRIER_BYTES_V2
+        }
+        _ => return Err(TxV1CiphertextCarrierErrorV2::WrongVersion),
+    };
+
+    let mut output = vec![0u8; total_len];
     output[..4].copy_from_slice(&POOL_V1_TX_V1_CIPHERTEXT_CARRIER_MAGIC_V2);
-    output[4] = POOL_V1_TX_V1_CIPHERTEXT_CARRIER_VERSION_V2;
+    output[4] = carrier.version;
     output[5] = transition_byte_v2(carrier.transition_kind);
     output[6] = mask;
     output[7] = POOL_V1_TX_V1_CIPHERTEXT_CARRIER_DIGEST_ENCODING_V2;
     output[8..10].copy_from_slice(&carrier.carrier_instruction_ordinal.to_le_bytes());
     output[10..12].copy_from_slice(&carrier.terminal_instruction_ordinal.to_le_bytes());
+    output[SCHEME_ID_OFFSET] = carrier.scheme_id;
     output[POOL_OFFSET..ATTEMPT_OFFSET].copy_from_slice(&carrier.pool);
     output[ATTEMPT_OFFSET..PROOF_ACCOUNT_OFFSET].copy_from_slice(&carrier.attempt_id);
     output[PROOF_ACCOUNT_OFFSET..TERMINAL_REQUEST_SHA256_OFFSET]
@@ -308,30 +441,37 @@ pub fn encode_tx_v1_ciphertext_carrier_v2(
         .copy_from_slice(&carrier.recipient_commitment);
     output[CHANGE_COMMITMENT_OFFSET..RECIPIENT_CIPHERTEXT_OFFSET]
         .copy_from_slice(&carrier.change_commitment);
-    if let Some(recipient) = &carrier.recipient_ciphertext {
-        output[RECIPIENT_CIPHERTEXT_OFFSET..CHANGE_CIPHERTEXT_OFFSET].copy_from_slice(recipient);
+    if carrier.version == POOL_V2_TX_V1_CIPHERTEXT_CARRIER_VERSION {
+        let mut cursor = RECIPIENT_CIPHERTEXT_OFFSET;
+        if let Some(recipient) = &carrier.recipient_ciphertext {
+            output[cursor..cursor + recipient.len()].copy_from_slice(recipient);
+            cursor += recipient.len();
+        }
+        output[cursor..cursor + carrier.change_ciphertext.len()]
+            .copy_from_slice(&carrier.change_ciphertext);
+    } else {
+        if let Some(recipient) = &carrier.recipient_ciphertext {
+            output[RECIPIENT_CIPHERTEXT_OFFSET..CHANGE_CIPHERTEXT_OFFSET]
+                .copy_from_slice(recipient);
+        }
+        output[CHANGE_CIPHERTEXT_OFFSET..].copy_from_slice(&carrier.change_ciphertext);
     }
-    output[CHANGE_CIPHERTEXT_OFFSET..].copy_from_slice(&carrier.change_ciphertext);
     Ok(output)
 }
 
 pub fn decode_tx_v1_ciphertext_carrier_v2(
     bytes: &[u8],
 ) -> Result<TxV1CiphertextCarrierV2, TxV1CiphertextCarrierErrorV2> {
-    if bytes.len() != POOL_V1_TX_V1_CIPHERTEXT_CARRIER_BYTES_V2 {
+    if bytes.len() < POOL_V2_TX_V1_CIPHERTEXT_CARRIER_HEADER_BYTES {
         return Err(TxV1CiphertextCarrierErrorV2::WrongLength);
     }
     if bytes[..4] != POOL_V1_TX_V1_CIPHERTEXT_CARRIER_MAGIC_V2 {
         return Err(TxV1CiphertextCarrierErrorV2::WrongMagic);
     }
-    if bytes[4] != POOL_V1_TX_V1_CIPHERTEXT_CARRIER_VERSION_V2
-        || bytes[7] != POOL_V1_TX_V1_CIPHERTEXT_CARRIER_DIGEST_ENCODING_V2
-    {
+    if bytes[7] != POOL_V1_TX_V1_CIPHERTEXT_CARRIER_DIGEST_ENCODING_V2 {
         return Err(TxV1CiphertextCarrierErrorV2::WrongVersion);
     }
-    if bytes[12..16] != [0u8; 4] {
-        return Err(TxV1CiphertextCarrierErrorV2::NonZeroReserved);
-    }
+    let version = bytes[4];
     let transition_kind = match bytes[5] {
         1 => PoolV1TransitionKind::PrivateTransfer,
         2 => PoolV1TransitionKind::Withdrawal,
@@ -345,19 +485,66 @@ pub fn decode_tx_v1_ciphertext_carrier_v2(
     if bytes[6] != expected_mask {
         return Err(TxV1CiphertextCarrierErrorV2::WrongPresenceMask);
     }
-    let recipient_bytes: [u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES] = bytes
-        [RECIPIENT_CIPHERTEXT_OFFSET..CHANGE_CIPHERTEXT_OFFSET]
-        .try_into()
-        .map_err(|_| TxV1CiphertextCarrierErrorV2::WrongLength)?;
-    let recipient_ciphertext = if transition_kind == PoolV1TransitionKind::PrivateTransfer {
-        Some(recipient_bytes)
-    } else {
-        if recipient_bytes != [0u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES] {
-            return Err(TxV1CiphertextCarrierErrorV2::NonZeroReserved);
+
+    let (scheme_id, recipient_ciphertext, change_ciphertext) = match version {
+        POOL_V2_TX_V1_CIPHERTEXT_CARRIER_VERSION => {
+            let scheme_id = bytes[SCHEME_ID_OFFSET];
+            if scheme_id != POOL_V2_TX_V1_CIPHERTEXT_CARRIER_SCHEME_XWING {
+                return Err(TxV1CiphertextCarrierErrorV2::WrongVersion);
+            }
+            if bytes[13..16] != [0u8; 3] {
+                return Err(TxV1CiphertextCarrierErrorV2::NonZeroReserved);
+            }
+            if transition_kind == PoolV1TransitionKind::PrivateTransfer {
+                if bytes.len() != POOL_V2_TX_V1_TRANSFER_CARRIER_BYTES {
+                    return Err(TxV1CiphertextCarrierErrorV2::WrongLength);
+                }
+                let change_offset =
+                    RECIPIENT_CIPHERTEXT_OFFSET + POOL_V2_RECIPIENT_CIPHERTEXT_BYTES;
+                (
+                    scheme_id,
+                    Some(bytes[RECIPIENT_CIPHERTEXT_OFFSET..change_offset].to_vec()),
+                    bytes[change_offset..].to_vec(),
+                )
+            } else {
+                if bytes.len() != POOL_V2_TX_V1_WITHDRAWAL_CARRIER_BYTES {
+                    return Err(TxV1CiphertextCarrierErrorV2::WrongLength);
+                }
+                (
+                    scheme_id,
+                    None,
+                    bytes[RECIPIENT_CIPHERTEXT_OFFSET..].to_vec(),
+                )
+            }
         }
-        None
+        POOL_V1_TX_V1_CIPHERTEXT_CARRIER_VERSION_V2 => {
+            if bytes.len() != POOL_V1_TX_V1_CIPHERTEXT_CARRIER_BYTES_V2 {
+                return Err(TxV1CiphertextCarrierErrorV2::WrongLength);
+            }
+            if bytes[12..16] != [0u8; 4] {
+                return Err(TxV1CiphertextCarrierErrorV2::NonZeroReserved);
+            }
+            let recipient_bytes = &bytes[RECIPIENT_CIPHERTEXT_OFFSET..CHANGE_CIPHERTEXT_OFFSET];
+            let recipient_ciphertext = if transition_kind == PoolV1TransitionKind::PrivateTransfer {
+                Some(recipient_bytes.to_vec())
+            } else {
+                if recipient_bytes != [0u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES] {
+                    return Err(TxV1CiphertextCarrierErrorV2::NonZeroReserved);
+                }
+                None
+            };
+            (
+                0,
+                recipient_ciphertext,
+                bytes[CHANGE_CIPHERTEXT_OFFSET..].to_vec(),
+            )
+        }
+        _ => return Err(TxV1CiphertextCarrierErrorV2::WrongVersion),
     };
+
     let carrier = TxV1CiphertextCarrierV2 {
+        version,
+        scheme_id,
         transition_kind,
         carrier_instruction_ordinal: u16::from_le_bytes(bytes[8..10].try_into().unwrap()),
         terminal_instruction_ordinal: u16::from_le_bytes(bytes[10..12].try_into().unwrap()),
@@ -378,7 +565,7 @@ pub fn decode_tx_v1_ciphertext_carrier_v2(
             .try_into()
             .unwrap(),
         recipient_ciphertext,
-        change_ciphertext: bytes[CHANGE_CIPHERTEXT_OFFSET..].try_into().unwrap(),
+        change_ciphertext,
     };
     let canonical = encode_tx_v1_ciphertext_carrier_v2(&carrier)?;
     if canonical != bytes {
@@ -397,7 +584,7 @@ pub fn build_tx_v1_ciphertext_carrier_instruction_v2(
     Ok(Instruction {
         program_id: POOL_V1_TX_V1_CIPHERTEXT_CARRIER_PROGRAM_V2,
         accounts: vec![AccountMeta::new_readonly(wallet_proof_authority, true)],
-        data: encode_tx_v1_ciphertext_carrier_v2(carrier)?.to_vec(),
+        data: encode_tx_v1_ciphertext_carrier_v2(carrier)?,
     })
 }
 
@@ -406,6 +593,8 @@ const _: () = assert!(
     CHANGE_CIPHERTEXT_OFFSET + POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES
         == POOL_V1_TX_V1_CIPHERTEXT_CARRIER_BYTES_V2
 );
+const _: () = assert!(POOL_V2_TX_V1_TRANSFER_CARRIER_BYTES == 1576);
+const _: () = assert!(POOL_V2_TX_V1_WITHDRAWAL_CARRIER_BYTES == 344);
 
 #[cfg(test)]
 pub(crate) fn structurally_valid_test_note_envelope_v2(
@@ -554,7 +743,7 @@ mod tests {
                 TxV1CiphertextCarrierErrorV2::InvalidCiphertext,
             ),
         ] {
-            let mut mutated = encoded;
+            let mut mutated = encoded.clone();
             mutated[offset] ^= 1;
             assert_eq!(decode_tx_v1_ciphertext_carrier_v2(&mutated), Err(expected));
         }
@@ -566,5 +755,95 @@ mod tests {
             decode_tx_v1_ciphertext_carrier_v2(&nonzero_absent_slot),
             Err(TxV1CiphertextCarrierErrorV2::NonZeroReserved)
         );
+    }
+
+    fn structurally_valid_pq_recipient_envelope(seed: u8) -> [u8; POOL_V2_RECIPIENT_CIPHERTEXT_BYTES] {
+        let mut payload = [seed; POOL_V2_RECIPIENT_CIPHERTEXT_BYTES];
+        payload[..4].copy_from_slice(b"ASNE");
+        payload[4] = 2;
+        payload[5] = 0x01;
+        payload[6..8].copy_from_slice(&0x647au16.to_be_bytes());
+        payload[8..10].copy_from_slice(&0x0001u16.to_be_bytes());
+        payload[10..12].copy_from_slice(&0x0003u16.to_be_bytes());
+        payload[12..14].copy_from_slice(&96u16.to_be_bytes());
+        payload[14] = 0;
+        payload[15] = 0;
+        payload
+    }
+
+    fn structurally_valid_pq_change_envelope(seed: u8) -> [u8; POOL_V2_CHANGE_CIPHERTEXT_BYTES] {
+        let mut payload = [seed; POOL_V2_CHANGE_CIPHERTEXT_BYTES];
+        payload[..4].copy_from_slice(b"ASNE");
+        payload[4] = 2;
+        payload[5] = 0x02;
+        payload[6..8].copy_from_slice(&0x0000u16.to_be_bytes());
+        payload[8..10].copy_from_slice(&0x0001u16.to_be_bytes());
+        payload[10..12].copy_from_slice(&0x0003u16.to_be_bytes());
+        payload[12..14].copy_from_slice(&96u16.to_be_bytes());
+        payload[14] = 0;
+        payload[15] = seed;
+        payload
+    }
+
+    #[test]
+    fn pq_v2_carrier_roundtrip_and_negative_checks() {
+        for withdrawal in [false, true] {
+            let req = request(withdrawal);
+            let recipient = (!withdrawal).then(|| structurally_valid_pq_recipient_envelope(0x51));
+            let change = structurally_valid_pq_change_envelope(0x52);
+            let carrier = TxV1CiphertextCarrierV2::from_terminal_pq_v2(
+                &req, [0x31; 32], 0, 1, recipient, change,
+            )
+            .unwrap();
+            let encoded = encode_tx_v1_ciphertext_carrier_v2(&carrier).unwrap();
+            let expected_len = if withdrawal {
+                POOL_V2_TX_V1_WITHDRAWAL_CARRIER_BYTES
+            } else {
+                POOL_V2_TX_V1_TRANSFER_CARRIER_BYTES
+            };
+            assert_eq!(encoded.len(), expected_len);
+            assert_eq!(encoded[4], POOL_V2_TX_V1_CIPHERTEXT_CARRIER_VERSION);
+            assert_eq!(encoded[6], if withdrawal { 0b10 } else { 0b11 });
+            assert_eq!(encoded[12], POOL_V2_TX_V1_CIPHERTEXT_CARRIER_SCHEME_XWING);
+            assert_eq!(&encoded[13..16], &[0u8; 3]);
+            assert_eq!(decode_tx_v1_ciphertext_carrier_v2(&encoded), Ok(carrier));
+
+            // Mutate scheme_id (byte 12) -> WrongVersion; reserved (bytes 13..16) -> NonZeroReserved;
+            // presence_mask (byte 6) -> WrongPresenceMask; envelope magic -> InvalidCiphertext.
+            let mut bad_scheme = encoded.clone();
+            bad_scheme[12] = 0;
+            assert_eq!(
+                decode_tx_v1_ciphertext_carrier_v2(&bad_scheme),
+                Err(TxV1CiphertextCarrierErrorV2::WrongVersion)
+            );
+            let mut bad_reserved = encoded.clone();
+            bad_reserved[13] = 1;
+            assert_eq!(
+                decode_tx_v1_ciphertext_carrier_v2(&bad_reserved),
+                Err(TxV1CiphertextCarrierErrorV2::NonZeroReserved)
+            );
+            let mut bad_mask = encoded.clone();
+            bad_mask[6] ^= 1;
+            assert_eq!(
+                decode_tx_v1_ciphertext_carrier_v2(&bad_mask),
+                Err(TxV1CiphertextCarrierErrorV2::WrongPresenceMask)
+            );
+            let mut bad_ct = encoded.clone();
+            bad_ct[RECIPIENT_CIPHERTEXT_OFFSET] ^= 1;
+            assert_eq!(
+                decode_tx_v1_ciphertext_carrier_v2(&bad_ct),
+                Err(TxV1CiphertextCarrierErrorV2::InvalidCiphertext)
+            );
+            assert_eq!(
+                decode_tx_v1_ciphertext_carrier_v2(&encoded[..encoded.len() - 1]),
+                Err(TxV1CiphertextCarrierErrorV2::WrongLength)
+            );
+            let mut padded = encoded.clone();
+            padded.push(0);
+            assert_eq!(
+                decode_tx_v1_ciphertext_carrier_v2(&padded),
+                Err(TxV1CiphertextCarrierErrorV2::WrongLength)
+            );
+        }
     }
 }

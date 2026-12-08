@@ -78,7 +78,7 @@ theorem append_digest_ok (platform : I1.PlatformWord64)
   have hmax : v.length + (Array.to_slice d).length ≤ Usize.max := by
     have h1 : v.length = v.val.length := rfl
     have h2 : (Array.to_slice d).length = 8 := by simp [Slice.length, Array.val_to_slice, d.property]
-    have h3 : Usize.max = 2 ^ 64 - 1 := by simp [Usize.max, UScalar.max, Usize.numBits, platform]
+    have h3 := PlatformWord.usize_max_ge
     omega
   rw [dif_pos hmax]
   have hcl := List.clone_spec (clone := aspis_core.field.M31.Insts.CoreCloneClone.clone)
@@ -128,8 +128,7 @@ theorem hash_fields_absorb_chunk_ok (platform : I1.PlatformWord64)
       by_cases hlt : idx < 8
       · have hlen_it : idx < chunk.val.length := by omega
         have hadd_spec := UScalar.add_spec (x := cnt) (y := 1#usize) (by
-          have hmax : UScalar.max UScalarTy.Usize = 2 ^ 64 - 1 := by
-            simp [UScalar.max, UScalarTy.numBits, platform]
+          have hmax := PlatformWord.uscalar_usize_max_ge
           have h1v : (1#usize).val = 1 := rfl
           omega)
         obtain ⟨cnt1, hcnt1, hcnt1_val⟩ := I2.spec_to_ok29 hadd_spec

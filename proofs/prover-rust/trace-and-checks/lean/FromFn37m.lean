@@ -132,4 +132,45 @@ theorem from_fn_vec_index37b {H C T2 : Type} (dg : aspis_core.digest.Digest32 H)
   intro i y hy
   exact hvec.1 i y (by simpa only [Array.from_val] using hy)
 
+/-- The `d` conversion of `prove_masked_with_attempt` (`closure_2`): `from_fn` over the closure that indexes a vector
+returns an array whose list is that vector's list (state: the vector itself, unchanged). -/
+theorem from_fn_vec_index37c {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
+    (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
+    (v : alloc.vec.Vec aspis_core.field.QM31) (a : Array aspis_core.field.QM31 1024#usize)
+    (h : core.array.from_fn 1024#usize
+      (prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st) v = ok a) :
+    ∀ (i : Nat) (y : aspis_core.field.QM31), a.val[i]? = some y → v.val[i]? = some y := by
+  unfold core.array.from_fn at h
+  obtain ⟨⟨vec, c'⟩, hv, h⟩ := I1.bind_returns _ _ _ h
+  have hvec := vector_ofFnM_index37 1024
+    (fun i g => (prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st).call_mut g
+      (UScalar.ofNatCore i.val (by scalar_tac)))
+    (fun (i : Nat) (y : aspis_core.field.QM31) => v.val[i]? = some y) (fun c => c = v)
+    (by
+      intro i c x c' hc he
+      subst hc
+      simp only [prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31,
+        prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut] at he
+      obtain ⟨q, hq, he⟩ := I1.bind_returns _ _ _ he
+      have e := Result.ok_injective he
+      have e1 := Prod.mk.inj e
+      obtain ⟨e2, e3⟩ := e1
+      subst e2 e3
+      have hr := I2.vec_index_read _ _ _ (by simpa using hq)
+      refine ⟨?_, rfl⟩
+      have hidx : ∀ (hh : i.val < 2 ^ UScalarTy.Usize.numBits),
+          (UScalar.ofNatCore i.val hh : Usize).val = i.val := by intro hh; simp
+      rw [hidx] at hr
+      obtain ⟨hlt, hq'⟩ := hr
+      rw [List.getElem?_eq_getElem hlt]
+      congr 1
+      rw [hq']
+      try rfl
+      simp [getElem!_pos, hlt])
+    v vec c' rfl hv
+  have he := Result.ok_injective h
+  rw [← he]
+  intro i y hy
+  exact hvec.1 i y (by simpa only [Array.from_val] using hy)
+
 end I3

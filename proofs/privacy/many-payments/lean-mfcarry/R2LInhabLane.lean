@@ -270,9 +270,8 @@ theorem lane_root_loop_ok (platform : I1.PlatformWord64)
             hlt_v, hmax]
           exact hend
         obtain ⟨iter1, hnext_eq, hend1, hstart1⟩ := hnext
-        have hcast_val : (UScalar.cast .Usize iter.start).val = iter.start.val := by
-          simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-          rw [Nat.mod_eq_of_lt (by omega)]
+        have hcast_val : (UScalar.cast .Usize iter.start).val = iter.start.val :=
+          PlatformWord.cast_u32_to_usize_val iter.start
         have hcast_lt : (UScalar.cast .Usize iter.start).val < 20 := by omega
         let sib := pvmwv.siblings[(UScalar.cast .Usize iter.start).val]!
         have hsib_cur : Compile.DigestTail sib 0 := by

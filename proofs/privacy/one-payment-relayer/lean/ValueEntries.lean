@@ -51,6 +51,7 @@ theorem transfer_value_bounds : TransferValueBounds := by
   cases b0 <;> simp only [Bool.false_eq_true, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
   obtain ⟨b1, _, h⟩ := bind_returns _ _ _ h
   cases b1 <;> simp only [Bool.false_eq_true, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  obtain ⟨fee_sum, _, h⟩ := bind_returns _ _ _ h
   simp only [value_limit_eq, bind_tc_eq, lift, bind_ok] at h
   split at h <;> try simp only [Result.ok.injEq, reduceCtorEq] at h
   split at h <;> try simp only [Result.ok.injEq, reduceCtorEq] at h
@@ -85,6 +86,7 @@ theorem withdrawal_value_bounds : WithdrawalValueBounds := by
   cases b0 <;> simp only [Bool.false_eq_true, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
   obtain ⟨b1, _, h⟩ := bind_returns _ _ _ h
   cases b1 <;> simp only [Bool.false_eq_true, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  obtain ⟨fee_sum, _, h⟩ := bind_returns _ _ _ h
   simp only [value_limit_eq, bind_tc_eq, lift, bind_ok] at h
   split at h <;> try simp only [Result.ok.injEq, reduceCtorEq] at h
   rename_i hchg

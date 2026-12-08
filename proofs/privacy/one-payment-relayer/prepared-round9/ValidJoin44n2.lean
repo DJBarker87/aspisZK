@@ -18,8 +18,8 @@ attribute [local irreducible] terminal40 encodeColumns42
 /-- Conditional assembly only: ADDED ModelCopyJoin44 remains unresolved.
 No statement here discharges that source/model obligation. -/
 theorem valid_covered44 {E C D : Type} [Field E]
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
-    (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (trailing : StdU16TrailingZerosAdopted16Nov)
+
+ (trailing : StdU16TrailingZerosAdopted16Nov)
     (platform : I1.PlatformWord64)
     (pivot : Fin 10 → Bool) (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
     (base : Subfield QM31Exact) (rep : _root_.Equiv Q4 QM31Exact) (ext : _root_.Equiv E5 E)
@@ -46,7 +46,7 @@ theorem valid_covered44 {E C D : Type} [Field E]
     index variant queryPoint foldPoint s store tc
   rw [hw] at hcopy
   rw [hw]
-  exact model_zero_mask44 std mapRow optU32 andT andW trailing platform base pivot
+  exact model_zero_mask44 trailing platform base pivot
     (issued42 g rep ext queryPoint foldPoint s store tc) hshape hpivot payment compiled hcompile
     sp added_public44 index variant
     (issued42 g rep ext queryPoint foldPoint s store tc).challenge.lambda

@@ -55,8 +55,8 @@ theorem sp_transition31 (pub : r0.Public) (compiled : I1.Compilation) (hspend : 
 
 /-- The semantic packed polynomial (all lanes, with the public digest lanes) vanishes at every Boolean row, from the
 spend input and the column agreements. -/
-theorem sem_zero31 (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
-    (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (platform : I1.PlatformWord64)
+theorem sem_zero31
+ (platform : I1.PlatformWord64)
     (pub : r0.Public) (compiled : I1.Compilation) (hspend : SpendInputPair28 pub compiled)
     (sp : SemanticPublic) (hsp : r0.Public.semantic pub = ok sp)
     (columns : QColumns) (hag23 : ColumnsAgree23 columns compiled) (hagC : ColumnsAgreeCopy27 columns compiled)
@@ -72,12 +72,12 @@ theorem sem_zero31 (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMap
   · subst hpub
     unfold r0.Public.semantic at hsp
     simp only [] at hsp
-    exact terminal_summands_zero_transfer30 std mapRow optU32 andT platform p w ctx s compiled he sp hsp columns hag23 hagC
+    exact terminal_summands_zero_transfer30 platform p w ctx s compiled he sp hsp columns hag23 hagC
       point z succ xor x rr hr0 hp hz hs hx hagP j
   · subst hpub
     unfold r0.Public.semantic at hsp
     simp only [] at hsp
-    exact terminal_summands_zero_withdrawal30 std mapRow optU32 andW platform p w ctx s compiled he sp hsp columns hag23 hagC
+    exact terminal_summands_zero_withdrawal30 platform p w ctx s compiled he sp hsp columns hag23 hagC
       point z succ xor x rr hr0 hp hz hs hx hagP j
 
 #print axioms transition_eq31

@@ -70,17 +70,18 @@ theorem try_from_slice_pass38 {T : Type} (s : Slice T) (hs : s.val.length = 1024
     apply hlen
     exact UScalar.eq_of_val_eq (by rw [slice_len_val26]; simpa using hs)
 
-/-- The helper-sum test (`state_only_copy_helper_sum != Some ZERO`) does not fire for a canonical table of length 1024 whose
-absolute-value sum is zero, under the adopted `StdOptionEqQM31` row. -/
-theorem helper_sum_pass38 (row : StdOptionEqQM31) (platform : I1.PlatformWord64) (h1 : Slice aspis_core.field.QM31)
+/-- The helper-sum test (`match o with | none => ok false | some sum => QM31.eq sum ZERO`)
+returns `true` unconditionally for a canonical table of length 1024 whose absolute-value sum is zero. -/
+theorem helper_sum_pass38 (platform : I1.PlatformWord64) (h1 : Slice aspis_core.field.QM31)
     (hl : h1.val.length = 1024) (hc : ∀ r, r < 1024 → CanonQM31 h1.val[r]!)
     (hsum : ∑ r ∈ Finset.range 1024, absQM31 h1.val[r]! = 0)
     (o : Option aspis_core.field.QM31)
     (ho : aspis_statement.state_only_semantic.state_only_copy_helper_sum h1 = ok o) (b : Bool)
-    (hb : core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31) o
-      (some aspis_core.field.QM31.ZERO) = ok b) : b = false := by
-  refine helper_sum_test_false35 row o ?_ b hb
+    (hb : (match (generalizing := false) o with
+      | none => ok false
+      | some sum => aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq sum aspis_core.field.QM31.ZERO) = ok b) :
+    b = true := by
+  refine helper_sum_test_true35 o ?_ b hb
   apply helper_sum_site34 platform h1 _ hl hsum o ho
   intro x hx
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx

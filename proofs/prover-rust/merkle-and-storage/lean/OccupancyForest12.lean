@@ -66,7 +66,7 @@ theorem forest_occupancy_shape12 (platform : I1.PlatformWord64) legacy scheduled
       simp only [OccupancyTable12,kind,hs] at table
       have roweq : UScalar.cast .Usize old.producer.row = 865#usize := by
         apply UScalar.eq_of_val_eq
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform,table]
+        rw [PlatformWord.cast_u16_to_usize_val, table]
         decide
       rw [roweq] at pp
       have pp' := translated_cells12 platform 865#usize 0#usize 1#usize old.producer producer (by decide) (by decide) pp hprod

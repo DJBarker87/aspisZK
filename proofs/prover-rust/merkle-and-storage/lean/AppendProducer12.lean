@@ -10,14 +10,14 @@ def appendProducer12 (level : U32) : Usize := usizen9 (33+level.val)
 theorem append_producer_val12 level (hl : level.val<20) : (appendProducer12 level).val=33+level.val :=
   usizen9_val _ (by omega)
 
-theorem append_current_writer12 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem append_current_writer12 (platform : I1.PlatformWord64)
     w p (level : U32) current block (hl : level.val<20)
     (hcur : app_cur_r w p level = ok current)
     (hw : rust_writer_chain w p (appendProducer12 level) = ok block) :
     ∀ k, k<8 → block[176+k]! = current[k]! := by
   have producer := append_producer_val12 level hl
   have nk : node_kind (appendProducer12 level) = ok true :=
-    node_kind_true_draft std _ (Or.inr (by rw [producer]; omega))
+    node_kind_true_draft _ (Or.inr (by rw [producer]; omega))
   obtain ⟨left,right,hchildren⟩ := writer_children_exists12 w p (appendProducer12 level) block nk hw
   have digest : node_digest_r left right = ok current := by
     by_cases zero : level=0#u32

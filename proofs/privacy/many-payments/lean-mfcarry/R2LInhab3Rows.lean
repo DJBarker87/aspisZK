@@ -23,16 +23,13 @@ set_option maxHeartbeats 400000
 
 abbrev M31 := aspis_core.field.M31
 
-/-- The nine rows over abstract functions. -/
+/-- The six rows over abstract functions. -/
 structure RowsOver
     (numBits : Nat)
-    (optEq : Option U32 → Option U32 → Result Bool)
-    (rcontains : core.ops.range.RangeInclusive Usize → Usize → Result Bool)
     (all : ∀ {T F : Type}, core.ops.function.FnMut F T Bool → core.slice.iter.Iter T → F →
       Result (Bool × core.slice.iter.Iter T))
     (any : ∀ {T F : Type}, core.ops.function.FnMut F T Bool → core.slice.iter.Iter T → F →
       Result (Bool × core.slice.iter.Iter T))
-    (rcont : core.ops.range.Range Usize → Usize → Result Bool)
     (branch : ∀ {T : Type}, Option T →
       Result (core.ops.control_flow.ControlFlow (Option Never) T))
     (amap : ∀ {T F U : Type} {N : Usize}, core.ops.function.FnMut F T U → Array T N → F →
@@ -40,19 +37,13 @@ structure RowsOver
     (Ch : Type)
     (chunks : Slice M31 → Usize → Result Ch)
     (next : Ch → Result (Option (Slice M31) × Ch)) : Prop where
-  platform : numBits = 64
-  optEqU32 : ∀ a b : Option U32, optEq a b = ok (decide (a = b))
-  rangeIncl : ∀ lo hi x : Usize,
-    (do let range ← core.ops.range.RangeInclusive.new lo hi
-        rcontains range x) = ok (decide (lo ≤ x ∧ x ≤ hi))
+  platform : numBits = 32 ∨ numBits = 64
   iterAll : ∀ {T F : Type} (inst : core.ops.function.FnMut F T Bool) (s : Slice T) (f : F),
     (∀ x ∈ s.val, inst.call_mut f x = ok (true, f)) →
     ∃ it_out, all inst ⟨s, 0⟩ f = ok (true, it_out)
   iterAny : ∀ {T F : Type} (inst : core.ops.function.FnMut F T Bool) (s : Slice T) (f : F),
     (∀ x ∈ s.val, inst.call_mut f x = ok (false, f)) →
     ∃ it_out, any inst ⟨s, 0⟩ f = ok (false, it_out)
-  rangeUsize : ∀ (r : core.ops.range.Range Usize) (x : Usize),
-    rcont r x = ok (decide (r.start.val ≤ x.val ∧ x.val < r.«end».val))
   optBranch : ∀ {T : Type} (x : T),
     branch (some x) = ok (core.ops.control_flow.ControlFlow.Continue x)
   arrayMap : ∀ {T F U : Type} [Inhabited T] [Inhabited U] {n : Usize}
@@ -70,13 +61,8 @@ structure RowsOver
 /-- The bundle at the emitted translated constants: the ONLY hypothesis of the final theorems. -/
 abbrev StdRows3 : Prop :=
   RowsOver System.Platform.numBits
-    (core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU32)
-    (core.ops.range.RangeInclusive.contains core.cmp.PartialOrdUsize
-      core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize)
     @core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all
     @core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
-    (core.ops.range.Range.contains core.cmp.PartialOrdUsize
-      core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize)
     @core.option.Option.Insts.CoreOpsTry_traitTry.branch
     @core.array.Array.map
     (core.slice.iter.Chunks M31)
@@ -96,26 +82,20 @@ def StdChunks16 : Prop :=
       core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next it2 =
         ok (none, it3)
 
-/-! ### Accessors: the `StdRows2` rows 1-8 and the new chunks row from `StdRows3` -/
+/-! ### Accessors: the `StdRows2` rows and the chunks row from `StdRows3` -/
 
 theorem StdRows3.platformW (h : StdRows3) : I1.PlatformWord64 :=
-  @RowsOver.platform _ _ _ _ _ _ _ _ _ _ _ h
-theorem StdRows3.optEq (h : StdRows3) : I1.StdOptionEqU32 :=
-  @RowsOver.optEqU32 _ _ _ _ _ _ _ _ _ _ _ h
-theorem StdRows3.range (h : StdRows3) : I2.StdRangeInclusiveContains :=
-  @RowsOver.rangeIncl _ _ _ _ _ _ _ _ _ _ _ h
+  @RowsOver.platform _ _ _ _ _ _ _ _ h
 theorem StdRows3.all (h : StdRows3) : StdSliceIterAll :=
-  @RowsOver.iterAll _ _ _ _ _ _ _ _ _ _ _ h
+  @RowsOver.iterAll _ _ _ _ _ _ _ _ h
 theorem StdRows3.any (h : StdRows3) : StdSliceIterAny :=
-  @RowsOver.iterAny _ _ _ _ _ _ _ _ _ _ _ h
-theorem StdRows3.rangeU (h : StdRows3) : StdRangeContainsUsize :=
-  @RowsOver.rangeUsize _ _ _ _ _ _ _ _ _ _ _ h
+  @RowsOver.iterAny _ _ _ _ _ _ _ _ h
 theorem StdRows3.branch (h : StdRows3) : StdOptionTryBranch :=
-  @RowsOver.optBranch _ _ _ _ _ _ _ _ _ _ _ h
+  @RowsOver.optBranch _ _ _ _ _ _ _ _ h
 theorem StdRows3.amap (h : StdRows3) : StdArrayMapPure :=
-  @RowsOver.arrayMap _ _ _ _ _ _ _ _ _ _ _ h
+  @RowsOver.arrayMap _ _ _ _ _ _ _ _ h
 theorem StdRows3.chunks (h : StdRows3) : StdChunks16 :=
-  @RowsOver.chunks16 _ _ _ _ _ _ _ _ _ _ _ h
+  @RowsOver.chunks16 _ _ _ _ _ _ _ _ h
 
 /-! ### The model: ordinary Lean functions satisfying every field -/
 
@@ -232,19 +212,15 @@ theorem model_chunks16 : ∀ s : Slice M31, s.val.length = 16 →
 
 /-- **The model of the whole bundle**: every field holds for ordinary Lean functions. -/
 theorem rows3_model :
-    RowsOver 64 mOptEq I2.rangeContainsModel @mAll @mAny mRange @mBranch @mMap
+    RowsOver 64 @mAll @mAny @mBranch @mMap
       (Slice M31 × Nat) mChunks mNext where
-  platform := rfl
-  optEqU32 := fun _ _ => rfl
-  rangeIncl := fun lo hi x => by
-    simp only [core.ops.range.RangeInclusive.new, bind_ok, I2.rangeContainsModel]
+  platform := Or.inr rfl
   iterAll := fun {T F} inst s f hf => by
     refine ⟨⟨s, 0⟩, ?_⟩
     simp only [mAll, List.drop_zero, mAllL_true inst f s.val hf, bind_ok]
   iterAny := fun {T F} inst s f hf => by
     refine ⟨⟨s, 0⟩, ?_⟩
     simp only [mAny, List.drop_zero, mAnyL_false inst f s.val hf, bind_ok]
-  rangeUsize := fun _ _ => rfl
   optBranch := fun {T} _ => rfl
   arrayMap := fun {T F U} [Inhabited T] [Inhabited U] {n} inst input state f hf => by
     have hlen : (input.val.map f).length = n.val := by

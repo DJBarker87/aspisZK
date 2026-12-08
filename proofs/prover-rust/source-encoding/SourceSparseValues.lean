@@ -31,12 +31,9 @@ theorem sparse_rows_evaluation {Q : Type} [CommSemiring Q]
     Nat.pow_le_pow_of_le (a := 2) (n := n.val) (m := 10) (by omega) hn
   have hc : count.val = 2^n.val := by
     dsimp only [count]
-    unfold Usize.wrapping_shl
-    rw [PVSourcePort.wrapping_shl_nat]
-    have hb : UScalarTy.Usize.numBits = 64 := by simp [UScalarTy.numBits,word64]
-    have h1 : (1#usize).val = 1 := by scalar_tac
-    rw [hb,h1,Nat.mod_eq_of_lt (show n.val < 64 by omega),one_mul,
-      Nat.mod_eq_of_lt (show 2^n.val < 2^64 by omega)]
+    simpa [show (1#usize).val = 1 from rfl] using
+      PlatformWord.usize_wrapping_shl_val 1#usize n (by omega)
+        (by change 1 * 2 ^ n.val < 2 ^ 32; omega)
   obtain ⟨out,he,hlen,hentries⟩ := sparse_weight_rows_loop word64 point n trailing suffix count
     (by omega) prefixValue (fun p _ => (hval p).1)
   refine ⟨out,?_,by omega,?_⟩

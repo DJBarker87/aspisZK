@@ -9,6 +9,21 @@ pub mod quiet;
 pub use quiet::install_silent_panic_hook;
 pub mod envelope;
 pub use envelope::*;
+pub use aspis_pq_notes as pq_notes;
+pub use aspis_pq_notes::{
+    AddressError, ChangeNoteKey, EnvelopeError, PqAddress, PqWalletKeys, XWingDecapsulationKey,
+    XWingPublicKey, ASC8_V2_TRANSFER_CARRIER_BYTES, ASC8_V2_WITHDRAWAL_CARRIER_BYTES,
+    CHANGE_ENVELOPE_BYTES, RECIPIENT_ENVELOPE_BYTES,
+};
+
+pub fn validate_recipient_envelope_v2(payload: &[u8]) -> Result<(), Error> {
+    aspis_pq_notes::validate_recipient_envelope(payload).map_err(|_| Error::InvalidBinding)
+}
+
+pub fn validate_change_envelope_v2(payload: &[u8]) -> Result<(), Error> {
+    aspis_pq_notes::validate_change_envelope(payload).map_err(|_| Error::InvalidBinding)
+}
+
 // This module explicitly implements the one-transaction carrier; no legacy
 // transaction builders, lane state machines or relayers are imported.
 #[path = "../../aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs"]
@@ -16,7 +31,7 @@ pub mod ciphertext_carrier;
 pub mod delivery;
 pub mod deposit;
 pub mod keeper;
-pub mod ledger;
+#[cfg(not(target_arch = "wasm32"))] pub mod ledger;
 pub mod native;
 pub mod notes;
 pub mod session;
@@ -79,3 +94,8 @@ pub(crate) fn validate_call_budget(calls: u32) -> Result<(), Error> {
     if calls == 0 { return Err(Error::ReproofLimit); }
     Ok(())
 }
+
+// Browser seam (wasm32 only): the device-ledger type backed by a host callback instead of files.
+#[cfg(target_arch = "wasm32")]
+#[path = "ledger_browser.rs"]
+pub mod ledger;

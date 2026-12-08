@@ -1,11 +1,12 @@
 import ProverAspis.Funs
+import PlatformWord
 
 /-! Authored lemmas over the fixed client emission, imported by reference.
 No generated declaration is reproduced here. -/
 namespace PVGuard
 open Aeneas Aeneas.Std Result ControlFlow ProverAspis
 
-abbrev Word64 := System.Platform.numBits = 64
+abbrev Word64 := PlatformWord
 abbrev F := aspis_core.field.M31
 abbrev K := aspis_core.field.QM31
 abbrev Row := Array F 5#usize
@@ -27,14 +28,9 @@ theorem array_update {α : Type} {n : Usize} (a : Array α n)
   obtain ⟨v, hv, he⟩ := (spec_ok_iff _ _).mp (Array.update_spec a i v h)
   simpa only [he] using hv
 
-theorem next_val (PlatformWord64 : Word64) (i : Usize)
-    (h : i.val < 16) : (Usize.wrapping_add i 1#usize).val = i.val + 1 := by
-  rw [Usize.wrapping_add_val_eq]
-  have hs : UScalar.size .Usize = 2^64 := by
-    simp [UScalar.size_def, UScalarTy.numBits, PlatformWord64]
-  rw [hs]
-  have h1 : (1#usize).val = 1 := by scalar_tac
-  rw [h1, Nat.mod_eq_of_lt (by omega)]
+theorem next_val (_PlatformWord64 : Word64) (i : Usize)
+    (h : i.val < 16) : (Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+  PlatformWord.usize_wrapping_add_one i (by omega)
 
 /-- Generic total loop rule. The step must establish a strict natural decrease
 on every continuation; a returned value must satisfy the actual postcondition. -/

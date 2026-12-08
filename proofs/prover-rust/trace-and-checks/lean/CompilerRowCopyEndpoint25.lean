@@ -49,9 +49,9 @@ theorem tuple_cells_tagged25 (platform : I1.PlatformWord64) (row start count : U
   have eq : UScalar.cast .Usize tuple.row = row := by
     rw [he]
     apply UScalar.eq_of_val_eq
-    simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-    rw [show row.val % 2^UScalarTy.U16.numBits = row.val by simp only [UScalarTy.numBits]; omega]
-    rw [Nat.mod_eq_of_lt (by omega)]
+    rw [PlatformWord.cast_u16_to_usize_val, UScalar.cast_val_eq]
+    simp only [UScalarTy.numBits]
+    exact Nat.mod_eq_of_lt (by omega)
   simpa only [eq] using h
 
 /-- Translation of a legacy endpoint tuple keeps it a `tuple_cells` output at the shifted row. -/

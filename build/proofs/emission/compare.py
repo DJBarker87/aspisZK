@@ -12,7 +12,7 @@ usage: compare.py <fresh packages dir> <published packages dir>
 from pathlib import Path
 import hashlib, re, sys
 
-PKGS = ('verifier', 'pool', 'client-default', 'client-quick')
+PKGS = ('verifier', 'pool', 'client-quick')  # client-default retired 8 December 2026
 args = sys.argv[1:]
 source_only = args[:1] == ['--source-lines-only']
 if source_only:

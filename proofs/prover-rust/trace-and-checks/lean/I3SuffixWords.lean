@@ -19,10 +19,7 @@ theorem suffix_index_word (platform : I1.PlatformWord64) (round offset : U32)
     change (round.val+1+offset.val)%4294967296=round.val+1+offset.val
     omega
   unfold suffixIndexWord
-  rw [UScalar.cast_val_eq,h2]
-  change (round.val+1+offset.val)%2^System.Platform.numBits=round.val+1+offset.val
-  rw [platform]
-  omega
+  rw [PlatformWord.cast_u32_to_usize_val, h2]
 
 theorem suffix_offset_next (offset : U32) (ho : offset.val ≤ 9) :
     (U32.wrapping_add offset 1#u32).val=offset.val+1 := by

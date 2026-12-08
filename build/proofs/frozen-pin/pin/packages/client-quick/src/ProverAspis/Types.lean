@@ -1170,7 +1170,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.records.closure_1 := Unit
 def aspis_statement.pool_v1.pair_forest_copy_builder.records.closure := Unit
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 284:25-284:28
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 293:25-293:28
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure"]
@@ -1178,7 +1178,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.columns.closure :=
   Array Std.U32 16384#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 294:0-294:29
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 303:0-303:29
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords] -/
 @[rust_type "aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords"]
 structure aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords where
@@ -1186,7 +1186,7 @@ structure aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords where
   p : aspis_statement.pool_v1.pair_forest_copy_builder.RP
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::CopyBanks]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 300:0-300:27
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 309:0-309:27
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::CopyBanks] -/
 @[rust_type "aspis_statement::pool_v1::pair_forest_copy_builder::CopyBanks"]
 structure aspis_statement.pool_v1.pair_forest_copy_builder.CopyBanks where
@@ -1534,7 +1534,7 @@ def aspis_statement.pool_v1.pair_trace.build_pool_v1_pair_copy_registry_v1.closu
 Unit
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 811:17-811:20
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 824:17-824:20
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::closure"]
@@ -2053,24 +2053,6 @@ def aspis_statement.pool_v1.pair_trace.validate_common.closure := Unit
   "aspis_statement::pool_v1::pair_trace::digest_canonical::closure"]
 def aspis_statement.pool_v1.pair_trace.digest_canonical.closure := Unit
 
-/-- [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 664:78-664:83
-    Name pattern: [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::closure] -/
-@[reducible, rust_type
-  "aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::closure"]
-def aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1.closure
-  :=
-  aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1
-
-/-- [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 714:68-714:73
-    Name pattern: [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::closure] -/
-@[reducible, rust_type
-  "aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::closure"]
-def aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1.closure
-  :=
-  aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1
-
 /-- [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1]
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 56:0-56:43
     Name pattern: [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1]
@@ -2411,7 +2393,7 @@ structure prover.MaskedFixtureAudit where
   h1_total_balanced : Bool
 
 /-- [aspis_r1_cost_probe::prover::RetriedProof]
-    Source: 'src/prover.rs', lines 817:0-817:95
+    Source: 'src/prover.rs', lines 820:0-820:95
     Visibility: public -/
 structure prover.RetriedProof where
   proof : alloc.vec.Vec Std.U8
@@ -2436,7 +2418,7 @@ inductive transport.Variant where
 | D : transport.Variant
 
 /-- Trait declaration: [aspis_r1_cost_probe::prover::AttemptSecretsProvider]
-    Source: 'src/prover.rs', lines 949:0-951:1
+    Source: 'src/prover.rs', lines 952:0-954:1
     Visibility: public -/
 structure prover.AttemptSecretsProvider (Self : Type _) where
   attempt_secrets : Self → Std.Usize → Result ((core.result.Result
@@ -2444,7 +2426,7 @@ structure prover.AttemptSecretsProvider (Self : Type _) where
     Self)
 
 /-- Trait declaration: [aspis_r1_cost_probe::prover::AttemptCheck]
-    Source: 'src/prover.rs', lines 739:0-742:1
+    Source: 'src/prover.rs', lines 742:0-745:1
     Visibility: public -/
 structure prover.AttemptCheck (Self : Type _) where
   accepted : Self →
@@ -2515,7 +2497,7 @@ structure prover.guard4.SemanticBasis where
   rank : Std.Usize
 
 /-- [aspis_r1_cost_probe::prover::GuardBasis]
-    Source: 'src/prover.rs', lines 1660:0-1660:76 -/
+    Source: 'src/prover.rs', lines 1663:0-1663:76 -/
 structure prover.GuardBasis where
   columns : Array (Array aspis_core.field.M31 112#usize) 112#usize
   used : Array Bool 112#usize
@@ -2579,7 +2561,7 @@ structure host_commitment.Commitment where
   private_salts : Option host_commitment.PrivateSalts
 
 /-- [aspis_r1_cost_probe::prover::publish_compact::{closure#1}]
-    Source: 'src/prover.rs', lines 513:51-513:69 -/
+    Source: 'src/prover.rs', lines 515:51-515:69 -/
 @[reducible]
 def prover.publish_compact.closure_1 := Unit
 
@@ -2593,12 +2575,12 @@ inductive compact.CodecError where
 | NonCanonical : compact.CodecError
 
 /-- [aspis_r1_cost_probe::prover::publish_compact::{closure}]
-    Source: 'src/prover.rs', lines 512:59-512:77 -/
+    Source: 'src/prover.rs', lines 514:59-514:77 -/
 @[reducible]
 def prover.publish_compact.closure := Unit
 
 /-- [aspis_r1_cost_probe::prover::LogicalProof]
-    Source: 'src/prover.rs', lines 485:0-500:1 -/
+    Source: 'src/prover.rs', lines 487:0-502:1 -/
 structure prover.LogicalProof where
   variant : transport.Variant
   semantic : Slice Std.U8
@@ -2616,17 +2598,17 @@ structure prover.LogicalProof where
   tree : multiproof.BinaryTree
 
 /-- [aspis_r1_cost_probe::prover::prove_from_semantics::{closure}]
-    Source: 'src/prover.rs', lines 458:59-458:79 -/
+    Source: 'src/prover.rs', lines 460:59-460:79 -/
 @[reducible]
 def prover.prove_from_semantics.closure (H : Type _) (C : Type _) := Unit
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salt_step::{closure}]
-    Source: 'src/prover.rs', lines 1079:91-1079:109 -/
+    Source: 'src/prover.rs', lines 1082:91-1082:109 -/
 @[reducible]
 def prover.derive_private_salt_step.closure (H : Type _) := Unit
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salts::{closure}]
-    Source: 'src/prover.rs', lines 416:90-416:110 -/
+    Source: 'src/prover.rs', lines 418:90-418:110 -/
 @[reducible]
 def prover.derive_private_salts.closure (H : Type _) := Unit
 
@@ -2665,32 +2647,32 @@ structure host_semantic.BuiltSemantics (H : Type _) where
   z : Array aspis_core.circle.SecureCirclePoint 2#usize
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#5}]
-    Source: 'src/prover.rs', lines 328:78-328:98 -/
+    Source: 'src/prover.rs', lines 330:78-330:98 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_5 (H : Type _) (C : Type _) (T2 :
   Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#4}]
-    Source: 'src/prover.rs', lines 306:50-306:74 -/
+    Source: 'src/prover.rs', lines 308:50-308:74 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_4 (H : Type _) (C : Type _) (T2 :
   Type _) :=
   alloc.vec.Vec aspis_core.field.QM31
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#3}]
-    Source: 'src/prover.rs', lines 305:41-305:56 -/
+    Source: 'src/prover.rs', lines 307:41-307:56 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_3 (H : Type _) (C : Type _) (T2 :
   Type _) :=
   alloc.vec.Vec aspis_core.field.QM31
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#2}]
-    Source: 'src/prover.rs', lines 303:136-303:154 -/
+    Source: 'src/prover.rs', lines 305:41-305:52 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_2 (H : Type _) (C : Type _) (T2 :
   Type _) :=
-Unit
+  alloc.vec.Vec aspis_core.field.QM31
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#1}]
     Source: 'src/prover.rs', lines 302:69-302:87 -/
@@ -2749,30 +2731,30 @@ structure host_semantic.Commitments (Self : Type _) where
     Result ((core.result.Result (Array Std.U8 32#usize) r1_wire.Error) × Self)
 
 /-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{closure}]
-    Source: 'src/host_semantic.rs', lines 590:17-590:34 -/
+    Source: 'src/host_semantic.rs', lines 598:17-598:34 -/
 @[reducible]
 def host_semantic.lean_copy_row_values.closure := Unit
 
 /-- [aspis_r1_cost_probe::host_semantic::no_pole::{closure}]
-    Source: 'src/host_semantic.rs', lines 523:17-523:34 -/
+    Source: 'src/host_semantic.rs', lines 531:17-531:34 -/
 @[reducible]
 def host_semantic.no_pole.closure := Unit
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{closure}]
-    Source: 'src/host_semantic.rs', lines 497:21-497:38 -/
+    Source: 'src/host_semantic.rs', lines 505:21-505:38 -/
 @[reducible]
 def host_semantic.build_with_material.closure_1.closure (H : Type _) (T1 :
   Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}]
-    Source: 'src/host_semantic.rs', lines 486:8-498:9 -/
+    Source: 'src/host_semantic.rs', lines 494:8-506:9 -/
 def host_semantic.build_with_material.closure_1 (H : Type _) (T1 : Type _) :=
   aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1
   × aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{closure}]
-    Source: 'src/host_semantic.rs', lines 473:34-479:5 -/
+    Source: 'src/host_semantic.rs', lines 481:34-487:5 -/
 def host_semantic.build_with_material.closure (H : Type _) (T1 : Type _) :=
   aspis_statement.state_only_trace.StateOnlyTraceFoundation × Array
   (alloc.vec.Vec aspis_core.field.M31) 10#usize
@@ -2795,28 +2777,28 @@ structure host_sumcheck.Folded where
   size : Std.Usize
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#2}]
-    Source: 'src/host_semantic.rs', lines 382:42-382:63 -/
+    Source: 'src/host_semantic.rs', lines 390:42-390:63 -/
 @[reducible]
 def host_semantic.build_with_helper_mode.closure_3.closure_2 (H : Type _) (T1 :
   Type _) (T2 : Type _) :=
   Array (Array aspis_core.field.QM31 29#usize) 3#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#1}]
-    Source: 'src/host_semantic.rs', lines 381:42-381:58 -/
+    Source: 'src/host_semantic.rs', lines 389:42-389:58 -/
 @[reducible]
 def host_semantic.build_with_helper_mode.closure_3.closure_1 (H : Type _) (T1 :
   Type _) (T2 : Type _) :=
   Array (Array aspis_core.field.QM31 29#usize) 3#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure}]
-    Source: 'src/host_semantic.rs', lines 379:88-379:104 -/
+    Source: 'src/host_semantic.rs', lines 387:88-387:104 -/
 @[reducible]
 def host_semantic.build_with_helper_mode.closure_3.closure (H : Type _) (T1 :
   Type _) (T2 : Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}]
-    Source: 'src/host_semantic.rs', lines 378:12-387:13 -/
+    Source: 'src/host_semantic.rs', lines 386:12-395:13 -/
 def host_semantic.build_with_helper_mode.closure_3 (H : Type _) (T1 : Type _)
   (T2 : Type _) :=
   aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public ×
@@ -2824,21 +2806,21 @@ def host_semantic.build_with_helper_mode.closure_3 (H : Type _) (T1 : Type _)
   aspis_core.field.QM31 1024#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#2}]
-    Source: 'src/host_semantic.rs', lines 333:65-333:82 -/
+    Source: 'src/host_semantic.rs', lines 337:60-337:77 -/
 @[reducible]
 def host_semantic.build_with_helper_mode.closure_2 (H : Type _) (T1 : Type _)
   (T2 : Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#1}]
-    Source: 'src/host_semantic.rs', lines 332:17-332:34 -/
+    Source: 'src/host_semantic.rs', lines 335:17-335:34 -/
 @[reducible]
 def host_semantic.build_with_helper_mode.closure_1 (H : Type _) (T1 : Type _)
   (T2 : Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure}]
-    Source: 'src/host_semantic.rs', lines 323:90-323:106 -/
+    Source: 'src/host_semantic.rs', lines 326:90-326:106 -/
 @[reducible]
 def host_semantic.build_with_helper_mode.closure (H : Type _) (T1 : Type _) (T2
   : Type _) :=
@@ -2857,13 +2839,13 @@ def prover.prove_masked_attempt_timed_with_digest.closure (H : Type _) (S :
 Unit
 
 /-- [aspis_r1_cost_probe::prover::HostSha256]
-    Source: 'src/prover.rs', lines 843:0-843:22
+    Source: 'src/prover.rs', lines 846:0-846:22
     Visibility: public -/
 @[reducible]
 def prover.HostSha256 := Unit
 
 /-- [aspis_r1_cost_probe::prover::CoreCheck]
-    Source: 'src/prover.rs', lines 765:0-765:21
+    Source: 'src/prover.rs', lines 768:0-768:21
     Visibility: public -/
 @[reducible]
 def prover.CoreCheck := Unit
@@ -2905,7 +2887,7 @@ structure RealR1_client.publication.PublicationSecrets (E : Type _) where
   entropy : E
 
 /-- [aspis_r1_cost_probe::prover::NonDegenerateCheck]
-    Source: 'src/prover.rs', lines 774:0-774:30
+    Source: 'src/prover.rs', lines 777:0-777:30
     Visibility: public -/
 @[reducible]
 def prover.NonDegenerateCheck := Unit
@@ -3217,13 +3199,13 @@ inductive RealR1_client.publication.DurablePublicationError (E : Type _) (K :
   RealR1_client.publication.DurablePublicationError E K
 
 /-- [aspis_r1_cost_probe::prover::OsAttemptSecrets]
-    Source: 'src/prover.rs', lines 868:0-868:144
+    Source: 'src/prover.rs', lines 871:0-871:144
     Visibility: public -/
 structure prover.OsAttemptSecrets (E : Type _) where
   entropy : E
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::prover::OsAttemptSecrets<E>}::attempt_secrets::{closure}]
-    Source: 'src/prover.rs', lines 872:82-872:99 -/
+    Source: 'src/prover.rs', lines 875:82-875:99 -/
 @[reducible]
 def prover.AttemptSecretsProviderOsAttemptSecrets.attempt_secrets.closure (E :
   Type _) :=

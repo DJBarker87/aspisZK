@@ -18,7 +18,7 @@ set_option maxHeartbeats 1000000
 
 /-- The prover-level helper-total test (`h1_total_balanced`, `Err Semantic`) in `prove_masked_with_attempt`: for built columns
 of canonical shape with `LaneSums31`, the total of column 26 is `Some ZERO` and the emitted `is_some_zero` returns `true`. -/
-theorem prover_helper_sum_site38 (row : StdOptionEqQM31) (platform : I1.PlatformWord64) (columns : QColumns)
+theorem prover_helper_sum_site38 (platform : I1.PlatformWord64) (columns : QColumns)
     (hshape : ColumnShape columns) (hls : LaneSums31 columns)
     (v1 : alloc.vec.Vec aspis_core.field.QM31) (hv1 : Array.index_usize columns 26#usize = ok v1)
     (o : Option aspis_core.field.QM31)

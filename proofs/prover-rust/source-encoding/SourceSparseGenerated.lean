@@ -31,11 +31,7 @@ theorem sparse_eq_weights_generated {Q : Type} [CommSemiring Q]
     rfl
   have hn : n.val ≤ 10 := by omega
   let idx := UScalar.cast .Usize n
-  have hidx : idx.val = n.val := by
-    dsimp only [idx]
-    rw [PVSourcePort.cast_nat]
-    have hb : UScalarTy.Usize.numBits = 64 := by simp [UScalarTy.numBits,word64]
-    rw [hb,Nat.mod_eq_of_lt (by omega)]
+  have hidx : idx.val = n.val := PlatformWord.cast_u32_to_usize_val n
   let coordinates := (Array.to_slice point).drop idx
   have hcoords : coordinates.length = trailing.val := by
     simp [coordinates,Slice.drop,hidx,hnval]

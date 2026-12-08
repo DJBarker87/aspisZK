@@ -28,10 +28,8 @@ local notation "M" => Compile.compiledSourceModel effects payment compiled
 /-- A for every compiler return: the only residual one-payment premises are
 the two allocation totals and the wallet product law, individually named. -/
 theorem payment_side
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : I3.CompileReturn32 payment compiled)
     (weights_total : ∀ material key, effects.allocateWeights material key = true)
@@ -44,7 +42,7 @@ theorem payment_side
   exact AllPayGeneric.payment_side_of_original (protocol effects payment compiled)
     effects.allocateWeights effects.allocateEvaluation (witness effects payment compiled)
     (M).publicInput (wallet effects) effects.mu effects.nu
-    (original_at_store effects payment compiled platform range reserve mapRow optionEq andT andW trailing
+    (original_at_store effects payment compiled platform reserve trailing
       returned weights_total evaluation_total) walletKeys epsChk hEps
 
 end ManySpend.OnePayment.AllPay

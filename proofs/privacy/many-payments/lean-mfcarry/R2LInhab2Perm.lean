@@ -13,11 +13,10 @@ attribute [local instance] Classical.propDecidable
 
 /-! ### Basic Usize/U64/Array helpers -/
 
-theorem usize_wrap_add_val2 (platform : I1.PlatformWord64) (x y : Usize)
-    (h : x.val + y.val < 2 ^ 64) :
-    (Std.Usize.wrapping_add x y).val = x.val + y.val := by
-  change (x.bv + y.bv).toNat = x.val + y.val
-  rw [BitVec.toNat_add, UScalar.bv_toNat, UScalar.bv_toNat, platform, Nat.mod_eq_of_lt h]
+theorem usize_wrap_add_val2 (_platform : I1.PlatformWord64) (x y : Usize)
+    (h : x.val + y.val < 2 ^ 32) :
+    (Std.Usize.wrapping_add x y).val = x.val + y.val :=
+  PlatformWord.usize_wrapping_add_val x y h
 
 theorem usize_add_one2 (platform : I1.PlatformWord64) (x : Usize) (hx : x.val < 100000) :
     (Std.Usize.wrapping_add x 1#usize).val = x.val + 1 := by
@@ -25,23 +24,22 @@ theorem usize_add_one2 (platform : I1.PlatformWord64) (x : Usize) (hx : x.val < 
   rw [usize_wrap_add_val2 platform x 1#usize (by rw [h1]; omega), h1]
 
 theorem usize_add_lit2 (platform : I1.PlatformWord64) (x c : Usize) (k : Nat)
-    (hc : c.val = k) (h : x.val + k < 2 ^ 64) :
+    (hc : c.val = k) (h : x.val + k < 2 ^ 32) :
     (Std.Usize.wrapping_add x c).val = x.val + k := by
   rw [usize_wrap_add_val2 platform x c (by rw [hc]; exact h), hc]
 
 theorem usize_lit_add2 (platform : I1.PlatformWord64) (c x : Usize) (k : Nat)
-    (hc : c.val = k) (h : k + x.val < 2 ^ 64) :
+    (hc : c.val = k) (h : k + x.val < 2 ^ 32) :
     (Std.Usize.wrapping_add c x).val = k + x.val := by
   rw [usize_wrap_add_val2 platform c x (by rw [hc]; exact h), hc]
 
-theorem usize_wrap_mul_val2 (platform : I1.PlatformWord64) (x y : Usize)
-    (h : x.val * y.val < 2 ^ 64) :
-    (Std.Usize.wrapping_mul x y).val = x.val * y.val := by
-  change (x.bv * y.bv).toNat = x.val * y.val
-  rw [BitVec.toNat_mul, UScalar.bv_toNat, UScalar.bv_toNat, platform, Nat.mod_eq_of_lt h]
+theorem usize_wrap_mul_val2 (_platform : I1.PlatformWord64) (x y : Usize)
+    (h : x.val * y.val < 2 ^ 32) :
+    (Std.Usize.wrapping_mul x y).val = x.val * y.val :=
+  PlatformWord.usize_wrapping_mul_val x y h
 
 theorem usize_lit_mul2 (platform : I1.PlatformWord64) (c x : Usize) (k : Nat)
-    (hc : c.val = k) (h : k * x.val < 2 ^ 64) :
+    (hc : c.val = k) (h : k * x.val < 2 ^ 32) :
     (Std.Usize.wrapping_mul c x).val = k * x.val := by
   rw [usize_wrap_mul_val2 platform c x (by rw [hc]; exact h), hc]
 

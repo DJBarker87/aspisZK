@@ -413,10 +413,10 @@ mod tests {
             pool_program: d.pool.to_bytes(),
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
         };
-        let viewing = crate::envelope::ViewingSecretKeyV1::from_bytes([13; 32]).unwrap().public_key().unwrap();
-        let delivery = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), viewing_key: &viewing })?;
+        let change_key = crate::ChangeNoteKey::from_bytes([13; 32]);
+        let delivery = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), change_key: &change_key })?;
         let request = delivery.bind(request);
-        let second = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), viewing_key: &viewing })?;
+        let second = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), change_key: &change_key })?;
         let request2 = second.bind(request);
         Ok((
             PreparedSpend::withdrawal(request, delivery, &witness, context, live, calls)?,
@@ -799,7 +799,7 @@ mod tests {
         assert_eq!(rpc.approvals, 1);
         assert!(!rpc.trace.contains(&"effect"), "an effect preceded a successful approval: {:?}", rpc.trace);
         for bytes in &rpc.approved_bytes {
-            assert!(!bytes.windows(144).any(|w| w == ciphertext.as_slice()), "ciphertext bytes reached the approval transport");
+            assert!(!bytes.windows(crate::CHANGE_ENVELOPE_BYTES).any(|w| w == ciphertext.as_slice()), "ciphertext bytes reached the approval transport");
             assert!(!bytes.windows(32).any(|w| w == &crate::delivery::request_delivery_digest(&request)[..]), "the digest reached the approval hook");
         }
         // 3. The ciphertexts of a wrong request are never released either (mismatch refused before approval).

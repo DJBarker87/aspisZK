@@ -45,14 +45,14 @@ theorem two_outputs_facts27 (platform : I1.PlatformWord64) (first second : Aenea
   · simp only [↓reduceIte] at h
     cases Result.ok_injective h
 
-theorem digest_eq27 (mapRow : StdArrayMapIdentityM31) (d cc : Aeneas.Std.Array U32 8#usize)
+theorem digest_eq27 (d cc : Aeneas.Std.Array U32 8#usize)
     (h : digest d = ok cc) : cc = d := by
-  have mapped := mapRow d cc h
+  have mapped := digest_identity d cc h
   apply Aeneas.Std.Array.ext
   exact mapped
 
 /-- A successful transfer compile calls `two_outputs` on the recipient and change commitments. -/
-theorem compile_two27 (mapRow : StdArrayMapIdentityM31) (platform : I1.PlatformWord64)
+theorem compile_two27 (platform : I1.PlatformWord64)
     input out rec chg pub anchor snapshot c ex
     (h : compile_forest_from_copies input out rec chg pub anchor snapshot = ok (.Ok c))
     (hpub : pub.recipient_commitment = some ex) :
@@ -132,7 +132,7 @@ theorem compile_two27 (mapRow : StdArrayMapIdentityM31) (platform : I1.PlatformW
   have two := two_outputs_facts27 platform _ _ _ hr2
   unfold CopyRecords.change at hcc
   obtain ⟨ch, hch, hcc⟩ := I1.bind_returns _ _ _ hcc
-  have e := digest_eq27 mapRow _ _ hcc
+  have e := digest_eq27 _ _ hcc
   rw [e] at two
   exact ⟨records, hr, ch, hch, two.1, two.2⟩
 

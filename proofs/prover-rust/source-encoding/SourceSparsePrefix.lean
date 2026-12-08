@@ -29,10 +29,7 @@ theorem sparse_prefix_evaluation {Q : Type} [CommSemiring Q]
     dsimp only at hi hprod
     by_cases hit : i.val < n.val
     · have hlt : i < n := by scalar_tac
-      have hcast : (UScalar.cast .Usize i).val = i.val := by
-        rw [PVSourcePort.cast_nat]
-        have hb : UScalarTy.Usize.numBits = 64 := by simp [UScalarTy.numBits,word64]
-        rw [hb,Nat.mod_eq_of_lt (by omega)]
+      have hcast : (UScalar.cast .Usize i).val = i.val := PlatformWord.cast_u32_to_usize_val i
       have hindex : Array.index_usize point (UScalar.cast .Usize i) = ok point.val[i.val]! := by
         have hb : i.val < point.length := by simp; omega
         rw [array_index point _ (by rw [hcast]; exact hb)]

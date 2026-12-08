@@ -1,17 +1,17 @@
 module	file	declaration	classification	old_text	proposed_new_text	effect	bound_number_effect
-SatCall	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCall.lean	instance_binding	pair-index-restatement	"theorem instance_binding : call =
+SatCall	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCall.lean	instance_binding	pair-index-restatement	"theorem instance_binding : call =
     I52 Native.pivot Native.g base paymentLayout words tower ext pre 0 .privateTransfer
       terminal data publicInput initialHistory Native.domain Native.queryPoint Native.foldPoint
       earlyGuard traceGuard guard4 allocateWeights allocateEvaluation"	"theorem instance_binding : call =
     I52 Native.pivot Native.g base paymentLayout words tower ext pre 9 .privateTransfer
       terminal data publicInput initialHistory Native.domain Native.queryPoint Native.foldPoint
       earlyGuard traceGuard guard4 allocateWeights allocateEvaluation"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatCall	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCall.lean	call_encoder	pair-index-restatement	"theorem call_encoder (k : Nat) : (call.data k).encoder =
+SatCall	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCall.lean	call_encoder	pair-index-restatement	"theorem call_encoder (k : Nat) : (call.data k).encoder =
     encoderC123 Native.pivot Native.g base paymentLayout words tower rep
       pre 0 .privateTransfer Native.domain"	"theorem call_encoder (k : Nat) : (call.data k).encoder =
     encoderC123 Native.pivot Native.g base paymentLayout words tower rep
       pre 9 .privateTransfer Native.domain"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatCloseCore	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseCore.lean	BankFacts	fee-and-partial-range-restatement	"structure BankFacts (cc : I1.Compilation) (sp : DigestPublic) : Prop where
+SatCloseCore	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseCore.lean	BankFacts	fee-and-partial-range-restatement	"structure BankFacts (cc : I1.Compilation) (sp : DigestPublic) : Prop where
   nz : I2.NodeZeroRows25 cc
   sched : I2.SchedBank26 cc true
   path : I2.PathBank26 cc
@@ -37,7 +37,7 @@ SatCloseCore	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202612
   digest : DigestCells27 cc sp
   variant : sp.variant = .PrivateTransfer
   poseidon : I2.PoseidonRows25 cc"	Fee subtraction added to row 1015; PartialRows22 and ColumnsAgreePartial23 explicitly required/threaded.	Published bound + 8*epsPole unchanged.
-SatCloseCore	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseCore.lean	sem_zero_of_bank	fee-and-partial-range-restatement	"theorem sem_zero_of_bank (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
+SatCloseCore	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseCore.lean	sem_zero_of_bank	fee-and-partial-range-restatement	"theorem sem_zero_of_bank (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
     (cc : I1.Compilation) (sp : DigestPublic) (facts : BankFacts cc sp)
     (columns : QColumns) (hag23 : ColumnsAgree23 columns cc) (hagC : ColumnsAgreeCopy27 columns cc)
     (point : Nat → Polynomial QM31Exact) (x : QM31Exact) (r : Nat) (hr : r < 1024)
@@ -59,7 +59,7 @@ SatCloseCore	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202612
       (selectedOpeningPolynomial (actualSelectedPolynomial columns (fun i => point i.val)) 2)
       (publicDigestPolynomial sp (pointHighPolynomial point) (pointLowPolynomial point)
         (selectedOpeningPolynomial (actualSelectedPolynomial columns (fun i => point i.val)) 0)) j).eval x = 0"	Fee subtraction added to row 1015; PartialRows22 and ColumnsAgreePartial23 explicitly required/threaded.	Published bound + 8*epsPole unchanged.
-SatCloseCore	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseCore.lean	masked_comp_zero_of_bank	fee-and-partial-range-restatement	"theorem masked_comp_zero_of_bank {E : Type} [Field E]
+SatCloseCore	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseCore.lean	masked_comp_zero_of_bank	fee-and-partial-range-restatement	"theorem masked_comp_zero_of_bank {E : Type} [Field E]
     (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
     (trailing : StdU16TrailingZerosAdopted16Nov) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
@@ -89,7 +89,7 @@ SatCloseCore	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202612
     (genuine : GenuineColumns44 sp c (encodeColumns42 T)) :
     CompZero31 sp c (encodeColumns42 (T + PTOP.ConcreteSources2Pivot.bSource2 pivot pub base
       (PTOP.TraceModelP.elig pivot pub) (PTOP.TraceModelP.depR pivot pub) bmask))"	Fee subtraction added to row 1015; PartialRows22 and ColumnsAgreePartial23 explicitly required/threaded.	Published bound + 8*epsPole unchanged.
-SatCloseCore	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseCore.lean	all_masks_of_bank	fee-and-partial-range-restatement	"theorem all_masks_of_bank {E A : Type} [Field E] [AddCommGroup A]
+SatCloseCore	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseCore.lean	all_masks_of_bank	fee-and-partial-range-restatement	"theorem all_masks_of_bank {E A : Type} [Field E] [AddCommGroup A]
     (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
     (trailing : StdU16TrailingZerosAdopted16Nov) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
@@ -131,7 +131,7 @@ SatCloseCore	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202612
       (PTOP.ConcreteSources2Pivot.bSource2 pivot pub base (PTOP.TraceModelP.elig pivot pub)
         (PTOP.TraceModelP.depR pivot pub))
       (terminal40 (terminalTransport42 base (canonicalEmbedding42 base)) sp) pub T"	Fee subtraction added to row 1015; PartialRows22 and ColumnsAgreePartial23 explicitly required/threaded.	Published bound + 8*epsPole unchanged.
-SatCloseDigest	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseDigest.lean	digests_nat	pair-index-digest-restatement	"theorem digests_nat :
+SatCloseDigest	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseDigest.lean	digests_nat	pair-index-digest-restatement	"theorem digests_nat :
     (∀ k, k < 8 → cell k 907 = (PTOP.Satisfier.Payment.semanticPublic.anchor[k]!).val) ∧
     (∀ k, k < 8 → cell k 427 = (PTOP.Satisfier.Payment.semanticPublic.nullifier[k]!).val) ∧
     (∀ k, k < 8 → cell k 475 = (PTOP.Satisfier.Payment.spRecipient[k]!).val) ∧
@@ -148,17 +148,17 @@ SatCloseDigest	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-2026
       (PTOP.Satisfier.Payment.semanticPublic.transition.candidate_afterstate.next_root[k]!).val) ∧
     (∀ k, k < 8 → cell k ((33 + 1) * 16 + 11) =
       ((PTOP.Satisfier.Payment.semanticPublic.transition.candidate_afterstate.next_frontier[1]!)[k]!).val)"	Occupied frontier levels 0 and 3; carry 1; empty-level and frontier predicates explicit.	Published bound + 8*epsPole unchanged.
-SatCloseDigest	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseDigest.lean	walk_nat	pair-index-digest-restatement	"theorem walk_nat : ∀ m, m < 20 → ∀ k, k < 8 → cell (8 + k) ((34 + m) * 16) = if k = 7 then
+SatCloseDigest	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseDigest.lean	walk_nat	pair-index-digest-restatement	"theorem walk_nat : ∀ m, m < 20 → ∀ k, k < 8 → cell (8 + k) ((34 + m) * 16) = if k = 7 then
     (((publicEmptyTable[m]!)[k]!).val + aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK.val) % P
     else ((publicEmptyTable[m]!)[k]!).val"	"theorem walk_nat : ∀ m, m < 20 → m ≠ 0 → m ≠ 3 → ∀ k, k < 8 → cell (8 + k) ((34 + m) * 16) = if k = 7 then
     (((publicEmptyTable[m]!)[k]!).val + aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK.val) % P
     else ((publicEmptyTable[m]!)[k]!).val"	Occupied frontier levels 0 and 3; carry 1; empty-level and frontier predicates explicit.	Published bound + 8*epsPole unchanged.
-SatCloseDigest	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseDigest.lean	frontier_nat	pair-index-digest-restatement	(absent)	"theorem frontier_nat : ∀ m, (m = 0 ∨ m = 3) → ∀ k, k < 8 →
+SatCloseDigest	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseDigest.lean	frontier_nat	pair-index-digest-restatement	(absent)	"theorem frontier_nat : ∀ m, (m = 0 ∨ m = 3) → ∀ k, k < 8 →
     cell k ((34 + m) * 16 + 12) =
       ((PTOP.Satisfier.Payment.semanticPublic.transition.live_snapshot.frontier[m]!)[k]!).val"	Occupied frontier levels 0 and 3; carry 1; empty-level and frontier predicates explicit.	Published bound + 8*epsPole unchanged.
-SatCloseFactsA	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	cons_nat	fee-and-partial-range-fact	theorem cons_nat : cell 0 1014 = cell 1 1014 + cell 2 1014 ∧ cell 0 1015 = cell 1 1015	theorem cons_nat : cell 0 1014 = cell 1 1014 + cell 2 1014 ∧ cell 0 1015 = cell 1 1015 + 37	50000 = 49963 + 37; thirty partial-value bits checked in physical rows 1014, 1015 and 1018.	Published bound + 8*epsPole unchanged.
-SatCloseFactsA	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	fee_abs	fee-and-partial-range-fact	(absent)	theorem fee_abs : absM31 PTOP.Satisfier.Payment.semanticPublic.fee_amount = ((37 : Nat) : M31Exact)	50000 = 49963 + 37; thirty partial-value bits checked in physical rows 1014, 1015 and 1018.	Published bound + 8*epsPole unchanged.
-SatCloseFactsA	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	cons_fact	fee-and-partial-range-fact	"theorem cons_fact :
+SatCloseFactsA	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	cons_nat	fee-and-partial-range-fact	theorem cons_nat : cell 0 1014 = cell 1 1014 + cell 2 1014 ∧ cell 0 1015 = cell 1 1015	theorem cons_nat : cell 0 1014 = cell 1 1014 + cell 2 1014 ∧ cell 0 1015 = cell 1 1015 + 37	50000 = 49963 + 37; thirty partial-value bits checked in physical rows 1014, 1015 and 1018.	Published bound + 8*epsPole unchanged.
+SatCloseFactsA	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	fee_abs	fee-and-partial-range-fact	(absent)	theorem fee_abs : absM31 PTOP.Satisfier.Payment.semanticPublic.fee_amount = ((37 : Nat) : M31Exact)	50000 = 49963 + 37; thirty partial-value bits checked in physical rows 1014, 1015 and 1018.	Published bound + 8*epsPole unchanged.
+SatCloseFactsA	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	cons_fact	fee-and-partial-range-fact	"theorem cons_fact :
     absM31 (I2.bankWord9 bankCompilation 0 1014) - absM31 (I2.bankWord9 bankCompilation 1 1014) -
       absM31 (I2.bankWord9 bankCompilation 2 1014) = 0 ∧
     absM31 (I2.bankWord9 bankCompilation 0 1015) - absM31 (I2.bankWord9 bankCompilation 1 1015) = 0"	"theorem cons_fact :
@@ -166,12 +166,12 @@ SatCloseFactsA	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-2026
       absM31 (I2.bankWord9 bankCompilation 2 1014) = 0 ∧
     absM31 (I2.bankWord9 bankCompilation 0 1015) - absM31 (I2.bankWord9 bankCompilation 1 1015) -
       absM31 PTOP.Satisfier.Payment.semanticPublic.fee_amount = 0"	50000 = 49963 + 37; thirty partial-value bits checked in physical rows 1014, 1015 and 1018.	Published bound + 8*epsPole unchanged.
-SatCloseFactsA	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	partial_nat	fee-and-partial-range-fact	(absent)	"theorem partial_nat :
+SatCloseFactsA	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	partial_nat	fee-and-partial-range-fact	(absent)	"theorem partial_nat :
     (∀ b, b < 30 → cell (I2.PartialWriterValueS7Core.cellOf b).2 (I2.PartialWriterValueS7Core.cellOf b).1 ≤ 1) ∧
     cell 2 1014 = ∑ b ∈ Finset.range 30,
       cell (I2.PartialWriterValueS7Core.cellOf b).2 (I2.PartialWriterValueS7Core.cellOf b).1 * 2 ^ b"	50000 = 49963 + 37; thirty partial-value bits checked in physical rows 1014, 1015 and 1018.	Published bound + 8*epsPole unchanged.
-SatCloseFactsA	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	partial_fact	fee-and-partial-range-fact	(absent)	theorem partial_fact : I2.PartialRows22 bankCompilation	50000 = 49963 + 37; thirty partial-value bits checked in physical rows 1014, 1015 and 1018.	Published bound + 8*epsPole unchanged.
-SatCloseFinal	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFinal.lean	privacy_one_spend_inhabited	pair-index-restatement	"theorem privacy_one_spend_inhabited (platform : I1.PlatformWord64)
+SatCloseFactsA	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFactsA.lean	partial_fact	fee-and-partial-range-fact	(absent)	theorem partial_fact : I2.PartialRows22 bankCompilation	50000 = 49963 + 37; thirty partial-value bits checked in physical rows 1014, 1015 and 1018.	Published bound + 8*epsPole unchanged.
+SatCloseFinal	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseFinal.lean	privacy_one_spend_inhabited	pair-index-restatement	"theorem privacy_one_spend_inhabited (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : I3.StdU16TrailingZerosAdopted16Nov) :
   (((
   (
@@ -308,7 +308,7 @@ SatCloseFinal	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261
     helperClear23 pre 9 .privateTransfer (rep z.2.lambda) (rep z.2.chi) →
     row14 Native.g.w (PTOP.LateRowsPivot.extraCoefficients Native.g.order Native.g.first) z.1 =
       cube 10 (oracle23 Native.g rep terminal z))"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatClosePayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePayment.lean	encoded_witness_cell	pair-index-restatement	"theorem encoded_witness_cell {E : Type} [Field E] (pivot : Fin 10 → Bool)
+SatClosePayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePayment.lean	encoded_witness_cell	pair-index-restatement	"theorem encoded_witness_cell {E : Type} [Field E] (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
     (shape : PTOP.TraceModelP.PublicShape pivot pub) (cc : I1.Compilation) (h : BankCells cc)
     (lambda chi : QM31Exact) (i r : Nat) (hi : i < 16) (hr : r < 1023) :
@@ -319,7 +319,7 @@ SatClosePayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
     (lambda chi : QM31Exact) (i r : Nat) (hi : i < 16) (hr : r < 1023) :
     colCell23 (encodeColumns42 (witnessAt23 pivot pub PTOP.Satisfier.Payment.pre 9 .privateTransfer
       lambda chi)) i r = baseToQ (absM31 (I2.bankWord9 cc i r))"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatClosePayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePayment.lean	payment_agreements	fee-and-partial-range-restatement	"theorem payment_agreements {E : Type} [Field E] (pivot : Fin 10 → Bool)
+SatClosePayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePayment.lean	payment_agreements	fee-and-partial-range-restatement	"theorem payment_agreements {E : Type} [Field E] (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
     (shape : PTOP.TraceModelP.PublicShape pivot pub) (cc : I1.Compilation) (h : BankCells cc)
     (lambda chi : QM31Exact) :
@@ -336,7 +336,7 @@ SatClosePayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
       lambda chi)) cc ∧
     ColumnsAgreePartial23 (encodeColumns42 (witnessAt23 pivot pub PTOP.Satisfier.Payment.pre 9 .privateTransfer
       lambda chi)) cc"	Fee subtraction added to row 1015; PartialRows22 and ColumnsAgreePartial23 explicitly required/threaded.	Published bound + 8*epsPole unchanged.
-SatClosePayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePayment.lean	payment_lane_sums	pair-index-restatement	"theorem payment_lane_sums {E : Type} [Field E] (pivot : Fin 10 → Bool)
+SatClosePayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePayment.lean	payment_lane_sums	pair-index-restatement	"theorem payment_lane_sums {E : Type} [Field E] (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
     (lambda chi : QM31Exact)
     (clear : helperClear23 PTOP.Satisfier.Payment.pre 0 .privateTransfer lambda chi) :
@@ -347,7 +347,7 @@ SatClosePayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
     (clear : helperClear23 PTOP.Satisfier.Payment.pre 9 .privateTransfer lambda chi) :
     LaneSums31 (encodeColumns42 (witnessAt23 pivot pub PTOP.Satisfier.Payment.pre 9 .privateTransfer
       lambda chi))"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatClosePayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePayment.lean	payment_boundary	pair-index-restatement	"theorem payment_boundary {E : Type} [Field E]
+SatClosePayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePayment.lean	payment_boundary	pair-index-restatement	"theorem payment_boundary {E : Type} [Field E]
     (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
     (trailing : StdU16TrailingZerosAdopted16Nov) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
@@ -378,7 +378,7 @@ SatClosePayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
         PTOP.Satisfier.Payment.semanticPublic) pub
       (witnessAt23 pivot pub PTOP.Satisfier.Payment.pre 9 .privateTransfer
         pub.challenge.lambda pub.challenge.chi)"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	boundary_at_challenge	pair-index-restatement	"theorem boundary_at_challenge (platform : I1.PlatformWord64)
+SatCloseTargets	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	boundary_at_challenge	pair-index-restatement	"theorem boundary_at_challenge (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : StdU16TrailingZerosAdopted16Nov)
     (cc : I1.Compilation) (bank : PaymentBank cc) (ch : SemanticChallenges22 PTOP.Satisfier.F)
     (clear : helperClear23 PTOP.Satisfier.Payment.pre 0 .privateTransfer ch.lambda ch.chi) :
@@ -405,7 +405,7 @@ SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
             (PTOP.TraceModelP.depR PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g))
           (witnessAt23 PTOP.Satisfier.Native.pivot PTOP.Satisfier.Native.g PTOP.Satisfier.Payment.pre 9
             .privateTransfer ch.lambda ch.chi) a b))).1) x ch) = 0"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	material_cube_clear_m	pair-index-restatement	"theorem material_cube_clear_m (platform : I1.PlatformWord64)
+SatCloseTargets	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	material_cube_clear_m	pair-index-restatement	"theorem material_cube_clear_m (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : StdU16TrailingZerosAdopted16Nov)
     (cc : I1.Compilation) (bank : PaymentBank cc) (m : Material21)
     (hclear : helperClear23 PTOP.Satisfier.Payment.pre 0 .privateTransfer
@@ -442,7 +442,7 @@ SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
           PTOP.Satisfier.paymentLayout PTOP.Satisfier.words PTOP.Satisfier.tower
           (canonicalRep22 PTOP.Satisfier.base PTOP.Satisfier.words PTOP.Satisfier.tower)
           PTOP.Satisfier.Payment.pre 9 .privateTransfer m))"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	material_cube_clear_of_bank	pair-index-restatement	"theorem material_cube_clear_of_bank (platform : I1.PlatformWord64)
+SatCloseTargets	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	material_cube_clear_of_bank	pair-index-restatement	"theorem material_cube_clear_of_bank (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : StdU16TrailingZerosAdopted16Nov)
     (cc : I1.Compilation) (bank : PaymentBank cc) :
     ∀ mat : Material4,
@@ -473,7 +473,7 @@ SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
       cube 10 (oracle23 PTOP.Satisfier.Native.g
         (canonicalRep22 PTOP.Satisfier.base PTOP.Satisfier.words PTOP.Satisfier.tower)
         PTOP.Satisfier.Payment.terminal z)"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	valid_general	pair-index-restatement	"theorem valid_general {E : Type} [Field E] (platform : I1.PlatformWord64)
+SatCloseTargets	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	valid_general	pair-index-restatement	"theorem valid_general {E : Type} [Field E] (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : StdU16TrailingZerosAdopted16Nov)
     (cc : I1.Compilation) (bank : PaymentBank cc)
     (pivot : Fin 10 → Bool) (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
@@ -514,7 +514,7 @@ SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
       (fun tc => ¬ PTOP.ComposeStop45P.poleTC45 s store rep PTOP.Satisfier.Payment.pre 9 .privateTransfer tc)
       (PTOP.ComposeInstance42P.W42 pivot g rep ext PTOP.Satisfier.Payment.pre 9 .privateTransfer
         queryPoint foldPoint s store)"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	valid_of_bank	pair-index-restatement	"theorem valid_of_bank (platform : I1.PlatformWord64)
+SatCloseTargets	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatCloseTargets.lean	valid_of_bank	pair-index-restatement	"theorem valid_of_bank (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : StdU16TrailingZerosAdopted16Nov)
     (cc : I1.Compilation) (bank : PaymentBank cc) :
     ∀ pc : (↥(PTOP.AspisPrivacyCertificate57cP.AD57 PTOP.Satisfier.Payment.call
@@ -575,8 +575,8 @@ SatCloseTargets	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202
         PTOP.Satisfier.Native.queryPoint PTOP.Satisfier.Native.foldPoint
         (PTOP.AspisPrivacyCertificate50P.withCoins50 PTOP.Satisfier.Payment.call pc.2)
         PTOP.Satisfier.Payment.initialStore)"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatDigestSelectors	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatDigestSelectors.lean	new module	new-symbolic-selector	(absent)	New named bit, selector and carry lemmas at pair index 9; standard axioms only.	Replaces false fixture-only all-empty selector lemma. No new headline premise.	No bound coefficient change.
-SatEighteen	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEighteen.lean	real_payment_eighteen	pair-index-restatement	"theorem real_payment_eighteen :
+SatDigestSelectors	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatDigestSelectors.lean	new module	new-symbolic-selector	(absent)	New named bit, selector and carry lemmas at pair index 9; standard axioms only.	Replaces false fixture-only all-empty selector lemma. No new headline premise.	No bound coefficient change.
+SatEighteen	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEighteen.lean	real_payment_eighteen	pair-index-restatement	"theorem real_payment_eighteen :
   ((
   (
     PTOP.TraceReadsP.TerminalShape Native.pivot Native.g ∧
@@ -667,11 +667,11 @@ SatEighteen	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-2026120
         pre 9 .privateTransfer (restrictMaterial21 mat))))) ∧
   (∀ lambda chi, helperClear23 pre 9 .privateTransfer lambda chi →
     ∑ r, PTOP.TraceValidityP.helperR pre 9 .privateTransfer lambda chi r = 0)"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatEndpointReads0	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEndpointReads0.lean	export binding	real-payment-data-binding	sha256 5ebfcb62e64c0ca4774ea9e0b205afe6ecd476c33d4c46321716a94d0c9e55f1	sha256 15977e075e1ccaa64121da382312047443c75a9c9211ec25e7c61a51bec512fe	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatEndpointReads1	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEndpointReads1.lean	export binding	real-payment-data-binding	sha256 f91bcbc07091aa3f6545a5775b04e0d6e584dcabb6597a87d4bdf324e67738a1	sha256 7dbc0520a20f4ff26155aaa674fb55198baab558b4543b34d5f4765eca06a593	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatEndpointReads2	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEndpointReads2.lean	export binding	real-payment-data-binding	sha256 925211c270cff1d46bbe8a37b2a75a2381812b23b654075f04c2ac15f9975348	sha256 3089b31e9acaeef2499669ef1428a6bdd91c4a88db038d596ebcfecdc866be0f	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatEndpointReads3	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEndpointReads3.lean	export binding	real-payment-data-binding	sha256 fc0a09b12e81e54fde29e4b101d83ec0778196d6386d06a4819aa95b51af8ba5	sha256 ec361c4af21f6453f63ad44e72226035d20c350612910f96d289ca8382c83ac0	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatEpsFinal	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEpsFinal.lean	privacy_one_spend_final_eps	published-headline-numeral-carry	"theorem privacy_one_spend_final_eps {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+SatEndpointReads0	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEndpointReads0.lean	export binding	real-payment-data-binding	sha256 5ebfcb62e64c0ca4774ea9e0b205afe6ecd476c33d4c46321716a94d0c9e55f1	sha256 15977e075e1ccaa64121da382312047443c75a9c9211ec25e7c61a51bec512fe	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatEndpointReads1	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEndpointReads1.lean	export binding	real-payment-data-binding	sha256 f91bcbc07091aa3f6545a5775b04e0d6e584dcabb6597a87d4bdf324e67738a1	sha256 7dbc0520a20f4ff26155aaa674fb55198baab558b4543b34d5f4765eca06a593	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatEndpointReads2	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEndpointReads2.lean	export binding	real-payment-data-binding	sha256 925211c270cff1d46bbe8a37b2a75a2381812b23b654075f04c2ac15f9975348	sha256 3089b31e9acaeef2499669ef1428a6bdd91c4a88db038d596ebcfecdc866be0f	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatEndpointReads3	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEndpointReads3.lean	export binding	real-payment-data-binding	sha256 fc0a09b12e81e54fde29e4b101d83ec0778196d6386d06a4819aa95b51af8ba5	sha256 ec361c4af21f6453f63ad44e72226035d20c350612910f96d289ca8382c83ac0	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatEpsFinal	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatEpsFinal.lean	privacy_one_spend_final_eps	published-headline-numeral-carry	"theorem privacy_one_spend_final_eps {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
     (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
     (words : CanonicalWords18 base) (ext : E5 ≃ₑ E)
     (tower : TowerBasis base) (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
@@ -816,7 +816,7 @@ SatEpsFinal	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-2026120
         (uniform pc.1 * mu pc.2) * ((fun pc : (↥(AD57 s store) → State) × PC50 => baselineInput62 pivot g base words ext tower pre index variant terminal allocateWeights allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4 terminalShape Code hfacts hcode store s pc publish0
         (fun o => PrivacyGame.Chain.G4 (detFinite62 s store publish0) d (pc.1, encodeObs62 s store publish0 o) = true))) pc| ≤
       ((Q1 : ℚ)/2^186 + ((Q2 : ℚ)+1256)/2^159 + 1/2^108 + 1/2^200 + 8*epsPole) + 56/(2 : ℚ)^190"	Published clear-restricted headline kept; N 28427056 becomes 28423216. Predecessor corollary discarded.	Published bound + 8*epsPole unchanged.
-SatFifteen	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatFifteen.lean	real_payment_fifteen	pair-index-restatement	"theorem real_payment_fifteen :
+SatFifteen	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatFifteen.lean	real_payment_fifteen	pair-index-restatement	"theorem real_payment_fifteen :
   (
     PTOP.TraceReadsP.TerminalShape Native.pivot Native.g ∧
     PTOP.ComposeFinal53.FamilyInactiveFacts Native.pivot Native.g.inactive Native.code ∧
@@ -871,38 +871,38 @@ SatFifteen	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201
     Payment.terminal Payment.data Payment.publicInput Payment.initialHistory
     Native.domain Native.queryPoint Native.foldPoint Payment.earlyGuard Payment.traceGuard Payment.guard4
     allocateWeights allocateEvaluation"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatIssuedData	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatIssuedData.lean	export binding	real-payment-data-binding	sha256 e6edf7aa30122799e944758b13680bb02c8a980c8603f477d2d9b5e104e108d9	sha256 a1ebd66c6dabad25de6a8bee8a51ee134807161863621263f8d69f22acc28868	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatOffsetData	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatOffsetData.lean	export binding	real-payment-data-binding	sha256 bb5831d38213db7d3999c63eebd49aeccca88b422d06203529f7301ffbef098a	sha256 c29173d0a0a7ca3a310c857ace8ec068d07eaa008af5db620d21115a72271390	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatPayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicChunk47_length	payment-instance-restatement	theorem publicChunk47_length : publicChunk47.length = 16	theorem publicChunk47_length : publicChunk47.length = 32	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
-SatPayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicChunk48_length	payment-instance-restatement	(absent)	theorem publicChunk48_length : publicChunk48.length = 32	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
-SatPayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicChunk49_length	payment-instance-restatement	(absent)	theorem publicChunk49_length : publicChunk49.length = 28	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
-SatPayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicNats_length	public-input-length-restatement	theorem publicNats_length : publicNats.length = 1520	theorem publicNats_length : publicNats.length = 1596	1520 becomes 1596 bytes. Public record bound is 79 + 1596 <= 131072.	Published bound + 8*epsPole unchanged.
-SatPayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicBytes_length	public-input-length-restatement	theorem publicBytes_length : publicBytes.length = 1520	theorem publicBytes_length : publicBytes.length = 1596	1520 becomes 1596 bytes. Public record bound is 79 + 1596 <= 131072.	Published bound + 8*epsPole unchanged.
-SatPayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	public_input_specific	public-input-length-restatement	"theorem public_input_specific : publicInput.pubBytes = publicBytes ∧
+SatIssuedData	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatIssuedData.lean	export binding	real-payment-data-binding	sha256 e6edf7aa30122799e944758b13680bb02c8a980c8603f477d2d9b5e104e108d9	sha256 a1ebd66c6dabad25de6a8bee8a51ee134807161863621263f8d69f22acc28868	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatOffsetData	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatOffsetData.lean	export binding	real-payment-data-binding	sha256 bb5831d38213db7d3999c63eebd49aeccca88b422d06203529f7301ffbef098a	sha256 c29173d0a0a7ca3a310c857ace8ec068d07eaa008af5db620d21115a72271390	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatPayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicChunk47_length	payment-instance-restatement	theorem publicChunk47_length : publicChunk47.length = 16	theorem publicChunk47_length : publicChunk47.length = 32	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
+SatPayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicChunk48_length	payment-instance-restatement	(absent)	theorem publicChunk48_length : publicChunk48.length = 32	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
+SatPayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicChunk49_length	payment-instance-restatement	(absent)	theorem publicChunk49_length : publicChunk49.length = 28	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
+SatPayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicNats_length	public-input-length-restatement	theorem publicNats_length : publicNats.length = 1520	theorem publicNats_length : publicNats.length = 1596	1520 becomes 1596 bytes. Public record bound is 79 + 1596 <= 131072.	Published bound + 8*epsPole unchanged.
+SatPayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	publicBytes_length	public-input-length-restatement	theorem publicBytes_length : publicBytes.length = 1520	theorem publicBytes_length : publicBytes.length = 1596	1520 becomes 1596 bytes. Public record bound is 79 + 1596 <= 131072.	Published bound + 8*epsPole unchanged.
+SatPayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPayment.lean	public_input_specific	public-input-length-restatement	"theorem public_input_specific : publicInput.pubBytes = publicBytes ∧
     publicInput.tag = 2 ∧ publicInput.pubBytes.length = 1520"	"theorem public_input_specific : publicInput.pubBytes = publicBytes ∧
     publicInput.tag = 2 ∧ publicInput.pubBytes.length = 1596"	1520 becomes 1596 bytes. Public record bound is 79 + 1596 <= 131072.	Published bound + 8*epsPole unchanged.
-SatPaymentData	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPaymentData.lean	export binding	real-payment-data-binding	sha256 d888469f86c0d095bd671124d9e884654a196008cfc8c6f0406f47a0d35f3b3a	sha256 6fae432881a111b4bab3adb7a10e5b68ba9772c58c64a5ebcb26faf020d2574a	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatPaymentDegree	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPaymentDegree.lean	material_degree	pair-index-restatement	"theorem material_degree : ∀ (mat : Material4) (alpha : Fin 10 → F),
+SatPaymentData	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPaymentData.lean	export binding	real-payment-data-binding	sha256 d888469f86c0d095bd671124d9e884654a196008cfc8c6f0406f47a0d35f3b3a	sha256 6fae432881a111b4bab3adb7a10e5b68ba9772c58c64a5ebcb26faf020d2574a	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatPaymentDegree	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPaymentDegree.lean	material_degree	pair-index-restatement	"theorem material_degree : ∀ (mat : Material4) (alpha : Fin 10 → F),
     Degree27 10 alpha (oracle23 Native.g rep terminal
       (arithmeticColumns23 Native.pivot Native.g base paymentLayout words tower rep
         pre 0 .privateTransfer (restrictMaterial21 mat)))"	"theorem material_degree : ∀ (mat : Material4) (alpha : Fin 10 → F),
     Degree27 10 alpha (oracle23 Native.g rep terminal
       (arithmeticColumns23 Native.pivot Native.g base paymentLayout words tower rep
         pre 9 .privateTransfer (restrictMaterial21 mat)))"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatPaymentHelper	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPaymentHelper.lean	helper_balance	pair-index-restatement	"theorem helper_balance : ∀ lambda chi,
+SatPaymentHelper	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatPaymentHelper.lean	helper_balance	pair-index-restatement	"theorem helper_balance : ∀ lambda chi,
     PTOP.ComposeArithmetic23P.helperClear23 pre 0 .privateTransfer lambda chi →
     ∑ r, PTOP.TraceValidityP.helperR pre 0 .privateTransfer lambda chi r = 0"	"theorem helper_balance : ∀ lambda chi,
     PTOP.ComposeArithmetic23P.helperClear23 pre 9 .privateTransfer lambda chi →
     ∑ r, PTOP.TraceValidityP.helperR pre 9 .privateTransfer lambda chi r = 0"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatReadCells0	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatReadCells0.lean	export binding	real-payment-data-binding	sha256 681fd32ca0a51a0bfbb97bdcf53a556783df7a55fcacd8e6f9822aea327b62be	sha256 268f5b675e47859a4a7ab2a4296bd2881ef5db338cc4596649553845e6a68ac2	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatReadCells1	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatReadCells1.lean	export binding	real-payment-data-binding	sha256 6887ea7b9756a73b6b8b8e85aaed1273296e4c3f6b82110d1fa7ef2c2fe2fc25	sha256 bbd4e2cd73f04799851f1969f66fbcedb1e5c65e07d6a03831e0f27467de09d7	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatReadCells2	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatReadCells2.lean	export binding	real-payment-data-binding	sha256 0d5292d99426fb7654444c716eafb6e6d8a16ce8f08963764ec440681bb7131e	sha256 86c289b893c5af00b090837e179e85db7009cb3935651fd25a2e4f26e044bbf3	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatReadCells3	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatReadCells3.lean	export binding	real-payment-data-binding	sha256 5b62e59cd3bb8c52323ef5b3a5b5766c4ce3fe3e4dfa91ce36056d9d6a826c9a	sha256 4557db705e9d49399fb61047d507463ea80c76a4de7d0f4d77d63a33ba15e067	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatS7Audit	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatS7Audit.lean	new module	new-audit	(absent)	Fully qualified checks and axiom audit; no open commands.	No new headline premise; audit declarations only.	No bound coefficient change.
-SatSemanticData	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatSemanticData.lean	export binding	real-payment-data-binding	sha256 04ca22dad620d7c2d051836ce21d1f9912a147bb74a7b74e79bd92a1ad089fd5	sha256 94ed0baa38b275ad0f765e267de3860d56a53131d606800e82861daba8087145	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatSemanticData	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatSemanticData.lean	semantic_index	payment-instance-restatement	theorem semantic_index : semanticPublic.transition.live_snapshot.next_pair_index.val = 0	theorem semantic_index : semanticPublic.transition.live_snapshot.next_pair_index.val = 9	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
-SatSemanticData	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatSemanticData.lean	semantic_fee	payment-instance-restatement	(absent)	theorem semantic_fee : semanticPublic.fee_amount.val = 37	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
-SatSeventeen	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatSeventeen.lean	real_payment_seventeen	pair-index-restatement	"theorem real_payment_seventeen :
+SatReadCells0	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatReadCells0.lean	export binding	real-payment-data-binding	sha256 681fd32ca0a51a0bfbb97bdcf53a556783df7a55fcacd8e6f9822aea327b62be	sha256 268f5b675e47859a4a7ab2a4296bd2881ef5db338cc4596649553845e6a68ac2	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatReadCells1	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatReadCells1.lean	export binding	real-payment-data-binding	sha256 6887ea7b9756a73b6b8b8e85aaed1273296e4c3f6b82110d1fa7ef2c2fe2fc25	sha256 bbd4e2cd73f04799851f1969f66fbcedb1e5c65e07d6a03831e0f27467de09d7	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatReadCells2	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatReadCells2.lean	export binding	real-payment-data-binding	sha256 0d5292d99426fb7654444c716eafb6e6d8a16ce8f08963764ec440681bb7131e	sha256 86c289b893c5af00b090837e179e85db7009cb3935651fd25a2e4f26e044bbf3	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatReadCells3	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatReadCells3.lean	export binding	real-payment-data-binding	sha256 5b62e59cd3bb8c52323ef5b3a5b5766c4ce3fe3e4dfa91ce36056d9d6a826c9a	sha256 4557db705e9d49399fb61047d507463ea80c76a4de7d0f4d77d63a33ba15e067	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatS7Audit	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatS7Audit.lean	new module	new-audit	(absent)	Fully qualified checks and axiom audit; no open commands.	No new headline premise; audit declarations only.	No bound coefficient change.
+SatSemanticData	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatSemanticData.lean	export binding	real-payment-data-binding	sha256 04ca22dad620d7c2d051836ce21d1f9912a147bb74a7b74e79bd92a1ad089fd5	sha256 94ed0baa38b275ad0f765e267de3860d56a53131d606800e82861daba8087145	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatSemanticData	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatSemanticData.lean	semantic_index	payment-instance-restatement	theorem semantic_index : semanticPublic.transition.live_snapshot.next_pair_index.val = 0	theorem semantic_index : semanticPublic.transition.live_snapshot.next_pair_index.val = 9	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
+SatSemanticData	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatSemanticData.lean	semantic_fee	payment-instance-restatement	(absent)	theorem semantic_fee : semanticPublic.fee_amount.val = 37	Specializes the same model to the real payment; no claim that changed statements are equal.	Published bound + 8*epsPole unchanged.
+SatSeventeen	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatSeventeen.lean	real_payment_seventeen	pair-index-restatement	"theorem real_payment_seventeen :
   (
   (
     PTOP.TraceReadsP.TerminalShape Native.pivot Native.g ∧
@@ -989,13 +989,13 @@ SatSeventeen	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-202612
     Degree27 10 alpha (oracle23 Native.g rep terminal
       (arithmeticColumns23 Native.pivot Native.g base paymentLayout words tower rep
         pre 9 .privateTransfer (restrictMaterial21 mat))))"	Model index 0 becomes 9 from semanticPublic.live_snapshot.next_pair_index; includes line-broken occurrences.	Published bound + 8*epsPole unchanged.
-SatTreeData	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatTreeData.lean	export binding	real-payment-data-binding	sha256 e0f725dbd5d8f85d7221e61943bee236eeae8010d581eaee23629dfb3a98022b	sha256 c7c589720316aebf68c0a3b245a4e1117e6f13be6a3b20f11e9be8650a47102e	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
-SatBoundReal	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatBoundReal.lean	headline application / inferred type	pair-index-application-binding	pre 0 .privateTransfer	pre 9 .privateTransfer	The compiled application fixes the index; full inferred result type is compared in SAT-AUDIT-S7.tsv.	Published bound unchanged.
-SatClosePlug	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePlug.lean	headline application / inferred type	pair-index-application-binding	pre 0 .privateTransfer	pre 9 .privateTransfer	The compiled application fixes the index; full inferred result type is compared in SAT-AUDIT-S7.tsv.	Published bound unchanged.
-V1PinnedPayment	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v1lean/V1PinnedPayment.lean	index binding (2 occurrences)	pair-index-v1-restatement	index := 0	index := 9	Carried v1-s7 source, model index from the payment semantic public record. No other headline statement change; AuditRetryHeadline also isolates audit_valid as a proof helper.	Published bound unchanged.
-AuditSimulator	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v1lean/AuditSimulator.lean	index binding (1 occurrences)	pair-index-v1-restatement	pre 0 .privateTransfer	pre 9 .privateTransfer	Carried v1-s7 source, model index from the payment semantic public record. No other headline statement change; AuditRetryHeadline also isolates audit_valid as a proof helper.	Published bound unchanged.
-AuditRetryHeadline	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v1lean/AuditRetryHeadline.lean	index binding (2 occurrences)	pair-index-v1-restatement	pre 0 .privateTransfer	pre 9 .privateTransfer	Carried v1-s7 source, model index from the payment semantic public record. No other headline statement change; AuditRetryHeadline also isolates audit_valid as a proof helper.	Published bound unchanged.
-AuditRetryHeadline	/Users/dominic/ZK/.worktrees/pv-sat-v2/evidence/satisfier-v2-20261201/v1lean/AuditRetryHeadline.lean	audit_valid	isolated-proof-helper	(absent)	"theorem audit_valid (platform : I1.PlatformWord64)
+SatTreeData	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatTreeData.lean	export binding	real-payment-data-binding	sha256 e0f725dbd5d8f85d7221e61943bee236eeae8010d581eaee23629dfb3a98022b	sha256 c7c589720316aebf68c0a3b245a4e1117e6f13be6a3b20f11e9be8650a47102e	Rebinds exported cells/public fields/challenges to the real payment; semantic public serialization has 1596 bytes, fee 37 and pair index 9.	No headline coefficient change; data and witness change.
+SatBoundReal	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatBoundReal.lean	headline application / inferred type	pair-index-application-binding	pre 0 .privateTransfer	pre 9 .privateTransfer	The compiled application fixes the index; full inferred result type is compared in SAT-AUDIT-S7.tsv.	Published bound unchanged.
+SatClosePlug	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v2lean/SatClosePlug.lean	headline application / inferred type	pair-index-application-binding	pre 0 .privateTransfer	pre 9 .privateTransfer	The compiled application fixes the index; full inferred result type is compared in SAT-AUDIT-S7.tsv.	Published bound unchanged.
+V1PinnedPayment	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v1lean/V1PinnedPayment.lean	index binding (2 occurrences)	pair-index-v1-restatement	index := 0	index := 9	Carried v1-s7 source, model index from the payment semantic public record. No other headline statement change; AuditRetryHeadline also isolates audit_valid as a proof helper.	Published bound unchanged.
+AuditSimulator	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v1lean/AuditSimulator.lean	index binding (1 occurrences)	pair-index-v1-restatement	pre 0 .privateTransfer	pre 9 .privateTransfer	Carried v1-s7 source, model index from the payment semantic public record. No other headline statement change; AuditRetryHeadline also isolates audit_valid as a proof helper.	Published bound unchanged.
+AuditRetryHeadline	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v1lean/AuditRetryHeadline.lean	index binding (2 occurrences)	pair-index-v1-restatement	pre 0 .privateTransfer	pre 9 .privateTransfer	Carried v1-s7 source, model index from the payment semantic public record. No other headline statement change; AuditRetryHeadline also isolates audit_valid as a proof helper.	Published bound unchanged.
+AuditRetryHeadline	WORKTREES/pv-sat-v2/evidence/satisfier-v2-20261201/v1lean/AuditRetryHeadline.lean	audit_valid	isolated-proof-helper	(absent)	"theorem audit_valid (platform : I1.PlatformWord64)
     (std : I2.StdRangeInclusiveContains) (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (secret : Bool) (pc : PC50) :
     PTOP.ComposeFinalW.validCov Native.pivot base (PTOP.ConcreteSources.aSource base 10)

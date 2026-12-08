@@ -7144,7 +7144,7 @@ def
     ok (some i6)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 291:4-300:1
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 294:4-303:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used"]
@@ -7181,7 +7181,7 @@ def
         else ok (cont iter1)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 291:4-300:1
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 294:4-303:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used"]
@@ -7198,7 +7198,7 @@ def
     iter
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 290:0-290:66
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 293:0-293:66
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used] -/
 @[reducible, rust_fun
   "aspis_statement::pool_v1::pair_forest_hiding::forest_path_aux_cell_is_used"]
@@ -7326,7 +7326,7 @@ def aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell
   ok b
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::forest_aux_cell_is_used]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 307:0-307:61
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 310:0-310:61
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::forest_aux_cell_is_used] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_hiding::forest_aux_cell_is_used"]
@@ -7368,7 +7368,7 @@ def
   57#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::forest_poseidon_row]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 303:0-303:42
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 306:0-306:42
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::forest_poseidon_row] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_hiding::forest_poseidon_row"]
 def aspis_statement.pool_v1.pair_forest_hiding.forest_poseidon_row
@@ -7380,7 +7380,7 @@ def aspis_statement.pool_v1.pair_forest_hiding.forest_poseidon_row
   ok (row < i)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cell_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 328:0-328:88
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 331:0-331:88
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cell_v1]
     Visibility: public -/
 @[rust_fun
@@ -7980,7 +7980,7 @@ def
          ok (some i)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::forest_private_path_links]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 220:0-222:72
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 223:0-225:72
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::forest_private_path_links] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_hiding::forest_private_path_links"]
@@ -8080,7 +8080,7 @@ def aspis_statement.pool_v1.pair_forest_hiding.forest_private_path_links
             (Array.make 3#usize [ pvpcrlv, pvpcrlv1, pvpcrlv2 ]))
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 201:4-212:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 204:4-215:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths"]
@@ -8223,7 +8223,7 @@ def
   else ok (done links)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 201:4-212:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 204:4-215:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths"]
@@ -8243,7 +8243,7 @@ def aspis_statement.pool_v1.pair_forest_hiding.links_without_private_paths_loop
     (links, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 196:0-198:33
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 199:0-201:33
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths] -/
 @[reducible, rust_fun
   "aspis_statement::pool_v1::pair_forest_hiding::links_without_private_paths"]
@@ -8456,7 +8456,7 @@ def
     (links, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::build_pool_v1_pair_forest_copy_row_schedule_v1]: loop body 1:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 173:4-183:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 176:4-186:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::build_pool_v1_pair_forest_copy_row_schedule_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -8504,7 +8504,7 @@ def
   else ok (done (links, failure))
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::build_pool_v1_pair_forest_copy_row_schedule_v1]: loop 1:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 173:4-183:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 176:4-186:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::build_pool_v1_pair_forest_copy_row_schedule_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -8554,34 +8554,40 @@ def
     let i ←
       lift (Std.Usize.wrapping_mul 3#usize
         aspis_statement.pool_v1.pair_forest_hiding.POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1)
-    let links2 ← alloc.vec.Vec.reserve alloc.alloc.Global links1 i
-    let (links3, failure) ←
-      aspis_statement.pool_v1.pair_forest_hiding.build_pool_v1_pair_forest_copy_row_schedule_v1_loop1
-        links2 none 0#usize
-    match failure with
-    | none =>
-      let i1 := alloc.vec.Vec.len links3
-      if i1 !=
-        aspis_statement.pool_v1.pair_forest_hiding.POOL_V1_PAIR_FOREST_COPY_ROW_LINKS_V1
-      then
-        ok (core.result.Result.Err
-          aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairHidingLayoutErrorV1.Shape)
-      else
-        let s1 := alloc.vec.Vec.deref links3
-        let r1 ←
-          aspis_statement.pool_v1.pair_forest_hiding.endpoint_counts s1
-        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-        match cf1 with
-        | core.ops.control_flow.ControlFlow.Continue _ =>
-          ok (core.result.Result.Ok links3)
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            (alloc.vec.Vec
-            aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairCopyRowLinkV1)
-            (core.convert.FromSame
-            aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairHidingLayoutErrorV1)
-            residual
-    | some error => ok (core.result.Result.Err error)
+    let (r1, links2) ←
+      alloc.vec.Vec.try_reserve_exact alloc.alloc.Global links1 i
+    match r1 with
+    | core.result.Result.Ok _ =>
+      let (links3, failure) ←
+        aspis_statement.pool_v1.pair_forest_hiding.build_pool_v1_pair_forest_copy_row_schedule_v1_loop1
+          links2 none 0#usize
+      match failure with
+      | none =>
+        let i1 := alloc.vec.Vec.len links3
+        if i1 !=
+          aspis_statement.pool_v1.pair_forest_hiding.POOL_V1_PAIR_FOREST_COPY_ROW_LINKS_V1
+        then
+          ok (core.result.Result.Err
+            aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairHidingLayoutErrorV1.Shape)
+        else
+          let s1 := alloc.vec.Vec.deref links3
+          let r2 ←
+            aspis_statement.pool_v1.pair_forest_hiding.endpoint_counts s1
+          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
+          match cf1 with
+          | core.ops.control_flow.ControlFlow.Continue _ =>
+            ok (core.result.Result.Ok links3)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec
+              aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairCopyRowLinkV1)
+              (core.convert.FromSame
+              aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairHidingLayoutErrorV1)
+              residual
+      | some error => ok (core.result.Result.Err error)
+    | core.result.Result.Err _ =>
+      ok (core.result.Result.Err
+        aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairHidingLayoutErrorV1.Shape)
   | core.ops.control_flow.ControlFlow.Break residual =>
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
       (alloc.vec.Vec
@@ -8591,7 +8597,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]: loop body 1:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 345:8-354:9
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 348:8-357:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -8623,7 +8629,7 @@ def
     else ok (cont (iter1, cells))
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]: loop 1:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 345:8-354:9
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 348:8-357:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -8642,7 +8648,7 @@ def
     (iter, cells)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 344:4-355:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 347:4-358:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -8667,7 +8673,7 @@ def
     ok (cont (iter1, cells1))
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 344:4-355:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 347:4-358:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -8685,7 +8691,7 @@ def
     (iter, cells)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 340:0-341:58
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 343:0-344:58
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_relation_free_mask_cells_v1]
     Visibility: public -/
 @[rust_fun
@@ -9945,7 +9951,7 @@ def aspis_prover.state_only_hiding.build_mask_material_for_layout
       nonce_store1)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_rows_v1]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 265:4-269:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 268:4-272:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_rows_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -9972,7 +9978,7 @@ def
   else ok (done rows)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_rows_v1]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 265:4-269:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 268:4-272:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_rows_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -9991,7 +9997,7 @@ def
     (rows, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_rows_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 258:0-258:99
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 261:0-261:99
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_rows_v1]
     Visibility: public -/
 @[rust_fun
@@ -10696,7 +10702,7 @@ def
       aspis_prover.state_only_hiding.StateOnlyMaskBuildError) residual
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_row_masks_v1]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 278:4-281:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 281:4-284:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_row_masks_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -10723,7 +10729,7 @@ def
     ok (cont (iter1, a))
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_row_masks_v1]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 278:4-281:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 281:4-284:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_row_masks_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -10741,7 +10747,7 @@ def
     (iter, masks)
 
 /-- [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_row_masks_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 275:0-276:53
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_hiding.rs', lines 278:0-279:53
     Name pattern: [aspis_statement::pool_v1::pair_forest_hiding::pool_v1_pair_forest_copy_active_row_masks_v1]
     Visibility: public -/
 @[rust_fun
@@ -21773,16 +21779,16 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.raw
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::node_kind"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.node_kind
   (h : Std.Usize) : Result Bool := do
-  let ri ← core.ops.range.RangeInclusive.new 4#usize 24#usize
-  let b ←
-    core.ops.range.RangeInclusive.contains core.cmp.PartialOrdUsize
-      core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize ri h
-  if b
-  then ok true
-  else
-    let ri1 ← core.ops.range.RangeInclusive.new 33#usize 56#usize
-    core.ops.range.RangeInclusive.contains core.cmp.PartialOrdUsize
-      core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize ri1 h
+  if 4#usize <= h
+  then
+    if h <= 24#usize
+    then ok true
+    else if 33#usize <= h
+         then ok (h <= 56#usize)
+         else ok false
+  else if 33#usize <= h
+       then ok (h <= 56#usize)
+       else ok false
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::zero_kind]:
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 143:0-143:38
@@ -21794,10 +21800,9 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.zero_kind
   := do
   if p.transfer
   then ok false
-  else
-    let ri ← core.ops.range.RangeInclusive.new 27#usize 29#usize
-    core.ops.range.RangeInclusive.contains core.cmp.PartialOrdUsize
-      core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize ri h
+  else if 27#usize <= h
+       then ok (h <= 29#usize)
+       else ok false
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::rust_writer_chain]:
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 145:0-145:60
@@ -22326,10 +22331,10 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.copy_cell
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::late_row"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.late_row
   (k : Std.Usize) : Result Bool := do
-  let i ← k % 1024#usize
-  core.ops.range.Range.contains core.cmp.PartialOrdUsize
-    core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize
-    { start := 544#usize, «end» := 864#usize } i
+  let r ← k % 1024#usize
+  if 544#usize <= r
+  then ok (r < 864#usize)
+  else ok false
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::merged_banks]: loop body 0:
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 218:4-221:5
@@ -22840,11 +22845,18 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.digest
   (d : Array Std.U32 8#usize) :
   Result (Array aspis_core.field.M31 8#usize)
   := do
-  core.array.Array.map P.Insts.CoreOpsFunctionFnMutTupleU32M31 d
-    (aspis_core.field.M31.constructor)
+  let i ← Array.index_usize d 0#usize
+  let i1 ← Array.index_usize d 1#usize
+  let i2 ← Array.index_usize d 2#usize
+  let i3 ← Array.index_usize d 3#usize
+  let i4 ← Array.index_usize d 4#usize
+  let i5 ← Array.index_usize d 5#usize
+  let i6 ← Array.index_usize d 6#usize
+  let i7 ← Array.index_usize d 7#usize
+  ok (Array.make 8#usize [ i, i1, i2, i3, i4, i5, i6, i7 ])
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{impl core::ops::function::FnMut<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_statement::pool_v1::pair_forest_copy_builder::columns::{closure}<'_0>}::call_mut]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 288:8-288:69
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 297:8-297:69
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>}::call_mut] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::columns::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>}::call_mut"]
@@ -22865,7 +22877,7 @@ def
   else ok (done column)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{impl core::ops::function::FnMut<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_statement::pool_v1::pair_forest_copy_builder::columns::{closure}<'_0>}::call_mut]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 288:8-288:69
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 297:8-297:69
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>}::call_mut] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::columns::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>}::call_mut"]
@@ -22882,7 +22894,7 @@ def
     (column, r)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{impl core::ops::function::FnMut<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_statement::pool_v1::pair_forest_copy_builder::columns::{closure}<'_0>}::call_mut]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 284:25-284:28
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 293:25-293:28
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::columns::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>}::call_mut"]
@@ -22908,7 +22920,7 @@ def
   ok (column1, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{impl core::ops::function::FnOnce<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_statement::pool_v1::pair_forest_copy_builder::columns::{closure}<'_0>}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 284:25-284:28
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 293:25-293:28
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::columns::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>}::call_once"]
@@ -22924,7 +22936,7 @@ def
   ok v
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{impl core::ops::function::FnOnce<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_statement::pool_v1::pair_forest_copy_builder::columns::{closure}<'_0>}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 284:25-284:28
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 293:25-293:28
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>"]
@@ -22938,7 +22950,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_builder::columns::{impl core::ops::function::FnMut<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_statement::pool_v1::pair_forest_copy_builder::columns::{closure}<'_0>}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 284:25-284:28
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 293:25-293:28
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_builder::columns::closure<'0>, (usize), alloc::vec::Vec<aspis_core::field::M31>>"]
@@ -22954,7 +22966,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::columns]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 283:0-283:59
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 292:0-292:59
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::columns] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_builder::columns"]
 def aspis_statement.pool_v1.pair_forest_copy_builder.columns
@@ -22966,7 +22978,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.columns
     flat
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::new]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 309:4-316:13
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 318:4-325:13
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::new] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::new"]
@@ -22988,7 +23000,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords.new
   ok { w, p }
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::input_leaf]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 322:4-322:45
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 331:4-331:45
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::input_leaf] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::input_leaf"]
@@ -23001,7 +23013,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords.input_leaf
   aspis_statement.pool_v1.pair_forest_copy_builder.digest a
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::path_digest]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 330:4-330:61
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 339:4-339:61
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::path_digest] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::path_digest"]
@@ -23016,7 +23028,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords.path_digest
   aspis_statement.pool_v1.pair_forest_copy_builder.digest a
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::nullifier]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 335:4-335:44
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 344:4-344:44
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::nullifier] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::nullifier"]
@@ -23030,7 +23042,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords.nullifier
   aspis_statement.pool_v1.pair_forest_copy_builder.digest a
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::recipient]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 340:4-340:44
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 349:4-349:44
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::recipient] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::recipient"]
@@ -23043,7 +23055,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords.recipient
   aspis_statement.pool_v1.pair_forest_copy_builder.digest a
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::change]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 345:4-345:41
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 354:4-354:41
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::change] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::change"]
@@ -23056,7 +23068,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords.change
   aspis_statement.pool_v1.pair_forest_copy_builder.digest a
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::output_pair]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 350:4-350:46
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 359:4-359:46
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::output_pair] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::output_pair"]
@@ -23069,7 +23081,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords.output_pair
   aspis_statement.pool_v1.pair_forest_copy_builder.digest a
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::append_root]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 355:4-355:46
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 364:4-364:46
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::append_root] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::append_root"]
@@ -23083,7 +23095,7 @@ def aspis_statement.pool_v1.pair_forest_copy_builder.CopyRecords.append_root
   aspis_statement.pool_v1.pair_forest_copy_builder.digest a
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::banks]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 360:4-360:51
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 369:4-369:51
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::banks] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_builder::{aspis_statement::pool_v1::pair_forest_copy_builder::CopyRecords}::banks"]
@@ -25082,7 +25094,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.evaluate_with_selectors
   ok { residual := q1, active }
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::first_zero_weight]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1134:0-1134:57
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1147:0-1147:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::first_zero_weight] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::first_zero_weight"]
 def aspis_statement.pool_v1.pair_forest_trace.first_zero_weight
@@ -25105,7 +25117,7 @@ def aspis_statement.pool_v1.pair_forest_trace.first_zero_weight
     else ok none
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::tuple_limb_value]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1013:0-1013:88
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1026:0-1026:88
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::tuple_limb_value] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::tuple_limb_value"]
 def aspis_statement.pool_v1.pair_forest_trace.tuple_limb_value
@@ -25137,7 +25149,7 @@ def aspis_statement.pool_v1.pair_forest_trace.tuple_limb_value
       aspis_core.field.M31.add m offset
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::tuple_value]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1002:4-1005:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1015:4-1018:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::tuple_value] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::tuple_value"]
@@ -25159,7 +25171,7 @@ def aspis_statement.pool_v1.pair_forest_trace.tuple_value_loop.body
   else ok (done values)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::tuple_value]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1002:4-1005:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1015:4-1018:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::tuple_value] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::tuple_value"]
@@ -25176,7 +25188,7 @@ def aspis_statement.pool_v1.pair_forest_trace.tuple_value_loop
     (values, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::tuple_value]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 995:0-995:90
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1008:0-1008:90
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::tuple_value] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::tuple_value"]
 def aspis_statement.pool_v1.pair_forest_trace.tuple_value
@@ -25189,7 +25201,7 @@ def aspis_statement.pool_v1.pair_forest_trace.tuple_value
     0#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::place_copy_endpoint]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1102:0-1110:39
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1115:0-1123:39
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::place_copy_endpoint] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::place_copy_endpoint"]
 def aspis_statement.pool_v1.pair_forest_trace.place_copy_endpoint
@@ -25250,7 +25262,7 @@ def aspis_statement.pool_v1.pair_forest_trace.place_copy_endpoint
       ok (core.result.Result.Ok (), rows1)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::place_copy_link]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1087:0-1093:39
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1100:0-1106:39
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::place_copy_link] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::place_copy_link"]
 def aspis_statement.pool_v1.pair_forest_trace.place_copy_link
@@ -25294,7 +25306,7 @@ def
   ok (self1 = other1)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::copy_weight]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1027:0-1031:8
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1040:0-1044:8
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::copy_weight] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::copy_weight"]
 def aspis_statement.pool_v1.pair_forest_trace.copy_weight
@@ -26616,7 +26628,7 @@ def
   else ok false
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 798:4-805:1
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 811:4-818:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind"]
@@ -26641,7 +26653,7 @@ def aspis_statement.pool_v1.pair_forest_trace.first_link_of_kind_loop.body
   else ok (done none)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 798:4-805:1
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 811:4-818:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind"]
@@ -26658,7 +26670,7 @@ def aspis_statement.pool_v1.pair_forest_trace.first_link_of_kind_loop
     index
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 793:0-796:18
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 806:0-809:18
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind] -/
 @[reducible, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::first_link_of_kind"]
@@ -26672,7 +26684,7 @@ def aspis_statement.pool_v1.pair_forest_trace.first_link_of_kind
     0#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::path_kind]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 781:0-781:55
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 794:0-794:55
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::path_kind] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::path_kind"]
 def aspis_statement.pool_v1.pair_forest_trace.path_kind
@@ -26767,7 +26779,7 @@ def aspis_statement.pool_v1.pair_forest_trace.path_kind
     ok false
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 771:4-777:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 784:4-790:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple"]
@@ -26812,7 +26824,7 @@ def aspis_statement.pool_v1.pair_forest_trace.translate_aux_tuple_loop.body
                                       back im1))
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 771:4-777:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 784:4-790:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple"]
@@ -26833,7 +26845,7 @@ def aspis_statement.pool_v1.pair_forest_trace.translate_aux_tuple_loop
     (iter, back)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 767:0-767:81
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 780:0-780:81
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::translate_aux_tuple"]
 def aspis_statement.pool_v1.pair_forest_trace.translate_aux_tuple
@@ -26855,7 +26867,7 @@ def aspis_statement.pool_v1.pair_forest_trace.translate_aux_tuple
   ok { row := i1, limbs := a }
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::tuple_cells]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 743:4-760:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 756:4-773:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::tuple_cells] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::tuple_cells"]
@@ -26898,7 +26910,7 @@ def aspis_statement.pool_v1.pair_forest_trace.tuple_cells_loop.body
     ok (cont (iter2, a))
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::tuple_cells]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 743:4-760:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 756:4-773:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::tuple_cells] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::tuple_cells"]
@@ -26918,7 +26930,7 @@ def aspis_statement.pool_v1.pair_forest_trace.tuple_cells_loop
     (iter, limbs)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::tuple_cells]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 735:0-735:98
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 748:0-748:98
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::tuple_cells] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::tuple_cells"]
 def aspis_statement.pool_v1.pair_forest_trace.tuple_cells
@@ -26944,7 +26956,7 @@ def aspis_statement.pool_v1.pair_forest_trace.tuple_cells
   ok { row := i, limbs := limbs1 }
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::forest_copy_link]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 840:0-844:57
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 853:0-857:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::forest_copy_link] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_trace::forest_copy_link"]
 def aspis_statement.pool_v1.pair_forest_trace.forest_copy_link
@@ -27203,7 +27215,7 @@ def aspis_statement.pool_v1.pair_forest_trace.forest_copy_link
             })
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::{closure}}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 811:17-811:20
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 824:17-824:20
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::closure, (aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::closure, (aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once"]
@@ -27218,7 +27230,7 @@ def
   ok aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.CopyLayout
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::{closure}}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 811:17-811:20
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 824:17-824:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::closure, (aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::closure, (aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>"]
@@ -27233,7 +27245,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 820:4-826:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 833:4-839:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -27282,7 +27294,7 @@ def
   else ok (done (output, failure))
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 820:4-826:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 833:4-839:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -27308,7 +27320,7 @@ def
     (output, failure, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 807:0-808:62
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 820:0-821:62
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1]
     Visibility: public -/
 @[rust_fun
@@ -27363,7 +27375,7 @@ def
       aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1) residual
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::pool_v1_pair_forest_copy_rows_v1]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1070:4-1078:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1083:4-1091:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::pool_v1_pair_forest_copy_rows_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -27410,7 +27422,7 @@ def
   else ok (done (rows, failure))
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::pool_v1_pair_forest_copy_rows_v1]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1070:4-1078:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1083:4-1091:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::pool_v1_pair_forest_copy_rows_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -27434,7 +27446,7 @@ def
     (rows, failure, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::pool_v1_pair_forest_copy_rows_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1049:0-1053:54
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 1062:0-1066:54
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::pool_v1_pair_forest_copy_rows_v1]
     Visibility: public -/
 @[rust_fun
@@ -34998,7 +35010,9 @@ def
   (result : core.result.Result Unit
   aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1)
   (block : Std.Usize) :
-  Result (ControlFlow ((core.result.Result Unit
+  Result (ControlFlow
+    (aspis_statement.pool_v1.pair_forest_copy_builder.CopyBanks ×
+    (core.result.Result Unit
     aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1) × Std.Usize)
     (core.result.Result Unit
     aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1))
@@ -35008,18 +35022,21 @@ def
     let b ← core.result.Result.is_ok result
     if b
     then
-      let b1 ←
-        core.ops.range.Range.contains core.cmp.PartialOrdUsize
-          core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize
-          { start := 34#usize, «end» := 54#usize } block
-      let columns ← if b1
-                      then ok banks.late
-                      else ok banks.stable
+      let (a, a1, a2, columns) ←
+        if 34#usize <= block
+        then
+          do
+          let a3 ←
+            if block < 54#usize
+            then ok banks.late
+            else ok banks.stable
+          ok (banks.stable, banks.late, banks.merged, a3)
+        else ok (banks.stable, banks.late, banks.merged, banks.stable)
       let result1 ←
         aspis_statement.pool_v1.pair_forest_trace.validate_forest_poseidon_block
           columns block
       let block1 ← lift (Std.Usize.wrapping_add block 1#usize)
-      ok (cont (result1, block1))
+      ok (cont ({ stable := a, late := a1, merged := a2 }, result1, block1))
     else ok (done result)
   else ok (done result)
 
@@ -35038,10 +35055,10 @@ def
     aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1)
   := do
   loop
-    (fun (result1, block1) =>
+    (fun (banks1, result1, block1) =>
       aspis_statement.pool_v1.pair_forest_trace.validate_forest_poseidon_rows_loop.body
-      banks result1 block1)
-    (result, block)
+      banks1 result1 block1)
+    (banks, result, block)
 
 /-- [aspis_statement::pool_v1::pair_forest_trace::validate_forest_poseidon_rows]:
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 231:0-231:89
@@ -36800,34 +36817,6 @@ def
     P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairTraceErrorV1.call_once
 }
 
-/-- [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::{impl core::ops::function::FnOnce<(u32,), core::option::Option<u32>> for aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::{closure}<'_0>}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 664:78-664:83
-    Name pattern: [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::closure<'0>, (u32), core::option::Option<u32>>}::call_once] -/
-@[rust_fun
-  "aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::closure<'0>, (u32), core::option::Option<u32>>}::call_once"]
-def
-  aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32.call_once
-  (c :
-  aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1.closure)
-  (tupled_args : Std.U32) :
-  Result (Option Std.U32)
-  := do
-  ok (U32.checked_add tupled_args c.fee_amount)
-
-/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::{impl core::ops::function::FnOnce<(u32,), core::option::Option<u32>> for aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::{closure}<'_0>}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 664:78-664:83
-    Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::closure<'0>, (u32), core::option::Option<u32>>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1::closure<'0>, (u32), core::option::Option<u32>>"]
-def
-  aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32
-  : core.ops.function.FnOnce
-  aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1.closure
-  Std.U32 (Option Std.U32) := {
-  call_once :=
-    aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32.call_once
-}
-
 /-- [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1]:
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 634:0-639:74
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_private_transfer_merged_c1_v1]
@@ -36897,6 +36886,13 @@ def
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.SnapshotBindingMismatch)
             else
+              let o ←
+                lift (U32.checked_add witness.recipient.value
+                  witness.change.value)
+              let fee_sum ←
+                match o with
+                | none => ok none
+                | some sum => ok (U32.checked_add sum «public».fee_amount)
               if witness.recipient.value = 0#u32
               then
                 ok (core.result.Result.Err
@@ -36913,26 +36909,21 @@ def
                     ok (core.result.Result.Err
                       aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.Conservation)
                   else
-                    let o ←
-                      lift (U32.checked_add witness.recipient.value
-                        witness.change.value)
-                    let o1 ←
-                      core.option.Option.and_then
-                        aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32
-                        o «public»
-                    let b2 ←
-                      core.cmp.PartialEq.ne.trait_default
-                        (core.option.Option.Insts.CoreCmpPartialEqOption
-                        core.cmp.PartialEqU32) o1 (some
-                        witness.input.pair.value)
+                    let (pvpinwv, b2) ←
+                      match fee_sum with
+                      | none => ok (witness.input.pair, true)
+                      | some total =>
+                        ok (witness.input.pair, total !=
+                          witness.input.pair.value)
                     if b2
                     then
                       ok (core.result.Result.Err
                         aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.Conservation)
                     else
                       aspis_statement.pool_v1.pair_forest_trace.compile_forest_from_copies
-                        witness.input witness.recipient.value (some
-                        witness.recipient) witness.change
+                        { witness.input with pair := pvpinwv }
+                        witness.recipient.value (some witness.recipient)
+                        witness.change
                         {
                           anchor := «public».anchor_root,
                           nullifier := «public».nullifier,
@@ -37045,36 +37036,8 @@ def
       aspis_statement.pool_v1.payment_relation.PoolV1PaymentStatementFormatError)
       residual
 
-/-- [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::{impl core::ops::function::FnOnce<(u32,), core::option::Option<u32>> for aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::{closure}<'_0>}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 714:68-714:73
-    Name pattern: [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::closure<'0>, (u32), core::option::Option<u32>>}::call_once] -/
-@[rust_fun
-  "aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::closure<'0>, (u32), core::option::Option<u32>>}::call_once"]
-def
-  aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32.call_once
-  (c :
-  aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1.closure)
-  (tupled_args : Std.U32) :
-  Result (Option Std.U32)
-  := do
-  ok (U32.checked_add tupled_args c.fee_amount)
-
-/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::{impl core::ops::function::FnOnce<(u32,), core::option::Option<u32>> for aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::{closure}<'_0>}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 714:68-714:73
-    Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::closure<'0>, (u32), core::option::Option<u32>>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1::closure<'0>, (u32), core::option::Option<u32>>"]
-def
-  aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32
-  : core.ops.function.FnOnce
-  aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1.closure
-  Std.U32 (Option Std.U32) := {
-  call_once :=
-    aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32.call_once
-}
-
 /-- [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 686:0-691:74
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_trace.rs', lines 692:0-697:74
     Name pattern: [aspis_statement::pool_v1::pair_forest_trace::compile_pool_v1_pair_forest_withdrawal_merged_c1_v1]
     Visibility: public -/
 @[rust_fun
@@ -37141,29 +37104,31 @@ def
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.SnapshotBindingMismatch)
             else
+              let o ←
+                lift (U32.checked_add «public».amount witness.change.value)
+              let fee_sum ←
+                match o with
+                | none => ok none
+                | some sum => ok (U32.checked_add sum «public».fee_amount)
               let i ← aspis_statement.spend.VALUE_LIMIT
               if witness.change.value >= i
               then
                 ok (core.result.Result.Err
                   aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.Conservation)
               else
-                let o ←
-                  lift (U32.checked_add «public».amount witness.change.value)
-                let o1 ←
-                  core.option.Option.and_then
-                    aspis_statement.pool_v1.pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32
-                    o «public»
-                let b2 ←
-                  core.cmp.PartialEq.ne.trait_default
-                    (core.option.Option.Insts.CoreCmpPartialEqOption
-                    core.cmp.PartialEqU32) o1 (some witness.input.pair.value)
+                let (pvpinwv, b2) ←
+                  match fee_sum with
+                  | none => ok (witness.input.pair, true)
+                  | some total =>
+                    ok (witness.input.pair, total != witness.input.pair.value)
                 if b2
                 then
                   ok (core.result.Result.Err
                     aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.Conservation)
                 else
                   aspis_statement.pool_v1.pair_forest_trace.compile_forest_from_copies
-                    witness.input «public».amount none witness.change
+                    { witness.input with pair := pvpinwv } «public».amount
+                    none witness.change
                     {
                       anchor := «public».anchor_root,
                       nullifier := «public».nullifier,
@@ -49870,7 +49835,7 @@ impl_def transport.Variant.Insts.CoreCmpPartialEqVariant : core.cmp.PartialEq
 }
 
 /-- [aspis_r1_cost_probe::prover::ATTEMPT_CAP]
-    Source: 'src/prover.rs', lines 699:0-699:33
+    Source: 'src/prover.rs', lines 702:0-702:33
     Visibility: public -/
 @[global_simps, irreducible] def prover.ATTEMPT_CAP : Std.Usize := 8#usize
 
@@ -49884,7 +49849,7 @@ def transport.Variant.tag (self : transport.Variant) : Result Std.U8 := do
   | transport.Variant.D => ok 3#u8
 
 /-- [aspis_r1_cost_probe::prover::is_some_zero]:
-    Source: 'src/prover.rs', lines 686:0-691:1 -/
+    Source: 'src/prover.rs', lines 689:0-694:1 -/
 def prover.is_some_zero
   (value : Option aspis_core.field.QM31) : Result Bool := do
   match value with
@@ -52972,7 +52937,7 @@ def prover.guard4.aggregate_rank
   | core.result.Result.Err _ => ok false
 
 /-- [aspis_r1_cost_probe::prover::guard_scale_cell]:
-    Source: 'src/prover.rs', lines 1837:0-1839:1 -/
+    Source: 'src/prover.rs', lines 1840:0-1842:1 -/
 def prover.guard_scale_cell
   (column : Array aspis_core.field.M31 112#usize)
   (inverse : aspis_core.field.M31) (i : Std.Usize) :
@@ -52983,7 +52948,7 @@ def prover.guard_scale_cell
   Array.update column i next
 
 /-- [aspis_r1_cost_probe::prover::guard_normalize_column]: loop body 0:
-    Source: 'src/prover.rs', lines 1832:4-1832:56 -/
+    Source: 'src/prover.rs', lines 1835:4-1835:56 -/
 @[rust_loop_body]
 def prover.guard_normalize_column_loop.body
   (inverse : aspis_core.field.M31) (n : Std.Usize)
@@ -52999,7 +52964,7 @@ def prover.guard_normalize_column_loop.body
   else ok (done column)
 
 /-- [aspis_r1_cost_probe::prover::guard_normalize_column]: loop 0:
-    Source: 'src/prover.rs', lines 1832:4-1832:56 -/
+    Source: 'src/prover.rs', lines 1835:4-1835:56 -/
 @[rust_loop]
 def prover.guard_normalize_column_loop
   (column : Array aspis_core.field.M31 112#usize)
@@ -53012,7 +52977,7 @@ def prover.guard_normalize_column_loop
     (column, i)
 
 /-- [aspis_r1_cost_probe::prover::guard_normalize_column]:
-    Source: 'src/prover.rs', lines 1830:0-1833:1 -/
+    Source: 'src/prover.rs', lines 1833:0-1836:1 -/
 @[reducible]
 def prover.guard_normalize_column
   (column : Array aspis_core.field.M31 112#usize)
@@ -53071,7 +53036,7 @@ def prover.guard4.semantic_normalize
   prover.guard4.semantic_normalize_loop v iv p block
 
 /-- [aspis_r1_cost_probe::prover::guard_subtract_cell]:
-    Source: 'src/prover.rs', lines 1834:0-1836:1 -/
+    Source: 'src/prover.rs', lines 1837:0-1839:1 -/
 def prover.guard_subtract_cell
   (column : Array aspis_core.field.M31 112#usize)
   (pivot : Array aspis_core.field.M31 112#usize)
@@ -53085,7 +53050,7 @@ def prover.guard_subtract_cell
   Array.update column i next
 
 /-- [aspis_r1_cost_probe::prover::guard_reduce_column]: loop body 0:
-    Source: 'src/prover.rs', lines 1828:4-1828:64 -/
+    Source: 'src/prover.rs', lines 1831:4-1831:64 -/
 @[rust_loop_body]
 def prover.guard_reduce_column_loop.body
   (pivot : Array aspis_core.field.M31 112#usize)
@@ -53102,7 +53067,7 @@ def prover.guard_reduce_column_loop.body
   else ok (done column)
 
 /-- [aspis_r1_cost_probe::prover::guard_reduce_column]: loop 0:
-    Source: 'src/prover.rs', lines 1828:4-1828:64 -/
+    Source: 'src/prover.rs', lines 1831:4-1831:64 -/
 @[rust_loop]
 def prover.guard_reduce_column_loop
   (column : Array aspis_core.field.M31 112#usize)
@@ -53116,7 +53081,7 @@ def prover.guard_reduce_column_loop
     (column, i)
 
 /-- [aspis_r1_cost_probe::prover::guard_reduce_column]:
-    Source: 'src/prover.rs', lines 1826:0-1829:1 -/
+    Source: 'src/prover.rs', lines 1829:0-1832:1 -/
 @[reducible]
 def prover.guard_reduce_column
   (column : Array aspis_core.field.M31 112#usize)
@@ -54968,7 +54933,7 @@ def prover.guard4.padding_rank
   prover.guard4.padding_rank_loop0 raw active matrix 0#usize true
 
 /-- [aspis_r1_cost_probe::prover::guard_query_column]: loop body 0:
-    Source: 'src/prover.rs', lines 1716:4-1721:5 -/
+    Source: 'src/prover.rs', lines 1719:4-1724:5 -/
 @[rust_loop_body]
 def prover.guard_query_column_loop.body
   («at» : Std.Usize) (w : weights.Weights)
@@ -54990,7 +54955,7 @@ def prover.guard_query_column_loop.body
   else ok (done raw)
 
 /-- [aspis_r1_cost_probe::prover::guard_query_column]: loop 0:
-    Source: 'src/prover.rs', lines 1716:4-1721:5 -/
+    Source: 'src/prover.rs', lines 1719:4-1724:5 -/
 @[rust_loop]
 def prover.guard_query_column_loop
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55002,7 +54967,7 @@ def prover.guard_query_column_loop
     (raw, j)
 
 /-- [aspis_r1_cost_probe::prover::guard_query_column]:
-    Source: 'src/prover.rs', lines 1710:0-1723:1 -/
+    Source: 'src/prover.rs', lines 1713:0-1726:1 -/
 def prover.guard_query_column
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
   (alpha : Array aspis_core.field.QM31 10#usize) (query : Std.U32)
@@ -55036,7 +55001,7 @@ def prover.guard_query_column
     ok (core.result.Result.Err verifier.Error.Rejected, raw)
 
 /-- [aspis_r1_cost_probe::prover::guard_query_columns]: loop body 0:
-    Source: 'src/prover.rs', lines 1701:4-1707:5 -/
+    Source: 'src/prover.rs', lines 1704:4-1710:5 -/
 @[rust_loop_body]
 def prover.guard_query_columns_loop.body
   (alpha : Array aspis_core.field.QM31 10#usize)
@@ -55066,7 +55031,7 @@ def prover.guard_query_columns_loop.body
   else ok (done (result, raw))
 
 /-- [aspis_r1_cost_probe::prover::guard_query_columns]: loop 0:
-    Source: 'src/prover.rs', lines 1701:4-1707:5 -/
+    Source: 'src/prover.rs', lines 1704:4-1710:5 -/
 @[rust_loop]
 def prover.guard_query_columns_loop
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55082,7 +55047,7 @@ def prover.guard_query_columns_loop
     (raw, i, result)
 
 /-- [aspis_r1_cost_probe::prover::guard_query_columns]:
-    Source: 'src/prover.rs', lines 1698:0-1709:1 -/
+    Source: 'src/prover.rs', lines 1701:0-1712:1 -/
 @[reducible]
 def prover.guard_query_columns
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55095,7 +55060,7 @@ def prover.guard_query_columns
     (core.result.Result.Ok ())
 
 /-- [aspis_r1_cost_probe::prover::guard_write_limbs]:
-    Source: 'src/prover.rs', lines 1694:0-1697:1 -/
+    Source: 'src/prover.rs', lines 1697:0-1700:1 -/
 def prover.guard_write_limbs
   (column : Array aspis_core.field.M31 112#usize) («at» : Std.Usize)
   (value : aspis_core.field.QM31) :
@@ -55110,7 +55075,7 @@ def prover.guard_write_limbs
   Array.update column3 i2 value.c1.b
 
 /-- [aspis_r1_cost_probe::prover::guard_weight_columns]: loop body 1:
-    Source: 'src/prover.rs', lines 1689:8-1689:89 -/
+    Source: 'src/prover.rs', lines 1692:8-1692:89 -/
 @[rust_loop_body]
 def prover.guard_weight_columns_loop0_loop0.body
   (w : weights.Weights) («end» : Std.Usize) (j : Std.Usize)
@@ -55129,7 +55094,7 @@ def prover.guard_weight_columns_loop0_loop0.body
   else ok (done column)
 
 /-- [aspis_r1_cost_probe::prover::guard_weight_columns]: loop 1:
-    Source: 'src/prover.rs', lines 1689:8-1689:89 -/
+    Source: 'src/prover.rs', lines 1692:8-1692:89 -/
 @[rust_loop]
 def prover.guard_weight_columns_loop0_loop0
   (w : weights.Weights) («end» : Std.Usize) (j : Std.Usize)
@@ -55142,7 +55107,7 @@ def prover.guard_weight_columns_loop0_loop0
     (column, kind)
 
 /-- [aspis_r1_cost_probe::prover::guard_weight_columns]: loop body 0:
-    Source: 'src/prover.rs', lines 1685:4-1692:5 -/
+    Source: 'src/prover.rs', lines 1688:4-1695:5 -/
 @[rust_loop_body]
 def prover.guard_weight_columns_loop0.body
   (w : weights.Weights) («end» : Std.Usize)
@@ -55164,7 +55129,7 @@ def prover.guard_weight_columns_loop0.body
   else ok (done raw)
 
 /-- [aspis_r1_cost_probe::prover::guard_weight_columns]: loop 0:
-    Source: 'src/prover.rs', lines 1685:4-1692:5 -/
+    Source: 'src/prover.rs', lines 1688:4-1695:5 -/
 @[rust_loop]
 def prover.guard_weight_columns_loop0
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55177,7 +55142,7 @@ def prover.guard_weight_columns_loop0
     (raw, j)
 
 /-- [aspis_r1_cost_probe::prover::guard_weight_columns]:
-    Source: 'src/prover.rs', lines 1683:0-1693:1 -/
+    Source: 'src/prover.rs', lines 1686:0-1696:1 -/
 @[reducible]
 def prover.guard_weight_columns
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55238,7 +55203,7 @@ def prover.guard4.check
   prover.guard4.check_inner w alpha public_weights gamma alpha0 alpha1 queries
 
 /-- [aspis_r1_cost_probe::prover::guard_pivot_inverse]:
-    Source: 'src/prover.rs', lines 1825:0-1825:74 -/
+    Source: 'src/prover.rs', lines 1828:0-1828:74 -/
 def prover.guard_pivot_inverse
   (column : Array aspis_core.field.M31 112#usize) (p : Std.Usize) :
   Result aspis_core.field.M31
@@ -55247,7 +55212,7 @@ def prover.guard_pivot_inverse
   aspis_core.field.M31.inv m
 
 /-- [aspis_r1_cost_probe::prover::guard_insert_column]: loop body 0:
-    Source: 'src/prover.rs', lines 1809:4-1823:5 -/
+    Source: 'src/prover.rs', lines 1812:4-1826:5 -/
 @[rust_loop_body]
 def prover.guard_insert_column_loop.body
   (n : Std.Usize) (basis : prover.GuardBasis)
@@ -55291,7 +55256,7 @@ def prover.guard_insert_column_loop.body
   else ok (done (basis, column))
 
 /-- [aspis_r1_cost_probe::prover::guard_insert_column]: loop 0:
-    Source: 'src/prover.rs', lines 1809:4-1823:5 -/
+    Source: 'src/prover.rs', lines 1812:4-1826:5 -/
 @[rust_loop]
 def prover.guard_insert_column_loop
   (basis : prover.GuardBasis) (column : Array aspis_core.field.M31 112#usize)
@@ -55304,7 +55269,7 @@ def prover.guard_insert_column_loop
     (basis, column, p, inserted)
 
 /-- [aspis_r1_cost_probe::prover::guard_insert_column]:
-    Source: 'src/prover.rs', lines 1806:0-1824:1 -/
+    Source: 'src/prover.rs', lines 1809:0-1827:1 -/
 @[reducible]
 def prover.guard_insert_column
   (basis : prover.GuardBasis) (column : Array aspis_core.field.M31 112#usize)
@@ -55314,7 +55279,7 @@ def prover.guard_insert_column
   prover.guard_insert_column_loop basis column n 0#usize false
 
 /-- [aspis_r1_cost_probe::prover::guard_balanced_column]: loop body 0:
-    Source: 'src/prover.rs', lines 1736:4-1736:33 -/
+    Source: 'src/prover.rs', lines 1739:4-1739:33 -/
 @[rust_loop_body]
 def prover.guard_balanced_column_loop0.body
   (row : Std.Usize) (bit : Std.U32) (k : Std.Usize) :
@@ -55329,7 +55294,7 @@ def prover.guard_balanced_column_loop0.body
   else ok (done bit)
 
 /-- [aspis_r1_cost_probe::prover::guard_balanced_column]: loop 0:
-    Source: 'src/prover.rs', lines 1736:4-1736:33 -/
+    Source: 'src/prover.rs', lines 1739:4-1739:33 -/
 @[rust_loop]
 def prover.guard_balanced_column_loop0
   (row : Std.Usize) (bit : Std.U32) (k : Std.Usize) : Result Std.U32 := do
@@ -55338,7 +55303,7 @@ def prover.guard_balanced_column_loop0
     (bit, k)
 
 /-- [aspis_r1_cost_probe::prover::guard_balanced_column]: loop body 1:
-    Source: 'src/prover.rs', lines 1740:8-1740:80 -/
+    Source: 'src/prover.rs', lines 1743:8-1743:80 -/
 @[rust_loop_body]
 def prover.guard_balanced_column_loop1.body
   (n : Std.Usize) (dependent : Array aspis_core.field.M31 112#usize)
@@ -55355,7 +55320,7 @@ def prover.guard_balanced_column_loop1.body
   else ok (done column)
 
 /-- [aspis_r1_cost_probe::prover::guard_balanced_column]: loop 1:
-    Source: 'src/prover.rs', lines 1740:8-1740:80 -/
+    Source: 'src/prover.rs', lines 1743:8-1743:80 -/
 @[rust_loop]
 def prover.guard_balanced_column_loop1
   (n : Std.Usize) (column : Array aspis_core.field.M31 112#usize)
@@ -55368,7 +55333,7 @@ def prover.guard_balanced_column_loop1
     (column, i)
 
 /-- [aspis_r1_cost_probe::prover::guard_balanced_column]:
-    Source: 'src/prover.rs', lines 1730:0-1743:1 -/
+    Source: 'src/prover.rs', lines 1733:0-1746:1 -/
 def prover.guard_balanced_column
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
   (row : Std.Usize) (n : Std.Usize) :
@@ -55387,7 +55352,7 @@ def prover.guard_balanced_column
   else ok column
 
 /-- [aspis_r1_cost_probe::prover::guard_private_rank]: loop body 0:
-    Source: 'src/prover.rs', lines 1799:4-1803:5 -/
+    Source: 'src/prover.rs', lines 1802:4-1806:5 -/
 @[rust_loop_body]
 def prover.guard_private_rank_loop.body
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55406,7 +55371,7 @@ def prover.guard_private_rank_loop.body
   else ok (done basis)
 
 /-- [aspis_r1_cost_probe::prover::guard_private_rank]: loop 0:
-    Source: 'src/prover.rs', lines 1799:4-1803:5 -/
+    Source: 'src/prover.rs', lines 1802:4-1806:5 -/
 @[rust_loop]
 def prover.guard_private_rank_loop
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55419,7 +55384,7 @@ def prover.guard_private_rank_loop
     (basis, row)
 
 /-- [aspis_r1_cost_probe::prover::guard_private_rank]:
-    Source: 'src/prover.rs', lines 1796:0-1805:1 -/
+    Source: 'src/prover.rs', lines 1799:0-1808:1 -/
 def prover.guard_private_rank
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
   (n : Std.Usize) :
@@ -55434,7 +55399,7 @@ def prover.guard_private_rank
   ok basis.rank
 
 /-- [aspis_r1_cost_probe::prover::guard_read_column]: loop body 0:
-    Source: 'src/prover.rs', lines 1794:4-1794:44 -/
+    Source: 'src/prover.rs', lines 1797:4-1797:44 -/
 @[rust_loop_body]
 def prover.guard_read_column_loop.body
   (matrix : Array (Array aspis_core.field.M31 258#usize) 112#usize)
@@ -55453,7 +55418,7 @@ def prover.guard_read_column_loop.body
   else ok (done column)
 
 /-- [aspis_r1_cost_probe::prover::guard_read_column]: loop 0:
-    Source: 'src/prover.rs', lines 1794:4-1794:44 -/
+    Source: 'src/prover.rs', lines 1797:4-1797:44 -/
 @[rust_loop]
 def prover.guard_read_column_loop
   (column : Array aspis_core.field.M31 112#usize)
@@ -55467,7 +55432,7 @@ def prover.guard_read_column_loop
     (column, i)
 
 /-- [aspis_r1_cost_probe::prover::guard_read_column]:
-    Source: 'src/prover.rs', lines 1792:0-1795:1 -/
+    Source: 'src/prover.rs', lines 1795:0-1798:1 -/
 @[reducible]
 def prover.guard_read_column
   (column : Array aspis_core.field.M31 112#usize)
@@ -55478,7 +55443,7 @@ def prover.guard_read_column
   prover.guard_read_column_loop column matrix j n 0#usize
 
 /-- [aspis_r1_cost_probe::prover::guard_lane_rank]: loop body 0:
-    Source: 'src/prover.rs', lines 1784:4-1789:5 -/
+    Source: 'src/prover.rs', lines 1787:4-1792:5 -/
 @[rust_loop_body]
 def prover.guard_lane_rank_loop.body
   (matrix : Array (Array aspis_core.field.M31 258#usize) 112#usize)
@@ -55499,7 +55464,7 @@ def prover.guard_lane_rank_loop.body
   else ok (done basis)
 
 /-- [aspis_r1_cost_probe::prover::guard_lane_rank]: loop 0:
-    Source: 'src/prover.rs', lines 1784:4-1789:5 -/
+    Source: 'src/prover.rs', lines 1787:4-1792:5 -/
 @[rust_loop]
 def prover.guard_lane_rank_loop
   (matrix : Array (Array aspis_core.field.M31 258#usize) 112#usize)
@@ -55513,7 +55478,7 @@ def prover.guard_lane_rank_loop
     (basis, j)
 
 /-- [aspis_r1_cost_probe::prover::guard_lane_rank]:
-    Source: 'src/prover.rs', lines 1781:0-1791:1 -/
+    Source: 'src/prover.rs', lines 1784:0-1794:1 -/
 def prover.guard_lane_rank
   (matrix : Array (Array aspis_core.field.M31 258#usize) 112#usize)
   (count : Std.Usize) (n : Std.Usize) :
@@ -55528,7 +55493,7 @@ def prover.guard_lane_rank
   ok basis.rank
 
 /-- [aspis_r1_cost_probe::prover::guard_matrix_cell]:
-    Source: 'src/prover.rs', lines 1761:0-1763:1 -/
+    Source: 'src/prover.rs', lines 1764:0-1766:1 -/
 def prover.guard_matrix_cell
   (matrix : Array (Array aspis_core.field.M31 258#usize) 112#usize)
   (column : Array aspis_core.field.M31 112#usize) («at» : Std.Usize)
@@ -55541,7 +55506,7 @@ def prover.guard_matrix_cell
   Array.update matrix i row1
 
 /-- [aspis_r1_cost_probe::prover::guard_matrix_column]: loop body 0:
-    Source: 'src/prover.rs', lines 1759:4-1759:59 -/
+    Source: 'src/prover.rs', lines 1762:4-1762:59 -/
 @[rust_loop_body]
 def prover.guard_matrix_column_loop.body
   (column : Array aspis_core.field.M31 112#usize) («at» : Std.Usize)
@@ -55559,7 +55524,7 @@ def prover.guard_matrix_column_loop.body
   else ok (done matrix)
 
 /-- [aspis_r1_cost_probe::prover::guard_matrix_column]: loop 0:
-    Source: 'src/prover.rs', lines 1759:4-1759:59 -/
+    Source: 'src/prover.rs', lines 1762:4-1762:59 -/
 @[rust_loop]
 def prover.guard_matrix_column_loop
   (matrix : Array (Array aspis_core.field.M31 258#usize) 112#usize)
@@ -55573,7 +55538,7 @@ def prover.guard_matrix_column_loop
     (matrix, i)
 
 /-- [aspis_r1_cost_probe::prover::guard_matrix_column]:
-    Source: 'src/prover.rs', lines 1757:0-1760:1 -/
+    Source: 'src/prover.rs', lines 1760:0-1763:1 -/
 @[reducible]
 def prover.guard_matrix_column
   (matrix : Array (Array aspis_core.field.M31 258#usize) 112#usize)
@@ -55584,14 +55549,14 @@ def prover.guard_matrix_column
   prover.guard_matrix_column_loop matrix column «at» n 0#usize
 
 /-- [aspis_r1_cost_probe::prover::guard_eligible]:
-    Source: 'src/prover.rs', lines 1727:0-1729:1 -/
+    Source: 'src/prover.rs', lines 1730:0-1732:1 -/
 def prover.guard_eligible
   (row : Std.Usize) (lane : Std.Usize) : Result Bool := do
   aspis_statement.pool_v1.pair_forest_hiding.pool_v1_pair_forest_relation_free_mask_cell_v1
     row lane
 
 /-- [aspis_r1_cost_probe::prover::guard_lane_matrix]: loop body 0:
-    Source: 'src/prover.rs', lines 1747:4-1754:5 -/
+    Source: 'src/prover.rs', lines 1750:4-1757:5 -/
 @[rust_loop_body]
 def prover.guard_lane_matrix_loop.body
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55619,7 +55584,7 @@ def prover.guard_lane_matrix_loop.body
   else ok (done (count, matrix))
 
 /-- [aspis_r1_cost_probe::prover::guard_lane_matrix]: loop 0:
-    Source: 'src/prover.rs', lines 1747:4-1754:5 -/
+    Source: 'src/prover.rs', lines 1750:4-1757:5 -/
 @[rust_loop]
 def prover.guard_lane_matrix_loop
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55635,7 +55600,7 @@ def prover.guard_lane_matrix_loop
     (matrix, count, row)
 
 /-- [aspis_r1_cost_probe::prover::guard_lane_matrix]:
-    Source: 'src/prover.rs', lines 1744:0-1756:1 -/
+    Source: 'src/prover.rs', lines 1747:0-1759:1 -/
 @[reducible]
 def prover.guard_lane_matrix
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55647,7 +55612,7 @@ def prover.guard_lane_matrix
   prover.guard_lane_matrix_loop raw lane n matrix 0#usize 0#usize
 
 /-- [aspis_r1_cost_probe::prover::guard_covered]: loop body 0:
-    Source: 'src/prover.rs', lines 1769:4-1778:5 -/
+    Source: 'src/prover.rs', lines 1772:4-1781:5 -/
 @[rust_loop_body]
 def prover.guard_covered_loop.body
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55682,7 +55647,7 @@ def prover.guard_covered_loop.body
   else ok (done accepted)
 
 /-- [aspis_r1_cost_probe::prover::guard_covered]: loop 0:
-    Source: 'src/prover.rs', lines 1769:4-1778:5 -/
+    Source: 'src/prover.rs', lines 1772:4-1781:5 -/
 @[rust_loop]
 def prover.guard_covered_loop
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55696,7 +55661,7 @@ def prover.guard_covered_loop
     (full, computed, accepted, lane)
 
 /-- [aspis_r1_cost_probe::prover::guard_covered]:
-    Source: 'src/prover.rs', lines 1764:0-1780:1 -/
+    Source: 'src/prover.rs', lines 1767:0-1783:1 -/
 @[reducible]
 def prover.guard_covered
   (raw : Array (Array aspis_core.field.M31 112#usize) 1024#usize)
@@ -55706,7 +55671,7 @@ def prover.guard_covered
   prover.guard_covered_loop raw n n false true 0#usize
 
 /-- [aspis_r1_cost_probe::prover::trace_guard]:
-    Source: 'src/prover.rs', lines 1662:0-1667:1 -/
+    Source: 'src/prover.rs', lines 1665:0-1670:1 -/
 def prover.trace_guard
   (w : weights.Weights) (alpha : Array aspis_core.field.QM31 10#usize)
   (queries : Array Std.U32 22#usize) :
@@ -55728,7 +55693,7 @@ def prover.trace_guard
       Unit (core.convert.FromSame verifier.Error) residual
 
 /-- [aspis_r1_cost_probe::prover::public_check]:
-    Source: 'src/prover.rs', lines 723:0-733:1 -/
+    Source: 'src/prover.rs', lines 726:0-736:1 -/
 def prover.public_check
   {C : Type _} (AttemptCheckInst : prover.AttemptCheck C)
   (variant : transport.Variant)
@@ -55749,7 +55714,7 @@ def prover.public_check
     else ok (core.result.Result.Err verifier.Error.Rejected, check1)
 
 /-- [aspis_r1_cost_probe::prover::some_or]:
-    Source: 'src/prover.rs', lines 676:0-681:1 -/
+    Source: 'src/prover.rs', lines 679:0-684:1 -/
 def prover.some_or
   {T : Type _} {X : Type _} (value : Option T) (error : X) :
   Result (core.result.Result T X)
@@ -55769,7 +55734,7 @@ def host_commitment.PrivateSalts.get
     32#usize)) self index
 
 /-- [aspis_r1_cost_probe::prover::folded_leaves]: loop body 1:
-    Source: 'src/prover.rs', lines 583:12-583:96 -/
+    Source: 'src/prover.rs', lines 586:12-586:96 -/
 @[rust_loop_body]
 def prover.folded_leaves_loop0_loop0.body
   (word : Slice aspis_core.field.wide_exact.WideExact) (u : Std.Usize)
@@ -55798,7 +55763,7 @@ def prover.folded_leaves_loop0_loop0.body
   else ok (done values)
 
 /-- [aspis_r1_cost_probe::prover::folded_leaves]: loop 1:
-    Source: 'src/prover.rs', lines 583:12-583:96 -/
+    Source: 'src/prover.rs', lines 586:12-586:96 -/
 @[rust_loop]
 def prover.folded_leaves_loop0_loop0
   (word : Slice aspis_core.field.wide_exact.WideExact) (u : Std.Usize)
@@ -55811,7 +55776,7 @@ def prover.folded_leaves_loop0_loop0
     (values, s)
 
 /-- [aspis_r1_cost_probe::prover::folded_leaves]: loop body 0:
-    Source: 'src/prover.rs', lines 579:4-587:5 -/
+    Source: 'src/prover.rs', lines 582:4-590:5 -/
 @[rust_loop_body]
 def prover.folded_leaves_loop0.body
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -55849,7 +55814,7 @@ def prover.folded_leaves_loop0.body
   else ok (done leaves)
 
 /-- [aspis_r1_cost_probe::prover::folded_leaves]: loop 0:
-    Source: 'src/prover.rs', lines 579:4-587:5 -/
+    Source: 'src/prover.rs', lines 582:4-590:5 -/
 @[rust_loop]
 def prover.folded_leaves_loop0
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -55864,7 +55829,7 @@ def prover.folded_leaves_loop0
     (leaves, u)
 
 /-- [aspis_r1_cost_probe::prover::folded_leaves]:
-    Source: 'src/prover.rs', lines 575:0-589:1 -/
+    Source: 'src/prover.rs', lines 578:0-592:1 -/
 def prover.folded_leaves
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
   (hash : H) (word : Slice aspis_core.field.wide_exact.WideExact)
@@ -55877,7 +55842,7 @@ def prover.folded_leaves
     leaves 0#usize
 
 /-- [aspis_r1_cost_probe::prover::encoded_slice]: loop body 0:
-    Source: 'src/prover.rs', lines 568:4-568:80 -/
+    Source: 'src/prover.rs', lines 571:4-571:80 -/
 @[rust_loop_body]
 def prover.encoded_slice_loop.body
   (values : Slice aspis_core.field.wide_exact.WideExact)
@@ -55897,7 +55862,7 @@ def prover.encoded_slice_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::prover::encoded_slice]: loop 0:
-    Source: 'src/prover.rs', lines 568:4-568:80 -/
+    Source: 'src/prover.rs', lines 571:4-571:80 -/
 @[rust_loop]
 def prover.encoded_slice_loop
   (values : Slice aspis_core.field.wide_exact.WideExact)
@@ -55909,7 +55874,7 @@ def prover.encoded_slice_loop
     (out, i)
 
 /-- [aspis_r1_cost_probe::prover::encoded_slice]:
-    Source: 'src/prover.rs', lines 565:0-570:1 -/
+    Source: 'src/prover.rs', lines 568:0-573:1 -/
 def prover.encoded_slice
   (values : Slice aspis_core.field.wide_exact.WideExact) :
   Result (alloc.vec.Vec Std.U8)
@@ -55922,7 +55887,7 @@ def prover.encoded_slice
   prover.encoded_slice_loop values out 0#usize
 
 /-- [aspis_r1_cost_probe::prover::opening_inactive]: loop body 0:
-    Source: 'src/prover.rs', lines 560:4-560:81 -/
+    Source: 'src/prover.rs', lines 563:4-563:81 -/
 @[rust_loop_body]
 def prover.opening_inactive_loop.body
   (q : Slice aspis_core.field.wide_exact.WideExact) (w : weights.Weights)
@@ -55941,7 +55906,7 @@ def prover.opening_inactive_loop.body
   else ok (done inactive)
 
 /-- [aspis_r1_cost_probe::prover::opening_inactive]: loop 0:
-    Source: 'src/prover.rs', lines 560:4-560:81 -/
+    Source: 'src/prover.rs', lines 563:4-563:81 -/
 @[rust_loop]
 def prover.opening_inactive_loop
   (q : Slice aspis_core.field.wide_exact.WideExact) (w : weights.Weights)
@@ -55954,7 +55919,7 @@ def prover.opening_inactive_loop
     (inactive, row)
 
 /-- [aspis_r1_cost_probe::prover::opening_inactive]:
-    Source: 'src/prover.rs', lines 557:0-562:1 -/
+    Source: 'src/prover.rs', lines 560:0-565:1 -/
 @[reducible]
 def prover.opening_inactive
   (q : Slice aspis_core.field.wide_exact.WideExact) (w : weights.Weights) :
@@ -55964,7 +55929,7 @@ def prover.opening_inactive
     0#usize
 
 /-- [aspis_r1_cost_probe::prover::opening_row]: loop body 0:
-    Source: 'src/prover.rs', lines 553:4-553:83 -/
+    Source: 'src/prover.rs', lines 556:4-556:83 -/
 @[rust_loop_body]
 def prover.opening_row_loop.body
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
@@ -55986,7 +55951,7 @@ def prover.opening_row_loop.body
   else ok (done value)
 
 /-- [aspis_r1_cost_probe::prover::opening_row]: loop 0:
-    Source: 'src/prover.rs', lines 553:4-553:83 -/
+    Source: 'src/prover.rs', lines 556:4-556:83 -/
 @[rust_loop]
 def prover.opening_row_loop
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
@@ -56001,7 +55966,7 @@ def prover.opening_row_loop
     (value, lane)
 
 /-- [aspis_r1_cost_probe::prover::opening_row]:
-    Source: 'src/prover.rs', lines 550:0-555:1 -/
+    Source: 'src/prover.rs', lines 553:0-558:1 -/
 @[reducible]
 def prover.opening_row
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
@@ -56013,7 +55978,7 @@ def prover.opening_row
     aspis_core.field.wide_exact.WideExact.ZERO 0#usize
 
 /-- [aspis_r1_cost_probe::prover::opening_batch]: loop body 0:
-    Source: 'src/prover.rs', lines 545:4-545:69 -/
+    Source: 'src/prover.rs', lines 548:4-548:69 -/
 @[rust_loop_body]
 def prover.opening_batch_loop.body
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
@@ -56031,7 +55996,7 @@ def prover.opening_batch_loop.body
   else ok (done q)
 
 /-- [aspis_r1_cost_probe::prover::opening_batch]: loop 0:
-    Source: 'src/prover.rs', lines 545:4-545:69 -/
+    Source: 'src/prover.rs', lines 548:4-548:69 -/
 @[rust_loop]
 def prover.opening_batch_loop
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
@@ -56044,7 +56009,7 @@ def prover.opening_batch_loop
     (q, row)
 
 /-- [aspis_r1_cost_probe::prover::opening_batch]:
-    Source: 'src/prover.rs', lines 542:0-547:1 -/
+    Source: 'src/prover.rs', lines 545:0-550:1 -/
 def prover.opening_batch
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
   1024#usize)) (gp : Array aspis_core.field.wide_exact.WideExact 29#usize) :
@@ -56056,7 +56021,7 @@ def prover.opening_batch
   prover.opening_batch_loop coefficients gp q 0#usize
 
 /-- [aspis_r1_cost_probe::prover::opening_claim_bytes]: loop body 0:
-    Source: 'src/prover.rs', lines 535:4-538:5 -/
+    Source: 'src/prover.rs', lines 538:4-541:5 -/
 @[rust_loop_body]
 def prover.opening_claim_bytes_loop.body
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
@@ -56082,7 +56047,7 @@ def prover.opening_claim_bytes_loop.body
   else ok (done bytes)
 
 /-- [aspis_r1_cost_probe::prover::opening_claim_bytes]: loop 0:
-    Source: 'src/prover.rs', lines 535:4-538:5 -/
+    Source: 'src/prover.rs', lines 538:4-541:5 -/
 @[rust_loop]
 def prover.opening_claim_bytes_loop
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
@@ -56097,7 +56062,7 @@ def prover.opening_claim_bytes_loop
     (bytes, lane)
 
 /-- [aspis_r1_cost_probe::prover::opening_claim_bytes]:
-    Source: 'src/prover.rs', lines 532:0-540:1 -/
+    Source: 'src/prover.rs', lines 535:0-543:1 -/
 def prover.opening_claim_bytes
   (coefficients : Slice (Array aspis_core.field.wide_exact.WideExact
   1024#usize))
@@ -56179,7 +56144,7 @@ def transport.Variant.coefficients
     coremarkerCopyInst) (rows, self)
 
 /-- [aspis_r1_cost_probe::prover::opening_coefficients]: loop body 0:
-    Source: 'src/prover.rs', lines 528:4-528:97 -/
+    Source: 'src/prover.rs', lines 531:4-531:97 -/
 @[rust_loop_body]
 def prover.opening_coefficients_loop.body
   (variant : transport.Variant)
@@ -56203,7 +56168,7 @@ def prover.opening_coefficients_loop.body
   else ok (done coefficients)
 
 /-- [aspis_r1_cost_probe::prover::opening_coefficients]: loop 0:
-    Source: 'src/prover.rs', lines 528:4-528:97 -/
+    Source: 'src/prover.rs', lines 531:4-531:97 -/
 @[rust_loop]
 def prover.opening_coefficients_loop
   (variant : transport.Variant)
@@ -56219,7 +56184,7 @@ def prover.opening_coefficients_loop
     (coefficients, lane)
 
 /-- [aspis_r1_cost_probe::prover::opening_coefficients]:
-    Source: 'src/prover.rs', lines 525:0-530:1 -/
+    Source: 'src/prover.rs', lines 528:0-533:1 -/
 def prover.opening_coefficients
   (variant : transport.Variant)
   (messages : Slice (Array aspis_core.field.wide_exact.WideExact 1024#usize)) :
@@ -56233,7 +56198,7 @@ def prover.opening_coefficients
   prover.opening_coefficients_loop variant messages coefficients 0#usize
 
 /-- [aspis_r1_cost_probe::prover::sorted_unique_indices]: loop body 1:
-    Source: 'src/prover.rs', lines 665:8-665:52 -/
+    Source: 'src/prover.rs', lines 668:8-668:52 -/
 @[rust_loop_body]
 def prover.sorted_unique_indices_loop0_loop0.body
   (out : alloc.vec.Vec Std.U32) (value : Std.U32) («at» : Std.Usize) :
@@ -56252,7 +56217,7 @@ def prover.sorted_unique_indices_loop0_loop0.body
   else ok (done «at»)
 
 /-- [aspis_r1_cost_probe::prover::sorted_unique_indices]: loop 1:
-    Source: 'src/prover.rs', lines 665:8-665:52 -/
+    Source: 'src/prover.rs', lines 668:8-668:52 -/
 @[rust_loop]
 def prover.sorted_unique_indices_loop0_loop0
   (out : alloc.vec.Vec Std.U32) (value : Std.U32) («at» : Std.Usize) :
@@ -56263,7 +56228,7 @@ def prover.sorted_unique_indices_loop0_loop0
     «at»
 
 /-- [aspis_r1_cost_probe::prover::sorted_unique_indices]: loop body 0:
-    Source: 'src/prover.rs', lines 662:4-670:5 -/
+    Source: 'src/prover.rs', lines 665:4-673:5 -/
 @[rust_loop_body]
 def prover.sorted_unique_indices_loop0.body
   (queries : Array Std.U32 22#usize) («end» : Std.Usize) (folded : Bool)
@@ -56297,7 +56262,7 @@ def prover.sorted_unique_indices_loop0.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::prover::sorted_unique_indices]: loop 0:
-    Source: 'src/prover.rs', lines 662:4-670:5 -/
+    Source: 'src/prover.rs', lines 665:4-673:5 -/
 @[rust_loop]
 def prover.sorted_unique_indices_loop0
   (queries : Array Std.U32 22#usize) («end» : Std.Usize) (folded : Bool)
@@ -56310,7 +56275,7 @@ def prover.sorted_unique_indices_loop0
     (out, i)
 
 /-- [aspis_r1_cost_probe::prover::sorted_unique_indices]:
-    Source: 'src/prover.rs', lines 659:0-672:1 -/
+    Source: 'src/prover.rs', lines 662:0-675:1 -/
 def prover.sorted_unique_indices
   (queries : Array Std.U32 22#usize) (begin : Std.Usize) («end» : Std.Usize)
   (folded : Bool) :
@@ -56862,7 +56827,7 @@ def compact.SLOT_NODES : Array Std.Usize 6#usize :=
 @[global_simps, irreducible] def compact.SPLIT : Std.Usize := 10#usize
 
 /-- [aspis_r1_cost_probe::prover::append_node_slot]:
-    Source: 'src/prover.rs', lines 644:0-655:1 -/
+    Source: 'src/prover.rs', lines 647:0-658:1 -/
 def prover.append_node_slot
   (out : alloc.vec.Vec Std.U8) (cc1 : host_commitment.Commitment)
   (cc2 : host_commitment.Commitment) (tree : multiproof.BinaryTree)
@@ -56908,7 +56873,7 @@ def prover.append_node_slot
       (alloc.vec.Vec Std.U8) (core.convert.FromSame verifier.Error) residual
 
 /-- [aspis_r1_cost_probe::prover::append_node_slots]:
-    Source: 'src/prover.rs', lines 636:0-643:1 -/
+    Source: 'src/prover.rs', lines 639:0-646:1 -/
 def prover.append_node_slots
   (out : alloc.vec.Vec Std.U8) (cc1 : host_commitment.Commitment)
   (cc2 : host_commitment.Commitment) (tree : multiproof.BinaryTree)
@@ -56959,7 +56924,7 @@ def prover.append_node_slots
       (alloc.vec.Vec Std.U8) (core.convert.FromSame verifier.Error) residual
 
 /-- [aspis_r1_cost_probe::prover::append_opening_secure_row]:
-    Source: 'src/prover.rs', lines 628:0-632:1 -/
+    Source: 'src/prover.rs', lines 631:0-635:1 -/
 def prover.append_opening_secure_row
   (out : alloc.vec.Vec Std.U8)
   (row : Array aspis_core.field.wide_exact.WideExact 29#usize) :
@@ -56981,7 +56946,7 @@ def prover.append_opening_secure_row
   alloc.vec.Vec.extend_from_slice core.clone.CloneU8 out1 s1
 
 /-- [aspis_r1_cost_probe::prover::append_opening_base_row]: loop body 0:
-    Source: 'src/prover.rs', lines 623:4-623:81 -/
+    Source: 'src/prover.rs', lines 626:4-626:81 -/
 @[rust_loop_body]
 def prover.append_opening_base_row_loop.body
   (row : Array aspis_core.field.wide_exact.WideExact 29#usize)
@@ -57003,7 +56968,7 @@ def prover.append_opening_base_row_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::prover::append_opening_base_row]: loop 0:
-    Source: 'src/prover.rs', lines 623:4-623:81 -/
+    Source: 'src/prover.rs', lines 626:4-626:81 -/
 @[rust_loop]
 def prover.append_opening_base_row_loop
   (out : alloc.vec.Vec Std.U8)
@@ -57017,7 +56982,7 @@ def prover.append_opening_base_row_loop
     (out, lane)
 
 /-- [aspis_r1_cost_probe::prover::append_opening_base_row]:
-    Source: 'src/prover.rs', lines 621:0-626:1 -/
+    Source: 'src/prover.rs', lines 624:0-629:1 -/
 def prover.append_opening_base_row
   (out : alloc.vec.Vec Std.U8)
   (row : Array aspis_core.field.wide_exact.WideExact 29#usize) :
@@ -57033,7 +56998,7 @@ def prover.append_opening_base_row
   alloc.vec.Vec.extend_from_slice core.clone.CloneU8 out1 s
 
 /-- [aspis_r1_cost_probe::prover::append_opening_values]:
-    Source: 'src/prover.rs', lines 609:0-619:1 -/
+    Source: 'src/prover.rs', lines 612:0-622:1 -/
 def prover.append_opening_values
   (out : alloc.vec.Vec Std.U8) (opening : aspis_core.r0.wire.FibreOpening) :
   Result (alloc.vec.Vec Std.U8)
@@ -57150,7 +57115,7 @@ def host_commitment.Commitment.fill_opening
   ok { values := a, paths := a4 }
 
 /-- [aspis_r1_cost_probe::prover::append_query_openings]: loop body 0:
-    Source: 'src/prover.rs', lines 593:4-604:5 -/
+    Source: 'src/prover.rs', lines 596:4-607:5 -/
 @[rust_loop_body]
 def prover.append_query_openings_loop.body
   (cc1 : host_commitment.Commitment) (cc2 : host_commitment.Commitment)
@@ -57207,7 +57172,7 @@ def prover.append_query_openings_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::prover::append_query_openings]: loop 0:
-    Source: 'src/prover.rs', lines 593:4-604:5 -/
+    Source: 'src/prover.rs', lines 596:4-607:5 -/
 @[rust_loop]
 def prover.append_query_openings_loop
   (out : alloc.vec.Vec Std.U8) (cc1 : host_commitment.Commitment)
@@ -57222,7 +57187,7 @@ def prover.append_query_openings_loop
     (out, i)
 
 /-- [aspis_r1_cost_probe::prover::append_query_openings]:
-    Source: 'src/prover.rs', lines 591:0-606:1 -/
+    Source: 'src/prover.rs', lines 594:0-609:1 -/
 @[reducible]
 def prover.append_query_openings
   (out : alloc.vec.Vec Std.U8) (cc1 : host_commitment.Commitment)
@@ -57235,7 +57200,7 @@ def prover.append_query_openings
     folded_salts 0#usize
 
 /-- [aspis_r1_cost_probe::prover::publish_compact::{impl core::ops::function::FnOnce<(aspis_r1_cost_probe::compact::CodecError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::publish_compact::{closure#1}}::call_once]:
-    Source: 'src/prover.rs', lines 513:51-513:69 -/
+    Source: 'src/prover.rs', lines 515:51-515:69 -/
 def
   prover.publish_compact.closure_1.Insts.CoreOpsFunctionFnOnceTupleCodecErrorError.call_once
   (c : prover.publish_compact.closure_1) (tupled_args : compact.CodecError) :
@@ -57244,7 +57209,7 @@ def
   ok verifier.Error.Semantic
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::publish_compact::{impl core::ops::function::FnOnce<(aspis_r1_cost_probe::compact::CodecError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::publish_compact::{closure#1}}]
-    Source: 'src/prover.rs', lines 513:51-513:69 -/
+    Source: 'src/prover.rs', lines 515:51-515:69 -/
 @[reducible]
 def
   prover.publish_compact.closure_1.Insts.CoreOpsFunctionFnOnceTupleCodecErrorError
@@ -57255,7 +57220,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::prover::publish_compact::{impl core::ops::function::FnOnce<(aspis_r1_cost_probe::compact::CodecError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::publish_compact::{closure}}::call_once]:
-    Source: 'src/prover.rs', lines 512:59-512:77 -/
+    Source: 'src/prover.rs', lines 514:59-514:77 -/
 def
   prover.publish_compact.closure.Insts.CoreOpsFunctionFnOnceTupleCodecErrorError.call_once
   (c : prover.publish_compact.closure) (tupled_args : compact.CodecError) :
@@ -57264,7 +57229,7 @@ def
   ok verifier.Error.Semantic
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::publish_compact::{impl core::ops::function::FnOnce<(aspis_r1_cost_probe::compact::CodecError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::publish_compact::{closure}}]
-    Source: 'src/prover.rs', lines 512:59-512:77 -/
+    Source: 'src/prover.rs', lines 514:59-514:77 -/
 @[reducible]
 def
   prover.publish_compact.closure.Insts.CoreOpsFunctionFnOnceTupleCodecErrorError
@@ -57728,7 +57693,7 @@ def compact.MAGIC : Array Std.U8 8#usize :=
   Array.make 8#usize [ 82#u8, 49#u8, 80#u8, 51#u8, 67#u8, 66#u8, 49#u8, 56#u8 ]
 
 /-- [aspis_r1_cost_probe::prover::publish_compact]:
-    Source: 'src/prover.rs', lines 507:0-522:1 -/
+    Source: 'src/prover.rs', lines 509:0-525:1 -/
 def prover.publish_compact
   (l : prover.LogicalProof) :
   Result (core.result.Result (alloc.vec.Vec Std.U8) verifier.Error)
@@ -57772,27 +57737,29 @@ def prover.publish_compact
       let left_val := alloc.vec.Vec.len out9
       let right_val ← compact.OFF_OPENINGS
       massert (left_val = right_val)
-      let o ← core.option.Option.as_ref l.c1
-      let cc1 ← core.option.Option.unwrap o
-      let o1 ← core.option.Option.as_ref l.c2
-      let cc2 ← core.option.Option.unwrap o1
-      let out10 ←
-        prover.append_query_openings out9 cc1 cc2 l.queries l.folded_word
-          l.folded_salts
-      let left_val1 := alloc.vec.Vec.len out10
-      let right_val1 ← compact.OFF_NODES
-      massert (left_val1 = right_val1)
-      let r4 ← prover.append_node_slots out10 cc1 cc2 l.tree l.queries
-      let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r4
-      match cf2 with
-      | core.ops.control_flow.ControlFlow.Continue val =>
-        let left_val2 := alloc.vec.Vec.len val
-        massert (left_val2 = i)
-        ok (core.result.Result.Ok val)
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          (alloc.vec.Vec Std.U8) (core.convert.FromSame verifier.Error)
-          residual
+      match l.c1 with
+      | none => fail panic
+      | some c =>
+        match l.c2 with
+        | none => fail panic
+        | some c1 =>
+          let out10 ←
+            prover.append_query_openings out9 c c1 l.queries l.folded_word
+              l.folded_salts
+          let left_val1 := alloc.vec.Vec.len out10
+          let right_val1 ← compact.OFF_NODES
+          massert (left_val1 = right_val1)
+          let r4 ← prover.append_node_slots out10 c c1 l.tree l.queries
+          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r4
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue val =>
+            let left_val2 := alloc.vec.Vec.len val
+            massert (left_val2 = i)
+            ok (core.result.Result.Ok val)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (alloc.vec.Vec Std.U8) (core.convert.FromSame verifier.Error)
+              residual
     | core.ops.control_flow.ControlFlow.Break residual =>
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
         (alloc.vec.Vec Std.U8) (core.convert.FromSame verifier.Error) residual
@@ -57801,7 +57768,7 @@ def prover.publish_compact
       (alloc.vec.Vec Std.U8) (core.convert.FromSame verifier.Error) residual
 
 /-- [aspis_r1_cost_probe::prover::prove_from_semantics::{impl core::ops::function::FnOnce<(aspis_core::r0::Error,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::prove_from_semantics::{closure}<H, C>}::call_once]:
-    Source: 'src/prover.rs', lines 458:59-458:79 -/
+    Source: 'src/prover.rs', lines 460:59-460:79 -/
 def
   prover.prove_from_semantics.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once
   {H : Type _} {C : Type _} (aspis_coredigestDigest32Inst :
@@ -57813,7 +57780,7 @@ def
   ok verifier.Error.Allocation
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::prove_from_semantics::{impl core::ops::function::FnOnce<(aspis_core::r0::Error,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::prove_from_semantics::{closure}<H, C>}]
-    Source: 'src/prover.rs', lines 458:59-458:79 -/
+    Source: 'src/prover.rs', lines 460:59-460:79 -/
 @[reducible]
 def
   prover.prove_from_semantics.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError
@@ -57827,7 +57794,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salt_step::{impl core::ops::function::FnOnce<(aspis_prover::state_only_hiding::StateOnlyMaskBuildError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::derive_private_salt_step::{closure}<H>}::call_once]:
-    Source: 'src/prover.rs', lines 1079:91-1079:109 -/
+    Source: 'src/prover.rs', lines 1082:91-1082:109 -/
 def
   prover.derive_private_salt_step.closure.Insts.CoreOpsFunctionFnOnceTupleStateOnlyMaskBuildErrorError.call_once
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -57838,7 +57805,7 @@ def
   ok verifier.Error.Semantic
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::derive_private_salt_step::{impl core::ops::function::FnOnce<(aspis_prover::state_only_hiding::StateOnlyMaskBuildError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::derive_private_salt_step::{closure}<H>}]
-    Source: 'src/prover.rs', lines 1079:91-1079:109 -/
+    Source: 'src/prover.rs', lines 1082:91-1082:109 -/
 @[reducible]
 def
   prover.derive_private_salt_step.closure.Insts.CoreOpsFunctionFnOnceTupleStateOnlyMaskBuildErrorError
@@ -57851,7 +57818,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salt_step]:
-    Source: 'src/prover.rs', lines 1078:0-1082:1 -/
+    Source: 'src/prover.rs', lines 1081:0-1085:1 -/
 def prover.derive_private_salt_step
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
   (reserved : aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets)
@@ -57879,7 +57846,7 @@ def prover.derive_private_salt_step
       verifier.Error) residual
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salts::{impl core::ops::function::FnOnce<(alloc::collections::TryReserveError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::derive_private_salts::{closure}<H>}::call_once]:
-    Source: 'src/prover.rs', lines 416:90-416:110 -/
+    Source: 'src/prover.rs', lines 418:90-418:110 -/
 def
   prover.derive_private_salts.closure.Insts.CoreOpsFunctionFnOnceTupleTryReserveErrorError.call_once
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -57890,7 +57857,7 @@ def
   ok verifier.Error.Allocation
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::derive_private_salts::{impl core::ops::function::FnOnce<(alloc::collections::TryReserveError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::derive_private_salts::{closure}<H>}]
-    Source: 'src/prover.rs', lines 416:90-416:110 -/
+    Source: 'src/prover.rs', lines 418:90-418:110 -/
 @[reducible]
 def
   prover.derive_private_salts.closure.Insts.CoreOpsFunctionFnOnceTupleTryReserveErrorError
@@ -57934,7 +57901,7 @@ def P.Insts.CoreOpsFunctionFnOnceTupleVecArrayU832PrivateSalts :
 }
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salts]: loop body 0:
-    Source: 'src/prover.rs', lines 419:4-425:5 -/
+    Source: 'src/prover.rs', lines 421:4-427:5 -/
 @[rust_loop_body]
 def prover.derive_private_salts_loop.body
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -57963,7 +57930,7 @@ def prover.derive_private_salts_loop.body
   else ok (done result)
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salts]: loop 0:
-    Source: 'src/prover.rs', lines 419:4-425:5 -/
+    Source: 'src/prover.rs', lines 421:4-427:5 -/
 @[rust_loop]
 def prover.derive_private_salts_loop
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -57982,7 +57949,7 @@ def prover.derive_private_salts_loop
     (result, index)
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salts]:
-    Source: 'src/prover.rs', lines 415:0-427:1 -/
+    Source: 'src/prover.rs', lines 417:0-429:1 -/
 def prover.derive_private_salts
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
   (reserved : aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets)
@@ -58022,7 +57989,7 @@ def verifier.Error.Insts.CoreCmpPartialEqError.eq
   ok (self1 = other1)
 
 /-- [aspis_r1_cost_probe::prover::query_error]:
-    Source: 'src/prover.rs', lines 409:0-413:1 -/
+    Source: 'src/prover.rs', lines 411:0-415:1 -/
 def prover.query_error (e : verifier.Error) : Result verifier.Error := do
   let b ←
     verifier.Error.Insts.CoreCmpPartialEqError.eq e verifier.Error.Transcript
@@ -58131,7 +58098,7 @@ def r1_wire.Error.Insts.CoreCmpPartialEqError.eq
   else ok false
 
 /-- [aspis_r1_cost_probe::prover::semantic_error]:
-    Source: 'src/prover.rs', lines 402:0-407:1 -/
+    Source: 'src/prover.rs', lines 404:0-409:1 -/
 def prover.semantic_error (e : r1_wire.Error) : Result verifier.Error := do
   let b ←
     r1_wire.Error.Insts.CoreCmpPartialEqError.eq e r1_wire.Error.ActivePole
@@ -58711,7 +58678,7 @@ def host_commitment.EncodingDomain.evaluate
 partial_fixpoint
 
 /-- [aspis_r1_cost_probe::prover::prove_from_semantics]:
-    Source: 'src/prover.rs', lines 434:0-480:1 -/
+    Source: 'src/prover.rs', lines 436:0-482:1 -/
 def prover.prove_from_semantics
   {H : Type _} {C : Type _} (aspis_coredigestDigest32Inst :
   aspis_core.digest.Digest32 H) (AttemptCheckInst : prover.AttemptCheck C)
@@ -58941,7 +58908,7 @@ def prover.prove_from_semantics
       ok (r1, check)
 
 /-- [aspis_r1_cost_probe::prover::{impl core::ops::function::FnOnce<(aspis_r1_cost_probe::r1_wire::Error,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::semantic_error}::call_once]:
-    Source: 'src/prover.rs', lines 402:0-407:1 -/
+    Source: 'src/prover.rs', lines 404:0-409:1 -/
 def P.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once
   (state : r1_wire.Error → Result verifier.Error) (args : r1_wire.Error) :
   Result verifier.Error
@@ -58949,7 +58916,7 @@ def P.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once
   prover.semantic_error args
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl core::ops::function::FnOnce<(aspis_r1_cost_probe::r1_wire::Error,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::semantic_error}]
-    Source: 'src/prover.rs', lines 402:0-407:1 -/
+    Source: 'src/prover.rs', lines 404:0-409:1 -/
 @[reducible]
 def P.Insts.CoreOpsFunctionFnOnceTupleErrorError : core.ops.function.FnOnce
   (r1_wire.Error → Result verifier.Error) r1_wire.Error verifier.Error := {
@@ -58957,7 +58924,7 @@ def P.Insts.CoreOpsFunctionFnOnceTupleErrorError : core.ops.function.FnOnce
 }
 
 /-- [aspis_r1_cost_probe::prover::mask_error]:
-    Source: 'src/prover.rs', lines 392:0-397:1 -/
+    Source: 'src/prover.rs', lines 394:0-399:1 -/
 def prover.mask_error
   (e : aspis_prover.state_only_hiding.StateOnlyMaskBuildError) :
   Result verifier.Error
@@ -58971,7 +58938,7 @@ def prover.mask_error
   else ok verifier.Error.Semantic
 
 /-- [aspis_r1_cost_probe::prover::{impl core::ops::function::FnOnce<(aspis_prover::state_only_hiding::StateOnlyMaskBuildError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::mask_error}::call_once]:
-    Source: 'src/prover.rs', lines 392:0-397:1 -/
+    Source: 'src/prover.rs', lines 394:0-399:1 -/
 def P.Insts.CoreOpsFunctionFnOnceTupleStateOnlyMaskBuildErrorError.call_once
   (state : aspis_prover.state_only_hiding.StateOnlyMaskBuildError → Result
   verifier.Error)
@@ -58981,7 +58948,7 @@ def P.Insts.CoreOpsFunctionFnOnceTupleStateOnlyMaskBuildErrorError.call_once
   prover.mask_error args
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl core::ops::function::FnOnce<(aspis_prover::state_only_hiding::StateOnlyMaskBuildError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::mask_error}]
-    Source: 'src/prover.rs', lines 392:0-397:1 -/
+    Source: 'src/prover.rs', lines 394:0-399:1 -/
 @[reducible]
 def P.Insts.CoreOpsFunctionFnOnceTupleStateOnlyMaskBuildErrorError :
   core.ops.function.FnOnce
@@ -59045,7 +59012,7 @@ def prover.inactive_sum_m31
     0#u32
 
 /-- [aspis_r1_cost_probe::prover::count_inactive_balanced]: loop body 0:
-    Source: 'src/prover.rs', lines 347:4-352:5 -/
+    Source: 'src/prover.rs', lines 349:4-354:5 -/
 @[rust_loop_body]
 def prover.count_inactive_balanced_loop.body
   (columns : Slice (alloc.vec.Vec aspis_core.field.M31))
@@ -59068,7 +59035,7 @@ def prover.count_inactive_balanced_loop.body
   else ok (done count)
 
 /-- [aspis_r1_cost_probe::prover::count_inactive_balanced]: loop 0:
-    Source: 'src/prover.rs', lines 347:4-352:5 -/
+    Source: 'src/prover.rs', lines 349:4-354:5 -/
 @[rust_loop]
 def prover.count_inactive_balanced_loop
   (columns : Slice (alloc.vec.Vec aspis_core.field.M31))
@@ -59081,7 +59048,7 @@ def prover.count_inactive_balanced_loop
     (count, index)
 
 /-- [aspis_r1_cost_probe::prover::count_inactive_balanced]:
-    Source: 'src/prover.rs', lines 344:0-354:1 -/
+    Source: 'src/prover.rs', lines 346:0-356:1 -/
 @[reducible]
 def prover.count_inactive_balanced
   (columns : Slice (alloc.vec.Vec aspis_core.field.M31))
@@ -59091,7 +59058,7 @@ def prover.count_inactive_balanced
   prover.count_inactive_balanced_loop columns masks 0#usize 0#usize
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(aspis_core::r0::Error,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#5}<H, C, T2>}::call_once]:
-    Source: 'src/prover.rs', lines 328:78-328:98 -/
+    Source: 'src/prover.rs', lines 330:78-330:98 -/
 def
   prover.prove_masked_with_attempt.closure_5.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once
   {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -59105,7 +59072,7 @@ def
   ok verifier.Error.Allocation
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(aspis_core::r0::Error,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#5}<H, C, T2>}]
-    Source: 'src/prover.rs', lines 328:78-328:98 -/
+    Source: 'src/prover.rs', lines 330:78-330:98 -/
 @[reducible]
 def
   prover.prove_masked_with_attempt.closure_5.Insts.CoreOpsFunctionFnOnceTupleErrorError
@@ -59122,7 +59089,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#4}<'_0, H, C, T2>}::call_mut]:
-    Source: 'src/prover.rs', lines 306:50-306:74 -/
+    Source: 'src/prover.rs', lines 308:50-308:74 -/
 def
   prover.prove_masked_with_attempt.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
   {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -59140,7 +59107,7 @@ def
   ok (q, c)
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#4}<'_0, H, C, T2>}::call_once]:
-    Source: 'src/prover.rs', lines 306:50-306:74 -/
+    Source: 'src/prover.rs', lines 308:50-308:74 -/
 def
   prover.prove_masked_with_attempt.closure_4.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once
   {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -59157,7 +59124,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#4}<'_0, H, C, T2>}]
-    Source: 'src/prover.rs', lines 306:50-306:74 -/
+    Source: 'src/prover.rs', lines 308:50-308:74 -/
 @[reducible]
 def
   prover.prove_masked_with_attempt.closure_4.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31
@@ -59174,7 +59141,7 @@ def
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#4}<'_0, H, C, T2>}]
-    Source: 'src/prover.rs', lines 306:50-306:74 -/
+    Source: 'src/prover.rs', lines 308:50-308:74 -/
 @[reducible]
 def
   prover.prove_masked_with_attempt.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
@@ -59195,7 +59162,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#3}<'_0, H, C, T2>}::call_mut]:
-    Source: 'src/prover.rs', lines 305:41-305:56 -/
+    Source: 'src/prover.rs', lines 307:41-307:56 -/
 def
   prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
   {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -59213,7 +59180,7 @@ def
   ok (q, c)
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#3}<'_0, H, C, T2>}::call_once]:
-    Source: 'src/prover.rs', lines 305:41-305:56 -/
+    Source: 'src/prover.rs', lines 307:41-307:56 -/
 def
   prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once
   {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -59230,7 +59197,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#3}<'_0, H, C, T2>}]
-    Source: 'src/prover.rs', lines 305:41-305:56 -/
+    Source: 'src/prover.rs', lines 307:41-307:56 -/
 @[reducible]
 def
   prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31
@@ -59247,7 +59214,7 @@ def
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#3}<'_0, H, C, T2>}]
-    Source: 'src/prover.rs', lines 305:41-305:56 -/
+    Source: 'src/prover.rs', lines 307:41-307:56 -/
 @[reducible]
 def
   prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
@@ -59267,33 +59234,75 @@ def
     aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst
 }
 
-/-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(alloc::vec::Vec<aspis_core::field::QM31>,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#2}<H, C, T2>}::call_once]:
-    Source: 'src/prover.rs', lines 303:136-303:154 -/
+/-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#2}<'_0, H, C, T2>}::call_mut]:
+    Source: 'src/prover.rs', lines 305:41-305:52 -/
 def
-  prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnOnceTupleVecQM31Error.call_once
+  prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
   {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
   aspis_core.digest.Digest32 H) (AttemptCheckInst : prover.AttemptCheck C)
   (aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst :
   aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
   (c : prover.prove_masked_with_attempt.closure_2 H C T2)
-  (tupled_args : alloc.vec.Vec aspis_core.field.QM31) :
-  Result verifier.Error
+  (tupled_args : Std.Usize) :
+  Result (aspis_core.field.QM31 × (prover.prove_masked_with_attempt.closure_2
+    H C T2))
   := do
-  ok verifier.Error.Semantic
+  let q ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+      aspis_core.field.QM31) c tupled_args
+  ok (q, c)
 
-/-- Trait implementation: [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(alloc::vec::Vec<aspis_core::field::QM31>,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#2}<H, C, T2>}]
-    Source: 'src/prover.rs', lines 303:136-303:154 -/
+/-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#2}<'_0, H, C, T2>}::call_once]:
+    Source: 'src/prover.rs', lines 305:41-305:52 -/
+def
+  prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once
+  {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
+  aspis_core.digest.Digest32 H) (AttemptCheckInst : prover.AttemptCheck C)
+  (aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst :
+  aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
+  (c : prover.prove_masked_with_attempt.closure_2 H C T2) (i : Std.Usize) :
+  Result aspis_core.field.QM31
+  := do
+  let (q, _) ←
+    prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
+      aspis_coredigestDigest32Inst AttemptCheckInst
+      aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst c i
+  ok q
+
+/-- Trait implementation: [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#2}<'_0, H, C, T2>}]
+    Source: 'src/prover.rs', lines 305:41-305:52 -/
 @[reducible]
 def
-  prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnOnceTupleVecQM31Error
+  prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31
   {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
   aspis_core.digest.Digest32 H) (AttemptCheckInst : prover.AttemptCheck C)
   (aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst :
   aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2) :
   core.ops.function.FnOnce (prover.prove_masked_with_attempt.closure_2 H C T2)
-  (alloc.vec.Vec aspis_core.field.QM31) verifier.Error := {
+  Std.Usize aspis_core.field.QM31 := {
   call_once :=
-    prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnOnceTupleVecQM31Error.call_once
+    prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once
+    aspis_coredigestDigest32Inst AttemptCheckInst
+    aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst
+}
+
+/-- Trait implementation: [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#2}<'_0, H, C, T2>}]
+    Source: 'src/prover.rs', lines 305:41-305:52 -/
+@[reducible]
+def
+  prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+  {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
+  aspis_core.digest.Digest32 H) (AttemptCheckInst : prover.AttemptCheck C)
+  (aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst :
+  aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2) :
+  core.ops.function.FnMut (prover.prove_masked_with_attempt.closure_2 H C T2)
+  Std.Usize aspis_core.field.QM31 := {
+  FnOnceInst :=
+    prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31
+    aspis_coredigestDigest32Inst AttemptCheckInst
+    aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst
+  call_mut :=
+    prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
     aspis_coredigestDigest32Inst AttemptCheckInst
     aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst
 }
@@ -60782,7 +60791,7 @@ def prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments {H :
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::bank_cell]:
-    Source: 'src/host_semantic.rs', lines 705:0-713:1 -/
+    Source: 'src/host_semantic.rs', lines 713:0-721:1 -/
 def host_semantic.bank_cell
   (columns : Array (alloc.vec.Vec aspis_core.field.M31) 16#usize)
   (column : Std.Usize) (row : Std.Usize) :
@@ -60802,7 +60811,7 @@ def host_semantic.bank_cell
       ok (some m)
 
 /-- [aspis_r1_cost_probe::host_semantic::trace_cell]:
-    Source: 'src/host_semantic.rs', lines 689:0-700:1 -/
+    Source: 'src/host_semantic.rs', lines 697:0-708:1 -/
 def host_semantic.trace_cell
   (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
   (source : aspis_statement.pool_v1.pair_trace.PoolV1PairTraceCellV1) :
@@ -60817,7 +60826,7 @@ def host_semantic.trace_cell
     host_semantic.bank_cell trace.late column row
 
 /-- [aspis_r1_cost_probe::host_semantic::limb_value]:
-    Source: 'src/host_semantic.rs', lines 672:0-684:1 -/
+    Source: 'src/host_semantic.rs', lines 680:0-692:1 -/
 def host_semantic.limb_value
   (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
   (limb : aspis_statement.pool_v1.pair_trace.PoolV1PairTupleLimbV1) :
@@ -60836,7 +60845,7 @@ def host_semantic.limb_value
       ok (core.result.Result.Ok m)
 
 /-- [aspis_r1_cost_probe::host_semantic::tuple_limbs]:
-    Source: 'src/host_semantic.rs', lines 655:0-667:1 -/
+    Source: 'src/host_semantic.rs', lines 663:0-675:1 -/
 def host_semantic.tuple_limbs
   (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
   (tuple : aspis_statement.pool_v1.pair_trace.PoolV1PairCopyTupleV1) :
@@ -61016,7 +61025,7 @@ def host_semantic.tuple_limbs
       r1_wire.Error) residual
 
 /-- [aspis_r1_cost_probe::host_semantic::add_copy_endpoint]:
-    Source: 'src/host_semantic.rs', lines 631:0-650:1 -/
+    Source: 'src/host_semantic.rs', lines 639:0-658:1 -/
 def host_semantic.add_copy_endpoint
   (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
   (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
@@ -61077,7 +61086,7 @@ def host_semantic.add_copy_endpoint
         ok (r1, values, arity1)
 
 /-- [aspis_r1_cost_probe::host_semantic::add_copy_link]:
-    Source: 'src/host_semantic.rs', lines 616:0-625:1 -/
+    Source: 'src/host_semantic.rs', lines 624:0-633:1 -/
 def host_semantic.add_copy_link
   (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
   (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
@@ -61103,7 +61112,7 @@ def host_semantic.add_copy_link
     ok (r1, values1, arity1)
 
 /-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{closure}}::call_once]:
-    Source: 'src/host_semantic.rs', lines 590:17-590:34 -/
+    Source: 'src/host_semantic.rs', lines 598:17-598:34 -/
 def
   host_semantic.lean_copy_row_values.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error.call_once
   (c : host_semantic.lean_copy_row_values.closure)
@@ -61113,7 +61122,7 @@ def
   ok r1_wire.Error.Public
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{closure}}]
-    Source: 'src/host_semantic.rs', lines 590:17-590:34 -/
+    Source: 'src/host_semantic.rs', lines 598:17-598:34 -/
 @[reducible]
 def
   host_semantic.lean_copy_row_values.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
@@ -61124,7 +61133,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 600:4-606:5 -/
+    Source: 'src/host_semantic.rs', lines 608:4-614:5 -/
 @[rust_loop_body]
 def host_semantic.lean_copy_row_values_loop.body
   (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
@@ -61160,7 +61169,7 @@ def host_semantic.lean_copy_row_values_loop.body
   else ok (done (values, failure))
 
 /-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values]: loop 0:
-    Source: 'src/host_semantic.rs', lines 600:4-606:5 -/
+    Source: 'src/host_semantic.rs', lines 608:4-614:5 -/
 @[rust_loop]
 def host_semantic.lean_copy_row_values_loop
   (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
@@ -61180,7 +61189,7 @@ def host_semantic.lean_copy_row_values_loop
     (values, arity, failure, k)
 
 /-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values]:
-    Source: 'src/host_semantic.rs', lines 585:0-611:1 -/
+    Source: 'src/host_semantic.rs', lines 593:0-619:1 -/
 def host_semantic.lean_copy_row_values
   (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
   (lambda : aspis_core.field.QM31) :
@@ -61217,7 +61226,7 @@ def host_semantic.lean_copy_row_values
       (core.convert.FromSame r1_wire.Error) residual
 
 /-- [aspis_r1_cost_probe::host_semantic::row_clear]: loop body 1:
-    Source: 'src/host_semantic.rs', lines 565:8-568:9 -/
+    Source: 'src/host_semantic.rs', lines 573:8-576:9 -/
 @[rust_loop_body]
 def host_semantic.row_clear_loop0_loop0.body
   (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
@@ -61237,7 +61246,7 @@ def host_semantic.row_clear_loop0_loop0.body
   else ok (done clear)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_clear]: loop 1:
-    Source: 'src/host_semantic.rs', lines 565:8-568:9 -/
+    Source: 'src/host_semantic.rs', lines 573:8-576:9 -/
 @[rust_loop]
 def host_semantic.row_clear_loop0_loop0
   (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
@@ -61251,7 +61260,7 @@ def host_semantic.row_clear_loop0_loop0
     (clear, slot)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_clear]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 563:4-570:5 -/
+    Source: 'src/host_semantic.rs', lines 571:4-578:5 -/
 @[rust_loop_body]
 def host_semantic.row_clear_loop0.body
   (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
@@ -61267,7 +61276,7 @@ def host_semantic.row_clear_loop0.body
   else ok (done clear)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_clear]: loop 0:
-    Source: 'src/host_semantic.rs', lines 563:4-570:5 -/
+    Source: 'src/host_semantic.rs', lines 571:4-578:5 -/
 @[rust_loop]
 def host_semantic.row_clear_loop0
   (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
@@ -61280,7 +61289,7 @@ def host_semantic.row_clear_loop0
     (clear, side)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_clear]:
-    Source: 'src/host_semantic.rs', lines 560:0-572:1 -/
+    Source: 'src/host_semantic.rs', lines 568:0-580:1 -/
 @[reducible]
 def host_semantic.row_clear
   (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
@@ -61290,7 +61299,7 @@ def host_semantic.row_clear
   host_semantic.row_clear_loop0 sides chi true 0#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::masked_row_clear]:
-    Source: 'src/host_semantic.rs', lines 550:0-557:1 -/
+    Source: 'src/host_semantic.rs', lines 558:0-565:1 -/
 def host_semantic.masked_row_clear
   (masks : Array Std.U16 64#usize)
   (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
@@ -61307,7 +61316,7 @@ def host_semantic.masked_row_clear
   else host_semantic.row_clear sides chi
 
 /-- [aspis_r1_cost_probe::host_semantic::rows_clear]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 539:4-543:5 -/
+    Source: 'src/host_semantic.rs', lines 547:4-551:5 -/
 @[rust_loop_body]
 def host_semantic.rows_clear_loop.body
   (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
@@ -61328,7 +61337,7 @@ def host_semantic.rows_clear_loop.body
   else ok (done clear)
 
 /-- [aspis_r1_cost_probe::host_semantic::rows_clear]: loop 0:
-    Source: 'src/host_semantic.rs', lines 539:4-543:5 -/
+    Source: 'src/host_semantic.rs', lines 547:4-551:5 -/
 @[rust_loop]
 def host_semantic.rows_clear_loop
   (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
@@ -61342,7 +61351,7 @@ def host_semantic.rows_clear_loop
     (clear, row, row32)
 
 /-- [aspis_r1_cost_probe::host_semantic::rows_clear]:
-    Source: 'src/host_semantic.rs', lines 534:0-545:1 -/
+    Source: 'src/host_semantic.rs', lines 542:0-553:1 -/
 @[reducible]
 def host_semantic.rows_clear
   (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
@@ -61352,7 +61361,7 @@ def host_semantic.rows_clear
   host_semantic.rows_clear_loop values masks chi true 0#usize 0#u32
 
 /-- [aspis_r1_cost_probe::host_semantic::no_pole::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::no_pole::{closure}}::call_once]:
-    Source: 'src/host_semantic.rs', lines 523:17-523:34 -/
+    Source: 'src/host_semantic.rs', lines 531:17-531:34 -/
 def
   host_semantic.no_pole.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairHidingLayoutErrorV1Error.call_once
   (c : host_semantic.no_pole.closure)
@@ -61363,7 +61372,7 @@ def
   ok r1_wire.Error.Public
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::no_pole::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::no_pole::{closure}}]
-    Source: 'src/host_semantic.rs', lines 523:17-523:34 -/
+    Source: 'src/host_semantic.rs', lines 531:17-531:34 -/
 @[reducible]
 def
   host_semantic.no_pole.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairHidingLayoutErrorV1Error
@@ -61375,7 +61384,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::no_pole]:
-    Source: 'src/host_semantic.rs', lines 512:0-527:1 -/
+    Source: 'src/host_semantic.rs', lines 520:0-535:1 -/
 def host_semantic.no_pole
   (compiled :
   aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
@@ -61405,7 +61414,7 @@ def host_semantic.no_pole
       Bool (core.convert.FromSame r1_wire.Error) residual
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{closure}<H, T1>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 497:21-497:38 -/
+    Source: 'src/host_semantic.rs', lines 505:21-505:38 -/
 def
   host_semantic.build_with_material.closure_1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error.call_once
   {H : Type _} {T1 : Type _} (aspis_coredigestDigest32Inst :
@@ -61417,7 +61426,7 @@ def
   ok r1_wire.Error.Public
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{closure}<H, T1>}]
-    Source: 'src/host_semantic.rs', lines 497:21-497:38 -/
+    Source: 'src/host_semantic.rs', lines 505:21-505:38 -/
 @[reducible]
 def
   host_semantic.build_with_material.closure_1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
@@ -61432,7 +61441,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{impl core::ops::function::FnOnce<(aspis_core::field::QM31, aspis_core::field::QM31), core::result::Result<alloc::vec::Vec<aspis_core::field::QM31>, aspis_r1_cost_probe::r1_wire::Error>> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}<'_0, '_1, '_2, H, T1>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 486:8-498:9 -/
+    Source: 'src/host_semantic.rs', lines 494:8-506:9 -/
 def
   host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error.call_once
   {H : Type _} {T1 : Type _} (aspis_coredigestDigest32Inst :
@@ -61466,7 +61475,7 @@ def
       r1_wire.Error) residual
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_material::{impl core::ops::function::FnOnce<(aspis_core::field::QM31, aspis_core::field::QM31), core::result::Result<alloc::vec::Vec<aspis_core::field::QM31>, aspis_r1_cost_probe::r1_wire::Error>> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}<'_0, '_1, '_2, H, T1>}]
-    Source: 'src/host_semantic.rs', lines 486:8-498:9 -/
+    Source: 'src/host_semantic.rs', lines 494:8-506:9 -/
 @[reducible]
 def
   host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
@@ -61481,7 +61490,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{impl core::ops::function::FnMut<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure}<'_0, '_1, H, T1>}::call_mut]:
-    Source: 'src/host_semantic.rs', lines 473:34-479:5 -/
+    Source: 'src/host_semantic.rs', lines 481:34-487:5 -/
 def
   host_semantic.build_with_material.closure.Insts.CoreOpsFunctionFnMutTupleUsizeVecM31.call_mut
   {H : Type _} {T1 : Type _} (aspis_coredigestDigest32Inst :
@@ -61506,7 +61515,7 @@ def
     ok (v1, c)
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{impl core::ops::function::FnOnce<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure}<'_0, '_1, H, T1>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 473:34-479:5 -/
+    Source: 'src/host_semantic.rs', lines 481:34-487:5 -/
 def
   host_semantic.build_with_material.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeVecM31.call_once
   {H : Type _} {T1 : Type _} (aspis_coredigestDigest32Inst :
@@ -61520,7 +61529,7 @@ def
   ok v
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_material::{impl core::ops::function::FnOnce<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure}<'_0, '_1, H, T1>}]
-    Source: 'src/host_semantic.rs', lines 473:34-479:5 -/
+    Source: 'src/host_semantic.rs', lines 481:34-487:5 -/
 @[reducible]
 def
   host_semantic.build_with_material.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeVecM31
@@ -61534,7 +61543,7 @@ def
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_material::{impl core::ops::function::FnMut<(usize,), alloc::vec::Vec<aspis_core::field::M31>> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure}<'_0, '_1, H, T1>}]
-    Source: 'src/host_semantic.rs', lines 473:34-479:5 -/
+    Source: 'src/host_semantic.rs', lines 481:34-487:5 -/
 @[reducible]
 def
   host_semantic.build_with_material.closure.Insts.CoreOpsFunctionFnMutTupleUsizeVecM31
@@ -63756,7 +63765,7 @@ def prover.guard3.round_guard3
   prover.guard3.coverage_check alpha
 
 /-- [aspis_r1_cost_probe::prover::trace_guard_early16]:
-    Source: 'src/prover.rs', lines 1671:0-1681:1 -/
+    Source: 'src/prover.rs', lines 1674:0-1684:1 -/
 def prover.trace_guard_early16
   (alpha : Array aspis_core.field.QM31 10#usize) : Result Bool := do
   let r ←
@@ -63774,7 +63783,7 @@ def prover.trace_guard_early16
   | core.result.Result.Err _ => ok false
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_pivot_inverse]:
-    Source: 'src/prover.rs', lines 1490:0-1492:1 -/
+    Source: 'src/prover.rs', lines 1493:0-1495:1 -/
 def prover.extra_mask_pivot_inverse
   (row : Array aspis_core.field.M31 5#usize) (col : Std.Usize) :
   Result aspis_core.field.M31
@@ -63783,7 +63792,7 @@ def prover.extra_mask_pivot_inverse
   aspis_core.field.M31.inv m
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_scale_cell]:
-    Source: 'src/prover.rs', lines 1497:0-1500:1 -/
+    Source: 'src/prover.rs', lines 1500:0-1503:1 -/
 def prover.extra_mask_scale_cell
   (row : Array aspis_core.field.M31 5#usize) (inverse : aspis_core.field.M31)
   (j : Std.Usize) :
@@ -63794,7 +63803,7 @@ def prover.extra_mask_scale_cell
   Array.update row j next
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_normalize_row]: loop body 0:
-    Source: 'src/prover.rs', lines 1488:4-1488:59 -/
+    Source: 'src/prover.rs', lines 1491:4-1491:59 -/
 @[rust_loop_body]
 def prover.extra_mask_normalize_row_loop.body
   (inverse : aspis_core.field.M31) (row : Array aspis_core.field.M31 5#usize)
@@ -63810,7 +63819,7 @@ def prover.extra_mask_normalize_row_loop.body
   else ok (done row)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_normalize_row]: loop 0:
-    Source: 'src/prover.rs', lines 1488:4-1488:59 -/
+    Source: 'src/prover.rs', lines 1491:4-1491:59 -/
 @[rust_loop]
 def prover.extra_mask_normalize_row_loop
   (row : Array aspis_core.field.M31 5#usize) (inverse : aspis_core.field.M31)
@@ -63823,7 +63832,7 @@ def prover.extra_mask_normalize_row_loop
     (row, j)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_normalize_row]:
-    Source: 'src/prover.rs', lines 1486:0-1489:1 -/
+    Source: 'src/prover.rs', lines 1489:0-1492:1 -/
 @[reducible]
 def prover.extra_mask_normalize_row
   (row : Array aspis_core.field.M31 5#usize) (inverse : aspis_core.field.M31)
@@ -63833,7 +63842,7 @@ def prover.extra_mask_normalize_row
   prover.extra_mask_normalize_row_loop row inverse col
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_subtract_cell]:
-    Source: 'src/prover.rs', lines 1493:0-1496:1 -/
+    Source: 'src/prover.rs', lines 1496:0-1499:1 -/
 def prover.extra_mask_subtract_cell
   (row : Array aspis_core.field.M31 5#usize)
   (pivot : Array aspis_core.field.M31 5#usize) (factor : aspis_core.field.M31)
@@ -63847,7 +63856,7 @@ def prover.extra_mask_subtract_cell
   Array.update row j next
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_eliminate_row]: loop body 0:
-    Source: 'src/prover.rs', lines 1484:4-1484:67 -/
+    Source: 'src/prover.rs', lines 1487:4-1487:67 -/
 @[rust_loop_body]
 def prover.extra_mask_eliminate_row_loop.body
   (pivot : Array aspis_core.field.M31 5#usize) (factor : aspis_core.field.M31)
@@ -63863,7 +63872,7 @@ def prover.extra_mask_eliminate_row_loop.body
   else ok (done row)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_eliminate_row]: loop 0:
-    Source: 'src/prover.rs', lines 1484:4-1484:67 -/
+    Source: 'src/prover.rs', lines 1487:4-1487:67 -/
 @[rust_loop]
 def prover.extra_mask_eliminate_row_loop
   (row : Array aspis_core.field.M31 5#usize)
@@ -63877,7 +63886,7 @@ def prover.extra_mask_eliminate_row_loop
     (row, j)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_eliminate_row]:
-    Source: 'src/prover.rs', lines 1482:0-1485:1 -/
+    Source: 'src/prover.rs', lines 1485:0-1488:1 -/
 @[reducible]
 def prover.extra_mask_eliminate_row
   (row : Array aspis_core.field.M31 5#usize)
@@ -63888,7 +63897,7 @@ def prover.extra_mask_eliminate_row
   prover.extra_mask_eliminate_row_loop row pivot factor col
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_swap_rows]: loop body 0:
-    Source: 'src/prover.rs', lines 1480:4-1480:98 -/
+    Source: 'src/prover.rs', lines 1483:4-1483:98 -/
 @[rust_loop_body]
 def prover.extra_mask_swap_rows_loop.body
   (rank : Std.Usize) (pivot : Std.Usize)
@@ -63914,7 +63923,7 @@ def prover.extra_mask_swap_rows_loop.body
   else ok (done matrix)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_swap_rows]: loop 0:
-    Source: 'src/prover.rs', lines 1480:4-1480:98 -/
+    Source: 'src/prover.rs', lines 1483:4-1483:98 -/
 @[rust_loop]
 def prover.extra_mask_swap_rows_loop
   (matrix : Array (Array aspis_core.field.M31 5#usize) 4#usize)
@@ -63927,7 +63936,7 @@ def prover.extra_mask_swap_rows_loop
     (matrix, j)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_swap_rows]:
-    Source: 'src/prover.rs', lines 1478:0-1481:1 -/
+    Source: 'src/prover.rs', lines 1481:0-1484:1 -/
 @[reducible]
 def prover.extra_mask_swap_rows
   (matrix : Array (Array aspis_core.field.M31 5#usize) 4#usize)
@@ -63937,7 +63946,7 @@ def prover.extra_mask_swap_rows
   prover.extra_mask_swap_rows_loop matrix rank pivot 0#usize
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]: loop body 0:
-    Source: 'src/prover.rs', lines 1448:4-1453:5 -/
+    Source: 'src/prover.rs', lines 1451:4-1456:5 -/
 @[rust_loop_body]
 def prover.extra_mask_full_rank_loop0.body
   (columns : Array aspis_core.field.QM31 5#usize)
@@ -63966,7 +63975,7 @@ def prover.extra_mask_full_rank_loop0.body
   else ok (done matrix)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]: loop 0:
-    Source: 'src/prover.rs', lines 1448:4-1453:5 -/
+    Source: 'src/prover.rs', lines 1451:4-1456:5 -/
 @[rust_loop]
 def prover.extra_mask_full_rank_loop0
   (columns : Array aspis_core.field.QM31 5#usize)
@@ -63980,7 +63989,7 @@ def prover.extra_mask_full_rank_loop0
     (matrix, col)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]: loop body 2:
-    Source: 'src/prover.rs', lines 1457:8-1457:66 -/
+    Source: 'src/prover.rs', lines 1460:8-1460:66 -/
 @[rust_loop_body]
 def prover.extra_mask_full_rank_loop1_loop0.body
   (matrix : Array (Array aspis_core.field.M31 5#usize) 4#usize)
@@ -64002,7 +64011,7 @@ def prover.extra_mask_full_rank_loop1_loop0.body
   else ok (done pivot)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]: loop 2:
-    Source: 'src/prover.rs', lines 1457:8-1457:66 -/
+    Source: 'src/prover.rs', lines 1460:8-1460:66 -/
 @[rust_loop]
 def prover.extra_mask_full_rank_loop1_loop0
   (matrix : Array (Array aspis_core.field.M31 5#usize) 4#usize)
@@ -64015,7 +64024,7 @@ def prover.extra_mask_full_rank_loop1_loop0
     pivot
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]: loop body 3:
-    Source: 'src/prover.rs', lines 1465:12-1471:13 -/
+    Source: 'src/prover.rs', lines 1468:12-1474:13 -/
 @[rust_loop_body]
 def prover.extra_mask_full_rank_loop1_loop1.body
   (col : Std.Usize) (pivot_row : Array aspis_core.field.M31 5#usize)
@@ -64036,7 +64045,7 @@ def prover.extra_mask_full_rank_loop1_loop1.body
   else ok (done matrix)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]: loop 3:
-    Source: 'src/prover.rs', lines 1465:12-1471:13 -/
+    Source: 'src/prover.rs', lines 1468:12-1474:13 -/
 @[rust_loop]
 def prover.extra_mask_full_rank_loop1_loop1
   (matrix : Array (Array aspis_core.field.M31 5#usize) 4#usize)
@@ -64050,7 +64059,7 @@ def prover.extra_mask_full_rank_loop1_loop1
     (matrix, row)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]: loop body 1:
-    Source: 'src/prover.rs', lines 1455:4-1475:5 -/
+    Source: 'src/prover.rs', lines 1458:4-1478:5 -/
 @[rust_loop_body]
 def prover.extra_mask_full_rank_loop1.body
   (matrix : Array (Array aspis_core.field.M31 5#usize) 4#usize)
@@ -64084,7 +64093,7 @@ def prover.extra_mask_full_rank_loop1.body
   else ok (done rank)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]: loop 1:
-    Source: 'src/prover.rs', lines 1455:4-1475:5 -/
+    Source: 'src/prover.rs', lines 1458:4-1478:5 -/
 @[rust_loop]
 def prover.extra_mask_full_rank_loop1
   (matrix : Array (Array aspis_core.field.M31 5#usize) 4#usize)
@@ -64097,7 +64106,7 @@ def prover.extra_mask_full_rank_loop1
     (matrix, col, rank)
 
 /-- [aspis_r1_cost_probe::prover::extra_mask_full_rank]:
-    Source: 'src/prover.rs', lines 1440:0-1477:1 -/
+    Source: 'src/prover.rs', lines 1443:0-1480:1 -/
 def prover.extra_mask_full_rank
   (a : aspis_core.field.QM31) (b : aspis_core.field.QM31) : Result Bool := do
   let a2 ← aspis_core.field.QM31.mul a a
@@ -64122,7 +64131,7 @@ def prover.extra_mask_full_rank
   ok (rank = 4#usize)
 
 /-- [aspis_r1_cost_probe::prover::check_extra_mask_challenges]:
-    Source: 'src/prover.rs', lines 1429:0-1437:1 -/
+    Source: 'src/prover.rs', lines 1432:0-1440:1 -/
 def prover.check_extra_mask_challenges
   (round : Std.U32) (point : Array aspis_core.field.QM31 10#usize) :
   Result (core.result.Result Unit r1_wire.Error)
@@ -64747,7 +64756,7 @@ def host_sumcheck.prove_sumcheck_folded
   else ok (core.result.Result.Err r1_wire.Error.Public, transcript, output)
 
 /-- [aspis_r1_cost_probe::host_semantic::extra_side]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 435:4-438:5 -/
+    Source: 'src/host_semantic.rs', lines 443:4-446:5 -/
 @[rust_loop_body]
 def host_semantic.extra_side_loop.body
   (x : aspis_core.field.QM31) (side : Slice aspis_core.field.QM31)
@@ -64765,7 +64774,7 @@ def host_semantic.extra_side_loop.body
   else ok (done v)
 
 /-- [aspis_r1_cost_probe::host_semantic::extra_side]: loop 0:
-    Source: 'src/host_semantic.rs', lines 435:4-438:5 -/
+    Source: 'src/host_semantic.rs', lines 443:4-446:5 -/
 @[rust_loop]
 def host_semantic.extra_side_loop
   (x : aspis_core.field.QM31) (side : Slice aspis_core.field.QM31)
@@ -64777,7 +64786,7 @@ def host_semantic.extra_side_loop
     (v, k)
 
 /-- [aspis_r1_cost_probe::host_semantic::extra_side]:
-    Source: 'src/host_semantic.rs', lines 431:0-440:1 -/
+    Source: 'src/host_semantic.rs', lines 439:0-448:1 -/
 def host_semantic.extra_side
   (coefficients : Array aspis_core.field.QM31 1024#usize) (s : Std.Usize)
   (x : aspis_core.field.QM31) :
@@ -64794,7 +64803,7 @@ def host_semantic.extra_side
   host_semantic.extra_side_loop x side aspis_core.field.QM31.ZERO k
 
 /-- [aspis_r1_cost_probe::host_semantic::extra]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 423:4-426:5
+    Source: 'src/host_semantic.rs', lines 431:4-434:5
     Visibility: public -/
 @[rust_loop_body]
 def host_semantic.extra_loop.body
@@ -64816,7 +64825,7 @@ def host_semantic.extra_loop.body
   else ok (done sum)
 
 /-- [aspis_r1_cost_probe::host_semantic::extra]: loop 0:
-    Source: 'src/host_semantic.rs', lines 423:4-426:5
+    Source: 'src/host_semantic.rs', lines 431:4-434:5
     Visibility: public -/
 @[rust_loop]
 def host_semantic.extra_loop
@@ -64830,7 +64839,7 @@ def host_semantic.extra_loop
     (sum, s)
 
 /-- [aspis_r1_cost_probe::host_semantic::extra]:
-    Source: 'src/host_semantic.rs', lines 418:0-428:1
+    Source: 'src/host_semantic.rs', lines 426:0-436:1
     Visibility: public -/
 @[reducible]
 def host_semantic.extra
@@ -64841,7 +64850,7 @@ def host_semantic.extra
   host_semantic.extra_loop coefficients a b aspis_core.field.QM31.ZERO 0#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#2}<'_0, H, T1, T2>}::call_mut]:
-    Source: 'src/host_semantic.rs', lines 382:42-382:63 -/
+    Source: 'src/host_semantic.rs', lines 390:42-390:63 -/
 def
   host_semantic.build_with_helper_mode.closure_3.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -64861,7 +64870,7 @@ def
   ok (q, c)
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#2}<'_0, H, T1, T2>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 382:42-382:63 -/
+    Source: 'src/host_semantic.rs', lines 390:42-390:63 -/
 def
   host_semantic.build_with_helper_mode.closure_3.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -64882,7 +64891,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#2}<'_0, H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 382:42-382:63 -/
+    Source: 'src/host_semantic.rs', lines 390:42-390:63 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_3.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31
@@ -64901,7 +64910,7 @@ def
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#2}<'_0, H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 382:42-382:63 -/
+    Source: 'src/host_semantic.rs', lines 390:42-390:63 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_3.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
@@ -64924,7 +64933,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#1}<'_0, H, T1, T2>}::call_mut]:
-    Source: 'src/host_semantic.rs', lines 381:42-381:58 -/
+    Source: 'src/host_semantic.rs', lines 389:42-389:58 -/
 def
   host_semantic.build_with_helper_mode.closure_3.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -64943,7 +64952,7 @@ def
   ok (q, c)
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#1}<'_0, H, T1, T2>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 381:42-381:58 -/
+    Source: 'src/host_semantic.rs', lines 389:42-389:58 -/
 def
   host_semantic.build_with_helper_mode.closure_3.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -64964,7 +64973,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#1}<'_0, H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 381:42-381:58 -/
+    Source: 'src/host_semantic.rs', lines 389:42-389:58 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_3.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31
@@ -64983,7 +64992,7 @@ def
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure#1}<'_0, H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 381:42-381:58 -/
+    Source: 'src/host_semantic.rs', lines 389:42-389:58 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_3.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
@@ -65006,7 +65015,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnOnce<(aspis_core::state_only_prefix::r0::Error,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure}<H, T1, T2>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 379:88-379:104 -/
+    Source: 'src/host_semantic.rs', lines 387:88-387:104 -/
 def
   host_semantic.build_with_helper_mode.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -65022,7 +65031,7 @@ def
   ok r1_wire.Error.Public
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{impl core::ops::function::FnOnce<(aspis_core::state_only_prefix::r0::Error,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}::{closure}<H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 379:88-379:104 -/
+    Source: 'src/host_semantic.rs', lines 387:88-387:104 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError
@@ -65041,7 +65050,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnMut<(&'_5 [[aspis_core::field::QM31; 29usize]; 3usize], &'_6 [aspis_core::field::QM31; 10usize]), core::result::Result<aspis_core::field::QM31, aspis_r1_cost_probe::r1_wire::Error>> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}<'_0, '_1, '_2, '_3, '_4, H, T1, T2>}::call_mut]:
-    Source: 'src/host_semantic.rs', lines 378:12-387:13 -/
+    Source: 'src/host_semantic.rs', lines 386:12-395:13 -/
 def
   host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error.call_mut
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -65101,7 +65110,7 @@ def
     ok (r2, c)
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnOnce<(&'_5 [[aspis_core::field::QM31; 29usize]; 3usize], &'_6 [aspis_core::field::QM31; 10usize]), core::result::Result<aspis_core::field::QM31, aspis_r1_cost_probe::r1_wire::Error>> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}<'_0, '_1, '_2, '_3, '_4, H, T1, T2>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 378:12-387:13 -/
+    Source: 'src/host_semantic.rs', lines 386:12-395:13 -/
 def
   host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnOncePairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error.call_once
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -65123,7 +65132,7 @@ def
   ok r
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnOnce<(&'_5 [[aspis_core::field::QM31; 29usize]; 3usize], &'_6 [aspis_core::field::QM31; 10usize]), core::result::Result<aspis_core::field::QM31, aspis_r1_cost_probe::r1_wire::Error>> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}<'_0, '_1, '_2, '_3, '_4, H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 378:12-387:13 -/
+    Source: 'src/host_semantic.rs', lines 386:12-395:13 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnOncePairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error
@@ -65143,7 +65152,7 @@ def
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnMut<(&'_5 [[aspis_core::field::QM31; 29usize]; 3usize], &'_6 [aspis_core::field::QM31; 10usize]), core::result::Result<aspis_core::field::QM31, aspis_r1_cost_probe::r1_wire::Error>> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#3}<'_0, '_1, '_2, '_3, '_4, H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 378:12-387:13 -/
+    Source: 'src/host_semantic.rs', lines 386:12-395:13 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error
@@ -65167,7 +65176,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#2}<H, T1, T2>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 333:65-333:82 -/
+    Source: 'src/host_semantic.rs', lines 337:60-337:77 -/
 def
   host_semantic.build_with_helper_mode.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorError.call_once
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -65183,7 +65192,7 @@ def
   ok r1_wire.Error.Public
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#2}<H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 333:65-333:82 -/
+    Source: 'src/host_semantic.rs', lines 337:60-337:77 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorError
@@ -65202,7 +65211,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnOnce<(aspis_prover::state_only_hiding::StateOnlyMaskBuildError,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#1}<H, T1, T2>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 332:17-332:34 -/
+    Source: 'src/host_semantic.rs', lines 335:17-335:34 -/
 def
   host_semantic.build_with_helper_mode.closure_1.Insts.CoreOpsFunctionFnOnceTupleStateOnlyMaskBuildErrorError.call_once
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -65218,7 +65227,7 @@ def
   ok r1_wire.Error.Public
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnOnce<(aspis_prover::state_only_hiding::StateOnlyMaskBuildError,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure#1}<H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 332:17-332:34 -/
+    Source: 'src/host_semantic.rs', lines 335:17-335:34 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure_1.Insts.CoreOpsFunctionFnOnceTupleStateOnlyMaskBuildErrorError
@@ -65237,7 +65246,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnOnce<(aspis_core::state_only_prefix::r0::Error,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure}<H, T1, T2>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 323:90-323:106 -/
+    Source: 'src/host_semantic.rs', lines 326:90-326:106 -/
 def
   host_semantic.build_with_helper_mode.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
@@ -65253,7 +65262,7 @@ def
   ok r1_wire.Error.Public
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{impl core::ops::function::FnOnce<(aspis_core::state_only_prefix::r0::Error,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_helper_mode::{closure}<H, T1, T2>}]
-    Source: 'src/host_semantic.rs', lines 323:90-323:106 -/
+    Source: 'src/host_semantic.rs', lines 326:90-326:106 -/
 @[reducible]
 def
   host_semantic.build_with_helper_mode.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError
@@ -65272,7 +65281,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::endpoint_values]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 295:8-300:9 -/
+    Source: 'src/host_semantic.rs', lines 297:8-303:9 -/
 @[rust_loop_body]
 def host_semantic.endpoint_values_loop.body
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65286,8 +65295,8 @@ def host_semantic.endpoint_values_loop.body
   if l < 29#usize
   then
     let v ← Array.index_usize columns l
-    let s ← alloc.vec.Vec.as_slice alloc.alloc.Global v
-    let r ← core.array.TryFromSharedArraySlice.try_from 1024#usize s
+    let slice := alloc.vec.Vec.deref v
+    let r ← core.array.TryFromSharedArraySlice.try_from 1024#usize slice
     let message ← core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
     let coefficients ←
       transport.Variant.coefficients aspis_core.field.QM31.Insts.CoreMarkerCopy
@@ -65302,7 +65311,7 @@ def host_semantic.endpoint_values_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::host_semantic::endpoint_values]: loop 0:
-    Source: 'src/host_semantic.rs', lines 295:8-300:9 -/
+    Source: 'src/host_semantic.rs', lines 297:8-303:9 -/
 @[rust_loop]
 def host_semantic.endpoint_values_loop
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65318,7 +65327,7 @@ def host_semantic.endpoint_values_loop
     (out, l)
 
 /-- [aspis_r1_cost_probe::host_semantic::endpoint_values]:
-    Source: 'src/host_semantic.rs', lines 288:4-302:5 -/
+    Source: 'src/host_semantic.rs', lines 290:4-305:5 -/
 def host_semantic.endpoint_values
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
   (variant : transport.Variant)
@@ -65331,7 +65340,7 @@ def host_semantic.endpoint_values
   host_semantic.endpoint_values_loop columns variant z out 0#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::before_z0_values]: loop body 1:
-    Source: 'src/host_semantic.rs', lines 273:12-276:13 -/
+    Source: 'src/host_semantic.rs', lines 275:12-278:13 -/
 @[rust_loop_body]
 def host_semantic.before_z0_values_loop0_loop0.body
   (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
@@ -65353,7 +65362,7 @@ def host_semantic.before_z0_values_loop0_loop0.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::host_semantic::before_z0_values]: loop 1:
-    Source: 'src/host_semantic.rs', lines 273:12-276:13 -/
+    Source: 'src/host_semantic.rs', lines 275:12-278:13 -/
 @[rust_loop]
 def host_semantic.before_z0_values_loop0_loop0
   (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
@@ -65367,7 +65376,7 @@ def host_semantic.before_z0_values_loop0_loop0
     (out, lane)
 
 /-- [aspis_r1_cost_probe::host_semantic::before_z0_values]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 271:8-278:9 -/
+    Source: 'src/host_semantic.rs', lines 273:8-280:9 -/
 @[rust_loop_body]
 def host_semantic.before_z0_values_loop0.body
   (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
@@ -65385,7 +65394,7 @@ def host_semantic.before_z0_values_loop0.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::host_semantic::before_z0_values]: loop 0:
-    Source: 'src/host_semantic.rs', lines 271:8-278:9 -/
+    Source: 'src/host_semantic.rs', lines 273:8-280:9 -/
 @[rust_loop]
 def host_semantic.before_z0_values_loop0
   (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
@@ -65399,7 +65408,7 @@ def host_semantic.before_z0_values_loop0
     (out, p)
 
 /-- [aspis_r1_cost_probe::host_semantic::before_z0_values]: loop body 2:
-    Source: 'src/host_semantic.rs', lines 280:8-283:9 -/
+    Source: 'src/host_semantic.rs', lines 282:8-285:9 -/
 @[rust_loop_body]
 def host_semantic.before_z0_values_loop1.body
   (extras : Array aspis_core.field.QM31 29#usize)
@@ -65419,7 +65428,7 @@ def host_semantic.before_z0_values_loop1.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::host_semantic::before_z0_values]: loop 2:
-    Source: 'src/host_semantic.rs', lines 280:8-283:9 -/
+    Source: 'src/host_semantic.rs', lines 282:8-285:9 -/
 @[rust_loop]
 def host_semantic.before_z0_values_loop1
   (extras : Array aspis_core.field.QM31 29#usize)
@@ -65433,7 +65442,7 @@ def host_semantic.before_z0_values_loop1
     (out, lane)
 
 /-- [aspis_r1_cost_probe::host_semantic::before_z0_values]:
-    Source: 'src/host_semantic.rs', lines 268:4-285:5 -/
+    Source: 'src/host_semantic.rs', lines 270:4-287:5 -/
 def host_semantic.before_z0_values
   (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
   (extras : Array aspis_core.field.QM31 29#usize) :
@@ -65446,7 +65455,7 @@ def host_semantic.before_z0_values
   host_semantic.before_z0_values_loop1 extras out1 0#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::column_extras]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 258:8-262:9 -/
+    Source: 'src/host_semantic.rs', lines 259:8-264:9 -/
 @[rust_loop_body]
 def host_semantic.column_extras_loop.body
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65459,8 +65468,8 @@ def host_semantic.column_extras_loop.body
   if l < 29#usize
   then
     let v ← Array.index_usize columns l
-    let s ← alloc.vec.Vec.as_slice alloc.alloc.Global v
-    let r ← core.array.TryFromSharedArraySlice.try_from 1024#usize s
+    let slice := alloc.vec.Vec.deref v
+    let r ← core.array.TryFromSharedArraySlice.try_from 1024#usize slice
     let rows ← core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
     let a1 ←
       transport.Variant.coefficients aspis_core.field.QM31.Insts.CoreMarkerCopy
@@ -65472,7 +65481,7 @@ def host_semantic.column_extras_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::host_semantic::column_extras]: loop 0:
-    Source: 'src/host_semantic.rs', lines 258:8-262:9 -/
+    Source: 'src/host_semantic.rs', lines 259:8-264:9 -/
 @[rust_loop]
 def host_semantic.column_extras_loop
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65487,7 +65496,7 @@ def host_semantic.column_extras_loop
     (out, l)
 
 /-- [aspis_r1_cost_probe::host_semantic::column_extras]:
-    Source: 'src/host_semantic.rs', lines 250:4-264:5 -/
+    Source: 'src/host_semantic.rs', lines 251:4-266:5 -/
 def host_semantic.column_extras
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
   (variant : transport.Variant) (a : aspis_core.field.QM31)
@@ -65498,7 +65507,7 @@ def host_semantic.column_extras
   host_semantic.column_extras_loop columns variant a b out 0#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::add_all]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 242:8-245:9 -/
+    Source: 'src/host_semantic.rs', lines 243:8-246:9 -/
 @[rust_loop_body]
 def host_semantic.add_all_loop.body
   (h : Slice aspis_core.field.QM31) (acc : aspis_core.field.QM31)
@@ -65516,7 +65525,7 @@ def host_semantic.add_all_loop.body
   else ok (done acc)
 
 /-- [aspis_r1_cost_probe::host_semantic::add_all]: loop 0:
-    Source: 'src/host_semantic.rs', lines 242:8-245:9 -/
+    Source: 'src/host_semantic.rs', lines 243:8-246:9 -/
 @[rust_loop]
 def host_semantic.add_all_loop
   (h : Slice aspis_core.field.QM31) (acc : aspis_core.field.QM31)
@@ -65528,7 +65537,7 @@ def host_semantic.add_all_loop
     (acc, j)
 
 /-- [aspis_r1_cost_probe::host_semantic::add_all]:
-    Source: 'src/host_semantic.rs', lines 239:4-247:5 -/
+    Source: 'src/host_semantic.rs', lines 240:4-248:5 -/
 @[reducible]
 def host_semantic.add_all
   (seed : aspis_core.field.QM31) (h : Slice aspis_core.field.QM31) :
@@ -65537,7 +65546,7 @@ def host_semantic.add_all
   host_semantic.add_all_loop h seed 0#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::side_fold]:
-    Source: 'src/host_semantic.rs', lines 233:4-236:5 -/
+    Source: 'src/host_semantic.rs', lines 234:4-237:5 -/
 def host_semantic.side_fold
   (dc : Array aspis_core.field.QM31 1024#usize) (side : Std.Usize) :
   Result aspis_core.field.QM31
@@ -65553,7 +65562,7 @@ def host_semantic.side_fold
   host_semantic.add_all q h
 
 /-- [aspis_r1_cost_probe::host_semantic::row_mask_value]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 193:8-199:9 -/
+    Source: 'src/host_semantic.rs', lines 194:8-200:9 -/
 @[rust_loop_body]
 def host_semantic.row_mask_value_loop0.body
   (row : Std.Usize) (point : Array aspis_core.field.QM31 10#usize)
@@ -65575,7 +65584,7 @@ def host_semantic.row_mask_value_loop0.body
   else ok (done point)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_mask_value]: loop 0:
-    Source: 'src/host_semantic.rs', lines 193:8-199:9 -/
+    Source: 'src/host_semantic.rs', lines 194:8-200:9 -/
 @[rust_loop]
 def host_semantic.row_mask_value_loop0
   (row : Std.Usize) (point : Array aspis_core.field.QM31 10#usize)
@@ -65588,7 +65597,7 @@ def host_semantic.row_mask_value_loop0
     (point, i, shift)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_mask_value]: loop body 1:
-    Source: 'src/host_semantic.rs', lines 202:8-205:9 -/
+    Source: 'src/host_semantic.rs', lines 203:8-206:9 -/
 @[rust_loop_body]
 def host_semantic.row_mask_value_loop1.body
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65609,7 +65618,7 @@ def host_semantic.row_mask_value_loop1.body
   else ok (done c1)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_mask_value]: loop 1:
-    Source: 'src/host_semantic.rs', lines 202:8-205:9 -/
+    Source: 'src/host_semantic.rs', lines 203:8-206:9 -/
 @[rust_loop]
 def host_semantic.row_mask_value_loop1
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65623,7 +65632,7 @@ def host_semantic.row_mask_value_loop1
     (c1, i)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_mask_value]: loop body 2:
-    Source: 'src/host_semantic.rs', lines 208:8-211:9 -/
+    Source: 'src/host_semantic.rs', lines 209:8-212:9 -/
 @[rust_loop_body]
 def host_semantic.row_mask_value_loop2.body
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65645,7 +65654,7 @@ def host_semantic.row_mask_value_loop2.body
   else ok (done mask_only)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_mask_value]: loop 2:
-    Source: 'src/host_semantic.rs', lines 208:8-211:9 -/
+    Source: 'src/host_semantic.rs', lines 209:8-212:9 -/
 @[rust_loop]
 def host_semantic.row_mask_value_loop2
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65659,7 +65668,7 @@ def host_semantic.row_mask_value_loop2
     (mask_only, i)
 
 /-- [aspis_r1_cost_probe::host_semantic::row_mask_value]:
-    Source: 'src/host_semantic.rs', lines 188:4-218:5 -/
+    Source: 'src/host_semantic.rs', lines 189:4-219:5 -/
 def host_semantic.row_mask_value
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
   (row : Std.Usize) :
@@ -65680,7 +65689,7 @@ def host_semantic.row_mask_value
     point1
 
 /-- [aspis_r1_cost_probe::host_semantic::rows_mask_sum]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 224:8-227:9 -/
+    Source: 'src/host_semantic.rs', lines 225:8-228:9 -/
 @[rust_loop_body]
 def host_semantic.rows_mask_sum_loop.body
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65697,7 +65706,7 @@ def host_semantic.rows_mask_sum_loop.body
   else ok (done mask_sum)
 
 /-- [aspis_r1_cost_probe::host_semantic::rows_mask_sum]: loop 0:
-    Source: 'src/host_semantic.rs', lines 224:8-227:9 -/
+    Source: 'src/host_semantic.rs', lines 225:8-228:9 -/
 @[rust_loop]
 def host_semantic.rows_mask_sum_loop
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize)
@@ -65710,7 +65719,7 @@ def host_semantic.rows_mask_sum_loop
     (mask_sum, row)
 
 /-- [aspis_r1_cost_probe::host_semantic::rows_mask_sum]:
-    Source: 'src/host_semantic.rs', lines 221:4-229:5 -/
+    Source: 'src/host_semantic.rs', lines 222:4-230:5 -/
 @[reducible]
 def host_semantic.rows_mask_sum
   (columns : Array (alloc.vec.Vec aspis_core.field.QM31) 29#usize) :
@@ -65726,7 +65735,7 @@ def host_semantic.lift_m31
   aspis_core.field.QM31.from_cm31 c
 
 /-- [aspis_r1_cost_probe::host_semantic::lift_column]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 157:8-160:9 -/
+    Source: 'src/host_semantic.rs', lines 158:8-161:9 -/
 @[rust_loop_body]
 def host_semantic.lift_column_loop.body
   (v : alloc.vec.Vec aspis_core.field.M31)
@@ -65747,7 +65756,7 @@ def host_semantic.lift_column_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::host_semantic::lift_column]: loop 0:
-    Source: 'src/host_semantic.rs', lines 157:8-160:9 -/
+    Source: 'src/host_semantic.rs', lines 158:8-161:9 -/
 @[rust_loop]
 def host_semantic.lift_column_loop
   (v : alloc.vec.Vec aspis_core.field.M31)
@@ -65759,7 +65768,7 @@ def host_semantic.lift_column_loop
     (out, j)
 
 /-- [aspis_r1_cost_probe::host_semantic::lift_column]:
-    Source: 'src/host_semantic.rs', lines 154:4-162:5 -/
+    Source: 'src/host_semantic.rs', lines 155:4-163:5 -/
 def host_semantic.lift_column
   (v : alloc.vec.Vec aspis_core.field.M31) :
   Result (alloc.vec.Vec aspis_core.field.QM31)
@@ -65769,7 +65778,7 @@ def host_semantic.lift_column
   host_semantic.lift_column_loop v out 0#usize
 
 /-- [aspis_r1_cost_probe::host_semantic::semantic_columns]:
-    Source: 'src/host_semantic.rs', lines 166:4-184:5 -/
+    Source: 'src/host_semantic.rs', lines 167:4-185:5 -/
 def host_semantic.semantic_columns
   (c1 : Array (alloc.vec.Vec aspis_core.field.M31) 26#usize)
   (h1 : Array aspis_core.field.QM31 1024#usize)
@@ -65845,17 +65854,17 @@ def host_semantic.semantic_columns
       ])
 
 /-- [aspis_r1_cost_probe::host_semantic::as_rows]:
-    Source: 'src/host_semantic.rs', lines 132:4-134:5 -/
+    Source: 'src/host_semantic.rs', lines 132:4-135:5 -/
 def host_semantic.as_rows
   (v : alloc.vec.Vec aspis_core.field.M31) :
   Result (Array aspis_core.field.M31 1024#usize)
   := do
-  let s ← alloc.vec.Vec.as_slice alloc.alloc.Global v
-  let r ← core.array.TryFromSharedArraySlice.try_from 1024#usize s
+  let slice := alloc.vec.Vec.deref v
+  let r ← core.array.TryFromSharedArraySlice.try_from 1024#usize slice
   core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
 
 /-- [aspis_r1_cost_probe::host_semantic::first_columns]:
-    Source: 'src/host_semantic.rs', lines 138:4-151:5 -/
+    Source: 'src/host_semantic.rs', lines 139:4-152:5 -/
 def host_semantic.first_columns
   (c1 : Array (alloc.vec.Vec aspis_core.field.M31) 26#usize)
   (d : Array aspis_core.field.QM31 1024#usize) :
@@ -66141,7 +66150,7 @@ def host_semantic.semantic_scalar
     ok (r1, bytes, transcript)
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_helper_mode]:
-    Source: 'src/host_semantic.rs', lines 305:4-416:5 -/
+    Source: 'src/host_semantic.rs', lines 308:4-424:5 -/
 def host_semantic.build_with_helper_mode
   {H : Type _} {T1 : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
   aspis_core.digest.Digest32 H)
@@ -66225,9 +66234,10 @@ def host_semantic.build_with_helper_mode
                 match cf6 with
                 | core.ops.control_flow.ControlFlow.Continue _ =>
                   let val8 := deref_mut_back s6
-                  let s7 ← alloc.vec.Vec.as_slice alloc.alloc.Global val8
+                  let h1_slice := alloc.vec.Vec.deref val8
                   let r9 ←
-                    core.array.TryFromSharedArraySlice.try_from 1024#usize s7
+                    core.array.TryFromSharedArraySlice.try_from 1024#usize
+                      h1_slice
                   let r10 ←
                     core.result.Result.map_err
                       (host_semantic.build_with_helper_mode.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorError
@@ -66237,20 +66247,18 @@ def host_semantic.build_with_helper_mode
                   let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r10
                   match cf7 with
                   | core.ops.control_flow.ControlFlow.Continue val9 =>
-                    let s8 ← lift (Array.to_slice val9)
+                    let s7 ← lift (Array.to_slice val9)
                     let o ←
                       aspis_statement.state_only_semantic.state_only_copy_helper_sum
-                        s8
-                    let b1 ←
-                      core.cmp.PartialEq.ne.trait_default
-                        (core.option.Option.Insts.CoreCmpPartialEqOption
-                        aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31) o
-                        (some aspis_core.field.QM31.ZERO)
-                    if b1
+                        s7
+                    let h1_zero ←
+                      match o with
+                      | none => ok false
+                      | some sum =>
+                        aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq sum
+                          aspis_core.field.QM31.ZERO
+                    if h1_zero
                     then
-                      ok (core.result.Result.Err r1_wire.Error.Public,
-                        commitments1)
-                    else
                       let (r11, commitments2) ←
                         CommitmentsInst.c2 commitments1
                           (Array.make 2#usize [ val9, g ])
@@ -66258,156 +66266,159 @@ def host_semantic.build_with_helper_mode
                         core.result.Result.Insts.CoreOpsTry.branch r11
                       match cf8 with
                       | core.ops.control_flow.ControlFlow.Continue val10 =>
-                        let s9 ← lift (Array.to_slice val10)
-                        let (r12, bytes3, val11) ←
+                        let s8 ← lift (Array.to_slice val10)
+                        let (r12, bytes3, transcript) ←
                           host_semantic.semantic_scalar
-                            aspis_coredigestDigest32Inst bytes2 val5 2#u8 s9
+                            aspis_coredigestDigest32Inst bytes2 val5 2#u8 s8
                         let cf9 ←
                           core.result.Result.Insts.CoreOpsTry.branch r12
                         match cf9 with
-                        | core.ops.control_flow.ControlFlow.Continue val12 =>
-                          let s10 ←
+                        | core.ops.control_flow.ControlFlow.Continue val11 =>
+                          let s9 ←
                             lift (Array.to_slice (Std.Array.empty Std.U8))
-                          let (r13, bytes4, val13) ←
+                          let (r13, bytes4, transcript1) ←
                             host_semantic.semantic_scalar
-                              aspis_coredigestDigest32Inst bytes3 val11 3#u8
-                              s10
+                              aspis_coredigestDigest32Inst bytes3 transcript
+                              3#u8 s9
                           let cf10 ←
                             core.result.Result.Insts.CoreOpsTry.branch r13
                           match cf10 with
-                          | core.ops.control_flow.ControlFlow.Continue val14 =>
-                            let s11 ←
+                          | core.ops.control_flow.ControlFlow.Continue val12 =>
+                            let s10 ←
                               lift (Array.to_slice (Std.Array.empty Std.U8))
-                            let (r14, bytes5, val15) ←
+                            let (r14, bytes5, transcript2) ←
                               host_semantic.semantic_scalar
-                                aspis_coredigestDigest32Inst bytes4 val13 4#u8
-                                s11
+                                aspis_coredigestDigest32Inst bytes4 transcript1
+                                4#u8 s10
                             let cf11 ←
                               core.result.Result.Insts.CoreOpsTry.branch r14
                             match cf11 with
-                            | core.ops.control_flow.ControlFlow.Continue val16
+                            | core.ops.control_flow.ControlFlow.Continue val13
                               =>
-                              let s12 ←
+                              let s11 ←
                                 lift (Array.to_slice (Std.Array.empty Std.U8))
-                              let (r15, bytes6, val17) ←
+                              let (r15, bytes6, transcript3) ←
                                 host_semantic.semantic_scalar
-                                  aspis_coredigestDigest32Inst bytes5 val15
-                                  5#u8 s12
+                                  aspis_coredigestDigest32Inst bytes5
+                                  transcript2 5#u8 s11
                               let cf12 ←
                                 core.result.Result.Insts.CoreOpsTry.branch r15
                               match cf12 with
                               | core.ops.control_flow.ControlFlow.Continue
-                                val18 =>
-                                let s13 ←
+                                val14 =>
+                                let s12 ←
                                   lift (Array.to_slice
                                     (Std.Array.empty Std.U8))
-                                let (r16, bytes7, val19) ←
+                                let (r16, bytes7, transcript4) ←
                                   host_semantic.semantic_scalar
-                                    aspis_coredigestDigest32Inst bytes6 val17
-                                    6#u8 s13
+                                    aspis_coredigestDigest32Inst bytes6
+                                    transcript3 6#u8 s12
                                 let cf13 ←
                                   core.result.Result.Insts.CoreOpsTry.branch
                                     r16
                                 match cf13 with
                                 | core.ops.control_flow.ControlFlow.Continue
-                                  val20 =>
-                                  let s14 ←
+                                  val15 =>
+                                  let s13 ←
                                     lift (Array.to_slice
                                       (Std.Array.empty Std.U8))
-                                  let (r17, bytes8, val21) ←
+                                  let (r17, bytes8, transcript5) ←
                                     host_semantic.semantic_scalar
-                                      aspis_coredigestDigest32Inst bytes7 val19
-                                      7#u8 s14
+                                      aspis_coredigestDigest32Inst bytes7
+                                      transcript4 7#u8 s13
                                   let cf14 ←
                                     core.result.Result.Insts.CoreOpsTry.branch
                                       r17
                                   match cf14 with
                                   | core.ops.control_flow.ControlFlow.Continue
-                                    val22 =>
-                                    let s15 ←
+                                    val16 =>
+                                    let s14 ←
                                       lift (Array.to_slice
                                         (Std.Array.empty Std.U8))
-                                    let (r18, bytes9, val23) ←
+                                    let (r18, bytes9, transcript6) ←
                                       host_semantic.semantic_scalar
                                         aspis_coredigestDigest32Inst bytes8
-                                        val21 8#u8 s15
+                                        transcript5 8#u8 s14
                                     let cf15 ←
                                       core.result.Result.Insts.CoreOpsTry.branch
                                         r18
                                     match cf15 with
                                     |
                                       core.ops.control_flow.ControlFlow.Continue
-                                      val24 =>
-                                      let s16 ←
+                                      val17 =>
+                                      let s15 ←
                                         lift (Array.to_slice
                                           (Std.Array.empty Std.U8))
-                                      let (r19, bytes10, val25) ←
+                                      let (r19, bytes10, transcript7) ←
                                         host_semantic.semantic_scalar
                                           aspis_coredigestDigest32Inst bytes9
-                                          val23 9#u8 s16
+                                          transcript6 9#u8 s15
                                       let cf16 ←
                                         core.result.Result.Insts.CoreOpsTry.branch
                                           r19
                                       match cf16 with
                                       |
                                         core.ops.control_flow.ControlFlow.Continue
-                                        val26 =>
-                                        let s17 ←
+                                        val18 =>
+                                        let s16 ←
                                           lift (Array.to_slice
                                             (Std.Array.empty Std.U8))
-                                        let (r20, bytes11, val27) ←
+                                        let (r20, bytes11, transcript8) ←
                                           host_semantic.semantic_scalar
                                             aspis_coredigestDigest32Inst
-                                            bytes10 val25 10#u8 s17
+                                            bytes10 transcript7 10#u8 s16
                                         let cf17 ←
                                           core.result.Result.Insts.CoreOpsTry.branch
                                             r20
                                         match cf17 with
                                         |
                                           core.ops.control_flow.ControlFlow.Continue
-                                          val28 =>
-                                          let s18 ←
+                                          val19 =>
+                                          let s17 ←
                                             lift (Array.to_slice
                                               (Std.Array.empty Std.U8))
-                                          let (r21, bytes12, val29) ←
+                                          let (r21, bytes12, transcript9) ←
                                             host_semantic.semantic_scalar
                                               aspis_coredigestDigest32Inst
-                                              bytes11 val27 11#u8 s18
+                                              bytes11 transcript8 11#u8 s17
                                           let cf18 ←
                                             core.result.Result.Insts.CoreOpsTry.branch
                                               r21
                                           match cf18 with
                                           |
                                             core.ops.control_flow.ControlFlow.Continue
-                                            val30 =>
-                                            let s19 ←
+                                            val20 =>
+                                            let s18 ←
                                               lift (Array.to_slice
                                                 (Std.Array.empty Std.U8))
-                                            let (r22, bytes13, val31) ←
+                                            let (r22, bytes13, transcript10)
+                                              ←
                                               host_semantic.semantic_scalar
                                                 aspis_coredigestDigest32Inst
-                                                bytes12 val29 12#u8 s19
+                                                bytes12 transcript9 12#u8 s18
                                             let cf19 ←
                                               core.result.Result.Insts.CoreOpsTry.branch
                                                 r22
                                             match cf19 with
                                             |
                                               core.ops.control_flow.ControlFlow.Continue
-                                              val32 =>
-                                              let s20 ←
+                                              val21 =>
+                                              let s19 ←
                                                 lift (Array.to_slice
                                                   (Std.Array.empty Std.U8))
-                                              let (r23, bytes14, val33) ←
+                                              let (r23, bytes14, transcript11)
+                                                ←
                                                 host_semantic.semantic_scalar
                                                   aspis_coredigestDigest32Inst
-                                                  bytes13 val31 13#u8 s20
+                                                  bytes13 transcript10 13#u8
+                                                  s19
                                               let cf20 ←
                                                 core.result.Result.Insts.CoreOpsTry.branch
                                                   r23
                                               match cf20 with
                                               |
                                                 core.ops.control_flow.ControlFlow.Continue
-                                                val34 =>
+                                                val22 =>
                                                 let columns ←
                                                   host_semantic.semantic_columns
                                                     c1 val9 g d
@@ -66442,52 +66453,56 @@ def host_semantic.build_with_helper_mode
                                                 let a ←
                                                   aspis_core.field.wide_exact.WideExact.to_le_bytes
                                                     we
-                                                let s21 ←
+                                                let s20 ←
                                                   lift (Array.to_slice a)
-                                                let (r24, bytes15, val35) ←
+                                                let (r24, bytes15,
+                                                  transcript12) ←
                                                   host_semantic.semantic_scalar
                                                     aspis_coredigestDigest32Inst
-                                                    bytes14 val33 14#u8 s21
+                                                    bytes14 transcript11 14#u8
+                                                    s20
                                                 let cf21 ←
                                                   core.result.Result.Insts.CoreOpsTry.branch
                                                     r24
                                                 match cf21 with
                                                 |
                                                   core.ops.control_flow.ControlFlow.Continue
-                                                  val36 =>
-                                                  let (r25, val37, bytes16) ←
+                                                  val23 =>
+                                                  let (r25, transcript13,
+                                                    bytes16) ←
                                                     host_sumcheck.prove_sumcheck_folded
                                                       aspis_coredigestDigest32Inst
                                                       (host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error
                                                       aspis_coredigestDigest32Inst
                                                       coreopsfunctionFnOnceT1PairQM31QM31ResultVecQM31ErrorInst
-                                                      CommitmentsInst) val35
-                                                      bytes15 mask_sum2 columns
+                                                      CommitmentsInst)
+                                                      transcript12 bytes15
+                                                      mask_sum2 columns
                                                       («public»,
                                                       {
                                                         lambda := val4,
                                                         chi := val6,
-                                                        theta := val12,
+                                                        theta := val11,
                                                         zc :=
                                                           (Array.make 10#usize
                                                              [
-                                                            val14, val16,
-                                                            val18, val20,
-                                                            val22, val24,
-                                                            val26, val28,
-                                                            val30, val32
+                                                            val12, val13,
+                                                            val14, val15,
+                                                            val16, val17,
+                                                            val18, val19,
+                                                            val20, val21
                                                             ]),
-                                                        mu := val34,
-                                                        eta := val36
-                                                      }, val36, dc)
+                                                        mu := val22,
+                                                        eta := val23
+                                                      }, val23, dc)
                                                   let cf22 ←
                                                     core.result.Result.Insts.CoreOpsTry.branch
                                                       r25
                                                   match cf22 with
                                                   |
                                                     core.ops.control_flow.ControlFlow.Continue
-                                                    val38 =>
-                                                    let (alpha, _) := val38
+                                                    val24 =>
+                                                    let (alpha, _) := val24
                                                     let r26 ←
                                                       host_semantic.point_claims
                                                         columns alpha
@@ -66497,11 +66512,11 @@ def host_semantic.build_with_helper_mode
                                                     match cf23 with
                                                     |
                                                       core.ops.control_flow.ControlFlow.Continue
-                                                      val39 =>
+                                                      val25 =>
                                                       let state_before_z0 ←
                                                         r1_wire.SemanticTranscript.impl.state
                                                           aspis_coredigestDigest32Inst
-                                                          val37
+                                                          transcript13
                                                       let q4 ←
                                                         Array.index_usize alpha
                                                           8#usize
@@ -66513,99 +66528,102 @@ def host_semantic.build_with_helper_mode
                                                           columns variant q4 q5
                                                       let a1 ←
                                                         host_semantic.before_z0_values
-                                                          val39 extras
-                                                      let s22 ←
+                                                          val25 extras
+                                                      let s21 ←
                                                         lift (Array.to_slice
                                                           a1)
                                                       let v ←
                                                         r1_wire.encode_value_slice
-                                                          s22
-                                                      let s23 :=
+                                                          s21
+                                                      let s22 :=
                                                         alloc.vec.Vec.deref v
                                                       let r27 ←
                                                         r1_wire.record 25#u8
-                                                          s23
+                                                          s22
                                                       let cf24 ←
                                                         core.result.Result.Insts.CoreOpsTry.branch
                                                           r27
                                                       match cf24 with
                                                       |
                                                         core.ops.control_flow.ControlFlow.Continue
-                                                        val40 =>
-                                                        let s24 :=
+                                                        val26 =>
+                                                        let s23 :=
                                                           alloc.vec.Vec.deref
-                                                            val40
-                                                        let (r28, val41) ←
+                                                            val26
+                                                        let (r28, transcript14)
+                                                          ←
                                                           r1_wire.SemanticTranscript.challenge_reference_circle_point
                                                             aspis_coredigestDigest32Inst
-                                                            val37 25#u8 s24
+                                                            transcript13 25#u8
+                                                            s23
                                                         let cf25 ←
                                                           core.result.Result.Insts.CoreOpsTry.branch
                                                             r28
                                                         match cf25 with
                                                         |
                                                           core.ops.control_flow.ControlFlow.Continue
-                                                          val42 =>
-                                                          let s25 :=
+                                                          val27 =>
+                                                          let s24 :=
                                                             alloc.vec.Vec.deref
-                                                              val40
+                                                              val26
                                                           let bytes17 ←
                                                             alloc.vec.Vec.extend_from_slice
                                                               core.clone.CloneU8
-                                                              bytes16 s25
+                                                              bytes16 s24
                                                           let endpoint ←
                                                             host_semantic.endpoint_values
                                                               columns variant
                                                               {
-                                                                x := val42.x,
-                                                                y := val42.y
+                                                                x := val27.x,
+                                                                y := val27.y
                                                               }
-                                                          let s26 ←
+                                                          let s25 ←
                                                             lift
                                                               (Array.to_slice
                                                               endpoint)
                                                           let v1 ←
                                                             r1_wire.encode_value_slice
-                                                              s26
-                                                          let s27 :=
+                                                              s25
+                                                          let s26 :=
                                                             alloc.vec.Vec.deref
                                                               v1
                                                           let r29 ←
                                                             r1_wire.record
-                                                              26#u8 s27
+                                                              26#u8 s26
                                                           let cf26 ←
                                                             core.result.Result.Insts.CoreOpsTry.branch
                                                               r29
                                                           match cf26 with
                                                           |
                                                             core.ops.control_flow.ControlFlow.Continue
-                                                            val43 =>
-                                                            let s28 :=
+                                                            val28 =>
+                                                            let s27 :=
                                                               alloc.vec.Vec.deref
-                                                                val43
-                                                            let (r30, val44)
-                                                              ←
+                                                                val28
+                                                            let (r30,
+                                                              transcript15) ←
                                                               r1_wire.SemanticTranscript.challenge_reference_circle_point
                                                                 aspis_coredigestDigest32Inst
-                                                                val41 26#u8 s28
+                                                                transcript14
+                                                                26#u8 s27
                                                             let cf27 ←
                                                               core.result.Result.Insts.CoreOpsTry.branch
                                                                 r30
                                                             match cf27 with
                                                             |
                                                               core.ops.control_flow.ControlFlow.Continue
-                                                              val45 =>
-                                                              let s29 :=
+                                                              val29 =>
+                                                              let s28 :=
                                                                 alloc.vec.Vec.deref
-                                                                  val43
+                                                                  val28
                                                               let bytes18 ←
                                                                 alloc.vec.Vec.extend_from_slice
                                                                   core.clone.CloneU8
-                                                                  bytes17 s29
-                                                              let b2 ←
+                                                                  bytes17 s28
+                                                              let b1 ←
                                                                 aspis_core.circle.SecureCirclePoint.Insts.CoreCmpPartialEqSecureCirclePoint.eq
-                                                                  val42 val45
-                                                              if b2
+                                                                  val27 val29
+                                                              if b1
                                                               then
                                                                 ok
                                                                   (core.result.Result.Err
@@ -66618,31 +66636,31 @@ def host_semantic.build_with_helper_mode
                                                                     bytes :=
                                                                     bytes18,
                                                                     transcript :=
-                                                                    val44,
+                                                                    transcript15,
                                                                     challenges :=
                                                                     {
                                                                     lambda :=
                                                                     val4,
                                                                     chi := val6,
                                                                     theta :=
-                                                                    val12,
+                                                                    val11,
                                                                     zc :=
                                                                     (Array.make
                                                                     10#usize [
+                                                                    val12,
+                                                                    val13,
                                                                     val14,
+                                                                    val15,
                                                                     val16,
+                                                                    val17,
                                                                     val18,
+                                                                    val19,
                                                                     val20,
-                                                                    val22,
-                                                                    val24,
-                                                                    val26,
-                                                                    val28,
-                                                                    val30,
-                                                                    val32
+                                                                    val21
                                                                     ]),
-                                                                    mu := val34,
+                                                                    mu := val22,
                                                                     eta :=
-                                                                    val36
+                                                                    val23
                                                                     },
                                                                     alpha,
                                                                     state_before_z0,
@@ -66655,8 +66673,8 @@ def host_semantic.build_with_helper_mode
                                                                     z :=
                                                                     (Array.make
                                                                     2#usize [
-                                                                    val42,
-                                                                    val45
+                                                                    val27,
+                                                                    val29
                                                                     ])
                                                                   },
                                                                   commitments2)
@@ -66839,6 +66857,9 @@ def host_semantic.build_with_helper_mode
                             (host_semantic.BuiltSemantics H)
                             (core.convert.FromSame r1_wire.Error) residual
                         ok (r12, commitments2)
+                    else
+                      ok (core.result.Result.Err r1_wire.Error.Public,
+                        commitments1)
                   | core.ops.control_flow.ControlFlow.Break residual =>
                     let r11 ←
                       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
@@ -66889,7 +66910,7 @@ def host_semantic.build_with_helper_mode
       ok (r1, commitments1)
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material]:
-    Source: 'src/host_semantic.rs', lines 455:0-503:1
+    Source: 'src/host_semantic.rs', lines 463:0-511:1
     Visibility: public -/
 def host_semantic.build_with_material
   {H : Type _} {T1 : Type _} (aspis_coredigestDigest32Inst :
@@ -67246,7 +67267,7 @@ def host_commitment.EncodingDomain.new
       aspis_core.r0.Error) residual
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt]:
-    Source: 'src/prover.rs', lines 286:0-339:1 -/
+    Source: 'src/prover.rs', lines 286:0-341:1 -/
 def prover.prove_masked_with_attempt
   {H : Type _} {C : Type _} {T2 : Type _} (aspis_coredigestDigest32Inst :
   aspis_core.digest.Digest32 H) (AttemptCheckInst : prover.AttemptCheck C)
@@ -67311,25 +67332,25 @@ def prover.prove_masked_with_attempt
         let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r7
         match cf3 with
         | core.ops.control_flow.ControlFlow.Continue val3 =>
-          let r8 ←
-            Array.Insts.CoreConvertTryFromVecVec.try_from alloc.alloc.Global
-              1024#usize val3
-          let r9 ←
-            core.result.Result.map_err
-              (prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnOnceTupleVecQM31Error
-              aspis_coredigestDigest32Inst AttemptCheckInst
-              aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst) r8 ()
-          let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r9
-          match cf4 with
-          | core.ops.control_flow.ControlFlow.Continue val4 =>
-            let i := alloc.vec.Vec.len val1.g
-            if i != 1024#usize
+          let i := alloc.vec.Vec.len val3
+          if i != 1024#usize
+          then
+            ok (core.result.Result.Err verifier.Error.Semantic, nonce_store1,
+              check)
+          else
+            let d ←
+              core.array.from_fn 1024#usize
+                (prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+                aspis_coredigestDigest32Inst AttemptCheckInst
+                aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst) val3
+            let i1 := alloc.vec.Vec.len val1.g
+            if i1 != 1024#usize
             then
               ok (core.result.Result.Err verifier.Error.Semantic, nonce_store1,
                 check)
             else
-              let i1 := alloc.vec.Vec.len val1.h1_padding
-              if i1 != 1024#usize
+              let i2 := alloc.vec.Vec.len val1.h1_padding
+              if i2 != 1024#usize
               then
                 ok (core.result.Result.Err verifier.Error.Semantic,
                   nonce_store1, check)
@@ -67352,7 +67373,7 @@ def prover.prove_masked_with_attempt
                 let s1 ← lift (Array.to_slice val1.mask_only_c1)
                 let mask_only_columns_inactive_balanced ←
                   prover.count_inactive_balanced s1 val2
-                let s2 ← lift (Array.to_slice val4)
+                let s2 ← lift (Array.to_slice d)
                 let q ← prover.inactive_sum_k s2 val2
                 let b ←
                   aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq q
@@ -67383,34 +67404,34 @@ def prover.prove_masked_with_attempt
                       then
                         if b2
                         then
-                          let r10 ←
+                          let r8 ←
                             prover.derive_private_salts
                               aspis_coredigestDigest32Inst reserved context
                               hash aspis_core.r0.merkle.C1_TAG
-                          let cf5 ←
-                            core.result.Result.Insts.CoreOpsTry.branch r10
-                          match cf5 with
-                          | core.ops.control_flow.ControlFlow.Continue val5 =>
-                            let r11 ←
+                          let cf4 ←
+                            core.result.Result.Insts.CoreOpsTry.branch r8
+                          match cf4 with
+                          | core.ops.control_flow.ControlFlow.Continue val4 =>
+                            let r9 ←
                               prover.derive_private_salts
                                 aspis_coredigestDigest32Inst reserved context
                                 hash aspis_core.r0.merkle.C2_TAG
-                            let cf6 ←
-                              core.result.Result.Insts.CoreOpsTry.branch r11
-                            match cf6 with
-                            | core.ops.control_flow.ControlFlow.Continue val6
+                            let cf5 ←
+                              core.result.Result.Insts.CoreOpsTry.branch r9
+                            match cf5 with
+                            | core.ops.control_flow.ControlFlow.Continue val5
                               =>
-                              let r12 ← host_commitment.EncodingDomain.new
-                              let r13 ←
+                              let r10 ← host_commitment.EncodingDomain.new
+                              let r11 ←
                                 core.result.Result.map_err
                                   (prover.prove_masked_with_attempt.closure_5.Insts.CoreOpsFunctionFnOnceTupleErrorError
                                   aspis_coredigestDigest32Inst AttemptCheckInst
                                   aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst)
-                                  r12 ()
-                              let cf7 ←
-                                core.result.Result.Insts.CoreOpsTry.branch r13
-                              match cf7 with
-                              | core.ops.control_flow.ControlFlow.Continue val7
+                                  r10 ()
+                              let cf6 ←
+                                core.result.Result.Insts.CoreOpsTry.branch r11
+                              match cf6 with
+                              | core.ops.control_flow.ControlFlow.Continue val6
                                 =>
                                 let a :=
                                   Array.repeat 1024#usize
@@ -67420,35 +67441,35 @@ def prover.prove_masked_with_attempt
                                     1024#usize
                                     aspis_core.field.wide_exact.WideExact.Insts.CoreCloneClone)
                                     a 29#usize
-                                let (r14, backend) ←
+                                let (r12, backend) ←
                                   host_semantic.build_with_material
                                     aspis_coredigestDigest32Inst
                                     (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments
                                     aspis_coredigestDigest32Inst) «public»
-                                    compiled noised_c11 val1.mask_only_c1 val4
-                                    g h1_padding
+                                    compiled noised_c11 val1.mask_only_c1 d g
+                                    h1_padding
                                     {
                                       hash,
                                       variant,
-                                      domain := val7,
+                                      domain := val6,
                                       messages := v,
                                       c1 := none,
                                       c2 := none,
-                                      c1_salts := (some val5),
-                                      c2_salts := (some val6)
+                                      c1_salts := (some val4),
+                                      c2_salts := (some val5)
                                     } hash variant
-                                let r15 ←
+                                let r13 ←
                                   core.result.Result.map_err
                                     P.Insts.CoreOpsFunctionFnOnceTupleErrorError
-                                    r14 (prover.semantic_error)
-                                let cf8 ←
+                                    r12 (prover.semantic_error)
+                                let cf7 ←
                                   core.result.Result.Insts.CoreOpsTry.branch
-                                    r15
-                                match cf8 with
+                                    r13
+                                match cf7 with
                                 | core.ops.control_flow.ControlFlow.Continue
-                                  val8 =>
+                                  val7 =>
                                   let v1 ←
-                                    Array.index_usize val8.columns 26#usize
+                                    Array.index_usize val7.columns 26#usize
                                   let s5 := alloc.vec.Vec.deref v1
                                   let o ←
                                     aspis_statement.state_only_semantic.state_only_copy_helper_sum
@@ -67457,20 +67478,20 @@ def prover.prove_masked_with_attempt
                                     prover.is_some_zero o
                                   if h1_total_balanced
                                   then
-                                    let (r16, check1) ←
+                                    let (r14, check1) ←
                                       prover.prove_from_semantics
                                         aspis_coredigestDigest32Inst
                                         AttemptCheckInst «public» variant
-                                        hash backend val8 (reserved, context)
+                                        hash backend val7 (reserved, context)
                                         check
-                                    let cf9 ←
+                                    let cf8 ←
                                       core.result.Result.Insts.CoreOpsTry.branch
-                                        r16
-                                    match cf9 with
+                                        r14
+                                    match cf8 with
                                     |
                                       core.ops.control_flow.ControlFlow.Continue
-                                      val9 =>
-                                      ok (core.result.Result.Ok (val9,
+                                      val8 =>
+                                      ok (core.result.Result.Ok (val8,
                                         {
                                           c1_columns_inactive_balanced,
                                           mask_only_columns_inactive_balanced,
@@ -67481,51 +67502,51 @@ def prover.prove_masked_with_attempt
                                         }), nonce_store1, check1)
                                     | core.ops.control_flow.ControlFlow.Break
                                       residual =>
-                                      let r17 ←
+                                      let r15 ←
                                         core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
                                           ((alloc.vec.Vec Std.U8) ×
                                           prover.MaskedFixtureAudit)
                                           (core.convert.FromSame
                                           verifier.Error) residual
-                                      ok (r17, nonce_store1, check1)
+                                      ok (r15, nonce_store1, check1)
                                   else
                                     ok (core.result.Result.Err
                                       verifier.Error.Semantic, nonce_store1,
                                       check)
                                 | core.ops.control_flow.ControlFlow.Break
                                   residual =>
-                                  let r16 ←
+                                  let r14 ←
                                     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
                                       ((alloc.vec.Vec Std.U8) ×
                                       prover.MaskedFixtureAudit)
                                       (core.convert.FromSame verifier.Error)
                                       residual
-                                  ok (r16, nonce_store1, check)
+                                  ok (r14, nonce_store1, check)
                               | core.ops.control_flow.ControlFlow.Break
                                 residual =>
-                                let r14 ←
+                                let r12 ←
                                   core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
                                     ((alloc.vec.Vec Std.U8) ×
                                     prover.MaskedFixtureAudit)
                                     (core.convert.FromSame verifier.Error)
                                     residual
-                                ok (r14, nonce_store1, check)
+                                ok (r12, nonce_store1, check)
                             | core.ops.control_flow.ControlFlow.Break residual
                               =>
-                              let r12 ←
+                              let r10 ←
                                 core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
                                   ((alloc.vec.Vec Std.U8) ×
                                   prover.MaskedFixtureAudit)
                                   (core.convert.FromSame verifier.Error)
                                   residual
-                              ok (r12, nonce_store1, check)
+                              ok (r10, nonce_store1, check)
                           | core.ops.control_flow.ControlFlow.Break residual =>
-                            let r11 ←
+                            let r9 ←
                               core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
                                 ((alloc.vec.Vec Std.U8) ×
                                 prover.MaskedFixtureAudit)
                                 (core.convert.FromSame verifier.Error) residual
-                            ok (r11, nonce_store1, check)
+                            ok (r9, nonce_store1, check)
                         else
                           ok (core.result.Result.Err verifier.Error.Semantic,
                             nonce_store1, check)
@@ -67535,12 +67556,6 @@ def prover.prove_masked_with_attempt
                     else
                       ok (core.result.Result.Err verifier.Error.Semantic,
                         nonce_store1, check)
-          | core.ops.control_flow.ControlFlow.Break residual =>
-            let r10 ←
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                ((alloc.vec.Vec Std.U8) × prover.MaskedFixtureAudit)
-                (core.convert.FromSame verifier.Error) residual
-            ok (r10, nonce_store1, check)
         | core.ops.control_flow.ControlFlow.Break residual =>
           let r8 ←
             core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
@@ -67666,7 +67681,7 @@ def prover.prove_masked_attempt_timed_with_digest
     ok (r2, nonce_store, check)
 
 /-- [aspis_r1_cost_probe::prover::retry_attempt]:
-    Source: 'src/prover.rs', lines 964:0-983:1 -/
+    Source: 'src/prover.rs', lines 967:0-986:1 -/
 def prover.retry_attempt
   {H : Type _} {P : Type _} {S : Type _} {C : Type _}
   (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -67752,7 +67767,7 @@ def prover.retry_attempt
 partial_fixpoint
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_retrying_from_timed_with_digest]:
-    Source: 'src/prover.rs', lines 931:0-942:1
+    Source: 'src/prover.rs', lines 934:0-945:1
     Visibility: public -/
 def prover.prove_masked_retrying_from_timed_with_digest
   {H : Type _} {P : Type _} {S : Type _} {C : Type _}
@@ -67785,7 +67800,7 @@ def prover.prove_masked_retrying_from_timed_with_digest
       «public» compiled variant hash nonce_store provider 0#usize check
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_core::digest::Digest32 for aspis_r1_cost_probe::prover::HostSha256}::digest]:
-    Source: 'src/prover.rs', lines 846:4-846:80
+    Source: 'src/prover.rs', lines 849:4-849:80
     Visibility: public -/
 def prover.HostSha256.Insts.Aspis_coreDigestDigest32.digest
   (self : prover.HostSha256) (parts : Slice (Slice Std.U8)) :
@@ -67794,14 +67809,14 @@ def prover.HostSha256.Insts.Aspis_coreDigestDigest32.digest
   aspis_prover.host_hashv parts
 
 /-- [aspis_r1_cost_probe::prover::{impl core::clone::Clone for aspis_r1_cost_probe::prover::HostSha256}::clone]:
-    Source: 'src/prover.rs', lines 842:9-842:14
+    Source: 'src/prover.rs', lines 845:9-845:14
     Visibility: public -/
 def prover.HostSha256.Insts.CoreCloneClone.clone
   (self : prover.HostSha256) : Result prover.HostSha256 := do
   ok self
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl core::clone::Clone for aspis_r1_cost_probe::prover::HostSha256}]
-    Source: 'src/prover.rs', lines 842:9-842:14 -/
+    Source: 'src/prover.rs', lines 845:9-845:14 -/
 @[reducible]
 def prover.HostSha256.Insts.CoreCloneClone : core.clone.Clone prover.HostSha256
   := {
@@ -67809,7 +67824,7 @@ def prover.HostSha256.Insts.CoreCloneClone : core.clone.Clone prover.HostSha256
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl core::marker::Copy for aspis_r1_cost_probe::prover::HostSha256}]
-    Source: 'src/prover.rs', lines 842:15-842:19 -/
+    Source: 'src/prover.rs', lines 845:15-845:19 -/
 @[reducible]
 def prover.HostSha256.Insts.CoreMarkerCopy : core.marker.Copy prover.HostSha256
   := {
@@ -67817,7 +67832,7 @@ def prover.HostSha256.Insts.CoreMarkerCopy : core.marker.Copy prover.HostSha256
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl aspis_core::digest::Digest32 for aspis_r1_cost_probe::prover::HostSha256}]
-    Source: 'src/prover.rs', lines 844:0-847:1 -/
+    Source: 'src/prover.rs', lines 847:0-850:1 -/
 @[reducible]
 impl_def prover.HostSha256.Insts.Aspis_coreDigestDigest32 :
   aspis_core.digest.Digest32 prover.HostSha256 := {
@@ -67828,7 +67843,7 @@ impl_def prover.HostSha256.Insts.Aspis_coreDigestDigest32 :
 }
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptCheck for aspis_r1_cost_probe::prover::CoreCheck}::accepted]:
-    Source: 'src/prover.rs', lines 768:4-768:101
+    Source: 'src/prover.rs', lines 771:4-771:101
     Visibility: public -/
 def prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted
   (self : prover.CoreCheck)
@@ -67839,7 +67854,7 @@ def prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted
   ok (b, self)
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptCheck for aspis_r1_cost_probe::prover::CoreCheck}]
-    Source: 'src/prover.rs', lines 767:0-769:1 -/
+    Source: 'src/prover.rs', lines 770:0-772:1 -/
 @[reducible]
 def prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck :
   prover.AttemptCheck prover.CoreCheck := {
@@ -68026,7 +68041,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptCheck for aspis_r1_cost_probe::prover::NonDegenerateCheck}::accepted]:
-    Source: 'src/prover.rs', lines 777:4-779:5
+    Source: 'src/prover.rs', lines 780:4-782:5
     Visibility: public -/
 def
   prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted
@@ -68050,7 +68065,7 @@ def
   else ok (false, self)
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptCheck for aspis_r1_cost_probe::prover::NonDegenerateCheck}]
-    Source: 'src/prover.rs', lines 776:0-780:1 -/
+    Source: 'src/prover.rs', lines 779:0-783:1 -/
 @[reducible]
 def prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck :
   prover.AttemptCheck prover.NonDegenerateCheck := {
@@ -78174,7 +78189,7 @@ def cemit2_extraction_roots.withdrawal
     «public» witness context snapshot
 
 /-- [aspis_r1_cost_probe::prover::r1p_verdict_core]:
-    Source: 'src/prover.rs', lines 788:0-790:1
+    Source: 'src/prover.rs', lines 791:0-793:1
     Visibility: public -/
 def prover.r1p_verdict_core
   (challenges : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges) :
@@ -78183,7 +78198,7 @@ def prover.r1p_verdict_core
   aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.p_r1_core challenges
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::prover::OsAttemptSecrets<E>}::attempt_secrets::{impl core::ops::function::FnOnce<(aspis_prover::state_only_entropy::StateOnlyAttemptEntropyError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::prover::OsAttemptSecrets<E>}::attempt_secrets::{closure}<E>}::call_once]:
-    Source: 'src/prover.rs', lines 872:82-872:99 -/
+    Source: 'src/prover.rs', lines 875:82-875:99 -/
 def
   prover.AttemptSecretsProviderOsAttemptSecrets.attempt_secrets.closure.Insts.CoreOpsFunctionFnOnceTupleStateOnlyAttemptEntropyErrorError.call_once
   {E : Type _} (aspis_proverstate_only_entropyEntropySourceInst :
@@ -78196,7 +78211,7 @@ def
   ok verifier.Error.Entropy
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::prover::OsAttemptSecrets<E>}::attempt_secrets::{impl core::ops::function::FnOnce<(aspis_prover::state_only_entropy::StateOnlyAttemptEntropyError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::prover::OsAttemptSecrets<E>}::attempt_secrets::{closure}<E>}]
-    Source: 'src/prover.rs', lines 872:82-872:99 -/
+    Source: 'src/prover.rs', lines 875:82-875:99 -/
 @[reducible]
 def
   prover.AttemptSecretsProviderOsAttemptSecrets.attempt_secrets.closure.Insts.CoreOpsFunctionFnOnceTupleStateOnlyAttemptEntropyErrorError
@@ -78211,7 +78226,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::prover::OsAttemptSecrets<E>}::attempt_secrets]:
-    Source: 'src/prover.rs', lines 871:4-873:5
+    Source: 'src/prover.rs', lines 874:4-876:5
     Visibility: public -/
 def
   prover.OsAttemptSecrets.Insts.Aspis_r1_cost_probeProverAttemptSecretsProvider.attempt_secrets

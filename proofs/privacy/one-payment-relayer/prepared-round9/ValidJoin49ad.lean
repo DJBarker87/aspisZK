@@ -10,8 +10,8 @@ open PTOP.SpecAttempt (Public)
 set_option maxHeartbeats 700000
 set_option maxRecDepth 4096
 attribute [local irreducible] encodeColumns42 R0P.copyLinks actualTerminalPolynomial
-theorem trace_constraints_arbitrary49 (std : I2.StdRangeInclusiveContains)
-    (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+theorem trace_constraints_arbitrary49
+
     (platform : I1.PlatformWord64) (payment : Payment32) (compiled : I1.Compilation)
     (hcompile : CompileReturn32 payment compiled) (sp : DigestPublic)
     (added_public44 : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic (publicOf32 payment compiled) = ok sp)
@@ -34,7 +34,7 @@ theorem trace_constraints_arbitrary49 (std : I2.StdRangeInclusiveContains)
       (pointLowPolynomial point) (highRangePolynomial (pointHighPolynomial point) 0 57) j).eval x = 0) := by
   constructor
   · intro j
-    exact sem_zero31 std mapRow optU32 andT andW platform (publicOf32 payment compiled) compiled
+    exact sem_zero31 platform (publicOf32 payment compiled) compiled
       (spendinput32 payment compiled hcompile) sp added_public44 columns
       added_columns_agree_value44 added_columns_agree_copy44 point _ _ _ x r hr hp
       (fun i hi => selected_opening_claim26 columns _ 0 (by omega) i hi)
@@ -54,8 +54,8 @@ attribute [local irreducible] PTOP.ConcreteSources2Pivot.bSource2
 public binding, length-ten shift, original genuine columns and original
 bank agreement; compile-bound theorems supply the last two. -/
 theorem masked_comp_zero49 {E : Type} [Field E]
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
-    (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (trailing : StdU16TrailingZerosAdopted16Nov)
+
+ (trailing : StdU16TrailingZerosAdopted16Nov)
     (platform : I1.PlatformWord64) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
     (base : Subfield QM31Exact) (shape : PTOP.TraceReadsP.TerminalShape pivot pub)
@@ -78,7 +78,7 @@ theorem masked_comp_zero49 {E : Type} [Field E]
     added_agree_value49 added_agree_copy49 bmask
   have hpar := public_copy_parameters49 payment compiled sp added_public49
   intro r hr point x hp
-  have ht := trace_constraints_arbitrary49 std mapRow optU32 andT andW platform payment compiled hcompile sp
+  have ht := trace_constraints_arbitrary49 platform payment compiled hcompile sp
     added_public49 columns hag.1 hag.2
     (masked_trace_partial49 pivot pub base shape.toSelectedShape.toPublicShape T compiled added_agree_partial49 bmask) point x r hr hp
   unfold completeCompositionPolynomial assembledCompositionPolynomial

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aspis PQ Address — Phone Test Kit (TEST DATA ONLY)</title>
+  <style>
+    :root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --warn:#f85149; --ok:#3fb950; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:20px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    .wrap { max-width:960px; margin:0 auto; }
+    .banner { background:#3b1219; border:2px solid var(--warn); border-radius:10px; padding:14px 18px; margin-bottom:20px; }
+    .banner strong { color:#ff7b72; font-size:1.05rem; }
+    h1 { margin:0 0 6px; font-size:1.6rem; }
+    h2 { margin:6px 0 4px; font-size:1.2rem; }
+    .sub { color:var(--muted); margin:0 0 18px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:20px; }
+    .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .badge-test { display:inline-block; background:#3b1219; color:#ff7b72; border:1px solid #f85149; border-radius:999px; padding:2px 10px; font-size:0.75rem; font-weight:700; letter-spacing:0.04em; }
+    .meta { margin:4px 0 0; color:var(--muted); font-size:0.86rem; }
+    .fp-box { background:#0d1117; border:1px solid var(--accent); border-radius:10px; padding:8px 14px; text-align:center; min-width:150px; }
+    .fp-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .fp-val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1.35rem; font-weight:800; color:var(--accent); letter-spacing:0.06em; }
+    .card-body { display:grid; grid-template-columns:320px 1fr; gap:18px; align-items:start; }
+    @media (max-width:780px) { .card-body { grid-template-columns:1fr; } }
+    .qr-wrap { background:#ffffff; border-radius:10px; padding:12px; text-align:center; }
+    .qr-wrap img { display:block; margin:0 auto; max-width:100%; height:auto; image-rendering:pixelated; }
+    .qr-caption { color:#24292f; font-size:0.78rem; margin-top:8px; font-weight:600; }
+    label { display:block; font-size:0.86rem; color:var(--muted); margin-bottom:6px; }
+    textarea { width:100%; background:#0d1117; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.78rem; word-break:break-all; resize:vertical; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    button { cursor:pointer; border-radius:8px; padding:9px 13px; font-size:0.86rem; font-weight:600; border:1px solid var(--border); }
+    .btn-primary { background:#1f6feb; color:#fff; border-color:#388bfd; }
+    .btn-primary:hover { background:#388bfd; }
+    .btn-secondary { background:#21262d; color:var(--text); }
+    .btn-secondary:hover { background:#30363d; }
+    .verify-out { margin-top:10px; padding:12px; border-radius:8px; border:1px solid var(--border); background:#0d1117; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.86rem; }
+    .ok { border-color:var(--ok); color:#7ee787; }
+    .bad { border-color:var(--warn); color:#ff7b72; }
+    ul.check { list-style:none; padding:0; margin:10px 0 0; }
+    ul.check li { padding:6px 0; border-bottom:1px solid #21262d; }
+    ul.check input { margin-right:8px; transform:scale(1.15); }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <strong>TEST DATA ONLY — NEVER SEND REAL FUNDS.</strong><br />
+      All three addresses below are generated from fixed public test keys (<code>0xa1×64</code>, <code>0xb2×64</code>, <code>0xc3×64</code>) solely to test QR scanning and mobile copy-paste before freezing the Aspis v2 PQ address format.
+    </div>
+
+    <h1>Aspis v2 Post-Quantum Address — Phone Test Kit</h1>
+    <p class="sub">Format: <code>aspis1</code> + 5-bit Bech32-alphabet Base32 of <code>version(1B) || owner_key(32B) || xwing_pk(1,216B) || sha256_checksum(4B)</code> = <strong>2,011 ASCII alphanumeric characters</strong> (zero punctuation). QR: uppercase <code>ASPIS1…</code> in strict ISO/IEC 18004 Alphanumeric Mode (Version 27-L, 125×125).</p>
+
+    
+    <section class="card" id="test-1-alice">
+      <div class="card-head">
+        <div>
+          <span class="badge-test">TEST KEY 1 — NOT FOR REAL FUNDS</span>
+          <h2>Test Key 1 (Alice — TEST DATA ONLY)</h2>
+          <p class="meta">Seed: <code>a1x64</code> · Account: <code>0</code> · Length: <strong>2011 chars</strong> · QR: <strong>v27-L Alphanumeric (125×125)</strong></p>
+        </div>
+        <div class="fp-box">
+          <div class="fp-label">Fingerprint</div>
+          <div class="fp-val">QR8C-46ZE</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="qr-wrap">
+          <img src="test-1-alice-qr.png" alt="QR code for Test Key 1 (Alice — TEST DATA ONLY) (uppercase alphanumeric v27-L)" width="300" height="300" />
+          <div class="qr-caption">Scan with iPhone Camera or Solflare · <code>ASPIS1…</code> (2011 chars)</div>
+        </div>
+        <div class="text-wrap">
+          <label for="addr-1">Canonical text address (<code>test-1-alice.txt</code>):</label>
+          <textarea id="addr-1" readonly rows="6" spellcheck="false">aspis1q2362z35zfltqcds3cx8yh0hgcdnqxwg80enahndzndkqlvcnuasv6eq3y6r5ccnxsha0uvx0x6pwnrtnhy5kstvg3qml4ywnk25hdphe0u3vk34je3tzqdphu3nzxpnqlwdsf94cz6tvpyvpyeqa3csd486s8f5l3m8k6y97c4srr88cj6xr8tjg478j0xvpm52yglsfvps5khsng0gs4vq83j5pr0mrycggjulwgk9mgyymmncy2phwa39wuzh56crw9e5sesfrrl6xkqqt8z34qw2zspf0aqy5p8fdx34sghpgq7j4eckymn5sqgy5wx4jceyg9ws4tqqrqjvednugdszkdh0c60435aj9dmt0aqqj5hckdd47sw4pq4x54uzfam8hhf5dpjahrq63xdxmgv58th4gllnqpcwqr9yuqy0xpzvg7hmrlfgexhgxymxcwff67p8t2g5h7yurzkw4qta87rs9dkxkserd7uex02fcs59l4e5h4gy2tvcflkrkq89d9fsnw46vywpc7pqw50xp2n9rj5quep343d4dhhr3d2sqxpgddzw6fyg4t9c5j6v92xzxkz54trvu5qcnv7ycsdtr2dqvrla2suyg9pms762rjxzkrmhqrtf6syaaujkvjnctvw458zqn5pr3p7hkps9vrzjj85sf97aewl2xupkw35damazzarrwgs63237rqkr7e98aa4f30sexdnafn866z4chz90vg64pwhyj7t3vghs3wfrt6dwgsmcm0dt4gg6dfcenvtfs6gyt9sgtdhckdzqrtp99nzzxkjvmygjpgwnk86ed9cm5eqety5fgegh3uwvzu9me08fp3jh76jqnjsh6t72chfu0pmh7f8v369hsvz495utzmjlsc8p4999zzfmmyfcykmt9kag9dya7q3trcp6r7nvf3ahkwuykhvlhv98lszf85fg7wntnwesvc4v5f8vkuc4vap5v82fjvr42cfq03adrupeqjsqe5s9cn7ukrguf397dsnnd9rrxsm2sd08vmwdcahludcedj3qjys9nx58qnplan90j4jx5395j4e4wve35s6qrf72qkx9kpaupdd62r6akhfu6eamr7j8j2cr279pp95gx2kgzk93vyjlf2ynqt28znxzdyv8drp04qe4snj2z64ent5qrnnrwy4ahwtz9k4xkwzkz7sp4gxg7fxklvxtjgef65rmgzp9k4uf8g33zxjpjrez2z62ht2uqhyt3qt3p7w2qy6t74wckq85qc4cwamvaufhgky3mdp3nz9ws3snqu5y2cusqag58nvus8qw49gprdmgqwc8g2q52s0qh7zqxjlql3j4tzueuymmtdn2kyfcdg0segfffednv4tjky052dpv5g828dv0agaf9cjkfz6c3cxhw27lgtrxwac70q2yfvj5sz2cnsc0vlzlmj232xrshkt5rt7dz9rhqslx3ut5rjc9cyvucc9ms78jxuh4u3nayrux8jszv4mkccc0m975tpcetyay2nrkd3fqkchuve2rfdz20lg5cz6pezmw9jqjmym9ump74nmfjkes0wlzjgslj3wf5yu7x9r4ydqsrsg9384c5qc89uycf6fzt90jtdqr4jypw3yynf2esuyg5k245qhczjttvmxp8kfavzeqvfwj25y7ftge656cqsc7hqttknhfxeekfwm875c74jzmn3j9kugck327yfnvjaedvcf9ekezs4d38l2gnrk87a90rce56mdfpclyprmxqvqthxk0w7wvn23ph6hzcjg3gv85ywf4zyev759nl8qhcp6ye9y5xjhteewtkapcpfjsh6z5t2qmldjk09qqettkkwvecp4dcnur33ad247qrjwrpwcgvj9r2ule2a6pk3jzqxfj4alj5jhgraeuctustt0rvrrwgwp3jak3vxtgm89x0nm0cxh5j7zquf4ppjp67vt2830y30zqv2jzntjsq</textarea>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="copyText('addr-1', this, 'Copied address')">Copy address (aspis1…)</button>
+            <button type="button" class="btn-secondary" onclick="copyRaw("ASPIS1Q2362Z35ZFLTQCDS3CX8YH0HGCDNQXWG80ENAHNDZNDKQLVCNUASV6EQ3Y6R5CCNXSHA0UVX0X6PWNRTNHY5KSTVG3QML4YWNK25HDPHE0U3VK34JE3TZQDPHU3NZXPNQLWDSF94CZ6TVPYVPYEQA3CSD486S8F5L3M8K6Y97C4SRR88CJ6XR8TJG478J0XVPM52YGLSFVPS5KHSNG0GS4VQ83J5PR0MRYCGGJULWGK9MGYYMMNCY2PHWA39WUZH56CRW9E5SESFRRL6XKQQT8Z34QW2ZSPF0AQY5P8FDX34SGHPGQ7J4ECKYMN5SQGY5WX4JCEYG9WS4TQQRQJVEDNUGDSZKDH0C60435AJ9DMT0AQQJ5HCKDD47SW4PQ4X54UZFAM8HHF5DPJAHRQ63XDXMGV58TH4GLLNQPCWQR9YUQY0XPZVG7HMRLFGEXHGXYMXCWFF67P8T2G5H7YURZKW4QTA87RS9DKXKSERD7UEX02FCS59L4E5H4GY2TVCFLKRKQ89D9FSNW46VYWPC7PQW50XP2N9RJ5QUEP343D4DHHR3D2SQXPGDDZW6FYG4T9C5J6V92XZXKZ54TRVU5QCNV7YCSDTR2DQVRLA2SUYG9PMS762RJXZKRMHQRTF6SYAAUJKVJNCTVW458ZQN5PR3P7HKPS9VRZJJ85SF97AEWL2XUPKW35DAMAZZARRWGS63237RQKR7E98AA4F30SEXDNAFN866Z4CHZ90VG64PWHYJ7T3VGHS3WFRT6DWGSMCM0DT4GG6DFCENVTFS6GYT9SGTDHCKDZQRTP99NZZXKJVMYGJPGWNK86ED9CM5EQETY5FGEGH3UWVZU9ME08FP3JH76JQNJSH6T72CHFU0PMH7F8V369HSVZ495UTZMJLSC8P4999ZZFMMYFCYKMT9KAG9DYA7Q3TRCP6R7NVF3AHKWUYKHVLHV98LSZF85FG7WNTNWESVC4V5F8VKUC4VAP5V82FJVR42CFQ03ADRUPEQJSQE5S9CN7UKRGUF397DSNND9RRXSM2SD08VMWDCAHLUDCEDJ3QJYS9NX58QNPLAN90J4JX5395J4E4WVE35S6QRF72QKX9KPAUPDD62R6AKHFU6EAMR7J8J2CR279PP95GX2KGZK93VYJLF2YNQT28ZNXZDYV8DRP04QE4SNJ2Z64ENT5QRNNRWY4AHWTZ9K4XKWZKZ7SP4GXG7FXKLVXTJGEF65RMGZP9K4UF8G33ZXJPJREZ2Z62HT2UQHYT3QT3P7W2QY6T74WCKQ85QC4CWAMVAUFHGKY3MDP3NZ9WS3SNQU5Y2CUSQAG58NVUS8QW49GPRDMGQWC8G2Q52S0QH7ZQXJLQL3J4TZUEUYMMTDN2KYFCDG0SEGFFFEDNV4TJKY052DPV5G828DV0AGAF9CJKFZ6C3CXHW27LGTRXWAC70Q2YFVJ5SZ2CNSC0VLZLMJ232XRSHKT5RT7DZ9RHQSLX3UT5RJC9CYVUCC9MS78JXUH4U3NAYRUX8JSZV4MKCCC0M975TPCETYAY2NRKD3FQKCHUVE2RFDZ20LG5CZ6PEZMW9JQJMYM9UMP74NMFJKES0WLZJGSLJ3WF5YU7X9R4YDQSRSG9384C5QC89UYCF6FZT90JTDQR4JYPW3YYNF2ESUYG5K245QHCZJTTVMXP8KFAVZEQVFWJ25Y7FTGE656CQSC7HQTTKNHFXEEKFWM875C74JZMN3J9KUGCK327YFNVJAEDVCF9EKEZS4D38L2GNRK87A90RCE56MDFPCLYPRMXQVQTHXK0W7WVN23PH6HZCJG3GV85YWF4ZYEV759NL8QHCP6YE9Y5XJHTEEWTKAPCPFJSH6Z5T2QMLDJK09QQETTKKWVECP4DCNUR33AD247QRJWRPWCGVJ9R2ULE2A6PK3JZQXFJ4ALJ5JHGRAEUCTUSTT0RVRRWGWP3JAK3VXTGM89X0NM0CXH5J7ZQUF4PPJP67VT2830Y30ZQV2JZNTJSQ", this, 'Copied QR uppercase')">Copy QR uppercase (ASPIS1…)</button>
+            <button type="button" class="btn-secondary" onclick="copyRaw("QR8C-46ZE", this, 'Copied fingerprint')">Copy fingerprint (QR8C-46ZE)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="test-2-bob">
+      <div class="card-head">
+        <div>
+          <span class="badge-test">TEST KEY 2 — NOT FOR REAL FUNDS</span>
+          <h2>Test Key 2 (Bob — TEST DATA ONLY)</h2>
+          <p class="meta">Seed: <code>b2x64</code> · Account: <code>0</code> · Length: <strong>2011 chars</strong> · QR: <strong>v27-L Alphanumeric (125×125)</strong></p>
+        </div>
+        <div class="fp-box">
+          <div class="fp-label">Fingerprint</div>
+          <div class="fp-val">PRUH-QQ9U</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="qr-wrap">
+          <img src="test-2-bob-qr.png" alt="QR code for Test Key 2 (Bob — TEST DATA ONLY) (uppercase alphanumeric v27-L)" width="300" height="300" />
+          <div class="qr-caption">Scan with iPhone Camera or Solflare · <code>ASPIS1…</code> (2011 chars)</div>
+        </div>
+        <div class="text-wrap">
+          <label for="addr-2">Canonical text address (<code>test-2-bob.txt</code>):</label>
+          <textarea id="addr-2" readonly rows="6" spellcheck="false">aspis1qg2kxpftmxhp54u2rcfnngvsfq6a6rvcr67ntd3w0hsu6zcy9mu3xtc63602gnm5hqveska4vpem52tkn527wruj7zyf5sqtt7dqnagj0755c85zkcm90zdkewyc4l4xzaagjm0p7ynh2d4699at6n2cppjk5ljkxd56m6z2kn325khq220nss8nat9mezdl3mv62t5vdslgg8lsazdsswrfmg5s5xnn9k7c5lcet2evdvvrxzu5zss2rghkxa2dhg2z4fg620mfc2v9xj0g9jkpj095he5xzyfgjxmn5xl74f5f2fqhuj4wpnmve08eqvv6n36sf9agz4zvrfu6dx3t2053je3szvplcpff52gcwgg9qgp2vl9njytpzyrqgafv5ca3ylu3ja8u6kaez7sy07s6cpgmv0rlct3ur8x63p42cy5kdlgp0k5qtnlmmjmhf9r7k8ye28f6zzkr40a53vt5dfy3wd4tvk9n833ryzdqtscwe7pfepfq60qu3xq2rnx38tys76seqzurkh3sr9275d3425pse4q0scxyjcmj3545qvy3mzg8w25snyn5dcvfssewzwepzxgaps3psq6pf7vgkrvrgd4ctvy2czkfwq2vh7ypd8r80ffugye5pq6uy5ahxl02guwgedl85vqltzz23yuypyg5w9975m3sv4f0wkkqm5jvevumgyzgwzwfuhy9y4nktza5lq59p084c0wyaxcj9kzrmrrnvtlkwjm5sz09t2zvgnpkx9uzfkq6v2kz03ghpjw6a6salvdc075zfrk4r0rrtxdv5dmw4xg4dgnhd8mczu0xndh8d59n0kt8ephs9g7cf9yd5xmkvzar2ev4ty6u309jzruwycklynpdg3pejk5vc686z9z3pve9jay430ruu9t9xepyku02xew03kqnmdn3uupqyykvs5hdu2rtgatsf4n3sjpghmftx4k2xpme0c9jl8ugfymrs60defhg2m9f43397g33pq08er4usvu3wnqdl5yqjaprcz3fjvhqfg3h2dk2svpeck2nzm7p0qk8qkftj2j7mq2f7pexjqhqv2fjy5zh9f3srcntvwe3472tczf9w8jhk726xan6mz4sjx9j99svjf6yn8xu4t9xj2z8t85853yycfsa4zzqgencmv55nw8qr0jqxvvp8pfl7d7zlldczwt29e9crwhqz7jqfup0t0fnxjagejldx28ekaplkvrqjz4gj2eh04xz5e3avyh2c94erptgs3zzywfj38s4xsjtw6mugnr9xpj9cva8y230tv4g54dezkjp00xxk8cye2g2wxupx6n9yr49a20s5luzxqn923hj62xrqf2pm76ujdq2c3smjallcpcdmxjjc00mh970jfs00s77w4kylydjlspqptd3jdrr74mv6ssva8pvdfrvyt48yy7akk5eyur0naq4jcr2gca2xfvgtpd3kc9q0rd46ccv8ujevry7zjuqx6s7kmj9es6u5f5k8y33lwc5cdfjkvyjy3anee7hfnsx0qwls3gkf6c4htp8d3rgn397aj983wfndspyw20ngj8l2c67gkhuj29ys0kq7agv8ddqv7e9ghprf5exlmxydfujdjua5rjxvmrhyaj7aluxtwpndn3wdx7yuepy2d4s7u9fkk94tl6q0wy85zx6trywttf50txxpvnc4p3vax3xsp5u336vp3gkrjy74xcm0gu2332s4vve79jxeqnuhzrf2whcruthwws34fhsty0hesd0welxdq3zhs9mmjvv09p32t9lvcvpryv4z5d279lg5l9qvgkgqfum04n4rlcr8qmh2rrnx7law6g9e62ykty3hx8nd4xzqgvqewn9p9tmn8nh977qud4yuz33xja3y4rpppaxsc6622gyjyarttga5um9yqwwcwdfker7pxja32h5g0ehtjlpdwtmcjuxulmn8y8n7865yy36qg6j4p9dy</textarea>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="copyText('addr-2', this, 'Copied address')">Copy address (aspis1…)</button>
+            <button type="button" class="btn-secondary" onclick="copyRaw("ASPIS1QG2KXPFTMXHP54U2RCFNNGVSFQ6A6RVCR67NTD3W0HSU6ZCY9MU3XTC63602GNM5HQVESKA4VPEM52TKN527WRUJ7ZYF5SQTT7DQNAGJ0755C85ZKCM90ZDKEWYC4L4XZAAGJM0P7YNH2D4699AT6N2CPPJK5LJKXD56M6Z2KN325KHQ220NSS8NAT9MEZDL3MV62T5VDSLGG8LSAZDSSWRFMG5S5XNN9K7C5LCET2EVDVVRXZU5ZSS2RGHKXA2DHG2Z4FG620MFC2V9XJ0G9JKPJ095HE5XZYFGJXMN5XL74F5F2FQHUJ4WPNMVE08EQVV6N36SF9AGZ4ZVRFU6DX3T2053JE3SZVPLCPFF52GCWGG9QGP2VL9NJYTPZYRQGAFV5CA3YLU3JA8U6KAEZ7SY07S6CPGMV0RLCT3UR8X63P42CY5KDLGP0K5QTNLMMJMHF9R7K8YE28F6ZZKR40A53VT5DFY3WD4TVK9N833RYZDQTSCWE7PFEPFQ60QU3XQ2RNX38TYS76SEQZURKH3SR9275D3425PSE4Q0SCXYJCMJ3545QVY3MZG8W25SNYN5DCVFSSEWZWEPZXGAPS3PSQ6PF7VGKRVRGD4CTVY2CZKFWQ2VH7YPD8R80FFUGYE5PQ6UY5AHXL02GUWGEDL85VQLTZZ23YUYPYG5W9975M3SV4F0WKKQM5JVEVUMGYZGWZWFUHY9Y4NKTZA5LQ59P084C0WYAXCJ9KZRMRRNVTLKWJM5SZ09T2ZVGNPKX9UZFKQ6V2KZ03GHPJW6A6SALVDC075ZFRK4R0RRTXDV5DMW4XG4DGNHD8MCZU0XNDH8D59N0KT8EPHS9G7CF9YD5XMKVZAR2EV4TY6U309JZRUWYCKLYNPDG3PEJK5VC686Z9Z3PVE9JAY430RUU9T9XEPYKU02XEW03KQNMDN3UUPQYYKVS5HDU2RTGATSF4N3SJPGHMFTX4K2XPME0C9JL8UGFYMRS60DEFHG2M9F43397G33PQ08ER4USVU3WNQDL5YQJAPRCZ3FJVHQFG3H2DK2SVPECK2NZM7P0QK8QKFTJ2J7MQ2F7PEXJQHQV2FJY5ZH9F3SRCNTVWE3472TCZF9W8JHK726XAN6MZ4SJX9J99SVJF6YN8XU4T9XJ2Z8T85853YYCFSA4ZZQGENCMV55NW8QR0JQXVVP8PFL7D7ZLLDCZWT29E9CRWHQZ7JQFUP0T0FNXJAGEJLDX28EKAPLKVRQJZ4GJ2EH04XZ5E3AVYH2C94ERPTGS3ZZYWFJ38S4XSJTW6MUGNR9XPJ9CVA8Y230TV4G54DEZKJP00XXK8CYE2G2WXUPX6N9YR49A20S5LUZXQN923HJ62XRQF2PM76UJDQ2C3SMJALLCPCDMXJJC00MH970JFS00S77W4KYLYDJLSPQPTD3JDRR74MV6SSVA8PVDFRVYT48YY7AKK5EYUR0NAQ4JCR2GCA2XFVGTPD3KC9Q0RD46CCV8UJEVRY7ZJUQX6S7KMJ9ES6U5F5K8Y33LWC5CDFJKVYJY3ANEE7HFNSX0QWLS3GKF6C4HTP8D3RGN397AJ983WFNDSPYW20NGJ8L2C67GKHUJ29YS0KQ7AGV8DDQV7E9GHPRF5EXLMXYDFUJDJUA5RJXVMRHYAJ7ALUXTWPNDN3WDX7YUEPY2D4S7U9FKK94TL6Q0WY85ZX6TRYWTTF50TXXPVNC4P3VAX3XSP5U336VP3GKRJY74XCM0GU2332S4VVE79JXEQNUHZRF2WHCRUTHWWS34FHSTY0HESD0WELXDQ3ZHS9MMJVV09P32T9LVCVPRYV4Z5D279LG5L9QVGKGQFUM04N4RLCR8QMH2RRNX7LAW6G9E62YKTY3HX8ND4XZQGVQEWN9P9TMN8NH977QUD4YUZ33XJA3Y4RPPPAXSC6622GYJYARTTGA5UM9YQWWCWDFKER7PXJA32H5G0EHTJLPDWTMCJUXULMN8Y8N7865YY36QG6J4P9DY", this, 'Copied QR uppercase')">Copy QR uppercase (ASPIS1…)</button>
+            <button type="button" class="btn-secondary" onclick="copyRaw("PRUH-QQ9U", this, 'Copied fingerprint')">Copy fingerprint (PRUH-QQ9U)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="test-3-carol">
+      <div class="card-head">
+        <div>
+          <span class="badge-test">TEST KEY 3 — NOT FOR REAL FUNDS</span>
+          <h2>Test Key 3 (Carol — TEST DATA ONLY)</h2>
+          <p class="meta">Seed: <code>c3x64</code> · Account: <code>1</code> · Length: <strong>2011 chars</strong> · QR: <strong>v27-L Alphanumeric (125×125)</strong></p>
+        </div>
+        <div class="fp-box">
+          <div class="fp-label">Fingerprint</div>
+          <div class="fp-val">WYVM-Z352</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="qr-wrap">
+          <img src="test-3-carol-qr.png" alt="QR code for Test Key 3 (Carol — TEST DATA ONLY) (uppercase alphanumeric v27-L)" width="300" height="300" />
+          <div class="qr-caption">Scan with iPhone Camera or Solflare · <code>ASPIS1…</code> (2011 chars)</div>
+        </div>
+        <div class="text-wrap">
+          <label for="addr-3">Canonical text address (<code>test-3-carol.txt</code>):</label>
+          <textarea id="addr-3" readonly rows="6" spellcheck="false">aspis1qgq7dtsx3he8z9fuc848md4enanaudlmpcvmhzm8ha25yagcajkn6ep2cjmg3056aysyfqkd52g43lxxx397x36wpjzmm74pf9j80j4z0hgkzyqjx6y32d66h2rmqt545t35h26aszkfwcxxxp28wuvu3ljw932qtgkv0yfek2ujtn3qtu7rdwkdafnx2wew2v3fl8j9ta339qtf5ftrmlpsdpgxwtxf3tw7wm3hldvqesnud3fuey8fy8p3jv666yzfw8qk5jx8axvrhnyljw7zqnplpufenw95ccqh3yradnvv4sdtk7r3mg4n6gmz2wwu2kk4t9he3xfe43wgh72hkk6st9pcjxat0q5yuwsvm0zsjf5uk9w72p0wwq9lrfm2wy4mejeew40xyfnxylzme5zmecsfxen73dg62qcj4wm0hke5ys8udzz0we4umgzxdhqsgtczhup3z7qnej7v5mxxkvy2htmn222xwd2nrpr27q5wva6xph68dnd4xxnv2zm89pvnp92mvtym8rjsr657pzj4xyl0ed2y8a93u5f3es6zkyt4azwdwy676k2ftmscw275sauh2a0387dwecp3zqnrjcrq8g9g8jkf3kangh9qvqgnhugfzzg8xglekfd7j8t8d88xxvzgctrqglze6v600rjrs9skyhlup2shr8xcfa72ep6m0guvp2fvnpvzajyrqscegtqz95ehy4vuvt0fkfhkfjq9ljr2vfrqpezttgphfvy5sammta43wucs9p509rpj5f06j7d49qvn2ry8zwzhxvhwjhzaae6sa4t4hfxmtywk8vh7zx94vuu2ltegm7mze2seethrsq7gxw4gu9uqrceup5w7vm56zd4e0de5wgq6v93yr67uxu6xefxaw9qjataun32zsdlhh27kjq3u3f6rqe2sryezhq3uv84fe085vsev5mqqtyrxrd4cxrz86qus3kv96sgg8rvfga5743446dlqqwmymnrhwwm9888r8xsnq78vdhqauvuevrz8z4atg575wj37a2k9sepnjehpryh7epv7fxd9kczppex8y0993k2tctufrw537unv6yrqyezsyh368x8qascxtu5nghp5wcpgn73hcuggzeu5z34h63mfegks8k9jy9qql5wq8ua8dm7fqwm2kkjzn0ppxa777acsjpg6tmkgxwjw8fm7sqs4ez3xqxdvt3hy8rpv3wcl988hm9r07u9xhcsycvjcyqr5hq6w622htaa9f2sudramj0cauglkhzcmwkvha7e95hgfdqayjand3vema6r92ascp9642t4a6wnuzc47fxwy82psxtjnnd86zrr79y995yq8xeuqtqwawtwe93p7mc3080muydwzprfexjpf6yy3d9aakgpn8s9uyrh90t3h93j7ye20cfsva5mqv0ytwp9njwap0ameqanj655x80xaqm6f2kw7vwsrn7mty343w8re24054wwzck97yvf8frlhhm5p30xk4g86pjecmgxgu0vtwtq0403qw9tewdr9uhere7g9vj77y2dz4wzpx2utsuguf2wg0t5u27zdvt97cz2jjcrsjz0sgc6hesufgsh3ev2s309kr20jg8nycfnm9vyrrf6z9ctr30neh2u4wj8umwtqwk55ygsrnq63808h4zlvy3ttak2spmaequwvv9fy5zj0vq7knzmuqp2jkh43y46vvamvkszsypf2ef7f2cjfhmzufqj5ff8v83dsfd9zt2djq47cckqclj7t6pn4rrpxv76m8cyzfy6glvymx9j22hsm8c8p5xwfkpwp6cqkjktwszqqkktsnl5utrcjckax07dal352tv7cj36gx9uejyf9j75pzxjstnplq0m8d6ct7g9ak3hq3zrhk694grdt0a34w5tkmjqq8np0qhkfkp3l52342zv2c5ve7f7nfv6jnk2056ug08pg4586g929g78p3cvgw</textarea>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="copyText('addr-3', this, 'Copied address')">Copy address (aspis1…)</button>
+            <button type="button" class="btn-secondary" onclick="copyRaw("ASPIS1QGQ7DTSX3HE8Z9FUC848MD4ENANAUDLMPCVMHZM8HA25YAGCAJKN6EP2CJMG3056AYSYFQKD52G43LXXX397X36WPJZMM74PF9J80J4Z0HGKZYQJX6Y32D66H2RMQT545T35H26ASZKFWCXXXP28WUVU3LJW932QTGKV0YFEK2UJTN3QTU7RDWKDAFNX2WEW2V3FL8J9TA339QTF5FTRMLPSDPGXWTXF3TW7WM3HLDVQESNUD3FUEY8FY8P3JV666YZFW8QK5JX8AXVRHNYLJW7ZQNPLPUFENW95CCQH3YRADNVV4SDTK7R3MG4N6GMZ2WWU2KK4T9HE3XFE43WGH72HKK6ST9PCJXAT0Q5YUWSVM0ZSJF5UK9W72P0WWQ9LRFM2WY4MEJEEW40XYFNXYLZME5ZMECSFXEN73DG62QCJ4WM0HKE5YS8UDZZ0WE4UMGZXDHQSGTCZHUP3Z7QNEJ7V5MXXKVY2HTMN222XWD2NRPR27Q5WVA6XPH68DND4XXNV2ZM89PVNP92MVTYM8RJSR657PZJ4XYL0ED2Y8A93U5F3ES6ZKYT4AZWDWY676K2FTMSCW275SAUH2A0387DWECP3ZQNRJCRQ8G9G8JKF3KANGH9QVQGNHUGFZZG8XGLEKFD7J8T8D88XXVZGCTRQGLZE6V600RJRS9SKYHLUP2SHR8XCFA72EP6M0GUVP2FVNPVZAJYRQSCEGTQZ95EHY4VUVT0FKFHKFJQ9LJR2VFRQPEZTTGPHFVY5SAMMTA43WUCS9P509RPJ5F06J7D49QVN2RY8ZWZHXVHWJHZAAE6SA4T4HFXMTYWK8VH7ZX94VUU2LTEGM7MZE2SEETHRSQ7GXW4GU9UQRCEUP5W7VM56ZD4E0DE5WGQ6V93YR67UXU6XEFXAW9QJATAUN32ZSDLHH27KJQ3U3F6RQE2SRYEZHQ3UV84FE085VSEV5MQQTYRXRD4CXRZ86QUS3KV96SGG8RVFGA5743446DLQQWMYMNRHWWM9888R8XSNQ78VDHQAUVUEVRZ8Z4ATG575WJ37A2K9SEPNJEHPRYH7EPV7FXD9KCZPPEX8Y0993K2TCTUFRW537UNV6YRQYEZSYH368X8QASCXTU5NGHP5WCPGN73HCUGGZEU5Z34H63MFEGKS8K9JY9QQL5WQ8UA8DM7FQWM2KKJZN0PPXA777ACSJPG6TMKGXWJW8FM7SQS4EZ3XQXDVT3HY8RPV3WCL988HM9R07U9XHCSYCVJCYQR5HQ6W622HTAA9F2SUDRAMJ0CAUGLKHZCMWKVHA7E95HGFDQAYJAND3VEMA6R92ASCP9642T4A6WNUZC47FXWY82PSXTJNND86ZRR79Y995YQ8XEUQTQWAWTWE93P7MC3080MUYDWZPRFEXJPF6YY3D9AAKGPN8S9UYRH90T3H93J7YE20CFSVA5MQV0YTWP9NJWAP0AMEQANJ655X80XAQM6F2KW7VWSRN7MTY343W8RE24054WWZCK97YVF8FRLHHM5P30XK4G86PJECMGXGU0VTWTQ0403QW9TEWDR9UHERE7G9VJ77Y2DZ4WZPX2UTSUGUF2WG0T5U27ZDVT97CZ2JJCRSJZ0SGC6HESUFGSH3EV2S309KR20JG8NYCFNM9VYRRF6Z9CTR30NEH2U4WJ8UMWTQWK55YGSRNQ63808H4ZLVY3TTAK2SPMAEQUWVV9FY5ZJ0VQ7KNZMUQP2JKH43Y46VVAMVKSZSYPF2EF7F2CJFHMZUFQJ5FF8V83DSFD9ZT2DJQ47CCKQCLJ7T6PN4RRPXV76M8CYZFY6GLVYMX9J22HSM8C8P5XWFKPWP6CQKJKTWSZQQKKTSNL5UTRCJCKAX07DAL352TV7CJ36GX9UEJYF9J75PZXJSTNPLQ0M8D6CT7G9AK3HQ3ZRHK694GRDT0A34W5TKMJQQ8NP0QHKFKP3L52342ZV2C5VE7F7NFV6JNK2056UG08PG4586G929G78P3CVGW", this, 'Copied QR uppercase')">Copy QR uppercase (ASPIS1…)</button>
+            <button type="button" class="btn-secondary" onclick="copyRaw("WYVM-Z352", this, 'Copied fingerprint')">Copy fingerprint (WYVM-Z352)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="verifier">
+      <h2>Paste &amp; Fingerprint Check (Round-Trip Tester)</h2>
+      <p class="meta">After pasting an address into WhatsApp, Telegram, Notes, or Solflare, copy it back out and paste it here to verify zero truncation, checksum validity, and exact fingerprint match.</p>
+      <label for="paste-in">Paste address here:</label>
+      <textarea id="paste-in" rows="5" placeholder="Paste aspis1... or ASPIS1... here (whitespace and auto-capitalization are tolerated)" oninput="verifyPasted()"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="verifyPasted()">Verify pasted address</button>
+        <button type="button" class="btn-secondary" onclick="document.getElementById('paste-in').value=''; verifyPasted();">Clear</button>
+      </div>
+      <div id="verify-out" class="verify-out">Waiting for pasted address…</div>
+    </section>
+
+    <section class="card" id="checklist">
+      <h2>Owner Phone Test Checklist (see also <code>CHECKLIST.md</code>)</h2>
+      <ul class="check">
+        <li><label><input type="checkbox" /><strong>iPhone Camera QR scan:</strong> Scan all 3 QR codes on screen; confirm fast lock-on and full 2,011-char <code>ASPIS1…</code> string.</label></li>
+        <li><label><input type="checkbox" /><strong>Solflare QR scan:</strong> Scan each QR code inside Solflare; record whether Solflare reads all 2,011 chars or rejects/truncates.</label></li>
+        <li><label><input type="checkbox" /><strong>WhatsApp copy-paste:</strong> Paste an address into WhatsApp, send it, copy it back into the verifier above; confirm valid checksum &amp; matching fingerprint.</label></li>
+        <li><label><input type="checkbox" /><strong>Telegram copy-paste:</strong> Paste into Telegram (Saved Messages), copy back into the verifier; confirm valid checksum &amp; matching fingerprint.</label></li>
+        <li><label><input type="checkbox" /><strong>Apple Notes copy-paste:</strong> Paste into Notes (check double-tap selects the entire 2,011-char string with zero punctuation splits), copy back into the verifier.</label></li>
+        <li><label><input type="checkbox" /><strong>Solflare paste:</strong> Paste into Solflare (memo / address field or browser page), confirm no silent truncation.</label></li>
+        <li><label><input type="checkbox" /><strong>Fingerprint check:</strong> Confirm fingerprints match: Key 1 = <code>QR8C-46ZE</code>, Key 2 = <code>PRUH-QQ9U</code>, Key 3 = <code>WYVM-Z352</code>.</label></li>
+      </ul>
+    </section>
+  </div>
+
+<script>
+const TEST_VECTORS = [{"slug": "test-1-alice", "label": "Test Key 1 (Alice \u2014 TEST DATA ONLY)", "fp": "QR8C-46ZE", "address": "aspis1q2362z35zfltqcds3cx8yh0hgcdnqxwg80enahndzndkqlvcnuasv6eq3y6r5ccnxsha0uvx0x6pwnrtnhy5kstvg3qml4ywnk25hdphe0u3vk34je3tzqdphu3nzxpnqlwdsf94cz6tvpyvpyeqa3csd486s8f5l3m8k6y97c4srr88cj6xr8tjg478j0xvpm52yglsfvps5khsng0gs4vq83j5pr0mrycggjulwgk9mgyymmncy2phwa39wuzh56crw9e5sesfrrl6xkqqt8z34qw2zspf0aqy5p8fdx34sghpgq7j4eckymn5sqgy5wx4jceyg9ws4tqqrqjvednugdszkdh0c60435aj9dmt0aqqj5hckdd47sw4pq4x54uzfam8hhf5dpjahrq63xdxmgv58th4gllnqpcwqr9yuqy0xpzvg7hmrlfgexhgxymxcwff67p8t2g5h7yurzkw4qta87rs9dkxkserd7uex02fcs59l4e5h4gy2tvcflkrkq89d9fsnw46vywpc7pqw50xp2n9rj5quep343d4dhhr3d2sqxpgddzw6fyg4t9c5j6v92xzxkz54trvu5qcnv7ycsdtr2dqvrla2suyg9pms762rjxzkrmhqrtf6syaaujkvjnctvw458zqn5pr3p7hkps9vrzjj85sf97aewl2xupkw35damazzarrwgs63237rqkr7e98aa4f30sexdnafn866z4chz90vg64pwhyj7t3vghs3wfrt6dwgsmcm0dt4gg6dfcenvtfs6gyt9sgtdhckdzqrtp99nzzxkjvmygjpgwnk86ed9cm5eqety5fgegh3uwvzu9me08fp3jh76jqnjsh6t72chfu0pmh7f8v369hsvz495utzmjlsc8p4999zzfmmyfcykmt9kag9dya7q3trcp6r7nvf3ahkwuykhvlhv98lszf85fg7wntnwesvc4v5f8vkuc4vap5v82fjvr42cfq03adrupeqjsqe5s9cn7ukrguf397dsnnd9rrxsm2sd08vmwdcahludcedj3qjys9nx58qnplan90j4jx5395j4e4wve35s6qrf72qkx9kpaupdd62r6akhfu6eamr7j8j2cr279pp95gx2kgzk93vyjlf2ynqt28znxzdyv8drp04qe4snj2z64ent5qrnnrwy4ahwtz9k4xkwzkz7sp4gxg7fxklvxtjgef65rmgzp9k4uf8g33zxjpjrez2z62ht2uqhyt3qt3p7w2qy6t74wckq85qc4cwamvaufhgky3mdp3nz9ws3snqu5y2cusqag58nvus8qw49gprdmgqwc8g2q52s0qh7zqxjlql3j4tzueuymmtdn2kyfcdg0segfffednv4tjky052dpv5g828dv0agaf9cjkfz6c3cxhw27lgtrxwac70q2yfvj5sz2cnsc0vlzlmj232xrshkt5rt7dz9rhqslx3ut5rjc9cyvucc9ms78jxuh4u3nayrux8jszv4mkccc0m975tpcetyay2nrkd3fqkchuve2rfdz20lg5cz6pezmw9jqjmym9ump74nmfjkes0wlzjgslj3wf5yu7x9r4ydqsrsg9384c5qc89uycf6fzt90jtdqr4jypw3yynf2esuyg5k245qhczjttvmxp8kfavzeqvfwj25y7ftge656cqsc7hqttknhfxeekfwm875c74jzmn3j9kugck327yfnvjaedvcf9ekezs4d38l2gnrk87a90rce56mdfpclyprmxqvqthxk0w7wvn23ph6hzcjg3gv85ywf4zyev759nl8qhcp6ye9y5xjhteewtkapcpfjsh6z5t2qmldjk09qqettkkwvecp4dcnur33ad247qrjwrpwcgvj9r2ule2a6pk3jzqxfj4alj5jhgraeuctustt0rvrrwgwp3jak3vxtgm89x0nm0cxh5j7zquf4ppjp67vt2830y30zqv2jzntjsq"}, {"slug": "test-2-bob", "label": "Test Key 2 (Bob \u2014 TEST DATA ONLY)", "fp": "PRUH-QQ9U", "address": "aspis1qg2kxpftmxhp54u2rcfnngvsfq6a6rvcr67ntd3w0hsu6zcy9mu3xtc63602gnm5hqveska4vpem52tkn527wruj7zyf5sqtt7dqnagj0755c85zkcm90zdkewyc4l4xzaagjm0p7ynh2d4699at6n2cppjk5ljkxd56m6z2kn325khq220nss8nat9mezdl3mv62t5vdslgg8lsazdsswrfmg5s5xnn9k7c5lcet2evdvvrxzu5zss2rghkxa2dhg2z4fg620mfc2v9xj0g9jkpj095he5xzyfgjxmn5xl74f5f2fqhuj4wpnmve08eqvv6n36sf9agz4zvrfu6dx3t2053je3szvplcpff52gcwgg9qgp2vl9njytpzyrqgafv5ca3ylu3ja8u6kaez7sy07s6cpgmv0rlct3ur8x63p42cy5kdlgp0k5qtnlmmjmhf9r7k8ye28f6zzkr40a53vt5dfy3wd4tvk9n833ryzdqtscwe7pfepfq60qu3xq2rnx38tys76seqzurkh3sr9275d3425pse4q0scxyjcmj3545qvy3mzg8w25snyn5dcvfssewzwepzxgaps3psq6pf7vgkrvrgd4ctvy2czkfwq2vh7ypd8r80ffugye5pq6uy5ahxl02guwgedl85vqltzz23yuypyg5w9975m3sv4f0wkkqm5jvevumgyzgwzwfuhy9y4nktza5lq59p084c0wyaxcj9kzrmrrnvtlkwjm5sz09t2zvgnpkx9uzfkq6v2kz03ghpjw6a6salvdc075zfrk4r0rrtxdv5dmw4xg4dgnhd8mczu0xndh8d59n0kt8ephs9g7cf9yd5xmkvzar2ev4ty6u309jzruwycklynpdg3pejk5vc686z9z3pve9jay430ruu9t9xepyku02xew03kqnmdn3uupqyykvs5hdu2rtgatsf4n3sjpghmftx4k2xpme0c9jl8ugfymrs60defhg2m9f43397g33pq08er4usvu3wnqdl5yqjaprcz3fjvhqfg3h2dk2svpeck2nzm7p0qk8qkftj2j7mq2f7pexjqhqv2fjy5zh9f3srcntvwe3472tczf9w8jhk726xan6mz4sjx9j99svjf6yn8xu4t9xj2z8t85853yycfsa4zzqgencmv55nw8qr0jqxvvp8pfl7d7zlldczwt29e9crwhqz7jqfup0t0fnxjagejldx28ekaplkvrqjz4gj2eh04xz5e3avyh2c94erptgs3zzywfj38s4xsjtw6mugnr9xpj9cva8y230tv4g54dezkjp00xxk8cye2g2wxupx6n9yr49a20s5luzxqn923hj62xrqf2pm76ujdq2c3smjallcpcdmxjjc00mh970jfs00s77w4kylydjlspqptd3jdrr74mv6ssva8pvdfrvyt48yy7akk5eyur0naq4jcr2gca2xfvgtpd3kc9q0rd46ccv8ujevry7zjuqx6s7kmj9es6u5f5k8y33lwc5cdfjkvyjy3anee7hfnsx0qwls3gkf6c4htp8d3rgn397aj983wfndspyw20ngj8l2c67gkhuj29ys0kq7agv8ddqv7e9ghprf5exlmxydfujdjua5rjxvmrhyaj7aluxtwpndn3wdx7yuepy2d4s7u9fkk94tl6q0wy85zx6trywttf50txxpvnc4p3vax3xsp5u336vp3gkrjy74xcm0gu2332s4vve79jxeqnuhzrf2whcruthwws34fhsty0hesd0welxdq3zhs9mmjvv09p32t9lvcvpryv4z5d279lg5l9qvgkgqfum04n4rlcr8qmh2rrnx7law6g9e62ykty3hx8nd4xzqgvqewn9p9tmn8nh977qud4yuz33xja3y4rpppaxsc6622gyjyarttga5um9yqwwcwdfker7pxja32h5g0ehtjlpdwtmcjuxulmn8y8n7865yy36qg6j4p9dy"}, {"slug": "test-3-carol", "label": "Test Key 3 (Carol \u2014 TEST DATA ONLY)", "fp": "WYVM-Z352", "address": "aspis1qgq7dtsx3he8z9fuc848md4enanaudlmpcvmhzm8ha25yagcajkn6ep2cjmg3056aysyfqkd52g43lxxx397x36wpjzmm74pf9j80j4z0hgkzyqjx6y32d66h2rmqt545t35h26aszkfwcxxxp28wuvu3ljw932qtgkv0yfek2ujtn3qtu7rdwkdafnx2wew2v3fl8j9ta339qtf5ftrmlpsdpgxwtxf3tw7wm3hldvqesnud3fuey8fy8p3jv666yzfw8qk5jx8axvrhnyljw7zqnplpufenw95ccqh3yradnvv4sdtk7r3mg4n6gmz2wwu2kk4t9he3xfe43wgh72hkk6st9pcjxat0q5yuwsvm0zsjf5uk9w72p0wwq9lrfm2wy4mejeew40xyfnxylzme5zmecsfxen73dg62qcj4wm0hke5ys8udzz0we4umgzxdhqsgtczhup3z7qnej7v5mxxkvy2htmn222xwd2nrpr27q5wva6xph68dnd4xxnv2zm89pvnp92mvtym8rjsr657pzj4xyl0ed2y8a93u5f3es6zkyt4azwdwy676k2ftmscw275sauh2a0387dwecp3zqnrjcrq8g9g8jkf3kangh9qvqgnhugfzzg8xglekfd7j8t8d88xxvzgctrqglze6v600rjrs9skyhlup2shr8xcfa72ep6m0guvp2fvnpvzajyrqscegtqz95ehy4vuvt0fkfhkfjq9ljr2vfrqpezttgphfvy5sammta43wucs9p509rpj5f06j7d49qvn2ry8zwzhxvhwjhzaae6sa4t4hfxmtywk8vh7zx94vuu2ltegm7mze2seethrsq7gxw4gu9uqrceup5w7vm56zd4e0de5wgq6v93yr67uxu6xefxaw9qjataun32zsdlhh27kjq3u3f6rqe2sryezhq3uv84fe085vsev5mqqtyrxrd4cxrz86qus3kv96sgg8rvfga5743446dlqqwmymnrhwwm9888r8xsnq78vdhqauvuevrz8z4atg575wj37a2k9sepnjehpryh7epv7fxd9kczppex8y0993k2tctufrw537unv6yrqyezsyh368x8qascxtu5nghp5wcpgn73hcuggzeu5z34h63mfegks8k9jy9qql5wq8ua8dm7fqwm2kkjzn0ppxa777acsjpg6tmkgxwjw8fm7sqs4ez3xqxdvt3hy8rpv3wcl988hm9r07u9xhcsycvjcyqr5hq6w622htaa9f2sudramj0cauglkhzcmwkvha7e95hgfdqayjand3vema6r92ascp9642t4a6wnuzc47fxwy82psxtjnnd86zrr79y995yq8xeuqtqwawtwe93p7mc3080muydwzprfexjpf6yy3d9aakgpn8s9uyrh90t3h93j7ye20cfsva5mqv0ytwp9njwap0ameqanj655x80xaqm6f2kw7vwsrn7mty343w8re24054wwzck97yvf8frlhhm5p30xk4g86pjecmgxgu0vtwtq0403qw9tewdr9uhere7g9vj77y2dz4wzpx2utsuguf2wg0t5u27zdvt97cz2jjcrsjz0sgc6hesufgsh3ev2s309kr20jg8nycfnm9vyrrf6z9ctr30neh2u4wj8umwtqwk55ygsrnq63808h4zlvy3ttak2spmaequwvv9fy5zj0vq7knzmuqp2jkh43y46vvamvkszsypf2ef7f2cjfhmzufqj5ff8v83dsfd9zt2djq47cckqclj7t6pn4rrpxv76m8cyzfy6glvymx9j22hsm8c8p5xwfkpwp6cqkjktwszqqkktsnl5utrcjckax07dal352tv7cj36gx9uejyf9j75pzxjstnplq0m8d6ct7g9ak3hq3zrhk694grdt0a34w5tkmjqq8np0qhkfkp3l52342zv2c5ve7f7nfv6jnk2056ug08pg4586g929g78p3cvgw"}];
+const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+const CHARSET_UP = CHARSET.toUpperCase();
+
+function copyRaw(text, btn, okLabel) {
+  const done = () => {
+    const orig = btn.textContent;
+    btn.textContent = okLabel;
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function copyText(id, btn, okLabel) {
+  copyRaw(document.getElementById(id).value, btn, okLabel);
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand("copy"); } catch (_) {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+// Minimal pure-JS SHA-256 so verification works even over file:// without WebCrypto.
+function sha256(bytes) {
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen = bytes.length * 8;
+  const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(padLen - 4, bitLen >>> 0, false);
+  const W = new Uint32Array(64);
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let i = 0; i < padLen; i += 64) {
+    for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4, false);
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(W[t-15],7) ^ rotr(W[t-15],18) ^ (W[t-15] >>> 3);
+      const s1 = rotr(W[t-2],17) ^ rotr(W[t-2],19) ^ (W[t-2] >>> 10);
+      W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+      const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+  }
+  const out = new Uint8Array(32);
+  const odv = new DataView(out.buffer);
+  for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i], false);
+  return out;
+}
+
+function concatBytes(parts) {
+  let n = 0; for (const p of parts) n += p.length;
+  const out = new Uint8Array(n);
+  let off = 0; for (const p of parts) { out.set(p, off); off += p.length; }
+  return out;
+}
+
+function verifyPasted() {
+  const out = document.getElementById("verify-out");
+  const raw = document.getElementById("paste-in").value;
+  if (!raw.trim()) {
+    out.className = "verify-out";
+    out.textContent = "Waiting for pasted address…";
+    return;
+  }
+  const stripped = raw.replace(/\s+/g, "");
+  const hadWs = stripped.length !== raw.length;
+  const lower = stripped.toLowerCase();
+  const hadUpper = lower !== stripped;
+  if (!lower.startsWith("aspis1")) {
+    out.className = "verify-out bad";
+    out.textContent = `INVALID: missing "aspis1" prefix (length after stripping whitespace: ${lower.length}).`;
+    return;
+  }
+  if (lower.length !== 2011) {
+    out.className = "verify-out bad";
+    out.textContent = `INVALID LENGTH: got ${lower.length} chars (expected 2,011; delta = ${lower.length - 2011}). Likely truncated or altered.`;
+    return;
+  }
+  const dataPart = lower.slice(6);
+  const rawBytes = new Uint8Array(1253);
+  let acc = 0, bits = 0, idx = 0;
+  for (let i = 0; i < dataPart.length; i++) {
+    const v = CHARSET.indexOf(dataPart[i]);
+    if (v < 0) {
+      out.className = "verify-out bad";
+      out.textContent = `INVALID CHARACTER at offset ${6 + i}: "${dataPart[i]}"`;
+      return;
+    }
+    acc = (acc << 5) | v;
+    bits += 5;
+    if (bits >= 8) {
+      bits -= 8;
+      if (idx < 1253) rawBytes[idx++] = (acc >>> bits) & 0xff;
+      acc &= (1 << bits) - 1;
+    }
+  }
+  if (idx !== 1253 || acc !== 0) {
+    out.className = "verify-out bad";
+    out.textContent = "INVALID: non-canonical Base32 padding.";
+    return;
+  }
+  if (rawBytes[0] !== 0x02) {
+    out.className = "verify-out bad";
+    out.textContent = `INVALID VERSION: got 0x${rawBytes[0].toString(16)} (expected 0x02).`;
+    return;
+  }
+  const body = rawBytes.slice(0, 1249);
+  const givenCsum = rawBytes.slice(1249, 1253);
+  const enc = new TextEncoder();
+  const calcCsum = sha256(concatBytes([enc.encode("aspis:pq-address:checksum:v2"), body])).slice(0, 4);
+  for (let i = 0; i < 4; i++) {
+    if (givenCsum[i] !== calcCsum[i]) {
+      out.className = "verify-out bad";
+      out.textContent = "INVALID CHECKSUM: one or more characters were corrupted during copy-paste.";
+      return;
+    }
+  }
+  const fpHash = sha256(concatBytes([enc.encode("aspis:pq-address:fingerprint:v2"), body]));
+  let fpAcc = 0, fpBits = 0, fp = "";
+  for (let i = 0; i < 5; i++) {
+    fpAcc = (fpAcc << 8) | fpHash[i];
+    fpBits += 8;
+    while (fpBits >= 5 && fp.length < 8) {
+      fpBits -= 5;
+      fp += CHARSET_UP[(fpAcc >>> fpBits) & 31];
+    }
+  }
+  const fpGrouped = fp.slice(0, 4) + "-" + fp.slice(4, 8);
+  const matched = TEST_VECTORS.find(v => v.address === lower);
+  const notes = [];
+  if (hadWs) notes.push("whitespace stripped");
+  if (hadUpper) notes.push("case normalized");
+  const normNote = notes.length ? ` (${notes.join(", ")})` : " (exact canonical lowercase)";
+  out.className = "verify-out ok";
+  out.textContent = matched
+    ? `VALID · 2,011 chars · Checksum OK · Fingerprint: ${fpGrouped} · Exact match: ${matched.label}${normNote}`
+    : `VALID · 2,011 chars · Checksum OK · Fingerprint: ${fpGrouped} · (Not one of the 3 sample test vectors)${normNote}`;
+}
+</script>
+</body>
+</html>

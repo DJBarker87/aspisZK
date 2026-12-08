@@ -14,7 +14,7 @@ set_option maxRecDepth 4096
 /-- Append node `m` (writer block `34 + m`): the compile's bank cells at row 16(34+m)+12 lanes 0..7 are the ordered
 pair's left child, row 16(34+m) lanes 8..14 its right child and lane 15 the right child's last word plus the node tweak.
 The pair is `ordered_r (app_cur_r m) (app_sib_r m) (app_bit_r m)`. -/
-theorem append_node_read28 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
+theorem append_node_read28 (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (hpt : parts w p = ok pt) (m : Nat) (hm : m < 20) :
     ∃ cur sib bit left right,
@@ -29,7 +29,7 @@ theorem append_node_read28 (std : StdRangeInclusiveContains) (platform : I1.Plat
   obtain ⟨_, hblk, _⟩ := parts_read platform w p pt hpt
   have hw := hblk (appendNode12 (I3.digestShiftWord m)) (by rw [nv, lv]; omega)
   have nk : node_kind (appendNode12 (I3.digestShiftWord m)) = ok true :=
-    node_kind_true_draft std _ (Or.inr (by rw [nv, lv]; omega))
+    node_kind_true_draft _ (Or.inr (by rw [nv, lv]; omega))
   obtain ⟨left, right, hch⟩ := writer_children_exists12 w p _ _ nk hw
   have hch0 := hch
   rw [append_children_expr12 platform w p (I3.digestShiftWord m) (by omega)] at hch

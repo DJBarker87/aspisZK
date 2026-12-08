@@ -44,11 +44,9 @@ theorem forest_carry_shape12 (platform : I1.PlatformWord64) legacy scheduled id 
         all_goals
         omega
       have rp : (UScalar.cast .Usize old.producer.row).val < 864 := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        omega
+        rw [PlatformWord.cast_u16_to_usize_val]; omega
       have rc : (UScalar.cast .Usize old.consumer.row).val < 864 := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        omega
+        rw [PlatformWord.cast_u16_to_usize_val]; omega
       have ip := tuple_small12 platform _ _ _ old.producer rp (by decide) pp
       have ic := tuple_small12 platform _ _ _ old.consumer rc (by decide) cc
       have ep : producer = old.producer := Result.ok_injective (hprod.symm.trans ip)

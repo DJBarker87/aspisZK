@@ -51,11 +51,7 @@ theorem sparse_native_row_value (word64 : PlatformWord64)
     (sparseNativeRow p trailing suffix).val = 2^trailing.val*p.val+suffix.val := by
   have hb := packed_sparse_row_bound n trailing.val p.val suffix.val hn hp hs
   have hshift : (Usize.wrapping_shl p trailing).val = 2^trailing.val*p.val := by
-    unfold Usize.wrapping_shl
-    rw [PVSourcePort.wrapping_shl_nat]
-    have hbits : UScalarTy.Usize.numBits = 64 := by simp [UScalarTy.numBits,word64]
-    rw [hbits,Nat.mod_eq_of_lt (show trailing.val < 64 by omega),
-      Nat.mod_eq_of_lt (show p.val*2^trailing.val < 2^64 by nlinarith)]
+    rw [PlatformWord.usize_wrapping_shl_val p trailing (by omega) (by nlinarith)]
     exact Nat.mul_comm _ _
   have hor : ∀ a b : Usize, (a ||| b).val = a.val ||| b.val := fun a b => BitVec.toNat_or _ _
   rw [sparseNativeRow,hor,hshift]

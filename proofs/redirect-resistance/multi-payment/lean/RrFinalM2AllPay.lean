@@ -52,10 +52,8 @@ theorem redirect_resistance_table_compiled_of_dom
     (schedule : List CompiledPayment)
     (fallback : Fin schedule.length) (entry : Nat → Fin schedule.length)
     (distinct : Function.Injective (fun i => (compiledRows schedule i).publicInput))
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : ∀ i : Fin schedule.length, I3.CompileReturn32 schedule[i].payment schedule[i].compiled)
     (weights_total : ∀ (i : Fin schedule.length) material key,
@@ -80,13 +78,13 @@ theorem redirect_resistance_table_compiled_of_dom
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
     (hC : InClass b C)
     (hdom : rrTableCarrier (compiledRows schedule) fallback entry
-      (finite_compiled_schedule_side schedule fallback entry distinct platform range reserve
-        mapRow optionEq andT andW trailing returned weights_total evaluation_total
+      (finite_compiled_schedule_side schedule fallback entry distinct platform reserve
+        trailing returned weights_total evaluation_total
         mu nu hmu hnu walletKeys 0 (le_refl 0))
       initial simInitial cost charges serialize exposed D parse pad rest b C ⊆ dom) :
     let rows := compiledRows schedule
-    let side := finite_compiled_schedule_side schedule fallback entry distinct platform range reserve
-      mapRow optionEq andT andW trailing returned weights_total evaluation_total
+    let side := finite_compiled_schedule_side schedule fallback entry distinct platform reserve
+      trailing returned weights_total evaluation_total
       mu nu hmu hnu walletKeys 0 (le_refl 0)
     let RP := MultiTable.provider rows fallback entry side initial simInitial cost charges serialize exposed
     let RPL := MultiRpl.provider rows fallback entry side initial simInitial cost charges serialize exposed
@@ -99,8 +97,8 @@ theorem redirect_resistance_table_compiled_of_dom
         witnessAdvantageAnyX RPL.base realSourceParser RelS lawB
           (witnessAdversaryC RPL Env realSourceParser () x0 C (extPub (ManySpend.RplPrem.toInput parse) D c))) :=
   redirect_resistance_table_of_dom (compiledRows schedule) fallback entry
-    (finite_compiled_schedule_side schedule fallback entry distinct platform range reserve
-      mapRow optionEq andT andW trailing returned weights_total evaluation_total
+    (finite_compiled_schedule_side schedule fallback entry distinct platform reserve
+      trailing returned weights_total evaluation_total
       mu nu hmu hnu walletKeys 0 (le_refl 0))
     initial simInitial cost charges serialize exposed D parse pad x0 rest b dom C
     distinct (compiledRows_publicInput_tag schedule) hpos hw hs hc hm hinit hC hdom
@@ -110,10 +108,8 @@ theorem redirect_resistance_table_compiled
     (schedule : List CompiledPayment)
     (fallback : Fin schedule.length) (entry : Nat → Fin schedule.length)
     (distinct : Function.Injective (fun i => (compiledRows schedule i).publicInput))
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : ∀ i : Fin schedule.length, I3.CompileReturn32 schedule[i].payment schedule[i].compiled)
     (weights_total : ∀ (i : Fin schedule.length) material key,
@@ -138,8 +134,8 @@ theorem redirect_resistance_table_compiled
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
     (hC : InClass b C) :
     let rows := compiledRows schedule
-    let side := finite_compiled_schedule_side schedule fallback entry distinct platform range reserve
-      mapRow optionEq andT andW trailing returned weights_total evaluation_total
+    let side := finite_compiled_schedule_side schedule fallback entry distinct platform reserve
+      trailing returned weights_total evaluation_total
       mu nu hmu hnu walletKeys 0 (le_refl 0)
     let RP := MultiTable.provider rows fallback entry side initial simInitial cost charges serialize exposed
     let RPL := MultiRpl.provider rows fallback entry side initial simInitial cost charges serialize exposed
@@ -154,7 +150,7 @@ theorem redirect_resistance_table_compiled
         witnessAdvantageAnyX RPL.base realSourceParser RelS lawB
           (witnessAdversaryC RPL Env realSourceParser () x0 C (extPub (ManySpend.RplPrem.toInput parse) D c))) :=
   redirect_resistance_table_compiled_of_dom schedule fallback entry distinct
-    platform range reserve mapRow optionEq andT andW trailing returned
+    platform reserve trailing returned
     weights_total evaluation_total mu nu hmu hnu walletKeys
     initial simInitial cost charges serialize exposed D parse pad x0 rest b _ C
     hpos hw hs hc hm hinit hC Finset.Subset.rfl
@@ -178,10 +174,8 @@ private theorem oneFin_injective (p : CompiledPayment) :
 (singleton schedule `[p]`; replaces the standalone one-payment theorem at the frozen pin). -/
 theorem redirect_resistance_one_compiled_of_dom
     (p : CompiledPayment)
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : I3.CompileReturn32 p.payment p.compiled)
     (weights_total : ∀ material key, p.effects.allocateWeights material key = true)
@@ -201,14 +195,14 @@ theorem redirect_resistance_one_compiled_of_dom
     (hC : InClass b C)
     (hdom : rrTableCarrier (compiledRows [p]) (oneFin0 p) (fun _ => oneFin0 p)
       (finite_compiled_schedule_side [p] (oneFin0 p) (fun _ => oneFin0 p) (oneFin_injective p)
-        platform range reserve mapRow optionEq andT andW trailing
+        platform reserve trailing
         (oneFin_cases returned) (oneFin_cases weights_total) (oneFin_cases evaluation_total)
         p.effects.mu p.effects.nu (oneFin_cases rfl) (oneFin_cases rfl)
         walletKeys 0 (le_refl 0))
       initial simInitial cost charges serialize exposed D parse pad rest b C ⊆ dom) :
     let rows := compiledRows [p]
     let side := finite_compiled_schedule_side [p] (oneFin0 p) (fun _ => oneFin0 p) (oneFin_injective p)
-      platform range reserve mapRow optionEq andT andW trailing
+      platform reserve trailing
       (oneFin_cases returned) (oneFin_cases weights_total) (oneFin_cases evaluation_total)
       p.effects.mu p.effects.nu (oneFin_cases rfl) (oneFin_cases rfl)
       walletKeys 0 (le_refl 0)
@@ -223,7 +217,7 @@ theorem redirect_resistance_one_compiled_of_dom
         witnessAdvantageAnyX RPL.base realSourceParser RelS lawB
           (witnessAdversaryC RPL Env realSourceParser () x0 C (extPub (ManySpend.RplPrem.toInput parse) D c))) :=
   redirect_resistance_table_compiled_of_dom [p] (oneFin0 p) (fun _ => oneFin0 p) (oneFin_injective p)
-    platform range reserve mapRow optionEq andT andW trailing
+    platform reserve trailing
     (oneFin_cases returned) (oneFin_cases weights_total) (oneFin_cases evaluation_total)
     p.effects.mu p.effects.nu (oneFin_cases rfl) (oneFin_cases rfl)
     walletKeys initial simInitial cost charges serialize exposed D parse pad x0 rest b dom C
@@ -232,10 +226,8 @@ theorem redirect_resistance_one_compiled_of_dom
 /-- `m = 1` compiled-payment corollary at the canonical union carrier `dom := rrTableCarrier ...`. -/
 theorem redirect_resistance_one_compiled
     (p : CompiledPayment)
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : I3.CompileReturn32 p.payment p.compiled)
     (weights_total : ∀ material key, p.effects.allocateWeights material key = true)
@@ -255,7 +247,7 @@ theorem redirect_resistance_one_compiled
     (hC : InClass b C) :
     let rows := compiledRows [p]
     let side := finite_compiled_schedule_side [p] (oneFin0 p) (fun _ => oneFin0 p) (oneFin_injective p)
-      platform range reserve mapRow optionEq andT andW trailing
+      platform reserve trailing
       (oneFin_cases returned) (oneFin_cases weights_total) (oneFin_cases evaluation_total)
       p.effects.mu p.effects.nu (oneFin_cases rfl) (oneFin_cases rfl)
       walletKeys 0 (le_refl 0)
@@ -271,7 +263,7 @@ theorem redirect_resistance_one_compiled
       AspisV8R19.OracleResampling.mean (fun c : AspisRR.RealKSBridge.Coins =>
         witnessAdvantageAnyX RPL.base realSourceParser RelS lawB
           (witnessAdversaryC RPL Env realSourceParser () x0 C (extPub (ManySpend.RplPrem.toInput parse) D c))) :=
-  redirect_resistance_one_compiled_of_dom p platform range reserve mapRow optionEq andT andW trailing
+  redirect_resistance_one_compiled_of_dom p platform reserve trailing
     returned weights_total evaluation_total walletKeys initial simInitial cost charges serialize exposed
     D parse pad x0 rest b _ C hpos hw hs hc hinit hC Finset.Subset.rfl
 

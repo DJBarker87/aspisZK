@@ -6,15 +6,12 @@ open Aeneas Aeneas.Std Result ControlFlow ProverAspis
 local instance : Inhabited K := ⟨aspis_core.field.QM31.ZERO⟩
 
 /-- The digit actually selected by the emitted factor loop. -/
-theorem raw_factor_digit (word64 : PlatformWord64) (j : Usize) (shift : U32)
-    (hs : shift.val < 64) :
+theorem raw_factor_digit (_word64 : PlatformWord64) (j : Usize) (shift : U32)
+    (hs : shift.val < 32) :
     ((Usize.wrapping_shr j shift) &&& 3#usize).val = j.val / 2^shift.val % 4 := by
   have hand : ∀ a b : Usize, (a &&& b).val = a.val &&& b.val :=
     fun a b => BitVec.toNat_and _ _
-  unfold Usize.wrapping_shr
-  rw [hand,PVSourcePort.wrapping_shr_nat]
-  have hbits : UScalarTy.Usize.numBits = 64 := by simp [UScalarTy.numBits,word64]
-  rw [hbits,Nat.mod_eq_of_lt hs]
+  rw [hand, PlatformWord.usize_wrapping_shr_val j shift hs]
   change (j.val / 2^shift.val) &&& 3 = _
   exact Nat.and_two_pow_sub_one_eq_mod _ 2
 

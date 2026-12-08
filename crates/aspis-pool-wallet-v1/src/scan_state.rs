@@ -25,7 +25,8 @@ use sha2::{Digest as _, Sha256};
 use subtle::ConstantTimeEq;
 
 use crate::{
-    scan_note_v1, NoteContextV1, NoteOpeningV1, PoolV1WalletError, ScanResultV1, ViewingSecretKeyV1,
+    scan_note_any_v2, NoteContextV1, NoteOpeningV1, NoteScanKeysV2, PoolV1WalletError,
+    ScanResultV1, ViewingSecretKeyV1,
 };
 
 pub const POOL_V1_SCAN_STATE_MAGIC: [u8; 4] = *b"ASWS";
@@ -754,6 +755,19 @@ impl ScanStateV1 {
         viewing_secret: &ViewingSecretKeyV1,
         local_keys: &impl LocalOwnerKeyStoreV1,
     ) -> Result<DepositScanOutcomeV1, ScanStateErrorV1> {
+        let keys = NoteScanKeysV2::v1_only(viewing_secret);
+        self.ingest_finalized_deposit_with_keys_v2(observation, &keys, local_keys)
+    }
+
+    /// Accept one finalized deposit event and dispatch scanning across legacy v1
+    /// HPKE (`144 B`), v2 PQ recipient (`1,232 B`), and v2 symmetric change (`136 B`)
+    /// note envelopes.
+    pub fn ingest_finalized_deposit_with_keys_v2(
+        &mut self,
+        observation: FinalizedDepositRecordV1<'_>,
+        scan_keys: &NoteScanKeysV2<'_>,
+        local_keys: &impl LocalOwnerKeyStoreV1,
+    ) -> Result<DepositScanOutcomeV1, ScanStateErrorV1> {
         let fingerprint = deposit_event_fingerprint_v1(observation.record_bytes)?;
         if let Some(previous) = self
             .processed_events
@@ -788,7 +802,7 @@ impl ScanStateV1 {
         )
         .map_err(|_| ScanStateErrorV1::InvalidNoteContext)?;
 
-        let outcome = match scan_note_v1(viewing_secret, &context, event.encrypted_note_payload) {
+        let outcome = match scan_note_any_v2(scan_keys, &context, event.encrypted_note_payload) {
             Err(error) => DepositScanOutcomeV1::InvalidEncryptedPayload(error),
             Ok(ScanResultV1::NotForViewingKey) => DepositScanOutcomeV1::NotForViewingKey,
             Ok(ScanResultV1::RecoveredView(note)) => {

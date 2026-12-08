@@ -9,16 +9,9 @@ local instance : Inhabited K := ⟨aspis_core.field.QM31.ZERO⟩
 def BooleanTail (point : Array K 10#usize) (count : Nat) : Prop :=
   ∀ i, i < count → NativeBoolean point.val[9-i]!
 
-theorem usize_sub_value (word64 : PlatformWord64) (a b : Usize)
-    (hb : b.val ≤ a.val) : (Usize.wrapping_sub a b).val = a.val-b.val := by
-  rw [Usize.wrapping_sub_val_eq]
-  have hs : UScalar.size .Usize = 2^64 := by
-    simp [UScalar.size_def,UScalarTy.numBits,word64]
-  have ha : a.val < 2^64 := by
-    have h := a.hBounds
-    simpa [UScalarTy.numBits,word64] using h
-  rw [hs]
-  omega
+theorem usize_sub_value (_word64 : PlatformWord64) (a b : Usize)
+    (hb : b.val ≤ a.val) : (Usize.wrapping_sub a b).val = a.val-b.val :=
+  PlatformWord.usize_wrapping_sub_val a b hb
 
 /-- Source scanner's indexing, separated from its state invariant. -/
 theorem trailing_scan_index (word64 : PlatformWord64) (point : Array K 10#usize)

@@ -13,7 +13,7 @@ set_option maxRecDepth 4096
 /-- The registry rational helper is zero outside the emitted active table.
 This does not identify the model's accumulated-row helper with this function. -/
 theorem registry_rational_off_active45 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (trace : CTrace) (append : U64)
+    (contents : StdVecTryReserveExactContents) (trace : CTrace) (append : U64)
     (lambda : aspis_core.field.QM31) (chi : QM31Exact)
     (R : alloc.vec.Vec CLink)
     (added_registry_success45 : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok R))
@@ -42,7 +42,7 @@ theorem registry_rational_off_active45 (platform : I1.PlatformWord64)
 The guard helperClear is unnecessary for this cancellation identity.
 ADDED added_paired45 remains explicit; no source/model readback is claimed. -/
 theorem registry_rational_sums45 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (c : I1.Compilation)
+    (contents : StdVecTryReserveExactContents) (c : I1.Compilation)
     (added_paired45 : RegistryPaired c)
     (lambda : aspis_core.field.QM31) (chi : QM31Exact) :
     ∃ R : alloc.vec.Vec CLink,
@@ -66,13 +66,13 @@ theorem registry_rational_sums45 (platform : I1.PlatformWord64)
 /-- CompileReturn32 supplies the I2 enabled-link pairing on a returned
 registry. ADDED registry-success is kept visible: contents preservation
 constrains successful reserve returns and does not assert allocation success. -/
-theorem compile_registry_pairing45 (std : StdRangeInclusiveContains)
-    (contents : StdVecReserveContents) (mapRow : StdArrayMapIdentityM31)
+theorem compile_registry_pairing45
+    (contents : StdVecTryReserveExactContents)
     (platform : I1.PlatformWord64) (payment : Payment32) (compiled : I1.Compilation)
     (hcompile : CompileReturn32 payment compiled) (R : alloc.vec.Vec CLink)
     (added_registry_success45 : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok R)) :
     RegistryPaired compiled := by
-  have h := i2_target_on_registry_success12 std contents mapRow R added_registry_success45 platform
+  have h := i2_target_on_registry_success12 contents R added_registry_success45 platform
   cases payment with
   | PrivateTransfer p =>
     obtain ⟨w, ctx, s, he⟩ := hcompile

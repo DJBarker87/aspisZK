@@ -1,0 +1,50 @@
+# Pinned Toolchain & Translator Specification for WrapD
+
+## Rust Source
+- Repository / branch: `archive` `wip/demo-wallet-wrap` (`codex/demo-wallet-wrap-20261206`)
+- Commit: `cf78a80c7ce892a0ef0187e4b1ecf644d1e76844`
+- Crate manifest: `crates/aspis-wallet/Cargo.toml` (standalone `[workspace]`, lockfile `crates/aspis-wallet/Cargo.lock`)
+- Cargo flags (flag form, `emit.sh`): `--locked --offline --release --lib --jobs 1 --features release-quick` with `--cfg=target_arch="wasm32"`, `-Aexplicit_builtin_cfgs_in_flags`
+- Cargo flags (real wasm32 target, `emit_wasm32.sh`): `--locked --offline --release --lib --jobs 1 --features release-quick --target wasm32-unknown-unknown -Z build-std=std,panic_unwind` with `RUSTFLAGS` containing `--cfg getrandom_backend="wasm_js" -C panic=unwind`
+- Source overlay: NONE (0 files inserted, patched, generated, or overlaid)
+
+## Rust Toolchain
+- `RUSTUP_TOOLCHAIN=nightly-2026-09-17`
+- `rustc 1.100.0-nightly (923c95cdf 2026-09-16)`
+
+## Charon + Aeneas Translator Pair (`$OFFLOADS/codex-pc-prov-p4x-20261110/PCWH_T004_out/bin`)
+- Charon commit: `454586e9b770231e66d2062993e632dfc06463e2`
+  - `charon` SHA-256: `57aa2359bb3e9a84480f7e4802dcdc700ef05709de30ec0eb97581b3f9c5f851`
+  - `charon-driver` SHA-256: `6a6552bce70d59e041fb96a67c08294377ef16d3f77a7876fea7f1250ee37845`
+- Aeneas commit: `0d21a9ec7bbbb110110cacc14464a47fd71c8705`
+  - `aeneas` SHA-256: `230ee9f0c4902ea3415a01960f6887e2d4c71bc82e8b4e78dfac398da657df91`
+- Minirust commit (built with pair): `c0b555e5b15accc6c1366b1d911a1bfd49c3d9d0`
+
+## Charon `--include` list (3)
+1. `core::option::Option`
+2. `core::result::Result`
+3. `core::option::_::ok_or`
+
+## Charon `--opaque` list (17)
+1. `aspis_r1_cost_probe::prover::MaskedFixtureAudit`
+2. `aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1`
+3. `aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1`
+4. `aspis_statement::pool_v1::payment_relation::PoolV1WithdrawalPublicV1`
+5. `aspis_statement::pool_v1::payment_relation::PoolV1PrivateTransferPublicV1`
+6. `aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotV1`
+7. `aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1`
+8. `aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges`
+9. `aspis_prover::state_only_entropy::StateOnlyAttemptEntropyError`
+10. `aspis_prover::state_only_entropy::StateOnlyAttemptSecrets`
+11. `aspis_core::field::wide_exact::WideExact`
+12. `aspis_core::field::M31`
+13. `aspis_core::field::CM31`
+14. `aspis_core::field::QM31`
+15. `aspis_statement::state_only_trace::StateOnlyTraceFoundation`
+16. `aspis_statement::pool_v1::pair_trace::PoolV1PairTracePublicOutputsV1`
+17. `aspis_statement::pool_v1::pair_trace::PoolV1PairTraceVariantV1`
+
+## Charon `--start-from` list (3)
+1. `crate::spend::browser_prover::prove_payment_for_publication`
+2. `crate::spend::browser_prover::prove_payment_for_publication_with_digest`
+3. `crate::spend::browser_prover::public_of`

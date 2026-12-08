@@ -20,9 +20,15 @@ pub enum Finalized {
 
 /// A transport signs only the supplied instructions, with one explicit user
 /// approval for funding and ephemeral base signatures for the remaining path.
-/// execute_batch may submit writes concurrently, but returns only after every
-/// transaction is finalized. Retain public signed bytes while an outcome is
-/// unknown; inspect every transaction for unused-key disclosure in tests.
+/// execute_batch may submit writes concurrently. It returns after every
+/// transaction is finalized, with one permitted exception: a transport may
+/// return at `confirmed` for the batches whose effect is checked again before
+/// the payment's outcome is known (funding, OPEN and the proof writes, which
+/// the read-back and the terminal itself depend on) and for the close, which
+/// follows the outcome. The terminal batch is always awaited to finalized: its
+/// finalized result alone is the outcome. Retain public signed bytes until the
+/// transaction is finalized (not merely confirmed); inspect every transaction
+/// for unused-key disclosure in tests.
 pub trait Rpc {
     /// Explicit v1 capability gate. Never select an alternate wire plan.
     fn require_transaction_v1(&mut self) -> Result<(), Error> {
@@ -68,8 +74,31 @@ pub trait Rpc {
         lookup: Option<&AddressLookupTableAccount>,
     ) -> Result<Vec<Finalized>, Error>;
     fn read_owned(&mut self, address: Pubkey, owner: Pubkey) -> Result<Vec<u8>, Error>;
+    /// Several `read_owned` calls, results in the order given. The default makes them one at a time; a transport may
+    /// make them as one request (one slot), with the same per-account result (owner checked for each account).
+    fn read_owned_many(&mut self, addresses: &[Pubkey], owner: Pubkey) -> Vec<Result<Vec<u8>, Error>> {
+        addresses.iter().map(|a| self.read_owned(*a, owner)).collect()
+    }
     fn balance(&mut self, address: Pubkey) -> Result<u64, Error>;
     fn fee(&mut self, instructions: &[Instruction], payer: Pubkey) -> Result<u64, Error>;
+    /// Relayed path only: fund the base (`fund`, paid by `payer`) and run OPEN (`open`, the base's creates and the
+    /// proof tail). The default sends them as two transactions, funding first, exactly as before. A transport whose
+    /// payer can sign may send `fund` followed by `open` as ONE transaction (payer = fee payer and first signer, base
+    /// second): the same instructions in the same order, executed atomically, so either the base is funded and both
+    /// accounts exist, or nothing changed. It returns Success only if every instruction succeeded.
+    fn fund_and_open(
+        &mut self,
+        payer: Pubkey,
+        signer: &SelectedUpload,
+        fund: &[Instruction],
+        open: &[Instruction],
+    ) -> Result<Finalized, Error> {
+        if self.approve_funding(payer, signer, fund)? != Finalized::Success {
+            return Err(Error::Failed);
+        }
+        require_success(self.execute_batch(&[open.to_vec()], signer, None)?, 1)?;
+        Ok(Finalized::Success)
+    }
 }
 
 /// V1 only, with the session base as sole signer. Unsupported transports must
@@ -229,20 +258,18 @@ pub(crate) fn submit_inner(
         vec![[0; 64]; usize::from(open.header().num_required_signatures)],
     )?;
     rpc.retain_plan(&[create, create_checkpoint])?;
-    // Authenticate public lane/page state before any upload or funding.
-    crate::keeper::check_output_lane(
-        rpc,
-        deployment,
-        artifact.request(),
-        artifact.next_pair_index(),
-    )?;
+    // Authenticate public lane/page state before any upload or funding. A relayed request was checked once by its
+    // caller (`PublicationRequest::submit` or `preflight`) before this call, with nothing sent since.
+    if relayed.is_none() {
+        crate::keeper::check_output_lane(
+            rpc,
+            deployment,
+            artifact.request(),
+            artifact.next_pair_index(),
+        )?;
+    }
     let approved = if relayed.is_some() {
-        if rpc.approve_funding(retained_payer, signer, &[fund])? != Finalized::Success {
-            return Err(Error::Failed);
-        }
-        let results = rpc.execute_batch(&[funding_instructions.clone()], signer, None)?;
-        require_success(results, 1)?;
-        Finalized::Success
+        rpc.fund_and_open(retained_payer, signer, &[fund], &funding_instructions)?
     } else if let Some(session) = session {
         let fee = rpc.fee(&funding_instructions, retained_payer)?;
         session.debit(funding.checked_add(fee).ok_or(Error::SessionAllowance)?)?;
@@ -363,7 +390,7 @@ pub fn validate_resources(resources: &[Instruction]) -> Result<(), Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{envelope::ViewingSecretKeyV1, notes::generate_note};
+    use crate::{notes::generate_note, ChangeNoteKey};
     use aspis_core::field::M31;
     use aspis_statement::pool_v1::*;
     use crate::delivery::Delivery;
@@ -544,7 +571,7 @@ mod tests {
         ProofArtifact,
         Deployment,
         crate::NoteOpeningV1,
-        crate::ViewingPublicKeyV1,
+        ChangeNoteKey,
         Mock,
     ) {
         let d = Deployment {
@@ -631,16 +658,13 @@ mod tests {
             v1: true,
             batch_sizes: Vec::new(),
         };
-        let pk = ViewingSecretKeyV1::from_bytes([13; 32])
-            .unwrap()
-            .public_key()
-            .unwrap();
+        let ck = ChangeNoteKey::from_bytes([13; 32]);
         (
             artifact,
             d,
             NoteOpeningV1::new(*note.opening().owner_key(), 100, 77, *note.opening().salt())
                 .unwrap(),
-            pk,
+            ck,
             mock,
         )
     }
@@ -675,7 +699,7 @@ mod tests {
         artifact: ProofArtifact,
         d: &Deployment,
         n: &NoteOpeningV1,
-        k: &crate::ViewingPublicKeyV1,
+        k: &ChangeNoteKey,
     ) -> Result<Finalized, Error> {
         submit(
             mock,
@@ -690,7 +714,7 @@ mod tests {
             None,
             Delivery {
                 opening: n,
-                viewing_key: k,
+                change_key: k,
             },
             &terminal_resources(1_400_000).unwrap(),
             1_000_000,
@@ -743,7 +767,7 @@ mod tests {
                 None,
                 Some(Delivery {
                     opening: &n,
-                    viewing_key: &k,
+                    change_key: &k,
                 }),
                 &terminal_resources(1_400_000).unwrap(),
                 1_000_000,
@@ -769,7 +793,7 @@ mod tests {
                 None,
                 Some(Delivery {
                     opening: &n,
-                    viewing_key: &k
+                    change_key: &k
                 }),
                 &terminal_resources(1_400_000).unwrap(),
                 1_000_000,
@@ -820,14 +844,14 @@ mod tests {
                 if transfer {
                     Some(Delivery {
                         opening: &n,
-                        viewing_key: &k,
+                        change_key: &k,
                     })
                 } else {
                     None
                 },
                 Delivery {
                     opening: &n,
-                    viewing_key: &k,
+                    change_key: &k,
                 },
                 &terminal_resources(1_400_000).unwrap(),
                 1_000_000,
@@ -841,7 +865,7 @@ mod tests {
         ProofArtifact,
         Deployment,
         NoteOpeningV1,
-        crate::ViewingPublicKeyV1,
+        ChangeNoteKey,
         Mock,
     ) {
         let (a, d, n, k, mut m) = fixture();
@@ -955,11 +979,11 @@ mod tests {
             cp,
             Some(Delivery {
                 opening: &n,
-                viewing_key: &k,
+                change_key: &k,
             }),
             Delivery {
                 opening: &n,
-                viewing_key: &k,
+                change_key: &k,
             },
             0,
         )
@@ -1052,7 +1076,7 @@ mod tests {
             None,
             Delivery {
                 opening: &n,
-                viewing_key: &k,
+                change_key: &k,
             },
             &resources[1..],
             1_000_000,

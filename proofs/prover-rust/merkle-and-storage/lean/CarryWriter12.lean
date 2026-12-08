@@ -54,16 +54,16 @@ theorem carry_pre_step12 w p (f t : Usize) (hf : CarryFrom12 f.val) (ht : t.val 
     subst t
     simp [sponge_pre,bind_assoc]
 
- theorem carry_node_false12 (std : StdRangeInclusiveContains) h
+ theorem carry_node_false12 h
     (hh : h.val < 4 ∨ (25 ≤ h.val ∧ h.val ≤ 32)) : node_kind h = ok false := by
   apply (node_kind_false_boundary h).mpr
-  constructor <;> rw [inclusiveRow_draft std]
+  constructor <;> rw [inclusiveRow_draft]
   all_goals
     have hn : ¬((4#usize) ≤ h ∧ h ≤ 24#usize) := by change ¬(4 ≤ h.val ∧ h.val ≤ 24); omega
     have hn' : ¬((33#usize) ≤ h ∧ h ≤ 56#usize) := by change ¬(33 ≤ h.val ∧ h.val ≤ 56); omega
     simp only [hn,hn',decide_false]
 
-theorem carry_zero_false12 (std : StdRangeInclusiveContains) p f t
+theorem carry_zero_false12 p f t
     (hf : CarryFrom12 f.val) (ht : t.val = f.val+1)
     (active : (f.val=27 ∨ f.val=28) → p.transfer = true) :
     zero_kind p f = ok false ∧ zero_kind p t = ok false := by
@@ -74,7 +74,7 @@ theorem carry_zero_false12 (std : StdRangeInclusiveContains) p f t
     cases hp : p.transfer
     · right
       refine ⟨rfl,?_⟩
-      rw [inclusiveRow_draft std]
+      rw [inclusiveRow_draft]
       have ne : ¬(27#usize ≤ h ∧ h ≤ 29#usize) := outside
       simp only [ne,decide_false]
     · exact Or.inl rfl
@@ -83,16 +83,16 @@ theorem carry_zero_false12 (std : StdRangeInclusiveContains) p f t
   · have nf : ¬(f.val=27 ∨ f.val=28) := fun h => hp (active h)
     exact ⟨helper f (by omega),helper t (by omega)⟩
 
-theorem carry_writer_equal12 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem carry_writer_equal12 (platform : I1.PlatformWord64)
     w p f t bf bt (hf : CarryFrom12 f.val) (ht : t.val=f.val+1)
     (active : (f.val=27 ∨ f.val=28) → p.transfer=true)
     (hbf : rust_writer_chain w p f = ok bf) (hbt : rust_writer_chain w p t = ok bt) :
     ∀ k, k < 16 → bf[176+k]! = bt[k]! := by
   have ff : f.val=1 ∨ f.val=2 ∨ f.val=25 ∨ f.val=27 ∨ f.val=28 ∨ f.val=30 ∨ f.val=31 := by
     simpa [CarryFrom12] using hf
-  have nf := carry_node_false12 std f (by omega)
-  have nt := carry_node_false12 std t (by omega)
-  obtain ⟨zf,zt⟩ := carry_zero_false12 std p f t hf ht active
+  have nf := carry_node_false12 f (by omega)
+  have nt := carry_node_false12 t (by omega)
+  obtain ⟨zf,zt⟩ := carry_zero_false12 p f t hf ht active
   have source := hbf
   unfold rust_writer_chain at hbf
   simp only [nf,zf,bind_ok,Bool.false_eq_true,↓reduceIte] at hbf

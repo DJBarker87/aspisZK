@@ -13,7 +13,7 @@ set_option backward.isDefEq.respectTransparency false
 /-- The genuine emitted-fold helper equals the native registry's rational
 row function. ADDED registry success and opening equations are explicit;
 no successful helper-builder return and no pole premise is assumed. -/
-theorem genuine_fold_registry49 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem genuine_fold_registry49 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (R : alloc.vec.Vec CLink)
     (added_registry_success49 : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok R))
     (trace : CTrace) (hs : I1.BankShape trace.stable.c1) (hl : I1.BankShape trace.late)

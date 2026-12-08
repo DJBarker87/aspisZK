@@ -14,7 +14,7 @@ set_option maxRecDepth 4096
 no pole exclusion is assumed: identical terms cancel even at totalized poles.
 ADDED hpaired is a named registry pairing antecedent, not a new row. -/
 theorem registry_rational_balance45 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (c : I1.Compilation)
+    (contents : StdVecTryReserveExactContents) (c : I1.Compilation)
     (added_paired45 : RegistryPaired c)
     (lambda : aspis_core.field.QM31) (chi : QM31Exact) :
     ∃ R : alloc.vec.Vec CLink,

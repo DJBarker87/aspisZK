@@ -18,7 +18,7 @@ for P in verifier pool; do
   python3 -I "$H/emit_onchain.py" "$H/config/$P.json" "$R" "$W/emit-$P" "$W/charon-onchain-$P"
   python3 -I "$H/package.py" "$P" "$W" "$R"
 done
-for P in client-default client-quick; do
+for P in client-quick; do
   python3 -I "$H/client_emit.py" "$P" "$R" "$W"
   python3 -I "$H/package.py" "$P" "$W" "$R"
 done

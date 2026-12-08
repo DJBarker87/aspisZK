@@ -40,11 +40,9 @@ theorem forest_append_shape12 (platform : I1.PlatformWord64) legacy scheduled id
       obtain ⟨pp,cc,ww⟩ := shape
       have bounds : old.producer.row.val < 864 ∧ old.consumer.row.val < 864 := by omega
       have rp : (UScalar.cast .Usize old.producer.row).val < 864 := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        omega
+        rw [PlatformWord.cast_u16_to_usize_val]; exact bounds.1
       have rc : (UScalar.cast .Usize old.consumer.row).val < 864 := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        omega
+        rw [PlatformWord.cast_u16_to_usize_val]; exact bounds.2
       have ip := tuple_small8_tweak12 platform _ 0#usize false old.producer rp pp
       have ic := tuple_small8_tweak12 platform _ 0#usize false old.consumer rc cc
       have ep : producer = old.producer := Result.ok_injective (hprod.symm.trans ip)
@@ -61,11 +59,9 @@ theorem forest_append_shape12 (platform : I1.PlatformWord64) legacy scheduled id
       obtain ⟨pp,cc,ww⟩ := shape
       have bounds : old.producer.row.val < 864 ∧ old.consumer.row.val < 864 := by omega
       have rp : (UScalar.cast .Usize old.producer.row).val < 864 := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        omega
+        rw [PlatformWord.cast_u16_to_usize_val]; exact bounds.1
       have rc : (UScalar.cast .Usize old.consumer.row).val < 864 := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        omega
+        rw [PlatformWord.cast_u16_to_usize_val]; exact bounds.2
       have ip := tuple_small8_tweak12 platform _ 0#usize false old.producer rp pp
       have ic := tuple_small8_tweak12 platform _ 8#usize true old.consumer rc cc
       have ep : producer = old.producer := Result.ok_injective (hprod.symm.trans ip)

@@ -9,12 +9,12 @@ set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 /-- Scalar cell core extracted from scalar_family_paired12. ADDED shape is a
 local constructor equation, to be supplied from literal scheduled descriptors. -/
-theorem scalar_link_shape49 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem scalar_link_shape49 (platform : I1.PlatformWord64)
     (c : I1.Compilation) (hcan : I1.CanonicalCompilation c)
     (storage : CompilationStorage c) (link : PoolV1PairCopyLinkV1) (hk : familyOf link.kind = .scalar)
     (added_shape49 : LegacyScalarShape12 link) : LinkEqual c.trace link := by
   have shape := added_shape49
-  have words := scalar_words12 std platform c storage
+  have words := scalar_words12 platform c storage
   cases he : link.kind <;> simp only [he,familyOf,reduceCtorEq] at hk
   all_goals
     simp only [LegacyScalarShape12,he] at shape

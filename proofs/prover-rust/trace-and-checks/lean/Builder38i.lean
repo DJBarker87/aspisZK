@@ -21,8 +21,8 @@ set_option maxHeartbeats 2000000
 for canonical `lambda`, `chi` on a spend input (`SpendInputPair28`, which `CompileReturn32` gives), then `hv` has length
 1024, canonical entries, and absolute-value sum zero (the copy-LogUp balance of the compiled input; `chi` is the challenge,
 and the pole case, where a denominator vanishes, is the separate refusal that makes the builder return `Err`). -/
-theorem helper_builder_facts38 (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
-    (contents : StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
+theorem helper_builder_facts38 (platform : I1.PlatformWord64)
+    (contents : StdVecTryReserveExactContents)
     {H T1 : Type} (dg : aspis_core.digest.Digest32 H) (ci : host_semantic.Commitments T1)
     (pub : r0.Public) (compiled : I1.Compilation) (hspend : SpendInputPair28 pub compiled)
     (lam chi : aspis_core.field.QM31) (hlam : CanonQM31 lam) (hchi : CanonQM31 chi)
@@ -48,7 +48,7 @@ theorem helper_builder_facts38 (platform : I1.PlatformWord64) (std : I2.StdRange
   obtain ⟨rows, R, hrows', hR, hRlen, hlen', hall⟩ :=
     copy_helper_v1_rows platform compiled.trace pv.live_snapshot.next_pair_index lam chi hchi hv hhelp hvals
   have hpaired : RegistryPaired compiled := by
-    have hI2 := I2.i2_target_on_registry_success12 std contents mapRow R hR platform
+    have hI2 := I2.i2_target_on_registry_success12 contents R hR platform
     rcases hbind with ⟨p,w,ctx,s,t,he,_⟩ | ⟨p,w,ctx,s,t,he,_⟩
     · exact hI2.1 p w ctx s compiled he
     · exact hI2.2 p w ctx s compiled he

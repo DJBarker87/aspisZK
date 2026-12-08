@@ -1,0 +1,166 @@
+{
+  "program": "pool",
+  "config": {
+    "note": "X7: the Pool at the flags of X2c's final run c9 (fv_x2c_cfg_c9.json): root processor::process_instruction, the deployed feature list, overflow checks off, the two library crates included (transparent), the write boundary and the one-line runtime wrapper opaque by name, the SDK type solana_rent::Rent opaque; no Aeneas extra flag; lane R2F (round 2f): the three CPI read boundaries of account_write.rs opaque by name and listed under cpi_read_boundaries; cpi_runtime_methods: the plain SDK wrappers of the runtime traits and the production instance methods of the three boundaries (gate iv-c)",
+    "program": "pool",
+    "manifest": "programs/aspis-pool/Cargo.toml",
+    "package": "aspis-pool",
+    "features": "r1-split-checkpoint,pair-forest-source-invariant-audit,pair-forest-source-result-invariant-audit",
+    "overflow_checks": false,
+    "overflow_env_explicit": false,
+    "extra_env": {},
+    "flag_order": [
+      "roots",
+      "opaque",
+      "include",
+      "exclude",
+      "extra"
+    ],
+    "roots": [
+      "crate::processor::process_instruction"
+    ],
+    "opaque": [
+      "crate::account_write::write_account_data_v1",
+      "crate::account_write::invoke_copy_v1",
+      "crate::account_write::invoke_copy_two_v1",
+      "crate::account_write::invoke_signed_copy_v1",
+      "crate::account_write::invoke_signed_copy_owner_and_account_v1",
+      "crate::account_write::invoke_signed_copy_two_v1",
+      "solana_rent::Rent",
+      "crate::processor::runtime_stack_height_v1",
+      "crate::account_write::invoke_for_return_data_v1",
+      "crate::account_write::transfer_lamports_v1"
+    ],
+    "include": [
+      "aspis_statement",
+      "aspis_core"
+    ],
+    "exclude": [],
+    "aeneas_extra": [],
+    "ns": "AspisX2",
+    "crates": [
+      "aspis_pool",
+      "aspis_statement",
+      "aspis_core"
+    ],
+    "packages": [
+      "aspis-pool",
+      "aspis-statement",
+      "aspis-core"
+    ],
+    "crate_dirs": [
+      "programs/aspis-pool",
+      "crates/aspis-statement",
+      "crates/aspis-core"
+    ],
+    "own_crate": "aspis_pool",
+    "write_boundaries": [
+      "account_write.write_account_data_v1",
+      "account_write.transfer_lamports_v1"
+    ],
+    "runtime_wrappers": [
+      "processor.runtime_stack_height_v1"
+    ],
+    "boundary_source": {
+      "programs/aspis-pool/src/account_write.rs": null
+    },
+    "hash_boundary": null,
+    "runtime_boundary_functions": [
+      "runtime_stack_height_v1"
+    ],
+    "read_externals": [
+      "solana_account_info.AccountInfo.try_borrow_data"
+    ],
+    "writers_checked": [
+      "processor.dispatch_pool_instruction_v1"
+    ],
+    "reference_raw": null,
+    "reference_label": "X2c run c9 (tree x2c/rw-tree) (host path removed; not used by the emission)",
+    "examined_flags": {
+      "processor.dispatch_pool_instruction_v1": "X2c (write-boundary.md, emission check b): the four handler calls are on mutually exclusive branches of the magic dispatch",
+      "pair_forest.process_pair_forest_terminal_v1": "X2c (write-boundary.md, emission check b): the reading name is the production host instance passed as an argument of the same handler call"
+    },
+    "raw_roots": [
+      "pair_forest.process_pair_forest_initialize_with_runtime_v1",
+      "pair_forest.process_pair_forest_checkpoint_with_runtime_v1",
+      "pair_forest.process_pair_forest_deposit_with_runtime_v1",
+      "pair_forest.process_pair_forest_terminal_v1",
+      "processor.process_instruction"
+    ],
+    "raw_reads": [
+      "solana_account_info.AccountInfo.try_borrow_data",
+      "solana_account_info.AccountInfo.data_len",
+      "solana_account_info.AccountInfo.data_is_empty",
+      "solana_account_info.AccountInfo.impl.lamports",
+      "solana_account_info.AccountInfo.try_lamports"
+    ],
+    "cpi_read_boundaries": [
+      "account_write.invoke_copy_v1",
+      "account_write.invoke_copy_two_v1",
+      "account_write.invoke_signed_copy_v1",
+      "account_write.invoke_signed_copy_owner_and_account_v1",
+      "account_write.invoke_signed_copy_two_v1"
+    ],
+    "cpi_call_externals": [
+      "solana_program.program.invoke",
+      "solana_program.program.invoke_signed"
+    ],
+    "cpi_runtime_methods": [
+      "SolanaPoolCpiRuntimeV1::invoke",
+      "SolanaPoolCpiRuntimeV1::invoke_signed",
+      "SolanaPoolCpiRuntimeV1::invoke_copy_v1",
+      "SolanaPoolCpiRuntimeV1::invoke_copy_two_v1",
+      "SolanaPoolCpiRuntimeV1::invoke_signed_copy_v1",
+      "SolanaPoolCpiRuntimeV1::invoke_signed_copy_owner_and_account_v1",
+      "SolanaPoolCpiRuntimeV1::invoke_signed_copy_two_v1"
+    ],
+    "return_data_boundaries": [
+      "account_write.invoke_for_return_data_v1"
+    ]
+  },
+  "source": "<SOURCE_TREE>",
+  "started": "2026-12-07T11:20:26Z",
+  "tools": {
+    "charon": {
+      "path": "<PCWH_T004_BIN>/charon",
+      "sha256": "57aa2359bb3e9a84480f7e4802dcdc700ef05709de30ec0eb97581b3f9c5f851",
+      "expected": "57aa2359bb3e9a84480f7e4802dcdc700ef05709de30ec0eb97581b3f9c5f851"
+    },
+    "charon-driver": {
+      "path": "<PCWH_T004_BIN>/charon-driver",
+      "sha256": "6a6552bce70d59e041fb96a67c08294377ef16d3f77a7876fea7f1250ee37845",
+      "expected": "6a6552bce70d59e041fb96a67c08294377ef16d3f77a7876fea7f1250ee37845"
+    },
+    "aeneas": {
+      "path": "<PCWH_T004_BIN>/aeneas",
+      "sha256": "230ee9f0c4902ea3415a01960f6887e2d4c71bc82e8b4e78dfac398da657df91",
+      "expected": "230ee9f0c4902ea3415a01960f6887e2d4c71bc82e8b4e78dfac398da657df91"
+    }
+  },
+  "tool_hash_check": "pass",
+  "charon": {
+    "exit": 0,
+    "wall_s": 46.7,
+    "wall": "0:46.68",
+    "peak_rss_kib": 728676,
+    "lock_unchanged": true,
+    "llbc_sha256": "55208a567a728d0bacab851c7f2369fda7fa69b3f1eab81efe6a3c7e946f273f",
+    "fun_decls": 1074,
+    "has_errors": false
+  },
+  "aeneas": {
+    "exit": 0,
+    "wall_s": 145.5,
+    "wall": "2:25.46",
+    "peak_rss_kib": 2351784,
+    "error_lines": 0,
+    "outputs": {
+      "AspisX2/Funs.lean": "ed00f0f1f8c2cccbd0568c89a9e5794f6492667173f5a41f8c3b0e49fcad6f49",
+      "AspisX2/FunsExternal_Template.lean": "08696db2202323ddf942cb3bfa24580c0689bdd6c79c2b4c6dcda991f8f27a86",
+      "AspisX2/Types.lean": "ac8a419913c4580c9c072a4d30d47aed91bbf1d25d8cec5adf05ee773736b467",
+      "AspisX2/TypesExternal_Template.lean": "cc468c968a4196ad6cb03695ca11e41ef5bdef38d3229bf83263ad2badba4e8c"
+    }
+  },
+  "finished": "2026-12-07T11:23:39Z",
+  "source_revision": "530518b15e6950bdd723f41354a39133f710d527"
+}

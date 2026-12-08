@@ -11,11 +11,11 @@ def ScalarWords12 (c : I1.Compilation) : Prop :=
   (∀ k, k < 6 → bankWord9 c (2+k) 44 = bankWord9 c k 428) ∧
   (∀ k, k < 2 → bankWord9 c k 60 = bankWord9 c (6+k) 428)
 
-theorem scalar_words12 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem scalar_words12 (platform : I1.PlatformWord64)
     (c : I1.Compilation) (storage : CompilationStorage c) : ScalarWords12 c := by
   obtain ⟨w,p,hs⟩ := storage
   obtain ⟨pt,cur,left,right,hpt,ha,blocks,hpath,rest⟩ := native_readback_join platform w p _ _ _ hs
-  have chunks := sponge_chunk_bank12 std platform c w p pt hs hpt blocks
+  have chunks := sponge_chunk_bank12 platform c w p pt hs hpt blocks
   obtain ⟨c0,l0,hc0,hl0,r0⟩ := chunks 0#usize (by decide)
   obtain ⟨c1,l1,hc1,hl1,r1⟩ := chunks 1#usize (by decide)
   obtain ⟨c2,l2,hc2,hl2,r2⟩ := chunks 2#usize (by decide)
@@ -52,7 +52,7 @@ theorem scalar_words12 (std : StdRangeInclusiveContains) (platform : I1.Platform
   have owner : owner_d w = ok c1 := by simpa [schunk] using hc1
   have hd : note_digest_r w p 0#usize = ok c1 := by
     simpa [note_digest_r,sponge_pre,schunk,sclen,bind_ok,owner_d] using owner
-  have rOwner := sponge_digest_bank12 std platform c w p pt hs hpt blocks 0#usize (by decide) c1 hd
+  have rOwner := sponge_digest_bank12 platform c w p pt hs hpt blocks 0#usize (by decide) c1 hd
   have hhead : note_c2r w.input_value p.asset w.salt = ok c2 := by simpa [schunk] using hc2
   have htail : note_c3r w.salt = ok c3 := by simpa [schunk] using hc3
   have head := note_c2r_read12 platform _ _ _ _ hhead

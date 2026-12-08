@@ -10,13 +10,9 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 500000
 attribute [local instance] Classical.propDecidable
 
-private theorem usize_wrap_add_one (platform : I1.PlatformWord64) (x : Usize) (hx : x.val < 100) :
-    (Std.Usize.wrapping_add x 1#usize).val = x.val + 1 := by
-  let one : Usize := 1#usize
-  change (x.bv + one.bv).toNat = x.val + 1
-  rw [BitVec.toNat_add, UScalar.bv_toNat]
-  have h1 : one.bv.toNat = 1 := rfl
-  rw [h1, platform, Nat.mod_eq_of_lt (by omega)]
+private theorem usize_wrap_add_one (_platform : I1.PlatformWord64) (x : Usize) (hx : x.val < 100) :
+    (Std.Usize.wrapping_add x 1#usize).val = x.val + 1 :=
+  PlatformWord.usize_wrapping_add_one x (by omega)
 
 private theorem u64_wrap_add_one (x : U64) (hx : x.val < 2000000) :
     (Std.U64.wrapping_add x 1#u64).val = x.val + 1 := by
@@ -114,7 +110,7 @@ theorem pair_empty_roots_ok (platform : I1.PlatformWord64) :
         dsimp only at hend hle hrc
         unfold pair_trace.pair_empty_roots_loop.body
         have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-          simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+          have := PlatformWord.uscalar_usize_max_ge; omega
         by_cases hlt_nat : iter.start.val < 20
         · have hlt_v : iter.start.val < iter.«end».val := by rw [hend, h20]; exact hlt_nat
           have hnext : ∃ iter1 : core.ops.range.Range Usize,
@@ -171,7 +167,7 @@ theorem root_history_location_ok (platform : I1.PlatformWord64) (seq : U64) :
     change UScalar.shiftLeft_UScalar 1#usize 8#u8 = ok 256#usize
     unfold UScalar.shiftLeft_UScalar UScalar.shiftLeft
     have hlt : (8#u8).val < UScalarTy.Usize.numBits := by
-      simp only [UScalarTy.numBits, platform]; decide
+      have := PlatformWord.usize_numBits_ge_32; change 8 < _; omega
     simp only [hlt, ↓reduceIte]
     congr 1
     apply UScalar.eq_of_val_eq
@@ -180,8 +176,8 @@ theorem root_history_location_ok (platform : I1.PlatformWord64) (seq : U64) :
     have h1 : (1#usize).val = 1 := rfl
     have h8 : (8#u8).val = 8 := rfl
     have h256 : (256#usize).val = 256 := rfl
-    rw [h1, h8, h256, UScalarTy.Usize_numBits_eq, platform]
-    decide
+    rw [h1, h8, h256, UScalarTy.Usize_numBits_eq]
+    rcases platform with hbits | hbits <;> (rw [hbits]; decide)
   have hcast : (UScalar.cast .U64 256#usize) = 256#u64 := by
     apply UScalar.eq_of_val_eq
     simp only [UScalar.cast_val_eq]
@@ -237,7 +233,7 @@ theorem reconstruct_nonfull_root_from_level_ok (platform : I1.PlatformWord64)
         dsimp only at hend hle hnc
         unfold incremental_merkle.IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level_loop.body
         have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-          simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+          have := PlatformWord.uscalar_usize_max_ge; omega
         by_cases hlt_nat : iter.start.val < 20
         · have hlt_v : iter.start.val < iter.«end».val := by rw [hend, h20]; exact hlt_nat
           have hnext : ∃ iter1 : core.ops.range.Range Usize,

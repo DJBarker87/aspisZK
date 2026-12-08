@@ -67,10 +67,11 @@ impl FeeTable {
 }
 
 /// Wire fields: canonical ASQ8 v2 (388, including the statement's delivery digest), framed proof
-/// artifact (56,503), ciphertext carrier payload (recipient 144 iff transfer, then change 144).
+/// artifact (56,503), and exact canonical v2 (`scheme_id = 0x02`) ciphertext payload (recipient
+/// 1,232 B iff transfer, then change 136 B).
 /// The ciphertexts are the ones sealed before proving; their digest is inside the proved statement,
-/// so the service cannot substitute them. Fixed sizes mean there are no transport metadata fields
-/// or trailing bytes.
+/// so the service cannot substitute them. Enforcing exact canonical payload sizes prevents
+/// arbitrary padding spam and length fingerprinting inside the Pool's `320..=2700 B` window.
 pub struct PublicationRequest {
     request: PoolV1PairForestTerminalRequestV1,
     proof: Vec<u8>,
@@ -78,6 +79,11 @@ pub struct PublicationRequest {
 }
 pub const PROOF_BYTES: usize = 56503;
 const REQUEST_BYTES: usize = 388;
+const V2_TRANSFER_CIPHERTEXTS_BYTES: usize =
+    aspis_pq_notes::RECIPIENT_ENVELOPE_BYTES + aspis_pq_notes::CHANGE_ENVELOPE_BYTES;
+const V2_WITHDRAWAL_CIPHERTEXTS_BYTES: usize = aspis_pq_notes::CHANGE_ENVELOPE_BYTES;
+/// Largest canonical request body (a private transfer): the HTTP size cap of the relayer service.
+pub const MAX_REQUEST_BYTES: usize = REQUEST_BYTES + PROOF_BYTES + V2_TRANSFER_CIPHERTEXTS_BYTES;
 impl PublicationRequest {
     pub fn from_artifact(artifact: ProofArtifact) -> Result<Self, Error> {
         let value = Self {
@@ -108,16 +114,28 @@ impl PublicationRequest {
             request.public,
             PoolV1PairForestTerminalPaymentV1::PrivateTransfer(_)
         );
-        if bytes.len() != REQUEST_BYTES + PROOF_BYTES + if transfer { 288 } else { 144 } {
+        let expected_ct_len = if transfer {
+            V2_TRANSFER_CIPHERTEXTS_BYTES
+        } else {
+            V2_WITHDRAWAL_CIPHERTEXTS_BYTES
+        };
+        if bytes.len() != REQUEST_BYTES + PROOF_BYTES + expected_ct_len {
             return Err(Error::InvalidBinding);
         }
         let payload = REQUEST_BYTES + PROOF_BYTES;
-        let recipient: Option<[u8; 144]> = if transfer {
-            Some(bytes[payload..payload + 144].try_into().unwrap())
+        let recipient: Option<[u8; aspis_pq_notes::RECIPIENT_ENVELOPE_BYTES]> = if transfer {
+            Some(
+                bytes[payload..payload + aspis_pq_notes::RECIPIENT_ENVELOPE_BYTES]
+                    .try_into()
+                    .unwrap(),
+            )
         } else {
             None
         };
-        let change: [u8; 144] = bytes[bytes.len() - 144..].try_into().unwrap();
+        let change: [u8; aspis_pq_notes::CHANGE_ENVELOPE_BYTES] = bytes
+            [bytes.len() - aspis_pq_notes::CHANGE_ENVELOPE_BYTES..]
+            .try_into()
+            .unwrap();
         let delivery = SealedDelivery::from_ciphertexts(recipient, change)?;
         // The proved statement must commit to exactly these ciphertext bytes. The service refuses
         // a substituted carrier before it funds anything.
@@ -130,8 +148,8 @@ impl PublicationRequest {
             delivery,
         };
         value.index()?;
-        // Validate canonical carrier encoding/presence before funding.
-        TxV1CiphertextCarrierV2::from_terminal_v2(
+        // Validate canonical v2 carrier encoding/presence before funding.
+        TxV1CiphertextCarrierV2::from_terminal_pq_v2(
             &value.request,
             [1; 32],
             0,
@@ -163,7 +181,7 @@ impl PublicationRequest {
         d: &Deployment,
         checkpoint: Pubkey,
     ) -> Result<[Instruction; 2], Error> {
-        let carrier = TxV1CiphertextCarrierV2::from_terminal_v2(
+        let carrier = TxV1CiphertextCarrierV2::from_terminal_pq_v2(
             &self.request,
             artifact.used_key(),
             0,
@@ -183,16 +201,23 @@ impl PublicationRequest {
             )?,
         ])
     }
+    /// Fee table and output-lane check (`keeper::check_output_lane`) before anything is funded. The returned token
+    /// lets `submit_preflighted` skip repeating the same check moments later.
     pub fn preflight(
         &self,
         rpc: &mut impl Rpc,
         table: &FeeTable,
         d: &Deployment,
-    ) -> Result<(), Error> {
+    ) -> Result<Preflighted, Error> {
         table.validate(&self.request)?;
-        crate::keeper::check_output_lane(rpc, d, &self.request, self.index()?)
+        let index = self.index()?;
+        crate::keeper::check_output_lane(rpc, d, &self.request, index)?;
+        Ok(Preflighted {
+            index,
+            nullifier: *self.request.public.nullifier(),
+        })
     }
-    /// Service side only: retain a fresh service base before any funding.
+    /// Service side only: retain a fresh service base before any funding. Runs `preflight` itself.
     pub fn submit(
         self,
         rpc: &mut impl Rpc,
@@ -203,9 +228,29 @@ impl PublicationRequest {
         funding: Pubkey,
         reserve: u64,
     ) -> Result<Finalized, Error> {
+        let checked = self.preflight(rpc, table, d)?;
+        self.submit_preflighted(checked, rpc, retain, table, d, upload_program, funding, reserve)
+    }
+    /// `submit` after a `preflight` of this same request that nothing was sent after: the output-lane check is not
+    /// repeated (its result could change after this call just as well as between the two). The token must come from
+    /// this request (same nullifier and output index), otherwise nothing is done.
+    #[allow(clippy::too_many_arguments)]
+    pub fn submit_preflighted(
+        self,
+        checked: Preflighted,
+        rpc: &mut impl Rpc,
+        retain: &mut impl RetainBase,
+        table: &FeeTable,
+        d: &Deployment,
+        upload_program: Pubkey,
+        funding: Pubkey,
+        reserve: u64,
+    ) -> Result<Finalized, Error> {
         table.validate(&self.request)?;
         let index = self.index()?;
-        crate::keeper::check_output_lane(rpc, d, &self.request, index)?;
+        if checked.index != index || checked.nullifier != *self.request.public.nullifier() {
+            return Err(Error::InvalidBinding);
+        }
         let upload = CallKeys::fresh(upload_program, retain)?.select(0)?;
         let artifact = ProofArtifact {
             request: self.request,
@@ -226,6 +271,14 @@ impl PublicationRequest {
             Some(&self),
         )
     }
+}
+
+/// Evidence that `PublicationRequest::preflight` passed for one request (its output index and nullifier). Only
+/// `preflight` constructs it.
+#[derive(Debug)]
+pub struct Preflighted {
+    index: u64,
+    nullifier: aspis_statement::poseidon2::Digest,
 }
 
 /// Application transport makes exactly one publication POST per fresh proof.
@@ -359,6 +412,51 @@ mod tests {
         bytes.extend_from_slice(delivery.change_ciphertext());
         bytes
     }
+    /// Any chain or retention call fails the test: `submit_preflighted` must refuse a token from another request
+    /// before it reads, retains or sends anything.
+    struct NoCalls;
+    impl Rpc for NoCalls {
+        fn rent(&mut self, _: usize) -> Result<u64, Error> { panic!("rent") }
+        fn slot(&mut self) -> Result<u64, Error> { panic!("slot") }
+        fn recent_slot(&mut self) -> Result<u64, Error> { panic!("recent_slot") }
+        fn wait_until_slot(&mut self, _: u64) -> Result<(), Error> { panic!("wait") }
+        fn retain_plan(&mut self, _: &[Instruction]) -> Result<(), Error> { panic!("retain_plan") }
+        fn approve_funding(&mut self, _: Pubkey, _: &crate::upload::SelectedUpload, _: &[Instruction]) -> Result<Finalized, Error> { panic!("fund") }
+        fn execute_batch(&mut self, _: &[Vec<Instruction>], _: &crate::upload::SelectedUpload, _: Option<&solana_program::message::AddressLookupTableAccount>) -> Result<Vec<Finalized>, Error> { panic!("send") }
+        fn read_owned(&mut self, _: Pubkey, _: Pubkey) -> Result<Vec<u8>, Error> { panic!("read") }
+        fn balance(&mut self, _: Pubkey) -> Result<u64, Error> { panic!("balance") }
+        fn fee(&mut self, _: &[Instruction], _: Pubkey) -> Result<u64, Error> { panic!("fee") }
+    }
+    impl RetainBase for NoCalls {
+        fn retain(&mut self, _: Pubkey, _: &[u8; 32]) -> Result<(), Error> { panic!("retain") }
+    }
+    #[test]
+    fn preflight_token_binds_index_and_nullifier() {
+        let delivery = crate::delivery::test_delivery(true);
+        let request = PublicationRequest::decode(&wire(&delivery, transfer_template())).unwrap();
+        let table = FeeTable { payout: [9; 32], assets: vec![(77, 37, 41)] };
+        let d = Deployment {
+            pool: Pubkey::new_from_array([3; 32]),
+            mint: Pubkey::new_from_array([2; 32]),
+            registry_program: Pubkey::new_from_array([6; 32]),
+            verifier: Pubkey::new_from_array([7; 32]),
+            token_program: Pubkey::new_from_array([8; 32]),
+        };
+        let index = request.index().unwrap();
+        let nullifier = *request.request().public.nullifier();
+        let mut other = nullifier;
+        other[0] = aspis_core::field::M31(if other[0] == aspis_core::field::M31(5) { 6 } else { 5 });
+        for token in [
+            Preflighted { index: index + 1, nullifier },
+            Preflighted { index, nullifier: other },
+        ] {
+            let request = PublicationRequest::decode(&request.encode().unwrap()).unwrap();
+            assert_eq!(
+                request.submit_preflighted(token, &mut NoCalls, &mut NoCalls, &table, &d, Pubkey::new_unique(), Pubkey::new_unique(), 1),
+                Err(Error::InvalidBinding)
+            );
+        }
+    }
     fn transfer_template() -> PoolV1PairForestTerminalRequestV1 {
         use aspis_core::field::M31;
         PoolV1PairForestTerminalRequestV1 {
@@ -388,35 +486,73 @@ mod tests {
         let other = crate::delivery::test_delivery(true);
         assert_ne!(good.digest(), other.digest());
         let bytes = wire(&good, transfer_template());
-        assert_eq!(bytes.len(), 388 + PROOF_BYTES + 288);
+        assert_eq!(bytes.len(), 388 + PROOF_BYTES + V2_TRANSFER_CIPHERTEXTS_BYTES);
         let decoded = PublicationRequest::decode(&bytes).unwrap();
         assert_eq!(decoded.encode().unwrap(), bytes, "the carrier travels byte for byte");
         let payload = 388 + PROOF_BYTES;
+        let recip_len = aspis_pq_notes::RECIPIENT_ENVELOPE_BYTES;
         for (name, range, with) in [
-            ("recipient ciphertext", payload..payload + 144, other.recipient_ciphertext().unwrap()),
-            ("change ciphertext", payload + 144..payload + 288, other.change_ciphertext()),
+            ("recipient ciphertext", payload..payload + recip_len, other.recipient_ciphertext().unwrap().as_slice()),
+            ("change ciphertext", payload + recip_len..payload + V2_TRANSFER_CIPHERTEXTS_BYTES, other.change_ciphertext().as_slice()),
         ] {
             let mut m = bytes.clone();
             m[range].copy_from_slice(with);
             assert_eq!(PublicationRequest::decode(&m).err(), Some(Error::InvalidBinding), "{name}");
         }
-        // Swapped order of the two (individually valid) ciphertexts.
-        let mut m = bytes.clone();
-        m[payload..payload + 144].copy_from_slice(good.change_ciphertext());
-        m[payload + 144..].copy_from_slice(good.recipient_ciphertext().unwrap());
-        // test_delivery uses one payload for both slots, so a swap is a no-op there; the digest check is
-        // order-sensitive in delivery.rs tests. Here a one-bit change in any ciphertext byte is refused.
-        let _ = m;
-        for offset in [payload, payload + 100, payload + 143, payload + 144, payload + 287] {
+        for offset in [
+            payload,
+            payload + 100,
+            payload + recip_len - 1,
+            payload + recip_len,
+            payload + V2_TRANSFER_CIPHERTEXTS_BYTES - 1,
+        ] {
             let mut m = bytes.clone();
             m[offset] ^= 1;
             assert!(PublicationRequest::decode(&m).is_err(), "byte {offset}");
         }
-        // A withdrawal-shaped body (no recipient slot) cannot carry a transfer statement.
-        assert!(PublicationRequest::decode(&bytes[..bytes.len() - 144]).is_err());
+        // Arbitrary padding within the Pool's 320..=2700 B window is rejected by the relayer.
+        let mut padded = bytes.clone();
+        padded.push(0);
+        assert_eq!(PublicationRequest::decode(&padded).err(), Some(Error::InvalidBinding));
+        // A legacy v1-sized body (288 B ciphertexts) or withdrawal-sized body (136 B) cannot carry a transfer statement.
+        assert!(PublicationRequest::decode(&bytes[..payload + 288]).is_err());
+        assert!(PublicationRequest::decode(&bytes[..payload + V2_WITHDRAWAL_CIPHERTEXTS_BYTES]).is_err());
         // Statement digest flipped: the carrier no longer matches.
         let mut m = bytes.clone();
         m[388 - 1] ^= 1;
         assert_eq!(PublicationRequest::decode(&m).err(), Some(Error::InvalidBinding));
+    }
+    #[test]
+    fn canonical_body_lengths_and_the_http_cap() {
+        let transfer = wire(&crate::delivery::test_delivery(true), transfer_template());
+        assert_eq!(transfer.len(), MAX_REQUEST_BYTES);
+        assert_eq!(transfer.len(), 58_259);
+        assert!(PublicationRequest::decode(&transfer).is_ok());
+        let withdrawal = wire(&crate::delivery::test_delivery(false), withdrawal_template());
+        assert_eq!(withdrawal.len(), 57_027);
+        assert!(withdrawal.len() < MAX_REQUEST_BYTES);
+        assert!(PublicationRequest::decode(&withdrawal).is_ok());
+    }
+    fn withdrawal_template() -> PoolV1PairForestTerminalRequestV1 {
+        use aspis_core::field::M31;
+        PoolV1PairForestTerminalRequestV1 {
+            verifier_profile: [1; 32],
+            verifier_release: [2; 32],
+            pool_program: [3; 32],
+            public: PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                fee_amount: 41,
+                fee_payout_token_account: [9; 32],
+                delivery_digest: [0; 32],
+                pool: [4; 32],
+                deployment_domain: [5; 32],
+                anchor_sequence: 0,
+                anchor_root: [M31(6); 8],
+                nullifier: [M31(7); 8],
+                asset_id: M31(77),
+                amount: 100,
+                destination_token_account: [12; 32],
+                change_commitment: [M31(9); 8],
+            }),
+        }
     }
 }

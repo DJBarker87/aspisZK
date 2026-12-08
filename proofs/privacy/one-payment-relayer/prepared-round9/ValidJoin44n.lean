@@ -18,8 +18,8 @@ shift coordinates, genuine copy-helper readback and helper sums remain, in
 addition to the named adopted std rows, platform, compile return and shape.
 MaskNoninterference43 is neither a premise nor used in this reduction. -/
 theorem model_zero_mask44 {E A B : Type} [Field E] [AddCommGroup A] [AddCommGroup B]
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
-    (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (trailing : StdU16TrailingZerosAdopted16Nov)
+
+ (trailing : StdU16TrailingZerosAdopted16Nov)
     (platform : I1.PlatformWord64) (base : Subfield QM31Exact) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
     (shape : PTOP.TraceReadsP.TerminalShape pivot pub) (hpivot : pivot ∉ pub.inactive)
@@ -42,7 +42,7 @@ theorem model_zero_mask44 {E A B : Type} [Field E] [AddCommGroup A] [AddCommGrou
   rw [zero_mask_witness44 pivot pub aSource bSource _ shape hpivot]
   exact model_terminal_cube_zero44 base sp pub platform trailing
     (emittedChallenge42 pub.challenge pub.eta) (terminal_match42_of_record base sp pub added_shift44) _
-    (model_comp_zero44 std mapRow optU32 andT andW platform base pivot pub shape.toSelectedShape.toPublicShape
+    (model_comp_zero44 platform base pivot pub shape.toSelectedShape.toPublicShape
       payment compiled hcompile sp added_public44 index variant lambda chi _ added_genuine_columns44)
     added_helper_sums44
 

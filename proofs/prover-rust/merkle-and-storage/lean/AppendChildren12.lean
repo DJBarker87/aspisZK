@@ -10,10 +10,9 @@ def appendNode12 (level : U32) : Usize := usizen9 (34+level.val)
 theorem append_node_val12 (level : U32) (hl : level.val<20) : (appendNode12 level).val=34+level.val :=
   usizen9_val _ (by omega)
 
-theorem append_cast_val12 (platform : I1.PlatformWord64) (level : U32) (hl : level.val<20) :
-    (UScalar.cast .Usize level).val=level.val := by
-  simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-  rw [Nat.mod_eq_of_lt (by omega)]
+theorem append_cast_val12 (_platform : I1.PlatformWord64) (level : U32) (_hl : level.val<20) :
+    (UScalar.cast .Usize level).val=level.val :=
+  PlatformWord.cast_u32_to_usize_val level
 
 theorem append_try_from12 (platform : I1.PlatformWord64) (level : U32) (hl : level.val<20) :
     core.convert.num.ptr_try_from_impls.TryFromU32Usize.try_from (UScalar.cast .Usize level) = ok (.Ok level) := by

@@ -22,7 +22,7 @@ def LaneSums31 (columns : QColumns) : Prop :=
 
 /-- The forest padding step on canonical operands: field sum row by row, padding zero on every endpoint row of every
 scheduled copy link, padding zero in total. -/
-theorem forest_padding31 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem forest_padding31 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (s4 padding s6 : Slice aspis_core.field.QM31)
     (h : apply_pool_v1_pair_forest_h1_padding_mask_v1 s4 padding = ok (core.result.Result.Ok (), s6))
@@ -53,7 +53,7 @@ theorem forest_padding31 (platform : I1.PlatformWord64) (contents : StdVecReserv
       · exact (hc y hy).2
     exact b r hl hact
 
-theorem lane_sums31 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem lane_sums31 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (trace : CTrace) (append : U64) (lambda chi : aspis_core.field.QM31) (hc : CanonQM31 chi)
     (hv : alloc.vec.Vec aspis_core.field.QM31)

@@ -113,13 +113,12 @@ theorem writer_zero_full26 (platform : I1.PlatformWord64) w p h block
   · rw [(reads k hk).1]; exact repeat_read25 0#u32 k (by simpa using hk)
   · rw [(reads k hk).2]; exact repeat_read25 0#u32 k (by simpa using hk)
 
-theorem zero_kind_true26 (std : StdRangeInclusiveContains) (p : RP) (h : Usize) (ht : p.transfer = false)
+theorem zero_kind_true26 (p : RP) (h : Usize) (ht : p.transfer = false)
     (hh : 27 ≤ h.val ∧ h.val ≤ 29) : zero_kind p h = ok true := by
-  unfold zero_kind core.ops.range.RangeInclusive.new
-  simp only [ht, bind_ok, Bool.false_eq_true, ↓reduceIte]
-  have := inclusiveRow_draft std 27#usize 29#usize h
-  have hd : (27#usize ≤ h ∧ h ≤ 29#usize) := by change 27 ≤ h.val ∧ h.val ≤ 29; exact hh
-  simpa [inclusiveRow, core.ops.range.RangeInclusive.new, hd] using this
+  unfold zero_kind
+  have h1 : 27#usize ≤ h := hh.1
+  have h2 : h ≤ 29#usize := hh.2
+  simp [ht, h1, h2]
 
 /-- The first-row facts of the sponge blocks that start a sponge: rate lanes zero, lane 8 the domain tag,
 lane 9 the length, lanes 10..15 zero. -/

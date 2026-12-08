@@ -22,11 +22,7 @@ theorem sparse_eq_weights_dense_inner_product {Q : Type} [CommSemiring Q]
   have hn : n.val ≤ 10 := by omega
   have hpow : 2^n.val ≤ 1024 := Nat.pow_le_pow_of_le (a := 2) (n := n.val) (m := 10) (by omega) hn
   let idx := UScalar.cast .Usize n
-  have hidx : idx.val = n.val := by
-    dsimp only [idx]
-    rw [PVSourcePort.cast_nat]
-    have hb : UScalarTy.Usize.numBits = 64 := by simp [UScalarTy.numBits,word64]
-    rw [hb,Nat.mod_eq_of_lt (by omega)]
+  have hidx : idx.val = n.val := PlatformWord.cast_u32_to_usize_val n
   have hsuffix : suffix.val < 2^trailing.val := by
     rw [hsval]
     exact suffix_nat_bound _ _

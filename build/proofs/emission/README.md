@@ -1,15 +1,14 @@
 # Emission recipe: from the pinned Rust to the published Lean translations
 
-This directory rebuilds the four Lean translations of the pinned Rust from a checkout of this repository:
+This directory rebuilds the three Lean translations of the pinned Rust from a checkout of this repository:
 
 | Package | Namespace | What it translates |
 |---|---|---|
 | `verifier` | `AspisX1` | the on-chain verifier program |
 | `pool` | `AspisX2` | the on-chain Pool program |
-| `client-default` | `ProverAspis` | the prover, default features |
 | `client-quick` | `ProverAspis` | the prover with `release-quick`: the prover the demo page runs |
 
-The published translations are listed with their sha256 in `build/proofs/frozen-pin/pin/packages/*/SHA256SUMS`. The Lean files of `verifier`, `pool` and `client-default` are rows of `build/proofs/selection/SELECTION.tsv`. The four `client-quick` files are in `build/proofs/frozen-pin/pin/packages/client-quick/src/`.
+Since 8 December 2026 the build emits only the prover that the demo page runs; the translation of the prover's default build (`client-default`) and the proofs compiled against it are kept in the archive (see section 9 of `build/proofs/frozen-pin/pin/PIN-RECORD.md`). The published translations are listed with their sha256 in `build/proofs/frozen-pin/pin/packages/*/SHA256SUMS`. The Lean files of `verifier` and `pool` are rows of `build/proofs/selection/SELECTION.tsv`. The four `client-quick` files are in `build/proofs/frozen-pin/pin/packages/client-quick/src/`.
 
 Until 6 December 2026 these steps existed only on the build host. The public tree lacked four inputs, so the Lean proofs could be rebuilt from the published Lean but the published Lean could not be rebuilt from the published Rust:
 
@@ -38,7 +37,7 @@ ASPIS_TOOLS_BIN=<dir>/bin ASPIS_TOOL_HASHES=record \
   run_all.sh <checkout of this repository> <empty work dir>
 ```
 
-`run_all.sh` emits and packages all four, then `compare.py` checks every packaged `.lean` file against the published sha256. The gate passes only when it prints `ALL EMISSIONS BYTE-IDENTICAL`.
+`run_all.sh` emits and packages all three, then `compare.py` checks every packaged `.lean` file against the published sha256. The gate passes only when it prints `ALL EMISSIONS BYTE-IDENTICAL`.
 
 - **Packaging** (`package.py`) does only two things:
   - replaces the source-tree path by `<SOURCE_TREE>` on generated `Source:` comment lines, reversibly;

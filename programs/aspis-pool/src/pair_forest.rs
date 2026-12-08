@@ -2618,10 +2618,12 @@ fn sysvar_instruction_ranges_v1(data: &[u8], index: usize) -> Option<(usize, usi
     Some((program, body, data_len))
 }
 
-/// Pure check of the delivery carrier against the statement digest. `sysvar_data` is the serialized
-/// Instructions sysvar. The current (top-level) instruction must be this program's; the instruction at
-/// index - 1 must be the Noop program with an exact ASC8 payload of the expected transition kind,
-/// whose ciphertext range hashes (with the domain tag) to `expected_digest`.
+/// Pure check of the v2-only delivery carrier against the statement digest. `sysvar_data` is the
+/// serialized Instructions sysvar. The current (top-level) instruction must be this program's; the
+/// instruction at index - 1 must be the Noop program with an ASC8 v2 payload of the expected
+/// transition kind, a non-zero scheme_id at byte 12, length in `[320, 2700]`, and whose ciphertext
+/// range `carrier[208..]` hashes (with the domain tag) to `expected_digest`. Legacy v1 carriers
+/// (`carrier[4] == 1`) are rejected.
 fn check_delivery_carrier_bytes_v1(
     sysvar_data: &[u8],
     program_id: &[u8; 32],
@@ -2629,10 +2631,11 @@ fn check_delivery_carrier_bytes_v1(
     expected_digest: &[u8; 32],
 ) -> ProgramResult {
     use aspis_statement::pool_v1::{
-        POOL_V1_DELIVERY_CARRIER_BYTES, POOL_V1_DELIVERY_CARRIER_KIND_OFFSET,
-        POOL_V1_DELIVERY_CARRIER_MAGIC, POOL_V1_DELIVERY_CARRIER_PROGRAM,
-        POOL_V1_DELIVERY_CARRIER_VERSION, POOL_V1_DELIVERY_DIGEST_DOMAIN,
-        POOL_V1_DELIVERY_TRANSFER_RANGE_START, POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START,
+        POOL_V1_DELIVERY_CARRIER_KIND_OFFSET, POOL_V1_DELIVERY_CARRIER_MAGIC,
+        POOL_V1_DELIVERY_CARRIER_PROGRAM, POOL_V1_DELIVERY_DIGEST_DOMAIN,
+        POOL_V2_DELIVERY_CARRIER_MAX_BYTES, POOL_V2_DELIVERY_CARRIER_MIN_BYTES,
+        POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET, POOL_V2_DELIVERY_CARRIER_VERSION,
+        POOL_V2_DELIVERY_RANGE_START,
     };
     if sysvar_data.len() < 2 {
         return Err(PoolV1ProgramError::InvalidInstructionsSysvar.into());
@@ -2659,39 +2662,25 @@ fn check_delivery_carrier_bytes_v1(
         None => return Err(PoolV1ProgramError::InvalidInstructionsSysvar.into()),
     };
     if sysvar_data[program..program + 32] != POOL_V1_DELIVERY_CARRIER_PROGRAM[..]
-        || len != POOL_V1_DELIVERY_CARRIER_BYTES
+        || len < POOL_V2_DELIVERY_CARRIER_MIN_BYTES
+        || len > POOL_V2_DELIVERY_CARRIER_MAX_BYTES
     {
         return Err(PoolV1ProgramError::InvalidDeliveryCarrier.into());
     }
     let carrier = &sysvar_data[body..body + len];
     let kind = if withdrawal { 2u8 } else { 1u8 };
     if carrier[..4] != POOL_V1_DELIVERY_CARRIER_MAGIC[..]
-        || carrier[4] != POOL_V1_DELIVERY_CARRIER_VERSION
+        || carrier[4] != POOL_V2_DELIVERY_CARRIER_VERSION
         || carrier[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] != kind
+        || carrier[POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET] == 0
     {
         return Err(PoolV1ProgramError::InvalidDeliveryCarrier.into());
     }
-    let start = if withdrawal {
-        POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START
-    } else {
-        POOL_V1_DELIVERY_TRANSFER_RANGE_START
-    };
-    if withdrawal {
-        // The withdrawal has no recipient note: its slot is not covered by the digest, so it must be empty.
-        // No early return inside the loop (the extractor does not support one): accumulate, then decide.
-        let mut index = POOL_V1_DELIVERY_TRANSFER_RANGE_START;
-        let mut nonzero = false;
-        while index < POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START {
-            if carrier[index] != 0 {
-                nonzero = true;
-            }
-            index += 1;
-        }
-        if nonzero {
-            return Err(PoolV1ProgramError::InvalidDeliveryCarrier.into());
-        }
-    }
-    let digest = solana_program::hash::hashv(&[POOL_V1_DELIVERY_DIGEST_DOMAIN, &carrier[start..]]).to_bytes();
+    let digest = solana_program::hash::hashv(&[
+        POOL_V1_DELIVERY_DIGEST_DOMAIN,
+        &carrier[POOL_V2_DELIVERY_RANGE_START..],
+    ])
+    .to_bytes();
     if digest != *expected_digest {
         return Err(PoolV1ProgramError::DeliveryDigestMismatch.into());
     }
@@ -5653,14 +5642,41 @@ pub(crate) mod tests {
         Rent::default().minimum_balance(bytes).max(1)
     }
 
-    /// Deterministic test carrier ciphertext bytes (not valid ciphertexts: the Pool only hashes them).
+    /// Deterministic v2 test carrier ciphertext bytes (not valid ciphertexts: the Pool only hashes them).
     pub(crate) fn test_carrier_payload(withdrawal: bool, ciphertext_fill: u8) -> Vec<u8> {
+        use aspis_statement::pool_v1::*;
+        let total = if withdrawal {
+            POOL_V2_DELIVERY_WITHDRAWAL_CARRIER_BYTES
+        } else {
+            POOL_V2_DELIVERY_TRANSFER_CARRIER_BYTES
+        };
+        let mut payload = vec![0u8; total];
+        payload[..4].copy_from_slice(&POOL_V1_DELIVERY_CARRIER_MAGIC);
+        payload[4] = POOL_V2_DELIVERY_CARRIER_VERSION;
+        payload[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] = if withdrawal { 2 } else { 1 };
+        payload[6] = if withdrawal { 0b10 } else { 0b11 };
+        payload[7] = 1;
+        payload[POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET] = POOL_V2_DELIVERY_CARRIER_SCHEME_XWING_V2;
+        for byte in &mut payload[POOL_V2_DELIVERY_RANGE_START..] {
+            *byte = ciphertext_fill;
+        }
+        payload
+    }
+
+    /// Legacy v1 496-byte carrier payload, used to verify the new Pool rejects v1 carriers.
+    pub(crate) fn test_legacy_v1_carrier_payload(withdrawal: bool, ciphertext_fill: u8) -> Vec<u8> {
         use aspis_statement::pool_v1::*;
         let mut payload = vec![0u8; POOL_V1_DELIVERY_CARRIER_BYTES];
         payload[..4].copy_from_slice(&POOL_V1_DELIVERY_CARRIER_MAGIC);
         payload[4] = POOL_V1_DELIVERY_CARRIER_VERSION;
         payload[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] = if withdrawal { 2 } else { 1 };
-        let start = if withdrawal { POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START } else { POOL_V1_DELIVERY_TRANSFER_RANGE_START };
+        payload[6] = if withdrawal { 0b10 } else { 0b11 };
+        payload[7] = 1;
+        let start = if withdrawal {
+            POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START
+        } else {
+            POOL_V1_DELIVERY_TRANSFER_RANGE_START
+        };
         for byte in &mut payload[start..] {
             *byte = ciphertext_fill;
         }
@@ -5670,8 +5686,11 @@ pub(crate) mod tests {
     pub(crate) fn test_delivery_digest(withdrawal: bool) -> [u8; 32] {
         use aspis_statement::pool_v1::*;
         let payload = test_carrier_payload(withdrawal, 0x5a);
-        let start = if withdrawal { POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START } else { POOL_V1_DELIVERY_TRANSFER_RANGE_START };
-        solana_program::hash::hashv(&[POOL_V1_DELIVERY_DIGEST_DOMAIN, &payload[start..]]).to_bytes()
+        solana_program::hash::hashv(&[
+            POOL_V1_DELIVERY_DIGEST_DOMAIN,
+            &payload[POOL_V2_DELIVERY_RANGE_START..],
+        ])
+        .to_bytes()
     }
 
     /// Serialize an Instructions sysvar image exactly as the runtime does: each entry is
@@ -5729,19 +5748,20 @@ pub(crate) mod tests {
         let mut out: Vec<(&'static str, Vec<u8>, ProgramError)> = Vec::new();
         if !withdrawal {
             let mut p = good.clone();
-            p[POOL_V1_DELIVERY_TRANSFER_RANGE_START + 5] ^= 1;
+            p[POOL_V2_DELIVERY_RANGE_START + 5] ^= 1;
             out.push(("modified recipient ciphertext", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
+            let mut p = good.clone();
+            p[POOL_V2_DELIVERY_RANGE_START + POOL_V2_DELIVERY_RECIPIENT_CIPHERTEXT_BYTES] ^= 0x80;
+            out.push(("modified first change byte", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
         } else {
             let mut p = good.clone();
-            p[POOL_V1_DELIVERY_TRANSFER_RANGE_START + 5] = 1;
-            out.push(("nonzero unused recipient slot", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), invalid.clone()));
+            p[POOL_V2_DELIVERY_RANGE_START] ^= 0x80;
+            out.push(("modified first change byte", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
         }
         let mut p = good.clone();
-        p[POOL_V1_DELIVERY_CARRIER_BYTES - 1] ^= 1;
-        out.push(("modified change ciphertext", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
-        let mut p = good.clone();
-        p[POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START] ^= 0x80;
-        out.push(("modified first change byte", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
+        let last = p.len() - 1;
+        p[last] ^= 1;
+        out.push(("modified last change byte", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), mismatch.clone()));
         out.push(("missing carrier", serialize_test_instructions(&[pool_ix.clone()], 0), invalid.clone()));
         out.push(("carrier from another program", serialize_test_instructions(&[([7u8; 32], good.clone()), pool_ix.clone()], 1), invalid.clone()));
         out.push(("carrier not adjacent", serialize_test_instructions(&[(noop, good.clone()), ([8u8; 32], vec![0]), pool_ix.clone()], 2), invalid.clone()));
@@ -5749,8 +5769,17 @@ pub(crate) mod tests {
         let mut p = good.clone();
         p[5] = if withdrawal { 1 } else { 2 };
         out.push(("wrong transition kind", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), invalid.clone()));
-        out.push(("short carrier", serialize_test_instructions(&[(noop, good[..POOL_V1_DELIVERY_CARRIER_BYTES - 1].to_vec()), pool_ix.clone()], 1), invalid.clone()));
-        out.push(("long carrier", serialize_test_instructions(&[(noop, [good.clone(), vec![0]].concat()), pool_ix.clone()], 1), invalid.clone()));
+        let mut p = good.clone();
+        p[POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET] = 0;
+        out.push(("zero scheme id", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), invalid.clone()));
+        out.push(("legacy v1 carrier rejected", serialize_test_instructions(&[(noop, test_legacy_v1_carrier_payload(withdrawal, 0x5a)), pool_ix.clone()], 1), invalid.clone()));
+        let mut p_v3 = good.clone();
+        p_v3[4] = 3;
+        out.push(("unsupported version 3", serialize_test_instructions(&[(noop, p_v3), pool_ix.clone()], 1), invalid.clone()));
+        out.push(("below min carrier length (319)", serialize_test_instructions(&[(noop, good[..POOL_V2_DELIVERY_CARRIER_MIN_BYTES - 1].to_vec()), pool_ix.clone()], 1), invalid.clone()));
+        let mut over_max = good.clone();
+        over_max.resize(POOL_V2_DELIVERY_CARRIER_MAX_BYTES + 1, 0x5a);
+        out.push(("above max carrier length (2701)", serialize_test_instructions(&[(noop, over_max), pool_ix.clone()], 1), invalid.clone()));
         let mut p = good.clone();
         p[..4].copy_from_slice(b"ASC9");
         out.push(("wrong magic", serialize_test_instructions(&[(noop, p), pool_ix.clone()], 1), invalid.clone()));
@@ -5846,6 +5875,102 @@ pub(crate) mod tests {
         assert_eq!(
             aspis_statement::pool_v1::POOL_V1_DELIVERY_CARRIER_PROGRAM,
             solana_program::pubkey!("noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV").to_bytes()
+        );
+    }
+
+    #[test]
+    fn v2_only_carrier_acceptance_and_v1_rejection() {
+        use aspis_statement::pool_v1::*;
+        let program_id = Pubkey::new_unique();
+        let noop = POOL_V1_DELIVERY_CARRIER_PROGRAM;
+        let pool_ix = (program_id.to_bytes(), vec![1u8, 2, 3]);
+
+        // 1. Accept v2 at min (320), canonical withdrawal (344), canonical transfer (1576), and max (2700),
+        //    and with alternate non-zero scheme_id values (crypto agility).
+        for (withdrawal, len, scheme_id) in [
+            (true, POOL_V2_DELIVERY_CARRIER_MIN_BYTES, POOL_V2_DELIVERY_CARRIER_SCHEME_XWING_V2),
+            (true, POOL_V2_DELIVERY_WITHDRAWAL_CARRIER_BYTES, POOL_V2_DELIVERY_CARRIER_SCHEME_XWING_V2),
+            (false, POOL_V2_DELIVERY_TRANSFER_CARRIER_BYTES, POOL_V2_DELIVERY_CARRIER_SCHEME_XWING_V2),
+            (false, POOL_V2_DELIVERY_CARRIER_MAX_BYTES, 0x03),
+        ] {
+            let mut carrier = vec![0u8; len];
+            carrier[..4].copy_from_slice(&POOL_V1_DELIVERY_CARRIER_MAGIC);
+            carrier[4] = POOL_V2_DELIVERY_CARRIER_VERSION;
+            carrier[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] = if withdrawal { 2 } else { 1 };
+            carrier[6] = if withdrawal { 0b10 } else { 0b11 };
+            carrier[7] = 1;
+            carrier[POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET] = scheme_id;
+            for b in &mut carrier[POOL_V2_DELIVERY_RANGE_START..] {
+                *b = 0x3c;
+            }
+            let digest = solana_program::hash::hashv(&[
+                POOL_V1_DELIVERY_DIGEST_DOMAIN,
+                &carrier[POOL_V2_DELIVERY_RANGE_START..],
+            ])
+            .to_bytes();
+            let sysvar = serialize_test_instructions(&[(noop, carrier), pool_ix.clone()], 1);
+            assert_eq!(
+                check_delivery_carrier_bytes_v1(&sysvar, &program_id.to_bytes(), withdrawal, &digest),
+                Ok(()),
+                "v2 carrier len={len} scheme={scheme_id} withdrawal={withdrawal} must be accepted"
+            );
+        }
+
+        // 2. Reject v1 carriers (496 B) for both transfer and withdrawal, even when the statement digest
+        //    matches the v1 ciphertext range OR matches carrier[208..].
+        for withdrawal in [false, true] {
+            let v1 = test_legacy_v1_carrier_payload(withdrawal, 0x5a);
+            let v1_start = if withdrawal {
+                POOL_V1_DELIVERY_WITHDRAWAL_RANGE_START
+            } else {
+                POOL_V1_DELIVERY_TRANSFER_RANGE_START
+            };
+            let v1_digest = solana_program::hash::hashv(&[
+                POOL_V1_DELIVERY_DIGEST_DOMAIN,
+                &v1[v1_start..],
+            ])
+            .to_bytes();
+            let full_digest = solana_program::hash::hashv(&[
+                POOL_V1_DELIVERY_DIGEST_DOMAIN,
+                &v1[POOL_V2_DELIVERY_RANGE_START..],
+            ])
+            .to_bytes();
+            let sysvar = serialize_test_instructions(&[(noop, v1), pool_ix.clone()], 1);
+            for digest in [v1_digest, full_digest] {
+                assert_eq!(
+                    check_delivery_carrier_bytes_v1(&sysvar, &program_id.to_bytes(), withdrawal, &digest),
+                    Err(PoolV1ProgramError::InvalidDeliveryCarrier.into()),
+                    "v1 carrier must be rejected by new Pool (withdrawal={withdrawal})"
+                );
+            }
+        }
+
+        // 3. Reject out-of-range lengths (319 and 2701) and scheme_id == 0 even with matching digest.
+        for bad_len in [POOL_V2_DELIVERY_CARRIER_MIN_BYTES - 1, POOL_V2_DELIVERY_CARRIER_MAX_BYTES + 1] {
+            let mut carrier = vec![0x22u8; bad_len];
+            carrier[..4].copy_from_slice(&POOL_V1_DELIVERY_CARRIER_MAGIC);
+            carrier[4] = POOL_V2_DELIVERY_CARRIER_VERSION;
+            carrier[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] = 1;
+            carrier[POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET] = POOL_V2_DELIVERY_CARRIER_SCHEME_XWING_V2;
+            let digest = solana_program::hash::hashv(&[
+                POOL_V1_DELIVERY_DIGEST_DOMAIN,
+                &carrier[POOL_V2_DELIVERY_RANGE_START..],
+            ])
+            .to_bytes();
+            let sysvar = serialize_test_instructions(&[(noop, carrier), pool_ix.clone()], 1);
+            assert_eq!(
+                check_delivery_carrier_bytes_v1(&sysvar, &program_id.to_bytes(), false, &digest),
+                Err(PoolV1ProgramError::InvalidDeliveryCarrier.into()),
+                "len={bad_len} must be rejected"
+            );
+        }
+        let mut zero_scheme = test_carrier_payload(false, 0x5a);
+        zero_scheme[POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET] = 0;
+        let digest = test_delivery_digest(false);
+        let sysvar = serialize_test_instructions(&[(noop, zero_scheme), pool_ix], 1);
+        assert_eq!(
+            check_delivery_carrier_bytes_v1(&sysvar, &program_id.to_bytes(), false, &digest),
+            Err(PoolV1ProgramError::InvalidDeliveryCarrier.into())
         );
     }
 

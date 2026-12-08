@@ -31,7 +31,7 @@ theorem try_from_ok_inv27 {T : Type} (n : Usize) (s : Slice T) (a : Array T n)
     exact Array.from_val _ _
   · cases Result.ok_injective h
 
-theorem build_wire27 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQM31Adopted16Nov)
+theorem build_wire27 (platform : I1.PlatformWord64)
     {H T1 T2 : Type} (dg : aspis_core.digest.Digest32 H)
     (fo : core.ops.function.FnOnce T1 (aspis_core.field.QM31 × aspis_core.field.QM31)
       (core.result.Result (alloc.vec.Vec aspis_core.field.QM31) r1_wire.Error))
@@ -79,19 +79,18 @@ theorem build_wire27 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQM31
   obtain ⟨⟨r7, s6⟩, hr7, h⟩ := I1.bind_returns _ _ _ h
   bn r8 hr8
   tryc r8 u
-  bn s7 hs7
   bn r9 hr9
   bn r10 hr10
   tryc r10 val9
   ba
   ba
   bn b1 hb1
-  have hb1' : b1 = false := by
+  have hb1' : b1 = true := by
     cases b1
-    · rfl
     · exfalso; simp at h
+    · rfl
   subst hb1'
-  simp only [Bool.false_eq_true, ↓reduceIte] at h
+  simp only [↓reduceIte] at h
   try dsimp only at h
   bt2 r11 hr11 val10
   ba
@@ -169,9 +168,6 @@ theorem build_wire27 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQM31
   have hr9' := map_err_ok_inv27 _ _ _ _ hr10
   rw [hr9'] at hr9
   have hv9 := try_from_ok_inv27 _ _ _ hr9
-  obtain ⟨s', hs'a, hs'b⟩ := asSlice (back s6)
-  have hs7e : s7 = s' := Result.ok_injective (hs7.symm.trans hs'a)
-  subst hs7e
   refine ⟨hlen, semantic_scalar_canon27 _ _ _ _ _ _ _ _ hr4, semantic_scalar_canon27 _ _ _ _ _ _ _ _ hr5,
     hv, s4, s6, val9, hr6, ?_, ?_, ?_, hcols⟩
   · rw [h4]; rfl
@@ -180,7 +176,8 @@ theorem build_wire27 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQM31
     have e5 : s5 = Array.to_slice h1_padding := hs5'.symm
     subst e5
     exact hr7
-  · rw [hv9, hs'b, hback]
+  · rw [hv9, hback]
+    simp only [alloc.vec.Vec.deref, Slice.from_val]
     rfl
 
 #print axioms map_err_ok_inv27

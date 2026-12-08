@@ -232,7 +232,7 @@ fn validate_forest_poseidon_rows(banks: &CopyBanks) -> Result<(), PoolV1PairTrac
     let mut result = Ok(());
     let mut block = 0;
     while block < 57 && result.is_ok() {
-        let columns = if (34..54).contains(&block) {
+        let columns = if 34 <= block && block < 54 {
             &banks.late
         } else {
             &banks.stable
@@ -658,11 +658,17 @@ pub fn compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(
     if snapshot.pool != public.pool || snapshot.deployment_domain != public.deployment_domain {
         return Err(PoolV1PairTraceErrorV1::SnapshotBindingMismatch);
     }
+    let fee_sum = match witness.recipient.value.checked_add(witness.change.value) {
+        Some(sum) => sum.checked_add(public.fee_amount),
+        None => None,
+    };
     if witness.recipient.value == 0
         || witness.recipient.value >= VALUE_LIMIT
         || witness.change.value >= VALUE_LIMIT
-        || witness.recipient.value.checked_add(witness.change.value).and_then(|sum| sum.checked_add(public.fee_amount))
-            != Some(witness.input.pair.value)
+        || match fee_sum {
+            Some(total) => total != witness.input.pair.value,
+            None => true,
+        }
     {
         return Err(PoolV1PairTraceErrorV1::Conservation);
     }
@@ -710,8 +716,15 @@ pub fn compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(
     if snapshot.pool != public.pool || snapshot.deployment_domain != public.deployment_domain {
         return Err(PoolV1PairTraceErrorV1::SnapshotBindingMismatch);
     }
+    let fee_sum = match public.amount.checked_add(witness.change.value) {
+        Some(sum) => sum.checked_add(public.fee_amount),
+        None => None,
+    };
     if witness.change.value >= VALUE_LIMIT
-        || public.amount.checked_add(witness.change.value).and_then(|sum| sum.checked_add(public.fee_amount)) != Some(witness.input.pair.value)
+        || match fee_sum {
+            Some(total) => total != witness.input.pair.value,
+            None => true,
+        }
     {
         return Err(PoolV1PairTraceErrorV1::Conservation);
     }

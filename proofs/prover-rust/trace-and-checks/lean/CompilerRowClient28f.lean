@@ -52,9 +52,9 @@ theorem s2_tag28 : transport.Variant.tag transport.Variant.S2 = ok 2#u8 := by
 
 /-- `copy_summand_zero27` with the per-execution antecedent at the client call: `hran` replaces `hrun`. -/
 theorem copy_summand_zero28 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov)
     (dedupRow : StdVecDedupU16Adopted16Nov) (trailing : StdU16TrailingZerosAdopted16Nov)
-    (asSlice : StdVecAsSliceQM31Adopted16Nov)
+
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation)
@@ -66,15 +66,15 @@ theorem copy_summand_zero28 (platform : I1.PlatformWord64)
     (hp : ∀ i, i < 10 → (coord i).eval x = if (rr / 2^(9-i)) % 2 = 0 then 0 else 1) :
     CopyConclusion28 H pub sp coord x := by
   obtain ⟨a, ns1, ck1, pa, ns2, ck2, ctx, b, hrun⟩ := hran
-  exact copy_summand_zero27 platform contents sortRow dedupRow trailing asSlice dg chk st pub compiled variant hash
+  exact copy_summand_zero27 platform contents sortRow dedupRow trailing dg chk st pub compiled variant hash
     ctx b a ns1 ck1 ns2 ck2 pa hrun hbind sp hsp coord x rr hr0 hp
 
 /-- The wallet's entry `prove_for_publication_os` returned a publication, on the call's own `pub` and `compiled`, with
 the caller's binding as the only input-validity antecedent. -/
 theorem copy_summand_zero28_os (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov)
     (dedupRow : StdVecDedupU16Adopted16Nov) (trailing : StdU16TrailingZerosAdopted16Nov)
-    (asSlice : StdVecAsSliceQM31Adopted16Nov)
+
     (pub : r0.Public) (compiled : I1.Compilation)
     (directory : std.path.PathBuf) (keys : Array (Array Std.U8 32#usize) 8#usize)
     (v : RealR1_client.publication.Publication)
@@ -85,14 +85,14 @@ theorem copy_summand_zero28_os (platform : I1.PlatformWord64)
     (coord : Nat → Polynomial QM31Exact) (x : QM31Exact) (rr : Nat) (hr0 : rr < 1024)
     (hp : ∀ i, i < 10 → (coord i).eval x = if (rr / 2^(9-i)) % 2 = 0 then 0 else 1) :
     CopyConclusion28 prover.HostSha256 pub sp coord x :=
-  copy_summand_zero28 platform contents sortRow dedupRow trailing asSlice _ _ _ pub compiled _ _
+  copy_summand_zero28 platform contents sortRow dedupRow trailing _ _ _ pub compiled _ _
     (os_ok28 pub compiled directory keys v hrun) hbind sp hsp coord x rr hr0 hp
 
 /-- The client entry of record `prove_for_proof_accounts_sha256_core` returned `Ok`. -/
 theorem copy_summand_zero28_core (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov)
     (dedupRow : StdVecDedupU16Adopted16Nov) (trailing : StdU16TrailingZerosAdopted16Nov)
-    (asSlice : StdVecAsSliceQM31Adopted16Nov)
+
     {S F E : Type}
     (stI : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
     (fI : core.ops.function.FnMut F Std.Usize (Array Std.U8 32#usize))
@@ -107,17 +107,17 @@ theorem copy_summand_zero28_core (platform : I1.PlatformWord64)
     (coord : Nat → Polynomial QM31Exact) (x : QM31Exact) (rr : Nat) (hr0 : rr < 1024)
     (hp : ∀ i, i < 10 → (coord i).eval x = if (rr / 2^(9-i)) % 2 = 0 then 0 else 1) :
     CopyConclusion28 prover.HostSha256 pub sp coord x :=
-  copy_summand_zero28 platform contents sortRow dedupRow trailing asSlice _ _ _ pub compiled _ _
+  copy_summand_zero28 platform contents sortRow dedupRow trailing _ _ _ pub compiled _ _
     (client_core_ok28 stI fI eI pub compiled ns prov r ns' prov' hrun) hbind sp hsp coord x rr hr0 hp
 
 /-- The wallet path, on a SPEND INPUT: `compile_..._private_transfer_merged_c1_v1 p w ctx s` returned `compiled`, the
 wallet hands `Public.Transfer p compiled.public_statement` and `compiled` to `prove_for_publication_os`, and that call
-returned a publication.  The only antecedents about the caller are the equation `hcomp` about the spend input and the
+returned a publication. The only antecedents about the caller are the equation `hcomp` about the spend input and the
 shape of the argument. -/
 theorem copy_summand_zero28_wallet_transfer (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov)
     (dedupRow : StdVecDedupU16Adopted16Nov) (trailing : StdU16TrailingZerosAdopted16Nov)
-    (asSlice : StdVecAsSliceQM31Adopted16Nov)
+
     p w ctx s (compiled : I1.Compilation)
     (hcomp : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok compiled))
     (directory : std.path.PathBuf) (keys : Array (Array Std.U8 32#usize) 8#usize)
@@ -128,13 +128,13 @@ theorem copy_summand_zero28_wallet_transfer (platform : I1.PlatformWord64)
     (coord : Nat → Polynomial QM31Exact) (x : QM31Exact) (rr : Nat) (hr0 : rr < 1024)
     (hp : ∀ i, i < 10 → (coord i).eval x = if (rr / 2^(9-i)) % 2 = 0 then 0 else 1) :
     CopyConclusion28 prover.HostSha256 (r0.Public.Transfer p compiled.public_statement) sp coord x :=
-  copy_summand_zero28_os platform contents sortRow dedupRow trailing asSlice _ compiled directory keys v hrun
+  copy_summand_zero28_os platform contents sortRow dedupRow trailing _ compiled directory keys v hrun
     (spendbound_callerbound28 _ compiled (Or.inl ⟨p, w, ctx, s, hcomp, rfl⟩)) sp hsp coord x rr hr0 hp
 
 theorem copy_summand_zero28_wallet_withdrawal (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov)
     (dedupRow : StdVecDedupU16Adopted16Nov) (trailing : StdU16TrailingZerosAdopted16Nov)
-    (asSlice : StdVecAsSliceQM31Adopted16Nov)
+
     p w ctx s (compiled : I1.Compilation)
     (hcomp : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok compiled))
     (directory : std.path.PathBuf) (keys : Array (Array Std.U8 32#usize) 8#usize)
@@ -145,7 +145,7 @@ theorem copy_summand_zero28_wallet_withdrawal (platform : I1.PlatformWord64)
     (coord : Nat → Polynomial QM31Exact) (x : QM31Exact) (rr : Nat) (hr0 : rr < 1024)
     (hp : ∀ i, i < 10 → (coord i).eval x = if (rr / 2^(9-i)) % 2 = 0 then 0 else 1) :
     CopyConclusion28 prover.HostSha256 (r0.Public.Withdrawal p compiled.public_statement) sp coord x :=
-  copy_summand_zero28_os platform contents sortRow dedupRow trailing asSlice _ compiled directory keys v hrun
+  copy_summand_zero28_os platform contents sortRow dedupRow trailing _ compiled directory keys v hrun
     (spendbound_callerbound28 _ compiled (Or.inr ⟨p, w, ctx, s, hcomp, rfl⟩)) sp hsp coord x rr hr0 hp
 
 #print axioms s2_tag28

@@ -12,9 +12,9 @@ theorem trace_cells_value (platform : I1.PlatformWord64) limit
   have hc : aspis_r0_writer_copies.TRACE_CELLS = ok 16384#usize := by
     unfold aspis_r0_writer_copies.TRACE_CELLS
     change UScalar.tryMk .Usize 16384 = ok 16384#usize
-    simp [UScalar.tryMk,UScalar.tryMkOpt,UScalar.check_bounds,
-      UScalar.max,UScalarTy.Usize_numBits_eq,platform,I1.PlatformWord64,
-      Result.ofOption]
+    rcases platform with hbits | hbits <;>
+      simp [UScalar.tryMk,UScalar.tryMkOpt,UScalar.check_bounds,
+        UScalar.max,UScalarTy.Usize_numBits_eq,hbits,Result.ofOption]
   rw [hc] at h
   exact (Result.ok_injective h).symm
 

@@ -35,10 +35,8 @@ def compiledRow (c : CompiledPayment) : Row Compile.maskPivot F E where
 
 /-- Literal application of AllPay A, with just a common wallet-law transport. -/
 theorem compiledRow_side (c : CompiledPayment)
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : I3.CompileReturn32 c.payment c.compiled)
     (weights_total : ∀ material key, c.effects.allocateWeights material key = true)
@@ -51,7 +49,7 @@ theorem compiledRow_side (c : CompiledPayment)
     PaymentSide row.protocol row.aw row.ae row.witness row.publicInput row.wallet row.ready mu nu epsChk := by
   subst mu
   subst nu
-  exact AllPay.payment_side c.effects c.payment c.compiled platform range reserve mapRow optionEq andT andW trailing
+  exact AllPay.payment_side c.effects c.payment c.compiled platform reserve trailing
     returned weights_total evaluation_total walletKeys epsChk hEps
 
 /-- A list is indexed by Fin length; the fallback forces an actual nonempty
@@ -62,10 +60,8 @@ def compiledRows (schedule : List CompiledPayment) (i : Fin schedule.length) : R
 theorem finite_compiled_schedule_side (schedule : List CompiledPayment)
     (fallback : Fin schedule.length) (entry : Nat → Fin schedule.length)
     (distinct : Function.Injective (fun i => (compiledRows schedule i).publicInput))
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : ∀ i : Fin schedule.length, I3.CompileReturn32 schedule[i].payment schedule[i].compiled)
     (weights_total : ∀ (i : Fin schedule.length) material key,
@@ -79,7 +75,7 @@ theorem finite_compiled_schedule_side (schedule : List CompiledPayment)
     ScheduleSide (compiledRows schedule) fallback entry mu nu epsChk := by
   apply schedule_side (compiledRows schedule) fallback entry distinct mu nu epsChk
   intro i
-  exact compiledRow_side schedule[i] platform range reserve mapRow optionEq andT andW trailing
+  exact compiledRow_side schedule[i] platform reserve trailing
     (returned i) (weights_total i) (evaluation_total i) mu nu (hmu i) (hnu i) walletKeys epsChk hEps
 
 end ManySpend.Multi

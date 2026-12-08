@@ -70,14 +70,11 @@ def StdSliceChunks : Prop :=
           c.val = (rem it).take sz.val ∧
           rem it' = (rem it).drop sz.val)
 
-/-- Bundle of the 3 adopted + 6 unadopted general Rust stdlib rows (no Aspis functions/closures). -/
+/-- Bundle of the 1 adopted + 5 unadopted general Rust stdlib rows (no Aspis functions/closures). -/
 structure StdRows2 : Prop where
   platform : I1.PlatformWord64
-  optEqU32 : I1.StdOptionEqU32
-  rangeIncl : I2.StdRangeInclusiveContains
   iterAll : StdSliceIterAll
   iterAny : StdSliceIterAny
-  rangeUsize : StdRangeContainsUsize
   optBranch : StdOptionTryBranch
   arrayMap : StdArrayMapPure
   sliceChunks : StdSliceChunks
@@ -218,32 +215,34 @@ theorem stdSliceIterRows_of_std (iterAll : StdSliceIterAll) (iterAny : StdSliceI
     digest_canonical_true := digest_canonical_true_of_std iterAll,
     siblings_any_false := siblings_any_false_of_std iterAll iterAny }
 
-/-- Proved from general `StdArrayMapPure`: `pair_forest_copy_builder.digest d = ok d`. -/
-theorem digest_eq_ok_self (arrayMap : StdArrayMapPure) (d : Array U32 8#usize) :
+/-- Proved unconditionally (the new `pair_forest_copy_builder.digest` is an explicit
+8-element array literal): `pair_forest_copy_builder.digest d = ok d`. -/
+theorem digest_eq_ok_self (_arrayMap : StdArrayMapPure) (d : Array U32 8#usize) :
     pair_forest_copy_builder.digest d = ok d := by
   unfold pair_forest_copy_builder.digest
-  obtain ⟨out, hout, hget⟩ := arrayMap
-    P.Insts.CoreOpsFunctionFnMutTupleU32M31 d aspis_core.field.M31.constructor id
-    (fun a => by
-      change P.Insts.CoreOpsFunctionFnMutTupleU32M31.call_mut
-        aspis_core.field.M31.constructor a = ok (a, aspis_core.field.M31.constructor)
-      unfold P.Insts.CoreOpsFunctionFnMutTupleU32M31.call_mut
-      simp [aspis_core.field.M31.constructor, bind_ok])
-  have heq : out = d := by
-    apply Aeneas.Std.Array.ext
-    apply List.ext_getElem
-    · rw [out.property, d.property]
-    · intro k hk1 hk2
-      have hk8 : k < (8#usize).val := by rw [← out.property]; exact hk1
-      have hk_eq := hget k hk8
-      simpa [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD,
-        List.getElem?_eq_getElem hk1, List.getElem?_eq_getElem hk2] using hk_eq
-  rw [hout, heq]
+  simp only [I2.idx_ok29 d 0#usize (by decide), I2.idx_ok29 d 1#usize (by decide),
+    I2.idx_ok29 d 2#usize (by decide), I2.idx_ok29 d 3#usize (by decide),
+    I2.idx_ok29 d 4#usize (by decide), I2.idx_ok29 d 5#usize (by decide),
+    I2.idx_ok29 d 6#usize (by decide), I2.idx_ok29 d 7#usize (by decide), bind_ok]
+  congr 1
+  apply Aeneas.Std.Array.ext
+  have hlen : d.val.length = 8 := d.property
+  apply List.ext_getElem (by simp [Array.make, hlen])
+  intro k hk1 hk2
+  have hk : k < 8 := by omega
+  match k, hk with
+  | 0, _ => simp [Array.make, Array.getElem!_Nat_eq, getElem!_pos d.val 0 (by rw [hlen]; decide)]
+  | 1, _ => simp [Array.make, Array.getElem!_Nat_eq, getElem!_pos d.val 1 (by rw [hlen]; decide)]
+  | 2, _ => simp [Array.make, Array.getElem!_Nat_eq, getElem!_pos d.val 2 (by rw [hlen]; decide)]
+  | 3, _ => simp [Array.make, Array.getElem!_Nat_eq, getElem!_pos d.val 3 (by rw [hlen]; decide)]
+  | 4, _ => simp [Array.make, Array.getElem!_Nat_eq, getElem!_pos d.val 4 (by rw [hlen]; decide)]
+  | 5, _ => simp [Array.make, Array.getElem!_Nat_eq, getElem!_pos d.val 5 (by rw [hlen]; decide)]
+  | 6, _ => simp [Array.make, Array.getElem!_Nat_eq, getElem!_pos d.val 6 (by rw [hlen]; decide)]
+  | 7, _ => simp [Array.make, Array.getElem!_Nat_eq, getElem!_pos d.val 7 (by rw [hlen]; decide)]
 
 /-! ### Item (1): Pinning `lane_anchor` to `pair_forest_trace.lane_root w.input.pair` -/
 
 theorem transfer_outer_eq_forest_pinned (platform : I1.PlatformWord64)
-    (std : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22)
     (iterAll : StdSliceIterAll) (iterAny : StdSliceIterAny)
     (p : payment_relation.PoolV1PrivateTransferPublicV1)
     (w : PoolV1PairForestPrivateTransferWitnessV1) (ctx : Context) (s : Snapshot)
@@ -276,14 +275,13 @@ theorem transfer_outer_eq_forest_pinned (platform : I1.PlatformWord64)
         value_nonzero := wf.input_nonzero, value_bound := wf.input_bound,
         index_bound := wf.index_bound, leaf_wf := wf.leaf_wf,
         selected_spendable := wf.selected_spendable }
-  exact ⟨anchor, hlane, hanc_canon, transfer_eq_forest platform std andT p w ctx s anchor
+  exact ⟨anchor, hlane, hanc_canon, transfer_eq_forest platform p w ctx s anchor
     { canonical := wf.canonical, lane := hlane, statement := hstmt, common := hcomm,
       pool := wf.snap_pool, domain := wf.snap_domain,
       recipient_nonzero := wf.recipient_nonzero, recipient_bound := wf.recipient_bound,
       change_bound := wf.change_bound, conservation := wf.conservation }⟩
 
 theorem withdrawal_outer_eq_forest_pinned (platform : I1.PlatformWord64)
-    (std : I1.StdOptionEqU32) (andW : I1.StdFeeAndThenWithdrawal22)
     (iterAll : StdSliceIterAll) (iterAny : StdSliceIterAny)
     (p : payment_relation.PoolV1WithdrawalPublicV1)
     (w : PoolV1PairForestWithdrawalWitnessV1) (ctx : Context) (s : Snapshot)
@@ -316,7 +314,7 @@ theorem withdrawal_outer_eq_forest_pinned (platform : I1.PlatformWord64)
         value_nonzero := wf.input_nonzero, value_bound := wf.input_bound,
         index_bound := wf.index_bound, leaf_wf := wf.leaf_wf,
         selected_spendable := wf.selected_spendable }
-  exact ⟨anchor, hlane, hanc_canon, withdrawal_eq_forest platform std andW p w ctx s anchor
+  exact ⟨anchor, hlane, hanc_canon, withdrawal_eq_forest platform p w ctx s anchor
     { canonical := wf.canonical, lane := hlane, statement := hstmt, common := hcomm,
       pool := wf.snap_pool, domain := wf.snap_domain,
       change_bound := wf.change_bound, conservation := wf.conservation }⟩

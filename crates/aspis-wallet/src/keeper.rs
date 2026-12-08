@@ -43,17 +43,16 @@ pub fn check_output_lane(
     // page) would tell the RPC server three bits of the upcoming payment. Every call reads all eight lane
     // accounts, then all eight current root pages, in lane order, whatever the note is; the needed lane is
     // selected locally afterwards. Reads of the other lanes may fail without affecting the result.
+    // The reads go through `read_owned_many` (one request per group where the transport supports it): the same
+    // accounts in the same order, eight lanes then eight pages.
     let mut addresses = [Pubkey::default(); PAIR_LANES];
-    let mut lane_bytes: [Result<Vec<u8>, Error>; PAIR_LANES] =
-        std::array::from_fn(|_| Err(Error::Failed));
     for lane_index in 0..PAIR_LANES {
         addresses[lane_index] = pool_v1_pair_forest_lane_address(&d.pool, &master, lane_index as u8)
             .map_err(|_| Error::InvalidBinding)?
             .0;
-        lane_bytes[lane_index] = rpc.read_owned(addresses[lane_index], d.pool);
     }
-    let mut page_bytes: [Result<Vec<u8>, Error>; PAIR_LANES] =
-        std::array::from_fn(|_| Err(Error::Failed));
+    let mut lane_bytes = fixed_lanes(rpc.read_owned_many(&addresses, d.pool));
+    let mut pages = [Pubkey::default(); PAIR_LANES];
     for lane_index in 0..PAIR_LANES {
         // The page address depends only on public chain state of that lane, never on the note. A lane
         // that does not decode still costs the same read (page 0), so the sequence has a fixed length.
@@ -65,9 +64,9 @@ pub fn check_output_lane(
             Some(l) => root_history_location(l.tree.next_leaf_index).page_number,
             None => 0,
         };
-        let page = pool_v1_root_page_address(&d.pool, &addresses[lane_index], page_number).0;
-        page_bytes[lane_index] = rpc.read_owned(page, d.pool);
+        pages[lane_index] = pool_v1_root_page_address(&d.pool, &addresses[lane_index], page_number).0;
     }
+    let mut page_bytes = fixed_lanes(rpc.read_owned_many(&pages, d.pool));
     let selected = usize::from(id);
     if selected >= PAIR_LANES {
         return Err(Error::InvalidBinding);
@@ -84,6 +83,15 @@ pub fn check_output_lane(
     let bytes = std::mem::replace(&mut page_bytes[selected], Err(Error::Failed))
         .map_err(|_| Error::OutputLaneUnprovisioned)?;
     check_page(address, index, &lane.tree.root, &bytes)
+}
+
+/// Exactly eight results; a transport that returned another count fails every lane (each then reads as failed).
+fn fixed_lanes(results: Vec<Result<Vec<u8>, Error>>) -> [Result<Vec<u8>, Error>; PAIR_LANES] {
+    if results.len() != PAIR_LANES {
+        return std::array::from_fn(|_| Err(Error::Failed));
+    }
+    let mut it = results.into_iter();
+    std::array::from_fn(|_| it.next().unwrap_or(Err(Error::Failed)))
 }
 
 pub fn check_page(lane: Pubkey, index: u64, root: &Digest, bytes: &[u8]) -> Result<(), Error> {
@@ -151,7 +159,7 @@ pub fn provision_step(
     payer: Pubkey,
     owner: Pubkey,
     source: Pubkey,
-    view: &crate::ViewingPublicKeyV1,
+    change_key: &crate::ChangeNoteKey,
     retain: &mut impl RetainKeeper,
 ) -> Result<Option<KeeperDeposit>, Error> {
     let master = pool_v1_pair_forest_master_address(&d.pool, &d.mint).0;
@@ -220,7 +228,7 @@ pub fn provision_step(
         index == 0,
         crate::delivery::Delivery {
             opening: note.opening(),
-            viewing_key: view,
+            change_key,
         },
     )?;
     Ok(Some(KeeperDeposit {
@@ -259,6 +267,76 @@ mod tests {
         let mut next = vec![0; POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES];
         initialize_root_history_page_bytes_v1(&mut next, lane.to_bytes(), 1, &[root]).unwrap();
         assert_eq!(check_page(lane, 256, &root, &next), Ok(()));
+    }
+    /// Records every account read, one entry per request; serves nothing (every read fails).
+    struct Reads {
+        batched: bool,
+        requests: Vec<Vec<Pubkey>>,
+    }
+    impl Rpc for Reads {
+        fn rent(&mut self, _: usize) -> Result<u64, Error> { unreachable!() }
+        fn slot(&mut self) -> Result<u64, Error> { unreachable!() }
+        fn recent_slot(&mut self) -> Result<u64, Error> { unreachable!() }
+        fn wait_until_slot(&mut self, _: u64) -> Result<(), Error> { unreachable!() }
+        fn retain_plan(&mut self, _: &[solana_program::instruction::Instruction]) -> Result<(), Error> { unreachable!() }
+        fn approve_funding(&mut self, _: Pubkey, _: &crate::upload::SelectedUpload, _: &[solana_program::instruction::Instruction]) -> Result<crate::submission::Finalized, Error> { unreachable!() }
+        fn execute_batch(&mut self, _: &[Vec<solana_program::instruction::Instruction>], _: &crate::upload::SelectedUpload, _: Option<&solana_program::message::AddressLookupTableAccount>) -> Result<Vec<crate::submission::Finalized>, Error> { unreachable!() }
+        fn read_owned(&mut self, a: Pubkey, _: Pubkey) -> Result<Vec<u8>, Error> {
+            self.requests.push(vec![a]);
+            Err(Error::Failed)
+        }
+        fn read_owned_many(&mut self, a: &[Pubkey], owner: Pubkey) -> Vec<Result<Vec<u8>, Error>> {
+            if !self.batched {
+                return a.iter().map(|x| self.read_owned(*x, owner)).collect();
+            }
+            self.requests.push(a.to_vec());
+            a.iter().map(|_| Err(Error::Failed)).collect()
+        }
+        fn balance(&mut self, _: Pubkey) -> Result<u64, Error> { unreachable!() }
+        fn fee(&mut self, _: &[solana_program::instruction::Instruction], _: Pubkey) -> Result<u64, Error> { unreachable!() }
+    }
+    /// Batched and one-at-a-time transports read the same sixteen accounts in the same order (eight lanes, then
+    /// eight pages), whatever the note: a batched transport only groups them into two requests.
+    #[test]
+    fn output_lane_reads_same_accounts_batched_or_not() {
+        use aspis_statement::pool_v1::PoolV1PairForestTerminalPaymentV1 as P;
+        let d = Deployment {
+            pool: Pubkey::new_from_array([1; 32]),
+            mint: Pubkey::new_from_array([2; 32]),
+            registry_program: Pubkey::new_from_array([3; 32]),
+            verifier: Pubkey::new_from_array([5; 32]),
+            token_program: Pubkey::new_from_array([6; 32]),
+        };
+        let master = pool_v1_pair_forest_master_address(&d.pool, &d.mint).0;
+        let mut seen = Vec::new();
+        for (batched, nullifier) in [(false, 9u32), (true, 9), (true, 10)] {
+            let request = PoolV1PairForestTerminalRequestV1 {
+                verifier_profile: [10; 32],
+                verifier_release: [11; 32],
+                pool_program: d.pool.to_bytes(),
+                public: P::Withdrawal(PoolV1WithdrawalPublicV1 {
+                    fee_amount: 0,
+                    fee_payout_token_account: [0; 32],
+                    delivery_digest: [0; 32],
+                    pool: master.to_bytes(),
+                    deployment_domain: [7; 32],
+                    anchor_sequence: 1,
+                    anchor_root: [M31(8); 8],
+                    nullifier: [M31(nullifier); 8],
+                    asset_id: M31(77),
+                    amount: 100,
+                    destination_token_account: [12; 32],
+                    change_commitment: [M31(3); 8],
+                }),
+            };
+            let mut rpc = Reads { batched, requests: Vec::new() };
+            assert!(check_output_lane(&mut rpc, &d, &request, 0).is_err());
+            assert_eq!(rpc.requests.len(), if batched { 2 } else { 16 });
+            seen.push(rpc.requests.concat());
+        }
+        assert_eq!(seen[0].len(), 16);
+        assert!(seen.iter().all(|s| *s == seen[0]));
+        assert_eq!(fixed_lanes(vec![Ok(vec![1])]).iter().filter(|r| r.is_err()).count(), PAIR_LANES);
     }
     #[test]
     fn keeper_missing_near_full_and_healthy_schedule() {

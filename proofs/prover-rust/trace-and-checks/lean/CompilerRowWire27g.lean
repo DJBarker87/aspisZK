@@ -15,35 +15,17 @@ carries `recipient_commitment := some ..`). -/
 theorem transfer_variant27 p w ctx s (c : I1.Compilation)
     (h : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     c.trace.variant = PoolV1PairTraceVariantV1.PrivateTransfer := by
-  unfold compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 at h
-  repeat' first
-    | (have impossible : Never := by assumption
-       cases impossible)
-    | (have hv := I2.compile_variant12 _ _ _ _ _ _ _ _ h
-       simpa only [core.option.Option.is_some,Option.isSome,↓reduceIte] using hv)
-    | (simp (config := { maxSteps := 1000000 }) only [Aeneas.Std.uncurry,bind_tc_eq,lift,
-        core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-        core.convert.FromSame,Result.ok.injEq,reduceCtorEq] at h)
-    | (obtain ⟨v,_,h⟩ := I1.bind_returns _ _ _ h; try dsimp only at h)
-    | split at h
+  obtain ⟨_, hc⟩ := I1.transfer_to_compile_copies p w ctx s c h
+  have hv := I2.compile_variant12 _ _ _ _ _ _ _ _ hc
+  simpa only [core.option.Option.is_some,Option.isSome,↓reduceIte] using hv
 
 /-- The successful withdrawal compile entry produces a `Withdrawal` trace (`recipient_commitment := none`). -/
 theorem withdrawal_variant27 p w ctx s (c : I1.Compilation)
     (h : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     c.trace.variant = PoolV1PairTraceVariantV1.Withdrawal := by
-  unfold compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 at h
-  repeat' first
-    | (have impossible : Never := by assumption
-       cases impossible)
-    | (have hv := I2.compile_variant12 _ _ _ _ _ _ _ _ h
-       simpa only [core.option.Option.is_some,Option.isSome,Bool.false_eq_true,↓reduceIte] using hv)
-    | (simp (config := { maxSteps := 1000000 }) only [Aeneas.Std.uncurry,bind_tc_eq,lift,
-        core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-        core.convert.FromSame,Result.ok.injEq,reduceCtorEq] at h)
-    | (obtain ⟨v,_,h⟩ := I1.bind_returns _ _ _ h; try dsimp only at h)
-    | split at h
+  obtain ⟨_, hc⟩ := I1.withdrawal_to_compile_copies p w ctx s c h
+  have hv := I2.compile_variant12 _ _ _ _ _ _ _ _ hc
+  simpa only [core.option.Option.is_some,Option.isSome,Bool.false_eq_true,↓reduceIte] using hv
 
 /-- INPUT-VALIDITY antecedent of the prove entry (NOT derivable from the emitted code, see the report):
 `prove_masked_with_attempt` / `prove_for_publication` take the typed public statement `pub` and the compilation

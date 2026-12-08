@@ -46,11 +46,11 @@ theorem schunk_asset26 w p (h : Usize) (hh : h = 2#usize ∨ h = 28#usize ∨ h 
     exact note_c2r_lane1_26 _ _ _ _ hc
 
 /-- Lane 1 of the absorb row of the note blocks 2, 28 (transfer) and 31 is the compile's asset. -/
-theorem asset_abs26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) w p (h : Usize) block
+theorem asset_abs26 (platform : I1.PlatformWord64) w p (h : Usize) block
     (hval : h.val = 2 ∨ h.val = 31 ∨ (h.val = 28 ∧ p.transfer = true))
     (hw : rust_writer_chain w p h = ok block) : block[193]! = p.asset := by
-  have hk : node_kind h = ok false := carry_node_false12 std h (by omega)
-  have hz : zero_kind p h = ok false := zero_kind_false26 std p h (fun hh => by
+  have hk : node_kind h = ok false := carry_node_false12 h (by omega)
+  have hz : zero_kind p h = ok false := zero_kind_false26 p h (fun hh => by
     rcases hval with hv | hv | hv
     · omega
     · omega
@@ -80,7 +80,7 @@ def AssetBank26 (c : I1.Compilation) (tr : Bool) (a : U32) : Prop :=
   bankWord9 c 1 (16 * 2 + 12) = a ∧ bankWord9 c 1 (16 * 31 + 12) = a ∧
     (tr = true → bankWord9 c 1 (16 * 28 + 12) = a)
 
-theorem asset_bank_of_storage26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem asset_bank_of_storage26 (platform : I1.PlatformWord64)
     (c : I1.Compilation) w p
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1) :
     AssetBank26 c p.transfer p.asset := by
@@ -100,11 +100,11 @@ theorem asset_bank_of_storage26 (std : StdRangeInclusiveContains) (platform : I1
     rwa [usizen9_val n (by omega)] at this
   refine ⟨?_, ?_, fun htr => ?_⟩
   · rw [bw 2 (by omega)]
-    exact asset_abs26 std platform w p (usizen9 2) _ (Or.inl (usizen9_val 2 (by omega))) (wr 2 (by omega))
+    exact asset_abs26 platform w p (usizen9 2) _ (Or.inl (usizen9_val 2 (by omega))) (wr 2 (by omega))
   · rw [bw 31 (by omega)]
-    exact asset_abs26 std platform w p (usizen9 31) _ (Or.inr (Or.inl (usizen9_val 31 (by omega)))) (wr 31 (by omega))
+    exact asset_abs26 platform w p (usizen9 31) _ (Or.inr (Or.inl (usizen9_val 31 (by omega)))) (wr 31 (by omega))
   · rw [bw 28 (by omega)]
-    exact asset_abs26 std platform w p (usizen9 28) _ (Or.inr (Or.inr ⟨usizen9_val 28 (by omega), htr⟩)) (wr 28 (by omega))
+    exact asset_abs26 platform w p (usizen9 28) _ (Or.inr (Or.inr ⟨usizen9_val 28 (by omega), htr⟩)) (wr 28 (by omega))
 
 #print axioms asset_bank_of_storage26
 end I2

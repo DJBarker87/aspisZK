@@ -48,10 +48,10 @@ theorem loop_done_pair {α β γ : Type} (f : α → β → Result (ControlFlow 
   have h' : (fun (x, y) => f x y) (a, b) = ok (.done z) := h
   exact loop_done_eq _ (a, b) z h'
 
-def usizeOf (platform : I1.PlatformWord64) (n : Nat) (h : n < 2 ^ 64) : Usize :=
-  UScalar.ofNatCore n (by simp [Usize.size, Usize.numBits, platform]; exact h)
+def usizeOf (_platform : I1.PlatformWord64) (n : Nat) (h : n < 2 ^ 32) : Usize :=
+  UScalar.ofNatCore n (PlatformWord.lt_two_pow_usize_numBits_of_lt_2_32 h)
 
-theorem usizeOf_val (platform : I1.PlatformWord64) (n : Nat) (h : n < 2 ^ 64) :
+theorem usizeOf_val (platform : I1.PlatformWord64) (n : Nat) (h : n < 2 ^ 32) :
     (usizeOf platform n h).val = n := rfl
 
 def DigCanon (d : Array U32 8#usize) : Prop :=
@@ -189,9 +189,8 @@ private theorem records_loop_spec (platform : I1.PlatformWord64)
             hlt_v, hmax]
           exact hend
         obtain ⟨iter1, hnext_eq, hend1, hstart1⟩ := hnext
-        have hcast : (UScalar.cast .Usize iter.start).val = iter.start.val := by
-          simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-          rw [Nat.mod_eq_of_lt (by omega)]
+        have hcast : (UScalar.cast .Usize iter.start).val = iter.start.val :=
+          PlatformWord.cast_u32_to_usize_val iter.start
         by_cases h0 : UScalar.cast .Usize iter.start = 0#usize
         · have hst0 : iter.start.val = 0 := by
             have := congrArg UScalar.val h0; rw [hcast] at this; exact this
@@ -266,8 +265,8 @@ private theorem records_loop_spec (platform : I1.PlatformWord64)
               by dsimp only; omega⟩
             have hidx := I2.idx_ok29 m.siblings (Std.Usize.wrapping_sub (UScalar.cast .Usize iter.start) 1#usize)
               (by rw [h20, hsub1]; omega)
-            have hsz : Usize.size = 2 ^ 64 := by simp [Usize.size, Usize.numBits, platform]
-            have hcast_mod : iter.start.val % Usize.size = iter.start.val := Nat.mod_eq_of_lt (by omega)
+            have hcast_mod : iter.start.val % Usize.size = iter.start.val :=
+              PlatformWord.mod_usize_size_of_lt_2_32 (by omega)
             rw [hnext_eq, bind_ok]
             simp only [sibv, bitv, hsub1, Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD] at hbs1 hss1
             simp only [hsub1, Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD] at hidx
@@ -658,9 +657,8 @@ theorem tree_cur_r_ok (platform : I1.PlatformWord64) (w : RW) (p : RP) (hcan : R
 theorem app_sib_r_ok (platform : I1.PlatformWord64) (w : RW) (p : RP) (hcan : RWCanon w p)
     (n : U32) (hn : n.val < 20) :
     ∃ s, app_sib_r p n = ok s ∧ DigCanon s := by
-  have hcast : (UScalar.cast .Usize n).val = n.val := by
-    simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-    rw [Nat.mod_eq_of_lt (by omega)]
+  have hcast : (UScalar.cast .Usize n).val = n.val :=
+    PlatformWord.cast_u32_to_usize_val n
   unfold app_sib_r app_bit_r
   simp only [lift, bind_ok]
   split
@@ -904,8 +902,7 @@ theorem path21_eq_lane_root (platform : I1.PlatformWord64) (arrayMap : StdArrayM
         exact hend
       obtain ⟨iter1, hnext_eq, hend1, hstart1⟩ := hnext
       have hcast_us : (UScalar.cast .Usize iter.start).val = l := by
-        simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-        rw [hst]; exact Nat.mod_eq_of_lt (by omega)
+        rw [PlatformWord.cast_u32_to_usize_val, hst]
       have hidx_sib := I2.idx_ok29 input.pair.membership.siblings (UScalar.cast .Usize iter.start)
         (by rw [h20, hcast_us]; exact hl20)
       have hst_eq : iter.start = u32Of l (by omega) := UScalar.eq_of_val_eq hst
@@ -1072,7 +1069,7 @@ theorem append_root_eq_append_one_zero (platform : I1.PlatformWord64) (arrayMap 
       { start := 0#usize, «end» := 20#usize } = ok (some 0#usize, { start := 1#usize, «end» := 20#usize }) := by
     have hlt0 : (0#usize).val < (20#usize).val := by decide
     have hmax0 : 0 < UScalar.max UScalarTy.Usize := by
-      simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+      have := PlatformWord.uscalar_usize_max_ge; omega
     simp [core.iter.range.IteratorRange.next, core.iter.range.StepUsize,
       core.iter.range.UScalarStep, core.iter.range.UScalarStep.forward_checked,
       core.cmp.impls.PartialOrdUsize.lt, core.clone.impls.CloneUsize.clone, hlt0, hmax0]
@@ -1160,7 +1157,7 @@ theorem append_root_eq_append_one_zero (platform : I1.PlatformWord64) (arrayMap 
       have hl20 : l < 20 := by omega
       have hlt_v : iter.start.val < iter.«end».val := by rw [hst, hend, h20]; omega
       have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-        simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+        have := PlatformWord.uscalar_usize_max_ge; omega
       have hnext : ∃ iter1 : core.ops.range.Range Usize,
           core.iter.range.IteratorRange.next core.iter.range.StepUsize iter =
             ok (some iter.start, iter1) ∧
@@ -1223,8 +1220,7 @@ theorem append_root_eq_append_one_zero (platform : I1.PlatformWord64) (arrayMap 
           rw [hbit_f, bind_ok]
           simp only [Bool.false_eq_true, ↓reduceIte, lift, bind_ok]
           have hcu : (UScalar.cast .Usize (u32Of l (by omega))).val = l := by
-            simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform, u32Of_val]
-            exact Nat.mod_eq_of_lt (by omega)
+            rw [PlatformWord.cast_u32_to_usize_val, u32Of_val]
           rw [I2.idx_ok29 records.p.empty _ (by change _ < 20; rw [hcu]; exact hl20), hcu,
             hspec.empty_eq l hl20]
         rw [hsib_e, bind_ok, hbit_f, bind_ok]

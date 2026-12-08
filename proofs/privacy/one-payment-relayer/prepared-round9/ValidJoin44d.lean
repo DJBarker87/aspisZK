@@ -33,8 +33,8 @@ def GenuineColumns44 (sp : DigestPublic) (c : aspis_core.state_only_prefix.r0.Ch
 /-- Challenge-general row vanishing, with precisely the trace-agreement,
 base-lift, public readback and genuine-helper column hypotheses named.
 All late challenges are arbitrary. No AttemptRan28 premise is retained. -/
-theorem challenge_general_comp_zero44 (std : I2.StdRangeInclusiveContains)
-    (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+theorem challenge_general_comp_zero44
+
     (platform : I1.PlatformWord64) (payment : Payment32) (compiled : I1.Compilation)
     (hcompile : CompileReturn32 payment compiled) (sp : DigestPublic)
     (added_public44 : r0.Public.semantic (publicOf32 payment compiled) = ok sp)
@@ -48,7 +48,7 @@ theorem challenge_general_comp_zero44 (std : I2.StdRangeInclusiveContains)
     (added_genuine_columns44 : GenuineColumns44 sp c columns) :
     CompZero31 sp c columns := by
   intro r hr point x hp
-  have ht := trace_constraints44 std mapRow optU32 andT andW platform payment compiled hcompile sp
+  have ht := trace_constraints44 platform payment compiled hcompile sp
     added_public44 columns added_columns_agree_value44 added_columns_agree_copy44 added_columns_agree_partial44
     added_trace_lift44 point x r hr hp
   have hc := added_genuine_columns44 r hr point x hp

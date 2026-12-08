@@ -25,11 +25,11 @@ theorem trace_rows26 (platform : I1.PlatformWord64) :
   have hs : (1#usize <<< 10#i32 : Result Usize) = UScalar.shiftLeft_IScalar (1#usize) (10#i32) := rfl
   refine ⟨I2.usizen9 1024, ?_, I2.usizen9_val 1024 (by omega)⟩
   rw [hs]
-  simp [UScalar.shiftLeft_IScalar, UScalar.shiftLeft, UScalarTy.Usize_numBits_eq, platform, I1.PlatformWord64]
-  apply UScalar.eq_of_val_eq
-  rw [I2.usizen9_val 1024 (by omega)]
-  have hp : System.Platform.numBits = 64 := platform
-  simp [UScalar.val, BitVec.toNat_shiftLeft, hp]
+  rcases platform with hbits | hbits <;> (
+    simp [UScalar.shiftLeft_IScalar, UScalar.shiftLeft, UScalarTy.Usize_numBits_eq, hbits]
+    apply UScalar.eq_of_val_eq
+    rw [I2.usizen9_val 1024 (by omega)]
+    simp [UScalar.val, BitVec.toNat_shiftLeft, hbits])
 
 theorem qm31_is_zero_true26 (v : aspis_core.field.QM31)
     (h : aspis_prover.state_only_hiding.qm31_is_zero v = ok true) : v = aspis_core.field.QM31.ZERO := by

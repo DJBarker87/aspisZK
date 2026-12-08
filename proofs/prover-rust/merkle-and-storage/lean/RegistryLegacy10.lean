@@ -47,17 +47,19 @@ theorem legacy_schedule_returns10 (platform : I1.PlatformWord64) :
     have hp86 := legacy_prefix_push10 86 (by decide)
     simp [legacyRows10,rowNat10,u16n9] at hp86
     have hlen : legacyVec10.val.length = 127 := by rfl
-    simp [link,legacy_input_occupancy10,legacy_output_occupancy10,
-      aspis_statement.pool_v1.pair_tree_profile.pool_v1_pair_path_base_row_v1,
-      aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_PRIVATE_DIRECTIONS,
-      aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_DIRECTIONS_PER_AUX_BLOCK,
-      aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_PATH_LOCAL_ROW_OFFSET,
-      aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TRACE_BLOCK_ROWS,
-      legacy_aux_start10,usize_div_four10,usize_rem_four10,
-      lift,bind_tc_eq,bind_ok,cast_u16_word10,cast_u8_word10,usizen9,u8n9,u16n9,
-      Usize.size,Usize.numBits,platform,alloc.vec.Vec.len,hlen,POOL_V1_PAIR_COPY_ROW_LINKS_V1,
-      core.result.Result.Insts.CoreOpsTry.branch,legacy_append_concrete10 platform,hcounts,
-      hp77,hp78,hp79,hp80,hp81,hp82,hp83,hp84,hp85,hp86]
+    have happ := legacy_append_concrete10 platform
+    rcases platform with hbits | hbits <;>
+      simp [link,legacy_input_occupancy10,legacy_output_occupancy10,
+        aspis_statement.pool_v1.pair_tree_profile.pool_v1_pair_path_base_row_v1,
+        aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_PRIVATE_DIRECTIONS,
+        aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_DIRECTIONS_PER_AUX_BLOCK,
+        aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_PATH_LOCAL_ROW_OFFSET,
+        aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TRACE_BLOCK_ROWS,
+        legacy_aux_start10,usize_div_four10,usize_rem_four10,
+        lift,bind_tc_eq,bind_ok,cast_u16_word10,cast_u8_word10,usizen9,u8n9,u16n9,
+        Usize.size,Usize.numBits,hbits,alloc.vec.Vec.len,hlen,POOL_V1_PAIR_COPY_ROW_LINKS_V1,
+        core.result.Result.Insts.CoreOpsTry.branch,happ,hcounts,
+        hp77,hp78,hp79,hp80,hp81,hp82,hp83,hp84,hp85,hp86]
 
   rw [legacy_schedule_to_tail10 platform]
   unfold build_pool_v1_pair_copy_row_schedule_v1_loop1

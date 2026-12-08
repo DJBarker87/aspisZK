@@ -43,8 +43,9 @@ theorem partial_base_valueS7 (platform : I1.PlatformWord64) (base : Usize)
   have hc : pair_forest_hiding.POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1 = ok 1008#usize := by
     unfold pair_forest_hiding.POOL_V1_PAIR_FOREST_VALUE_AUX_ROW_START_V1
     change UScalar.tryMk .Usize 1008 = ok 1008#usize
-    simp [UScalar.tryMk,UScalar.tryMkOpt,UScalar.check_bounds,
-      UScalar.max,UScalarTy.Usize_numBits_eq,platform,I1.PlatformWord64,Result.ofOption]
+    rcases platform with hbits | hbits <;>
+      simp [UScalar.tryMk,UScalar.tryMkOpt,UScalar.check_bounds,
+        UScalar.max,UScalarTy.Usize_numBits_eq,hbits,Result.ofOption]
   rw [hc] at h
   exact (Result.ok_injective h).symm
 
@@ -60,32 +61,14 @@ theorem compile_storage_exists input out rec chg pub anchor snapshot c
 theorem transfer_storage p w ctx s c
     (h : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     CompilationStorage c := by
-  unfold compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 at h
-  repeat' first
-    | (have impossible : Never := by assumption
-       cases impossible)
-    | exact compile_storage_exists _ _ _ _ _ _ _ _ h
-    | (simp (config := { maxSteps := 1000000 }) only [Aeneas.Std.uncurry,bind_tc_eq,lift,
-        core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-        core.convert.FromSame,Result.ok.injEq,reduceCtorEq] at h)
-    | (obtain ⟨v,_,h⟩ := I1.bind_returns _ _ _ h; try dsimp only at h)
-    | split at h
+  obtain ⟨_, hc⟩ := I1.transfer_to_compile_copies p w ctx s c h
+  exact compile_storage_exists _ _ _ _ _ _ _ _ hc
 
 theorem withdrawal_storage p w ctx s c
     (h : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     CompilationStorage c := by
-  unfold compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 at h
-  repeat' first
-    | (have impossible : Never := by assumption
-       cases impossible)
-    | exact compile_storage_exists _ _ _ _ _ _ _ _ h
-    | (simp (config := { maxSteps := 1000000 }) only [Aeneas.Std.uncurry,bind_tc_eq,lift,
-        core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-        core.convert.FromSame,Result.ok.injEq,reduceCtorEq] at h)
-    | (obtain ⟨v,_,h⟩ := I1.bind_returns _ _ _ h; try dsimp only at h)
-    | split at h
+  obtain ⟨_, hc⟩ := I1.withdrawal_to_compile_copies p w ctx s c h
+  exact compile_storage_exists _ _ _ _ _ _ _ _ hc
 
 #print axioms partial_base_valueS7
 #print axioms compile_storage

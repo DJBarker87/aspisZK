@@ -82,7 +82,6 @@ named rows. The source terminal and its degree are supplied in the same result.
 This is not whole-attempt/effect/transcript refinement. -/
 theorem source_constructor_returns (effects : SourceEffects) (p : I3.Payment32)
     (c : I1.Compilation) (platform : I1.PlatformWord64)
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
     (returned : I3.CompileReturn32 p c) :
     constructSource effects p c=ok (.Ok (compiledSourceModel effects p c)) ∧
       (∃ bytes : alloc.vec.Vec U8,
@@ -94,7 +93,7 @@ theorem source_constructor_returns (effects : SourceEffects) (p : I3.Payment32)
       (compiledSourceModel effects p c).degree ∧
       (compiledSourceModel effects p c).terminal=CompileB.sourceTerminal p c := by
   obtain ⟨hc,hbytes,hbinding,hpackage⟩ := CompileB.terminal_model_returns
-    (sourceInputs effects p c) p c platform std mapRow returned
+    (sourceInputs effects p c) p c platform returned
   exact ⟨hc,hbytes,hbinding,hpackage,
     CompileB.terminal_model_degree (sourceInputs effects p c) p c platform,rfl⟩
 

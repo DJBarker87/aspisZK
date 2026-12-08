@@ -86,7 +86,7 @@ theorem validate_common_spend27 pool domain seq anchor nul asset input ctx
     simp only [↓reduceIte] at h
     cases Result.ok_injective h
 
-theorem compile_occ27 (mapRow : StdArrayMapIdentityM31) (platform : I1.PlatformWord64)
+theorem compile_occ27 (platform : I1.PlatformWord64)
     input out rec chg pub anchor snapshot c
     (h : compile_forest_from_copies input out rec chg pub anchor snapshot = ok (.Ok c))
     (same : core.option.Option.is_some rec = core.option.Option.is_some pub.recipient_commitment)
@@ -94,7 +94,7 @@ theorem compile_occ27 (mapRow : StdArrayMapIdentityM31) (platform : I1.PlatformW
       input.pair.selected_second = ok (core.result.Result.Ok ())) :
     ∃ tr, c.trace.variant = (if tr then pair_trace.PoolV1PairTraceVariantV1.PrivateTransfer
       else pair_trace.PoolV1PairTraceVariantV1.Withdrawal) ∧ I3.OccBank27 c tr := by
-  obtain ⟨records, hr, hs, d, hd, selected⟩ := compile_selected12 mapRow input out rec chg pub anchor snapshot c h
+  obtain ⟨records, hr, hs, d, hd, selected⟩ := compile_selected12 input out rec chg pub anchor snapshot c h
   have flag := copy_records_flag12 input out rec chg snapshot pub.asset records hr
   have variant := compile_variant12 input out rec chg pub anchor snapshot c h
   have pair := copy_records_pair12 platform input out rec chg snapshot pub.asset records hr
@@ -112,7 +112,7 @@ theorem compile_occ27 (mapRow : StdArrayMapIdentityM31) (platform : I1.PlatformW
     cases hrc : pub.recipient_commitment with
     | none => rw [hrc] at hsome; simp [core.option.Option.is_some] at hsome
     | some ex =>
-      obtain ⟨records', hr', ch, hch, hcan, hnz⟩ := compile_two27 mapRow platform input out rec chg pub anchor snapshot c ex h hrc
+      obtain ⟨records', hr', ch, hch, hcan, hnz⟩ := compile_two27 platform input out rec chg pub anchor snapshot c ex h hrc
       have e : records' = records := Result.ok_injective (hr'.symm.trans hr)
       subst e
       exact ⟨ch, hch, hcan, hnz⟩
@@ -168,6 +168,8 @@ theorem transfer_entry27 p w ctx s c
   cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
   obtain ⟨b1,hb1,h⟩ := I1.bind_returns _ _ _ h
   cases b1 <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
+  obtain ⟨o,_,h⟩ := I1.bind_returns _ _ _ h
+  obtain ⟨fee_sum,_,h⟩ := I1.bind_returns _ _ _ h
   have hw0 : ¬ (w.recipient.value = 0#u32) := fun hw0 => by
     simp only [hw0, ↓reduceIte] at h; cases Result.ok_injective h
   simp only [hw0, ↓reduceIte] at h
@@ -178,11 +180,14 @@ theorem transfer_entry27 p w ctx s c
   have hw2 : ¬ (w.change.value ≥ i) := fun hw2 => by
     simp only [hw2, ↓reduceIte] at h; cases Result.ok_injective h
   simp only [hw2, ↓reduceIte] at h
-  simp only [lift, bind_ok] at h
-  obtain ⟨o1,ho1,h⟩ := I1.bind_returns _ _ _ h
-  obtain ⟨o,ho,h⟩ := I1.bind_returns _ _ _ h
-  cases o <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
-  exact ⟨_, _, h, rfl, hspend⟩
+  cases fee_sum with
+  | none =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  | some total =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry] at h
+    split at h
+    · cases Result.ok_injective h
+    · exact ⟨_, _, h, rfl, hspend⟩
 
 
 theorem withdrawal_entry27 p w ctx s c
@@ -236,29 +241,34 @@ theorem withdrawal_entry27 p w ctx s c
   cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
   obtain ⟨b1,hb1,h⟩ := I1.bind_returns _ _ _ h
   cases b1 <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
+  obtain ⟨o,_,h⟩ := I1.bind_returns _ _ _ h
+  obtain ⟨fee_sum,_,h⟩ := I1.bind_returns _ _ _ h
   obtain ⟨i,hi,h⟩ := I1.bind_returns _ _ _ h
   have hw2 : ¬ (w.change.value ≥ i) := fun hw2 => by
     simp only [hw2, ↓reduceIte] at h; cases Result.ok_injective h
   simp only [hw2, ↓reduceIte] at h
-  simp only [lift, bind_ok] at h
-  obtain ⟨o1,ho1,h⟩ := I1.bind_returns _ _ _ h
-  obtain ⟨o,ho,h⟩ := I1.bind_returns _ _ _ h
-  cases o <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
-  exact ⟨_, _, h, rfl, hspend⟩
+  cases fee_sum with
+  | none =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  | some total =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry] at h
+    split at h
+    · cases Result.ok_injective h
+    · exact ⟨_, _, h, rfl, hspend⟩
 
-theorem transfer_occ27 (mapRow : StdArrayMapIdentityM31) (platform : I1.PlatformWord64) p w ctx s c
+theorem transfer_occ27 (platform : I1.PlatformWord64) p w ctx s c
     (h : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     ∃ tr, c.trace.variant = (if tr then pair_trace.PoolV1PairTraceVariantV1.PrivateTransfer
       else pair_trace.PoolV1PairTraceVariantV1.Withdrawal) ∧ I3.OccBank27 c tr := by
   obtain ⟨pub, anchor, hf, hs, hspend⟩ := transfer_entry27 p w ctx s c h
-  exact compile_occ27 mapRow platform _ _ _ _ _ _ _ c hf (by rw [hs]; rfl) hspend
+  exact compile_occ27 platform _ _ _ _ _ _ _ c hf (by rw [hs]; rfl) hspend
 
-theorem withdrawal_occ27 (mapRow : StdArrayMapIdentityM31) (platform : I1.PlatformWord64) p w ctx s c
+theorem withdrawal_occ27 (platform : I1.PlatformWord64) p w ctx s c
     (h : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     ∃ tr, c.trace.variant = (if tr then pair_trace.PoolV1PairTraceVariantV1.PrivateTransfer
       else pair_trace.PoolV1PairTraceVariantV1.Withdrawal) ∧ I3.OccBank27 c tr := by
   obtain ⟨pub, anchor, hf, hs, hspend⟩ := withdrawal_entry27 p w ctx s c h
-  exact compile_occ27 mapRow platform _ _ _ _ _ _ _ c hf (by rw [hs]; rfl) hspend
+  exact compile_occ27 platform _ _ _ _ _ _ _ c hf (by rw [hs]; rfl) hspend
 
 #print axioms transfer_entry27
 #print axioms withdrawal_entry27

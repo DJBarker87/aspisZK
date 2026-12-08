@@ -24,32 +24,14 @@ theorem compile_flagged_storage12 input out rec chg pub anchor snapshot c
 theorem transfer_variant_storage12 p w ctx s c
     (h : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     VariantStorage12 c := by
-  unfold compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 at h
-  repeat' first
-    | (have impossible : Never := by assumption
-       cases impossible)
-    | exact compile_flagged_storage12 _ _ _ _ _ _ _ _ h (by rfl)
-    | (simp (config := { maxSteps := 1000000 }) only [Aeneas.Std.uncurry,bind_tc_eq,lift,
-        core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-        core.convert.FromSame,Result.ok.injEq,reduceCtorEq] at h)
-    | (obtain ⟨v,_,h⟩ := I1.bind_returns _ _ _ h; try dsimp only at h)
-    | split at h
+  obtain ⟨_, hc⟩ := I1.transfer_to_compile_copies p w ctx s c h
+  exact compile_flagged_storage12 _ _ _ _ _ _ _ _ hc (by rfl)
 
 theorem withdrawal_variant_storage12 p w ctx s c
     (h : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     VariantStorage12 c := by
-  unfold compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 at h
-  repeat' first
-    | (have impossible : Never := by assumption
-       cases impossible)
-    | exact compile_flagged_storage12 _ _ _ _ _ _ _ _ h (by rfl)
-    | (simp (config := { maxSteps := 1000000 }) only [Aeneas.Std.uncurry,bind_tc_eq,lift,
-        core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-        core.convert.FromSame,Result.ok.injEq,reduceCtorEq] at h)
-    | (obtain ⟨v,_,h⟩ := I1.bind_returns _ _ _ h; try dsimp only at h)
-    | split at h
+  obtain ⟨_, hc⟩ := I1.withdrawal_to_compile_copies p w ctx s c h
+  exact compile_flagged_storage12 _ _ _ _ _ _ _ _ hc (by rfl)
 
 
 #print axioms compile_flagged_storage12

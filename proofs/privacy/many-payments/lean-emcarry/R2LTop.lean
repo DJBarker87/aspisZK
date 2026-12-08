@@ -111,8 +111,8 @@ def TopStatement {E : Type} [Field E] [Fintype E]
     {R : Type} {Q1 Q2 : Nat}
     (d : TwoPhase ↥(AD57 m.s m.store) State (Obs62 m.s m.store publish0) R Q1 Q2)
     (epsPole : ℚ) (sourceGame : Space ↥(AD57 m.s m.store) State PC50 28423216 → Bool) : Prop :=
-  I1.PlatformWord64 → I2.StdRangeInclusiveContains → I2.StdVecReserveContents →
-  I2.StdArrayMapIdentityM31 → I1.StdOptionEqU32 → I3.StdU16TrailingZerosAdopted16Nov →
+  I1.PlatformWord64 → I2.StdVecTryReserveExactContents →
+  I3.StdU16TrailingZerosAdopted16Nov →
   I3.CompileReturn32 payment compiled → 0 ≤ epsPole →
   CompileBinding m payment compiled ∧ Package2 m ∧ Package3 m ∧ Package4 m ∧ Package5 m ∧
   CoreRefinement m h payment compiled encode ∧
@@ -131,8 +131,8 @@ def InterpretedTopStatement {E : Type} [Field E] [Fintype E]
     (d : TwoPhase ↥(AD57 m.s m.store) State (Obs62 m.s m.store publish0) R Q1 Q2)
     (epsPole : ℚ)
     (sourceGame nativeSourceGame : Space ↥(AD57 m.s m.store) State PC50 28423216 → Bool) : Prop :=
-  I1.PlatformWord64 → I2.StdRangeInclusiveContains → I2.StdVecReserveContents →
-  I2.StdArrayMapIdentityM31 → I1.StdOptionEqU32 → I3.StdU16TrailingZerosAdopted16Nov →
+  I1.PlatformWord64 → I2.StdVecTryReserveExactContents →
+  I3.StdU16TrailingZerosAdopted16Nov →
   I3.CompileReturn32 payment compiled → 0 ≤ epsPole →
   WalletSamplingLaw m → AllocationSuccess m → OSRandomnessAttachment sourceGame nativeSourceGame →
   CompileBinding m payment compiled ∧ Package2 m ∧ Package3 m ∧ Package4 m ∧ Package5 m ∧
@@ -154,8 +154,8 @@ def PublicationTopStatement {E Entropy : Type} [Field E] [Fintype E]
     (d : TwoPhase ↥(AD57 m.s m.store) State (Obs62 m.s m.store publish0) R Q1 Q2)
     (epsPole : ℚ)
     (sourceGame nativeSourceGame : Space ↥(AD57 m.s m.store) State PC50 28423216 → Bool) : Prop :=
-  I1.PlatformWord64 → I2.StdRangeInclusiveContains → I2.StdVecReserveContents →
-  I2.StdArrayMapIdentityM31 → I1.StdOptionEqU32 → I3.StdU16TrailingZerosAdopted16Nov →
+  I1.PlatformWord64 → I2.StdVecTryReserveExactContents →
+  I3.StdU16TrailingZerosAdopted16Nov →
   ZeroizingArrayRow 32#usize wrap32 → ZeroizingArrayRow 64#usize wrap64 →
   I3.CompileReturn32 payment compiled → 0 ≤ epsPole →
   WalletSamplingLaw m → AllocationSuccess m → OSRandomnessAttachment sourceGame nativeSourceGame →
@@ -225,8 +225,8 @@ def ClearanceTopStatement {E Entropy C : Type} [Field E] [Fintype E]
     (modelClear nativeClear : C → Prop)
     (coreReached : Fin 8 → (PC50 × Hash × Store) → Option C)
     (gameReached : Fin 8 → Space ↥(AD57 m.s m.store) State PC50 28423216 → Option C) : Prop :=
-  I1.PlatformWord64 → I2.StdRangeInclusiveContains → I2.StdVecReserveContents →
-  I2.StdArrayMapIdentityM31 → I1.StdOptionEqU32 → I3.StdU16TrailingZerosAdopted16Nov →
+  I1.PlatformWord64 → I2.StdVecTryReserveExactContents →
+  I3.StdU16TrailingZerosAdopted16Nov →
   ZeroizingArrayRow 32#usize wrap32 → ZeroizingArrayRow 64#usize wrap64 →
   I3.CompileReturn32 payment compiled → 0 ≤ epsPole →
   WalletSamplingLaw m → AllocationSuccess m → OSRandomnessAttachment sourceGame nativeSourceGame →
@@ -258,8 +258,8 @@ def DetailedClearanceTopStatement {E C W : Type} [Field E] [Fintype E]
     (failure : Fin 8 → Fin 16 → getrandom_1.error.Error)
     (joint : W → (↥(AD57 m.s m.store) → State) → PC50 → ℚ)
     (required : NativeAllocationRequirements) : Prop :=
-  I1.PlatformWord64 → I2.StdRangeInclusiveContains → I2.StdVecReserveContents →
-  I2.StdArrayMapIdentityM31 → I1.StdOptionEqU32 → I3.StdU16TrailingZerosAdopted16Nov →
+  I1.PlatformWord64 → I2.StdVecTryReserveExactContents →
+  I3.StdU16TrailingZerosAdopted16Nov →
   ZeroizingArrayRow 32#usize wrap32 → ZeroizingArrayRow 64#usize wrap64 →
   I3.CompileReturn32 payment compiled → 0 ≤ epsPole →
   NativeAllocationSuccess required → AllocationSuccess m →

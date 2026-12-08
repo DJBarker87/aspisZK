@@ -12,6 +12,22 @@ set_option linter.unusedTactic false
 set_option maxRecDepth 100000
 set_option maxHeartbeats 2000000
 
+private theorem ite_err_ok_inv {α β γ E : Type} (cond : Bool) (e : E) (b1 : β) (c1 : γ)
+    (k : Result (core.result.Result α E × β × γ)) (a : α) (b2 : β) (c2 : γ)
+    (h : (if cond then ok (core.result.Result.Err e, b1, c1) else k) = ok (core.result.Result.Ok a, b2, c2)) :
+    k = ok (core.result.Result.Ok a, b2, c2) := by
+  cases cond
+  · exact h
+  · exfalso; have h0 := (Prod.mk.inj (Result.ok_injective h)).1; cases h0
+
+private theorem ite_ok_err_inv {α β γ E : Type} (cond : Bool) (e : E) (b1 : β) (c1 : γ)
+    (k : Result (core.result.Result α E × β × γ)) (a : α) (b2 : β) (c2 : γ)
+    (h : (if cond then k else ok (core.result.Result.Err e, b1, c1)) = ok (core.result.Result.Ok a, b2, c2)) :
+    k = ok (core.result.Result.Ok a, b2, c2) := by
+  cases cond
+  · exfalso; have h0 := (Prod.mk.inj (Result.ok_injective h)).1; cases h0
+  · exact h
+
 /-- A returned `Ok built` of the emitted `build_with_helper_mode` includes a returned `Ok` of `public_bytes pub`
 (the `public_bytes` bind is the one `build_wire34` discards). -/
 theorem build_public36 {H T1 T2 : Type} (dg : aspis_core.digest.Digest32 H)
@@ -106,13 +122,10 @@ theorem entry_public_bytes36 {H C T2 : Type} (dg : aspis_core.digest.Digest32 H)
   bn r6 hr6
   bn r7 hr7
   tryc r7 val3
-  bn r8 hr8
-  bn r9 hr9
-  tryc r9 val4
-  split at h
-  · exfalso; simp at h
-  split at h
-  · exfalso; simp at h
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
+  bn val4 hval4
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
   bn g hg
   bn h1p hh1p
   ba
@@ -128,19 +141,11 @@ theorem entry_public_bytes36 {H C T2 : Type} (dg : aspis_core.digest.Digest32 H)
   ba
   ba
   bn b2 hb2
-  split at h
-  · exfalso; simp at h
-  split at h
-  · exfalso; simp at h
-  have eb : b = true := by cases b <;> first | rfl | (exfalso; simp at h)
-  subst eb
-  simp only [↓reduceIte] at h
-  have eb1 : b1 = true := by cases b1 <;> first | rfl | (exfalso; simp at h)
-  subst eb1
-  simp only [↓reduceIte] at h
-  have eb2 : b2 = true := by cases b2 <;> first | rfl | (exfalso; simp at h)
-  subst eb2
-  simp only [↓reduceIte] at h
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
+  have h := ite_ok_err_inv _ _ _ _ _ _ _ _ h
+  have h := ite_ok_err_inv _ _ _ _ _ _ _ _ h
+  have h := ite_ok_err_inv _ _ _ _ _ _ _ _ h
   bn r10 hr10
   tryc r10 val5
   bn r11 hr11

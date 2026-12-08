@@ -9,13 +9,13 @@ set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 
-theorem zero_kind_false26 (std : StdRangeInclusiveContains) (p : RP) (h : Usize)
+theorem zero_kind_false26 (p : RP) (h : Usize)
     (hz : (27 ≤ h.val ∧ h.val ≤ 29) → p.transfer = true) : zero_kind p h = ok false := by
   apply (zero_kind_false_boundary p h).mpr
   cases ht : p.transfer
   · right
     refine ⟨rfl, ?_⟩
-    rw [inclusiveRow_draft std]
+    rw [inclusiveRow_draft ]
     have hn : ¬((27#usize) ≤ h ∧ h ≤ 29#usize) := by
       change ¬(27 ≤ h.val ∧ h.val ≤ 29)
       intro hh
@@ -26,28 +26,28 @@ theorem zero_kind_false26 (std : StdRangeInclusiveContains) (p : RP) (h : Usize)
   · left; rfl
 
 /-- First-row lanes of a block that starts a sponge. -/
-theorem first_pre26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) w p (h : Usize) block D L
+theorem first_pre26 (platform : I1.PlatformWord64) w p (h : Usize) block D L
     (hspec : (h.val = 0 ∧ D = 1095958529#u32 ∧ L = 8#u32) ∨
       ((h.val = 1 ∨ h.val = 27 ∨ h.val = 30) ∧ D = 1095958531#u32 ∧ L = 18#u32) ∨
       (h.val = 25 ∧ D = 1095958530#u32 ∧ L = 16#u32))
     (htr : h.val = 27 → p.transfer = true)
     (hw : rust_writer_chain w p h = ok block) :
     ∀ k, k < 16 → block[k]! = if k = 8 then D else if k = 9 then L else 0#u32 := by
-  have hk : node_kind h = ok false := carry_node_false12 std h (by omega)
-  have hz : zero_kind p h = ok false := zero_kind_false26 std p h (fun hh => htr (by omega))
+  have hk : node_kind h = ok false := carry_node_false12 h (by omega)
+  have hz : zero_kind p h = ok false := zero_kind_false26 p h (fun hh => htr (by omega))
   obtain ⟨pre, chunk, len, ab, hpre, _, _, hb, _⟩ := writer_sponge_full26 platform w p h block hk hz hw
   intro k hk'
   rw [hb k hk']
   exact sponge_pre_first26 w p h pre D L hpre hspec k hk'
 
 /-- The absorb row of a sponge block: lanes beyond the chunk length (2 for blocks 3, 29, 32, else 8) are zero. -/
-theorem absorb_zero26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) w p (h : Usize) block
+theorem absorb_zero26 (platform : I1.PlatformWord64) w p (h : Usize) block
     (hh : h.val < 4 ∨ (25 ≤ h.val ∧ h.val ≤ 32))
     (htr : (27 ≤ h.val ∧ h.val ≤ 29) → p.transfer = true)
     (hw : rust_writer_chain w p h = ok block) :
     ∀ k, k < 16 → (8 ≤ k ∨ ((h.val = 3 ∨ h.val = 29 ∨ h.val = 32) ∧ 2 ≤ k)) → block[192 + k]! = 0#u32 := by
-  have hk : node_kind h = ok false := carry_node_false12 std h hh
-  have hz : zero_kind p h = ok false := zero_kind_false26 std p h htr
+  have hk : node_kind h = ok false := carry_node_false12 h hh
+  have hz : zero_kind p h = ok false := zero_kind_false26 p h htr
   obtain ⟨pre, chunk, len, ab, _, hlen, hab, _, hb⟩ := writer_sponge_full26 platform w p h block hk hz hw
   intro k hk' hc
   rw [hb k hk']
@@ -67,12 +67,12 @@ theorem absorb_zero26 (std : StdRangeInclusiveContains) (platform : I1.PlatformW
     · exact absurd hc.1 h2
 
 /-- A zero block (withdrawal, kinds 27..29): its first row and its absorb row are zero. -/
-theorem zero_block26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) w p (h : Usize) block
+theorem zero_block26 (platform : I1.PlatformWord64) w p (h : Usize) block
     (hh : 27 ≤ h.val ∧ h.val ≤ 29) (ht : p.transfer = false)
     (hw : rust_writer_chain w p h = ok block) :
     (∀ k, k < 16 → block[k]! = 0#u32) ∧ (∀ k, k < 16 → block[192 + k]! = 0#u32) :=
-  writer_zero_full26 platform w p h block (carry_node_false12 std h (by omega))
-    (zero_kind_true26 std p h ht hh) hw
+  writer_zero_full26 platform w p h block (carry_node_false12 h (by omega))
+    (zero_kind_true26 p h ht hh) hw
 
 def PreRow26 (c : I1.Compilation) (n : Nat) (D L : U32) : Prop :=
   ∀ k, k < 16 → bankWord9 c k (16 * n) = if k = 8 then D else if k = 9 then L else 0#u32
@@ -95,7 +95,7 @@ def SchedBank26 (c : I1.Compilation) (tr : Bool) : Prop :=
   (∀ n, EightSet26 tr n → ∀ k, 8 ≤ k → k < 16 → bankWord9 c k (16 * n + 12) = 0#u32) ∧
   (∀ n, TwoSet26 tr n → ∀ k, 2 ≤ k → k < 16 → bankWord9 c k (16 * n + 12) = 0#u32)
 
-theorem sched_bank_of_storage26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem sched_bank_of_storage26 (platform : I1.PlatformWord64)
     (c : I1.Compilation) w p
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1) :
     SchedBank26 c p.transfer := by
@@ -118,7 +118,7 @@ theorem sched_bank_of_storage26 (std : StdRangeInclusiveContains) (platform : I1
   · intro n D L hf k hk
     have hn : n < 57 := by unfold FirstSpec26 at hf; omega
     have hv := usizen9_val n (by omega)
-    have f := first_pre26 std platform w p (usizen9 n) _ D L
+    have f := first_pre26 platform w p (usizen9 n) _ D L
       (by rw [hv]; unfold FirstSpec26 at hf
           rcases hf with ⟨a, b, c⟩ | ⟨a, b, c⟩ | ⟨a, b, c⟩
           · exact Or.inl ⟨a, b, c⟩
@@ -143,7 +143,7 @@ theorem sched_bank_of_storage26 (std : StdRangeInclusiveContains) (platform : I1
     exact f k hk
   · intro ht n h1 h2 k hk
     have hv := usizen9_val n (by omega)
-    have z := zero_block26 std platform w p (usizen9 n) _ (by rw [hv]; omega) ht (wr n (by omega))
+    have z := zero_block26 platform w p (usizen9 n) _ (by rw [hv]; omega) ht (wr n (by omega))
     constructor
     · have := bw n (by omega) k 0 (by omega) (by omega)
       rw [show 16 * n + 0 = 16 * n from rfl, show 0 * 16 + k = k from by omega] at this
@@ -154,7 +154,7 @@ theorem sched_bank_of_storage26 (std : StdRangeInclusiveContains) (platform : I1
   · intro n hn k h1 h2
     have hn' : n < 57 := by unfold EightSet26 at hn; omega
     have hv := usizen9_val n (by omega)
-    have z := absorb_zero26 std platform w p (usizen9 n) _
+    have z := absorb_zero26 platform w p (usizen9 n) _
       (by rw [hv]; unfold EightSet26 at hn; omega)
       (by rw [hv]; intro h27; unfold EightSet26 at hn
           rcases hn with a | a | a | a | a | a | a | a
@@ -174,7 +174,7 @@ theorem sched_bank_of_storage26 (std : StdRangeInclusiveContains) (platform : I1
   · intro n hn k h1 h2
     have hn' : n < 57 := by unfold TwoSet26 at hn; omega
     have hv := usizen9_val n (by omega)
-    have z := absorb_zero26 std platform w p (usizen9 n) _
+    have z := absorb_zero26 platform w p (usizen9 n) _
       (by rw [hv]; unfold TwoSet26 at hn; omega)
       (by rw [hv]; intro h27; unfold TwoSet26 at hn
           rcases hn with a | a | a
@@ -192,20 +192,20 @@ def SchedFacts26 (c : I1.Compilation) : Prop :=
   ∃ tr : Bool, c.trace.variant = (if tr then pair_trace.PoolV1PairTraceVariantV1.PrivateTransfer
       else pair_trace.PoolV1PairTraceVariantV1.Withdrawal) ∧ SchedBank26 c tr
 
-theorem sched_facts_of_variant_storage26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) (c : I1.Compilation) (hv : VariantStorage12 c) :
+theorem sched_facts_of_variant_storage26 (platform : I1.PlatformWord64) (c : I1.Compilation) (hv : VariantStorage12 c) :
     SchedFacts26 c := by
   obtain ⟨w, p, hs, hvar⟩ := hv
-  exact ⟨p.transfer, hvar, sched_bank_of_storage26 std platform c w p hs⟩
+  exact ⟨p.transfer, hvar, sched_bank_of_storage26 platform c w p hs⟩
 
-theorem sched_facts_transfer26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) p w ctx s c
+theorem sched_facts_transfer26 (platform : I1.PlatformWord64) p w ctx s c
     (h : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     SchedFacts26 c :=
-  sched_facts_of_variant_storage26 std platform c (transfer_variant_storage12 p w ctx s c h)
+  sched_facts_of_variant_storage26 platform c (transfer_variant_storage12 p w ctx s c h)
 
-theorem sched_facts_withdrawal26 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) p w ctx s c
+theorem sched_facts_withdrawal26 (platform : I1.PlatformWord64) p w ctx s c
     (h : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     SchedFacts26 c :=
-  sched_facts_of_variant_storage26 std platform c (withdrawal_variant_storage12 p w ctx s c h)
+  sched_facts_of_variant_storage26 platform c (withdrawal_variant_storage12 p w ctx s c h)
 
 #print axioms sched_facts_transfer26
 #print axioms sched_facts_withdrawal26

@@ -22,7 +22,7 @@ theorem scheduled_path49 (s : PoolV1PairCopyRowLinkV1) (hs : s ∈ forestModelRo
 
 /-- Enabled pairing of every literal link for a successful compilation.
 ADDED table is supplied by literal_table49, independent of registry success. -/
-theorem literal_pairing49 (std : StdRangeInclusiveContains) (mapRow : StdArrayMapIdentityM31)
+theorem literal_pairing49
     (platform : I1.PlatformWord64) (payment : Payment32) (c : I1.Compilation)
     (hcompile : CompileReturn32 payment c) (R : alloc.vec.Vec CLink)
     (added_table49 : LiteralTable49 R) :
@@ -43,8 +43,8 @@ theorem literal_pairing49 (std : StdRangeInclusiveContains) (mapRow : StdArrayMa
     | Withdrawal p => obtain ⟨w,ctx,s,h⟩ := hcompile; exact withdrawal_variant_storage12 p w ctx s c h
   have occupancy : OccupancyStorage12 c := by
     cases payment with
-    | PrivateTransfer p => obtain ⟨w,ctx,s,h⟩ := hcompile; exact transfer_occupancy_storage12 mapRow platform p w ctx s c h
-    | Withdrawal p => obtain ⟨w,ctx,s,h⟩ := hcompile; exact withdrawal_occupancy_storage12 mapRow platform p w ctx s c h
+    | PrivateTransfer p => obtain ⟨w,ctx,s,h⟩ := hcompile; exact transfer_occupancy_storage12 platform p w ctx s c h
+    | Withdrawal p => obtain ⟨w,ctx,s,h⟩ := hcompile; exact withdrawal_occupancy_storage12 platform p w ctx s c h
   have index : IndexStorage12 c := by
     cases payment with
     | PrivateTransfer p => obtain ⟨w,ctx,s,h⟩ := hcompile; exact transfer_index_storage12 p w ctx s c h
@@ -60,17 +60,17 @@ theorem literal_pairing49 (std : StdRangeInclusiveContains) (mapRow : StdArrayMa
   cases hf : familyOf link.kind with
   | carry =>
     obtain ⟨w,p,hs,hv⟩ := variant
-    exact carry_link_shape49 std platform c hcan w p hs hv link hf shapes.1 weight hw hnz
-  | scalar => exact scalar_link_shape49 std platform c hcan storage link hf shapes.2.1
+    exact carry_link_shape49 platform c hcan w p hs hv link hf shapes.1 weight hw hnz
+  | scalar => exact scalar_link_shape49 platform c hcan storage link hf shapes.2.1
   | value =>
     obtain ⟨w,p,hs,hv⟩ := variant
-    exact value_link_shape49 std platform c hcan w p hs hv link hf shapes.2.2.1 weight hw hnz
+    exact value_link_shape49 platform c hcan w p hs hv link hf shapes.2.2.1 weight hw hnz
   | occupancy =>
     obtain ⟨w,p,hs,hv,kids⟩ := occupancy
-    exact occupancy_link_shape49 std platform c hcan w p hs hv kids link hf shapes.2.2.2.1 weight hw hnz
+    exact occupancy_link_shape49 platform c hcan w p hs hv kids link hf shapes.2.2.2.1 weight hw hnz
   | append =>
     obtain ⟨w,p,hs,hi⟩ := index
-    exact append_link_shape49 std platform c hcan w p hs hi link hf shapes.2.2.2.2 weight hw hnz
+    exact append_link_shape49 platform c hcan w p hs hi link hf shapes.2.2.2.2 weight hw hnz
   | path =>
     have hkind := hlink.2.2.1
     have hp := hlink.2.2.2.2.1
@@ -78,7 +78,7 @@ theorem literal_pairing49 (std : StdRangeInclusiveContains) (mapRow : StdArrayMa
     have hf' : familyOf s.kind = .path := by rw [← hkind]; exact hf
     obtain ⟨side,l,hl,he⟩ := scheduled_path49 s hs hf'
     subst s
-    apply path_link_shape49 std platform c hcan storage side l hl link
+    apply path_link_shape49 platform c hcan storage side l hl link
     cases side <;> simpa only [params25,pathScheduled9,pathKind7,producerStart7,consumerStart7,consumerTweak7] using And.intro hp hc
 
 #print axioms scheduled_path49

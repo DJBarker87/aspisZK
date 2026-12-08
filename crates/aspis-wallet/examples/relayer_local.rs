@@ -30,8 +30,8 @@ use std::{
     time::Instant,
 };
 use support::*;
-const POOL: &str = "5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx";
-const REGISTRY: &str = "5bV6jUfhDHCQVA1WfKBUnXUsboJgoKgkzkKcxr3joew5";
+const POOL: &str = "4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1";
+const REGISTRY: &str = "9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q";
 const VERIFIER: &str = "8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC";
 const UPLOAD: &str = "9DYn3ykkW6JEgYVKst7y7Jd9SqxSjoSNUVTgnGCHWqx5";
 const TOKEN: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
@@ -181,6 +181,9 @@ fn main() {
     let keys = b.call(json!({"op":"keys"})).unwrap();
     let payer = pk(&keys["payer"]);
     let gov = pk(&keys["governance"]);
+    // Demo gate: ASPIS_SOL=1 gives the test mint 9 decimals (SOL's), so the Pool derives a value unit of 1,000 base units. The Pool refuses
+    // native (wrapped-SOL) vault and destination accounts (UnsupportedTokenConfiguration, "deferred"), so this is an ordinary mint.
+    let sol = std::env::var("ASPIS_SOL").as_deref() == Ok("1");
     let mint = pk(&keys["mint"]);
     let source = pk(&keys["source"]);
     let payout = pk(&keys["payout"]);
@@ -210,6 +213,14 @@ fn main() {
         token_program: token,
     };
     let vault = pool_v1_vault_token_account_address(&pool, &master).0;
+    // Demo gate: publish a checkpoint over the current lanes (any signer may), then exit. Used by the page server
+    // before each payment so the proved anchor includes everything on chain.
+    if phase == "checkpoint" {
+        let sequence: u64 = args[4].parse().unwrap();
+        let cp = checkpoint(&mut b, &d, master, &lanes, payer, sequence);
+        println!("{cp}");
+        return;
+    }
     if phase == "prepare" {
         ledger::DeviceLedger::provision_anchor(&private.join("device-anchor")).unwrap();
         let notes:Vec<_>=[1000,600,363,313].into_iter().map(|v| {
@@ -235,12 +246,12 @@ fn main() {
             (
                 "verifier.so",
                 verifier,
-                "c6de937b0e95c1343e2a7b59ef5bc1cc76d24919593df8fea3704f7cef0259b1",
+                "a4ce4742bc3804cbe2d04d379736eb5dcd6849f102140e37a5f9c648f794fd61",
             ),
             (
                 "pool.so",
                 pool,
-                "b1d92f54ac725747124eb5a12827cda60d5e3d61cdb2a711945910a3dbd2c2af",
+                "698c317d48a72633cb9e2a34b934d2640141c82bbaea8fd872b2cfd5391e8ccf",
             ),
             (
                 "upload.so",
@@ -309,7 +320,7 @@ fn main() {
             .as_bool()
             .unwrap());
     } else {
-        assert_eq!(phase, "run");
+        assert!(phase == "run" || phase == "serve");
         b.rpc(
             "requestAirdrop",
             json!([payer.to_string(), 20_000_000_000u64]),
@@ -333,7 +344,7 @@ fn main() {
                 &token,
             );
             let data = if name == "mint" {
-                [vec![20, 6], payer.to_bytes().to_vec(), vec![0]].concat()
+                [vec![20, if sol { 9 } else { 6 }], payer.to_bytes().to_vec(), vec![0]].concat()
             } else {
                 [
                     vec![18],
@@ -369,7 +380,7 @@ fn main() {
                 &[ix(
                     token,
                     vec![rw(mint), rw(source), signer(payer, false)],
-                    [vec![7], 2000u64.to_le_bytes().to_vec()].concat(),
+                    [vec![7], (if sol { 50_000_000u64 } else { 2000u64 }).to_le_bytes().to_vec()].concat(),
                 )],
                 &["payer"],
             )
@@ -383,7 +394,7 @@ fn main() {
                 .try_into()
                 .unwrap();
         let vh: [u8; 32] =
-            unhex("c6de937b0e95c1343e2a7b59ef5bc1cc76d24919593df8fea3704f7cef0259b1")
+            unhex("a4ce4742bc3804cbe2d04d379736eb5dcd6849f102140e37a5f9c648f794fd61")
                 .try_into()
                 .unwrap();
         let activation = match b.account(entry, registry) {
@@ -522,7 +533,7 @@ fn main() {
         // Each payment OPEN now creates its own verifier buffer; no shared
         // user-funded buffer is allocated by fresh setup.
     }
-    if phase == "run" {
+    if phase == "run" || phase == "serve" {
         b.rpc(
             "requestAirdrop",
             json!([funding.to_string(), 20_000_000_000u64]),
@@ -537,6 +548,26 @@ fn main() {
         b.wait_until_slot(slot).unwrap();
         b.call(json!({"op":"relay_config","deployment":{"pool":pool.to_string(),"mint":mint.to_string(),"registry_program":registry.to_string(),"verifier":verifier.to_string(),"token_program":token.to_string(),"upload_program":UPLOAD},"payout":payout.to_string()})).unwrap();
         b.call(json!({"op":"relay_start"})).unwrap();
+    }
+    if phase == "serve" {
+        // Demo gate: provision every lane's first history page with a public keeper deposit, so any payment's
+        // output lane exists; the page's own deposits then use ordinary indexes.
+        for lane in 0..8u8 {
+            let mut retention = RetainedKeeper { private: &private, spend: 10 + lane as usize };
+            if let Some(plan) = keeper::provision_step(&mut b, &d, [5; 32], 77, lane, payer, gov, source, &viewing, &mut retention).unwrap() {
+                check(b.named(&format!("provision-{lane}"), &[resources(1_400_000), vec![plan.instruction]].concat(), &["payer", "governance"]).unwrap());
+            }
+        }
+        // Setup is complete and the relayer service and its proxy run inside the helper process.
+        // Publish the public facts, then stay alive until killed.
+        durable(
+            &record.join("demo.json"),
+            json!({"pool":pool.to_string(),"mint":mint.to_string(),"registry":registry.to_string(),"verifier":verifier.to_string(),"upload":UPLOAD,"pool_account":master.to_string(),"payer":payer.to_string(),"governance":gov.to_string(),"relayer":std::env::var("ASPIS_RELAYER_ADDRESS").unwrap()}).to_string().as_bytes(),
+        );
+        println!("serving");
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(3600));
+        }
     }
     let mut relay = HttpRelay {
         address: std::env::var("ASPIS_RELAYER_ADDRESS").unwrap(),

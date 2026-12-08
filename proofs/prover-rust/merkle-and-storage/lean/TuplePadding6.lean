@@ -64,11 +64,8 @@ theorem tuple_cells8_read (platform : I1.PlatformWord64) row start tweak tuple
       have same : (lane.val < iter.start.val) ↔ (lane.val < iter1.start.val) := by omega
       simp only [same]
 
-#print I2.StdRangeInclusiveContains
-#print I2.stdRangeInclusiveContains_model
 #print I2.native_registry_read
 #print I2.canonical_tweak_cancel
-#print axioms I2.stdRangeInclusiveContains_model
 #print axioms I2.path_node_kind_draft
 #print axioms I2.initial_node_kind_draft
 #print axioms I2.initial_zero_kind_draft

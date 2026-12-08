@@ -50,8 +50,9 @@ theorem forest_private_path_rows9 (platform : I1.PlatformWord64) (l : Usize) (hl
       PoolV1PairCopyRowLinkKindV1.PrivatePathRight.injEq]
     repeat' apply And.intro
     all_goals first | trivial | apply UScalar.eq_of_val_eq
-    all_goals simp [UScalar.cast_val_eq,vr,rm,bm,ba,bv,pathBlock9,pathRow,
-      Usize.wrapping_mul_val_eq,Usize.wrapping_add_val_eq,Usize.size,Usize.numBits,platform]
+    all_goals rcases platform with hbits | hbits <;>
+      simp [UScalar.cast_val_eq,vr,rm,bm,ba,bv,pathBlock9,pathRow,
+        Usize.wrapping_mul_val_eq,Usize.wrapping_add_val_eq,Usize.size,Usize.numBits,hbits]
   · have sub := wrap_sub_small platform l 1#usize (by
       have v : l.val ≠ 0 := by intro e; exact hz (UScalar.eq_of_val_eq e)
       change 1 ≤ l.val
@@ -75,8 +76,9 @@ theorem forest_private_path_rows9 (platform : I1.PlatformWord64) (l : Usize) (hl
       PoolV1PairCopyRowLinkKindV1.PrivatePathRight.injEq]
     repeat' apply And.intro
     all_goals first | trivial | apply UScalar.eq_of_val_eq
-    all_goals simp [UScalar.cast_val_eq,vr,rm,bm,ba,bv,pa,pm,pv,sub,lz,
-      Usize.size,Usize.numBits,platform,Nat.mul_comm,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc]
+    all_goals rcases platform with hbits | hbits <;>
+      simp [UScalar.cast_val_eq,vr,rm,bm,ba,bv,pa,pm,pv,sub,lz,
+        Usize.size,Usize.numBits,hbits,Nat.mul_comm,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc]
     all_goals congr 1 <;> omega
 
 #print axioms pathNode_value9

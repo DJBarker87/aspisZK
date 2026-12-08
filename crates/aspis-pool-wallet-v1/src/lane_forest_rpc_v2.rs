@@ -33,9 +33,9 @@ use crate::{
     durable_state::SealedNoteAccessV1,
     finalized_indexer::SolanaRpcCommitmentV1,
     lane_forest_durable_v2::{
-        canonical_lane_root_page_cursor_v2, DurableLaneForestWalletFileV2,
-        ForestFinalizedAppendEventV2, ForestFinalizedAppendKindV2, ForestNoteAssociationV2,
-        LaneForestDurableErrorV2, LaneForestDurableStateV2,
+        canonical_lane_root_page_cursor_v2, is_supported_note_payload_len_v2,
+        DurableLaneForestWalletFileV2, ForestFinalizedAppendEventV2, ForestFinalizedAppendKindV2,
+        ForestNoteAssociationV2, LaneForestDurableErrorV2, LaneForestDurableStateV2,
     },
     lane_forest_v2::{LaneIdV2, POOL_V1_LANE_COUNT_V2},
     lane_forest_wallet_txn_v2::{
@@ -47,9 +47,9 @@ use crate::{
     note_store_crypto::{
         seal_recovered_note_v1, LocalNullifierKeyStoreV1, NoteStoreCipherV1, NoteStoreCryptoErrorV1,
     },
-    scan_note_v1,
+    scan_note_any_v2,
     scan_state::{DepositEventIdV1, FinalizedBlockV1, FinalizedChainPointV1},
-    PoolV1WalletError, ScanResultV1, ViewingSecretKeyV1, POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES,
+    NoteScanKeysV2, PoolV1WalletError, ScanResultV1, ViewingSecretKeyV1,
 };
 
 pub type ForestRpcCommitmentV2 = SolanaRpcCommitmentV1;
@@ -132,21 +132,21 @@ impl From<NoteStoreCryptoErrorV1> for LaneForestRpcErrorV2 {
 pub enum PairForestProgramEventKindV2 {
     Deposit {
         commitment: [u8; 32],
-        encrypted_note: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
+        encrypted_note: Option<Vec<u8>>,
     },
     PrivateTransfer {
         nullifier: [u8; 32],
         recipient_commitment: [u8; 32],
         change_commitment: [u8; 32],
-        recipient_encrypted_note: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
-        change_encrypted_note: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
+        recipient_encrypted_note: Option<Vec<u8>>,
+        change_encrypted_note: Option<Vec<u8>>,
     },
     Withdrawal {
         nullifier: [u8; 32],
         change_commitment: [u8; 32],
         destination_token_account: [u8; 32],
         amount: u32,
-        encrypted_note: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
+        encrypted_note: Option<Vec<u8>>,
     },
 }
 
@@ -233,13 +233,16 @@ pub fn encode_pair_forest_program_event_v2(
     if kind == PAIR_FOREST_PROGRAM_EVENT_PRIVATE_TRANSFER_V2 {
         canonical_digest_v2(&second)?;
     }
-    let payload_count =
-        usize::from(first_payload.is_some()) + usize::from(second_payload.is_some());
-    let mut output = vec![
-        0u8;
-        PAIR_FOREST_PROGRAM_EVENT_HEADER_BYTES_V2
-            + payload_count * POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES
-    ];
+    let first_len = first_payload.map_or(0, Vec::len);
+    let second_len = second_payload.map_or(0, Vec::len);
+    if (first_len != 0 && !is_supported_note_payload_len_v2(first_len))
+        || (second_len != 0 && !is_supported_note_payload_len_v2(second_len))
+        || (first_payload.is_some() && first_len == 0)
+        || (second_payload.is_some() && second_len == 0)
+    {
+        return Err(LaneForestRpcErrorV2::WrongEventLength);
+    }
+    let mut output = vec![0u8; PAIR_FOREST_PROGRAM_EVENT_HEADER_BYTES_V2 + first_len + second_len];
     output[..4].copy_from_slice(&PAIR_FOREST_SCANNER_EVENT_MAGIC_V2);
     output[4] = PAIR_FOREST_PROGRAM_EVENT_VERSION_V2;
     output[5] = kind;
@@ -253,12 +256,8 @@ pub fn encode_pair_forest_program_event_v2(
     output[152..184].copy_from_slice(&event.after_lane_root);
     output[184..216].copy_from_slice(&destination);
     output[216..220].copy_from_slice(&amount.to_le_bytes());
-    output[220..222].copy_from_slice(
-        &(first_payload.map_or(0, |_| POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES as u16)).to_le_bytes(),
-    );
-    output[222..224].copy_from_slice(
-        &(second_payload.map_or(0, |_| POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES as u16)).to_le_bytes(),
-    );
+    output[220..222].copy_from_slice(&(first_len as u16).to_le_bytes());
+    output[222..224].copy_from_slice(&(second_len as u16).to_le_bytes());
     let mut offset = PAIR_FOREST_PROGRAM_EVENT_HEADER_BYTES_V2;
     if let Some(payload) = first_payload {
         output[offset..offset + payload.len()].copy_from_slice(payload);
@@ -292,13 +291,12 @@ pub fn decode_pair_forest_program_event_v2(
     let first_len = usize::from(u16::from_le_bytes(bytes[220..222].try_into().unwrap()));
     let second_len = usize::from(u16::from_le_bytes(bytes[222..224].try_into().unwrap()));
     for (present, length) in [(flags & 1 != 0, first_len), (flags & 2 != 0, second_len)] {
-        if length
-            != if present {
-                POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES
-            } else {
-                0
-            }
-        {
+        let valid = if present {
+            is_supported_note_payload_len_v2(length)
+        } else {
+            length == 0
+        };
+        if !valid {
             return Err(LaneForestRpcErrorV2::WrongEventLength);
         }
     }
@@ -308,14 +306,10 @@ pub fn decode_pair_forest_program_event_v2(
     let first_payload = (first_len != 0).then(|| {
         bytes[PAIR_FOREST_PROGRAM_EVENT_HEADER_BYTES_V2
             ..PAIR_FOREST_PROGRAM_EVENT_HEADER_BYTES_V2 + first_len]
-            .try_into()
-            .unwrap()
+            .to_vec()
     });
-    let second_payload = (second_len != 0).then(|| {
-        bytes[PAIR_FOREST_PROGRAM_EVENT_HEADER_BYTES_V2 + first_len..]
-            .try_into()
-            .unwrap()
-    });
+    let second_payload = (second_len != 0)
+        .then(|| bytes[PAIR_FOREST_PROGRAM_EVENT_HEADER_BYTES_V2 + first_len..].to_vec());
     let route: [u8; 32] = bytes[40..72].try_into().unwrap();
     let first: [u8; 32] = bytes[72..104].try_into().unwrap();
     let second: [u8; 32] = bytes[104..136].try_into().unwrap();
@@ -760,8 +754,8 @@ fn scanner_event_from_terminal_v2(
                 )
                 .map_err(|_| LaneForestRpcErrorV2::InvalidEvent)?;
             (
-                carrier.recipient_ciphertext_v2().copied(),
-                Some(*carrier.change_ciphertext_v2()),
+                carrier.recipient_ciphertext_v2().map(|b| b.to_vec()),
+                Some(carrier.change_ciphertext_v2().to_vec()),
             )
         }
     };
@@ -912,7 +906,7 @@ fn recovered_carrier_note_bindings_v2(
     lane_state: &LaneForestDurableStateV2,
     note_cipher_id: [u8; 32],
     event: &ForestFinalizedAppendEventV2,
-    viewing_secret: &ViewingSecretKeyV1,
+    scan_keys: &NoteScanKeysV2<'_>,
     local_keys: &impl LocalNullifierKeyStoreV1,
     cipher: &NoteStoreCipherV1,
 ) -> Result<Vec<LaneForestWalletNoteBindingV2>, LaneForestRpcErrorV2> {
@@ -934,10 +928,10 @@ fn recovered_carrier_note_bindings_v2(
             ..
         } => {
             if let Some(payload) = recipient_encrypted_note {
-                outputs.push((*recipient_event_id, *recipient_commitment, payload));
+                outputs.push((*recipient_event_id, *recipient_commitment, payload.as_slice()));
             }
             if let Some(payload) = change_encrypted_note {
-                outputs.push((*change_event_id, *change_commitment, payload));
+                outputs.push((*change_event_id, *change_commitment, payload.as_slice()));
             }
         }
         ForestFinalizedAppendKindV2::Withdrawal {
@@ -947,7 +941,7 @@ fn recovered_carrier_note_bindings_v2(
             ..
         } => {
             if let Some(payload) = encrypted_note {
-                outputs.push((*event_id, *change_commitment, payload));
+                outputs.push((*event_id, *change_commitment, payload.as_slice()));
             }
         }
         ForestFinalizedAppendKindV2::Deposit { .. } => {
@@ -962,7 +956,7 @@ fn recovered_carrier_note_bindings_v2(
             event.pair_leaf_index,
             commitment,
         )?;
-        let note = match scan_note_v1(viewing_secret, &context, payload) {
+        let note = match scan_note_any_v2(scan_keys, &context, payload) {
             Ok(ScanResultV1::NotForViewingKey) => continue,
             Ok(ScanResultV1::RecoveredView(note)) => note,
             Err(PoolV1WalletError::InvalidViewingKey) => {
@@ -995,7 +989,7 @@ fn recovered_carrier_note_bindings_v2(
 /// Construct the production ASL2 intent directly from the quorum-authenticated
 /// ASC8→ASQ8→ASR8 path. Ciphertexts are decrypted with the local viewing key,
 /// every recovered plaintext recomputes its public commitment inside
-/// `scan_note_v1`, and the resulting note-store envelopes enter the same ASL2
+/// `scan_note_any_v2`, and the resulting note-store envelopes enter the same ASL2
 /// transaction as the finalized append.
 #[allow(clippy::too_many_arguments)]
 pub fn derive_finalized_pair_forest_terminal_intent_with_carrier_notes_v2(
@@ -1008,13 +1002,39 @@ pub fn derive_finalized_pair_forest_terminal_intent_with_carrier_notes_v2(
     spends: Vec<LaneForestWalletSpendBindingV2>,
     checkpoint: Option<LaneForestWalletCheckpointBindingV2>,
 ) -> Result<LaneForestWalletTxnIntentV2, LaneForestRpcErrorV2> {
+    let scan_keys = NoteScanKeysV2::v1_only(viewing_secret);
+    derive_finalized_pair_forest_terminal_intent_with_pq_carrier_notes_v2(
+        rng,
+        state,
+        observation,
+        &scan_keys,
+        local_keys,
+        cipher,
+        spends,
+        checkpoint,
+    )
+}
+
+/// Construct the production ASL2 intent directly from the quorum-authenticated
+/// ASC8→ASQ8→ASR8 path using unified v1 + v2 PQ note scan keys.
+#[allow(clippy::too_many_arguments)]
+pub fn derive_finalized_pair_forest_terminal_intent_with_pq_carrier_notes_v2(
+    rng: &mut impl CryptoRng,
+    state: &LaneForestWalletCommittedStateV2,
+    observation: &FinalizedPairForestTerminalObservationV2,
+    scan_keys: &NoteScanKeysV2<'_>,
+    local_keys: &impl LocalNullifierKeyStoreV1,
+    cipher: &NoteStoreCipherV1,
+    spends: Vec<LaneForestWalletSpendBindingV2>,
+    checkpoint: Option<LaneForestWalletCheckpointBindingV2>,
+) -> Result<LaneForestWalletTxnIntentV2, LaneForestRpcErrorV2> {
     let event = derive_finalized_pair_forest_terminal_event_v2(state.lane_state(), observation)?;
     let notes = recovered_carrier_note_bindings_v2(
         rng,
         state.lane_state(),
         *state.note_cipher_id(),
         &event,
-        viewing_secret,
+        scan_keys,
         local_keys,
         cipher,
     )?;
@@ -1056,7 +1076,7 @@ fn retained_event_matches_program_v2(
             ..
         } => PairForestProgramEventKindV2::Deposit {
             commitment: *commitment,
-            encrypted_note: *encrypted_note,
+            encrypted_note: encrypted_note.clone(),
         },
         ForestFinalizedAppendKindV2::PrivateTransfer {
             nullifier,
@@ -1069,8 +1089,8 @@ fn retained_event_matches_program_v2(
             nullifier: *nullifier,
             recipient_commitment: *recipient_commitment,
             change_commitment: *change_commitment,
-            recipient_encrypted_note: *recipient_encrypted_note,
-            change_encrypted_note: *change_encrypted_note,
+            recipient_encrypted_note: recipient_encrypted_note.clone(),
+            change_encrypted_note: change_encrypted_note.clone(),
         },
         ForestFinalizedAppendKindV2::Withdrawal {
             nullifier,
@@ -1084,7 +1104,7 @@ fn retained_event_matches_program_v2(
             change_commitment: *change_commitment,
             destination_token_account: *destination_token_account,
             amount: *amount,
-            encrypted_note: *encrypted_note,
+            encrypted_note: encrypted_note.clone(),
         },
     };
     Ok(event
@@ -1294,6 +1314,7 @@ impl FinalizedForestRpcBatchV2 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES;
     use aspis_core::field::M31;
     use aspis_pool::{
         pool_v1_pair_forest_checkpoint_address, pool_v1_pair_forest_lane_address,
@@ -1920,14 +1941,25 @@ mod tests {
         let variants = [
             PairForestProgramEventKindV2::Deposit {
                 commitment: encode_digest_canonical(&digest(10)),
-                encrypted_note: Some([1u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]),
+                encrypted_note: Some(vec![1u8; crate::POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]),
+            },
+            PairForestProgramEventKindV2::Deposit {
+                commitment: encode_digest_canonical(&digest(11)),
+                encrypted_note: Some(vec![1u8; aspis_pq_notes::CHANGE_ENVELOPE_BYTES]),
             },
             PairForestProgramEventKindV2::PrivateTransfer {
                 nullifier: encode_digest_canonical(&digest(20)),
                 recipient_commitment: encode_digest_canonical(&digest(30)),
                 change_commitment: encode_digest_canonical(&digest(40)),
-                recipient_encrypted_note: Some([2u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]),
-                change_encrypted_note: Some([3u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]),
+                recipient_encrypted_note: Some(vec![2u8; crate::POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]),
+                change_encrypted_note: Some(vec![3u8; crate::POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]),
+            },
+            PairForestProgramEventKindV2::PrivateTransfer {
+                nullifier: encode_digest_canonical(&digest(21)),
+                recipient_commitment: encode_digest_canonical(&digest(31)),
+                change_commitment: encode_digest_canonical(&digest(41)),
+                recipient_encrypted_note: Some(vec![2u8; aspis_pq_notes::RECIPIENT_ENVELOPE_BYTES]),
+                change_encrypted_note: Some(vec![3u8; aspis_pq_notes::CHANGE_ENVELOPE_BYTES]),
             },
             PairForestProgramEventKindV2::Withdrawal {
                 nullifier: encode_digest_canonical(&digest(50)),
@@ -2133,7 +2165,7 @@ mod tests {
             &initial,
             recipient_cipher.cipher_id(),
             &event,
-            &recipient_secret,
+            &NoteScanKeysV2::v1_only(&recipient_secret),
             &NoLocalKeys,
             &recipient_cipher,
         )
@@ -2143,7 +2175,7 @@ mod tests {
             &initial,
             change_cipher.cipher_id(),
             &event,
-            &change_secret,
+            &NoteScanKeysV2::v1_only(&change_secret),
             &NoLocalKeys,
             &change_cipher,
         )
@@ -2202,7 +2234,7 @@ mod tests {
                 &initial,
                 cipher.cipher_id(),
                 &swapped_event,
-                secret,
+                &NoteScanKeysV2::v1_only(secret),
                 &NoLocalKeys,
                 cipher,
             )
@@ -2224,7 +2256,7 @@ mod tests {
             &initial,
             recipient_cipher.cipher_id(),
             &omitted_event,
-            &recipient_secret,
+            &NoteScanKeysV2::v1_only(&recipient_secret),
             &NoLocalKeys,
             &recipient_cipher,
         )

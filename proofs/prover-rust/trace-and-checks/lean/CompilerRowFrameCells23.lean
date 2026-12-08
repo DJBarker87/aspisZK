@@ -12,11 +12,11 @@ theorem pair_trace_rows23 (platform : I1.PlatformWord64) :
   have hs : (1#usize <<< 10#i32 : Result Usize) = UScalar.shiftLeft_IScalar (1#usize) (10#i32) := rfl
   refine ⟨usizen9 1024, ?_, usizen9_val 1024 (by omega)⟩
   rw [hs]
-  simp [UScalar.shiftLeft_IScalar, UScalar.shiftLeft, UScalarTy.Usize_numBits_eq, platform, I1.PlatformWord64]
-  apply UScalar.eq_of_val_eq
-  rw [usizen9_val 1024 (by omega)]
-  have hp : System.Platform.numBits = 64 := platform
-  simp [UScalar.val, BitVec.toNat_shiftLeft, hp]
+  rcases platform with hbits | hbits <;> (
+    simp [UScalar.shiftLeft_IScalar, UScalar.shiftLeft, UScalarTy.Usize_numBits_eq, hbits]
+    apply UScalar.eq_of_val_eq
+    rw [usizen9_val 1024 (by omega)]
+    simp [UScalar.val, BitVec.toNat_shiftLeft, hbits])
 
 theorem pair_poseidon_blocks23 :
     ∃ z, aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_POSEIDON_BLOCKS = ok z ∧ z.val = 54 := by

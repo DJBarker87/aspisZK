@@ -15,8 +15,8 @@ attribute [local irreducible] encodeColumns42 actualSelectedPolynomial
 are discharged for the data-map witness. ADDED public readback and genuine
 copy-helper column match remain explicit; late challenges are arbitrary. -/
 theorem model_comp_zero44 {E : Type} [Field E]
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
-    (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (platform : I1.PlatformWord64)
+
+ (platform : I1.PlatformWord64)
     (base : Subfield QM31Exact) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
     (shape : PTOP.TraceModelP.PublicShape pivot pub)
@@ -32,7 +32,7 @@ theorem model_comp_zero44 {E : Type} [Field E]
     CompZero31 sp c (encodeColumns42 (witnessAt23 pivot pub
       (preOf39 (canonicalEmbedding42 base) compiled) index variant lambda chi)) := by
   have ht := model_trace_agreements44 base pivot pub shape platform payment compiled hcompile index variant lambda chi
-  exact challenge_general_comp_zero44 std mapRow optU32 andT andW platform payment compiled hcompile sp added_public44
+  exact challenge_general_comp_zero44 platform payment compiled hcompile sp added_public44
     _ ht.1 ht.2 (model_trace_partial44 base pivot pub shape platform payment compiled hcompile index variant lambda chi)
     (model_trace_lift44 base pivot pub compiled index variant lambda chi) c added_genuine_columns44
 

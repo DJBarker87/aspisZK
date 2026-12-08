@@ -15,7 +15,7 @@ attribute [local irreducible] R0P.copyLinks encodeColumns42 actualSelectedPolyno
 ADDED public correspondence and registry success are retained explicitly.
 The index and payment variant are fixed by the compilation. -/
 theorem helper_registry_readback49 {E : Type} [Field E]
-    (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+    (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (base : Subfield QM31Exact) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
     (shape : PTOP.TraceModelP.PublicShape pivot pub)

@@ -11,7 +11,7 @@ set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 local instance : Inhabited PoolV1PairCopyRowLinkV1 := ⟨⟨.OwnerOutput,0#u16,0#u16⟩⟩
 
-theorem active_rows_v1_cover26 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem active_rows_v1_cover26 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (rows2 : alloc.vec.Vec U16)
     (h : pool_v1_pair_forest_copy_active_rows_v1 = ok (core.result.Result.Ok rows2)) :

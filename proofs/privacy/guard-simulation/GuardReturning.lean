@@ -38,14 +38,9 @@ theorem loop_returning {S O : Type} (body : S → Result (ControlFlow S O))
       change loop body t = ok out at htail
       exact ih (measure t) (by omega) t rfl hti out htail
 
-theorem next_val_small (PlatformWord64 : Word64) (i : Usize) (hi : i.val < 1024) :
-    (Usize.wrapping_add i 1#usize).val = i.val+1 := by
-  rw [Usize.wrapping_add_val_eq]
-  have hs : UScalar.size .Usize = 2^64 := by
-    simp [UScalar.size_def,UScalarTy.numBits,PlatformWord64]
-  rw [hs]
-  have hone : (1#usize).val = 1 := by scalar_tac
-  rw [hone,Nat.mod_eq_of_lt (by omega)]
+theorem next_val_small (_PlatformWord64 : Word64) (i : Usize) (hi : i.val < 1024) :
+    (Usize.wrapping_add i 1#usize).val = i.val+1 :=
+  PlatformWord.usize_wrapping_add_one i (by omega)
 
 #print axioms bind_return
 #print axioms loop_returning

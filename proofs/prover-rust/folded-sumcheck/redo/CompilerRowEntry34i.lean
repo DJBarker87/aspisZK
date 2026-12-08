@@ -12,6 +12,22 @@ set_option linter.unusedTactic false
 set_option maxRecDepth 100000
 set_option maxHeartbeats 2000000
 
+private theorem ite_err_ok_inv {α β γ E : Type} (cond : Bool) (e : E) (b1 : β) (c1 : γ)
+    (k : Result (core.result.Result α E × β × γ)) (a : α) (b2 : β) (c2 : γ)
+    (h : (if cond then ok (core.result.Result.Err e, b1, c1) else k) = ok (core.result.Result.Ok a, b2, c2)) :
+    k = ok (core.result.Result.Ok a, b2, c2) := by
+  cases cond
+  · exact h
+  · exfalso; have h0 := (Prod.mk.inj (Result.ok_injective h)).1; cases h0
+
+private theorem ite_ok_err_inv {α β γ E : Type} (cond : Bool) (e : E) (b1 : β) (c1 : γ)
+    (k : Result (core.result.Result α E × β × γ)) (a : α) (b2 : β) (c2 : γ)
+    (h : (if cond then k else ok (core.result.Result.Err e, b1, c1)) = ok (core.result.Result.Ok a, b2, c2)) :
+    k = ok (core.result.Result.Ok a, b2, c2) := by
+  cases cond
+  · exfalso; have h0 := (Prod.mk.inj (Result.ok_injective h)).1; cases h0
+  · exact h
+
 /-- The build-side facts of the emitted `build_with_helper_mode` that the `prove_sumcheck` call consumes (read from its
 `Ok` return): canonical `theta`, `mu`, `eta`, `zc`, the coefficient array `dc`, the initial-claim equations, and the
 `prove_sumcheck` call itself returning `Ok`, all on `built.columns` and `built.challenges`. -/
@@ -39,7 +55,7 @@ CanonQM31 built.challenges.theta ∧ CanonQM31 built.challenges.mu ∧ CanonQM31
         (host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error dg fo ci)
         tr out s2 built.columns (pub, built.challenges, built.challenges.eta, dc) = ok (.Ok (pF, rF), tF, oF)
 
-theorem material_wire34 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQM31Adopted16Nov)
+theorem material_wire34 (platform : I1.PlatformWord64)
     {H T1 : Type} (dg : aspis_core.digest.Digest32 H) (ci : host_semantic.Commitments T1)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (compiled : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
@@ -86,7 +102,7 @@ theorem material_wire34 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQ
   subst hb'
   simp only [Bool.false_eq_true, ↓reduceIte] at h
   bn c1 hfrom
-  obtain ⟨hlen, hlam, hchi, hv, s4, s6, h1, hcall, hs4, hap, hh1, hsem, hextra⟩ := build_wire34 platform asSlice dg _ ci pub c1 d g h1_padding
+  obtain ⟨hlen, hlam, hchi, hv, s4, s6, h1, hcall, hs4, hap, hh1, hsem, hextra⟩ := build_wire34 platform dg _ ci pub c1 d g h1_padding
     (compiled, pub) commitments hash variant built commitments' h
   obtain ⟨pv', hpv', hhelp⟩ := material_helper_closure27 dg ci compiled pub _ _ hv hcall
   have hpe : pv' = pv := Result.ok_injective (hpv'.symm.trans hpv)
@@ -97,7 +113,7 @@ theorem material_wire34 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQ
 /-- `entry_wire27` (same statement, same proof) with the one added conjunct: the padding array `h1_padding` of the
 SAME execution has canonical entries.  The added hypothesis is the DRAFT std row `StdMemTakeVecQM31ReturnsOld`
 (23 November 2026, not adopted). -/
-theorem entry_wire34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (asSlice : StdVecAsSliceQM31Adopted16Nov)
+theorem entry_wire34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
@@ -158,13 +174,10 @@ theorem entry_wire34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31
   bn r6 hr6
   bn r7 hr7
   tryc r7 val3
-  bn r8 hr8
-  bn r9 hr9
-  tryc r9 val4
-  split at h
-  · exfalso; simp at h
-  split at h
-  · exfalso; simp at h
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
+  bn val4 hval4
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
   bn g hg
   bn h1p hh1p
   ba
@@ -180,19 +193,11 @@ theorem entry_wire34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31
   ba
   ba
   bn b2 hb2
-  split at h
-  · exfalso; simp at h
-  split at h
-  · exfalso; simp at h
-  have eb : b = true := by cases b <;> first | rfl | (exfalso; simp at h)
-  subst eb
-  simp only [↓reduceIte] at h
-  have eb1 : b1 = true := by cases b1 <;> first | rfl | (exfalso; simp at h)
-  subst eb1
-  simp only [↓reduceIte] at h
-  have eb2 : b2 = true := by cases b2 <;> first | rfl | (exfalso; simp at h)
-  subst eb2
-  simp only [↓reduceIte] at h
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
+  have h := ite_err_ok_inv _ _ _ _ _ _ _ _ h
+  have h := ite_ok_err_inv _ _ _ _ _ _ _ _ h
+  have h := ite_ok_err_inv _ _ _ _ _ _ _ _ h
+  have h := ite_ok_err_inv _ _ _ _ _ _ _ _ h
   bn r10 hr10
   tryc r10 val5
   bn r11 hr11
@@ -208,7 +213,7 @@ theorem entry_wire34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31
   have hr14 := map_err_ok_inv27 _ _ _ _ hr15
   rw [hr14] at hbm
   obtain ⟨c1, pv, hv, s4, s6, h1, hfrom, hlen, hlam, hchi, hpv, hhelp, hs4, hap2, hh1, hsem, hextra⟩ :=
-    material_wire34 platform asSlice dg _ pub compiled noised applied.mask_only_c1 val4 g h1p _ hash variant val8 be' hbm
+    material_wire34 platform dg _ pub compiled noised applied.mask_only_c1 val4 g h1p _ hash variant val8 be' hbm
   have hpc := from_fn_padding_canon33 dg chk st _ h1p (by rw [happ]; exact hmat) hh1p
   exact ⟨noised_c1, noised, material, applied, c1, val4, g, h1p, pv, val8, hv, s4, s6, h1, hcl, hap, hfrom, hlen, hlam, hchi, hpv,
     hhelp, hs4, hap2, hh1, hsem, hpc, hextra⟩

@@ -17,8 +17,9 @@ theorem merge_check_step (platform : I1.PlatformWord64) st lt b (i : Usize) b' i
   rw [show TRACE_CELLS = ok 16384#usize from by
     unfold TRACE_CELLS
     change UScalar.tryMk .Usize 16384 = ok 16384#usize
-    simp [UScalar.tryMk,UScalar.tryMkOpt,UScalar.check_bounds,
-      UScalar.max,UScalarTy.Usize_numBits_eq,platform,I1.PlatformWord64,Result.ofOption]] at h
+    rcases platform with hbits | hbits <;>
+      simp [UScalar.tryMk,UScalar.tryMkOpt,UScalar.check_bounds,
+        UScalar.max,UScalarTy.Usize_numBits_eq,hbits,Result.ofOption]] at h
   have hi' : i < 16384#usize := hi
   simp only [bind_ok,hi',↓reduceIte] at h
   obtain ⟨r,hr,h⟩ := I1.bind_returns _ _ _ h

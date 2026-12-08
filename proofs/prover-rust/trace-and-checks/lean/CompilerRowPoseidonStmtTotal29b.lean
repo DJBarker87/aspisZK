@@ -12,7 +12,7 @@ theorem range_next_ex29 (platform : I1.PlatformWord64) (n : Nat) (hn : n ≤ 100
     (iter : core.ops.range.Range Usize) (he : iter.end.val = n) (hs : iter.start.val ≤ n) :
     ∃ o iter1, core.iter.range.IteratorRange.next core.iter.range.StepUsize iter = ok (o, iter1) := by
   have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-    simp only [UScalar.max, UScalarTy.numBits, Usize.numBits, platform]
+    have := PlatformWord.uscalar_usize_max_ge
     omega
   simp [core.iter.range.IteratorRange.next, core.iter.range.StepUsize,
     core.iter.range.UScalarStep, core.iter.range.UScalarStep.forward_checked,

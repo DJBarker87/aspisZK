@@ -1,0 +1,57 @@
+{
+ "job": "rr-carry2-audit",
+ "format": "pin3",
+ "source_revision": "ad7b3b6ec68",
+ "source_root": ".",
+ "search": [
+  "rrcarry2-stage"
+ ],
+ "roots": [
+  "AspisRRPfMassCoin",
+  "AspisRRPfMassTop",
+  "AspisRRPfMassCall",
+  "AspisRRPfMassBound",
+  "AspisRRPageOut3Final7",
+  "AspisRRPageOut3Final7Num",
+  "AspisRRPageOut3Audit",
+  "AspisRRPageOut3ContractShape",
+  "AspisRRPageOut3Contract",
+  "AspisRRPageOut3ReleaseAudit"
+ ],
+ "paths_file": "tools/pinrep/rrcarry2_paths.txt",
+ "admission": "streamb-slots/turn.sh",
+ "toolchain": "leanprover/lean4:v4.36.0-rc2",
+ "memory_high": "6G",
+ "memory_max": "8G",
+ "memory_swap_max": "0",
+ "lean_mem_mb": 7000,
+ "time_limit_s": 600,
+ "disk_floor_gib": 66,
+ "work_dir": "project-offloads/codex-rr-carry2-20261208",
+ "objects_dir": "project-offloads/codex-rr-carry2-20261208/objects",
+ "receipts": [],
+ "audit": {
+  "imports": [
+   "AspisRRPageOut3Final7",
+   "AspisRRPageOut3Final7Num",
+   "AspisRRPageOut3ContractShape",
+   "AspisRRPageOut3Contract",
+   "AspisRRPfMassBound"
+  ],
+  "declarations": [
+   "AspisRRPageOut3Final7.redirect_resistance_wallet7_table",
+   "AspisRRPageOut3Final7.redirect_resistance_wallet7_compiled",
+   "AspisRRPageOut3Final7.redirect_resistance_wallet7_averaged_public_aux",
+   "AspisRRPageOut3Contract.redirect_resistance_wallet7_contract",
+   "AspisRRPageOut3Contract.redirect_resistance_wallet7_contract_compiled",
+   "AspisRRPageOut3Contract.redirect_resistance_wallet7_contract_averaged_public_aux",
+   "AspisRRPageOut3Final7Num.walletTotalError7_001_le_two_pow_neg100",
+   "AspisRRPageOut3Final7Num.walletTotalError7_002p20_le",
+   "AspisRRPageOut3Final7Num.walletTotalError7_zero_ws_le",
+   "AspisRRPageOut3Final7Num.pfMass_pageOutBudget_le_two_pow_neg52",
+   "AspisRRPageOut3ContractShape.walletTotalError7_linear_bound",
+   "AspisRRPageOut3ContractShape.walletTotalError7_contract_shape",
+   "AspisRR.PfMass.pfMass_table_bound"
+  ]
+ }
+}

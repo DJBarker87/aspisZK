@@ -1,0 +1,111 @@
+@PTOP.R2L.WrapDCore.thin_hostSha256_caller_eq : ∀ {S : Type}
+  (st : WrapD.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+  (payment : WrapD.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1)
+  (compiled : WrapD.aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1) (store : S)
+  (keys : Aeneas.Std.Array (Aeneas.Std.Array Aeneas.Std.U8 32#usize) 8#usize),
+  WrapD.spend.browser_prover.prove_payment_for_publication st payment compiled store keys =
+    WrapD.spend.browser_prover.prove_payment_for_publication_with_digest
+      WrapD.aspis_prover.state_only_entropy.OsEntropy.Insts.Aspis_proverState_only_entropyEntropySource
+      WrapD.aspis_r1_cost_probe.prover.HostSha256.Insts.Aspis_coreDigestDigest32 st payment compiled store () () keys
+'PTOP.R2L.WrapDCore.thin_hostSha256_caller_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ aspis_prover.host_hashv,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ Pair.Insts.CoreCmpPartialEqPair.ne,
+ Slice.Insts.CoreCmpPartialEqArray.eq,
+ Slice.Insts.CoreCmpPartialEqArray.ne,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.sort_unstable,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ aspis_prover.state_only_entropy.OsEntropy.Insts.Aspis_proverState_only_entropyEntropySource.fill,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.ops.range.Range.Insts.CoreCloneClone.clone]
+@PTOP.R2L.WrapDCore.wrapD_eq_clientQuick_retry_then_post : ∀ {E S : Type}
+  (ent : ProverAspis.aspis_prover.state_only_entropy.EntropySource E)
+  (st : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+  (payment : ProverAspis.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1)
+  (compiled : ProverAspis.aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1) (store : S)
+  (entropy : E) (H : PVSim.Prelude.Hash) (keys : Aeneas.Std.Array (Aeneas.Std.Array Aeneas.Std.U8 32#usize) 8#usize),
+  PTOP.R2L.WrapDCore.emittedWrapDCall ent st payment compiled store entropy H keys = do
+    let x ←
+      ProverAspis.prover.prove_masked_retrying_from_timed_with_digest PTOP.R2L.Asm.oracleDigest
+          (ProverAspis.RealR1_client.publication.PublicationSecrets.Insts.Aspis_r1_cost_probeProverAttemptSecretsProvider
+            ent)
+          st ProverAspis.prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+          (PTOP.R2L.WrapDCore.publicOfPayment payment compiled) compiled ProverAspis.transport.Variant.S2 H store
+          { keys := keys, entered := 0#usize, entropy := entropy } ()
+    match x with
+      | (res, store1, fst, snd) =>
+        PTOP.R2L.FixWrap.mapRes
+          (fun x =>
+            match x with
+            | (pubRes, store2) =>
+              (WrapD.Bridge.mapCoreResult WrapD.Bridge.fromProverPublication WrapD.Bridge.fromProverPubError pubRes,
+                store2))
+          (match res with
+          | Aeneas.Std.core.result.Result.Ok rp =>
+            PTOP.R2L.WrapDCore.clientQuickPostFinish (PTOP.R2L.WrapDCore.publicOfPayment payment compiled) compiled H rp
+              store1
+          | Aeneas.Std.core.result.Result.Err e =>
+            Aeneas.Std.Result.ok
+              (Aeneas.Std.core.result.Result.Err (ProverAspis.RealR1_client.publication.PublicationError.Prover e),
+                store1))
+'PTOP.R2L.WrapDCore.wrapD_eq_clientQuick_retry_then_post' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ core.mem.take,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ Pair.Insts.CoreCmpPartialEqPair.eq,
+ Pair.Insts.CoreCmpPartialEqPair.ne,
+ Slice.Insts.CoreCmpPartialEqArray.eq,
+ Slice.Insts.CoreCmpPartialEqArray.ne,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.array.Array.map,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.result.Result.unwrap_or_else,
+ core.slice.Slice.sort_unstable,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ alloc.vec.Vec.Insts.CoreDefaultDefault.default,
+ core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+ core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.ops.range.Range.Insts.CoreCloneClone.clone]

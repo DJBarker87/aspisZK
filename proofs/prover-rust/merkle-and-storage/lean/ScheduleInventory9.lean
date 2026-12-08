@@ -61,7 +61,7 @@ theorem schedule_loop_inventory9 (platform : I1.PlatformWord64) input output
     cases Result.ok_injective hh
     simpa only [show level.val = 24 by omega] using hbuf
 
-theorem schedule_path_inventory9 (std : StdVecReserveContents)
+theorem schedule_path_inventory9 (std : StdVecTryReserveExactContents)
     (platform : I1.PlatformWord64) schedule
     (h : build_pool_v1_pair_forest_copy_row_schedule_v1 = ok (.Ok schedule)) :
     ∃ initial, NoPath9 initial ∧ schedule.val = initial.val ++ pathRowsList9 24 := by

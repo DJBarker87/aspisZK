@@ -15,7 +15,7 @@ set_option linter.unusedVariables false
 set_option maxHeartbeats 600000
 
 /-- The padded helper column `h1` of one execution is canonical (the first conjunct of `forest_padding31`). -/
-theorem h1_canon34 (platform : I1.PlatformWord64) (contents : I2.StdVecReserveContents)
+theorem h1_canon34 (platform : I1.PlatformWord64) (contents : I2.StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (s4 padding s6 : Slice aspis_core.field.QM31)
     (hap : apply_pool_v1_pair_forest_h1_padding_mask_v1 s4 padding = ok (core.result.Result.Ok (), s6))

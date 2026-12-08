@@ -56,21 +56,18 @@ def withdrawalForestPublic (p : payment_relation.PoolV1WithdrawalPublicV1) : For
   {anchor := p.anchor_root, nullifier := p.nullifier, recipient_commitment := none,
    change_commitment := p.change_commitment, asset := p.asset_id}
 
-/-- Helper: three-way checked addition for fee conservation. -/
-private theorem checked_add3_eq (a b fee total : U32)
+/-- Helper: two-step checked addition for fee conservation. -/
+private theorem checked_add3_steps (a b fee total : U32)
     (hsum : a.val + b.val + fee.val = total.val) :
-    (U32.checked_add a b).bind (fun ab => U32.checked_add ab fee) = some total := by
+    ∃ ab : U32, U32.checked_add a b = some ab ∧ U32.checked_add ab fee = some total := by
   have hab_lt : a.val + b.val < 2 ^ 32 := by
     have ht := total.hmax; change total.val < 4294967296 at ht; omega
   let ab : U32 := UScalar.ofNatCore (a.val + b.val) (by change a.val + b.val < 2 ^ 32; exact hab_lt)
-  have h1 : U32.checked_add a b = some ab := checked_add_of_conservation a b ab rfl
-  have h2 : U32.checked_add ab fee = some total := checked_add_of_conservation ab fee total hsum
-  simp only [h1, Option.bind_some, h2]
+  exact ⟨ab, checked_add_of_conservation a b ab rfl, checked_add_of_conservation ab fee total hsum⟩
 
 /-- All entry guards and their monadic plumbing disappear under EntryWF.
 The entire residual forest outcome (including failure/divergence) is preserved. -/
-theorem transfer_eq_forest (platform : I1.PlatformWord64) (std : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22)
+theorem transfer_eq_forest (platform : I1.PlatformWord64)
     (p : payment_relation.PoolV1PrivateTransferPublicV1)
     (w : PoolV1PairForestPrivateTransferWitnessV1) (ctx : Context)
     (s : Snapshot) (anchor : Digest) (wf : TransferEntryWF p w ctx s anchor) :
@@ -83,24 +80,13 @@ theorem transfer_eq_forest (platform : I1.PlatformWord64) (std : I1.StdOptionEqU
     core.result.Result.Insts.CoreOpsTry.branch, wf.lane, wf.statement,
     core.result.Result.map_err, temporary_context, wf.common]
   rw [wf.pool, wf.domain, byte_array_ne_self, byte_array_ne_self]
+  obtain ⟨ab, hab, htotal⟩ := checked_add3_steps _ _ _ _ wf.conservation
   simp only [bind_ok, Bool.false_eq_true, ↓reduceIte, wf.recipient_nonzero,
-    I1.value_limit_eq, wf.recipient_bound, wf.change_bound, lift]
-  rw [andT]
-  have hsum : (U32.checked_add w.recipient.value w.change.value).bind
-      (fun ab => U32.checked_add ab p.fee_amount) = some w.input.pair.value :=
-    checked_add3_eq _ _ _ _ wf.conservation
-  rw [hsum]
-  have hne : core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU32)
-      (some w.input.pair.value) (some w.input.pair.value) = ok false := by
-    unfold core.cmp.PartialEq.ne.trait_default core.cmp.PartialEq.ne.default
-    simp only [core.option.Option.Insts.CoreCmpPartialEqOption]
-    rw [std]
-    simp
-  simp only [bind_tc_eq, bind_ok, hne, Bool.false_eq_true, ↓reduceIte, transferForestPublic]
+    I1.value_limit_eq, wf.recipient_bound, wf.change_bound, lift, hab, htotal,
+    bne_self_eq_false, transferForestPublic]
+  rfl
 
-theorem withdrawal_eq_forest (platform : I1.PlatformWord64) (std : I1.StdOptionEqU32)
-    (andW : I1.StdFeeAndThenWithdrawal22)
+theorem withdrawal_eq_forest (platform : I1.PlatformWord64)
     (p : payment_relation.PoolV1WithdrawalPublicV1)
     (w : PoolV1PairForestWithdrawalWitnessV1) (ctx : Context)
     (s : Snapshot) (anchor : Digest) (wf : WithdrawalEntryWF p w ctx s anchor) :
@@ -113,25 +99,14 @@ theorem withdrawal_eq_forest (platform : I1.PlatformWord64) (std : I1.StdOptionE
     core.result.Result.Insts.CoreOpsTry.branch, wf.lane, wf.statement,
     core.result.Result.map_err, temporary_context, wf.common]
   rw [wf.pool, wf.domain, byte_array_ne_self, byte_array_ne_self]
+  obtain ⟨ab, hab, htotal⟩ := checked_add3_steps _ _ _ _ wf.conservation
   simp only [bind_ok, Bool.false_eq_true, ↓reduceIte,
-    I1.value_limit_eq, wf.change_bound, lift]
-  rw [andW]
-  have hsum : (U32.checked_add p.amount w.change.value).bind
-      (fun ab => U32.checked_add ab p.fee_amount) = some w.input.pair.value :=
-    checked_add3_eq _ _ _ _ wf.conservation
-  rw [hsum]
-  have hne : core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU32)
-      (some w.input.pair.value) (some w.input.pair.value) = ok false := by
-    unfold core.cmp.PartialEq.ne.trait_default core.cmp.PartialEq.ne.default
-    simp only [core.option.Option.Insts.CoreCmpPartialEqOption]
-    rw [std]
-    simp
-  simp only [bind_tc_eq, bind_ok, hne, Bool.false_eq_true, ↓reduceIte, withdrawalForestPublic]
+    I1.value_limit_eq, wf.change_bound, lift, hab, htotal,
+    bne_self_eq_false, withdrawalForestPublic]
+  rfl
 
 /-- Conditional join only: forest returningness remains visible. -/
-theorem transfer_compileReturn (platform : I1.PlatformWord64) (std : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22)
+theorem transfer_compileReturn (platform : I1.PlatformWord64)
     (p : payment_relation.PoolV1PrivateTransferPublicV1)
     (w : PoolV1PairForestPrivateTransferWitnessV1) (ctx : Context)
     (s : Snapshot) (anchor : Digest) (wf : TransferEntryWF p w ctx s anchor)
@@ -139,10 +114,9 @@ theorem transfer_compileReturn (platform : I1.PlatformWord64) (std : I1.StdOptio
       (some w.recipient) w.change (transferForestPublic p) anchor s = ok (.Ok c)) :
     ∃ c, I3.CompileReturn32 (.PrivateTransfer p) c := by
   obtain ⟨c,hc⟩ := forest
-  exact ⟨c,w,ctx,s,(transfer_eq_forest platform std andT p w ctx s anchor wf).trans hc⟩
+  exact ⟨c,w,ctx,s,(transfer_eq_forest platform p w ctx s anchor wf).trans hc⟩
 
-theorem withdrawal_compileReturn (platform : I1.PlatformWord64) (std : I1.StdOptionEqU32)
-    (andW : I1.StdFeeAndThenWithdrawal22)
+theorem withdrawal_compileReturn (platform : I1.PlatformWord64)
     (p : payment_relation.PoolV1WithdrawalPublicV1)
     (w : PoolV1PairForestWithdrawalWitnessV1) (ctx : Context)
     (s : Snapshot) (anchor : Digest) (wf : WithdrawalEntryWF p w ctx s anchor)
@@ -150,7 +124,7 @@ theorem withdrawal_compileReturn (platform : I1.PlatformWord64) (std : I1.StdOpt
       (withdrawalForestPublic p) anchor s = ok (.Ok c)) :
     ∃ c, I3.CompileReturn32 (.Withdrawal p) c := by
   obtain ⟨c,hc⟩ := forest
-  exact ⟨c,w,ctx,s,(withdrawal_eq_forest platform std andW p w ctx s anchor wf).trans hc⟩
+  exact ⟨c,w,ctx,s,(withdrawal_eq_forest platform p w ctx s anchor wf).trans hc⟩
 
 #print axioms transfer_eq_forest
 #print axioms withdrawal_eq_forest

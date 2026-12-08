@@ -63,7 +63,7 @@ links present in their slots, helper pairing) joined to the terminal fold throug
 `hopen` (the opening lanes are the trace cells of row `r0`), the helper-lane readback `hhelp`, the pattern
 power table `hpow`, and the variant correspondence. -/
 theorem copy_summand_zero25 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (success : StdVecReserveRows72Success)
+    (contents : StdVecTryReserveExactContents) (success : StdVecTryReserveExactRows72Success)
     (trace : CTrace) (append : U64) (lambda chi : aspis_core.field.QM31)
     (hs : I1.BankShape trace.stable.c1) (hl : I1.BankShape trace.late)
     (hlam : CanonQM31 lambda) (hc : CanonQM31 chi) (helper : alloc.vec.Vec aspis_core.field.QM31)

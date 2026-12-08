@@ -28,8 +28,8 @@ theorem compile_poseidon_rows44 (platform : I1.PlatformWord64)
 occupancy/digest lanes and projected Poseidon, at arbitrary coordinates.
 ADDED premises name the public readback and the three column facts; no
 successful prover execution and no lambda/chi hypothesis is used. -/
-theorem trace_constraints44 (std : I2.StdRangeInclusiveContains)
-    (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+theorem trace_constraints44
+
     (platform : I1.PlatformWord64) (payment : Payment32) (compiled : I1.Compilation)
     (hcompile : CompileReturn32 payment compiled) (sp : DigestPublic)
     (added_public44 : r0.Public.semantic (publicOf32 payment compiled) = ok sp)
@@ -54,7 +54,7 @@ theorem trace_constraints44 (std : I2.StdRangeInclusiveContains)
       (pointLowPolynomial point) (highRangePolynomial (pointHighPolynomial point) 0 57) j).eval x = 0) := by
   constructor
   · intro j
-    exact sem_zero31 std mapRow optU32 andT andW platform (publicOf32 payment compiled) compiled
+    exact sem_zero31 platform (publicOf32 payment compiled) compiled
       (spendinput32 payment compiled hcompile) sp added_public44 columns
       added_columns_agree_value44 added_columns_agree_copy44 point _ _ _ x r hr hp
       (fun i hi => selected_opening_claim26 columns _ 0 (by omega) i hi)

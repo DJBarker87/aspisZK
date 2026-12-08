@@ -8,7 +8,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 
-theorem copy_active_rows_cover26 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem copy_active_rows_cover26 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (active : Array Bool 1024#usize)
     (h : pool_v1_pair_forest_copy_active_rows = ok (core.result.Result.Ok active)) :

@@ -64,6 +64,8 @@ theorem transfer_entry28 p w ctx s c
   cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
   obtain ⟨b1,hb1,h⟩ := I1.bind_returns _ _ _ h
   cases b1 <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
+  obtain ⟨o,_,h⟩ := I1.bind_returns _ _ _ h
+  obtain ⟨fee_sum,_,h⟩ := I1.bind_returns _ _ _ h
   have hw0 : ¬ (w.recipient.value = 0#u32) := fun hw0 => by
     simp only [hw0, ↓reduceIte] at h; cases Result.ok_injective h
   simp only [hw0, ↓reduceIte] at h
@@ -74,11 +76,14 @@ theorem transfer_entry28 p w ctx s c
   have hw2 : ¬ (w.change.value ≥ i) := fun hw2 => by
     simp only [hw2, ↓reduceIte] at h; cases Result.ok_injective h
   simp only [hw2, ↓reduceIte] at h
-  simp only [lift, bind_ok] at h
-  obtain ⟨o1,ho1,h⟩ := I1.bind_returns _ _ _ h
-  obtain ⟨o,ho,h⟩ := I1.bind_returns _ _ _ h
-  cases o <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
-  exact ⟨_, h, hspend⟩
+  cases fee_sum with
+  | none =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  | some total =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry] at h
+    split at h
+    · cases Result.ok_injective h
+    · exact ⟨_, h, hspend⟩
 
 
 
@@ -134,15 +139,20 @@ theorem withdrawal_entry28 p w ctx s c
   cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
   obtain ⟨b1,hb1,h⟩ := I1.bind_returns _ _ _ h
   cases b1 <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
+  obtain ⟨o,_,h⟩ := I1.bind_returns _ _ _ h
+  obtain ⟨fee_sum,_,h⟩ := I1.bind_returns _ _ _ h
   obtain ⟨i,hi,h⟩ := I1.bind_returns _ _ _ h
   have hw2 : ¬ (w.change.value ≥ i) := fun hw2 => by
     simp only [hw2, ↓reduceIte] at h; cases Result.ok_injective h
   simp only [hw2, ↓reduceIte] at h
-  simp only [lift, bind_ok] at h
-  obtain ⟨o1,ho1,h⟩ := I1.bind_returns _ _ _ h
-  obtain ⟨o,ho,h⟩ := I1.bind_returns _ _ _ h
-  cases o <;> simp only [Bool.false_eq_true, ↓reduceIte] at h <;> try (cases Result.ok_injective h)
-  exact ⟨_, h, hspend⟩
+  cases fee_sum with
+  | none =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  | some total =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry] at h
+    split at h
+    · cases Result.ok_injective h
+    · exact ⟨_, h, hspend⟩
 
 
 #print axioms transfer_entry28

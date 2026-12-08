@@ -7,17 +7,17 @@ local instance : Inhabited PoolV1PairTupleLimbV1 := ⟨.Zero⟩
 set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 
-theorem cast_small7 (platform : I1.PlatformWord64) (x : Usize) (hx : x.val < 1024) :
+theorem cast_small7 (_platform : I1.PlatformWord64) (x : Usize) (hx : x.val < 1024) :
     (UScalar.cast .Usize (UScalar.cast .U16 x)).val = x.val := by
-  rw [UScalar.cast_val_eq,UScalar.cast_val_eq]
-  simp only [UScalarTy.numBits,UScalarTy.Usize_numBits_eq,platform,I1.PlatformWord64]
-  omega
+  rw [PlatformWord.cast_u16_to_usize_val, UScalar.cast_val_eq]
+  simp only [UScalarTy.numBits]
+  exact Nat.mod_eq_of_lt (by omega)
 
-theorem cast_column7 (platform : I1.PlatformWord64) (x : Usize) (hx : x.val < 16) :
+theorem cast_column7 (_platform : I1.PlatformWord64) (x : Usize) (hx : x.val < 16) :
     (UScalar.cast .Usize (UScalar.cast .U8 x)).val = x.val := by
-  rw [UScalar.cast_val_eq,UScalar.cast_val_eq]
-  simp only [UScalarTy.numBits,UScalarTy.Usize_numBits_eq,platform,I1.PlatformWord64]
-  omega
+  rw [PlatformWord.cast_u8_to_usize_val, UScalar.cast_val_eq]
+  simp only [UScalarTy.numBits]
+  exact Nat.mod_eq_of_lt (by omega)
 
 theorem tuple_cells_limb_returns7 (platform : I1.PlatformWord64) (c : I1.Compilation)
     (hcan : I1.CanonicalCompilation c) (row start : Usize) tweak tuple

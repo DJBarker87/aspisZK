@@ -6,7 +6,7 @@ open aspis_statement.pool_v1.pair_forest_copy_builder
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
-theorem carry_bank_equal12 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem carry_bank_equal12 (platform : I1.PlatformWord64)
     (c : I1.Compilation) w p
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (f t : Usize) (hf : CarryFrom12 f.val) (ht : t.val=f.val+1)
@@ -15,7 +15,7 @@ theorem carry_bank_equal12 (std : StdRangeInclusiveContains) (platform : I1.Plat
   obtain ⟨pt,cur,left,right,hpt,ha,blocks,hpath,rest⟩ := native_readback_join platform w p _ _ _ hs
   have ff : f.val=1 ∨ f.val=2 ∨ f.val=25 ∨ f.val=27 ∨ f.val=28 ∨ f.val=30 ∨ f.val=31 := by
     simpa [CarryFrom12] using hf
-  have reads := carry_writer_equal12 std platform w p f t _ _ hf ht active
+  have reads := carry_writer_equal12 platform w p f t _ _ hf ht active
     (blocks f (by omega)) (blocks t (by omega))
   intro k hk
   rw [block_bank_word9 platform c w p pt hs hpt k _ hk (by omega),

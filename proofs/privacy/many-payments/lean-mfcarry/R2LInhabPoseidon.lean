@@ -11,17 +11,15 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 500000
 attribute [local instance] Classical.propDecidable
 
-private theorem usize_wrap_add_p (platform : I1.PlatformWord64) (x y : Usize)
-    (h : x.val + y.val < 2 ^ 64) :
-    (Std.Usize.wrapping_add x y).val = x.val + y.val := by
-  change (x.bv + y.bv).toNat = x.val + y.val
-  rw [BitVec.toNat_add, UScalar.bv_toNat, UScalar.bv_toNat, platform, Nat.mod_eq_of_lt h]
+private theorem usize_wrap_add_p (_platform : I1.PlatformWord64) (x y : Usize)
+    (h : x.val + y.val < 2 ^ 32) :
+    (Std.Usize.wrapping_add x y).val = x.val + y.val :=
+  PlatformWord.usize_wrapping_add_val x y h
 
-private theorem usize_wrap_mul_p (platform : I1.PlatformWord64) (x y : Usize)
-    (h : x.val * y.val < 2 ^ 64) :
-    (Std.Usize.wrapping_mul x y).val = x.val * y.val := by
-  change (x.bv * y.bv).toNat = x.val * y.val
-  rw [BitVec.toNat_mul, UScalar.bv_toNat, UScalar.bv_toNat, platform, Nat.mod_eq_of_lt h]
+private theorem usize_wrap_mul_p (_platform : I1.PlatformWord64) (x y : Usize)
+    (h : x.val * y.val < 2 ^ 32) :
+    (Std.Usize.wrapping_mul x y).val = x.val * y.val :=
+  PlatformWord.usize_wrapping_mul_val x y h
 
 private theorem usize_wrap_sub_p (x y : Usize) (h : y.val ≤ x.val) :
     (Std.Usize.wrapping_sub x y).val = x.val - y.val := by
@@ -133,7 +131,7 @@ private theorem sbox_apply_loop0_ok (platform : I1.PlatformWord64)
       dsimp only at hend hle hdone hrest
       unfold aspis_statement.poseidon2.apply_round_by_index_loop0.body
       have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-        simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+        have := PlatformWord.uscalar_usize_max_ge; omega
       by_cases hlt_nat : iter.start.val < 16
       · have hlt_v : iter.start.val < iter.«end».val := by rw [hend, h16]; exact hlt_nat
         have hnext : ∃ iter1 : core.ops.range.Range Usize,
@@ -207,7 +205,7 @@ private theorem sbox_apply_loop1_ok (platform : I1.PlatformWord64)
       dsimp only at hend hle hdone hrest
       unfold aspis_statement.poseidon2.apply_round_by_index_loop1.body
       have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-        simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+        have := PlatformWord.uscalar_usize_max_ge; omega
       by_cases hlt_nat : iter.start.val < 16
       · have hlt_v : iter.start.val < iter.«end».val := by rw [hend, h16]; exact hlt_nat
         have hnext : ∃ iter1 : core.ops.range.Range Usize,
@@ -396,7 +394,7 @@ theorem validate_forest_poseidon_row_ok (platform : I1.PlatformWord64)
       intro iter ⟨hend, hle⟩
       unfold validate_forest_poseidon_row_loop.body
       have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-        simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+        have := PlatformWord.uscalar_usize_max_ge; omega
       by_cases hlt_nat : iter.start.val < 16
       · have hlt_v : iter.start.val < iter.«end».val := by rw [hend, h16]; exact hlt_nat
         have hnext : ∃ iter1 : core.ops.range.Range Usize,
@@ -432,7 +430,7 @@ theorem validate_forest_poseidon_row_ok (platform : I1.PlatformWord64)
           exact m31_ne_self _
         have hmod_sz : (block.val * 16 + local_row.val) % Usize.size = block.val * 16 + local_row.val :=
           Nat.mod_eq_of_lt (by
-            have hsz : Usize.size = 2 ^ 64 := by simp [Usize.size, Usize.numBits, platform]
+            have hsz := PlatformWord.usize_size_ge
             omega)
         have hvec_lt' : (block.val * 16 + local_row.val) < (columns[iter.start.val]!).val.length := by
           rw [hlen_c]; omega
@@ -499,7 +497,7 @@ theorem validate_forest_poseidon_block_ok (platform : I1.PlatformWord64)
       rw [h16] at hi
       have hmod_sz : (block.val * 16) % Usize.size = block.val * 16 :=
         Nat.mod_eq_of_lt (by
-          have hsz : Usize.size = 2 ^ 64 := by simp [Usize.size, Usize.numBits, platform]
+          have hsz := PlatformWord.usize_size_ge
           omega)
       have hvec_lt : block.val * 16 < (columns[i.val]!).val.length := by rw [hlen _ hi]; omega
       have hcol_get : ((columns[i.val]!).val)[block.val * 16]'hvec_lt = blk[i.val]! := by
@@ -547,7 +545,7 @@ theorem validate_forest_poseidon_block_ok (platform : I1.PlatformWord64)
         dsimp only at hend hle hdone hrest
         unfold validate_forest_poseidon_block_loop0.body
         have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-          simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+          have := PlatformWord.uscalar_usize_max_ge; omega
         by_cases hlt_nat : iter.start.val < 8
         · have hlt_v : iter.start.val < iter.«end».val := by rw [hend, h8]; exact hlt_nat
           have hnext : ∃ iter1 : core.ops.range.Range Usize,
@@ -580,7 +578,7 @@ theorem validate_forest_poseidon_block_ok (platform : I1.PlatformWord64)
           refine ⟨.cont (iter1, st1), ?_, ⟨hend1, by rw [hstart1]; omega, ?_, ?_⟩, by dsimp only; omega⟩
           · have hmod_sz : (block.val * 16 + 12) % Usize.size = block.val * 16 + 12 :=
               Nat.mod_eq_of_lt (by
-                have hsz : Usize.size = 2 ^ 64 := by simp [Usize.size, Usize.numBits, platform]
+                have hsz := PlatformWord.usize_size_ge
                 omega)
             have hvec_lt' : block.val * 16 + 12 < (columns[iter.start.val]!).val.length := by
               rw [hlen _ (by omega)]; omega
@@ -789,7 +787,7 @@ theorem validate_forest_poseidon_block_ok (platform : I1.PlatformWord64)
 /-- Step 16: `validate_forest_poseidon_rows` returns `ok (.Ok ())` on banks produced by `CopyRecords.banks`
 from `parts` with canonical block inputs. -/
 theorem validate_forest_poseidon_rows_ok (platform : I1.PlatformWord64)
-    (rc : StdRangeContainsUsize) (optBr : StdOptionTryBranchUnit)
+    (optBr : StdOptionTryBranchUnit)
     (w : RW) (p : RP) (pt : Parts) (banks : CopyBanks)
     (hchain : ∀ b : Usize, b.val < 57 → rust_writer_chain w p b = ok (pt.blocks.val[b.val]!))
     (hcanon_blk : ∀ b : Nat, b < 57 →
@@ -806,15 +804,16 @@ theorem validate_forest_poseidon_rows_ok (platform : I1.PlatformWord64)
   have h57 : (57#usize).val = 57 := rfl
   unfold validate_forest_poseidon_rows validate_forest_poseidon_rows_loop
   obtain ⟨res, hres, hok⟩ := I2.loop_ok_inv30
-    (fun st : (core.result.Result Unit pair_trace.PoolV1PairTraceErrorV1) × Usize =>
-      validate_forest_poseidon_rows_loop.body banks st.1 st.2)
-    (fun st => 57 - st.2.val)
-    (fun st => st.1 = .Ok () ∧ st.2.val ≤ 57)
+    (fun st : CopyBanks × (core.result.Result Unit pair_trace.PoolV1PairTraceErrorV1) × Usize =>
+      validate_forest_poseidon_rows_loop.body st.1 st.2.1 st.2.2)
+    (fun st => 57 - st.2.2.val)
+    (fun st => st.1 = banks ∧ st.2.1 = .Ok () ∧ st.2.2.val ≤ 57)
     (fun r => r = .Ok ())
-    (.Ok (), 0#usize) ⟨rfl, by simp⟩ (by
-      rintro ⟨res, block⟩ ⟨hres_ok, hle⟩
-      dsimp only at hres_ok hle
-      subst hres_ok
+    (banks, .Ok (), 0#usize) ⟨rfl, rfl, by simp⟩ (by
+      rintro ⟨banks', res, block⟩ ⟨hbanks_eq, hres_ok, hle⟩
+      dsimp only at hbanks_eq hres_ok hle
+      subst banks'
+      subst res
       unfold validate_forest_poseidon_rows_loop.body
       by_cases hlt_nat : block.val < 57
       · have hlt : block < 57#usize := (UScalar.lt_equiv _ _).mpr (by rw [h57]; exact hlt_nat)
@@ -822,14 +821,10 @@ theorem validate_forest_poseidon_rows_ok (platform : I1.PlatformWord64)
           have h1 : (1#usize).val = 1 := rfl
           have := usize_wrap_add_p platform block 1#usize (by rw [h1]; omega)
           rw [h1] at this; exact this
-        have hrc :
-            core.ops.range.Range.contains core.cmp.PartialOrdUsize
-              core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize
-              { start := 34#usize, «end» := 54#usize } block =
-            ok (decide (34 ≤ block.val ∧ block.val < 54)) := by
-          rw [rc]; simp only [h34, h54]
         by_cases hlate : 34 ≤ block.val ∧ block.val < 54
-        · have hblk_ok : validate_forest_poseidon_block banks.late block = ok (.Ok ()) := by
+        · have hge34 : 34#usize ≤ block := (UScalar.le_equiv _ _).mpr (by rw [h34]; exact hlate.1)
+          have hlt54 : block < 54#usize := (UScalar.lt_equiv _ _).mpr (by rw [h54]; exact hlate.2)
+          have hblk_ok : validate_forest_poseidon_block banks.late block = ok (.Ok ()) := by
             apply validate_forest_poseidon_block_ok platform optBr w p block (pt.blocks.val[block.val]!)
               banks.late hlt_nat (hchain block hlt_nat)
               (hcanon_blk block.val hlt_nat).1 (hcanon_blk block.val hlt_nat).2
@@ -837,10 +832,12 @@ theorem validate_forest_poseidon_rows_ok (platform : I1.PlatformWord64)
               (fun r hr c hc => by
                 have := hcells block.val hlt_nat r hr c hc
                 simpa [hlate] using this)
-          refine ⟨.cont (.Ok (), Std.Usize.wrapping_add block 1#usize), ?_,
-            ⟨rfl, by dsimp only; omega⟩, by dsimp only; omega⟩
-          simp only [hlt, ↓reduceIte, core.result.Result.is_ok, bind_ok, hrc,
-            decide_eq_true hlate, hblk_ok, lift]
+          refine ⟨.cont (banks, .Ok (), Std.Usize.wrapping_add block 1#usize), ?_,
+            ⟨rfl, rfl, by dsimp only; omega⟩, by dsimp only; omega⟩
+          simp only [hlt, ↓reduceIte, core.result.Result.is_ok, bind_ok, hge34, hlt54, lift]
+          change (validate_forest_poseidon_block banks.late block >>= fun result1 =>
+            ok (ControlFlow.cont (banks, result1, block.wrapping_add 1#usize))) = _
+          simp only [hblk_ok, bind_tc_eq, bind_ok]
         · have hblk_ok : validate_forest_poseidon_block banks.stable block = ok (.Ok ()) := by
             apply validate_forest_poseidon_block_ok platform optBr w p block (pt.blocks.val[block.val]!)
               banks.stable hlt_nat (hchain block hlt_nat)
@@ -849,10 +846,21 @@ theorem validate_forest_poseidon_rows_ok (platform : I1.PlatformWord64)
               (fun r hr c hc => by
                 have := hcells block.val hlt_nat r hr c hc
                 simpa [hlate] using this)
-          refine ⟨.cont (.Ok (), Std.Usize.wrapping_add block 1#usize), ?_,
-            ⟨rfl, by dsimp only; omega⟩, by dsimp only; omega⟩
-          simp only [hlt, ↓reduceIte, core.result.Result.is_ok, bind_ok, hrc,
-            decide_eq_false hlate, Bool.false_eq_true, hblk_ok, lift]
+          refine ⟨.cont (banks, .Ok (), Std.Usize.wrapping_add block 1#usize), ?_,
+            ⟨rfl, rfl, by dsimp only; omega⟩, by dsimp only; omega⟩
+          by_cases hge34 : 34#usize ≤ block
+          · have hge34' : 34 ≤ block.val := by
+              have := (UScalar.le_equiv _ _).mp hge34; rw [h34] at this; exact this
+            have hnlt54 : ¬ block < 54#usize := by
+              intro hc; have := (UScalar.lt_equiv _ _).mp hc; rw [h54] at this; omega
+            simp only [hlt, ↓reduceIte, core.result.Result.is_ok, bind_ok, hge34, hnlt54, lift]
+            change (validate_forest_poseidon_block banks.stable block >>= fun result1 =>
+              ok (ControlFlow.cont (banks, result1, block.wrapping_add 1#usize))) = _
+            simp only [hblk_ok, bind_tc_eq, bind_ok]
+          · simp only [hlt, ↓reduceIte, core.result.Result.is_ok, bind_ok, hge34, lift]
+            change (validate_forest_poseidon_block banks.stable block >>= fun result1 =>
+              ok (ControlFlow.cont (banks, result1, block.wrapping_add 1#usize))) = _
+            simp only [hblk_ok, bind_tc_eq, bind_ok]
       · have hnlt : ¬ block < 57#usize := by
           intro h; have := (UScalar.lt_equiv _ _).mp h; rw [h57] at this; omega
         refine ⟨.done (.Ok ()), ?_, rfl⟩

@@ -9,38 +9,7 @@ set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 4096
 
-/-- DRAFT std row (new, not adopted): at the reached `Option U32` instantiation the emitted native
-equality returns the decision of equality.  Satisfying model: `fun a b => ok (decide (a = b))`
-(see `stdOptionEqU32_model`).  Argument-determined: no environment is read. -/
-def StdOptionEqU32 : Prop :=
-  ∀ a b : Option U32, core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU32 a b=ok (decide (a=b))
-
-theorem stdOptionEqU32_model : ∃ f : Option U32 → Option U32 → Result Bool, ∀ a b, f a b=ok (decide (a=b)) :=
-  ⟨fun a b => ok (decide (a=b)),fun _ _ => rfl⟩
-
-theorem option_ne_false (std : StdOptionEqU32) (a b : Option U32)
-    (h : core.cmp.PartialEq.ne.trait_default (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU32) a b=ok false) :
-    a=b := by
-  unfold core.cmp.PartialEq.ne.trait_default core.cmp.PartialEq.ne.default at h
-  simp only [core.option.Option.Insts.CoreCmpPartialEqOption] at h
-  rw [std a b] at h
-  simpa using h
-
-
-/-- Added, unproved source-law premises for precisely the reached fee closures. -/
-def StdFeeAndThenTransfer22 : Prop :=
-  ∀ (o : Option U32) (p : payment_relation.PoolV1PrivateTransferPublicV1),
-    core.option.Option.and_then
-      pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32
-      o p = ok (o.bind (fun ab => U32.checked_add ab p.fee_amount))
-
-def StdFeeAndThenWithdrawal22 : Prop :=
-  ∀ (o : Option U32) (p : payment_relation.PoolV1WithdrawalPublicV1),
-    core.option.Option.and_then
-      pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1.closure.Insts.CoreOpsFunctionFnOnceTupleU32OptionU32
-      o p = ok (o.bind (fun ab => U32.checked_add ab p.fee_amount))
-
-theorem transfer_value_conservation22 (std : StdOptionEqU32) (andThen : StdFeeAndThenTransfer22) (p : aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1)
+theorem transfer_value_conservation22 (p : aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1)
     w ctx s c
     (h : pair_forest_trace.compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     CanonM w.input.pair.value ∧ CanonM w.recipient.value ∧ CanonM w.change.value ∧
@@ -71,22 +40,30 @@ theorem transfer_value_conservation22 (std : StdOptionEqU32) (andThen : StdFeeAn
   cases b0 <;> simp only [Bool.false_eq_true, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
   obtain ⟨b1, _, h⟩ := bind_returns _ _ _ h
   cases b1 <;> simp only [Bool.false_eq_true, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  obtain ⟨fee_sum, hfee, h⟩ := bind_returns _ _ _ h
   simp only [value_limit_eq, bind_tc_eq, lift, bind_ok] at h
   split at h <;> try simp only [Result.ok.injEq, reduceCtorEq] at h
   split at h <;> try simp only [Result.ok.injEq, reduceCtorEq] at h
   rename_i hrec
   split at h <;> try simp only [Result.ok.injEq, reduceCtorEq] at h
   rename_i hchg
-  obtain ⟨o1,ho1,h⟩ := bind_returns _ _ _ h
-  obtain ⟨b2,hb2,h⟩ := bind_returns _ _ _ h
-  cases b2
-  · simp only [Bool.false_eq_true,↓reduceIte] at h
-    have heq := option_ne_false std _ _ hb2
-    rw [andThen] at ho1
-    rw [← Result.ok_injective ho1] at heq
-    have hs := CheckedFeeSumS7Core.checked_sum3 w.recipient.value w.change.value p.fee_amount w.input.pair.value heq
-    exact ⟨hi,value_below_limit _ hrec,value_below_limit _ hchg,hs,_,_,h⟩
-  · simp [reduceCtorEq] at h
+  cases fee_sum with
+  | none =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  | some total =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry] at h
+    split at h
+    · simp only [Result.ok.injEq, reduceCtorEq] at h
+    · rename_i hne
+      have htot : total = w.input.pair.value := UScalar.eq_of_val_eq (by simpa [bne_iff_ne] using hne)
+      subst htot
+      have heq : (U32.checked_add w.recipient.value w.change.value).bind
+          (fun ab => U32.checked_add ab p.fee_amount) = some w.input.pair.value := by
+        cases ho : U32.checked_add w.recipient.value w.change.value with
+        | none => rw [ho] at hfee; cases Result.ok_injective hfee
+        | some s => rw [ho] at hfee; simpa [Option.bind] using Result.ok_injective hfee
+      have hs := CheckedFeeSumS7Core.checked_sum3 w.recipient.value w.change.value p.fee_amount w.input.pair.value heq
+      exact ⟨hi,value_below_limit _ hrec,value_below_limit _ hchg,hs,_,_,h⟩
 
 private theorem withdrawal_amount_return22 (p : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
     (h : payment_relation.validate_pool_v1_withdrawal_public_v1 p = ok (.Ok ())) :
@@ -107,7 +84,7 @@ private theorem withdrawal_amount_return22 (p : aspis_statement.pool_v1.payment_
   apply value_below_limit
   assumption
 
-theorem withdrawal_value_conservation22 (std : StdOptionEqU32) (andThen : StdFeeAndThenWithdrawal22) (p : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
+theorem withdrawal_value_conservation22 (p : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
     w ctx s c
     (h : pair_forest_trace.compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     CanonM w.input.pair.value ∧ CanonM p.amount ∧ CanonM w.change.value ∧
@@ -138,6 +115,7 @@ theorem withdrawal_value_conservation22 (std : StdOptionEqU32) (andThen : StdFee
   cases b0 <;> simp only [Bool.false_eq_true, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
   obtain ⟨b1, _, h⟩ := bind_returns _ _ _ h
   cases b1 <;> simp only [Bool.false_eq_true, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  obtain ⟨fee_sum, hfee, h⟩ := bind_returns _ _ _ h
   simp only [value_limit_eq, bind_tc_eq, lift, bind_ok] at h
   split at h <;> try simp only [Result.ok.injEq, reduceCtorEq] at h
   rename_i hchg
@@ -151,16 +129,23 @@ theorem withdrawal_value_conservation22 (std : StdOptionEqU32) (andThen : StdFee
       simp only [core.result.Result.map_err] at hr3
       obtain ⟨mapped, _, he⟩ := bind_returns _ _ _ hr3
       simp only [Result.ok.injEq, reduceCtorEq] at he
-  obtain ⟨o1,ho1,h⟩ := bind_returns _ _ _ h
-  obtain ⟨b2,hb2,h⟩ := bind_returns _ _ _ h
-  cases b2
-  · simp only [Bool.false_eq_true,↓reduceIte] at h
-    have heq := option_ne_false std _ _ hb2
-    rw [andThen] at ho1
-    rw [← Result.ok_injective ho1] at heq
-    have hs := CheckedFeeSumS7Core.checked_sum3 p.amount w.change.value p.fee_amount w.input.pair.value heq
-    exact ⟨hi,hp,value_below_limit _ hchg,hs,_,_,h⟩
-  · simp [reduceCtorEq] at h
+  cases fee_sum with
+  | none =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry, ↓reduceIte, Result.ok.injEq, reduceCtorEq] at h
+  | some total =>
+    simp only [bind_tc_eq, bind_ok, Aeneas.Std.uncurry] at h
+    split at h
+    · simp only [Result.ok.injEq, reduceCtorEq] at h
+    · rename_i hne
+      have htot : total = w.input.pair.value := UScalar.eq_of_val_eq (by simpa [bne_iff_ne] using hne)
+      subst htot
+      have heq : (U32.checked_add p.amount w.change.value).bind
+          (fun ab => U32.checked_add ab p.fee_amount) = some w.input.pair.value := by
+        cases ho : U32.checked_add p.amount w.change.value with
+        | none => rw [ho] at hfee; cases Result.ok_injective hfee
+        | some s => rw [ho] at hfee; simpa [Option.bind] using Result.ok_injective hfee
+      have hs := CheckedFeeSumS7Core.checked_sum3 p.amount w.change.value p.fee_amount w.input.pair.value heq
+      exact ⟨hi,hp,value_below_limit _ hchg,hs,_,_,h⟩
 
 #print axioms transfer_value_conservation22
 #print axioms withdrawal_value_conservation22

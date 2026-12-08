@@ -11,25 +11,15 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 500000
 attribute [local instance] Classical.propDecidable
 
-/-- Standard-library behavioral row for the opaque `core::ops::Range::contains` axiom
-(`FunsExternal.lean:143`) on `usize`. -/
-def StdRangeContainsUsize : Prop :=
-  ∀ (r : core.ops.range.Range Usize) (x : Usize),
-    core.ops.range.Range.contains core.cmp.PartialOrdUsize
-      core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize r x =
-    ok (decide (r.start.val ≤ x.val ∧ x.val < r.«end».val))
+private theorem usize_wrap_add_val (_platform : I1.PlatformWord64) (x y : Usize)
+    (h : x.val + y.val < 2 ^ 32) :
+    (Std.Usize.wrapping_add x y).val = x.val + y.val :=
+  PlatformWord.usize_wrapping_add_val x y h
 
-private theorem usize_wrap_add_val (platform : I1.PlatformWord64) (x y : Usize)
-    (h : x.val + y.val < 2 ^ 64) :
-    (Std.Usize.wrapping_add x y).val = x.val + y.val := by
-  change (x.bv + y.bv).toNat = x.val + y.val
-  rw [BitVec.toNat_add, UScalar.bv_toNat, UScalar.bv_toNat, platform, Nat.mod_eq_of_lt h]
-
-private theorem usize_wrap_mul_val (platform : I1.PlatformWord64) (x y : Usize)
-    (h : x.val * y.val < 2 ^ 64) :
-    (Std.Usize.wrapping_mul x y).val = x.val * y.val := by
-  change (x.bv * y.bv).toNat = x.val * y.val
-  rw [BitVec.toNat_mul, UScalar.bv_toNat, UScalar.bv_toNat, platform, Nat.mod_eq_of_lt h]
+private theorem usize_wrap_mul_val (_platform : I1.PlatformWord64) (x y : Usize)
+    (h : x.val * y.val < 2 ^ 32) :
+    (Std.Usize.wrapping_mul x y).val = x.val * y.val :=
+  PlatformWord.usize_wrapping_mul_val x y h
 
 private theorem usize_wrap_sub_val (x y : Usize) (h : y.val ≤ x.val) :
     (Std.Usize.wrapping_sub x y).val = x.val - y.val := by
@@ -68,8 +58,7 @@ private theorem vec_push_ok {α : Type} (platform : I1.PlatformWord64)
     (v : alloc.vec.Vec α) (x : α) (hlen : v.val.length < 100000) :
     ∃ v', alloc.vec.Vec.push v x = ok v' ∧ v'.val = v.val ++ [x] := by
   have hlt : v.val.length < Usize.max := by
-    have : Usize.max = 2 ^ 64 - 1 := by
-      simp [Usize.max, Usize.numBits, platform]
+    have := PlatformWord.usize_max_ge
     omega
   obtain ⟨v', hv', hv'_val⟩ := I2.spec_to_ok29 (alloc.vec.Vec.push_spec v x hlt)
   exact ⟨v', hv', hv'_val⟩
@@ -98,7 +87,7 @@ private theorem trace_cells_eq (platform : I1.PlatformWord64) :
   have h1024 : (1024#usize).val = 1024 := rfl
   have h16384 : (16384#usize).val = 16384 := rfl
   have hmax : (16#usize).val * (1024#usize).val ≤ UScalar.max UScalarTy.Usize := by
-    simp only [UScalar.max, UScalarTy.numBits, platform, h16, h1024]; omega
+    have := PlatformWord.uscalar_usize_max_ge; rw [h16, h1024]; omega
   obtain ⟨q, hq, hqv⟩ := I2.spec_to_ok29 (UScalar.mul_spec (x := 16#usize) (y := 1024#usize) hmax)
   have hqe : q = 16384#usize := by
     apply UScalar.eq_of_val_eq
@@ -178,7 +167,7 @@ theorem copy_cell_ok (platform : I1.PlatformWord64)
       simp only [hrnlt2, ↓reduceIte, lift, bind_ok, I2.idx_ok29 pt.aux _ hidx_lt, hadd]
 
 /-- `merged_banks_loop` succeeds and populates disjoint `stable`/`late` banks matching `pt.blocks`. -/
-theorem merged_banks_loop_ok (platform : I1.PlatformWord64) (rc : StdRangeContainsUsize)
+theorem merged_banks_loop_ok (platform : I1.PlatformWord64)
     (pt : Parts) (hblk : pt.blocks.val.length = 57) :
     ∃ stable late,
       merged_banks_loop { start := 0#usize, «end» := 16384#usize } pt
@@ -228,7 +217,7 @@ theorem merged_banks_loop_ok (platform : I1.PlatformWord64) (rc : StdRangeContai
       subst pt'
       unfold merged_banks_loop.body
       have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-        simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+        have := PlatformWord.uscalar_usize_max_ge; omega
       by_cases hlt_nat : iter.start.val < 16384
       · have hlt_v : iter.start.val < iter.«end».val := by rw [hend, h16384]; exact hlt_nat
         have hnext : ∃ iter1 : core.ops.range.Range Usize,
@@ -247,8 +236,21 @@ theorem merged_banks_loop_ok (platform : I1.PlatformWord64) (rc : StdRangeContai
         have hlate_eq : late_row iter.start =
             ok (decide (544 ≤ iter.start.val % 1024 ∧ iter.start.val % 1024 < 864)) := by
           unfold late_row
-          rw [hkrem, bind_ok, rc]
-          simp only [h544, h864, hkremv]
+          rw [hkrem, bind_ok]
+          by_cases hlo : 544#usize ≤ krem
+          · have hlo' : 544 ≤ iter.start.val % 1024 := by
+              have := (UScalar.le_equiv _ _).mp hlo; rw [h544, hkremv] at this; exact this
+            simp only [hlo, ↓reduceIte]
+            by_cases hhi : krem < 864#usize
+            · have hhi' : iter.start.val % 1024 < 864 := by
+                have := (UScalar.lt_equiv _ _).mp hhi; rw [h864, hkremv] at this; exact this
+              simp [hhi, hlo', hhi']
+            · have hhi' : ¬ iter.start.val % 1024 < 864 := by
+                intro hc; exact hhi ((UScalar.lt_equiv _ _).mpr (by rw [h864, hkremv]; exact hc))
+              simp [hhi, hhi']
+          · have hlo' : ¬ 544 ≤ iter.start.val % 1024 := by
+              intro hc; exact hlo ((UScalar.le_equiv _ _).mpr (by rw [h544, hkremv]; exact hc))
+            simp [hlo, hlo']
         by_cases hlate : 544 ≤ iter.start.val % 1024 ∧ iter.start.val % 1024 < 864
         · have hlate_t : late_row iter.start = ok true := by rw [hlate_eq, decide_eq_true hlate]
           obtain ⟨st1, hst1⟩ := I2.upd_ex29 st iter.start 0#u32 (by rw [h16384]; exact hlt_nat)
@@ -274,7 +276,7 @@ theorem merged_banks_loop_ok (platform : I1.PlatformWord64) (rc : StdRangeContai
               List.getElem?_eq_getElem hbidx57, Option.getD_some, hadd] at hlt1'
             have hmod_sz : (rrem.val * 16 + kdiv.val) % Usize.size = rrem.val * 16 + kdiv.val :=
               Nat.mod_eq_of_lt (by
-                have hsz : Usize.size = 2 ^ 64 := by simp [Usize.size, Usize.numBits, platform]
+                have hsz := PlatformWord.usize_size_ge
                 omega)
             simp [hnext_eq, hlate_t, hst1, hkrem, hbidx,
               alloc.vec.Vec.index_slice_index, alloc.vec.Vec.index_usize,
@@ -527,7 +529,7 @@ theorem columns_ok (platform : I1.PlatformWord64) (flat : Array U32 16384#usize)
 
 /-- Step 15: `CopyRecords.banks` returns `ok (some banks)` whenever `parts self.w self.p = ok pt`
 with `pt.blocks.val.length = 57`, and its `stable`/`late` columns match `pt.blocks`. -/
-theorem copy_records_banks_ok (platform : I1.PlatformWord64) (rc : StdRangeContainsUsize)
+theorem copy_records_banks_ok (platform : I1.PlatformWord64)
     (self : CopyRecords) (pt : Parts)
     (hparts : parts self.w self.p = ok pt) (hblk : pt.blocks.val.length = 57) :
     ∃ banks, CopyRecords.banks self = ok (some banks) ∧
@@ -536,7 +538,7 @@ theorem copy_records_banks_ok (platform : I1.PlatformWord64) (rc : StdRangeConta
         (if 34 ≤ block ∧ block < 54 then (banks.late[c]!).val[block * 16 + r]!
          else (banks.stable[c]!).val[block * 16 + r]!) =
         (pt.blocks.val[block]!)[r * 16 + c]!) := by
-  obtain ⟨stable, late, hloop, hcells⟩ := merged_banks_loop_ok platform rc pt hblk
+  obtain ⟨stable, late, hloop, hcells⟩ := merged_banks_loop_ok platform pt hblk
   have hchk : aspis_r0_writer_copies.merge_check stable late = ok true :=
     merge_check_ok platform stable late (fun j hj => ⟨fun h => ((hcells j hj).1 h).1, fun h => ((hcells j hj).2 h).1⟩)
   obtain ⟨merged, hmerged⟩ := merge_copy_ok platform stable late
@@ -567,7 +569,7 @@ theorem copy_records_banks_ok (platform : I1.PlatformWord64) (rc : StdRangeConta
       exact this
 
 /-- Variant of `copy_records_banks_ok` that also records `banks.merged` column lengths (1024). -/
-theorem copy_records_banks_ok_full (platform : I1.PlatformWord64) (rc : StdRangeContainsUsize)
+theorem copy_records_banks_ok_full (platform : I1.PlatformWord64)
     (self : CopyRecords) (pt : Parts)
     (hparts : parts self.w self.p = ok pt) (hblk : pt.blocks.val.length = 57) :
     ∃ banks, CopyRecords.banks self = ok (some banks) ∧
@@ -577,7 +579,7 @@ theorem copy_records_banks_ok_full (platform : I1.PlatformWord64) (rc : StdRange
         (if 34 ≤ block ∧ block < 54 then (banks.late[c]!).val[block * 16 + r]!
          else (banks.stable[c]!).val[block * 16 + r]!) =
         (pt.blocks.val[block]!)[r * 16 + c]!) := by
-  obtain ⟨stable, late, hloop, hcells⟩ := merged_banks_loop_ok platform rc pt hblk
+  obtain ⟨stable, late, hloop, hcells⟩ := merged_banks_loop_ok platform pt hblk
   have hchk : aspis_r0_writer_copies.merge_check stable late = ok true :=
     merge_check_ok platform stable late (fun j hj => ⟨fun h => ((hcells j hj).1 h).1, fun h => ((hcells j hj).2 h).1⟩)
   obtain ⟨merged, hmerged⟩ := merge_copy_ok platform stable late

@@ -76,9 +76,8 @@ private theorem records_loop_ok (platform : I1.PlatformWord64)
             hlt_v, hmax]
           exact hend
         obtain ⟨iter1, hnext_eq, hend1, hstart1⟩ := hnext
-        have hcast : (UScalar.cast .Usize iter.start).val = iter.start.val := by
-          simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-          rw [Nat.mod_eq_of_lt (by omega)]
+        have hcast : (UScalar.cast .Usize iter.start).val = iter.start.val :=
+          PlatformWord.cast_u32_to_usize_val iter.start
         by_cases h0 : UScalar.cast .Usize iter.start = 0#usize
         · obtain ⟨bs1, hbs1⟩ := I2.upd_ex29 bs (UScalar.cast .Usize iter.start)
             (core.convert.num.FromU32Bool.from b) (by rw [h24u, hcast]; exact hlt_nat)
@@ -110,8 +109,8 @@ private theorem records_loop_ok (platform : I1.PlatformWord64)
             refine ⟨.cont (iter1, m, bs1, ss1), ?_, ⟨hend1, by rw [hstart1]; omega⟩, by dsimp only; omega⟩
             have hidx := I2.idx_ok29 m.siblings (Std.Usize.wrapping_sub (UScalar.cast .Usize iter.start) 1#usize)
               (by rw [h20, hsub1]; omega)
-            have hsz : Usize.size = 2 ^ 64 := by simp [Usize.size, Usize.numBits, platform]
-            have hcast_mod : iter.start.val % Usize.size = iter.start.val := Nat.mod_eq_of_lt (by omega)
+            have hcast_mod : iter.start.val % Usize.size = iter.start.val :=
+              PlatformWord.mod_usize_size_of_lt_2_32 (by omega)
             rw [hnext_eq, bind_ok]
             simp only [sibv, bitv, hsub1, Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD] at hbs1 hss1
             simp only [hsub1, Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD] at hidx
@@ -293,18 +292,17 @@ private theorem value_aux_row_start_eq (platform : I1.PlatformWord64) :
   have h16 : (16#usize).val = 16 := rfl
   have h1008 : (1008#usize).val = 1008 := rfl
   have hmax : (63#usize).val * (16#usize).val ≤ UScalar.max UScalarTy.Usize := by
-    simp only [UScalar.max, UScalarTy.numBits, platform, h63, h16]; omega
+    have := PlatformWord.uscalar_usize_max_ge; rw [h63, h16]; omega
   obtain ⟨q, hq, hqv⟩ := I2.spec_to_ok29 (UScalar.mul_spec (x := 63#usize) (y := 16#usize) hmax)
   have hqe : q = 1008#usize := by
     apply UScalar.eq_of_val_eq
     rw [hqv, h63, h16, h1008]
   rw [hq, hqe]
 
-private theorem wpb_wrap_add_val (platform : I1.PlatformWord64) (x y : Usize)
-    (h : x.val + y.val < 2 ^ 64) :
-    (Std.Usize.wrapping_add x y).val = x.val + y.val := by
-  change (x.bv + y.bv).toNat = x.val + y.val
-  rw [BitVec.toNat_add, UScalar.bv_toNat, UScalar.bv_toNat, platform, Nat.mod_eq_of_lt h]
+private theorem wpb_wrap_add_val (_platform : I1.PlatformWord64) (x y : Usize)
+    (h : x.val + y.val < 2 ^ 32) :
+    (Std.Usize.wrapping_add x y).val = x.val + y.val :=
+  PlatformWord.usize_wrapping_add_val x y h
 
 private theorem wpb_wrap_sub_val (x y : Usize) (h : y.val ≤ x.val) :
     (Std.Usize.wrapping_sub x y).val = x.val - y.val := by
@@ -410,7 +408,7 @@ private theorem write_partial_bits_loop_ok (platform : I1.PlatformWord64) (amt :
       by_cases hlt_nat : iter.start.val < 30
       · have hlt_v : iter.start.val < iter.«end».val := by rw [hend, h30]; exact hlt_nat
         have hmax : iter.start.val < UScalar.max .Usize := by
-          simp only [UScalar.max, UScalarTy.numBits, platform]; omega
+          have := PlatformWord.uscalar_usize_max_ge; omega
         have hnext : ∃ iter1 : core.ops.range.Range Usize,
             core.iter.range.IteratorRange.next core.iter.range.StepUsize iter =
               ok (some iter.start, iter1) ∧
@@ -461,7 +459,7 @@ private theorem write_partial_bits_ok (platform : I1.PlatformWord64)
 
 /-- Steps 6–17 combined for withdrawal (`pub.recipient_commitment = none`). -/
 theorem compile_forest_from_copies_withdrawal_ok
-    (platform : I1.PlatformWord64) (rc : StdRangeContainsUsize) (optBr : StdOptionTryBranchUnit)
+    (platform : I1.PlatformWord64) (optBr : StdOptionTryBranchUnit)
     (input : PoolV1PairForestInputNoteWitnessV1) (out_value : U32)
     (change : payment_relation.PoolV1OutputNoteWitnessV1)
     (pub : ForestPublic) (lane_anchor : Digest)
@@ -494,8 +492,8 @@ theorem compile_forest_from_copies_withdrawal_ok
   have hloop0 := super_root_canon_loop0_ok platform input.super_root_siblings wf.super_root_canon
   obtain ⟨pt, hparts, hblk_len, hchain, hcanon_blk⟩ := wf.parts_ok
   obtain ⟨banks, hbanks, hbanks_len, hbanks_mlen, hbanks_cells⟩ :=
-    copy_records_banks_ok_full platform rc records pt hparts hblk_len
-  have hposeidon := validate_forest_poseidon_rows_ok platform rc optBr records.w records.p pt banks
+    copy_records_banks_ok_full platform records pt hparts hblk_len
+  have hposeidon := validate_forest_poseidon_rows_ok platform optBr records.w records.p pt banks
     hchain hcanon_blk hbanks_len hbanks_cells
   obtain ⟨pdirs, hpdirs⟩ := directions_loop1_ok platform input.super_root_directions
     input.pair.selected_second input.pair.membership (Array.repeat 24#usize aspis_core.field.M31.ZERO)
@@ -521,7 +519,7 @@ theorem compile_forest_from_copies_withdrawal_ok
 
 /-- Steps 6–17 combined for private transfer (`pub.recipient_commitment = some expected`). -/
 theorem compile_forest_from_copies_transfer_ok
-    (platform : I1.PlatformWord64) (rc : StdRangeContainsUsize) (optBr : StdOptionTryBranchUnit)
+    (platform : I1.PlatformWord64) (optBr : StdOptionTryBranchUnit)
     (input : PoolV1PairForestInputNoteWitnessV1) (out_value : U32)
     (recipient : payment_relation.PoolV1OutputNoteWitnessV1)
     (change : payment_relation.PoolV1OutputNoteWitnessV1)
@@ -557,8 +555,8 @@ theorem compile_forest_from_copies_transfer_ok
   have hloop2 := super_root_canon_loop2_ok platform input.super_root_siblings wf.super_root_canon
   obtain ⟨pt, hparts, hblk_len, hchain, hcanon_blk⟩ := wf.parts_ok
   obtain ⟨banks, hbanks, hbanks_len, hbanks_mlen, hbanks_cells⟩ :=
-    copy_records_banks_ok_full platform rc records pt hparts hblk_len
-  have hposeidon := validate_forest_poseidon_rows_ok platform rc optBr records.w records.p pt banks
+    copy_records_banks_ok_full platform records pt hparts hblk_len
+  have hposeidon := validate_forest_poseidon_rows_ok platform optBr records.w records.p pt banks
     hchain hcanon_blk hbanks_len hbanks_cells
   obtain ⟨pdirs, hpdirs⟩ := directions_loop3_ok platform input.super_root_directions
     input.pair.selected_second input.pair.membership (Array.repeat 24#usize aspis_core.field.M31.ZERO)
@@ -585,8 +583,8 @@ theorem compile_forest_from_copies_transfer_ok
 /-- End-to-end non-vacuity for private transfers: under outer + inner WF,
 `I3.CompileReturn32 (.PrivateTransfer p) compiled` is inhabited. -/
 theorem transfer_compile_returns_of_WF
-    (platform : I1.PlatformWord64) (std : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22)
-    (iterRows : StdSliceIterRows) (rc : StdRangeContainsUsize) (optBr : StdOptionTryBranchUnit)
+    (platform : I1.PlatformWord64)
+    (iterRows : StdSliceIterRows) (optBr : StdOptionTryBranchUnit)
     (p : payment_relation.PoolV1PrivateTransferPublicV1)
     (w : PoolV1PairForestPrivateTransferWitnessV1) (ctx : Context) (s : Snapshot)
     (wf_outer : TransferOuterWF p w ctx s)
@@ -598,9 +596,9 @@ theorem transfer_compile_returns_of_WF
         (transferForestPublic p) lane_anchor s records empty) :
     ∃ compiled, I3.CompileReturn32 (.PrivateTransfer p) compiled := by
   obtain ⟨lane_anchor, hlane_canon, houter_eq⟩ :=
-    transfer_outer_eq_forest platform std andT iterRows p w ctx s wf_outer
+    transfer_outer_eq_forest platform iterRows p w ctx s wf_outer
   obtain ⟨compiled, hforest⟩ :=
-    compile_forest_from_copies_transfer_ok platform rc optBr
+    compile_forest_from_copies_transfer_ok platform optBr
       w.input w.recipient.value w.recipient w.change (transferForestPublic p) lane_anchor s
       p.recipient_commitment rfl
       (fun records empty hrec hemp => wf_inner lane_anchor records empty hlane_canon hrec hemp)
@@ -609,8 +607,8 @@ theorem transfer_compile_returns_of_WF
 /-- End-to-end non-vacuity for withdrawals: under outer + inner WF,
 `I3.CompileReturn32 (.Withdrawal p) compiled` is inhabited. -/
 theorem withdrawal_compile_returns_of_WF
-    (platform : I1.PlatformWord64) (std : I1.StdOptionEqU32) (andW : I1.StdFeeAndThenWithdrawal22)
-    (iterRows : StdSliceIterRows) (rc : StdRangeContainsUsize) (optBr : StdOptionTryBranchUnit)
+    (platform : I1.PlatformWord64)
+    (iterRows : StdSliceIterRows) (optBr : StdOptionTryBranchUnit)
     (p : payment_relation.PoolV1WithdrawalPublicV1)
     (w : PoolV1PairForestWithdrawalWitnessV1) (ctx : Context) (s : Snapshot)
     (wf_outer : WithdrawalOuterWF p w ctx s)
@@ -622,9 +620,9 @@ theorem withdrawal_compile_returns_of_WF
         (withdrawalForestPublic p) lane_anchor s records empty) :
     ∃ compiled, I3.CompileReturn32 (.Withdrawal p) compiled := by
   obtain ⟨lane_anchor, hlane_canon, houter_eq⟩ :=
-    withdrawal_outer_eq_forest platform std andW iterRows p w ctx s wf_outer
+    withdrawal_outer_eq_forest platform iterRows p w ctx s wf_outer
   obtain ⟨compiled, hforest⟩ :=
-    compile_forest_from_copies_withdrawal_ok platform rc optBr
+    compile_forest_from_copies_withdrawal_ok platform optBr
       w.input p.amount w.change (withdrawalForestPublic p) lane_anchor s rfl
       (fun records empty hrec hemp => wf_inner lane_anchor records empty hlane_canon hrec hemp)
   exact ⟨compiled, w, ctx, s, houter_eq.trans hforest⟩

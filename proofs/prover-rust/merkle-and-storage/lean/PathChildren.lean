@@ -70,20 +70,9 @@ theorem path_right_read lr right
   cases Result.ok_injective hh
   exact ⟨by rw [index_read _ _ _ hp],rfl⟩
 
-theorem wrap_sub_small (platform : I1.PlatformWord64) (a b : Usize)
-    (h : b.val ≤ a.val) : (Usize.wrapping_sub a b).val = a.val - b.val := by
-  rw [Usize.wrapping_sub_val_eq]
-  have hs : UScalar.size .Usize = 18446744073709551616 := by
-    simp [UScalar.size, Usize.size, Usize.numBits, platform, I1.PlatformWord64]
-  rw [hs]
-  have ha : a.val < 18446744073709551616 := by
-    have hh := a.hmax
-    simpa [UScalar.size, Usize.size, Usize.numBits, platform, I1.PlatformWord64] using hh
-  have hb : b.val < 18446744073709551616 := by omega
-  have he : a.val + (18446744073709551616 - b.val) =
-      (a.val-b.val)+18446744073709551616 := by omega
-  rw [he, Nat.add_mod]
-  simp only [Nat.mod_self, Nat.add_zero, Nat.mod_eq_of_lt (show a.val-b.val < 18446744073709551616 by omega)]
+theorem wrap_sub_small (_platform : I1.PlatformWord64) (a b : Usize)
+    (h : b.val ≤ a.val) : (Usize.wrapping_sub a b).val = a.val - b.val :=
+  PlatformWord.usize_wrapping_sub_val a b h
 
 /-- Native node index used by both path endpoints, for all 24 levels. -/
 def pathNode (l : Usize) : Usize :=

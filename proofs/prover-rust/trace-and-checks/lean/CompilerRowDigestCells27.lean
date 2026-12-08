@@ -11,10 +11,10 @@ set_option linter.unusedTactic false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 4096
 
-theorem node_kind_false27 (std : StdRangeInclusiveContains) (h : Usize)
+theorem node_kind_false27 (h : Usize)
     (hh : h.val < 4 ∨ (25 ≤ h.val ∧ h.val ≤ 32)) : node_kind h = ok false := by
   apply (node_kind_false_boundary h).mpr
-  constructor <;> rw [inclusiveRow_draft std]
+  constructor <;> rw [inclusiveRow_draft ]
   all_goals
     have hn : ¬((4#usize) ≤ h ∧ h ≤ 24#usize) := by change ¬(4 ≤ h.val ∧ h.val ≤ 24); omega
     have hn' : ¬((33#usize) ≤ h ∧ h ≤ 56#usize) := by change ¬(33 ≤ h.val ∧ h.val ≤ 56); omega
@@ -22,20 +22,20 @@ theorem node_kind_false27 (std : StdRangeInclusiveContains) (h : Usize)
 
 /-- Sponge blocks 26 (nullifier), 29 (recipient commitment, a transfer) and 32 (change): the bank's row 11, lanes 0..7,
 is the block's digest. -/
-theorem sponge_cell27 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
+theorem sponge_cell27 (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (hpt : parts w p = ok pt) (h : Usize) (hh : h.val = 26 ∨ h.val = 29 ∨ h.val = 32)
     (hz : h.val = 29 → p.transfer = true) digest (hd : note_digest_r w p h = ok digest) :
     ∀ k, k < 8 → bankWord9 c k (16 * h.val + 11) = digest[k]! := by
   obtain ⟨_, hblk, _⟩ := parts_read platform w p pt hpt
   exact sponge_digest_bank_general12 platform c w p pt hs hpt hblk h (by omega)
-    (node_kind_false27 std h (by omega)) (zero_kind_false26 std p h (fun hh2 => hz (by omega))) digest hd
+    (node_kind_false27 h (by omega)) (zero_kind_false26 p h (fun hh2 => hz (by omega))) digest hd
 
-theorem anchor_writer27 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) w p block current
+theorem anchor_writer27 (platform : I1.PlatformWord64) w p block current
     (hcur : tree_cur_r w p 24#usize = ok current) (hw : rust_writer_chain w p 56#usize = ok block) :
     ∀ k, k < 8 → block[176 + k]! = current[k]! := by
   have nk : node_kind 56#usize = ok true :=
-    node_kind_true_draft std _ (Or.inr (by change 33 ≤ 56 ∧ 56 ≤ 56; omega))
+    node_kind_true_draft _ (Or.inr (by change 33 ≤ 56 ∧ 56 ≤ 56; omega))
   obtain ⟨left, right, hch⟩ := writer_children_exists12 w p 56#usize block nk hw
   have sub1 : Usize.wrapping_sub 24#usize 1#usize = 23#usize := by
     apply UScalar.eq_of_val_eq
@@ -72,7 +72,7 @@ theorem anchor_writer27 (std : StdRangeInclusiveContains) (platform : I1.Platfor
     simpa only [Aeneas.Std.uncurry, le, re] using hcur
   exact writer_node_digest_read platform w p 56#usize block left right current nk hch hw hd
 
-theorem anchor_cell27 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
+theorem anchor_cell27 (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (hpt : parts w p = ok pt) current (hcur : tree_cur_r w p 24#usize = ok current) :
     ∀ k, k < 8 → bankWord9 c k (16 * 56 + 11) = current[k]! := by
@@ -82,17 +82,17 @@ theorem anchor_cell27 (std : StdRangeInclusiveContains) (platform : I1.PlatformW
   have e1 : (16 * 56 + 11) / 16 = 56 := by omega
   have e2 : (16 * 56 + 11) % 16 = 11 := by omega
   rw [e1, e2]
-  exact anchor_writer27 std platform w p _ current hcur (hblk 56#usize (by change 56 < 57; omega)) k hk
+  exact anchor_writer27 platform w p _ current hcur (hblk 56#usize (by change 56 < 57; omega)) k hk
 
 /-- `append_current_writer12` for the last append level 20 (producer block 53): the writer's row 11 is `app_cur_r 20`. -/
-theorem append_current_writer27 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem append_current_writer27 (platform : I1.PlatformWord64)
     w p (level : U32) current block (hl : level.val ≤ 20) (hz : level.val ≠ 0)
     (hcur : app_cur_r w p level = ok current)
     (hw : rust_writer_chain w p (appendProducer12 level) = ok block) :
     ∀ k, k < 8 → block[176+k]! = current[k]! := by
   have producer : (appendProducer12 level).val = 33 + level.val := usizen9_val _ (by omega)
   have nk : node_kind (appendProducer12 level) = ok true :=
-    node_kind_true_draft std _ (Or.inr (by rw [producer]; omega))
+    node_kind_true_draft _ (Or.inr (by rw [producer]; omega))
   obtain ⟨left, right, hchildren⟩ := writer_children_exists12 w p (appendProducer12 level) block nk hw
   have zero : ¬ (level = 0#u32) := fun e => hz (by rw [e]; rfl)
   have digest : node_digest_r left right = ok current := by
@@ -126,7 +126,7 @@ theorem append_current_writer27 (std : StdRangeInclusiveContains) (platform : I1
     simpa only [le, re, Aeneas.Std.uncurry] using hcur
   exact writer_node_digest_read platform w p (appendProducer12 level) block left right current nk hchildren hw digest
 
-theorem root_cell27 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
+theorem root_cell27 (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (hpt : parts w p = ok pt) current (hcur : app_cur_r w p 20#u32 = ok current) :
     ∀ k, k < 8 → bankWord9 c k (16 * 53 + 11) = current[k]! := by
@@ -143,7 +143,7 @@ theorem root_cell27 (std : StdRangeInclusiveContains) (platform : I1.PlatformWor
     rfl
   have hb53 := hblk 53#usize (by change 53 < 57; omega)
   rw [← hv] at hb53
-  exact append_current_writer27 std platform w p 20#u32 current _ (by simp) (by simp) hcur hb53 k hk
+  exact append_current_writer27 platform w p 20#u32 current _ (by simp) (by simp) hcur hb53 k hk
 
 #print axioms node_kind_false27
 #print axioms sponge_cell27

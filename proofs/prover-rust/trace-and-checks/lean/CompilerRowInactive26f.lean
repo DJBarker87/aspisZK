@@ -14,7 +14,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 
-/-- Copy summand at every Boolean row, final form of the copy branch.  Adopted rows: `StdVecReserveContents`,
+/-- Copy summand at every Boolean row, final form of the copy branch.  Adopted rows: `StdVecTryReserveExactContents`,
 sort_unstable, dedup, trailing_zeros (all 16 November adopted).  Named exclusion: allocation failure.
 Per-execution antecedents: `hcomp` (the compilation succeeded), `hhelper`, `hag`, `hz`, `hph`, the padding-step
 wiring `hs4 hap hh1 hsem`, and the variant wiring `hsp`, `hsame` (the compiler's public statement and the
@@ -22,7 +22,7 @@ terminal's semantic public statement agree on the recipient commitment's presenc
 public statement).  Not derived: those wirings, `hs`/`hl` (BankShape, I1 canonical compilation), canonical
 `lambda`, `chi`. -/
 theorem copy_summand_zero_final26 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov)
     (dedupRow : StdVecDedupU16Adopted16Nov) (trailing : StdU16TrailingZerosAdopted16Nov)
     input out rec chg pub anchor snapshot (c : I1.Compilation)
     (hcomp : compile_forest_from_copies input out rec chg pub anchor snapshot = ok (.Ok c))
@@ -58,9 +58,9 @@ elab "#no_rows72b " ids:ident* : command => do
     let n := id.getId
     let env ← getEnv
     let some ci := env.find? n | throwError "unknown {n}"
-    if (ci.type.find? fun e => e.isConstOf `I2.StdVecReserveRows72Success).isSome then
-      throwError "{n} mentions StdVecReserveRows72Success"
-    logInfo m!"{n}: no StdVecReserveRows72Success in the statement"
+    if (ci.type.find? fun e => e.isConstOf `I2.StdVecTryReserveExactRows72Success).isSome then
+      throwError "{n} mentions StdVecTryReserveExactRows72Success"
+    logInfo m!"{n}: no StdVecTryReserveExactRows72Success in the statement"
 #no_rows72b I3.copy_summand_zero_final26 I3.copy_summand_zero_all26 I3.hcolhelp_endpoint26 I3.h1_padding_active26 I3.copy_active_rows_cover26 I3.hvar26 I3.active_zero_of_not_endpoint26
 
 #print axioms copy_active_rows_cover26

@@ -23,10 +23,10 @@ set_option maxHeartbeats 2000000
 `built` carries: the column agreements `hag23` `hagC` (named as in the wrapper theorems), vanishing of the whole
 composition (copy, semantic packed with digest lanes, projected Poseidon) at every Boolean row, and, given canonical
 mask padding of that execution, the lane-26 sums.  The padding canonicity is the one retained antecedent. -/
-theorem execution_facts36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecReserveContents)
+theorem execution_facts36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
-    (trailing : StdU16TrailingZerosAdopted16Nov) (asSlice : StdVecAsSliceQM31Adopted16Nov)
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+    (trailing : StdU16TrailingZerosAdopted16Nov)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
@@ -43,7 +43,7 @@ theorem execution_facts36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
   have hbind := spendbound_callerbound28 pub compiled hspend
   obtain ⟨noised_c1, noised, material, applied, c1, d, g, h1p, pv, built, hv, s4, s6, h1, hcl, hap, hfrom, hlen, hlam,
     hchi, hpv, hhelp, hs4, hap2, hh1, hsem, hpad, hextra, hnc⟩ :=
-    entry_wire36 platform takeRow asSlice dg chk st pub compiled variant hash ctx b a ns1 ck1 ns2 ck2 pa hrun
+    entry_wire36 platform takeRow dg chk st pub compiled variant hash ctx b a ns1 ck1 ns2 ck2 pa hrun
   have hst := callerbound_storage27 pub compiled hbind
   have hframe := mask_frame_copy27 platform compiled noised_c1 noised material applied hcl hap
   have hl : ∀ i, i < 26 → (c1[i]!).val.length ≤ 1024 := fun i hi => le_of_eq (hlen i hi)
@@ -104,7 +104,7 @@ theorem execution_facts36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
       rw [hsptr, ← hpvtr]
       exact key
     · intro j _
-      exact sem_zero31 std mapRow optU32 andT andW platform pub compiled hspend sp hsp built.columns hag23 hagC coord _ _ _ x r hr hp
+      exact sem_zero31 platform pub compiled hspend sp hsp built.columns hag23 hagC coord _ _ _ x r hr hp
         (fun i hi => selected_opening_claim26 _ _ 0 (by omega) i hi)
         (fun i hi => selected_opening_claim26 _ _ 1 (by omega) i hi)
         (fun i hi => selected_opening_claim26 _ _ 2 (by omega) i hi) hagP j
@@ -116,7 +116,7 @@ theorem execution_facts36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
       copy_helper_v1_rows platform compiled.trace pv.live_snapshot.next_pair_index built.challenges.lambda
         built.challenges.chi hchi hv hhelp hvals
     have hpaired : RegistryPaired compiled := by
-      have hI2 := I2.i2_target_on_registry_success12 std contents mapRow R hR platform
+      have hI2 := I2.i2_target_on_registry_success12 contents R hR platform
       rcases hbind with ⟨p,w,ctx,s,t,he,_⟩ | ⟨p,w,ctx,s,t,he,_⟩
       · exact hI2.1 p w ctx s compiled he
       · exact hI2.2 p w ctx s compiled he

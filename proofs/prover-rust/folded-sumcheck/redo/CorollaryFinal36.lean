@@ -18,10 +18,10 @@ set_option linter.unusedTactic false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 2000000
 
-theorem entry_sumcheck_corollary36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecReserveContents)
+theorem entry_sumcheck_corollary36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
-    (trailing : StdU16TrailingZerosAdopted16Nov) (asSlice : StdVecAsSliceQM31Adopted16Nov)
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+    (trailing : StdU16TrailingZerosAdopted16Nov)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (mapRowG : MapRows35S7) (cloneRow : StdRangeCloneUsize19)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
@@ -62,7 +62,7 @@ theorem entry_sumcheck_corollary36 (platform : I1.PlatformWord64) (takeRow : Std
             absQM31 rF = (roundOracleTerm(sp, built.columns, built.challenges, built.challenges.eta, dc, base, 9#u32)).eval
               (absQM31 pF[9]!)) := by
   obtain ⟨built, h1p, d, hag23, hagC, hcz, hlane, hcp, hlam, hchi, hex, hshape, hdn⟩ :=
-    execution_facts36 platform takeRow contents sortRow dedupRow trailing asSlice std mapRow optU32 andT andW anyR pairEq dg chk st pub compiled
+    execution_facts36 platform takeRow contents sortRow dedupRow trailing anyR pairEq dg chk st pub compiled
       variant hash hran hspend sp hsp
   obtain ⟨cth, cmu, ceta, czc, dc, total, q0, q1, q2, q3, s1, s2, tr, out, pF, rF, tF, oF, hdc, hms, hq0, hq1, hs1, hq2, hq3, hs2, hcall⟩ := hex
   have hterm : ∀ base : Nat → QM31Exact,

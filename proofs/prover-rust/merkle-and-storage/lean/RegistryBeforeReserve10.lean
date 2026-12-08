@@ -24,11 +24,11 @@ theorem shifted_legacy10 (platform : I1.PlatformWord64) :
     rfl
   simpa only [eq] using h
 
-theorem reserve_rows72_identity10 (contents : StdVecReserveContents)
-    (success : StdVecReserveRows72Success) (v : alloc.vec.Vec PoolV1PairCopyRowLinkV1)
-    (hn : v.val.length = 64) : alloc.vec.Vec.reserve alloc.alloc.Global v 72#usize = ok v := by
+theorem reserve_rows72_identity10 (contents : StdVecTryReserveExactContents)
+    (success : StdVecTryReserveExactRows72Success) (v : alloc.vec.Vec PoolV1PairCopyRowLinkV1)
+    (hn : v.val.length = 64) : alloc.vec.Vec.try_reserve_exact alloc.alloc.Global v 72#usize = ok (.Ok (), v) := by
   obtain ⟨out,h⟩ := success v hn
-  have eq : out = v := alloc.vec.Vec.ext out v (contents _ _ _ _ _ h)
+  have eq : out = v := alloc.vec.Vec.ext out v (contents _ _ _ _ _ _ h)
   simpa only [eq] using h
 
 #print axioms shifted_legacy10

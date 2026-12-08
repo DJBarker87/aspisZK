@@ -30,20 +30,17 @@ theorem valueMapModel_success (platform : I1.PlatformWord64)
     change (Usize.wrapping_shr 1008#usize 4#u32).bv.toNat < 64
     simp only [Usize.wrapping_shr_bv_eq,BitVec.ushiftRight_eq',BitVec.toNat_ushiftRight,UScalar.bv_toNat]
     change (1008 >>> (4 % System.Platform.numBits)) < 64
-    rw [platform]
-    decide) (by decide)
+    rcases platform with hbits | hbits <;> (rw [hbits]; decide)) (by decide)
   obtain ⟨q1,h1,c1⟩ := bounded_selector_row_success selectors 1010#usize ch cl (by
     change (Usize.wrapping_shr 1010#usize 4#u32).bv.toNat < 64
     simp only [Usize.wrapping_shr_bv_eq,BitVec.ushiftRight_eq',BitVec.toNat_ushiftRight,UScalar.bv_toNat]
     change (1010 >>> (4 % System.Platform.numBits)) < 64
-    rw [platform]
-    decide) (by decide)
+    rcases platform with hbits | hbits <;> (rw [hbits]; decide)) (by decide)
   obtain ⟨q2,h2,c2⟩ := bounded_selector_row_success selectors 1012#usize ch cl (by
     change (Usize.wrapping_shr 1012#usize 4#u32).bv.toNat < 64
     simp only [Usize.wrapping_shr_bv_eq,BitVec.ushiftRight_eq',BitVec.toNat_ushiftRight,UScalar.bv_toNat]
     change (1012 >>> (4 % System.Platform.numBits)) < 64
-    rw [platform]
-    decide) (by decide)
+    rcases platform with hbits | hbits <;> (rw [hbits]; decide)) (by decide)
   exact ⟨Array.make 3#usize [q0,q1,q2],by simp only [valueMapModel,h0,h1,h2,bind_ok]⟩
 
 #print axioms bounded_selector_row_success

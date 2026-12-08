@@ -18,8 +18,8 @@ attribute [local irreducible] terminal40 encodeColumns42
 model_copy_join49_literal. ADDED public correspondence, length-ten shift
 are retained; all-mask boundaryValid is a separate target. -/
 theorem valid_covered49_literal {E C D : Type} [Field E]
-    (std : I2.StdRangeInclusiveContains) (contents : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (trailing : StdU16TrailingZerosAdopted16Nov)
+ (contents : I2.StdVecTryReserveExactContents)
+ (trailing : StdU16TrailingZerosAdopted16Nov)
     (platform : I1.PlatformWord64)
     (pivot : Fin 10 → Bool) (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
     (base : Subfield QM31Exact) (rep : _root_.Equiv Q4 QM31Exact) (ext : _root_.Equiv E5 E)
@@ -34,7 +34,7 @@ theorem valid_covered49_literal {E C D : Type} [Field E]
  :
     ValidCovered44 pivot g base rep ext payment compiled (indexOf47 compiled) (modelVariantOf48 payment) queryPoint foldPoint s store sp := by
   intro hcompile tc hcov hclear hp
-  have hcopy := model_copy_join49_literal std contents mapRow platform pivot g base rep ext payment compiled
+  have hcopy := model_copy_join49_literal contents platform pivot g base rep ext payment compiled
     queryPoint foldPoint s store sp shape added_public49 hcompile tc hcov hclear hp
   have hshape := issued_terminal_shape44 pivot g shape rep ext queryPoint foldPoint s store tc
   have hpivot : pivot ∉ (issued42 g rep ext queryPoint foldPoint s store tc).inactive := by
@@ -46,7 +46,7 @@ theorem valid_covered49_literal {E C D : Type} [Field E]
     (indexOf47 compiled) (modelVariantOf48 payment) queryPoint foldPoint s store tc
   rw [hw] at hcopy
   rw [hw]
-  exact model_zero_mask49 std mapRow optU32 andT andW trailing platform base pivot
+  exact model_zero_mask49 trailing platform base pivot
     (issued42 g rep ext queryPoint foldPoint s store tc) hshape hpivot payment compiled hcompile
     sp added_public49 (indexOf47 compiled) (modelVariantOf48 payment)
     (issued42 g rep ext queryPoint foldPoint s store tc).challenge.lambda

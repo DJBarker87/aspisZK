@@ -33,7 +33,6 @@ theorem digest_words_of_bank (c : I1.Compilation) (hcan : I1.CanonicalCompilatio
 /-- Five remaining word families supplied for every actual compiler return.
 Only the three named top rows below are retained. -/
 theorem compile_five_canonical (platform : I1.PlatformWord64)
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
     (p : I3.Payment32) (c : I1.Compilation) (returned : I3.CompileReturn32 p c) :
     let sp := semanticView (I3.publicOf32 p c)
     (∀ v ∈ sp.anchor.val, v < aspis_core.field.P) ∧
@@ -46,7 +45,7 @@ theorem compile_five_canonical (platform : I1.PlatformWord64)
     obtain ⟨w,ctx,s,h⟩ := returned
     have hcan := (I1.i1_target platform).1 p w ctx s c h
     obtain ⟨anchor,hf,_⟩ := I2.transfer_entry28 p w ctx s c h
-    obtain ⟨ha,hn,hr,hc,ht⟩ := raw_digest_cells_five mapRow std platform _ _ _ _ _ _ _ c hf rfl
+    obtain ⟨ha,hn,hr,hc,ht⟩ := raw_digest_cells_five platform _ _ _ _ _ _ _ c hf rfl
     exact ⟨digest_words_of_bank c hcan 907 (by decide) _ ha,
       digest_words_of_bank c hcan 427 (by decide) _ hn,
       fun r he => digest_words_of_bank c hcan 475 (by decide) r (hr r he),
@@ -56,7 +55,7 @@ theorem compile_five_canonical (platform : I1.PlatformWord64)
     obtain ⟨w,ctx,s,h⟩ := returned
     have hcan := (I1.i1_target platform).2 p w ctx s c h
     obtain ⟨anchor,hf,_⟩ := I2.withdrawal_entry28 p w ctx s c h
-    obtain ⟨ha,hn,hr,hc,ht⟩ := raw_digest_cells_five mapRow std platform _ _ _ _ _ _ _ c hf rfl
+    obtain ⟨ha,hn,hr,hc,ht⟩ := raw_digest_cells_five platform _ _ _ _ _ _ _ c hf rfl
     exact ⟨digest_words_of_bank c hcan 907 (by decide) _ ha,
       digest_words_of_bank c hcan 427 (by decide) _ hn,
       fun r he => digest_words_of_bank c hcan 475 (by decide) r (hr r he),

@@ -11,10 +11,7 @@ def pathBase (l : Nat) : Nat := pathRow l * 16
 theorem wrap_mul_small (platform : I1.PlatformWord64) (a b : Usize)
     (h : a.val * b.val < 65536) :
     (Usize.wrapping_mul a b).val = a.val * b.val := by
-  rw [Usize.wrapping_mul_val_eq]
-  apply Nat.mod_eq_of_lt
-  simp [Usize.size, Usize.numBits, platform, I1.PlatformWord64] at *
-  omega
+  exact PlatformWord.usize_wrapping_mul_val a b (by omega)
 
 theorem path_base_layout (platform : I1.PlatformWord64) (level : Usize)
     (hl : level.val < 24) :

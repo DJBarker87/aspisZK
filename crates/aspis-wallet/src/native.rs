@@ -86,9 +86,9 @@ pub fn withdrawal_sol_destination(recipient: &Pubkey) -> Pubkey {
 mod tests {
     use super::*;
     use crate::{
-        envelope::ViewingSecretKeyV1,
         notes::generate_note,
         terminal::terminal_instruction,
+        ChangeNoteKey,
     };
     use aspis_pool::{
         pool_v1_pair_forest_native_terminal_bump_hints_v1,
@@ -111,8 +111,7 @@ mod tests {
             Pubkey::new_from_array([5; 32]),
         );
         let depositor = Pubkey::new_from_array([9; 32]);
-        let sk = ViewingSecretKeyV1::from_bytes([17; 32]).unwrap();
-        let pk = sk.public_key().unwrap();
+        let ck = ChangeNoteKey::from_bytes([17; 32]);
         let vault = native_sol_vault(&pool);
 
         for (value, lamports) in [
@@ -131,7 +130,7 @@ mod tests {
                     genesis,
                     Delivery {
                         opening: n.opening(),
-                        viewing_key: &pk,
+                        change_key: &ck,
                     },
                 )
                 .unwrap();

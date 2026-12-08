@@ -40,8 +40,7 @@ theorem path_bank_word9 (platform : I1.PlatformWord64) (c : I1.Compilation) w p 
 def producerColumn9 (side : PathSide7) (lane : Nat) : Nat :=
   match side with | .right => 8+lane | _ => lane
 
-theorem path_producer_word9 (std : StdRangeInclusiveContains)
-    (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt cur left right
+theorem path_producer_word9 (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt cur left right
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (hpt : parts w p = ok pt) (ha : path_arrays w p = ok (cur,left,right))
     (hblocks : ∀ n : Usize, n.val < 57 → rust_writer_chain w p n = ok pt.blocks.val[n.val]!)
@@ -56,7 +55,7 @@ theorem path_producer_word9 (std : StdRangeInclusiveContains)
     by_cases hz : l = 0
     · subst l
       rw [if_pos rfl,block_bank_word9 platform c w p pt hs hpt lane 59 (by omega) (by decide)]
-      simpa using path_initial_writer_draft std platform w p cur left right ha _
+      simpa using path_initial_writer_draft platform w p cur left right ha _
         (hblocks 3#usize (by decide)) lane hk
     · rw [if_neg hz]
       let prev := usizen9 (l-1)
@@ -71,7 +70,7 @@ theorem path_producer_word9 (std : StdRangeInclusiveContains)
       have next := wrap_add_small platform prev 1#usize (by rw [pv]; simp; omega)
       have nv : (prev.wrapping_add 1#usize).val = l := by rw [next,pv]; change l-1+1=l; omega
       simpa only [nv,show 11*16+lane = 176+lane from rfl] using
-        path_successor_writer_draft std platform w p cur left right ha prev
+        path_successor_writer_draft platform w p cur left right ha prev
           (by rw [pv]; omega) _ (hblocks (pathNode prev) pb.2) lane hk
 
 #print axioms block_bank_word9

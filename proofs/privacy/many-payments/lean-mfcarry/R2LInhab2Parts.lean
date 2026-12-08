@@ -148,8 +148,7 @@ private theorem write_value_block_inner_ok (platform : I1.PlatformWord64)
         obtain ⟨i2, hi2, hi2_val⟩ := u32_rem_ok bit 10#u32 (by decide)
         have hi2_lt10 : i2.val < 10 := by rw [hi2_val]; change bit.val % 10 < 10; omega
         have hi3_val : (UScalar.cast .Usize i2 : Usize).val < 10 := by
-          simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-          rw [Nat.mod_eq_of_lt (by omega)]; exact hi2_lt10
+          rw [PlatformWord.cast_u32_to_usize_val]; exact hi2_lt10
         have hi1_val : (Std.Usize.wrapping_mul row 16#usize).val = row.val * 16 := by
           have h16 : (16#usize).val = 16 := rfl
           rw [usize_wrap_mul_val2 platform row 16#usize (by rw [h16]; omega), h16]
@@ -525,23 +524,15 @@ theorem out_rec_ok (platform : I1.PlatformWord64) (w : RW) (p : RP) (hcan : RWCa
   | false =>
     exact ⟨_, by simp only [Bool.false_eq_true, ↓reduceIte]; rfl⟩
 
-private theorem node_kind_ok (stdRI : I2.StdRangeInclusiveContains) (h : Usize) :
+private theorem node_kind_ok (h : Usize) :
     ∃ b : Bool, node_kind h = ok b := by
   unfold node_kind
-  obtain ⟨ri1, hri1, hc1⟩ := I1.bind_returns _ _ _ (stdRI 4#usize 24#usize h)
-  obtain ⟨ri2, hri2, hc2⟩ := I1.bind_returns _ _ _ (stdRI 33#usize 56#usize h)
-  rw [hri1, bind_ok, hc1, bind_ok]
-  split
-  · exact ⟨true, rfl⟩
-  · exact ⟨_, by rw [hri2, bind_ok, hc2]⟩
+  split_ifs <;> exact ⟨_, rfl⟩
 
-private theorem zero_kind_ok (stdRI : I2.StdRangeInclusiveContains) (p : RP) (h : Usize) :
+private theorem zero_kind_ok (p : RP) (h : Usize) :
     ∃ b : Bool, zero_kind p h = ok b := by
   unfold zero_kind
-  by_cases htr : p.transfer = true
-  · exact ⟨false, by simp only [htr, ↓reduceIte]⟩
-  · simp only [htr, ↓reduceIte]
-    exact ⟨_, stdRI 27#usize 29#usize h⟩
+  split_ifs <;> exact ⟨_, rfl⟩
 
 theorem children_ok (platform : I1.PlatformWord64) (w : RW) (p : RP) (hcan : RWCanon w p)
     (h : Usize) (hh : h.val < 57) :
@@ -648,14 +639,13 @@ theorem children_ok (platform : I1.PlatformWord64) (w : RW) (p : RP) (hcan : RWC
 /-- `rust_writer_chain w p h` is total for all `h < 57` on canonical `(w, p)` and produces
 canonical pre-state (`[0..16)`) and absorb-state (`[192..200)`) words. -/
 theorem rust_writer_chain_ok (platform : I1.PlatformWord64)
-    (stdRI : I2.StdRangeInclusiveContains)
     (w : RW) (p : RP) (hcan : RWCanon w p) (h : Usize) (hh : h.val < 57) :
     ∃ blk : Array U32 256#usize,
       rust_writer_chain w p h = ok blk ∧
       (∀ j < 16, (blk[j]!).val < I2.pM25) ∧
       (∀ j < 8, (blk[192 + j]!).val < I2.pM25) := by
   unfold rust_writer_chain
-  obtain ⟨nk, hnk⟩ := node_kind_ok stdRI h
+  obtain ⟨nk, hnk⟩ := node_kind_ok h
   rw [hnk, bind_ok]
   cases nk with
   | true =>
@@ -670,7 +660,7 @@ theorem rust_writer_chain_ok (platform : I1.PlatformWord64)
     simp [hch, hpre, hab, perm, hrounds, hblk]
   | false =>
     simp only [Bool.false_eq_true, ↓reduceIte]
-    obtain ⟨zk, hzk⟩ := zero_kind_ok stdRI p h
+    obtain ⟨zk, hzk⟩ := zero_kind_ok p h
     rw [hzk, bind_ok]
     cases zk with
     | true =>
@@ -700,7 +690,6 @@ theorem rust_writer_chain_ok (platform : I1.PlatformWord64)
 /-- `parts w p` is total on canonical `(w, p)` and satisfies the exact `parts_ok` specification
 required by `ForestInnerWF`. -/
 theorem parts_ok_of_canon (platform : I1.PlatformWord64)
-    (stdRI : I2.StdRangeInclusiveContains)
     (w : RW) (p : RP) (hcan : RWCanon w p) :
     ∃ pt : Parts,
       parts w p = ok pt ∧
@@ -741,9 +730,9 @@ theorem parts_ok_of_canon (platform : I1.PlatformWord64)
         unfold parts_loop.body
         by_cases hlt : h.val < 57
         · have hh57 : h < 57#usize := (UScalar.lt_equiv _ _).mpr (by rw [h57]; exact hlt)
-          obtain ⟨blk, hblk, hblk_pre, hblk_ab⟩ := rust_writer_chain_ok platform stdRI w p hcan h hlt
+          obtain ⟨blk, hblk, hblk_pre, hblk_ab⟩ := rust_writer_chain_ok platform w p hcan h hlt
           have hpush_spec := alloc.vec.Vec.push_spec blks blk (by
-            have hmax : Usize.max = 2 ^ 64 - 1 := by simp [Usize.max, UScalar.max, Usize.numBits, platform]
+            have hmax := PlatformWord.usize_max_ge
             omega)
           obtain ⟨blks1, hpush, hblks1_val⟩ := I2.spec_to_ok29 hpush_spec
           have hh1 : (Std.Usize.wrapping_add h 1#usize).val = h.val + 1 :=

@@ -17,9 +17,9 @@ local instance : Inhabited PoolV1PairCopyLinkV1 :=
 
 /-- The forest schedule construction returns the explicit 136-row list once its `Vec::reserve` call has
 returned the (unchanged-contents) vector.  Same proof as `I2.forest_schedule_returns10`, with the reserve
-equation as a hypothesis instead of the rejected `StdVecReserveRows72Success`. -/
+equation as a hypothesis instead of the rejected `StdVecTryReserveExactRows72Success`. -/
 theorem forest_schedule_of_reserve26 (platform : I1.PlatformWord64)
-    (hreserve : alloc.vec.Vec.reserve alloc.alloc.Global forestBeforeVec10 72#usize = ok forestBeforeVec10) :
+    (hreserve : alloc.vec.Vec.try_reserve_exact alloc.alloc.Global forestBeforeVec10 72#usize = ok (.Ok (), forestBeforeVec10)) :
     build_pool_v1_pair_forest_copy_row_schedule_v1 = ok (.Ok forestVec10) := by
   obtain ⟨pc,hcounts⟩ := endpoint_counts_total10 (alloc.vec.Vec.deref forestVec10)
     (by simpa [alloc.vec.Vec.deref,forestVec10] using forest_endpoint_safe10)
@@ -28,7 +28,8 @@ theorem forest_schedule_of_reserve26 (platform : I1.PlatformWord64)
     exact hcounts
   have mul : Usize.wrapping_mul 3#usize POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 = 72#usize := by
     apply UScalar.eq_of_val_eq
-    simp [POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1,Usize.size,Usize.numBits,platform]
+    rcases platform with hbits | hbits <;>
+      simp [POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1,Usize.size,Usize.numBits,hbits]
   unfold build_pool_v1_pair_forest_copy_row_schedule_v1
   rw [legacy_schedule_returns10 platform]
   simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq,bind_ok]
@@ -37,7 +38,7 @@ theorem forest_schedule_of_reserve26 (platform : I1.PlatformWord64)
   rw [shifted_legacy10 platform]
   simp only [lift,bind_tc_eq,bind_ok,mul]
   rw [hreserve]
-  simp only [bind_tc_eq,bind_ok]
+  simp only [bind_tc_eq,bind_ok,Aeneas.Std.uncurry]
   rw [forest_path_append10 platform]
   simp only [bind_tc_eq,bind_ok,Aeneas.Std.uncurry]
   have hlen : forestVec10.val.length = 136 := forest_model_length10
@@ -46,15 +47,15 @@ theorem forest_schedule_of_reserve26 (platform : I1.PlatformWord64)
   rw [hforest]
   simp [core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq,bind_ok]
 
-/-- Per-execution form: if the schedule construction RETURNED a vector `s` (the reserve call inside it
-succeeded; allocation failure is the named exclusion), then `s` is the explicit 136-row list.  Uses only
-the adopted `StdVecReserveContents` (contents of a successful reserve). -/
+/-- Per-execution form: if the schedule construction RETURNED a vector `s` (the try_reserve_exact call inside it
+returned Ok ()), then `s` is the explicit 136-row list. Uses only the adopted `StdVecTryReserveExactContents`. -/
 theorem forest_schedule_on_success26 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (s : alloc.vec.Vec PoolV1PairCopyRowLinkV1)
+    (contents : StdVecTryReserveExactContents) (s : alloc.vec.Vec PoolV1PairCopyRowLinkV1)
     (h : build_pool_v1_pair_forest_copy_row_schedule_v1 = ok (.Ok s)) : s = forestVec10 := by
   have mul : Usize.wrapping_mul 3#usize POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 = 72#usize := by
     apply UScalar.eq_of_val_eq
-    simp [POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1,Usize.size,Usize.numBits,platform]
+    rcases platform with hbits | hbits <;>
+      simp [POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1,Usize.size,Usize.numBits,hbits]
   have h0 := h
   unfold build_pool_v1_pair_forest_copy_row_schedule_v1 at h0
   rw [legacy_schedule_returns10 platform] at h0
@@ -63,11 +64,16 @@ theorem forest_schedule_on_success26 (platform : I1.PlatformWord64)
   simp only [bind_tc_eq,bind_ok] at h0
   rw [shifted_legacy10 platform] at h0
   simp only [lift,bind_tc_eq,bind_ok,mul] at h0
-  obtain ⟨out,ho,_⟩ := I1.bind_returns _ _ _ h0
-  have e : out = forestBeforeVec10 := alloc.vec.Vec.ext out _ (contents _ _ _ _ _ ho)
-  subst e
-  have := (forest_schedule_of_reserve26 platform ho).symm.trans h
-  exact (core.result.Result.Ok.inj (Result.ok_injective this)).symm
+  obtain ⟨⟨r1,out⟩,ho,h0⟩ := I1.bind_returns _ _ _ h0
+  simp only [Aeneas.Std.uncurry] at h0
+  cases r1 with
+  | Err _ => simp at h0
+  | Ok u =>
+    cases u
+    have e : out = forestBeforeVec10 := alloc.vec.Vec.ext out _ (contents _ _ _ _ _ _ ho)
+    subst e
+    have := (forest_schedule_of_reserve26 platform ho).symm.trans h
+    exact (core.result.Result.Ok.inj (Result.ok_injective this)).symm
 
 /-- Registry equals `COPY_LINKS` / `COPY_PATTERNS` (item 2).  For a successful emitted forest registry
 construction, on the per-execution antecedent that the registry construction returned `ok (.Ok registry)` (allocation
@@ -76,7 +82,7 @@ explicit 136-row list, the `k`-th registry link is `LinkIs25` of the `k`-th sche
 `tuple_cells` equations with the per-kind parameters) and is described by the `k`-th terminal constant
 `COPY_LINKS[k]` (tag, weight code, rows, and the two `COPY_PATTERNS` entries on the sixteen limbs). -/
 theorem registry_equals_copy_links26 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents)
+    (contents : StdVecTryReserveExactContents)
     (registry : alloc.vec.Vec PoolV1PairCopyLinkV1)
     (h : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok registry)) :
     registry.val.length = 136 ∧ ∀ k, k < 136 → ∃ s link e, forestModelRows10[k]? = some s ∧
@@ -114,7 +120,7 @@ theorem registry_equals_copy_links26 (platform : I1.PlatformWord64)
 #print axioms forest_schedule_on_success26
 #print axioms registry_equals_copy_links26
 theorem registry_ok26 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents)
+    (contents : StdVecTryReserveExactContents)
     (registry : alloc.vec.Vec PoolV1PairCopyLinkV1)
     (h : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok registry)) :
     ∀ k, k < 136 → ∃ s link e, forestModelRows10[k]? = some s ∧ registry.val[k]? = some link ∧
@@ -143,7 +149,7 @@ theorem registry_ok26 (platform : I1.PlatformWord64)
 /-- Per registry link: the terminal's pattern values and weight at a Boolean row equal the compiler's
 compressed endpoint values and weight. -/
 theorem link_values26 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents)
+    (contents : StdVecTryReserveExactContents)
     (registry : alloc.vec.Vec PoolV1PairCopyLinkV1)
     (h : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok registry))
     (trace : PoolV1PairForestTraceV1) (hs : I1.BankShape trace.stable.c1) (hl : I1.BankShape trace.late)

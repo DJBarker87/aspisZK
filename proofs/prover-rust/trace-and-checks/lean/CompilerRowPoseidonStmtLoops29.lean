@@ -35,7 +35,7 @@ theorem range_some29 (platform : I1.PlatformWord64) (n : Nat) (hn : n ≤ 1000)
     (h : core.iter.range.IteratorRange.next core.iter.range.StepUsize iter = ok (some k, iter1)) :
     k = iter.start ∧ iter1.start.val = iter.start.val + 1 ∧ iter1.end = iter.end ∧ iter.start.val < n := by
   have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-    simp only [UScalar.max, UScalarTy.numBits, Usize.numBits, platform]
+    have := PlatformWord.uscalar_usize_max_ge
     omega
   simp [core.iter.range.IteratorRange.next, core.iter.range.StepUsize,
     core.iter.range.UScalarStep, core.iter.range.UScalarStep.forward_checked,
@@ -52,7 +52,7 @@ theorem range_none29 (platform : I1.PlatformWord64) (n : Nat) (hn : n ≤ 1000)
     (h : core.iter.range.IteratorRange.next core.iter.range.StepUsize iter = ok (none, iter1)) :
     iter.start.val = n := by
   have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-    simp only [UScalar.max, UScalarTy.numBits, Usize.numBits, platform]
+    have := PlatformWord.uscalar_usize_max_ge
     omega
   simp [core.iter.range.IteratorRange.next, core.iter.range.StepUsize,
     core.iter.range.UScalarStep, core.iter.range.UScalarStep.forward_checked,

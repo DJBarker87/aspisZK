@@ -139,8 +139,8 @@ fn app_cur_r(w: &RW, p: &RP, n: u32) -> [u32; 8] {
     }
 }
 /// NodeKind / ZeroKind
-fn node_kind(h: usize) -> bool { (4..=24).contains(&h) || (33..=56).contains(&h) }
-fn zero_kind(p: &RP, h: usize) -> bool { !p.transfer && (27..=29).contains(&h) }
+fn node_kind(h: usize) -> bool { (4 <= h && h <= 24) || (33 <= h && h <= 56) }
+fn zero_kind(p: &RP, h: usize) -> bool { !p.transfer && 27 <= h && h <= 29 }
 /// RustWriterChain over rustChunks
 fn rust_writer_chain(w: &RW, p: &RP, h: usize) -> [u32; 256] {
     if node_kind(h) {
@@ -207,7 +207,7 @@ fn copy_cell(pt: &Parts, c: usize, r: usize) -> u32 {
         else { pt.aux[(r - AUX_ROW0) * 16 + c] }
     } else { 0 }
 }
-fn late_row(k: usize) -> bool { (544..864).contains(&(k % 1024)) }
+fn late_row(k: usize) -> bool { let r = k % 1024; 544 <= r && r < 864 }
 
 /// stableBank / lateBank / mergedR: the loop of glue.rs `merged_trace`, returning
 /// the merge-check verdict, both banks and the merged trace (column-major flat).
@@ -277,7 +277,16 @@ fn records(input: &PoolV1PairForestInputNoteWitnessV1, out: u32, rec: Option<&Po
 // ---------- interface for the forest compiler ----------
 
 fn digest(d: [u32; 8]) -> Digest {
-    d.map(M31)
+    [
+        M31(d[0]),
+        M31(d[1]),
+        M31(d[2]),
+        M31(d[3]),
+        M31(d[4]),
+        M31(d[5]),
+        M31(d[6]),
+        M31(d[7]),
+    ]
 }
 
 fn columns(flat: &[u32; cp::TRACE_CELLS]) -> [Vec<M31>; 16] {

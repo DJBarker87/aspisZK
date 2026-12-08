@@ -130,7 +130,8 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
 
     /// pv-rw-c: `c1[i].as_slice().try_into().unwrap()` (the former closure).
     fn as_rows(v: &Vec<M31>) -> &[M31; 1024] {
-        v.as_slice().try_into().unwrap()
+        let slice: &[M31] = v;
+        slice.try_into().unwrap()
     }
 
     /// pv-rw-c: the first commitment's 27 columns (26 base, then d), as an
@@ -256,7 +257,8 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         let mut out = [QM31::ZERO; 29];
         let mut l = 0;
         while l < 29 {
-            let rows: &[QM31; 1024] = columns[l].as_slice().try_into().unwrap();
+            let slice: &[QM31] = &columns[l];
+            let rows: &[QM31; 1024] = slice.try_into().unwrap();
             out[l] = extra(&variant.coefficients(rows), a, b);
             l += 1;
         }
@@ -293,7 +295,8 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         let mut out = [WideExact::default(); 29];
         let mut l = 0;
         while l < 29 {
-            let message: &[QM31; 1024] = columns[l].as_slice().try_into().unwrap();
+            let slice: &[QM31] = &columns[l];
+            let message: &[QM31; 1024] = slice.try_into().unwrap();
             let coefficients = variant.coefficients(message);
             out[l] = WideExact::from_qm31(eval_message(&coefficients, z));
             l += 1;
@@ -330,8 +333,13 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
             h1_padding,
         )
         .map_err(|_| Error::Public)?;
-        let h1: &[QM31; 1024] = h1.as_slice().try_into().map_err(|_| Error::Public)?;
-        if state_only_copy_helper_sum(h1) != Some(QM31::ZERO) {
+        let h1_slice: &[QM31] = &h1;
+        let h1: &[QM31; 1024] = h1_slice.try_into().map_err(|_| Error::Public)?;
+        let h1_zero = match state_only_copy_helper_sum(h1) {
+            Some(sum) => sum == QM31::ZERO,
+            None => false,
+        };
+        if !h1_zero {
             return Err(Error::Public);
         }
         let c2_root = commitments.c2([h1, g])?;

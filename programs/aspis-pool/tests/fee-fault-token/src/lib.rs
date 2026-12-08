@@ -24,10 +24,10 @@ pub fn process(id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramRes
         return Err(ProgramError::InvalidInstructionData);
     }
     let amount = u64::from_le_bytes(data[1..9].try_into().unwrap());
-    if destination.key.to_bytes() == [9; 32] && amount == 37 {
+    if destination.key.to_bytes() == [9; 32] && matches!(amount, 37 | 37_000) {
         return Err(ProgramError::Custom(0xfee2));
     }
-    if destination.key.to_bytes() != [6; 32] || amount != 250 {
+    if destination.key.to_bytes() != [6; 32] || !matches!(amount, 250 | 250_000) {
         return Err(ProgramError::InvalidArgument);
     }
     let mut source = vault.try_borrow_mut_data()?;

@@ -30,7 +30,7 @@ theorem forest_kind9 legacy scheduled id link
   · exact ⟨.left,l,hl,h⟩
   · exact ⟨.right,l,hl,h⟩
 
- theorem registry_path_inventory9 (std : StdVecReserveContents)
+ theorem registry_path_inventory9 (std : StdVecTryReserveExactContents)
     (platform : I1.PlatformWord64) registry
     (h : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok registry)) link
     (hl : link ∈ registry.val) (hk : familyOf link.kind = .path) :

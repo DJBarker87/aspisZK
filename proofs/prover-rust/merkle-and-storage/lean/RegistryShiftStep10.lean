@@ -13,7 +13,7 @@ theorem shift_loop_step10 (platform : I1.PlatformWord64)
       ok (.cont (buf.set i (shiftScheduled10 (buf.val[i.val])),i.wrapping_add 1#usize)) := by
   have mul : Usize.wrapping_mul 54#usize 16#usize = 864#usize := by
     apply UScalar.eq_of_val_eq
-    simp [Usize.size,Usize.numBits,platform]
+    exact PlatformWord.usize_wrapping_mul_val 54#usize 16#usize (by decide)
   have add : U16.wrapping_mul 3#u16 (UScalar.cast .U16 16#usize) = 48#u16 := by
     apply UScalar.eq_of_val_eq
     simp [UScalar.cast_val_eq,U16.size,U16.numBits]

@@ -90,8 +90,8 @@ pub fn redemption(value: u32, amount: u32, change_value: u32, calls: u32) -> Res
             pool_program: [3; 32],
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
         };
-        let viewing = aspis_wallet::envelope::ViewingSecretKeyV1::from_bytes([13; 32]).unwrap().public_key().unwrap();
-        let delivery = aspis_wallet::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, aspis_wallet::delivery::Delivery { opening: change_note.opening(), viewing_key: &viewing })?;
+        let change_key = aspis_wallet::ChangeNoteKey::from_bytes([13; 32]);
+        let delivery = aspis_wallet::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, aspis_wallet::delivery::Delivery { opening: change_note.opening(), change_key: &change_key })?;
         let request = delivery.bind(request);
         PreparedSpend::withdrawal(request, delivery, &witness, context, live, calls)
     }

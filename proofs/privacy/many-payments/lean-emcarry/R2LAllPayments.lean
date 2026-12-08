@@ -77,17 +77,15 @@ constructed here, rather than retained as propositions. No fixture is used.
 This theorem does not assert a native attempt/observer refinement. -/
 theorem all_compiled_payment_hypotheses
     (effects : Compile.SourceEffects) (payment : I3.Payment32) (compiled : I1.Compilation)
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : I3.CompileReturn32 payment compiled) :
     CompileBinding (Compile.compiledSourceModel effects payment compiled) payment compiled ∧
     AllPaymentFacts (Compile.compiledSourceModel effects payment compiled) := by
   let m := Compile.compiledSourceModel effects payment compiled
   obtain ⟨_, _, binding, h2, degree, _⟩ :=
-    Compile.source_constructor_returns effects payment compiled platform range mapRow returned
+    Compile.source_constructor_returns effects payment compiled platform returned
   have terminal : m.terminal = I3.terminal40
       (I3.terminalTransport42 m.base (I3.canonicalEmbedding42 m.base))
       (CompileB.sourceSemantic payment compiled) := rfl
@@ -95,10 +93,10 @@ theorem all_compiled_payment_hypotheses
   have coordinates : I3.PublicShiftCoordinates42 m.g.shift := PTOP.Satisfier.Native.shift_coordinates
   have shift : I3.PublicShiftOn10_45 m.g.shift := fun point _ w j => coordinates point w j
   have publicEq := CompileB.source_semantic_spec payment compiled
-  have h4 := Material.package4 m range reserve mapRow optionEq andT andW trailing platform
+  have h4 := Material.package4 m reserve trailing platform
     payment compiled returned binding _ publicEq shift terminal
-  have valid := AttemptSum.valid_of_compilation_binding m payment compiled range reserve mapRow
-    optionEq andT andW trailing platform returned binding _ terminal publicEq shift
+  have valid := AttemptSum.valid_of_compilation_binding m payment compiled reserve
+    trailing platform returned binding _ terminal publicEq shift
   have materialDegree := AttemptSum.material_degree_of_terminal_binding m _ terminal weights coordinates
   exact ⟨binding, m.terminalShape, m.hfacts, m.hcode,
     h2.instance_added, h2.guard, h2.w26, h2.hpre, h2.geometry, h2.chart,
@@ -114,10 +112,8 @@ source model. Of the twenty published hypotheses, only allocation totals and
 the complete wallet product law remain premises. Oracle/OS attachment and
 native identical-until-Dclear transport are separate, not inferred here. -/
 theorem privacy_every_compiled_payment
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : I3.CompileReturn32 payment compiled)
     (weights_total : ∀ material key, effects.allocateWeights material key = true)
@@ -129,8 +125,8 @@ theorem privacy_every_compiled_payment
     (epsPole : ℚ) (hEps : 0 ≤ epsPole) :
     PrivacyBound M publish0 d epsPole (nativeG063 (M).s (M).store publish0 d) := by
   obtain ⟨_, _, _, _, hi, hg, hw, hp, hgeo, hc, hd, hv, hn, hh, hmd, hmc, hps, hpt⟩ :=
-    all_compiled_payment_hypotheses effects payment compiled platform range reserve mapRow
-      optionEq andT andW trailing returned
+    all_compiled_payment_hypotheses effects payment compiled platform reserve
+      trailing returned
   exact privacy_from_interfaces M ⟨hi,hg,hw,hp,hgeo,hc,hn⟩ ⟨walletKeys_added⟩
     ⟨hh,hmc,hps,hpt⟩ ⟨hd,hv,hmd,weights_total,evaluation_total⟩
     publish0 d epsPole hEps _ (fun _ => rfl)

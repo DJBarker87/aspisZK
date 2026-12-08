@@ -1,0 +1,33 @@
+[workspace]
+[package]
+name = "demo-solflare-browser"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+aspis-r1-cost-probe = { path = "../crates/aspis-r1-cost-probe", features = ["r1p-check", "release-quick"] }
+aspis-prover = { path = "../crates/aspis-prover", features = ["r0"] }
+aspis-wallet = { path = "../crates/aspis-wallet", features = ["release-quick"] }
+aspis-core = { path = "../crates/aspis-core", features = ["r0"] }
+aspis-statement = { path = "../crates/aspis-statement", features = ["r0", "pool-v1-kernel"] }
+aspis-pool = { path = "../programs/aspis-pool", default-features = false, features = ["no-entrypoint", "pair-forest-account-evidence"] }
+solana-program = "=2.3.0"
+wasm-bindgen = "=0.2.130"
+base64 = "0.22"
+serde_json = "1"
+solana-transaction-v1 = { package = "solana-transaction", version = "=4.1.5", features = ["wincode"] }
+wincode = "=0.5.0"
+ed25519-dalek = "=2.2.0"
+getrandom = "=0.3.4"
+aspis-registry = { path = "../programs/aspis-registry", features = ["no-entrypoint"] }
+[profile.release]
+opt-level = 3
+[profile.release.package.aspis-r1-cert-check]
+overflow-checks = true
+[profile.release.package.aspis-r1-cert-build]
+overflow-checks = true
+
+[patch.crates-io]
+solana-system-interface = { path = "vendor/solana-system-interface-1.0.0" }

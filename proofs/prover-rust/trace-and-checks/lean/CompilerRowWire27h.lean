@@ -32,7 +32,7 @@ theorem hph_lane27 (columns : QColumns) (pt : Fin 10 → Polynomial QM31Exact) :
   simpa using this
 
 /-- Copy summand at every Boolean row, with the per-execution wiring DERIVED from the emitted prove entry's
-successful return.  Antecedents: adopted rows (`StdVecReserveContents`, `sort_unstable`, `dedup`, `trailing_zeros`,
+successful return.  Antecedents: adopted rows (`StdVecTryReserveExactContents`, `sort_unstable`, `dedup`, `trailing_zeros`,
 `Vec::as_slice`; all owner-adopted 16 November); the named exclusion (allocation failure) is not a hypothesis;
 `hrun`, the emitted entry `prove_masked_with_attempt` returned `Ok` (per execution); `hbind`, the caller's binding of
 `pub` to `compiled` (an input-validity fact: the two are independent arguments of the entry, see `CallerBound27`);
@@ -41,9 +41,9 @@ coordinate polynomials.  DERIVED here (no longer hypotheses): helper wiring `hs4
 lane identifications `hz hph`, the variant join `hvar`/`hsame`, `BankShape` of both banks (I1 `i1_target` on the
 compile entry), canonical `lambda` and `chi` (`qm31_sample`). -/
 theorem copy_summand_zero27 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov)
     (dedupRow : StdVecDedupU16Adopted16Nov) (trailing : StdU16TrailingZerosAdopted16Nov)
-    (asSlice : StdVecAsSliceQM31Adopted16Nov)
+
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation)
@@ -67,7 +67,7 @@ theorem copy_summand_zero27 (platform : I1.PlatformWord64)
         pv.live_snapshot.next_pair_index (copyVariantModel sp.variant)).eval x = 0 := by
   obtain ⟨noised_c1, noised, material, applied, c1, d, g, h1p, pv, built, hv, s4, s6, h1, hcl, hap, hfrom, hlen,
     hlam, hchi, hpv, hhelp, hs4, hap2, hh1, hsem⟩ :=
-    entry_wire27 platform asSlice dg chk st pub compiled variant hash context binding attempt nonce_store check ns ck
+    entry_wire27 platform dg chk st pub compiled variant hash context binding attempt nonce_store check ns ck
       pa hrun
   have hst := callerbound_storage27 pub compiled hbind
   have hframe := mask_frame_copy26 platform compiled noised_c1 noised material applied hcl hap
@@ -95,9 +95,9 @@ elab "#no_rows72c " ids:ident* : command => do
     let n := id.getId
     let env ← getEnv
     let some ci := env.find? n | throwError "unknown {n}"
-    if (ci.type.find? fun e => e.isConstOf `I2.StdVecReserveRows72Success).isSome then
-      throwError "{n} mentions StdVecReserveRows72Success"
-    logInfo m!"{n}: no StdVecReserveRows72Success in the statement"
+    if (ci.type.find? fun e => e.isConstOf `I2.StdVecTryReserveExactRows72Success).isSome then
+      throwError "{n} mentions StdVecTryReserveExactRows72Success"
+    logInfo m!"{n}: no StdVecTryReserveExactRows72Success in the statement"
 #no_rows72c I3.copy_summand_zero27 I3.entry_wire27 I3.material_wire27 I3.build_wire27 I3.callerbound_variant27
 
 #print axioms hz_lane27

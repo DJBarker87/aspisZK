@@ -4,14 +4,14 @@ namespace PVGuardPort.M31
 open Aeneas Aeneas.Std Result ProverAspis
 abbrev K := ZMod P
 def decode (a : F) : K := a.val
- theorem add_residue (PlatformWord64 : System.Platform.numBits = 64)
+ theorem add_residue (PlatformWord64 : PlatformWord)
     (a b : F) (ha : Canonical a) (hb : Canonical b) :
     ∃ z, aspis_core.field.M31.add a b = ok z ∧ Canonical z ∧
       decode z = decode a + decode b := by
   obtain ⟨z, he, hv, hc⟩ := add_canonical PlatformWord64 a b ha hb
   refine ⟨z, he, hc, ?_⟩
   simp [decode, hv]
- theorem sub_residue (PlatformWord64 : System.Platform.numBits = 64)
+ theorem sub_residue (PlatformWord64 : PlatformWord)
     (a b : F) (ha : Canonical a) (hb : Canonical b) :
     ∃ z, aspis_core.field.M31.sub a b = ok z ∧ Canonical z ∧
       decode z = decode a - decode b := by
@@ -61,12 +61,12 @@ def decode (a : F) : K := a.val
   · change (z.val : K) = (a.val : K) * (b.val : K)
     change (z.val : K) = (product.val : K) at hv
     rw [hv, mul_product_val a b ha hb, Nat.cast_mul]
-@[step] theorem add_spec (PlatformWord64 : System.Platform.numBits = 64)
+@[step] theorem add_spec (PlatformWord64 : PlatformWord)
     (a b : F) (ha : Canonical a) (hb : Canonical b) :
     aspis_core.field.M31.add a b ⦃ z => Canonical z ∧ decode z = decode a + decode b ⦄ := by
   obtain ⟨z, he, hc, hv⟩ := add_residue PlatformWord64 a b ha hb
   rw [he]; exact (WP.spec_ok z).mpr ⟨hc, hv⟩
-@[step] theorem sub_spec (PlatformWord64 : System.Platform.numBits = 64)
+@[step] theorem sub_spec (PlatformWord64 : PlatformWord)
     (a b : F) (ha : Canonical a) (hb : Canonical b) :
     aspis_core.field.M31.sub a b ⦃ z => Canonical z ∧ decode z = decode a - decode b ⦄ := by
   obtain ⟨z, he, hc, hv⟩ := sub_residue PlatformWord64 a b ha hb

@@ -14,7 +14,7 @@ attribute [local irreducible] R0P.copyLinks encodeColumns42 actualSelectedPolyno
 public equation is unchanged from model_helper_sums49; local literal table
 and pairing facts are discharged in this proof. -/
 theorem model_helper_sums49_literal {E : Type} [Field E]
-    (std : StdRangeInclusiveContains) (contents : StdVecReserveContents) (mapRow : StdArrayMapIdentityM31)
+ (contents : StdVecTryReserveExactContents)
     (platform : I1.PlatformWord64) (base : Subfield QM31Exact) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
     (shape : PTOP.TraceModelP.PublicShape pivot pub)
@@ -28,7 +28,7 @@ theorem model_helper_sums49_literal {E : Type} [Field E]
     LaneSums31 (encodeColumns42 (witnessAt23 pivot pub (preOf39 (canonicalEmbedding42 base) compiled)
       (indexOf47 compiled) (modelVariantOf48 payment) (absQM31 c.lambda) (absQM31 c.chi))) := by
   obtain ⟨R,htable⟩ := literal_table49 platform
-  have hpair := literal_pairing49 std mapRow platform payment compiled hcompile R htable
+  have hpair := literal_pairing49 platform payment compiled hcompile R htable
   have hsum := rational_balance_literal49 platform compiled R htable hpair c.lambda (absQM31 c.chi)
   have hread := helper_literal_readback49 platform base pivot pub shape payment compiled hcompile sp
     added_public49 R htable c hlam clear

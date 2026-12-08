@@ -37,8 +37,7 @@ theorem terminal_model_terminal (i : Compile.Inputs) (p : I3.Payment32) (c : I1.
 /-- The existing source serializer constructor returns this terminal-specialized
 candidate on every actual compile return, under only the three named rows. -/
 theorem terminal_model_returns (i : Compile.Inputs) (p : I3.Payment32) (c : I1.Compilation)
-    (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
-    (mapRow : I2.StdArrayMapIdentityM31) (returned : I3.CompileReturn32 p c) :
+    (platform : I1.PlatformWord64) (returned : I3.CompileReturn32 p c) :
     Compile.fromSource (terminalInputs i p c) p c = ok (.Ok (terminalModel i p c)) ∧
       (∃ bytes : alloc.vec.Vec U8,
         aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.public_bytes
@@ -46,7 +45,7 @@ theorem terminal_model_returns (i : Compile.Inputs) (p : I3.Payment32) (c : I1.C
         (terminalModel i p c).publicInput.pubBytes = bytes.val.map Compile.modelByte) ∧
       PTOP.R2L.CompileBinding (terminalModel i p c) p c ∧
       PTOP.R2L.Package2 (terminalModel i p c) :=
-  Compile.from_source_compiler_returns _ _ _ platform std mapRow returned
+  Compile.from_source_compiler_returns _ _ _ platform returned
 
 /-- Source terminal-polynomial component transport on all symbolic columns,
 points and coordinates, including both shifted claim points. This does not

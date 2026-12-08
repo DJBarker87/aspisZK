@@ -18,13 +18,14 @@ theorem legacy_schedule_start10 (platform : I1.PlatformWord64) :
   unfold build_pool_v1_pair_copy_row_schedule_v1
   simp only [POOL_V1_PAIR_COPY_ROW_LINKS_V1]
   rw [hc]
-  simp [link,lift,bind_tc_eq,bind_ok,alloc.vec.Vec.push,carryVec10,carryRows10,carryPairs10,
-    Array.make,U32.max,Usize.max,U32.numBits,Usize.numBits,platform,
-    aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_PRIVATE_DIRECTIONS]
-  congr 1
-  apply alloc.vec.Vec.ext
-  simp [legacyStartVec10,legacyRows10,rowNat10,carryRow10,scalar_equal_values10,
-    UScalar.cast_val_eq,u16n9,Usize.size,Usize.numBits,platform]
+  rcases platform with hbits | hbits <;>
+  · simp [link,lift,bind_tc_eq,bind_ok,alloc.vec.Vec.push,carryVec10,carryRows10,carryPairs10,
+      Array.make,U32.max,Usize.max,U32.numBits,Usize.numBits,hbits,
+      aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_PRIVATE_DIRECTIONS]
+    congr 1
+    apply alloc.vec.Vec.ext
+    simp [legacyStartVec10,legacyRows10,rowNat10,carryRow10,scalar_equal_values10,
+      UScalar.cast_val_eq,u16n9,Usize.size,Usize.numBits,hbits]
 
 #print axioms legacy_schedule_start10
 end I2

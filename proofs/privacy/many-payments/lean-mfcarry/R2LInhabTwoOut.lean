@@ -42,7 +42,7 @@ private theorem square_n_pow_ok (platform : I1.PlatformWord64)
       dsimp only at hend hle hcur_lt hcur_mod
       unfold aspis_core.field.square_n_loop.body
       have hmax : iter.start.val < UScalar.max UScalarTy.Usize := by
-        simp only [UScalar.max, UScalarTy.numBits, platform]
+        have := PlatformWord.uscalar_usize_max_ge
         omega
       by_cases hlt_nat : iter.start.val < count.val
       · have hlt_v : iter.start.val < iter.«end».val := by rw [hend]; exact hlt_nat

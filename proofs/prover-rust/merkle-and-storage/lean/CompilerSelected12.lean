@@ -6,7 +6,7 @@ open pair_forest_copy_builder pair_forest_trace
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
-theorem compile_selected12 (mapRow : StdArrayMapIdentityM31) input out rec chg pub anchor snapshot c
+theorem compile_selected12 input out rec chg pub anchor snapshot c
     (h : compile_forest_from_copies input out rec chg pub anchor snapshot = ok (.Ok c)) :
     ∃ records, CopyRecords.new input out rec chg snapshot pub.asset = ok records ∧
       NativeStorage records.w records.p c.trace.stable.c1 c.trace.late c.semantic_c1.c1 ∧
@@ -27,7 +27,7 @@ theorem compile_selected12 (mapRow : StdArrayMapIdentityM31) input out rec chg p
     have equal := m31_array_ne_false12 selected leaf ne
     unfold CopyRecords.input_leaf at hl
     obtain ⟨d,hd,hl⟩ := I1.bind_returns _ _ _ hl
-    have mapped := mapRow d leaf hl
+    have mapped := digest_identity d leaf hl
     have dle : leaf=d := by apply Aeneas.Std.Array.ext; exact mapped
     have spec : pair_tree_profile.PoolV1PairLeafWitnessV1.selected_commitment input.pair.pair_leaf input.pair.selected_second =
         ok (if input.pair.selected_second then input.pair.pair_leaf.second_commitment else input.pair.pair_leaf.first_commitment) := by

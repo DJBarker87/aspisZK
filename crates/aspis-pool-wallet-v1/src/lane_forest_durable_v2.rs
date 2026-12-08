@@ -39,11 +39,20 @@ use solana_program::pubkey::Pubkey;
 use crate::{
     durable_state::{check_legacy_writer_authority_v2, AtomicStateFileV1, DurableStateErrorV1},
     lane_forest_v2::{lane_forest_global_root_v2, LaneIdV2, PairSlotV2, POOL_V1_LANE_COUNT_V2},
-    scan_note_v1,
+    scan_note_any_v2,
     scan_state::{DepositEventIdV1, FinalizedChainPointV1},
-    NoteContextV1, NoteOpeningV1, PoolV1WalletError, ScanResultV1, ViewingSecretKeyV1,
-    POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES,
+    NoteContextV1, NoteOpeningV1, NoteScanKeysV2, PoolV1WalletError, ScanResultV1,
+    ViewingSecretKeyV1, POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES,
 };
+
+pub(crate) fn is_supported_note_payload_len_v2(len: usize) -> bool {
+    matches!(
+        len,
+        POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES
+            | aspis_pq_notes::CHANGE_ENVELOPE_BYTES
+            | aspis_pq_notes::RECIPIENT_ENVELOPE_BYTES
+    )
+}
 
 pub const LANE_FOREST_EVENT_MAGIC_V2: [u8; 4] = *b"ASE8";
 pub const LANE_FOREST_EVENT_VERSION_V2: u8 = 2;
@@ -281,7 +290,7 @@ pub enum ForestFinalizedAppendKindV2 {
     Deposit {
         event_id: DepositEventIdV1,
         commitment: [u8; 32],
-        encrypted_note: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
+        encrypted_note: Option<Vec<u8>>,
     },
     PrivateTransfer {
         recipient_event_id: DepositEventIdV1,
@@ -289,8 +298,8 @@ pub enum ForestFinalizedAppendKindV2 {
         nullifier: [u8; 32],
         recipient_commitment: [u8; 32],
         change_commitment: [u8; 32],
-        recipient_encrypted_note: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
-        change_encrypted_note: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
+        recipient_encrypted_note: Option<Vec<u8>>,
+        change_encrypted_note: Option<Vec<u8>>,
     },
     Withdrawal {
         event_id: DepositEventIdV1,
@@ -298,7 +307,7 @@ pub enum ForestFinalizedAppendKindV2 {
         change_commitment: [u8; 32],
         destination_token_account: [u8; 32],
         amount: u32,
-        encrypted_note: Option<[u8; POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES]>,
+        encrypted_note: Option<Vec<u8>>,
     },
 }
 
@@ -497,13 +506,16 @@ pub fn encode_forest_finalized_append_event_v2(
         decode_digest_canonical(&second_commitment)
             .map_err(|_| LaneForestDurableErrorV2::InvalidEvent)?;
     }
-    let payload_count =
-        usize::from(first_payload.is_some()) + usize::from(second_payload.is_some());
-    let mut output = vec![
-        0u8;
-        LANE_FOREST_EVENT_HEADER_BYTES_V2
-            + payload_count * POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES
-    ];
+    let first_len = first_payload.map_or(0, Vec::len);
+    let second_len = second_payload.map_or(0, Vec::len);
+    if (first_len != 0 && !is_supported_note_payload_len_v2(first_len))
+        || (second_len != 0 && !is_supported_note_payload_len_v2(second_len))
+        || (first_payload.is_some() && first_len == 0)
+        || (second_payload.is_some() && second_len == 0)
+    {
+        return Err(LaneForestDurableErrorV2::WrongLength);
+    }
+    let mut output = vec![0u8; LANE_FOREST_EVENT_HEADER_BYTES_V2 + first_len + second_len];
     output[..4].copy_from_slice(&LANE_FOREST_EVENT_MAGIC_V2);
     output[4] = LANE_FOREST_EVENT_VERSION_V2;
     output[5] = kind;
@@ -521,12 +533,8 @@ pub fn encode_forest_finalized_append_event_v2(
     output[360..368].copy_from_slice(&event.root_sequence.to_le_bytes());
     output[368..400].copy_from_slice(&event.after_lane_address);
     output[400..1168].copy_from_slice(&event.after_lane_image);
-    output[1168..1170].copy_from_slice(
-        &(first_payload.map_or(0, |_| POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES as u16)).to_le_bytes(),
-    );
-    output[1170..1172].copy_from_slice(
-        &(second_payload.map_or(0, |_| POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES as u16)).to_le_bytes(),
-    );
+    output[1168..1170].copy_from_slice(&(first_len as u16).to_le_bytes());
+    output[1170..1172].copy_from_slice(&(second_len as u16).to_le_bytes());
     if let ForestFinalizedAppendKindV2::Withdrawal { amount, .. } = &event.kind {
         output[1172..1176].copy_from_slice(&amount.to_le_bytes());
     }
@@ -571,13 +579,12 @@ pub fn decode_forest_finalized_append_event_v2(
     let first_len = usize::from(u16::from_le_bytes(bytes[1168..1170].try_into().unwrap()));
     let second_len = usize::from(u16::from_le_bytes(bytes[1170..1172].try_into().unwrap()));
     for (present, length) in [(flags & 1 != 0, first_len), (flags & 2 != 0, second_len)] {
-        if length
-            != if present {
-                POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES
-            } else {
-                0
-            }
-        {
+        let valid = if present {
+            is_supported_note_payload_len_v2(length)
+        } else {
+            length == 0
+        };
+        if !valid {
             return Err(LaneForestDurableErrorV2::WrongLength);
         }
     }
@@ -586,14 +593,10 @@ pub fn decode_forest_finalized_append_event_v2(
     }
     let first_payload = (first_len != 0).then(|| {
         bytes[LANE_FOREST_EVENT_HEADER_BYTES_V2..LANE_FOREST_EVENT_HEADER_BYTES_V2 + first_len]
-            .try_into()
-            .unwrap()
+            .to_vec()
     });
-    let second_payload = (second_len != 0).then(|| {
-        bytes[LANE_FOREST_EVENT_HEADER_BYTES_V2 + first_len..]
-            .try_into()
-            .unwrap()
-    });
+    let second_payload = (second_len != 0)
+        .then(|| bytes[LANE_FOREST_EVENT_HEADER_BYTES_V2 + first_len..].to_vec());
     let first_id = decode_event_id_v2(&bytes[40..148])?;
     let second_id_bytes = &bytes[148..256];
     let nullifier: [u8; 32] = bytes[256..288].try_into().unwrap();
@@ -1256,7 +1259,18 @@ impl LaneForestDurableStateV2 {
         event: ForestFinalizedAppendEventV2,
         viewing_secret: Option<&ViewingSecretKeyV1>,
     ) -> Result<Vec<ForestNoteAssociationV2>, LaneForestDurableErrorV2> {
-        self.ingest_finalized_append_inner_v2(event, viewing_secret, None)
+        let keys = viewing_secret.map(NoteScanKeysV2::v1_only);
+        self.ingest_finalized_append_inner_v2(event, keys.as_ref(), None)
+    }
+
+    /// Ingest one finalized append, dispatching note scanning across legacy v1
+    /// HPKE, v2 PQ X-Wing recipient, and v2 symmetric change envelopes.
+    pub fn ingest_finalized_append_with_keys_v2(
+        &mut self,
+        event: ForestFinalizedAppendEventV2,
+        scan_keys: Option<&NoteScanKeysV2<'_>>,
+    ) -> Result<Vec<ForestNoteAssociationV2>, LaneForestDurableErrorV2> {
+        self.ingest_finalized_append_inner_v2(event, scan_keys, None)
     }
 
     /// Apply an append whose selected outputs were already authenticated by
@@ -1278,7 +1292,7 @@ impl LaneForestDurableStateV2 {
     fn ingest_finalized_append_inner_v2(
         &mut self,
         event: ForestFinalizedAppendEventV2,
-        viewing_secret: Option<&ViewingSecretKeyV1>,
+        scan_keys: Option<&NoteScanKeysV2<'_>>,
         preselected: Option<&HashSet<DepositEventIdV1>>,
     ) -> Result<Vec<ForestNoteAssociationV2>, LaneForestDurableErrorV2> {
         if event.master != self.core.master.address {
@@ -1448,17 +1462,17 @@ impl LaneForestDurableStateV2 {
         let mut associations = Vec::with_capacity(output_data.len());
         let mut track = Vec::with_capacity(output_data.len());
         for (event_id, slot, commitment, payload) in output_data {
-            let outcome = match (viewing_secret, payload) {
+            let outcome = match (scan_keys, payload) {
                 (_, None) => ForestNoteAssociationOutcomeV2::PayloadAbsent,
                 (None, Some(_)) => ForestNoteAssociationOutcomeV2::NotForViewingKey,
-                (Some(secret), Some(payload)) => {
+                (Some(keys), Some(payload)) => {
                     let context = NoteContextV1::new(
                         self.core.master.address,
                         self.core.master.value.identity.deployment_domain,
                         event.pair_leaf_index,
                         commitment,
                     )?;
-                    match scan_note_v1(secret, &context, payload) {
+                    match scan_note_any_v2(keys, &context, payload.as_slice()) {
                         Ok(ScanResultV1::NotForViewingKey) => {
                             ForestNoteAssociationOutcomeV2::NotForViewingKey
                         }
@@ -2333,7 +2347,7 @@ mod tests {
             kind: ForestFinalizedAppendKindV2::Deposit {
                 event_id: id,
                 commitment,
-                encrypted_note: payload,
+                encrypted_note: payload.map(|b| b.to_vec()),
             },
         }
     }

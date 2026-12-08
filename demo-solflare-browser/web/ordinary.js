@@ -1,0 +1,96 @@
+// Small ordinary v0 transaction boundary. No proof or nonce enters these bytes.
+export const hex = b => Array.from(b, x=>x.toString(16).padStart(2,'0')).join('');
+export const unhex = s => {
+  if (typeof s !== 'string' || !/^(?:[0-9a-f]{2})*$/i.test(s)) throw Error('invalid hex');
+  return Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
+};
+export const concat = (...parts) => Uint8Array.from(parts.flatMap(p=>Array.from(p)));
+const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+export function un58(s) {
+  let n=0n;
+  for (const c of s) {const d=alphabet.indexOf(c);if(d<0) throw Error('invalid address'); n=n*58n+BigInt(d);}
+  const out=[]; while(n) {out.unshift(Number(n&255n));n>>=8n;}
+  return Uint8Array.from([...Array(s.length-s.replace(/^1+/,'').length).fill(0),...out]);
+}
+export function base58(bytes) {
+  let n=0n;for(const b of bytes)n=n*256n+BigInt(b);
+  let out='';while(n){out=alphabet[Number(n%58n)]+out;n/=58n;}
+  for(const b of bytes){if(b!==0)break;out='1'+out;}return out;
+}
+export function le(value, size) {let n=BigInt(value);const out=[];for(let i=0;i<size;i++){out.push(Number(n&255n));n>>=8n;}if(n)throw Error('integer overflow');return Uint8Array.from(out);}
+export function publicKey(value) {return {toBase58:()=>value,toString:()=>value,toBytes:()=>un58(value),toBuffer:()=>un58(value),equals:other=>other.toString()===value};}
+export function transaction(message) {
+  // Matches the VersionedTransaction serialization surface consumed by providers.
+  const bytes=message.slice();
+  return {version:0,message:{version:0,serialize:()=>bytes.slice()},signatures:Array.from({length:bytes[1]},()=>new Uint8Array(64)),
+    serialize(){return concat([this.signatures.length],...this.signatures,this.message.serialize());}};
+}
+export function transferMessage(from,to,lamports,blockhash,memo) {
+  const keys=[from,to,'11111111111111111111111111111111'];
+  if(memo)keys.push('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
+  const addresses=keys.map(un58);if(addresses.some(b=>b.length!==32)||un58(blockhash).length!==32)throw Error('address length');
+  const transfer=concat([2,2,0,1,12],le(2,4),le(lamports,8));
+  const mem=memo?new TextEncoder().encode(memo):null;
+  if(mem&&mem.length!==64)throw Error('memo digest length');
+  return concat([128,1,0,keys.length-2,keys.length],...addresses,un58(blockhash),[memo?2:1],transfer,...(mem?[[3,1,0,mem.length],mem]:[]),[0]);
+}
+export function checkedSigned(signed, expected, payer, verify) {
+  const actual=signed.message?.serialize?.() || signed.serializeMessage?.();
+  if(!actual||hex(actual)!==hex(expected))throw Error('provider changed the approved message');
+  const sig=signed.signatures?.[0];
+  const signature=sig instanceof Uint8Array?sig:sig?.signature;
+  if(!signature||signature.length!==64||!verify(payer,expected,signature))throw Error('provider signature invalid');
+  const wire=signed.serialize();
+  if(hex(wire)!==hex(concat([1],signature,expected)))throw Error('provider wire changed');
+  return {wire:hex(wire),signature:base58(signature)};
+}
+export function validateEndpoint(endpoint) {
+  const url=new URL(endpoint);
+  if(url.username||url.password||!((url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname))||url.protocol==='https:'))throw Error('RPC endpoint requires HTTPS or loopback');
+  return url;
+}
+
+// A wallet that signs alone may add its own priority fee and reorder the account keys (Solflare does both). The signed deposit is
+// accepted only if it is the same v0 message in content: same fee payer, sole signer, blockhash, keys, and the same instructions in
+// the same order with the same accounts, privileges and data. The one addition allowed is a single SetComputeUnitPrice instruction
+// whose whole fee at the message's compute limit is at most MAX_PRIORITY_LAMPORTS.
+export const MAX_PRIORITY_LAMPORTS=2_000_000n;
+const COMPUTE_BUDGET='ComputeBudget111111111111111111111111111111';
+export function decodeMessageV0(bytes) {
+  let at=0;const byte=()=>{if(at>=bytes.length)throw Error('message truncated');return bytes[at++];};
+  const take=n=>{if(at+n>bytes.length)throw Error('message truncated');const out=bytes.slice(at,at+n);at+=n;return out;};
+  const short=()=>{let v=0;for(let i=0;i<3;i++){const b=byte();v|=(b&127)<<(7*i);if(b<128){if(i&&b===0)throw Error('message length encoding');return v;}}throw Error('message length encoding');};
+  if(byte()!==128)throw Error('message version');
+  const signers=byte(),readonlySigned=byte(),readonlyUnsigned=byte(),count=short();
+  const keys=Array.from({length:count},()=>base58(take(32))),blockhash=base58(take(32));
+  if(new Set(keys).size!==count||signers<1||readonlySigned>=signers||signers+readonlyUnsigned>count)throw Error('message header');
+  const account=i=>{if(i>=count)throw Error('message account index');return {key:keys[i],signer:i<signers,writable:i<signers?i<signers-readonlySigned:i<count-readonlyUnsigned};};
+  const instructions=Array.from({length:short()},()=>{const program=account(byte()).key;const accounts=Array.from(take(short()),account);return {program,accounts,data:hex(take(short()))};});
+  if(short()!==0)throw Error('message lookup tables');
+  if(at!==bytes.length)throw Error('message trailing bytes');
+  return {signers,payer:keys[0],keys,blockhash,instructions};
+}
+export function sameDeposit(actual, expected) {
+  if(hex(actual)===hex(expected))return;
+  const changed=why=>{throw Error('wallet changed the deposit: '+why);};
+  const a=decodeMessageV0(actual),e=decodeMessageV0(expected);
+  if(a.signers!==1||e.signers!==1||a.payer!==e.payer)changed('signer');
+  if(a.blockhash!==e.blockhash)changed('blockhash');
+  if([...a.keys].sort().join()!==[...e.keys].sort().join())changed('accounts');
+  const isPrice=i=>i.program===COMPUTE_BUDGET&&i.accounts.length===0&&/^03[0-9a-f]{16}$/.test(i.data);
+  if(e.instructions.some(isPrice))changed('fee already set');
+  const prices=a.instructions.filter(isPrice),rest=a.instructions.filter(i=>!isPrice(i));
+  if(prices.length>1||JSON.stringify(rest)!==JSON.stringify(e.instructions))changed('instructions');
+  if(prices.length){
+    const little=h=>BigInt('0x'+h.match(/../g).reverse().join(''));
+    const limits=e.instructions.filter(i=>i.program===COMPUTE_BUDGET&&/^02[0-9a-f]{8}$/.test(i.data));
+    if(limits.length!==1)changed('compute limit');
+    if(little(prices[0].data.slice(2))*little(limits[0].data.slice(2))>MAX_PRIORITY_LAMPORTS*1_000_000n)changed('priority fee too high');
+  }
+}
+export function checkedDeposit(signed, expected, payer, verify) {
+  const actual=signed.message?.serialize?.() || signed.serializeMessage?.();
+  if(!actual)throw Error('provider returned no message');
+  sameDeposit(actual,expected);
+  return {...checkedSigned(signed,actual,payer,verify),message:hex(actual)};
+}

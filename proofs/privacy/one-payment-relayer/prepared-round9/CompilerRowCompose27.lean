@@ -66,7 +66,7 @@ one successful compile (schedule, path, value, occupancy, asset, digest cells) a
 agreement.  Retained: `hvar` (terminal variant is the compile's variant), `hasset`, `hW` (the public withdrawal amount is the
 compile's amount cell), the five-plus-three digest cell families `hdig` (walk rows and carry binding not discharged), the lane
 identifications `hz hs hx`, and the column agreements `hag23`, `hagC` (each derived from the same masking frame). -/
-theorem terminal_summands_zero27 (platform : I1.PlatformWord64) (std : I2.StdRangeInclusiveContains)
+theorem terminal_summands_zero27 (platform : I1.PlatformWord64)
     (c : I1.Compilation) (tr : Bool) (sp : DigestPublic)
     (hnz : I2.NodeZeroRows25 c) (hsb : I2.SchedBank26 c tr) (hpb : I2.PathBank26 c)
     (hcons : absM31 (I2.bankWord9 c 0 1014) - absM31 (I2.bankWord9 c 1 1014) - absM31 (I2.bankWord9 c 2 1014) = 0 ∧
@@ -94,9 +94,9 @@ theorem terminal_summands_zero27 (platform : I1.PlatformWord64) (std : I2.StdRan
     · intro j''
       cases tr
       · rw [hvF rfl]
-        exact schedule_summand_zero_W26 std c hnz hsb columns hagP point z x r0 hr0 hp hz j''
+        exact schedule_summand_zero_W26 c hnz hsb columns hagP point z x r0 hr0 hp hz j''
       · rw [hvT rfl]
-        exact schedule_summand_zero_PT26 std c hnz hsb columns hagP point z x r0 hr0 hp hz j''
+        exact schedule_summand_zero_PT26 c hnz hsb columns hagP point z x r0 hr0 hp hz j''
     · intro j''
       exact path_summand_zero26 c hpb columns hagPath point z succ x r0 hr0 hp hz hs j''
     · intro j''

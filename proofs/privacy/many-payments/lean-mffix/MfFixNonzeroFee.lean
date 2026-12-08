@@ -226,8 +226,7 @@ private def mkBaseContext : Context :=
 
 /-- **Withdrawal with non-zero relayer fee (`fee_amount = 1#u32`).**
 Input value `2`, withdrawal amount `1`, change `0`, relayer fee `1`, payout `oneBytes32`. -/
-theorem withdrawal_compile_return32_nonzero_fee (std : StdRows3)
-    (andW : I1.StdFeeAndThenWithdrawal22) :
+theorem withdrawal_compile_return32_nonzero_fee (std : StdRows3) :
     ∃ (p : payment_relation.PoolV1WithdrawalPublicV1), ∃ compiled,
       p.fee_amount = 1#u32 ∧ I3.CompileReturn32 (.Withdrawal p) compiled := by
   obtain ⟨empty, hempty, hempty_can⟩ := pair_empty_roots_ok std.platformW
@@ -326,13 +325,12 @@ theorem withdrawal_compile_return32_nonzero_fee (std : StdRows3)
         have heq : empty' = empty := Result.ok_injective (hemp'.symm.trans hempty)
         subst empty'
         exact ⟨rfl, fun l hl => mkFrontier_get empty l hl⟩ }
-  obtain ⟨compiled, hret⟩ := withdrawal_compile_returns_pinned3 std andW p0 w0 ctx0 snap0 hwf_outer hm
+  obtain ⟨compiled, hret⟩ := withdrawal_compile_returns_pinned3 std p0 w0 ctx0 snap0 hwf_outer hm
   exact ⟨p0, compiled, rfl, hret⟩
 
 /-- **Private transfer with non-zero relayer fee (`fee_amount = 1#u32`).**
 Input value `3`, recipient value `1`, change `1`, relayer fee `1`, payout `oneBytes32`. -/
-theorem transfer_compile_return32_nonzero_fee (std : StdRows3)
-    (andT : I1.StdFeeAndThenTransfer22) :
+theorem transfer_compile_return32_nonzero_fee (std : StdRows3) :
     ∃ (p : payment_relation.PoolV1PrivateTransferPublicV1), ∃ compiled,
       p.fee_amount = 1#u32 ∧ I3.CompileReturn32 (.PrivateTransfer p) compiled := by
   have hchg_nz : TransferChangeSentinelNonzero := transfer_change_sentinel_nonzero std.platformW
@@ -448,7 +446,7 @@ theorem transfer_compile_return32_nonzero_fee (std : StdRows3)
         have heq : empty' = empty := Result.ok_injective (hemp'.symm.trans hempty)
         subst empty'
         exact ⟨rfl, fun l hl => mkFrontier_get empty l hl⟩ }
-  obtain ⟨compiled, hret⟩ := transfer_compile_returns_pinned3 std andT p0 w0 ctx0 snap0 hwf_outer hm
+  obtain ⟨compiled, hret⟩ := transfer_compile_returns_pinned3 std p0 w0 ctx0 snap0 hwf_outer hm
   exact ⟨p0, compiled, rfl, hret⟩
 
 end ManySpend.MfFix

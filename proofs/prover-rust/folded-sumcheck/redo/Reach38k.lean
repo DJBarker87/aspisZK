@@ -23,10 +23,10 @@ set_option maxHeartbeats 2000000
 
 /-- REACHED FORM: the execution facts of `execution_facts36` from the build prefix (the run reached and returned `Ok` from
 `build_with_material`), not from the final `Ok` return of the attempt. -/
-theorem execution_facts38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecReserveContents)
+theorem execution_facts38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
-    (trailing : StdU16TrailingZerosAdopted16Nov) (asSlice : StdVecAsSliceQM31Adopted16Nov)
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+    (trailing : StdU16TrailingZerosAdopted16Nov)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
@@ -47,7 +47,7 @@ theorem execution_facts38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
       ColumnShape built.columns ∧ (∀ q ∈ d.val, CanonQM31 q) := by
   have hbind := spendbound_callerbound28 pub compiled hspend
   obtain ⟨c1, pv, hv, s4, s6, h1, hfrom, hlen, hlam, hchi, hpv, hhelp, hs4, hap2, hh1, hsem, hextra⟩ :=
-    material_wire34 platform asSlice dg _ pub compiled noised applied.mask_only_c1 d g h1p _ hash variant built be' hbm
+    material_wire34 platform dg _ pub compiled noised applied.mask_only_c1 d g h1p _ hash variant built be' hbm
   obtain ⟨c1n, hfromn, hnc⟩ := material_nc36 dg _ pub compiled noised applied.mask_only_c1 d g h1p _ hash variant built be' hbm
   have hce : c1n = c1 := Result.ok_injective (hfromn.symm.trans hfrom)
   rw [hce] at hnc
@@ -111,7 +111,7 @@ theorem execution_facts38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
       rw [hsptr, ← hpvtr]
       exact key
     · intro j _
-      exact sem_zero31 std mapRow optU32 andT andW platform pub compiled hspend sp hsp built.columns hag23 hagC coord _ _ _ x r hr hp
+      exact sem_zero31 platform pub compiled hspend sp hsp built.columns hag23 hagC coord _ _ _ x r hr hp
         (fun i hi => selected_opening_claim26 _ _ 0 (by omega) i hi)
         (fun i hi => selected_opening_claim26 _ _ 1 (by omega) i hi)
         (fun i hi => selected_opening_claim26 _ _ 2 (by omega) i hi) hagP j
@@ -123,7 +123,7 @@ theorem execution_facts38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
       copy_helper_v1_rows platform compiled.trace pv.live_snapshot.next_pair_index built.challenges.lambda
         built.challenges.chi hchi hv hhelp hvals
     have hpaired : RegistryPaired compiled := by
-      have hI2 := I2.i2_target_on_registry_success12 std contents mapRow R hR platform
+      have hI2 := I2.i2_target_on_registry_success12 contents R hR platform
       rcases hbind with ⟨p,w,ctx,s,t,he,_⟩ | ⟨p,w,ctx,s,t,he,_⟩
       · exact hI2.1 p w ctx s compiled he
       · exact hI2.2 p w ctx s compiled he
@@ -137,12 +137,12 @@ theorem execution_facts38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
 #print axioms execution_facts38
 
 /-- REACHED FORM of `entry_sumcheck_corollary36`: antecedents are the prefix equalities and the `Ok` return of
-`build_with_material`; the final `Ok` return of the attempt is NOT assumed.  The conclusion includes that the emitted
+`build_with_material`; the final `Ok` return of the attempt is NOT assumed. The conclusion includes that the emitted
 `prove_sumcheck` returns `Ok` (no `Boundary` or `Terminal` refusal) and no fire at any reachable loop state. -/
-theorem entry_sumcheck_corollary38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecReserveContents)
+theorem entry_sumcheck_corollary38 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
-    (trailing : StdU16TrailingZerosAdopted16Nov) (asSlice : StdVecAsSliceQM31Adopted16Nov)
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+    (trailing : StdU16TrailingZerosAdopted16Nov)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (mapRowG : MapRows35S7) (cloneRow : StdRangeCloneUsize19)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
@@ -189,7 +189,7 @@ theorem entry_sumcheck_corollary38 (platform : I1.PlatformWord64) (takeRow : Std
             absQM31 rF = (roundOracleTerm(sp, built.columns, built.challenges, built.challenges.eta, dc, base, 9#u32)).eval
               (absQM31 pF[9]!)) := by
   obtain ⟨hag23, hagC, hcz, hlane, hcp, hlam, hchi, hex, hshape, hdn⟩ :=
-    execution_facts38 platform takeRow contents sortRow dedupRow trailing asSlice std mapRow optU32 andT andW anyR pairEq dg chk st pub compiled
+    execution_facts38 platform takeRow contents sortRow dedupRow trailing anyR pairEq dg chk st pub compiled
       variant hash hspend sp hsp noised_c1 noised material applied d g h1p built commitments be' hcl hap hpad hbm
   obtain ⟨cth, cmu, ceta, czc, dc, total, q0, q1, q2, q3, s1, s2, tr, out, pF, rF, tF, oF, hdc, hms, hq0, hq1, hs1, hq2, hq3, hs2, hcall⟩ := hex
   have hterm : ∀ base : Nat → QM31Exact,

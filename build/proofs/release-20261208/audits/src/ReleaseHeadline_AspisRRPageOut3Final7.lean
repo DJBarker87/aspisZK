@@ -1,0 +1,8 @@
+import AspisRRPageOut3Final7
+set_option pp.fullNames true
+#check @AspisRRPageOut3Final7.redirect_resistance_wallet7_table
+#print axioms AspisRRPageOut3Final7.redirect_resistance_wallet7_table
+#check @AspisRRPageOut3Final7.redirect_resistance_wallet7_compiled
+#print axioms AspisRRPageOut3Final7.redirect_resistance_wallet7_compiled
+#check @AspisRRPageOut3Final7.redirect_resistance_wallet7_averaged_public_aux
+#print axioms AspisRRPageOut3Final7.redirect_resistance_wallet7_averaged_public_aux

@@ -300,7 +300,9 @@ fn prove_masked_with_attempt<H:Digest32,C:AttemptCheck>(
     let mut noised_c1=compiled.semantic_c1.clone();
     let applied=apply_pool_v1_pair_forest_mask_material_v1(&mut noised_c1,material).map_err(|_|Error::Semantic)?;
     let masks=pool_v1_pair_forest_copy_active_row_masks_v1().map_err(|_|Error::Semantic)?;
-    let d: [K;1024]=reserved.derive_pool_v1_pair_forest_zero_factor_d_with_digest(hash,context).map_err(mask_error)?.try_into().map_err(|_|Error::Semantic)?;
+    let d_vec=reserved.derive_pool_v1_pair_forest_zero_factor_d_with_digest(hash,context).map_err(mask_error)?;
+    if d_vec.len()!=1024 { return Err(Error::Semantic); }
+    let d: [K;1024]=core::array::from_fn(|i|d_vec[i]);
     if applied.g.len()!=1024 || applied.h1_padding.len()!=1024 { return Err(Error::Semantic); }
     let g: [K;1024]=core::array::from_fn(|i|applied.g[i]);
     let h1_padding: [K;1024]=core::array::from_fn(|i|applied.h1_padding[i]);
@@ -514,7 +516,8 @@ fn publish_compact(l:&LogicalProof<'_>)->Result<Vec<u8>,Error> {
     out.extend_from_slice(&l.inactive.to_le_bytes());out.extend_from_slice(l.c0bytes);
     out.extend_from_slice(&l.root);out.extend_from_slice(l.c1bytes);out.extend_from_slice(l.fbytes);
     assert_eq!(out.len(),compact::OFF_OPENINGS);
-    let (cc1,cc2)=(l.c1.as_ref().unwrap(),l.c2.as_ref().unwrap());
+    let cc1 = match l.c1 { Some(c) => c, None => panic!() };
+    let cc2 = match l.c2 { Some(c) => c, None => panic!() };
     let out=append_query_openings(out,cc1,cc2,l.queries,l.folded_word,l.folded_salts);
     assert_eq!(out.len(),compact::OFF_NODES);
     let out=append_node_slots(out,cc1,cc2,l.tree,l.queries)?;

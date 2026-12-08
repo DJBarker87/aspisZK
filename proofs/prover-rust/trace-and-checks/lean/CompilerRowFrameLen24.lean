@@ -19,12 +19,11 @@ theorem slice_index_read24 {α : Type} [Inhabited α] (s : Slice α) (i : Usize)
 theorem succ_no_wrap24 (platform : I1.PlatformWord64) (i : Usize) (n : Nat) (hn : n ≤ Usize.max)
     (hi : i.val < n) : (Usize.wrapping_add i 1#usize).val = i.val + 1 := by
   rw [Usize.wrapping_add_val_eq]
-  have hsz : UScalar.size .Usize = 18446744073709551616 := by
-    simp [UScalar.size, Usize.size, Usize.numBits, platform, I1.PlatformWord64]
-  have hmx : Usize.max = 18446744073709551615 := by
-    simp [Usize.max, Usize.numBits, platform, I1.PlatformWord64]
   have h1 : (1#usize).val = 1 := by simp
-  rw [h1, hsz]
+  have hmx : Usize.max + 1 = UScalar.size .Usize := by
+    rcases platform with hbits | hbits <;>
+      simp [Usize.max, UScalar.size, Usize.size, Usize.numBits, hbits]
+  rw [h1]
   apply Nat.mod_eq_of_lt
   omega
 
@@ -97,11 +96,11 @@ theorem state_rows24 (platform : I1.PlatformWord64) :
   have hs : (1#usize <<< 10#i32 : Result Usize) = UScalar.shiftLeft_IScalar (1#usize) (10#i32) := rfl
   refine ⟨usizen9 1024, ?_, usizen9_val 1024 (by omega)⟩
   rw [hs]
-  simp [UScalar.shiftLeft_IScalar, UScalar.shiftLeft, UScalarTy.Usize_numBits_eq, platform, I1.PlatformWord64]
-  apply UScalar.eq_of_val_eq
-  rw [usizen9_val 1024 (by omega)]
-  have hp : System.Platform.numBits = 64 := platform
-  simp [UScalar.val, BitVec.toNat_shiftLeft, hp]
+  rcases platform with hbits | hbits <;> (
+    simp [UScalar.shiftLeft_IScalar, UScalar.shiftLeft, UScalarTy.Usize_numBits_eq, hbits]
+    apply UScalar.eq_of_val_eq
+    rw [usizen9_val 1024 (by omega)]
+    simp [UScalar.val, BitVec.toNat_shiftLeft, hbits])
 
 #print axioms len_check24
 #print axioms state_rows24

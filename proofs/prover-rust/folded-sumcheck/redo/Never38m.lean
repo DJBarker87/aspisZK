@@ -36,11 +36,11 @@ test passes whenever the run reaches it:
 Each conjunct is an implication whose antecedent is the evaluation chain reaching the site (stage equalities of the emitted
 code); none assumes the final `Ok` return of the attempt. -/
 theorem checks_never_fire38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31ReturnsOld)
-    (t2 : StdMemTakeArrVecM31ReturnsOld) (t3 : StdMemTakeVecQM31ReturnsOld) (tf : StdArrayTryFromVecAdopted16Nov)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
-    (trailing : StdU16TrailingZerosAdopted16Nov) (asSlice : StdVecAsSliceQM31Adopted16Nov)
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
-    (mapRowG : MapRows35S7) (cloneRow : StdRangeCloneUsize19) (optEq : StdOptionEqQM31)
+    (t2 : StdMemTakeArrVecM31ReturnsOld) (t3 : StdMemTakeVecQM31ReturnsOld)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
+    (trailing : StdU16TrailingZerosAdopted16Nov)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+    (mapRowG : MapRows35S7) (cloneRow : StdRangeCloneUsize19)
     {H C T2 T1 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2) (store : StateOnlyMaskNonceStore T1)
     (payment : Payment32) (compiled : I1.Compilation) (hcomp : CompileReturn32 payment compiled)
@@ -58,7 +58,8 @@ theorem checks_never_fire38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM3
       = ok (core.result.Result.Ok val2))
     (hd : aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets.derive_pool_v1_pair_forest_zero_factor_d_with_digest dg reserved hash ctx
       = ok (core.result.Result.Ok val3))
-    (htf : Array.Insts.CoreConvertTryFromVecVec.try_from alloc.alloc.Global 1024#usize val3 = ok (core.result.Result.Ok val4))
+    (htf : core.array.from_fn 1024#usize
+      (prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st) val3 = ok val4)
     (hg : core.array.from_fn 1024#usize
       (prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st) val1.g = ok g)
     (hh : core.array.from_fn 1024#usize
@@ -86,16 +87,16 @@ theorem checks_never_fire38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM3
       lift (alloc.vec.Vec.deref_mut hv) = ok (s4, back) →
       ∀ (s6 : Slice aspis_core.field.QM31) (r7 : core.result.Result Unit StateOnlyMaskBuildError),
       apply_pool_v1_pair_forest_h1_padding_mask_v1 s4 (Array.to_slice h1p) = ok (r7, s6) →
-      ∀ (s7 : Slice aspis_core.field.QM31), alloc.vec.Vec.as_slice alloc.alloc.Global (back s6) = ok s7 →
       ∀ (r9 : core.result.Result (Array aspis_core.field.QM31 1024#usize) core.array.TryFromSliceError),
-      core.array.TryFromSharedArraySlice.try_from 1024#usize s7 = ok r9 →
+      core.array.TryFromSharedArraySlice.try_from 1024#usize (alloc.vec.Vec.deref (back s6)) = ok r9 →
       r7 = core.result.Result.Ok () ∧
       ∃ a : Array aspis_core.field.QM31 1024#usize, r9 = core.result.Result.Ok a ∧
         ∀ (o : Option aspis_core.field.QM31) (b : Bool),
           aspis_statement.state_only_semantic.state_only_copy_helper_sum (Array.to_slice a) = ok o →
-          core.cmp.PartialEq.ne.trait_default
-            (core.option.Option.Insts.CoreCmpPartialEqOption aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31) o
-            (some aspis_core.field.QM31.ZERO) = ok b → b = false) ∧
+          (match o with
+            | none => ok false
+            | some sum => aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31.eq sum aspis_core.field.QM31.ZERO) = ok b →
+          b = true) ∧
     -- (C4) from the `Ok` return of `build_with_material`
     (∀ (sp : SemanticPublic), r0.Public.semantic pub = ok sp →
       ∀ (built : host_semantic.BuiltSemantics H) (commitments be' : prover.Backend H),
@@ -139,25 +140,25 @@ theorem checks_never_fire38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM3
   have hspend : SpendInputPair28 pub compiled := by
     subst hpub; exact spendinput32 payment compiled hcomp
   have hinvc : Inv37 compiled.semantic_c1 := inv37_of_compile38 platform payment compiled hcomp
-  obtain ⟨active, hactc, hI, hmo, hdc, hgc, hpc, hz, hps⟩ := prefix_facts_38 platform t1 t2 t3 tf dg chk st store compiled hinvc
+  obtain ⟨active, hactc, hI, hmo, hdc, hgc, hpc, hz, hps⟩ := prefix_facts_38 platform t1 t2 t3 dg chk st store compiled hinvc
     attempt hash binding ctx ns0 ns1 reserved material noised_c1 noised_c11 val1 val2 val3 val4 g h1p hres hcl happ hmask hd htf hg hh
-  refine ⟨padding_site_37 platform t1 t2 t3 (tf_contents_of_adopted38 tf) dg chk st store compiled hinvc attempt hash binding ctx ns0 ns1
+  refine ⟨padding_site_37 platform t1 t2 t3 dg chk st store compiled hinvc attempt hash binding ctx ns0 ns1
     reserved material noised_c1 noised_c11 val1 val2 val3 val4 g h1p hres hcl happ hmask hd htf hg hh, ?_, ?_, ?_⟩
   · intro c1 hfrom
     exact helper_public_site38 platform dg _ noised_c11 val1.mask_only_c1 c1 val4 g hfrom hI hmo hdc hgc
-  · intro lam chi hlam hchi hv hcall s4 back hps4 s6 r7 hap' s7 hs7 r9 hr9
-    exact helper_sites_38 platform std contents mapRow optEq asSlice dg _ pub compiled hspend lam chi hlam hchi hv hcall h1p active
-      hactc hpc hz hps s4 back hps4 s6 r7 hap' s7 hs7 r9 hr9
+  · intro lam chi hlam hchi hv hcall s4 back hps4 s6 r7 hap' r9 hr9
+    exact helper_sites_38 platform contents dg _ pub compiled hspend lam chi hlam hchi hv hcall h1p active
+      hactc hpc hz hps s4 back hps4 s6 r7 hap' r9 hr9
   · intro sp hsp built commitments be' hbm
     have hpad : ∀ r, r < 1024 → CanonQM31 h1p.val[r]! := by
       intro r hr; simpa [Array.to_slice] using hpc r hr
     obtain ⟨hag23, hagC, hcz, hlane, hcp, hlam, hchi, hex, hshape, hdn⟩ :=
-      execution_facts38 platform t3 contents sortRow dedupRow trailing asSlice std mapRow optU32 andT andW anyR pairEq dg chk st pub compiled
+      execution_facts38 platform t3 contents sortRow dedupRow trailing anyR pairEq dg chk st pub compiled
         variant hash hspend sp hsp noised_c1 noised_c11 material val1 val4 g h1p built commitments be' hcl happ hpad hbm
     refine ⟨?_, ?_⟩
     · intro v1 hv1 o b ho hb
-      exact prover_helper_sum_site38 optEq platform built.columns hshape hlane v1 hv1 o ho b hb
-    · exact entry_sumcheck_corollary38 platform t3 contents sortRow dedupRow trailing asSlice std mapRow optU32 andT andW anyR pairEq mapRowG cloneRow
+      exact prover_helper_sum_site38 platform built.columns hshape hlane v1 hv1 o ho b hb
+    · exact entry_sumcheck_corollary38 platform t3 contents sortRow dedupRow trailing anyR pairEq mapRowG cloneRow
         dg chk st pub compiled variant hash hspend sp hsp noised_c1 noised_c11 material val1 val4 g h1p built commitments be'
         hcl happ hpad hbm
 

@@ -17,10 +17,10 @@ set_option maxHeartbeats 1000000
 the oracle's own columns and challenges `built` give: the eta-free terminal cube sum of `prove_sumcheck_from_claim`
 (`hterm`, any coordinate base) is zero, provided the execution's mask padding is canonical (the one retained
 antecedent, named `hcp`, about the padding vector `h1p` that the same execution returns). -/
-theorem terminal_cube_sum_zero31 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem terminal_cube_sum_zero31 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
-    (trailing : StdU16TrailingZerosAdopted16Nov) (asSlice : StdVecAsSliceQM31Adopted16Nov)
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+    (trailing : StdU16TrailingZerosAdopted16Nov)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
@@ -37,7 +37,7 @@ theorem terminal_cube_sum_zero31 (platform : I1.PlatformWord64) (contents : StdV
           (suffixBase base 0#u32 (U32.wrapping_sub 9#u32 0#u32) (I2.usizen9 a) (U32.wrapping_sub 9#u32 0#u32).val)
           (0#u32).val)).eval 1 = 0) := by
   obtain ⟨built, h1p, hag23, hagC, hcz, hlane⟩ :=
-    execution_facts31 platform contents sortRow dedupRow trailing asSlice std mapRow optU32 andT andW anyR pairEq dg chk st pub compiled
+    execution_facts31 platform contents sortRow dedupRow trailing anyR pairEq dg chk st pub compiled
       variant hash hran hspend sp hsp
   refine ⟨built, h1p, hag23, hagC, fun hcp => ?_⟩
   exact terminal_cube_sum_zero_of_rows31 platform sp built.challenges built.columns base (hlane hcp)

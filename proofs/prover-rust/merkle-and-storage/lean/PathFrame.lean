@@ -8,10 +8,7 @@ set_option backward.isDefEq.respectTransparency false
 theorem wrap_add_small (platform : I1.PlatformWord64) (a b : Usize)
     (h : a.val + b.val < 65536) :
     (Usize.wrapping_add a b).val = a.val + b.val := by
-  rw [Usize.wrapping_add_val_eq]
-  apply Nat.mod_eq_of_lt
-  simp [Usize.size, Usize.numBits, platform, I1.PlatformWord64] at *
-  omega
+  exact PlatformWord.usize_wrapping_add_val a b (by omega)
 
 /-- The innermost path writer cannot change cells outside its two-row region.
 This is a supporting closure; it is not the 72-link PathClosure. -/

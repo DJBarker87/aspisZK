@@ -30,13 +30,9 @@ theorem native_append_bit (word64 : PlatformWord64) (s : Usize) (bit : Bool)
     ((Usize.wrapping_shl s 1#u32) ||| core.convert.num.FromUsizeBool.from bit).val =
       2*s.val+(if bit then 1 else 0) := by
   have hshift : (Usize.wrapping_shl s 1#u32).val = 2*s.val := by
-    unfold Usize.wrapping_shl
-    rw [PVSourcePort.wrapping_shl_nat]
-    have hbits : UScalarTy.Usize.numBits = 64 := by simp [UScalarTy.numBits,word64]
-    have h1 : (1#u32).val = 1 := rfl
-    rw [hbits,h1]
-    change (s.val*2)%2^64 = 2*s.val
-    rw [Nat.mod_eq_of_lt (by omega)]
+    rw [PlatformWord.usize_wrapping_shl_val s 1#u32 (by decide)
+      (by change s.val * 2 ^ 1 < 2 ^ 32; omega)]
+    change s.val * 2 ^ 1 = 2 * s.val
     omega
   have hor : ∀ a b : Usize, (a ||| b).val = a.val ||| b.val :=
     fun a b => BitVec.toNat_or _ _

@@ -22,7 +22,7 @@ set_option maxHeartbeats 1000000
 
 /-- ONE ENTRY.  Every per-execution fact about the oracle's columns that the three branches of the composition and the
 helper lane consume, from the single successful return of `prove_masked_with_attempt` and the caller binding. -/
-theorem entry_facts31 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQM31Adopted16Nov)
+theorem entry_facts31 (platform : I1.PlatformWord64)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation)
@@ -53,7 +53,7 @@ theorem entry_facts31 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQM3
       host_semantic.semantic_columns c1 h1 g d = ok built.columns := by
   obtain ⟨noised_c1, noised, material, applied, c1, d, g, h1p, pv, built, hv, s4, s6, h1, hcl, hap, hfrom, hlen, hlam,
     hchi, hpv, hhelp, hs4, hap2, hh1, hsem⟩ :=
-    entry_wire27 platform asSlice dg chk st pub compiled variant hash context binding attempt nonce_store check ns ck
+    entry_wire27 platform dg chk st pub compiled variant hash context binding attempt nonce_store check ns ck
       pa hrun
   have hst := callerbound_storage27 pub compiled hbind
   have hframe := mask_frame_copy27 platform compiled noised_c1 noised material applied hcl hap

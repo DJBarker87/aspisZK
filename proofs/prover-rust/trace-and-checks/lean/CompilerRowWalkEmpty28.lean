@@ -25,7 +25,7 @@ theorem tweak_const28 : aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWE
 /-- The empty-side walk cell at one level: with the append bit clear, the sibling is the `empty` word and the ordered
 pair puts it on the right.  The compile's cells at row 16(34+m), lanes 8..15, are that right child with the node tweak
 added to the last lane.  `hE` is the table identification (the source-refinement item of the empty roots). -/
-theorem walk_empty_cell28 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
+theorem walk_empty_cell28 (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1) (hpt : parts w p = ok pt)
     (snapshot : pair_tree_profile.PoolV1PairLiveSnapshotV1)
     (hN : p.next_pair_index = snapshot.next_pair_index)
@@ -33,7 +33,7 @@ theorem walk_empty_cell28 (std : StdRangeInclusiveContains) (platform : I1.Platf
     (hclr : U64.wrapping_shr snapshot.next_pair_index (I3.digestShiftWord m) &&& 1#u64 = 0#u64) :
     I3.BankDigest27 c ((34 + m) * 16) 8 (I3.publicEmptyTable[m]!) true := by
   obtain ⟨cur, sib, bit, left, right, hcur, hsib, hbit, hord, _, hr, t, ht, h15⟩ :=
-    append_node_read28 std platform c w p pt hs hpt m hm
+    append_node_read28 platform c w p pt hs hpt m hm
   have lv : (I3.digestShiftWord m).val = m := I3.digest_shift_word m (by omega)
   have hb : app_bit_r p (I3.digestShiftWord m) = ok false := by
     unfold app_bit_r

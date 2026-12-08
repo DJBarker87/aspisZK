@@ -16,9 +16,7 @@ attribute [local irreducible] encodeColumns42 actualTerminalPolynomial
 /-- Generic compiler-backed all-mask terminal boundary, before any reached
 attempt. Challenges and masks remain variables; no fixture bank is used. -/
 theorem boundary_compiled {E : Type} [Field E]
-    (std : I2.StdRangeInclusiveContains) (contents : I2.StdVecReserveContents)
-    (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (contents : I2.StdVecTryReserveExactContents)
     (trailing : StdU16TrailingZerosAdopted16Nov) (platform : I1.PlatformWord64)
     (base : Subfield QM31Exact) (pivot : Fin 10 → Bool)
     (pub : PTOP.SpecAttempt.Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
@@ -48,7 +46,7 @@ theorem boundary_compiled {E : Type} [Field E]
   have genuine := genuine_columns49 platform pivot pub shape.toSelectedShape.toPublicShape pre
     compiled.public_statement.live_snapshot.next_pair_index (modelVariantOf48 payment) sp
     pars.1 pars.2 c cn hc
-  have sums := model_helper_sums49_literal std contents mapRow platform base pivot pub
+  have sums := model_helper_sums49_literal contents platform base pivot pub
     shape.toSelectedShape.toPublicShape payment compiled hcompile sp public_eq c cn hc
   have genuine' : GenuineColumns44 sp c (encodeColumns42 T) := by
     simpa only [T, c, indexOf47, emittedChallenge42, abs_emittedRep42] using genuine
@@ -57,7 +55,7 @@ theorem boundary_compiled {E : Type} [Field E]
   have agree := model_trace_agreements44 base pivot pub shape.toSelectedShape.toPublicShape
     platform payment compiled hcompile (indexOf47 compiled) (modelVariantOf48 payment)
     pub.challenge.lambda pub.challenge.chi
-  exact model_all_masks49 std mapRow optU32 andT andW trailing platform pivot pub base shape hpivot shift
+  exact model_all_masks49 trailing platform pivot pub base shape hpivot shift
     (PTOP.ConcreteSources.aSource base 10) T payment compiled hcompile sp public_eq agree.1 agree.2
     (model_trace_partial44 base pivot pub shape.toSelectedShape.toPublicShape platform
       payment compiled hcompile (indexOf47 compiled) (modelVariantOf48 payment) pub.challenge.lambda pub.challenge.chi)

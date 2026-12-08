@@ -55,7 +55,7 @@ theorem reduce_mod (n : U32) (hn : n.val < 2 * P) :
       Nat.mod_eq_of_lt hs]
     exact ⟨True.intro, hs⟩
 
-theorem add_canonical (PlatformWord64 : System.Platform.numBits = 64)
+theorem add_canonical (PlatformWord64 : PlatformWord)
     (a b : F) (ha : Canonical a) (hb : Canonical b) :
     ∃ z, aspis_core.field.M31.add a b = ok z ∧
       z.val = (a.val + b.val) % P ∧ Canonical z := by
@@ -71,7 +71,7 @@ theorem add_canonical (PlatformWord64 : System.Platform.numBits = 64)
     split <;> rfl
   · simpa only [hs] using hv
 
-theorem sub_canonical (PlatformWord64 : System.Platform.numBits = 64)
+theorem sub_canonical (PlatformWord64 : PlatformWord)
     (a b : F) (ha : Canonical a) (hb : Canonical b) :
     ∃ z, aspis_core.field.M31.sub a b = ok z ∧
       z.val = (a.val + P - b.val) % P ∧ Canonical z := by

@@ -36,22 +36,22 @@ theorem zfirst26 (c : I1.Compilation) (tr : Bool) (hb : I2.SchedBank26 c tr) (n 
   · rw [hc k h2, pr k h2]
     simp [show k ≠ 8 by omega, show k ≠ 9 by omega]
 
-theorem znode_pre26 (std : I2.StdRangeInclusiveContains) (c : I1.Compilation) (hnz : I2.NodeZeroRows25 c) (n : Nat)
+theorem znode_pre26 (c : I1.Compilation) (hnz : I2.NodeZeroRows25 c) (n : Nat)
     (hn : (4 ≤ n ∧ n ≤ 24) ∨ (33 ≤ n ∧ n ≤ 56)) (Zv : Nat → QM31Exact)
     (hc : ∀ k, k < 16 → Zv k = ((I2.bankWord9 c k (16 * n)).val : QM31Exact)) :
     ∀ k, k < 8 → Zv k = 0 := by
   intro k hk
   have hv := I2.usizen9_val n (by omega)
-  have z := hnz n (by omega) (I2.node_kind_true_draft std (I2.usizen9 n) (by rw [hv]; exact hn))
+  have z := hnz n (by omega) (I2.node_kind_true_draft (I2.usizen9 n) (by rw [hv]; exact hn))
   rw [hc k (by omega), z.1 k hk]; simp
 
-theorem znode_abs26 (std : I2.StdRangeInclusiveContains) (c : I1.Compilation) (hnz : I2.NodeZeroRows25 c) (n : Nat)
+theorem znode_abs26 (c : I1.Compilation) (hnz : I2.NodeZeroRows25 c) (n : Nat)
     (hn : (4 ≤ n ∧ n ≤ 24) ∨ (33 ≤ n ∧ n ≤ 56)) (Zv : Nat → QM31Exact)
     (hc : ∀ k, k < 16 → Zv k = ((I2.bankWord9 c k (16 * n + 12)).val : QM31Exact)) :
     ∀ k, 8 ≤ k → k < 16 → Zv k = 0 := by
   intro k h1 h2
   have hv := I2.usizen9_val n (by omega)
-  have z := hnz n (by omega) (I2.node_kind_true_draft std (I2.usizen9 n) (by rw [hv]; exact hn))
+  have z := hnz n (by omega) (I2.node_kind_true_draft (I2.usizen9 n) (by rw [hv]; exact hn))
   rw [hc k h2, z.2 k h1 h2]; simp
 
 theorem zzero_pre26 (c : I1.Compilation) (hb : I2.SchedBank26 c false) (n : Nat) (hn : 27 ≤ n ∧ n ≤ 29)

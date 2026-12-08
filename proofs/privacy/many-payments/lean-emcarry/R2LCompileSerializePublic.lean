@@ -102,9 +102,7 @@ theorem public_bytes_success (platform : I1.PlatformWord64) (pub : r0.Public)
     ∃ result, r0.Public.public_bytes pub = ok (.Ok result) := by
   rw [public_bytes_spec]
   apply public_run_success _ canonical
-  have hmax : Usize.max = 18446744073709551615 := by
-    simp [Usize.max,Usize.numBits,platform,I1.PlatformWord64]
-  rw [hmax]
+  have hmax := PlatformWord.usize_max_ge
   omega
 
 #print axioms public_tail_success

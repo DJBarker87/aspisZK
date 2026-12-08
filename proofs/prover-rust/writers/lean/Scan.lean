@@ -1,8 +1,9 @@
 import ProverAspis.Funs
+import PlatformWord
 namespace I1
 open Aeneas Aeneas.Std Result ProverAspis Aeneas.Std.WP
 open aspis_statement.pool_v1.pair_forest_trace
-abbrev PlatformWord64 : Prop := System.Platform.numBits = 64
+abbrev PlatformWord64 : Prop := PlatformWord
 abbrev M31 := aspis_core.field.M31
 def CanonM (x : M31) : Prop := x.val < 2147483647
 def CanonDigest (d : Array M31 8#usize) : Prop := ∀ x ∈ d.val, CanonM x
@@ -13,12 +14,9 @@ set_option allowUnsafeReducibility true in
 attribute [local reducible] UScalar.cMax
 set_option maxRecDepth 2048
 
-theorem succ_val (platform : PlatformWord64) (i : Usize) (hi : i.val < 65536) :
-    (Usize.wrapping_add i 1#usize).val = i.val + 1 := by
-  rw [Usize.wrapping_add_val_eq]
-  apply Nat.mod_eq_of_lt
-  simp [Usize.size, Usize.numBits, platform, PlatformWord64] at *
-  omega
+theorem succ_val (_platform : PlatformWord64) (i : Usize) (hi : i.val < 65536) :
+    (Usize.wrapping_add i 1#usize).val = i.val + 1 :=
+  PlatformWord.usize_wrapping_add_one i (by omega)
 
 theorem digest_scan (platform : PlatformWord64) (d : Array M31 8#usize)
     (b : Bool) (i : Usize) (hi : i.val ≤ 8)

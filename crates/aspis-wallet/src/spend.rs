@@ -420,8 +420,8 @@ pub(crate) mod entry_failure_tests {
             pool_program: [3; 32],
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
         };
-        let viewing = crate::envelope::ViewingSecretKeyV1::from_bytes([13; 32]).unwrap().public_key().unwrap();
-        let delivery = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), viewing_key: &viewing })?;
+        let change_key = crate::ChangeNoteKey::from_bytes([13; 32]);
+        let delivery = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), change_key: &change_key })?;
         let request = delivery.bind(request);
         PreparedSpend::withdrawal(request, delivery, &witness, context, live, calls)
     }
@@ -548,8 +548,8 @@ pub(crate) mod entry_failure_tests {
             pool_program: [3; 32],
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
         };
-        let viewing = crate::envelope::ViewingSecretKeyV1::from_bytes([13; 32]).unwrap().public_key().unwrap();
-        let delivery = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), viewing_key: &viewing }).unwrap();
+        let change_key = crate::ChangeNoteKey::from_bytes([13; 32]);
+        let delivery = crate::delivery::SealedDelivery::seal(&request, live.next_pair_index, None, crate::delivery::Delivery { opening: change_note.opening(), change_key: &change_key }).unwrap();
         let request = delivery.bind(request);
         let mut prepared = PreparedSpend::withdrawal(request, delivery, &witness, context, live, 1).unwrap();
         let root = std::env::temp_dir()
@@ -612,6 +612,254 @@ pub(crate) mod entry_failure_tests {
         let _ = encode_digest_canonical(&nf);
         // Keep keys, ledger reservations and crash interpretation intact.
     }
+
+    #[test]
+    fn browser_prover_deterministic_equivalence() {
+        std::thread::Builder::new()
+            .stack_size(64 * 1024 * 1024)
+            .spawn(browser_prover_deterministic_equivalence_inner)
+            .unwrap()
+            .join()
+            .unwrap();
+    }
+
+    fn browser_prover_deterministic_equivalence_inner() {
+        use aspis_prover::state_only_entropy::{EntropySource, StateOnlyAttemptSecrets};
+        use aspis_prover::state_only_hiding::StateOnlyMaskNonceStore;
+        use aspis_r1_cost_probe::{
+            prover,
+            transport::Variant,
+            verifier::{candidate::one_tx, Error as VerifierError},
+            RealR1_client::{prove_for_publication, Publication, PublicationError},
+        };
+        use std::cell::RefCell;
+        use std::sync::atomic::{AtomicU32, Ordering};
+
+        #[derive(Clone)]
+        struct DetEntropy {
+            seed: u64,
+            counter: u64,
+        }
+        impl EntropySource for DetEntropy {
+            fn fill(&mut self, dest: &mut [u8]) -> Result<(), getrandom::Error> {
+                for chunk in dest.chunks_mut(8) {
+                    self.counter = self.counter.wrapping_add(1);
+                    let mut x = self.seed ^ self.counter.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+                    x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+                    x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+                    x ^= x >> 31;
+                    let bytes = x.to_le_bytes();
+                    chunk.copy_from_slice(&bytes[..chunk.len()]);
+                }
+                Ok(())
+            }
+        }
+
+        #[derive(Default, PartialEq, Eq, Debug)]
+        struct MemStore(Vec<([u8; 32], [u8; 32])>);
+        impl StateOnlyMaskNonceStore for MemStore {
+            fn reserve(&mut self, statement: [u8; 32], nonce: [u8; 32]) -> bool {
+                let entry = (statement, nonce);
+                if self.0.contains(&entry) {
+                    false
+                } else {
+                    self.0.push(entry);
+                    true
+                }
+            }
+        }
+
+        thread_local! {
+            static OLD_EVENTS: RefCell<Vec<(u32, u32)>> = const { RefCell::new(Vec::new()) };
+        }
+        static OLD_HASH_CALLS: AtomicU32 = AtomicU32::new(0);
+
+        #[derive(Clone, Copy)]
+        struct OldSink;
+        impl OldSink {
+            fn notify(&self, kind: u32, value: u32) {
+                OLD_EVENTS.with(|e| e.borrow_mut().push((kind, value)));
+            }
+        }
+
+        #[derive(Clone, Copy)]
+        struct OldDigest {
+            notify: OldSink,
+        }
+        impl aspis_core::Digest32 for OldDigest {
+            fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+                let n = OLD_HASH_CALLS
+                    .fetch_add(1, Ordering::Relaxed)
+                    .wrapping_add(1);
+                if n == 1 || n % 2048 == 0 {
+                    self.notify.notify(1, n);
+                    aspis_prover::host_hashv(parts)
+                } else {
+                    aspis_prover::host_hashv(parts)
+                }
+            }
+        }
+        struct OldSecrets<E: EntropySource> {
+            keys: [[u8; 32]; 8],
+            entered: usize,
+            entropy: E,
+            notify: OldSink,
+        }
+        impl<E: EntropySource> prover::AttemptSecretsProvider for OldSecrets<E> {
+            fn attempt_secrets(&mut self, k: usize) -> Result<StateOnlyAttemptSecrets, VerifierError> {
+                assert_eq!(k, self.entered, "selected adapter callback order changed");
+                OLD_HASH_CALLS.store(0, Ordering::Relaxed);
+                self.notify.notify(0, k as u32);
+                let nonce = self.keys[k];
+                self.entered += 1;
+                match StateOnlyAttemptSecrets::generate_for_mask_nonce_with_entropy(nonce, &mut self.entropy) {
+                    Ok(value) => Ok(value),
+                    Err(_) => Err(VerifierError::Entropy),
+                }
+            }
+        }
+        fn old_prove_280434a<E: EntropySource>(
+            payment: &PoolV1PairForestTerminalPaymentV1,
+            compiled: &PoolV1PairForestMergedC1CompilationV1,
+            store: &mut impl StateOnlyMaskNonceStore,
+            entropy: E,
+            keys: [[u8; 32]; 8],
+            notify: OldSink,
+        ) -> Result<Publication, PublicationError> {
+            let public = match payment {
+                PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => {
+                    pair_forest_semantic_terminal::r0::Public::Transfer(p, &compiled.public_statement)
+                }
+                PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => {
+                    pair_forest_semantic_terminal::r0::Public::Withdrawal(p, &compiled.public_statement)
+                }
+            };
+            let mut provider = OldSecrets { keys, entered: 0, entropy, notify };
+            #[cfg(not(feature = "release-quick"))]
+            let mut check = prover::CoreCheck;
+            #[cfg(feature = "release-quick")]
+            let mut check = prover::NonDegenerateCheck;
+            let result = prover::prove_masked_retrying_from_timed_with_digest(
+                public, compiled, Variant::S2, OldDigest { notify }, store, &mut provider, &mut check,
+            );
+            notify.notify(2, OLD_HASH_CALLS.load(Ordering::Relaxed));
+            let entered = provider.entered;
+            let result = match result {
+                Ok(result) => result,
+                Err(error) => return Err(PublicationError::Prover(error)),
+            };
+            if result.attempts == 0 || result.attempts > 8 || result.attempts != entered {
+                return Err(PublicationError::InvalidSuccessfulCount);
+            }
+            let selected_account_index = result.attempts - 1;
+            let body = match one_tx::pack(public, &result.proof, prover::HostSha256) {
+                Ok(body) => body,
+                Err(error) => return Err(PublicationError::Prover(error)),
+            };
+            match one_tx::verify_unobserved(public, &body, prover::HostSha256) {
+                Ok(()) => {}
+                Err(error) => return Err(PublicationError::Prover(error)),
+            }
+            if body.len() != one_tx::format::PROOF_BYTES {
+                return Err(PublicationError::PackedLength);
+            }
+            let prefix = match encode_pool_v1_pair_verified_afterstate_v1(
+                &compiled.public_statement.candidate_afterstate,
+            ) {
+                Ok(prefix) => prefix,
+                Err(error) => return Err(PublicationError::Afterstate(error)),
+            };
+            let mut proof = prefix.to_vec();
+            proof.extend_from_slice(&body);
+            Ok(Publication { proof, selected_account_index, attempts: result.attempts, audit: result.audit })
+        }
+
+        #[derive(Clone, Copy)]
+        struct WrappedSha256;
+        impl aspis_core::Digest32 for WrappedSha256 {
+            fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+                aspis_prover::host_hashv(parts)
+            }
+        }
+
+        let payments = [
+            (redemption(1, 1, 0).unwrap(), 0x1111_2222_3333_4444u64, 1u8),
+            (redemption(1000, 700, 300).unwrap(), 0x5555_6666_7777_8888u64, 2u8),
+        ];
+        for (idx, (prepared, seed, key_tag)) in payments.iter().enumerate() {
+            let keys: [[u8; 32]; 8] = core::array::from_fn(|i| [key_tag.wrapping_mul(16).wrapping_add(i as u8); 32]);
+            OLD_EVENTS.with(|e| e.borrow_mut().clear());
+
+            let mut old_store = MemStore::default();
+            let old_pub = old_prove_280434a(
+                &prepared.request.public,
+                &prepared.compiled,
+                &mut old_store,
+                DetEntropy { seed: *seed, counter: 0 },
+                keys,
+                OldSink,
+            )
+            .expect("old wrapper proof (280434a9ef7)");
+
+            let mut new_store = MemStore::default();
+            let new_pub = browser_prover::prove_payment_for_publication_with_digest(
+                &prepared.request.public,
+                &prepared.compiled,
+                &mut new_store,
+                DetEntropy { seed: *seed, counter: 0 },
+                prover::HostSha256,
+                keys,
+            )
+            .expect("new wrapper proof (HostSha256)");
+
+            let mut custom_store = MemStore::default();
+            let custom_pub = browser_prover::prove_payment_for_publication_with_digest(
+                &prepared.request.public,
+                &prepared.compiled,
+                &mut custom_store,
+                DetEntropy { seed: *seed, counter: 0 },
+                WrappedSha256,
+                keys,
+            )
+            .expect("new wrapper proof (WrappedSha256)");
+
+            let mut ref_store = MemStore::default();
+            let public = match &prepared.request.public {
+                PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => {
+                    pair_forest_semantic_terminal::r0::Public::Transfer(p, &prepared.compiled.public_statement)
+                }
+                PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => {
+                    pair_forest_semantic_terminal::r0::Public::Withdrawal(p, &prepared.compiled.public_statement)
+                }
+            };
+            let (ref_res, _, _) = prove_for_publication(
+                public,
+                &prepared.compiled,
+                &mut ref_store,
+                DetEntropy { seed: *seed, counter: 0 },
+                keys,
+            );
+            let ref_pub = ref_res.expect("client prove_for_publication");
+
+            assert_eq!(old_pub.proof, new_pub.proof, "payment {idx}: proof bytes differ (280434a9ef7 vs new)");
+            assert_eq!(old_pub.selected_account_index, new_pub.selected_account_index);
+            assert_eq!(old_pub.attempts, new_pub.attempts);
+            assert_eq!(old_pub.audit, new_pub.audit);
+            assert_eq!(old_store, new_store);
+
+            assert_eq!(new_pub.proof, custom_pub.proof, "payment {idx}: proof bytes differ (HostSha256 vs WrappedSha256)");
+            assert_eq!(new_pub.selected_account_index, custom_pub.selected_account_index);
+            assert_eq!(new_pub.attempts, custom_pub.attempts);
+            assert_eq!(new_pub.audit, custom_pub.audit);
+            assert_eq!(new_store, custom_store);
+
+            assert_eq!(new_pub.proof, ref_pub.proof, "payment {idx}: proof bytes differ (new vs client)");
+            assert_eq!(new_pub.selected_account_index, ref_pub.selected_account_index);
+            assert_eq!(new_pub.attempts, ref_pub.attempts);
+            assert_eq!(new_pub.audit, ref_pub.audit);
+            assert_eq!(new_store, ref_store);
+        }
+    }
 }
 
 // The compiled witness is private session state; public outputs need no wiping.
@@ -628,3 +876,162 @@ impl zeroize::Zeroize for PreparedSpend {
 }
 impl Drop for PreparedSpend { fn drop(&mut self) { zeroize::Zeroize::zeroize(self); } }
 impl zeroize::ZeroizeOnDrop for PreparedSpend {}
+
+// Browser seam (wasm32 only): runs the pinned prover directly with a caller-supplied nonce store
+// and hash provider, keeping `crates/aspis-r1-cost-probe` byte-identical to the pin.
+#[cfg(any(target_arch = "wasm32", test))]
+mod browser_prover {
+    use aspis_core::Digest32;
+    #[cfg(target_arch = "wasm32")]
+    use aspis_prover::state_only_entropy::OsEntropy;
+    use aspis_prover::state_only_entropy::{EntropySource, StateOnlyAttemptSecrets};
+    use aspis_prover::state_only_hiding::StateOnlyMaskNonceStore;
+    use aspis_r1_cost_probe::{
+        prover,
+        transport::Variant,
+        verifier::{candidate::one_tx, Error as VerifierError},
+        RealR1_client::{Publication, PublicationError},
+    };
+    use aspis_statement::pool_v1::{
+        encode_pool_v1_pair_verified_afterstate_v1,
+        pair_forest_semantic_terminal::r0::Public,
+        pair_forest_trace::PoolV1PairForestMergedC1CompilationV1,
+        PoolV1PairForestTerminalPaymentV1,
+    };
+
+    struct BrowserSecrets<E: EntropySource> {
+        keys: [[u8; 32]; 8],
+        entered: usize,
+        entropy: E,
+    }
+    impl<E: EntropySource> prover::AttemptSecretsProvider for BrowserSecrets<E> {
+        fn attempt_secrets(&mut self, k: usize) -> Result<StateOnlyAttemptSecrets, VerifierError> {
+            assert_eq!(k, self.entered, "selected adapter callback order changed");
+            let nonce = self.keys[k];
+            self.entered += 1;
+            match StateOnlyAttemptSecrets::generate_for_mask_nonce_with_entropy(nonce, &mut self.entropy) {
+                Ok(value) => Ok(value),
+                Err(_) => Err(VerifierError::Entropy),
+            }
+        }
+    }
+
+    fn public_of<'a>(
+        payment: &'a PoolV1PairForestTerminalPaymentV1,
+        compiled: &'a PoolV1PairForestMergedC1CompilationV1,
+    ) -> Public<'a> {
+        match payment {
+            PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => Public::Transfer(p, &compiled.public_statement),
+            PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => Public::Withdrawal(p, &compiled.public_statement),
+        }
+    }
+
+    pub(crate) fn prove_payment_for_publication_with_digest<
+        E: EntropySource,
+        D: Digest32,
+        S: StateOnlyMaskNonceStore,
+    >(
+        payment: &PoolV1PairForestTerminalPaymentV1,
+        compiled: &PoolV1PairForestMergedC1CompilationV1,
+        store: &mut S,
+        entropy: E,
+        digest: D,
+        keys: [[u8; 32]; 8],
+    ) -> Result<Publication, PublicationError> {
+        let public = public_of(payment, compiled);
+        let mut provider = BrowserSecrets { keys, entered: 0, entropy };
+        #[cfg(not(feature = "release-quick"))]
+        let mut check = prover::CoreCheck;
+        #[cfg(feature = "release-quick")]
+        let mut check = prover::NonDegenerateCheck;
+        let result = prover::prove_masked_retrying_from_timed_with_digest(
+            public, compiled, Variant::S2, digest, store, &mut provider, &mut check,
+        );
+        let entered = provider.entered;
+        let result = match result {
+            Ok(result) => result,
+            Err(error) => return Err(PublicationError::Prover(error)),
+        };
+        if result.attempts == 0 || result.attempts > 8 || result.attempts != entered {
+            return Err(PublicationError::InvalidSuccessfulCount);
+        }
+        let selected_account_index = result.attempts - 1;
+        let body = match one_tx::pack(public, &result.proof, digest) {
+            Ok(body) => body,
+            Err(error) => return Err(PublicationError::Prover(error)),
+        };
+        match one_tx::verify_unobserved(public, &body, digest) {
+            Ok(()) => {}
+            Err(error) => return Err(PublicationError::Prover(error)),
+        }
+        if body.len() != one_tx::format::PROOF_BYTES {
+            return Err(PublicationError::PackedLength);
+        }
+        let prefix = match encode_pool_v1_pair_verified_afterstate_v1(
+            &compiled.public_statement.candidate_afterstate,
+        ) {
+            Ok(prefix) => prefix,
+            Err(error) => return Err(PublicationError::Afterstate(error)),
+        };
+        let mut proof = prefix.to_vec();
+        proof.extend_from_slice(&body);
+        Ok(Publication { proof, selected_account_index, attempts: result.attempts, audit: result.audit })
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn prove_payment_for_publication<S: StateOnlyMaskNonceStore>(
+        payment: &PoolV1PairForestTerminalPaymentV1,
+        compiled: &PoolV1PairForestMergedC1CompilationV1,
+        store: &mut S,
+        keys: [[u8; 32]; 8],
+    ) -> Result<Publication, PublicationError> {
+        prove_payment_for_publication_with_digest(
+            payment,
+            compiled,
+            store,
+            OsEntropy {},
+            prover::HostSha256,
+            keys,
+        )
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl PreparedSpend {
+    pub fn prove_browser(
+        &mut self,
+        store: &mut impl aspis_prover::state_only_hiding::StateOnlyMaskNonceStore,
+        upload_program: solana_program::pubkey::Pubkey,
+        retain: &mut impl RetainBase,
+    ) -> Result<ProofArtifact, Error> {
+        let delivery = self.delivery.take().ok_or(Error::DeliveryConsumed)?;
+        charge_call(&mut self.remaining_calls)?;
+        self.calls += 1;
+        let call = CallKeys::fresh(upload_program, retain)?;
+        let keys = call.keys;
+        let result = browser_prover::prove_payment_for_publication(
+            &self.request.public,
+            &self.compiled,
+            store,
+            keys,
+        );
+        let result = result.map_err(|_| Error::Failed)?;
+        project_publication(
+            self.request,
+            delivery,
+            self.compiled.public_statement.live_snapshot.next_pair_index,
+            keys,
+            result,
+            call,
+        )
+    }
+
+    pub fn prove_browser_progress(
+        &mut self,
+        store: &mut impl aspis_prover::state_only_hiding::StateOnlyMaskNonceStore,
+        upload_program: solana_program::pubkey::Pubkey,
+        retain: &mut impl RetainBase,
+    ) -> Result<ProofArtifact, Error> {
+        self.prove_browser(store, upload_program, retain)
+    }
+}

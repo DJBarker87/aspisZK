@@ -11,9 +11,10 @@ theorem carry_prefix10 (platform : I1.PlatformWord64) :
   unfold carryVec10 carryRows10
   simp only [carryPairs10, Array.make, Array.from_val]
   unfold build_pool_v1_pair_copy_row_schedule_v1_loop0
-  repeat' (rw [loop]; simp [build_pool_v1_pair_copy_row_schedule_v1_loop0.body, link, lift,
-    alloc.vec.Vec.with_capacity, alloc.vec.Vec.push, Array.index_usize, Slice.index_usize,
-    Slice.len, U32.max, Usize.max, Usize.size, Usize.numBits, platform,
-    carryRow10, U32.numBits])
+  rcases platform with hbits | hbits <;>
+    repeat' (rw [loop]; simp [build_pool_v1_pair_copy_row_schedule_v1_loop0.body, link, lift,
+      alloc.vec.Vec.with_capacity, alloc.vec.Vec.push, Array.index_usize, Slice.index_usize,
+      Slice.len, U32.max, Usize.max, Usize.size, Usize.numBits, hbits,
+      carryRow10, U32.numBits])
 #print axioms carry_prefix10
 end I2

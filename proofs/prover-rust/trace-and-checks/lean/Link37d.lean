@@ -34,13 +34,13 @@ theorem shl16_one37 (s : U32) : (U16.wrapping_shl 1#u16 s).val = 2 ^ (s.val % 16
       _ = 65536 := by norm_num
   simp [Nat.mod_eq_of_lt h]
 
-theorem shr4_val37 (platform : I1.PlatformWord64) (r : Usize) : (Usize.wrapping_shr r 4#u32).val = r.val / 16 := by
-  have hp : System.Platform.numBits = 64 := platform
+theorem shr4_val37 (_platform : I1.PlatformWord64) (r : Usize) : (Usize.wrapping_shr r 4#u32).val = r.val / 16 := by
   unfold Usize.wrapping_shr UScalar.wrapping_shr
   show (r.bv >>> ((4#u32).val % UScalarTy.Usize.numBits)).toNat = r.val / 16
   have h4 : (4#u32).val = 4 := rfl
   have hlt : (4#u32).val % UScalarTy.Usize.numBits = 4 := by
-    rw [h4, UScalarTy.Usize_numBits_eq, hp]
+    rw [h4]
+    exact Nat.mod_eq_of_lt (by have := PlatformWord.usize_numBits_ge_32; omega)
   rw [hlt, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   rfl
 

@@ -29,7 +29,7 @@ theorem aux_occupancy_words12 (platform : I1.PlatformWord64) (c : I1.Compilation
     rw [show (1018-1008)*16+(2+k)=162+k by omega]
     exact reads.2.2 k hk
 
-theorem node_right_cancel12 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem node_right_cancel12 (platform : I1.PlatformWord64)
     (c : I1.Compilation) (hcan : I1.CanonicalCompilation c) w p pt
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (hpt : parts w p = ok pt)

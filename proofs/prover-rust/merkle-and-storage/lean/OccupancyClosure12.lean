@@ -10,7 +10,7 @@ open aspis_statement.pool_v1.pair_forest_trace aspis_statement.pool_v1.pair_trac
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
-theorem occupancy_family12 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem occupancy_family12 (platform : I1.PlatformWord64)
     (c : I1.Compilation) (hcan : I1.CanonicalCompilation c) w p
     (storage : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (variant : c.trace.variant = if p.transfer then PoolV1PairTraceVariantV1.PrivateTransfer else PoolV1PairTraceVariantV1.Withdrawal)
@@ -18,7 +18,7 @@ theorem occupancy_family12 (std : StdRangeInclusiveContains) (platform : I1.Plat
     FamilyPaired .occupancy c := by
   intro registry hr link hl hk weight hw hnz
   have shape := registry_occupancy_shape12 platform registry hr link hl hk
-  have words := occupancy_words12 std platform c hcan w p storage inputKids
+  have words := occupancy_words12 platform c hcan w p storage inputKids
   cases he : link.kind <;> simp only [he,familyOf,reduceCtorEq] at hk
   all_goals
     simp only [ForestOccupancyShape12,he] at shape
@@ -56,15 +56,15 @@ theorem occupancy_family12 (std : StdRangeInclusiveContains) (platform : I1.Plat
       (by simpa only [show (0#usize).val=0 from rfl, show (1#usize).val=1 from rfl, show (2#usize).val=2 from rfl, show (8#usize).val=8 from rfl, show (10#usize).val=10 from rfl, show (64#usize).val=64 from rfl, show (475#usize).val=475 from rfl, show (523#usize).val=523 from rfl, show (528#usize).val=528 from rfl, show (540#usize).val=540 from rfl, show (913#usize).val=913 from rfl, show (1017#usize).val=1017 from rfl, show (1018#usize).val=1018 from rfl, Nat.zero_add, Nat.add_zero] using reads)
     exact ⟨out,prod,cons⟩
 
-theorem occupancyClosure12 (std : StdRangeInclusiveContains) (mapRow : StdArrayMapIdentityM31) : OccupancyClosure := by
+theorem occupancyClosure12 : OccupancyClosure := by
   intro platform
   constructor
   · intro pub witness ctx snapshot c h
-    obtain ⟨w,p,hs,hv,kids⟩ := transfer_occupancy_storage12 mapRow platform pub witness ctx snapshot c h
-    exact occupancy_family12 std platform c ((I1.i1_target platform).1 pub witness ctx snapshot c h) w p hs hv kids
+    obtain ⟨w,p,hs,hv,kids⟩ := transfer_occupancy_storage12 platform pub witness ctx snapshot c h
+    exact occupancy_family12 platform c ((I1.i1_target platform).1 pub witness ctx snapshot c h) w p hs hv kids
   · intro pub witness ctx snapshot c h
-    obtain ⟨w,p,hs,hv,kids⟩ := withdrawal_occupancy_storage12 mapRow platform pub witness ctx snapshot c h
-    exact occupancy_family12 std platform c ((I1.i1_target platform).2 pub witness ctx snapshot c h) w p hs hv kids
+    obtain ⟨w,p,hs,hv,kids⟩ := withdrawal_occupancy_storage12 platform pub witness ctx snapshot c h
+    exact occupancy_family12 platform c ((I1.i1_target platform).2 pub witness ctx snapshot c h) w p hs hv kids
 
 #print axioms occupancy_family12
 #print axioms occupancyClosure12

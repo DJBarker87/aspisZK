@@ -11,7 +11,7 @@ def AppendWords12 (c : I1.Compilation) (side : Bool) (level : Nat) : Prop :=
       ok (bankWord9 c k (16*(33+level)+11))
   else ∀ k, k<8 → bankWord9 c k (16*(33+level)+11) = bankWord9 c k (16*(34+level)+12)
 
-theorem append_word_reads12 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem append_word_reads12 (platform : I1.PlatformWord64)
     (c : I1.Compilation) (hcan : I1.CanonicalCompilation c) w p
     (storage : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     level (hl : level.val<20) side (hbit : app_bit_r p level = ok side) : AppendWords12 c side level.val := by
@@ -19,7 +19,7 @@ theorem append_word_reads12 (std : StdRangeInclusiveContains) (platform : I1.Pla
   have nodeval := append_node_val12 level hl
   have prodval := append_producer_val12 level hl
   have nk : node_kind (appendNode12 level) = ok true :=
-    node_kind_true_draft std _ (Or.inr (by rw [nodeval]; omega))
+    node_kind_true_draft _ (Or.inr (by rw [nodeval]; omega))
   have hb : (appendNode12 level).val<57 := by rw [nodeval]; omega
   obtain ⟨left,right,hchildren⟩ := writer_children_exists12 w p (appendNode12 level) _ nk (blocks _ hb)
   have hc := hchildren
@@ -29,7 +29,7 @@ theorem append_word_reads12 (std : StdRangeInclusiveContains) (platform : I1.Pla
   obtain ⟨bit,hb',hc⟩ := I1.bind_returns _ _ _ hc
   have be : bit=side := Result.ok_injective (hb'.symm.trans hbit)
   rw [be] at hc
-  have prodWriter := append_current_writer12 std platform w p level cur _ hl hcur
+  have prodWriter := append_current_writer12 platform w p level cur _ hl hcur
     (blocks (appendProducer12 level) (by rw [prodval]; omega))
   have producer : ∀ k, k<8 → bankWord9 c k (16*(33+level.val)+11) = cur[k]! := by
     intro k hk
@@ -56,7 +56,7 @@ theorem append_word_reads12 (std : StdRangeInclusiveContains) (platform : I1.Pla
     have equal : ∀ k, k<8 → bankWord9 c (0+k) (16*(33+level.val)+11) = right[k]! := by
       intro k hk
       simpa only [Nat.zero_add,re] using producer k hk
-    have cancel := node_right_cancel12 std platform c hcan w p pt storage hpt blocks
+    have cancel := node_right_cancel12 platform c hcan w p pt storage hpt blocks
       (appendNode12 level) left right hb nk hchildren 0 (16*(33+level.val)+11) (by decide) (by omega) equal
     simpa only [AppendWords12,↓reduceIte,nodeval,Nat.zero_add] using cancel
 

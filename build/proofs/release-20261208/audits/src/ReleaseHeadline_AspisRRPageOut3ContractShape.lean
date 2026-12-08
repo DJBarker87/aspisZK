@@ -1,0 +1,6 @@
+import AspisRRPageOut3ContractShape
+set_option pp.fullNames true
+#check @AspisRRPageOut3ContractShape.walletTotalError7_linear_bound
+#print axioms AspisRRPageOut3ContractShape.walletTotalError7_linear_bound
+#check @AspisRRPageOut3ContractShape.walletTotalError7_contract_shape
+#print axioms AspisRRPageOut3ContractShape.walletTotalError7_contract_shape

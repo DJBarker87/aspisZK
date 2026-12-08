@@ -15,8 +15,8 @@ theorem map_pointwise_value_selectors (platform : I1.PlatformWord64) (row : StdA
       aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK)
       (Array.make 3#usize [0#usize,2#usize,4#usize])[i.val]! = valueRowIndices[i.val]! := by
     apply UScalar.eq_of_val_eq
-    fin_cases i <;> simp [valueRowIndices,aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK,
-      Array.getElem!_Nat_eq,Array.make_val,Usize.size,Usize.numBits,platform]
+    rcases platform with hbits | hbits <;> fin_cases i <;> simp [valueRowIndices,aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK,
+      Array.getElem!_Nat_eq,Array.make_val,Usize.size,Usize.numBits,hbits]
   rw [idx] at h
   exact h
 

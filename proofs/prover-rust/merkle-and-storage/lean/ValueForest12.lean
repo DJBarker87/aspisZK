@@ -58,12 +58,10 @@ theorem forest_value_shape12 (platform : I1.PlatformWord64) legacy scheduled id 
       have bounds : old.producer.row.val < 976 ∧ old.consumer.row.val < 976 := by
         simp only [valueNumbers12,List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false,Prod.mk.injEq] at table
         omega
-      have rp : (UScalar.cast .Usize old.producer.row).val = old.producer.row.val := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        rw [Nat.mod_eq_of_lt (by omega)]
-      have rc : (UScalar.cast .Usize old.consumer.row).val = old.consumer.row.val := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        rw [Nat.mod_eq_of_lt (by omega)]
+      have rp : (UScalar.cast .Usize old.producer.row).val = old.producer.row.val :=
+        PlatformWord.cast_u16_to_usize_val old.producer.row
+      have rc : (UScalar.cast .Usize old.consumer.row).val = old.consumer.row.val :=
+        PlatformWord.cast_u16_to_usize_val old.consumer.row
       have pp' := translated_tagged_cells12 platform _ 0#usize 1#usize old.producer producer (by rw [rp]; exact bounds.1) (by decide) pp hprod
       have cc' := translated_tagged_cells12 platform _ 10#usize 1#usize old.consumer consumer (by rw [rc]; exact bounds.2) (by decide) cc hcons
       have pv := translate_row_val12 old.producer producer bounds.1 hprod

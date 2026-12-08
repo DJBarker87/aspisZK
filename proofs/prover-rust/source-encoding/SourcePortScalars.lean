@@ -1,4 +1,5 @@
 import SourcePortResult
+import PlatformWord
 import Mathlib.Data.ZMod.Basic
 namespace PVSourcePort
 open Aeneas Aeneas.Std Result
@@ -25,15 +26,13 @@ open Aeneas Aeneas.Std Result
   rfl
  theorem cast_nat {src} (tgt : UScalarTy) (a : UScalar src) :
     (UScalar.cast tgt a).val = a.val % 2 ^ tgt.numBits := UScalar.cast_val_eq tgt a
- theorem usize_add_nat (PlatformWord64 : System.Platform.numBits = 64) (a b : Usize) :
-    (Usize.wrapping_add a b).val = (a.val + b.val) % 2^64 := by
-  simpa [UScalarTy.numBits, PlatformWord64] using wrapping_add_nat a b
- theorem usize_next (PlatformWord64 : System.Platform.numBits = 64)
-    (a : Usize) (h : a.val + 1 < 2^64) :
-    (Usize.wrapping_add a 1#usize).val = a.val + 1 := by
-  rw [usize_add_nat PlatformWord64]
-  have ho : (1#usize).val = 1 := by scalar_tac
-  rw [ho, Nat.mod_eq_of_lt h]
+ theorem usize_add_nat (_PlatformWord64 : PlatformWord) (a b : Usize) :
+    (Usize.wrapping_add a b).val = (a.val + b.val) % 2^System.Platform.numBits := by
+  simpa [UScalarTy.numBits] using wrapping_add_nat a b
+ theorem usize_next (_PlatformWord64 : PlatformWord)
+    (a : Usize) (h : a.val + 1 < 2^32) :
+    (Usize.wrapping_add a 1#usize).val = a.val + 1 :=
+  PlatformWord.usize_wrapping_add_one a h
  theorem wrapping_add_zmod {ty} (a b : UScalar ty) :
     ((UScalar.wrapping_add a b).val : ZMod (2^ty.numBits)) =
       (a.val : ZMod (2^ty.numBits)) + b.val := by

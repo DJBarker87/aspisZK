@@ -20,13 +20,13 @@ padding zero on active rows, and every such row is active by the adopted sort / 
 `copy_summand_zero26_closed` applies.  Every other row: the terminal active selector vanishes
 (`active_zero_of_not_endpoint26`: the 64 active masks are covered by endpoint rows, by `decide`, with the adopted
 `trailing_zeros` row), so the product vanishes.
-Adopted rows used: `StdVecReserveContents`, `StdSortUnstableU16Adopted16Nov`, `StdVecDedupU16Adopted16Nov`,
+Adopted rows used: `StdVecTryReserveExactContents`, `StdSortUnstableU16Adopted16Nov`, `StdVecDedupU16Adopted16Nov`,
 `StdU16TrailingZerosAdopted16Nov`.  Named exclusion: allocation failure.  Per-execution antecedents: `hhelper`,
 `hag`, the lane readbacks `hz` `hph`, the padding-step success `hap` with the slice join `hs4` (the slice handed
 to the padding step has the helper vector's contents), `hh1` (`h1` is the converted result slice) and `hsem` (the
 `semantic_columns` call), and `hvar` (the terminal's variant is the compiled trace variant; NOT derived). -/
 theorem copy_summand_zero_all26 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (sortRow : StdSortUnstableU16Adopted16Nov)
+    (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov)
     (dedupRow : StdVecDedupU16Adopted16Nov) (trailing : StdU16TrailingZerosAdopted16Nov)
     (c : I1.Compilation) (append : U64) (lambda chi : aspis_core.field.QM31)
     (hs : I1.BankShape c.trace.stable.c1) (hl : I1.BankShape c.trace.late)

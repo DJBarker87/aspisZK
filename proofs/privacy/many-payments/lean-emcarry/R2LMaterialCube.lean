@@ -44,9 +44,7 @@ theorem challenge_bSource {E : Type} [Field E] (m : ModelData QM31Exact E)
 /-- Exact fourth Package4 field, at every material and every clear helper.
 The source public equation, shift chart and terminal binding are retained. -/
 theorem material_cube_clear {E : Type} [Field E] (m : ModelData QM31Exact E)
-    (std : I2.StdRangeInclusiveContains) (contents : I2.StdVecReserveContents)
-    (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (contents : I2.StdVecTryReserveExactContents)
     (trailing : StdU16TrailingZerosAdopted16Nov) (platform : I1.PlatformWord64)
     (payment : Payment32) (compiled : I1.Compilation) (hcompile : CompileReturn32 payment compiled)
     (binding : CompileBinding m payment compiled) (sp : DigestPublic)
@@ -62,7 +60,7 @@ theorem material_cube_clear {E : Type} [Field E] (m : ModelData QM31Exact E)
       (indexOf47 compiled) (modelVariantOf48 payment) pub.challenge.lambda pub.challenge.chi := by
     simpa only [pub, challengePublic, semanticChallenges22, binding.1, binding.2.1, binding.2.2]
       using clear
-  have boundary := boundary_compiled std contents mapRow optU32 andT andW trailing platform m.base m.pivot pub
+  have boundary := boundary_compiled contents trailing platform m.base m.pivot pub
     (challenge_shape m _) m.hfacts.pv_notin shift payment compiled hcompile sp public_eq hc
   let p := readyPair23 m.pivot m.g m.base
     (PTOP.ComposeArithmetic25P.layout25 m.pivot m.g m.terminalShape.toSelectedShape.toPublicShape
@@ -83,9 +81,7 @@ theorem material_cube_clear {E : Type} [Field E] (m : ModelData QM31Exact E)
 /-- Package4 assembly after the explicit compiler/public/terminal bindings.
 This is the mathematical material contract, not a whole emitted-prefix equation. -/
 theorem package4 {E : Type} [Field E] (m : ModelData QM31Exact E)
-    (std : I2.StdRangeInclusiveContains) (contents : I2.StdVecReserveContents)
-    (mapRow : I2.StdArrayMapIdentityM31) (optU32 : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (contents : I2.StdVecTryReserveExactContents)
     (trailing : StdU16TrailingZerosAdopted16Nov) (platform : I1.PlatformWord64)
     (payment : Payment32) (compiled : I1.Compilation) (hcompile : CompileReturn32 payment compiled)
     (binding : CompileBinding m payment compiled) (sp : DigestPublic)
@@ -94,8 +90,8 @@ theorem package4 {E : Type} [Field E] (m : ModelData QM31Exact E)
     (shift : PublicShiftOn10_45 m.g.shift)
     (terminal_eq : m.terminal = terminal40 (terminalTransport42 m.base (canonicalEmbedding42 m.base)) sp) :
     Package4 m :=
-  ⟨helper_balance m std contents mapRow platform payment compiled hcompile binding sp public_eq,
-   material_cube_clear m std contents mapRow optU32 andT andW trailing platform payment compiled hcompile binding sp
+  ⟨helper_balance m contents platform payment compiled hcompile binding sp public_eq,
+   material_cube_clear m contents trailing platform payment compiled hcompile binding sp
      public_eq shift terminal_eq,
    padding_support m, padding_total m⟩
 

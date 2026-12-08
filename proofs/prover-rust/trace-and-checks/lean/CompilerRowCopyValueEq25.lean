@@ -65,7 +65,7 @@ theorem side_value_eq25 (platform : I1.PlatformWord64) (trace : PoolV1PairForest
     simp
 
 theorem registry_ok25 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (success : StdVecReserveRows72Success)
+    (contents : StdVecTryReserveExactContents) (success : StdVecTryReserveExactRows72Success)
     (registry : alloc.vec.Vec PoolV1PairCopyLinkV1)
     (h : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok registry)) :
     ∀ k, k < 136 → ∃ s link e, forestModelRows10[k]? = some s ∧ registry.val[k]? = some link ∧
@@ -94,7 +94,7 @@ theorem registry_ok25 (platform : I1.PlatformWord64)
 /-- Per registry link: the terminal's pattern values and weight at a Boolean row equal the compiler's
 compressed endpoint values and weight. -/
 theorem link_values25 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (success : StdVecReserveRows72Success)
+    (contents : StdVecTryReserveExactContents) (success : StdVecTryReserveExactRows72Success)
     (registry : alloc.vec.Vec PoolV1PairCopyLinkV1)
     (h : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok registry))
     (trace : PoolV1PairForestTraceV1) (hs : I1.BankShape trace.stable.c1) (hl : I1.BankShape trace.late)

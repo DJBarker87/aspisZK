@@ -26,7 +26,7 @@ explicit 136-row list, the `k`-th registry link is `LinkIs25` of the `k`-th sche
 `tuple_cells` equations with the per-kind parameters) and is described by the `k`-th terminal constant
 `COPY_LINKS[k]` (tag, weight code, rows, and the two `COPY_PATTERNS` entries on the sixteen limbs). -/
 theorem registry_equals_copy_links25 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents) (success : StdVecReserveRows72Success)
+    (contents : StdVecTryReserveExactContents) (success : StdVecTryReserveExactRows72Success)
     (registry : alloc.vec.Vec PoolV1PairCopyLinkV1)
     (h : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok registry)) :
     registry.val.length = 136 ∧ ∀ k, k < 136 → ∃ s link e, forestModelRows10[k]? = some s ∧

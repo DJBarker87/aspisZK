@@ -10,7 +10,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 /-- Cell core extracted from occupancy_family12. ADDED shape names only local
 constructor and row-table equations; registry existence is not assumed. -/
-theorem occupancy_link_shape49 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem occupancy_link_shape49 (platform : I1.PlatformWord64)
     (c : I1.Compilation) (hcan : I1.CanonicalCompilation c) w p
     (storage : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (variant : c.trace.variant = if p.transfer then PoolV1PairTraceVariantV1.PrivateTransfer else PoolV1PairTraceVariantV1.Withdrawal)
@@ -20,7 +20,7 @@ theorem occupancy_link_shape49 (std : StdRangeInclusiveContains) (platform : I1.
     (hw : copy_weight link.weight c.public_statement.live_snapshot.next_pair_index c.trace.variant = ok weight)
     (hnz : weight ≠ aspis_core.field.M31.ZERO) : LinkEqual c.trace link := by
   have shape := added_shape49
-  have words := occupancy_words12 std platform c hcan w p storage inputKids
+  have words := occupancy_words12 platform c hcan w p storage inputKids
   cases he : link.kind <;> simp only [he,familyOf,reduceCtorEq] at hk
   all_goals
     simp only [ForestOccupancyShape12,he] at shape

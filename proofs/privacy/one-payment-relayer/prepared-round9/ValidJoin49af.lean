@@ -17,8 +17,8 @@ attribute [local irreducible] PTOP.ConcreteSources2Pivot.bSource2
 /-- Exact all-mask boundary, with ADDED local readback/transport/balance
 premises explicit. No noninterference structure is assumed. -/
 theorem model_all_masks49 {E A : Type} [Field E] [AddCommGroup A]
-    (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
-    (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (trailing : StdU16TrailingZerosAdopted16Nov)
+
+ (trailing : StdU16TrailingZerosAdopted16Nov)
     (platform : I1.PlatformWord64) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
     (base : Subfield QM31Exact) (shape : PTOP.TraceReadsP.TerminalShape pivot pub)
@@ -53,7 +53,7 @@ theorem model_all_masks49 {E A : Type} [Field E] [AddCommGroup A]
     exact PTOP.MaskValidity2Pivot.source_view pivot pub.inactive aSource bSource T added_balance49 hbal
       pub.shift a b x
   have hz := model_terminal_cube_zero49 base sp pub platform trailing c added_match49 (T+bSource b)
-    (masked_comp_zero49 std mapRow optU32 andT andW trailing platform pivot pub base shape added_shift49 T
+    (masked_comp_zero49 trailing platform pivot pub base shape added_shift49 T
       payment compiled hcompile sp added_public49 added_agree_value49 added_agree_copy49 added_agree_partial49 b c hlam added_genuine49)
     (encoded_lane_sums_add49 T (bSource b) added_sums49 (mask_lane_sums49 pivot pub base shape hpivot b))
   apply Eq.trans _ hz

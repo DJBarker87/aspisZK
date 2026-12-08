@@ -1,8 +1,8 @@
-//! Status: target not yet established. K5' public opening and K6 HPKE delivery.
+//! Status: target not yet established. K5' public opening and v2 symmetric self-deposit delivery (136 B).
 use crate::{
     delivery::Delivery,
     envelope::NoteContextV1,
-    notes::{positive_value, seal_note},
+    notes::{positive_value, seal_change_note},
     terminal::Deployment,
     Error,
 };
@@ -54,7 +54,7 @@ pub fn deposit_instruction(
         encode_digest_canonical(&cm),
     )
     .map_err(|_| Error::InvalidBinding)?;
-    let payload = seal_note(note.viewing_key, &context, note.opening)?;
+    let payload = seal_change_note(note.change_key, &context, note.opening)?;
     let current = root_history_location(next_pair_index);
     let next = root_history_location(next_pair_index + 1);
     let mut accounts = vec![
@@ -125,8 +125,9 @@ pub fn deposit_instruction(
 mod tests {
     use super::*;
     use crate::{
-        envelope::{scan_note_v1, ScanResultV1, ViewingSecretKeyV1},
-        notes::generate_note,
+        envelope::ScanResultV1,
+        notes::{generate_note, scan_note_any, NoteScanKeys},
+        ChangeNoteKey, CHANGE_ENVELOPE_BYTES,
     };
     #[test]
     fn k5_prime_k6_deposit_public_opening_and_encrypted_payload() {
@@ -138,8 +139,7 @@ mod tests {
             token_program: Pubkey::new_from_array([6; 32]),
         };
         let n = generate_note(100, 77).unwrap();
-        let sk = ViewingSecretKeyV1::from_bytes([17; 32]).unwrap();
-        let pk = sk.public_key().unwrap();
+        let ck = ChangeNoteKey::from_bytes([17; 32]);
         for (index, genesis, expected) in [(0, true, 10), (1, false, 8), (255, false, 11)] {
             let ix = deposit_instruction(
                 &d,
@@ -151,7 +151,7 @@ mod tests {
                 genesis,
                 Delivery {
                     opening: n.opening(),
-                    viewing_key: &pk,
+                    change_key: &ck,
                 },
             )
             .unwrap();
@@ -159,6 +159,7 @@ mod tests {
             assert_eq!(ix.accounts.len(), expected);
             assert_eq!(ix.accounts[2].is_writable, index != 255);
             let decoded = decode_pair_forest_deposit_instruction_v1(&ix.data).unwrap();
+            assert_eq!(decoded.encrypted_note_payload.len(), CHANGE_ENVELOPE_BYTES);
             assert_eq!(
                 encode_digest_canonical(&decoded.owner_key),
                 *n.opening().owner_key()
@@ -173,8 +174,13 @@ mod tests {
                 encode_digest_canonical(&n.commitment()),
             )
             .unwrap();
+            let keys = NoteScanKeys {
+                v1_viewing_secret: None,
+                v2_xwing_secret: None,
+                v2_change_key: Some(&ck),
+            };
             assert!(matches!(
-                scan_note_v1(&sk, &ctx, decoded.encrypted_note_payload),
+                scan_note_any(&keys, &ctx, decoded.encrypted_note_payload),
                 Ok(ScanResultV1::RecoveredView(_))
             ));
         }

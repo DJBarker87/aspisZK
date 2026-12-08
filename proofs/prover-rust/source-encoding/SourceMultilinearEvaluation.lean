@@ -28,10 +28,8 @@ theorem multilinear_evaluate_sparse_inner_product {Q : Type} [Semiring Q]
     addRef mulRef column weights aspis_core.field.QM31.ZERO hzero hcol hweights hlen hbound
   have hrows : aspis_statement.trace_v4.TRACE_ROWS = ok 1024#usize := by
     unfold aspis_statement.trace_v4.TRACE_ROWS
-    change UScalar.shiftLeft_IScalar (1#usize) (10#i32) = ok 1024#usize
-    simp [UScalar.shiftLeft_IScalar,UScalar.shiftLeft,UScalarTy.numBits,word64]
-    apply UScalar.eq_of_val_eq
-    simp [UScalar.val,BitVec.toNat_shiftLeft,word64]
+    exact PlatformWord.usize_shiftLeft_iscalar_eq 1#usize 10#i32
+      (by decide) (by decide) (by decide) 1024#usize (by decide)
   refine ⟨out,?_,hvalid,?_⟩
   · simp [aspis_statement.constraints_v4.multilinear_evaluate_qm31,hrows,hsize,hgenerate,he]
   · simpa only [dzero,zero_add] using hout

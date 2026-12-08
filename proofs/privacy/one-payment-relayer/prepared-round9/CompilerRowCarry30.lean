@@ -71,7 +71,7 @@ set_option maxRecDepth 16384
 /-- The carry binding, proved: the statement-side tree's `next_frontier[carry]` is the digest the writer computed at
 level `carry` (block `33 + carry`, row 11).  Premises: the adopted rows `StdRangeInclusiveContains` and
 `StdArrayMapIdentityM31`, platform; no `PairEmptyRootsLiteral28`. -/
-theorem carry_agreement30 (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdArrayMapIdentityM31)
+theorem carry_agreement30
     (platform : I1.PlatformWord64) input out rec chg pub anchor snapshot c
     (h : compile_forest_from_copies input out rec chg pub anchor snapshot = ok (.Ok c))
     (sp : DigestPublic) (htr : sp.transition = c.public_statement) : CarryAgreement28 c sp := by
@@ -88,7 +88,7 @@ theorem carry_agreement30 (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdA
   have hex := I2.app_cur_exists30 platform stored.w stored.p cur20 h20
   unfold CopyRecords.output_pair at hop
   obtain ⟨a, ha, hop⟩ := I1.bind_returns _ _ _ hop
-  have hopa : op = a := (I2.digest_eq27 mapRow a op hop)
+  have hopa : op = a := (I2.digest_eq27 a op hop)
   have hz0 : app_cur_r stored.w stored.p (I3.digestShiftWord 0) = ok a := by
     rw [I2.app_cur_zero30]; exact ha
   have hleaf : op = I2.cuW30 stored.w stored.p 0 := by
@@ -108,7 +108,7 @@ theorem carry_agreement30 (std : I2.StdRangeInclusiveContains) (mapRow : I2.StdA
     omega
   subst hkt
   obtain ⟨xk, hxk⟩ := hex t (by omega)
-  have hcell := I2.append_cell30 std platform c stored.w stored.p pt hs hpt t (by omega) xk hxk
+  have hcell := I2.append_cell30 platform c stored.w stored.p pt hs hpt t (by omega) xk hxk
   rw [hcandsp, hfront hk20, I2.cuW30_eq _ _ t xk hxk]
   have hrow : (33 + t) * 16 + 11 = 16 * (33 + t) + 11 := by omega
   rw [hrow]

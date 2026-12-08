@@ -1,0 +1,73 @@
+{
+  "job": "pinrep-audit-default",
+  "format": "pin3",
+  "source_revision": "aa24812569e",
+  "source_root": ".",
+  "search": [
+    "tools/pinrep/probes"
+  ],
+  "roots": [
+    "PinrepBinderProbeDefault"
+  ],
+  "paths_file": "tools/pinrep/default_paths.txt",
+  "admission": "streamb-slots/turn.sh",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "memory_high": "6G",
+  "memory_max": "8G",
+  "memory_swap_max": "0",
+  "lean_mem_mb": 7000,
+  "time_limit_s": 600,
+  "disk_floor_gib": 66,
+  "work_dir": "project-offloads/codex-pv-pinrep-audit-default-20261207",
+  "objects_dir": "project-offloads/codex-pv-pinrep-audit-default-20261207/objects",
+  "receipts": [],
+  "audit": {
+    "imports": [
+      "FixChainTheorem",
+      "FixClosureSat",
+      "FixClosureTheorem",
+      "FixKeysSat",
+      "FixKeysTheorem",
+      "FixStorePrivacy",
+      "R2LFinalSat",
+      "R2LFinalTheorem",
+      "R2LPAllCampaign",
+      "R2LPAllSatFinal",
+      "R2LRepairJoinTarget",
+      "W32iDefaultFixChain",
+      "W32iDefaultFixClosure",
+      "W32iDefaultFixKeys",
+      "W32iDefaultFixStore",
+      "W32iDefaultR2LFinal"
+    ],
+    "declarations": [
+      "PTOP.R2L.W32i.privacy_many_payments_emitted_rust",
+      "PTOP.R2L.W32i.privacy_two_exhibited_payments_emitted_rust",
+      "PTOP.R2L.W32i.privacy_many_payments_emitted_rust_pack_verify",
+      "PTOP.R2L.W32i.privacy_two_exhibited_payments_emitted_rust_pack",
+      "PTOP.R2L.W32i.privacy_many_payments_emitted_rust_closure",
+      "PTOP.R2L.W32i.privacy_two_exhibited_payments_emitted_rust_closure",
+      "PTOP.R2L.W32i.privacy_many_payments_emitted_rust_upload_keys",
+      "PTOP.R2L.W32i.privacy_two_exhibited_payments_emitted_rust_upload_keys",
+      "PTOP.R2L.W32i.privacy_many_payments_emitted_rust_general_store",
+      "PTOP.R2L.W32i.privacy_two_exhibited_payments_inMemoryPairKeyStore",
+      "PTOP.R2L.Repair.attempt_outcome_target_quick_allSlots",
+      "ManySpend.Quick.AllSlots.privacy_many_payments_quick_real_allSlots",
+      "ManySpend.Quick.AllSlots.privacy_two_exhibited_payments_quick_real_allSlots",
+      "PTOP.R2L.Final.privacy_many_payments_emitted_rust",
+      "PTOP.R2L.Final.privacy_two_exhibited_payments_emitted_rust",
+      "PTOP.R2L.FixChain.privacy_many_payments_emitted_rust_pack_verify",
+      "PTOP.R2L.FixChain.privacy_two_exhibited_payments_emitted_rust_pack",
+      "PTOP.R2L.FixClosure.privacy_many_payments_emitted_rust",
+      "PTOP.R2L.FixClosure.privacy_two_exhibited_payments_emitted_rust",
+      "PTOP.R2L.FixKeys.privacy_many_payments_emitted_rust_upload_keys",
+      "PTOP.R2L.FixKeys.privacy_two_exhibited_payments_emitted_rust_upload_keys",
+      "PTOP.R2L.FixStore.privacy_many_payments_emitted_rust_general_store"
+    ],
+    "allowlist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}

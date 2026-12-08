@@ -16,7 +16,7 @@ def PairEmptyRootsLiteral28 : Prop :=
   ∀ empty, pair_trace.pair_empty_roots = ok empty → ∀ j, j < 20 → empty[j]! = I3.publicEmptyTable[j]!
 
 /-- `walkEmpty` of the digest cells, from a successful compile and the named table identification. -/
-theorem walk_empty28 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) (lit : PairEmptyRootsLiteral28)
+theorem walk_empty28 (platform : I1.PlatformWord64) (lit : PairEmptyRootsLiteral28)
     input out rec chg pub anchor snapshot c
     (h : compile_forest_from_copies input out rec chg pub anchor snapshot = ok (.Ok c))
     (sp : I3.DigestPublic) (htr : sp.transition = c.public_statement) :
@@ -31,7 +31,7 @@ theorem walk_empty28 (std : StdRangeInclusiveContains) (platform : I1.PlatformWo
   obtain ⟨_, _, _, ⟨pt, _, _, _, _, hpt, _⟩, _⟩ := hs'
   intro m hm he
   rw [htr, hsnap] at he
-  exact walk_empty_cell28 std platform c stored.w stored.p pt hs hpt snapshot hN
+  exact walk_empty_cell28 platform c stored.w stored.p pt hs hpt snapshot hN
     (fun j hj => (hE j hj).trans (lit empty hemp j hj)) m hm he
 
 #print axioms walk_empty28

@@ -15,8 +15,8 @@ attribute [local irreducible] encodeColumns42 colCell23 rowBits42
 /-- Pull the literal emitted helper's lane-sum supplier back to ALL field
 challenges, using canonical encoding and the physical row bijection. -/
 theorem helper_balance_compiled {E : Type} [Field E]
-    (std : I2.StdRangeInclusiveContains) (contents : I2.StdVecReserveContents)
-    (mapRow : I2.StdArrayMapIdentityM31) (platform : I1.PlatformWord64)
+    (contents : I2.StdVecTryReserveExactContents)
+    (platform : I1.PlatformWord64)
     (base : Subfield QM31Exact) (pivot : Fin 10 → Bool)
     (pub : PTOP.SpecAttempt.Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
     (shape : PTOP.TraceModelP.PublicShape pivot pub)
@@ -36,7 +36,7 @@ theorem helper_balance_compiled {E : Type} [Field E]
   have hc : helperClear23 (preOf39 (canonicalEmbedding42 base) compiled)
       (indexOf47 compiled) (modelVariantOf48 payment) (absQM31 c.lambda) (absQM31 c.chi) := by
     simpa only [c, ch, emittedChallenge42, abs_emittedRep42] using clear
-  have hs := (model_helper_sums49_literal std contents mapRow platform base pivot pub shape
+  have hs := (model_helper_sums49_literal contents platform base pivot pub shape
     payment compiled hcompile sp public_eq c cn hc).1
   simp only [c, ch, emittedChallenge42, abs_emittedRep42] at hs
   let T := witnessAt23 pivot pub (preOf39 (canonicalEmbedding42 base) compiled)
@@ -54,8 +54,8 @@ theorem helper_balance_compiled {E : Type} [Field E]
 equation remain explicit; no exported bank or reached attempt is substituted. -/
 theorem helper_balance {E : Type} [Field E]
     (m : ModelData QM31Exact E)
-    (std : I2.StdRangeInclusiveContains) (contents : I2.StdVecReserveContents)
-    (mapRow : I2.StdArrayMapIdentityM31) (platform : I1.PlatformWord64)
+    (contents : I2.StdVecTryReserveExactContents)
+    (platform : I1.PlatformWord64)
     (payment : Payment32) (compiled : I1.Compilation) (hcompile : CompileReturn32 payment compiled)
     (binding : CompileBinding m payment compiled) (sp : DigestPublic)
     (public_eq : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic
@@ -63,7 +63,7 @@ theorem helper_balance {E : Type} [Field E]
   change ∀ lambda chi, helperClear23 m.pre m.index m.variant lambda chi →
     ∑ r, PTOP.TraceValidityP.helperR m.pre m.index m.variant lambda chi r = 0
   rw [binding.1, binding.2.1, binding.2.2]
-  exact helper_balance_compiled std contents mapRow platform m.base m.pivot m.g
+  exact helper_balance_compiled contents platform m.base m.pivot m.g
     m.terminalShape.toSelectedShape.toPublicShape payment compiled hcompile sp public_eq
 
 #print axioms helper_balance_compiled

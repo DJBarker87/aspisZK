@@ -90,14 +90,14 @@ private theorem u32_lt_pM25_of_not_ge_valLimit (v : U32) (h : ¬ v ≥ 107374182
   have hp : I2.pM25 = 2147483647 := rfl
   omega
 
-theorem withdrawal_compile_returns_pinned (std : StdRows2) (andW : I1.StdFeeAndThenWithdrawal22)
+theorem withdrawal_compile_returns_pinned (std : StdRows2)
     (p : payment_relation.PoolV1WithdrawalPublicV1)
     (w : PoolV1PairForestWithdrawalWitnessV1) (ctx : Context) (s : Snapshot)
     (wf_outer : WithdrawalOuterWF p w ctx s)
     (hm : WithdrawalInputsMatch p w s) :
     ∃ compiled, I3.CompileReturn32 (.Withdrawal p) compiled := by
   obtain ⟨anchor, hlane, hanc_canon, houter_eq⟩ :=
-    withdrawal_outer_eq_forest_pinned std.platform std.optEqU32 andW std.iterAll std.iterAny p w ctx s wf_outer
+    withdrawal_outer_eq_forest_pinned std.platform std.iterAll std.iterAny p w ctx s wf_outer
   have hcanon := wf_outer.canonical
   have hin_val_lt : w.input.pair.value.val < I2.pM25 :=
     u32_lt_pM25_of_not_ge_valLimit _ wf_outer.input_bound
@@ -116,7 +116,7 @@ theorem withdrawal_compile_returns_pinned (std : StdRows2) (andW : I1.StdFeeAndT
   have hfront_can : Compile.DigestsTail s.frontier 0 :=
     hcanon.2.2.2.2.2.2.2.2.2.2.2.2
   obtain ⟨compiled, hforest⟩ := compile_forest_from_copies_withdrawal_ok
-    std.platform std.rangeUsize (optBranchUnit_of_std std.optBranch)
+    std.platform (optBranchUnit_of_std std.optBranch)
     w.input p.amount w.change (withdrawalForestPublic p) anchor s rfl
     (fun records empty hrec hemp => by
       obtain ⟨empty', hemp', hempty_can⟩ := pair_empty_roots_ok std.platform
@@ -165,17 +165,17 @@ theorem withdrawal_compile_returns_pinned (std : StdRows2) (andW : I1.StdFeeAndT
             s p.asset_id records empty hspec hm.snap_next_zero hempty_can op' hop' next receipt happ
         super_root_canon := hsuper_can
         path24_eq := by dsimp only [withdrawalForestPublic]; rw [hd_anc, hanc_eq]
-        parts_ok := parts_ok_of_canon std.platform std.rangeIncl records.w records.p hspec.canon })
+        parts_ok := parts_ok_of_canon std.platform records.w records.p hspec.canon })
   exact ⟨compiled, w, ctx, s, houter_eq.trans hforest⟩
 
-theorem transfer_compile_returns_pinned (std : StdRows2) (andT : I1.StdFeeAndThenTransfer22)
+theorem transfer_compile_returns_pinned (std : StdRows2)
     (p : payment_relation.PoolV1PrivateTransferPublicV1)
     (w : PoolV1PairForestPrivateTransferWitnessV1) (ctx : Context) (s : Snapshot)
     (wf_outer : TransferOuterWF p w ctx s)
     (hm : TransferInputsMatch p w s) :
     ∃ compiled, I3.CompileReturn32 (.PrivateTransfer p) compiled := by
   obtain ⟨anchor, hlane, hanc_canon, houter_eq⟩ :=
-    transfer_outer_eq_forest_pinned std.platform std.optEqU32 andT std.iterAll std.iterAny p w ctx s wf_outer
+    transfer_outer_eq_forest_pinned std.platform std.iterAll std.iterAny p w ctx s wf_outer
   have hcanon := wf_outer.canonical
   have hin_val_lt : w.input.pair.value.val < I2.pM25 :=
     u32_lt_pM25_of_not_ge_valLimit _ wf_outer.input_bound
@@ -194,7 +194,7 @@ theorem transfer_compile_returns_pinned (std : StdRows2) (andT : I1.StdFeeAndThe
   have hfront_can : Compile.DigestsTail s.frontier 0 :=
     hcanon.2.2.2.2.2.2.2.2.2.2.2.2
   obtain ⟨compiled, hforest⟩ := compile_forest_from_copies_transfer_ok
-    std.platform std.rangeUsize (optBranchUnit_of_std std.optBranch)
+    std.platform (optBranchUnit_of_std std.optBranch)
     w.input w.recipient.value w.recipient w.change (transferForestPublic p) anchor s
     p.recipient_commitment rfl
     (fun records empty hrec hemp => by
@@ -252,7 +252,7 @@ theorem transfer_compile_returns_pinned (std : StdRows2) (andT : I1.StdFeeAndThe
             op' hop' next receipt happ
         super_root_canon := hsuper_can
         path24_eq := by dsimp only [transferForestPublic]; rw [hd_anc, hanc_eq]
-        parts_ok := parts_ok_of_canon std.platform std.rangeIncl records.w records.p hspec.canon })
+        parts_ok := parts_ok_of_canon std.platform records.w records.p hspec.canon })
   exact ⟨compiled, w, ctx, s, houter_eq.trans hforest⟩
 
 /-! ### Symbolic exhibition of concrete inputs and self-vacuity proof (Items 4 & 5) -/
@@ -492,7 +492,7 @@ From general Rust stdlib rows alone (`StdRows2`, no Aspis functions/closures, no
 exhibits a concrete symbolic `(p, w, ctx, s)`, instantiates `withdrawal_compile_returns_pinned`
 (self-checking non-vacuity of every hypothesis bundle), and proves
 `∃ p compiled, I3.CompileReturn32 (.Withdrawal p) compiled`. -/
-theorem withdrawal_compile_return32_inhabited (std : StdRows2) (andW : I1.StdFeeAndThenWithdrawal22) :
+theorem withdrawal_compile_return32_inhabited (std : StdRows2) :
     ∃ (p : payment_relation.PoolV1WithdrawalPublicV1), ∃ compiled,
       I3.CompileReturn32 (.Withdrawal p) compiled := by
   obtain ⟨empty, hempty, hempty_can⟩ := pair_empty_roots_ok std.platform
@@ -591,7 +591,7 @@ theorem withdrawal_compile_return32_inhabited (std : StdRows2) (andW : I1.StdFee
         have heq : empty' = empty := Result.ok_injective (hemp'.symm.trans hempty)
         subst empty'
         exact ⟨rfl, fun l hl => mkFrontier_get empty l hl⟩ }
-  exact ⟨p0, withdrawal_compile_returns_pinned std andW p0 w0 ctx0 snap0 hwf_outer hm⟩
+  exact ⟨p0, withdrawal_compile_returns_pinned std p0 w0 ctx0 snap0 hwf_outer hm⟩
 
 /-- **FINAL NON-VACUITY (PRIVATE TRANSFER) — ONE ISOLATED RESIDUAL (`TransferChangeSentinelNonzero`).**
 From general Rust stdlib rows (`StdRows2`) plus the single isolated non-zero-limb predicate
@@ -599,7 +599,7 @@ on the exhibited change note's Poseidon2 commitment (not evaluated in the kernel
 concrete symbolic `(p, w, ctx, s)`, instantiates `transfer_compile_returns_pinned`
 (self-checking non-vacuity of every hypothesis bundle), and proves
 `∃ p compiled, I3.CompileReturn32 (.PrivateTransfer p) compiled`. -/
-theorem transfer_compile_return32_inhabited (std : StdRows2) (andT : I1.StdFeeAndThenTransfer22)
+theorem transfer_compile_return32_inhabited (std : StdRows2)
     (hchg_nz : TransferChangeSentinelNonzero) :
     ∃ (p : payment_relation.PoolV1PrivateTransferPublicV1), ∃ compiled,
       I3.CompileReturn32 (.PrivateTransfer p) compiled := by
@@ -715,7 +715,7 @@ theorem transfer_compile_return32_inhabited (std : StdRows2) (andT : I1.StdFeeAn
         have heq : empty' = empty := Result.ok_injective (hemp'.symm.trans hempty)
         subst empty'
         exact ⟨rfl, fun l hl => mkFrontier_get empty l hl⟩ }
-  exact ⟨p0, transfer_compile_returns_pinned std andT p0 w0 ctx0 snap0 hwf_outer hm⟩
+  exact ⟨p0, transfer_compile_returns_pinned std p0 w0 ctx0 snap0 hwf_outer hm⟩
 
 #print axioms withdrawal_compile_returns_pinned
 #print axioms transfer_compile_returns_pinned

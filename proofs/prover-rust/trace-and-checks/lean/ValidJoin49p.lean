@@ -23,7 +23,7 @@ theorem emitted_rep_canonical49 (x : QM31Exact) : CanonQM31 (emittedRep42 x) := 
 and compile_registry_pairing45. ADDED public correspondence and successful
 registry constructor remain named; allocation availability is not asserted. -/
 theorem model_helper_sums49 {E : Type} [Field E]
-    (std : StdRangeInclusiveContains) (contents : StdVecReserveContents) (mapRow : StdArrayMapIdentityM31)
+ (contents : StdVecTryReserveExactContents)
     (platform : I1.PlatformWord64) (base : Subfield QM31Exact) (pivot : Fin 10 → Bool)
     (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
     (shape : PTOP.TraceModelP.PublicShape pivot pub)
@@ -38,7 +38,7 @@ theorem model_helper_sums49 {E : Type} [Field E]
       (indexOf47 compiled) (modelVariantOf48 payment) (absQM31 c.lambda) (absQM31 c.chi)) :
     LaneSums31 (encodeColumns42 (witnessAt23 pivot pub (preOf39 (canonicalEmbedding42 base) compiled)
       (indexOf47 compiled) (modelVariantOf48 payment) (absQM31 c.lambda) (absQM31 c.chi))) := by
-  have hp := compile_registry_pairing45 std contents mapRow platform payment compiled hcompile R added_registry_success49
+  have hp := compile_registry_pairing45 contents platform payment compiled hcompile R added_registry_success49
   obtain ⟨R',hR',hsum,hoff⟩ := registry_rational_sums45 platform contents compiled hp c.lambda (absQM31 c.chi)
   have he : R' = R := core.result.Result.Ok.inj (Result.ok_injective (hR'.symm.trans added_registry_success49))
   subst R'

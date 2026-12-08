@@ -21,8 +21,9 @@ theorem round_assignment_bound (platform : I1.PlatformWord64) (round : U32) (hr 
   have hs : (U32.wrapping_sub 9#u32 round).val ≤ 9 := by rw [round_remaining_value round hr]; omega
   change ((1#usize).bv <<< ((U32.wrapping_sub 9#u32 round).val%UScalarTy.Usize.numBits)).toNat ≤ 1024
   rw [BitVec.toNat_shiftLeft,Nat.shiftLeft_eq]
-  simp only [show (1#usize).bv.toNat=1 from rfl,show UScalarTy.Usize.numBits=64 from platform,one_mul]
-  rw [Nat.mod_eq_of_lt (show (U32.wrapping_sub 9#u32 round).val < 64 by omega)]
+  have hbits := PlatformWord.usize_numBits_ge_32
+  simp only [show (1#usize).bv.toNat=1 from rfl,one_mul]
+  rw [Nat.mod_eq_of_lt (show (U32.wrapping_sub 9#u32 round).val < UScalarTy.Usize.numBits by omega)]
   exact (Nat.mod_le _ _).trans ((Nat.pow_le_pow_right (by decide : 1 ≤ 2) hs).trans (by decide))
 
 #print axioms round_remaining_shape

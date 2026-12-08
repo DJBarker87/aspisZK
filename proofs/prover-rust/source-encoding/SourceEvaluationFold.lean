@@ -32,7 +32,8 @@ theorem evaluation_loop {S A : Type} (word64 : PlatformWord64)
     by_cases hit : i.val < n.val
     · obtain ⟨out,hbody,hvalid,hdecode⟩ := step s i hs hit
       have hnext : (Usize.wrapping_add i 1#usize).val = i.val+1 := by
-        simpa using add_val word64 i 1#usize (by scalar_tac)
+        rw [Usize.wrapping_add_val_eq, show (1#usize).val = 1 from rfl]
+        exact Nat.mod_eq_of_lt (by have := PlatformWord.usize_val_lt_uscalar_size n; omega)
       refine ⟨.cont (out,Usize.wrapping_add i 1#usize),hbody,?_,?_⟩
       · refine ⟨hvalid,?_,?_⟩
         · change (Usize.wrapping_add i 1#usize).val ≤ n.val

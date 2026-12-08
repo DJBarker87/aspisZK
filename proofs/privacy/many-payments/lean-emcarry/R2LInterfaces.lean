@@ -997,8 +997,6 @@ structure NativeAllocationRequirements where
 Every Rust error, outer failure or divergence is excluded only at the declared
 reached allocation calls. No filesystem, entropy or post-pack failure is excluded. -/
 structure NativeAllocationSuccess (required : NativeAllocationRequirements) : Prop where
-  reserve : ∀ (T A : Type) (v : alloc.vec.Vec T) (n : Usize), required.reserve T A v n →
-    ∃ out, alloc.vec.Vec.reserve A v n = ok out
   tryReserveExact : ∀ (T A : Type) (v : alloc.vec.Vec T) (n : Usize), required.tryReserveExact T A v n →
     ∃ out, alloc.vec.Vec.try_reserve_exact A v n = ok (.Ok (), out)
   intoBoxedSlice : ∀ (T A : Type) (v : alloc.vec.Vec T), required.intoBoxedSlice T A v →

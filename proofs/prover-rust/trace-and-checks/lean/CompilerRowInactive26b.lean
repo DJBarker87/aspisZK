@@ -31,10 +31,8 @@ theorem mask_path_eval26 (platform : I1.PlatformWord64) (trailing : StdU16Traili
       obtain ⟨n, hn, _, hnz⟩ := trailing mask
       obtain ⟨hn16, hk, hlow⟩ := hnz hne
       rw [successfulValue_eq _ n hn]
-      have hp : System.Platform.numBits = 64 := platform
-      have hcast : (UScalar.cast .Usize n).val = n.val := by
-        rw [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, hp]
-        exact Nat.mod_eq_of_lt (by omega)
+      have hcast : (UScalar.cast .Usize n).val = n.val :=
+        PlatformWord.cast_u32_to_usize_val n
       rw [hcast]
       have iht := ih (maskTail mask) (maskTail_decreases mask hm)
       have hsum : ∀ i, (if mask.val.testBit i then (p i).eval x else 0) =

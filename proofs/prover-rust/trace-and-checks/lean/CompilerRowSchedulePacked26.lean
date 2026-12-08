@@ -37,7 +37,7 @@ theorem schedule_packed_zero26 (variant : SemanticVariant) (high low opening : N
 set_option maxHeartbeats 1000000 in
 /-- The packed schedule summand of the oracle's composition vanishes at every Boolean row of the honest
 witness, for a successful PRIVATE-TRANSFER compile's schedule bank facts. -/
-theorem schedule_summand_zero_PT26 (std : I2.StdRangeInclusiveContains) (c : I1.Compilation)
+theorem schedule_summand_zero_PT26 (c : I1.Compilation)
     (hnz : I2.NodeZeroRows25 c) (hb : I2.SchedBank26 c true) (columns : QColumns)
     (hag : ColumnsAgreePoseidon25 columns c) (point z : Nat → Polynomial QM31Exact) (x : QM31Exact) (r0 : Nat)
     (hr0 : r0 < 1024)
@@ -45,11 +45,11 @@ theorem schedule_summand_zero_PT26 (std : I2.StdRangeInclusiveContains) (c : I1.
     (hz : ∀ i, i < 16 → z i = claimAtPolynomial columns (fun k : Fin 10 => point k.val) 0 i) (j : Nat) :
     (schedulePackedPolynomial .PrivateTransfer (pointHighPolynomial point) (pointLowPolynomial point) z
       (fun _ => 0) j).eval x = 0 := by
-  have L := schedule_lanes_zero_PT26 std c hnz hb columns hag point z x r0 hr0 hp hz
+  have L := schedule_lanes_zero_PT26 c hnz hb columns hag point z x r0 hr0 hp hz
   exact schedule_packed_zero26 _ _ _ _ x (fun k hk => (L k hk).1) (fun k hk => (L k hk).2) j
 
 set_option maxHeartbeats 1000000 in
-theorem schedule_summand_zero_W26 (std : I2.StdRangeInclusiveContains) (c : I1.Compilation)
+theorem schedule_summand_zero_W26 (c : I1.Compilation)
     (hnz : I2.NodeZeroRows25 c) (hb : I2.SchedBank26 c false) (columns : QColumns)
     (hag : ColumnsAgreePoseidon25 columns c) (point z : Nat → Polynomial QM31Exact) (x : QM31Exact) (r0 : Nat)
     (hr0 : r0 < 1024)
@@ -57,7 +57,7 @@ theorem schedule_summand_zero_W26 (std : I2.StdRangeInclusiveContains) (c : I1.C
     (hz : ∀ i, i < 16 → z i = claimAtPolynomial columns (fun k : Fin 10 => point k.val) 0 i) (j : Nat) :
     (schedulePackedPolynomial .Withdrawal (pointHighPolynomial point) (pointLowPolynomial point) z
       (fun _ => 0) j).eval x = 0 := by
-  have L := schedule_lanes_zero_W26 std c hnz hb columns hag point z x r0 hr0 hp hz
+  have L := schedule_lanes_zero_W26 c hnz hb columns hag point z x r0 hr0 hp hz
   exact schedule_packed_zero26 _ _ _ _ x (fun k hk => (L k hk).1) (fun k hk => (L k hk).2) j
 
 #print axioms schedule_summand_zero_PT26

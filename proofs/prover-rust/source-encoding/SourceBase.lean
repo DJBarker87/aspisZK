@@ -1,10 +1,11 @@
 import ProverAspis.Funs
+import PlatformWord
 
 /- Authored source lemmas. Emission is imported by reference, never reproduced.
 The array and loop rules follow lane5/GuardBase's generic interface. -/
 namespace PVSim.SourceGuard
 open Aeneas Aeneas.Std Result ControlFlow ProverAspis
-abbrev PlatformWord64 := System.Platform.numBits = 64
+abbrev PlatformWord64 := PlatformWord
 abbrev F := aspis_core.field.M31
 abbrev K := aspis_core.field.QM31
 abbrev Column := Array F 112#usize
@@ -27,13 +28,10 @@ theorem array_update {α : Type} {n : Usize} (a : Array α n)
   obtain ⟨v, hv, he⟩ := (hs _ _).mp (Array.update_spec a i v h)
   simpa only [he] using hv
 
-theorem add_val (word64 : PlatformWord64) (i d : Usize)
-    (h : i.val + d.val < 2^64) :
-    (Usize.wrapping_add i d).val = i.val + d.val := by
-  rw [Usize.wrapping_add_val_eq]
-  have hs : UScalar.size .Usize = 2^64 := by
-    simp [UScalar.size_def, UScalarTy.numBits, word64]
-  rw [hs, Nat.mod_eq_of_lt h]
+theorem add_val (_word64 : PlatformWord64) (i d : Usize)
+    (h : i.val + d.val < 2^32) :
+    (Usize.wrapping_add i d).val = i.val + d.val :=
+  PlatformWord.usize_wrapping_add_val i d h
 
 /-- The step supplies the invariant, exit law and strict decrease. -/
 theorem loop_total {S O : Type} (body : S → Result (ControlFlow S O))

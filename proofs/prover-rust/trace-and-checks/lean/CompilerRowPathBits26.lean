@@ -38,9 +38,8 @@ theorem records_bits_loop26 (platform : I1.PlatformWord64) a dirs selected membe
   | some k =>
     obtain ⟨ek, en, ee, elt⟩ := range24_some12 iter next k hend hstart hn
     have kb : k.val < 24 := by have ev := congrArg UScalar.val ek; omega
-    have kv : (UScalar.cast .Usize k).val = k.val := by
-      simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-      rw [Nat.mod_eq_of_lt (by omega)]
+    have kv : (UScalar.cast .Usize k).val = k.val :=
+      PlatformWord.cast_u32_to_usize_val k
     simp only [lift, bind_ok] at hh
     obtain ⟨⟨mw, it, bit, sib⟩, choice, hh⟩ := I1.bind_returns _ _ _ hh
     have hbit : bit.val ≤ 1 := by
@@ -140,32 +139,14 @@ theorem compile_pathfacts26 (platform : I1.PlatformWord64) input out rec chg pub
 theorem transfer_pathfacts26 (platform : I1.PlatformWord64) p w ctx s c
     (h : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     PathFacts26 c := by
-  unfold compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 at h
-  repeat' first
-    | (have impossible : Never := by assumption
-       cases impossible)
-    | exact compile_pathfacts26 platform _ _ _ _ _ _ _ _ h (by rfl)
-    | (simp (config := { maxSteps := 1000000 }) only [Aeneas.Std.uncurry, bind_tc_eq, lift,
-        core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-        core.convert.FromSame, Result.ok.injEq, reduceCtorEq] at h)
-    | (obtain ⟨v, _, h⟩ := I1.bind_returns _ _ _ h; try dsimp only at h)
-    | split at h
+  obtain ⟨_, hc⟩ := I1.transfer_to_compile_copies p w ctx s c h
+  exact compile_pathfacts26 platform _ _ _ _ _ _ _ _ hc (by rfl)
 
 theorem withdrawal_pathfacts26 (platform : I1.PlatformWord64) p w ctx s c
     (h : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     PathFacts26 c := by
-  unfold compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 at h
-  repeat' first
-    | (have impossible : Never := by assumption
-       cases impossible)
-    | exact compile_pathfacts26 platform _ _ _ _ _ _ _ _ h (by rfl)
-    | (simp (config := { maxSteps := 1000000 }) only [Aeneas.Std.uncurry, bind_tc_eq, lift,
-        core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-        core.convert.FromSame, Result.ok.injEq, reduceCtorEq] at h)
-    | (obtain ⟨v, _, h⟩ := I1.bind_returns _ _ _ h; try dsimp only at h)
-    | split at h
+  obtain ⟨_, hc⟩ := I1.withdrawal_to_compile_copies p w ctx s c h
+  exact compile_pathfacts26 platform _ _ _ _ _ _ _ _ hc (by rfl)
 
 #print axioms transfer_pathfacts26
 #print axioms withdrawal_pathfacts26

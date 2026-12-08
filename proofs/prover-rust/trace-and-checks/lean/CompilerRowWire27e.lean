@@ -46,7 +46,7 @@ statement's transition, `hcall` the helper build on the compiled trace at the li
 the slice handed to the padding step has the helper vector's contents, `hap` the padding step returned success,
 `hh1` the converted array has the padded slice's contents, `hsem` the `semantic_columns` call.  Adopted row:
 `Vec::as_slice` (16 November). -/
-theorem material_wire27 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQM31Adopted16Nov)
+theorem material_wire27 (platform : I1.PlatformWord64)
     {H T1 : Type} (dg : aspis_core.digest.Digest32 H) (ci : host_semantic.Commitments T1)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (compiled : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
@@ -92,7 +92,7 @@ theorem material_wire27 (platform : I1.PlatformWord64) (asSlice : StdVecAsSliceQ
   subst hb'
   simp only [Bool.false_eq_true, ↓reduceIte] at h
   bn c1 hfrom
-  obtain ⟨hlen, hlam, hchi, hv, s4, s6, h1, hcall, hs4, hap, hh1, hsem⟩ := build_wire27 platform asSlice dg _ ci pub c1 d g h1_padding
+  obtain ⟨hlen, hlam, hchi, hv, s4, s6, h1, hcall, hs4, hap, hh1, hsem⟩ := build_wire27 platform dg _ ci pub c1 d g h1_padding
     (compiled, pub) commitments hash variant built commitments' h
   obtain ⟨pv', hpv', hhelp⟩ := material_helper_closure27 dg ci compiled pub _ _ hv hcall
   have hpe : pv' = pv := Result.ok_injective (hpv'.symm.trans hpv)

@@ -30,9 +30,7 @@ theorem records_first_loop12 (platform : I1.PlatformWord64) a dirs selected memb
   | some k =>
     obtain ⟨ek,en,ee,elt⟩ := range24_some12 iter next k hend hstart hn
     have kb : k.val < 24 := by have ev := congrArg UScalar.val ek; omega
-    have kv : (UScalar.cast .Usize k).val=k.val := by
-      simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-      rw [Nat.mod_eq_of_lt (by omega)]
+    have kv : (UScalar.cast .Usize k).val=k.val := PlatformWord.cast_u32_to_usize_val k
     simp only [lift,bind_ok] at hh
     obtain ⟨⟨mw,it,bit,sib⟩,choice,hh⟩ := I1.bind_returns _ _ _ hh
     have info : it=next ∧ (k.val=0 → bit=core.convert.num.FromU32Bool.from selected ∧ sib=other) := by

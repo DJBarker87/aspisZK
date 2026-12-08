@@ -22,7 +22,7 @@ use std::{fs, path::Path};
 #[allow(dead_code)]
 #[path = "../../../../../../crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs"]
 pub(crate) mod carrier;
-// The wallet carrier's public framing check, with opaque fixture ciphertexts.
+// The wallet carrier's public framing checks, with opaque fixture ciphertexts.
 const POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES: usize = 144;
 fn validate_encrypted_note_payload_v1(payload: &[u8]) -> std::result::Result<(), ()> {
     const HEADER: [u8; 16] = [
@@ -34,8 +34,28 @@ fn validate_encrypted_note_payload_v1(payload: &[u8]) -> std::result::Result<(),
         Err(())
     }
 }
+fn validate_recipient_envelope_v2(payload: &[u8]) -> std::result::Result<(), ()> {
+    const HEADER: [u8; 16] = [
+        b'A', b'S', b'N', b'E', 2, 0x01, 0x64, 0x7a, 0, 1, 0, 3, 0, 96, 0, 0,
+    ];
+    if payload.len() == 1232 && payload[..16] == HEADER {
+        Ok(())
+    } else {
+        Err(())
+    }
+}
+fn validate_change_envelope_v2(payload: &[u8]) -> std::result::Result<(), ()> {
+    const HEADER: [u8; 15] = [
+        b'A', b'S', b'N', b'E', 2, 0x02, 0, 0, 0, 1, 0, 3, 0, 96, 0,
+    ];
+    if payload.len() == 136 && payload[..15] == HEADER {
+        Ok(())
+    } else {
+        Err(())
+    }
+}
 
-/// The fixed fixture ciphertext. The statement commits to its digest; the carrier carries these bytes.
+/// Legacy v1 144-byte fixture payload (used to test v1 carrier rejection on Pool v2).
 pub(crate) fn fixture_payload() -> [u8; 144] {
     let mut payload = [0x5a; 144];
     payload[..16].copy_from_slice(&[
@@ -43,14 +63,30 @@ pub(crate) fn fixture_payload() -> [u8; 144] {
     ]);
     payload
 }
-/// SHA-256(domain || recipient ciphertext || change ciphertext) for a transfer, change only for a withdrawal.
+/// v2 PQ recipient X-Wing envelope fixture (1,232 B; bytes 14..16 reserved zero, no view tag).
+pub(crate) fn fixture_recipient_payload_v2() -> [u8; 1232] {
+    let mut payload = [0x5a; 1232];
+    payload[..16].copy_from_slice(&[
+        b'A', b'S', b'N', b'E', 2, 0x01, 0x64, 0x7a, 0, 1, 0, 3, 0, 96, 0, 0,
+    ]);
+    payload
+}
+/// v2 symmetric change envelope fixture (136 B).
+pub(crate) fn fixture_change_payload_v2() -> [u8; 136] {
+    let mut payload = [0x5b; 136];
+    payload[..15].copy_from_slice(&[
+        b'A', b'S', b'N', b'E', 2, 0x02, 0, 0, 0, 1, 0, 3, 0, 96, 0,
+    ]);
+    payload[15] = 0x24;
+    payload
+}
+/// SHA-256(domain || recipient_1232 || change_136) for a transfer, change_136 only for a withdrawal.
 fn fixture_digest(withdrawal: bool) -> [u8; 32] {
-    let payload = fixture_payload();
     let mut bytes = b"aspis-delivery-digest-v1".to_vec();
     if !withdrawal {
-        bytes.extend_from_slice(&payload);
+        bytes.extend_from_slice(&fixture_recipient_payload_v2());
     }
-    bytes.extend_from_slice(&payload);
+    bytes.extend_from_slice(&fixture_change_payload_v2());
     Sha256::digest(&bytes).into()
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -62,6 +98,7 @@ enum CarrierMode {
     OtherProgram,
     NotAdjacent,
     AfterPool,
+    LegacyV1Carrier,
 }
 pub(crate) const OTHER_NOOP: Pubkey = Pubkey::new_from_array([0x91; 32]);
 pub(crate) const POOL: Pubkey = Pubkey::new_from_array([0x41; 32]);
@@ -199,24 +236,31 @@ fn transaction_with(s: &LiteSVM, ix: Instruction, limit: u32, mode: CarrierMode)
     let request = checked(decode_pool_v1_pair_forest_terminal_request_v1(
         request_bytes,
     ))?;
-    let payload = fixture_payload();
-    let mut recipient_payload = payload;
-    let mut change_payload = payload;
-    if mode == CarrierMode::FlipRecipient {
-        recipient_payload[100] ^= 1;
-    }
-    if mode == CarrierMode::FlipChange {
-        change_payload[100] ^= 1;
-    }
-    let recipient = matches!(
+    let proof = [0x45; 32];
+    let is_transfer = matches!(
         request.public,
         PoolV1PairForestTerminalPaymentV1::PrivateTransfer(_)
-    )
-    .then_some(recipient_payload);
-    let proof = [0x45; 32];
-    let c = checked(carrier::TxV1CiphertextCarrierV2::from_terminal_v2(
-        &request, proof, 0, 1, recipient, change_payload,
-    ))?;
+    );
+    let c = if mode == CarrierMode::LegacyV1Carrier {
+        let v1_payload = fixture_payload();
+        let recipient = is_transfer.then_some(v1_payload);
+        checked(carrier::TxV1CiphertextCarrierV2::from_terminal_v2(
+            &request, proof, 0, 1, recipient, v1_payload,
+        ))?
+    } else {
+        let mut recipient_payload = fixture_recipient_payload_v2();
+        let mut change_payload = fixture_change_payload_v2();
+        if mode == CarrierMode::FlipRecipient {
+            recipient_payload[100] ^= 1;
+        }
+        if mode == CarrierMode::FlipChange {
+            change_payload[100] ^= 1;
+        }
+        let recipient = is_transfer.then_some(recipient_payload);
+        checked(carrier::TxV1CiphertextCarrierV2::from_terminal_pq_v2(
+            &request, proof, 0, 1, recipient, change_payload,
+        ))?
+    };
     let carrier = checked(carrier::build_tx_v1_ciphertext_carrier_instruction_v2(
         &c, PAYER,
     ))?;
@@ -687,6 +731,7 @@ fn main() -> Result<()> {
             // and nothing is paid.
             let mut modes = vec![
                 (CarrierMode::FlipChange, "DeliveryDigestMismatch", 0x4153_2039u32),
+                (CarrierMode::LegacyV1Carrier, "legacy_v1_carrier_rejected", 0x4153_2038),
                 (CarrierMode::Missing, "carrier_missing", 0x4153_2038),
                 (CarrierMode::OtherProgram, "carrier_other_program", 0x4153_2038),
                 (CarrierMode::NotAdjacent, "carrier_not_adjacent", 0x4153_2038),
@@ -711,7 +756,8 @@ fn main() -> Result<()> {
                 );
                 ensure!(snapshot(&s, &keys) == prior, "{mode:?}: failed transaction changed state");
                 ensure!(s.get_account(&address(keys[4])).is_none(), "{mode:?}: nullifier recorded");
-                ensure!(balance(&s, PAYOUT) == 17 && balance(&s, DEST) == 23 && balance(&s, keys[5]) == 1000, "{mode:?}: something was paid");
+                let unit = DEFAULT_PROFILE.unit();
+                ensure!(balance(&s, PAYOUT) == 17 * unit && balance(&s, DEST) == 23 * unit && balance(&s, keys[5]) == 1000 * unit, "{mode:?}: something was paid");
                 ensure!(
                     !error.meta.logs.iter().any(|l| l.starts_with(&format!("Program {} invoke", address(VERIFIER)))),
                     "{mode:?}: the verifier ran before the carrier was refused"

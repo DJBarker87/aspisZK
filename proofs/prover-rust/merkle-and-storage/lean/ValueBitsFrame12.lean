@@ -24,15 +24,14 @@ theorem value_bits_frame12 (platform : I1.PlatformWord64) block raw base bit out
         split at hr
         · cases Result.ok_injective hr; decide
         · split at hr <;> cases Result.ok_injective hr
-          all_goals first | decide | simp [Usize.wrapping_add_val_eq,UScalar.size_def,UScalarTy.Usize_numBits_eq,platform]
+          all_goals first | decide | (rcases platform with hbits | hbits <;> simp [Usize.wrapping_add_val_eq,UScalar.size_def,UScalarTy.Usize_numBits_eq,hbits])
     try simp only [lift,bind_ok] at hh
     obtain ⟨col,hcol,hh⟩ := I1.bind_returns _ _ _ hh
     have rs := UScalar.rem_spec i (y := 10#u32) (by decide : (10#u32).val ≠ 0)
     rw [hcol] at rs
     have cv : col.val = i.val % 10 := (Aeneas.Std.WP.spec_ok col).mp rs
-    have cast : (UScalar.cast .Usize col).val = col.val := by
-      simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-      rw [Nat.mod_eq_of_lt (by omega)]
+    have cast : (UScalar.cast .Usize col).val = col.val :=
+      PlatformWord.cast_u32_to_usize_val col
     try simp only [lift,bind_ok] at hh
     obtain ⟨b',hu,hh⟩ := I1.bind_returns _ _ _ hh
     cases Result.ok_injective hh

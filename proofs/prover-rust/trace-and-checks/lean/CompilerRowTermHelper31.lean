@@ -39,7 +39,7 @@ theorem table_endpoint_iff31 (r : Nat) (hr : r < 1024) :
     · exact b
 
 /-- Rows of the registry links are rows of the scheduled links. -/
-theorem registry_rows31 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem registry_rows31 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (registry : alloc.vec.Vec PoolV1PairCopyLinkV1)
     (h : build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok registry)) :
     ∀ j, j < 136 → ∀ l, registry.val[j]? = some l →
@@ -57,7 +57,7 @@ theorem registry_rows31 (platform : I1.PlatformWord64) (contents : StdVecReserve
   exact ⟨rfl, rfl⟩
 
 /-- The helper column vanishes off the endpoint rows of the scheduled links, for a successful emitted helper build. -/
-theorem helper_zero_off31 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem helper_zero_off31 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (trace : CTrace) (append : U64) (lambda chi : aspis_core.field.QM31) (hc : CanonQM31 chi)
     (helper : alloc.vec.Vec aspis_core.field.QM31)
     (success : aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1

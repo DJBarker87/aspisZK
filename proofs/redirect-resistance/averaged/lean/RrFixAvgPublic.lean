@@ -136,10 +136,8 @@ theorem compiledAvgRows_side
     (readyFn : Nat → Fin 16 → Bool)
     {I : Type} (sched : I → List CompiledPayment)
     (hnonempty : ∀ i : I, 0 < (sched i).length)
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (mu : PC50 → ℚ) (nu : CoinCoord50 → State → ℚ)
     (walletKeys : KeysProduct55 (_root_.Equiv.refl PC50) nonceKey63 mu 190 nu)
@@ -190,7 +188,7 @@ theorem compiledAvgRows_side
   · intro j
     rw [hrow j]
     let idx : Fin (sched i).length := ⟨j.val, by simpa [pdOfCompiled, publicSchedule_length] using j.isLt⟩
-    exact compiledRow_side (sched i)[idx] platform range reserve mapRow optionEq andT andW trailing
+    exact compiledRow_side (sched i)[idx] platform reserve trailing
       (hreturned idx) (hwt idx) (het idx) mu nu (hmu idx) (hnu idx) walletKeys 0 (le_refl 0)
   · intro j₁ j₂ hpub
     have h₁ := congrArg Multi.Row.publicInput (hrow j₁)
@@ -228,10 +226,8 @@ theorem redirect_resistance_table_compiled_averaged_public_of_dom
     (traceGuard guard4 : PublicChallenges7 → Bool)
     (readyFn : Nat → Fin 16 → Bool)
     -- Platform / stdlib rows (fixed before the draw):
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     -- Fixed wallet law, stores, wire/verifier parameters (all independent of `i`):
     (mu : PC50 → ℚ) (nu : CoinCoord50 → State → ℚ)
@@ -284,7 +280,7 @@ theorem redirect_resistance_table_compiled_averaged_public_of_dom
           (fun _ _ => true) (fun _ => true)
           pd (witOfCompiled sched hnonempty) (walOfCompiled sched hnonempty) i'
         let side' := compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-          platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i'
+          platform reserve trailing mu nu walletKeys i'
           (hdistinct i' hi') (hreturned i' hi') (hwt i' hi') (het i' hi')
           (hmu i' hi') (hnu i' hi') (hguards i' hi') (hready i' hi')
         rrTableCarrier rows
@@ -315,7 +311,7 @@ theorem redirect_resistance_table_compiled_averaged_public_of_dom
               (fixedFallback (pdOfCompiled sched hnonempty j).1.length (pdOfCompiled sched hnonempty j).2)
               (fixedEntry (pdOfCompiled sched hnonempty j).1.length (pdOfCompiled sched hnonempty j).2)
               (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-                platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys j
+                platform reserve trailing mu nu walletKeys j
                 (hdistinct j hj) (hreturned j hj) (hwt j hj) (het j hj)
                 (hmu j hj) (hnu j hj) (hguards j hj) (hready j hj))
               initial simInitial cost charges serialize exposed)
@@ -338,13 +334,13 @@ theorem redirect_resistance_table_compiled_averaged_public_of_dom
           (fixedFallback (pdOfCompiled sched hnonempty i).1.length (pdOfCompiled sched hnonempty i).2)
           (fixedEntry (pdOfCompiled sched hnonempty i).1.length (pdOfCompiled sched hnonempty i).2)
           (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-            platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+            platform reserve trailing mu nu walletKeys i
             (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
             (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi))
           initial simInitial cost charges serialize exposed
         let wallet := PublicCampaign.walletLaw mu nu
           (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-            platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+            platform reserve trailing mu nu walletKeys i
             (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
             (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi)).keys
         let lawB := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest (pdOfCompiled sched hnonempty i).1) wallet
@@ -366,13 +362,13 @@ theorem redirect_resistance_table_compiled_averaged_public_of_dom
           (fixedFallback (pdOfCompiled sched hnonempty i).1.length (pdOfCompiled sched hnonempty i).2)
           (fixedEntry (pdOfCompiled sched hnonempty i).1.length (pdOfCompiled sched hnonempty i).2)
           (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-            platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+            platform reserve trailing mu nu walletKeys i
             (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
             (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi))
           initial simInitial cost charges serialize exposed
         let wallet := PublicCampaign.walletLaw mu nu
           (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-            platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+            platform reserve trailing mu nu walletKeys i
             (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
             (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi)).keys
         let lawB := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest (pdOfCompiled sched hnonempty i).1) wallet
@@ -394,7 +390,7 @@ theorem redirect_resistance_table_compiled_averaged_public_of_dom
     (witOfCompiled sched hnonempty)
     (walOfCompiled sched hnonempty)
     (fun i hi => compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-      platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+      platform reserve trailing mu nu walletKeys i
       (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
       (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi))
     (fun p => camp p.1)
@@ -457,10 +453,8 @@ theorem redirect_resistance_table_compiled_averaged_public
     (earlyGuard : List Q4 → Bool)
     (traceGuard guard4 : PublicChallenges7 → Bool)
     (readyFn : Nat → Fin 16 → Bool)
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (mu : PC50 → ℚ) (nu : CoinCoord50 → State → ℚ)
     (walletKeys : KeysProduct55 (_root_.Equiv.refl PC50) nonceKey63 mu 190 nu)
@@ -510,7 +504,7 @@ theorem redirect_resistance_table_compiled_averaged_public
           (witOfCompiled sched hnonempty)
           (walOfCompiled sched hnonempty) i'
         let side' := compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-          platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i'
+          platform reserve trailing mu nu walletKeys i'
           (hdistinct i' hi') (hreturned i' hi') (hwt i' hi') (het i' hi')
           (hmu i' hi') (hnu i' hi') (hguards i' hi') (hready i' hi')
         rrTableCarrier rows
@@ -541,7 +535,7 @@ theorem redirect_resistance_table_compiled_averaged_public
               (fixedFallback (pdOfCompiled sched hnonempty j).1.length (pdOfCompiled sched hnonempty j).2)
               (fixedEntry (pdOfCompiled sched hnonempty j).1.length (pdOfCompiled sched hnonempty j).2)
               (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-                platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys j
+                platform reserve trailing mu nu walletKeys j
                 (hdistinct j hj) (hreturned j hj) (hwt j hj) (het j hj)
                 (hmu j hj) (hnu j hj) (hguards j hj) (hready j hj))
               initial simInitial cost charges serialize exposed)
@@ -564,13 +558,13 @@ theorem redirect_resistance_table_compiled_averaged_public
           (fixedFallback (pdOfCompiled sched hnonempty i).1.length (pdOfCompiled sched hnonempty i).2)
           (fixedEntry (pdOfCompiled sched hnonempty i).1.length (pdOfCompiled sched hnonempty i).2)
           (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-            platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+            platform reserve trailing mu nu walletKeys i
             (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
             (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi))
           initial simInitial cost charges serialize exposed
         let wallet := PublicCampaign.walletLaw mu nu
           (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-            platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+            platform reserve trailing mu nu walletKeys i
             (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
             (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi)).keys
         let lawB := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest (pdOfCompiled sched hnonempty i).1) wallet
@@ -592,13 +586,13 @@ theorem redirect_resistance_table_compiled_averaged_public
           (fixedFallback (pdOfCompiled sched hnonempty i).1.length (pdOfCompiled sched hnonempty i).2)
           (fixedEntry (pdOfCompiled sched hnonempty i).1.length (pdOfCompiled sched hnonempty i).2)
           (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-            platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+            platform reserve trailing mu nu walletKeys i
             (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
             (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi))
           initial simInitial cost charges serialize exposed
         let wallet := PublicCampaign.walletLaw mu nu
           (compiledAvgRows_side earlyGuard traceGuard guard4 readyFn sched hnonempty
-            platform range reserve mapRow optionEq andT andW trailing mu nu walletKeys i
+            platform reserve trailing mu nu walletKeys i
             (hdistinct i hi) (hreturned i hi) (hwt i hi) (het i hi)
             (hmu i hi) (hnu i hi) (hguards i hi) (hready i hi)).keys
         let lawB := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest (pdOfCompiled sched hnonempty i).1) wallet
@@ -607,7 +601,7 @@ theorem redirect_resistance_table_compiled_averaged_public
       else 0) :=
   redirect_resistance_table_compiled_averaged_public_of_dom
     Phi sched hnonempty earlyGuard traceGuard guard4 readyFn
-    platform range reserve mapRow optionEq andT andW trailing
+    platform reserve trailing
     mu nu walletKeys initial simInitial cost charges serialize exposed
     D parse pad x0 rest b _ camp hpos hw hs hc hinit hm hdistinct
     hreturned hwt het hmu hnu hguards hready hC Finset.Subset.rfl

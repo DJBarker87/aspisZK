@@ -13,7 +13,7 @@ set_option linter.unusedTactic false
 endpoint row of every scheduled copy link: such a row is active (`copy_active_rows_cover26`, which uses the
 adopted `sort_unstable` / `dedup` / `reserve` contents rows) and the padding is zero on active rows
 (`padding_for_active26`, the guard of `any_active_row_masked`). -/
-theorem h1_padding_active26 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem h1_padding_active26 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (h1 padding s6 : Slice aspis_core.field.QM31)
     (h : apply_pool_v1_pair_forest_h1_padding_mask_v1 h1 padding = ok (core.result.Result.Ok (), s6)) :

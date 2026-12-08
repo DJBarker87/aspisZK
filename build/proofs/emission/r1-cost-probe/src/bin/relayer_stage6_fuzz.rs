@@ -24,11 +24,27 @@ use stage2::{DEST, MINT, OTHER_NOOP, PAYER, PAYOUT, POOL, VCHECK, VERIFIER};
 use std::collections::{BTreeMap, BTreeSet};
 use std::{fs, path::Path};
 
-// The wallet carrier module (included by relayer_stage2) names these two items at the crate root.
+// The wallet carrier module (included by relayer_stage2) names these items at the crate root.
 const POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES: usize = 144;
 fn validate_encrypted_note_payload_v1(payload: &[u8]) -> std::result::Result<(), ()> {
     const HEADER: [u8; 16] = [b'A', b'S', b'N', b'E', 1, 0, 0, 0x20, 0, 1, 0, 3, 0, 96, 0, 0];
     if payload.len() == 144 && payload[..16] == HEADER {
+        Ok(())
+    } else {
+        Err(())
+    }
+}
+fn validate_recipient_envelope_v2(payload: &[u8]) -> std::result::Result<(), ()> {
+    const HEADER: [u8; 16] = [b'A', b'S', b'N', b'E', 2, 0x01, 0x64, 0x7a, 0, 1, 0, 3, 0, 96, 0, 0];
+    if payload.len() == 1232 && payload[..16] == HEADER {
+        Ok(())
+    } else {
+        Err(())
+    }
+}
+fn validate_change_envelope_v2(payload: &[u8]) -> std::result::Result<(), ()> {
+    const HEADER: [u8; 15] = [b'A', b'S', b'N', b'E', 2, 0x02, 0, 0, 0, 1, 0, 3, 0, 96, 0];
+    if payload.len() == 136 && payload[..15] == HEADER {
         Ok(())
     } else {
         Err(())

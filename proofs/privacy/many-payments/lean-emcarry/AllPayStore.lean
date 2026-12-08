@@ -29,10 +29,8 @@ local notation "M" => Compile.compiledSourceModel effects payment compiled
 /-- Rebinding wallet state preserves the compiler-dependent record and all
 seventeen facts; the R2L theorem quantifies over these effects. -/
 theorem original_at_store
-    (platform : I1.PlatformWord64) (range : I2.StdRangeInclusiveContains)
-    (reserve : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optionEq : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22)
+    (platform : I1.PlatformWord64)
+    (reserve : I2.StdVecTryReserveExactContents)
     (trailing : I3.StdU16TrailingZerosAdopted16Nov)
     (returned : I3.CompileReturn32 payment compiled)
     (weights_total : ∀ material key, effects.allocateWeights material key = true)
@@ -44,7 +42,7 @@ theorem original_at_store
   obtain ⟨_, _, _, _, hi, hg, hw, hp, hgeo, hc, hd, hv, hn, hh, hmd, hmc, hps, hpt⟩ :=
     all_compiled_payment_hypotheses
       { effects with store := st.nonces, history := st.history } payment compiled
-      platform range reserve mapRow optionEq andT andW trailing returned
+      platform reserve trailing returned
   let m := Compile.compiledSourceModel
     { effects with store := st.nonces, history := st.history } payment compiled
   exact AllPayModel.original_of_model m hi hg hw hp hgeo hc hd hv hn hh hmd hmc hps hpt

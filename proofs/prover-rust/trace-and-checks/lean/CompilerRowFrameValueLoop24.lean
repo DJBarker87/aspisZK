@@ -92,15 +92,14 @@ theorem value_body_step24 (platform : I1.PlatformWord64) (t c : Usize) (iter : c
       · exact hnot v hvs
       · have : v = value.val := by omega
         rw [this]; exact hn
-    have hsz : Usize.size = 18446744073709551616 := by
-      simp [Usize.size, Usize.numBits, platform, I1.PlatformWord64]
     have hvc : value.val = 0 ∨ value.val = 1 ∨ value.val = 2 := by omega
-    rcases hvc with hv | hv | hv
-    all_goals
-      simp [hv, usize_eq_val24, Usize.wrapping_add_val_eq, Usize.wrapping_mul_val_eq, vs, hsz,
-        UScalar.val_xor, UScalar.le_equiv] at hr
-      split_ifs at hr <;> cases Result.ok_injective hr <;>
-        first | rfl | exact cont (by rintro ⟨hc,hmem⟩; simp [Grp24,hv] at hmem; omega)
+    rcases platform with hbits | hbits <;> (
+      rcases hvc with hv | hv | hv
+      all_goals
+        simp [hv, usize_eq_val24, Usize.wrapping_add_val_eq, Usize.wrapping_mul_val_eq, vs,
+          Usize.size, Usize.numBits, hbits, UScalar.val_xor, UScalar.le_equiv] at hr
+        split_ifs at hr <;> cases Result.ok_injective hr <;>
+          first | rfl | exact cont (by rintro ⟨hc,hmem⟩; simp [Grp24,hv] at hmem; omega))
 
 theorem value_used24 (platform : I1.PlatformWord64) (t c : Usize) (hcls : Cls24 t.val c.val) (x : Bool)
     (h : aspis_statement.pool_v1.pair_tree_hiding.value_aux_cell_is_used t c = ok x) : x = true := by

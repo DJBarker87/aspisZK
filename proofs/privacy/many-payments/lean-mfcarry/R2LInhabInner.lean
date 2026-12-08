@@ -210,9 +210,8 @@ theorem value_bits_ok (platform : I1.PlatformWord64) (v : U32) :
       rintro ⟨arr, bit⟩ hle
       dsimp only at hle
       unfold pair_trace.value_bits_loop.body
-      have hcast : (UScalar.cast .Usize bit).val = bit.val := by
-        simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-        rw [Nat.mod_eq_of_lt (by omega)]
+      have hcast : (UScalar.cast .Usize bit).val = bit.val :=
+        PlatformWord.cast_u32_to_usize_val bit
       by_cases hlt_nat : bit.val < 30
       · have hlt : UScalar.cast .Usize bit < pair_trace.POOL_V1_PAIR_VALUE_BITS := by
           rw [hbits]; exact (UScalar.lt_equiv _ _).mpr (by rw [hcast]; exact hlt_nat)
@@ -251,9 +250,8 @@ theorem directions_loop1_ok (platform : I1.PlatformWord64)
       rintro ⟨m, arr, lvl⟩ hle
       dsimp only at hle
       unfold compile_forest_from_copies_loop1.body
-      have hcast : (UScalar.cast .Usize lvl).val = lvl.val := by
-        simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-        rw [Nat.mod_eq_of_lt (by omega)]
+      have hcast : (UScalar.cast .Usize lvl).val = lvl.val :=
+        PlatformWord.cast_u32_to_usize_val lvl
       by_cases hlt_nat : lvl.val < 24
       · have hlt : UScalar.cast .Usize lvl <
             pair_forest_hiding.POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 := by
@@ -283,8 +281,7 @@ theorem directions_loop1_ok (platform : I1.PlatformWord64)
             have hsub_val : (Std.U32.wrapping_sub lvl 21#u32).val = lvl.val - 21 :=
               u32_wrap_sub_21 lvl (by omega) hlt_nat
             have hsub_cast : (UScalar.cast .Usize (Std.U32.wrapping_sub lvl 21#u32)).val < 3 := by
-              simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform, hsub_val]
-              rw [Nat.mod_eq_of_lt (by omega)]; omega
+              rw [PlatformWord.cast_u32_to_usize_val, hsub_val]; omega
             let b1 := dirs[(UScalar.cast .Usize (Std.U32.wrapping_sub lvl 21#u32)).val]!
             obtain ⟨arr1, harr1⟩ := I2.upd_ex29 arr (UScalar.cast .Usize lvl)
               (core.convert.num.FromU32Bool.from b1) (by rw [hcast]; exact hlt_nat)
@@ -324,9 +321,8 @@ theorem directions_loop3_ok (platform : I1.PlatformWord64)
       rintro ⟨m, arr, lvl⟩ hle
       dsimp only at hle
       unfold compile_forest_from_copies_loop3.body
-      have hcast : (UScalar.cast .Usize lvl).val = lvl.val := by
-        simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform]
-        rw [Nat.mod_eq_of_lt (by omega)]
+      have hcast : (UScalar.cast .Usize lvl).val = lvl.val :=
+        PlatformWord.cast_u32_to_usize_val lvl
       by_cases hlt_nat : lvl.val < 24
       · have hlt : UScalar.cast .Usize lvl <
             pair_forest_hiding.POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 := by
@@ -356,8 +352,7 @@ theorem directions_loop3_ok (platform : I1.PlatformWord64)
             have hsub_val : (Std.U32.wrapping_sub lvl 21#u32).val = lvl.val - 21 :=
               u32_wrap_sub_21 lvl (by omega) hlt_nat
             have hsub_cast : (UScalar.cast .Usize (Std.U32.wrapping_sub lvl 21#u32)).val < 3 := by
-              simp only [UScalar.cast_val_eq, UScalarTy.Usize_numBits_eq, platform, hsub_val]
-              rw [Nat.mod_eq_of_lt (by omega)]; omega
+              rw [PlatformWord.cast_u32_to_usize_val, hsub_val]; omega
             let b1 := dirs[(UScalar.cast .Usize (Std.U32.wrapping_sub lvl 21#u32)).val]!
             obtain ⟨arr1, harr1⟩ := I2.upd_ex29 arr (UScalar.cast .Usize lvl)
               (core.convert.num.FromU32Bool.from b1) (by rw [hcast]; exact hlt_nat)

@@ -20,8 +20,8 @@ attribute [local irreducible] evaluatedCopyRow44 copyPolyRow
 /-- Covered-clear all-mask validity at the exact composition consumer.
 ADDED native public correspondence, length-ten shift are retained explicitly; the copy join and all-mask step are discharged. -/
 theorem validCov_join49_literal {E C D : Type} [Field E]
-    (std : I2.StdRangeInclusiveContains) (contents : I2.StdVecReserveContents) (mapRow : I2.StdArrayMapIdentityM31)
-    (optU32 : I1.StdOptionEqU32) (andT : I1.StdFeeAndThenTransfer22) (andW : I1.StdFeeAndThenWithdrawal22) (trailing : StdU16TrailingZerosAdopted16Nov)
+ (contents : I2.StdVecTryReserveExactContents)
+ (trailing : StdU16TrailingZerosAdopted16Nov)
     (platform : I1.PlatformWord64)
     (pivot : Fin 10 → Bool) (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
     (base : Subfield QM31Exact) (rep : _root_.Equiv Q4 QM31Exact) (ext : _root_.Equiv E5 E)
@@ -40,7 +40,7 @@ theorem validCov_join49_literal {E C D : Type} [Field E]
   let T := witnessAt23 pivot pub (preOf39 (canonicalEmbedding42 base) compiled)
     (indexOf47 compiled) (modelVariantOf48 payment) pub.challenge.lambda pub.challenge.chi
   let c := emittedChallenge42 pub.challenge pub.eta
-  have hcopy := model_copy_join49_literal std contents mapRow platform pivot g base rep ext payment compiled
+  have hcopy := model_copy_join49_literal contents platform pivot g base rep ext payment compiled
     queryPoint foldPoint s store sp shape added_public49 hcompile tc hcov hclear hp
   have hshape := issued_terminal_shape44 pivot g shape rep ext queryPoint foldPoint s store tc
   have hpivot : pivot ∉ pub.inactive := by
@@ -53,7 +53,7 @@ theorem validCov_join49_literal {E C D : Type} [Field E]
   rw [hw]
   have hag := model_trace_agreements44 base pivot pub hshape.toSelectedShape.toPublicShape platform
     payment compiled hcompile (indexOf47 compiled) (modelVariantOf48 payment) pub.challenge.lambda pub.challenge.chi
-  exact model_all_masks49 std mapRow optU32 andT andW trailing platform pivot pub base hshape hpivot hshift
+  exact model_all_masks49 trailing platform pivot pub base hshape hpivot hshift
     (PTOP.ConcreteSources.aSource base 10) T payment compiled hcompile sp added_public49 hag.1 hag.2
     (model_trace_partial44 base pivot pub hshape.toSelectedShape.toPublicShape platform
       payment compiled hcompile (indexOf47 compiled) (modelVariantOf48 payment) pub.challenge.lambda pub.challenge.chi)

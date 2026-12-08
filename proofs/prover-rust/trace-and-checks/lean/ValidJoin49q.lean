@@ -18,7 +18,7 @@ attribute [local irreducible] encodeColumns42
 payment variant. ADDED public correspondence and registry-constructor
 success are explicit; no added_copy_join44 is retained. -/
 theorem model_copy_join49 {E C D : Type} [Field E]
-    (std : StdRangeInclusiveContains) (contents : StdVecReserveContents) (mapRow : StdArrayMapIdentityM31)
+ (contents : StdVecTryReserveExactContents)
     (platform : I1.PlatformWord64)
     (pivot : Fin 10 → Bool) (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
     (base : Subfield QM31Exact) (rep : _root_.Equiv Q4 QM31Exact) (ext : _root_.Equiv E5 E)
@@ -47,7 +47,7 @@ theorem model_copy_join49 {E C D : Type} [Field E]
   have hpar := public_copy_parameters49 payment compiled sp added_public49
   have hg := genuine_columns49 platform pivot pub hshape.toSelectedShape.toPublicShape pre
     compiled.public_statement.live_snapshot.next_pair_index (modelVariantOf48 payment) sp hpar.1 hpar.2 c hlam hcn
-  have hs := model_helper_sums49 std contents mapRow platform base pivot pub hshape.toSelectedShape.toPublicShape
+  have hs := model_helper_sums49 contents platform base pivot pub hshape.toSelectedShape.toPublicShape
     payment compiled hcompile sp added_public49 R added_registry_success49 c hlam hcn
   rw [issued_witness44]
   constructor

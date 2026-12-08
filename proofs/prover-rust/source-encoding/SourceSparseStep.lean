@@ -18,12 +18,9 @@ theorem sparse_prefix_bit (word64 : PlatformWord64) (p : Usize) (n i : U32)
       change i.val ≤ n.val-1
       omega),PVSourcePort.M31.wrap_sub_val _ _ (by scalar_tac)]
     rfl
-  unfold Usize.wrapping_shr
   have hand : ∀ a b : Usize, (a &&& b).val = a.val &&& b.val :=
     fun a b => BitVec.toNat_and _ _
-  rw [hand,PVSourcePort.wrapping_shr_nat,hs]
-  have hbits : UScalarTy.Usize.numBits = 64 := by simp [UScalarTy.numBits,word64]
-  rw [hbits,Nat.mod_eq_of_lt (by omega)]
+  rw [hand, PlatformWord.usize_wrapping_shr_val p _ (by rw [hs]; omega), hs]
   change (p.val/2^(n.val-1-i.val)) &&& 1 = _
   exact Nat.and_two_pow_sub_one_eq_mod _ 1
 

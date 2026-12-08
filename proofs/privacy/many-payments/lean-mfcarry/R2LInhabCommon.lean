@@ -165,8 +165,7 @@ structure WithdrawalOuterWF (p : payment_relation.PoolV1WithdrawalPublicV1)
 
 /-- Steps 1–5 totality (private transfer): under pure data-only `TransferOuterWF`,
 all five outer fallible checks succeed and the compiler reduces to `compile_forest_from_copies`. -/
-theorem transfer_outer_eq_forest (platform : I1.PlatformWord64) (std : I1.StdOptionEqU32)
-    (andT : I1.StdFeeAndThenTransfer22)
+theorem transfer_outer_eq_forest (platform : I1.PlatformWord64)
     (iterRows : StdSliceIterRows)
     (p : payment_relation.PoolV1PrivateTransferPublicV1)
     (w : PoolV1PairForestPrivateTransferWitnessV1) (ctx : Context) (s : Snapshot)
@@ -197,7 +196,7 @@ theorem transfer_outer_eq_forest (platform : I1.PlatformWord64) (std : I1.StdOpt
         value_nonzero := wf.input_nonzero, value_bound := wf.input_bound,
         index_bound := wf.index_bound, leaf_wf := wf.leaf_wf,
         selected_spendable := wf.selected_spendable }
-  refine ⟨anchor, hanc_canon, transfer_eq_forest platform std andT p w ctx s anchor
+  refine ⟨anchor, hanc_canon, transfer_eq_forest platform p w ctx s anchor
     { canonical := wf.canonical, lane := hlane, statement := hstmt, common := hcomm,
       pool := wf.snap_pool, domain := wf.snap_domain,
       recipient_nonzero := wf.recipient_nonzero, recipient_bound := wf.recipient_bound,
@@ -205,8 +204,7 @@ theorem transfer_outer_eq_forest (platform : I1.PlatformWord64) (std : I1.StdOpt
 
 /-- Steps 1–5 totality (withdrawal): under pure data-only `WithdrawalOuterWF`,
 all five outer fallible checks succeed and the compiler reduces to `compile_forest_from_copies`. -/
-theorem withdrawal_outer_eq_forest (platform : I1.PlatformWord64) (std : I1.StdOptionEqU32)
-    (andW : I1.StdFeeAndThenWithdrawal22)
+theorem withdrawal_outer_eq_forest (platform : I1.PlatformWord64)
     (iterRows : StdSliceIterRows)
     (p : payment_relation.PoolV1WithdrawalPublicV1)
     (w : PoolV1PairForestWithdrawalWitnessV1) (ctx : Context) (s : Snapshot)
@@ -237,7 +235,7 @@ theorem withdrawal_outer_eq_forest (platform : I1.PlatformWord64) (std : I1.StdO
         value_nonzero := wf.input_nonzero, value_bound := wf.input_bound,
         index_bound := wf.index_bound, leaf_wf := wf.leaf_wf,
         selected_spendable := wf.selected_spendable }
-  refine ⟨anchor, hanc_canon, withdrawal_eq_forest platform std andW p w ctx s anchor
+  refine ⟨anchor, hanc_canon, withdrawal_eq_forest platform p w ctx s anchor
     { canonical := wf.canonical, lane := hlane, statement := hstmt, common := hcomm,
       pool := wf.snap_pool, domain := wf.snap_domain,
       change_bound := wf.change_bound, conservation := wf.conservation }⟩

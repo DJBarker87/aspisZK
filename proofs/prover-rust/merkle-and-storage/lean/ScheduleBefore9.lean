@@ -45,8 +45,8 @@ theorem schedule_shift_noPath9 v i out (hv : NoPath9 v)
   · cases Result.ok_injective hh
     exact hi
 
-/-- Successful schedule exposes a path-free prefix, preserved by the draft row. -/
-theorem schedule_reserved_noPath9 (std : StdVecReserveContents) schedule
+/-- Successful schedule exposes a path-free prefix, preserved by try_reserve_exact contents. -/
+theorem schedule_reserved_noPath9 (std : StdVecTryReserveExactContents) schedule
     (h : build_pool_v1_pair_forest_copy_row_schedule_v1 = ok (.Ok schedule)) :
     ∃ reserved, NoPath9 reserved ∧
       build_pool_v1_pair_forest_copy_row_schedule_v1_loop1 reserved none 0#usize = ok (schedule,none) := by
@@ -63,24 +63,29 @@ theorem schedule_reserved_noPath9 (std : StdVecReserveContents) schedule
       (by intro x hx; simp [alloc.vec.Vec.new] at hx) hstrip
     have hb := schedule_shift_noPath9 _ _ _ hn hbefore
     simp only [lift,bind_ok] at h
-    obtain ⟨reserved,hr,h⟩ := I1.bind_returns _ _ _ h
-    have hnr : NoPath9 reserved := by
-      intro x hx
-      rw [std _ _ _ _ _ hr] at hx
-      exact hb x hx
-    obtain ⟨⟨out,failure⟩,ho,h⟩ := I1.bind_returns _ _ _ h
+    obtain ⟨⟨r1,reserved⟩,hr,h⟩ := I1.bind_returns _ _ _ h
     simp only [Aeneas.Std.uncurry] at h
-    cases failure <;> simp only at h
-    · split at h
-      · simp at h
-      · obtain ⟨counts,hc,h⟩ := I1.bind_returns _ _ _ h
-        cases counts <;> simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-          core.convert.FromSame] at h
-        · cases Result.ok_injective h
-          exact ⟨reserved,hnr,ho⟩
+    cases r1 with
+    | Err _ => simp at h
+    | Ok u =>
+      cases u
+      have hnr : NoPath9 reserved := by
+        intro x hx
+        rw [std _ _ _ _ _ _ hr] at hx
+        exact hb x hx
+      obtain ⟨⟨out,failure⟩,ho,h⟩ := I1.bind_returns _ _ _ h
+      simp only [Aeneas.Std.uncurry] at h
+      cases failure <;> simp only at h
+      · split at h
         · simp at h
-    · simp at h
+        · obtain ⟨counts,hc,h⟩ := I1.bind_returns _ _ _ h
+          cases counts <;> simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+            core.convert.FromSame] at h
+          · cases Result.ok_injective h
+            exact ⟨reserved,hnr,ho⟩
+          · simp at h
+      · simp at h
 
 #print axioms schedule_shift_noPath9
 #print axioms schedule_reserved_noPath9

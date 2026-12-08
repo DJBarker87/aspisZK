@@ -53,12 +53,12 @@ theorem inventory_inner_body24 (platform : I1.PlatformWord64) (column : Usize) (
       refine I1.vec_push_preserves _ cells cells1 _ hall ?_ hp
       refine ⟨row, column, ?_, ?_, hb⟩
       · have := cast_small7 platform row hrow
-        simp only [UScalar.cast_val_eq, UScalarTy.numBits, UScalarTy.Usize_numBits_eq, platform,
-          I1.PlatformWord64] at *
-        omega
-      · simp only [UScalar.cast_val_eq, UScalarTy.numBits, UScalarTy.Usize_numBits_eq, platform,
-          I1.PlatformWord64] at *
-        omega
+        rcases platform with hbits | hbits <;>
+          simp only [UScalar.cast_val_eq, UScalarTy.numBits, UScalarTy.Usize_numBits_eq, hbits] at * <;>
+          omega
+      · rcases platform with hbits | hbits <;>
+          simp only [UScalar.cast_val_eq, UScalarTy.numBits, UScalarTy.Usize_numBits_eq, hbits] at * <;>
+          omega
 
 open aspis_statement.pool_v1.pair_forest_hiding in
 theorem inventory_inner24 (platform : I1.PlatformWord64) (column : Usize) (hcol : column.val < 16)

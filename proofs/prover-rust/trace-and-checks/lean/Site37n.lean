@@ -12,17 +12,6 @@ set_option linter.unusedVariables false
 set_option maxRecDepth 100000
 set_option maxHeartbeats 1000000
 
-/-- NAMED DRAFT (not adopted): `Vec<T> -> [T; N]` `TryFrom` returning `Ok a` hands the contents on unchanged. The emitted
-`Array.Insts.CoreConvertTryFromVecVec.try_from` is an extern with no specification. Projection form, implication only. -/
-def StdArrayTryFromVecContentsDraft : Prop :=
-  ∀ (n : Usize) (v : alloc.vec.Vec aspis_core.field.QM31) (a : Array aspis_core.field.QM31 n),
-    Array.Insts.CoreConvertTryFromVecVec.try_from alloc.alloc.Global n v = ok (core.result.Result.Ok a) → a.val = v.val
-
-/-- NAMED DRAFT (not adopted): the same conversion is total on a vector of length exactly `N` (returns `Ok`). -/
-def StdArrayTryFromVecTotalDraft : Prop :=
-  ∀ (n : Usize) (v : alloc.vec.Vec aspis_core.field.QM31), v.val.length = n.val →
-    ∃ a, Array.Insts.CoreConvertTryFromVecVec.try_from alloc.alloc.Global n v = ok (core.result.Result.Ok a)
-
 /-- `apply_pool_v1_pair_forest_mask_material_v1` returning `Ok`, for the same layout the material was built for, is the layout
 function. -/
 theorem apply_entry_37 (trace noised : aspis_statement.state_only_trace.StateOnlyTraceFoundation)
@@ -78,7 +67,7 @@ canonical of length 1024 (`hinvc`, the `I1.i1_target` content), the two instance
 `Vec<M31>` and `[Vec<M31>;10]`, and the two NAMED DRAFTS `StdArrayTryFromVecContentsDraft` / `StdArrayTryFromVecTotalDraft`
 for the `Vec -> [T;1024]` conversion of `d`. -/
 theorem padding_site_37 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31ReturnsOld)
-    (t2 : StdMemTakeArrVecM31ReturnsOld) (t3 : StdMemTakeVecQM31ReturnsOld) (tf : StdArrayTryFromVecContentsDraft)
+    (t2 : StdMemTakeArrVecM31ReturnsOld) (t3 : StdMemTakeVecQM31ReturnsOld)
     {H C T2 T1 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2) (store : StateOnlyMaskNonceStore T1)
     (compiled : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
@@ -96,7 +85,8 @@ theorem padding_site_37 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31Ret
       = ok (core.result.Result.Ok val2))
     (hd : aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets.derive_pool_v1_pair_forest_zero_factor_d_with_digest dg reserved hash ctx
       = ok (core.result.Result.Ok val3))
-    (htf : Array.Insts.CoreConvertTryFromVecVec.try_from alloc.alloc.Global 1024#usize val3 = ok (core.result.Result.Ok val4))
+    (htf : core.array.from_fn 1024#usize
+      (prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st) val3 = ok val4)
     (hg : core.array.from_fn 1024#usize
       (prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 dg chk st) val1.g = ok g)
     (hh : core.array.from_fn 1024#usize
@@ -117,11 +107,10 @@ theorem padding_site_37 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31Ret
   have hlink := active_masks_link_37 platform active val2 hact hmask
   obtain ⟨_, _, hmoB, hgB, hhB⟩ := hmf
   have hdB := derive_d_37 platform t3 dg reserved hash ctx val2 val3 hmask hd
-  have hv4 : val4.val = val3.val := tf _ _ _ htf
   have hlen1024 : (1024#usize).val = 1024 := by simp
   have hlg : val1.g.val.length = 1024 := by rw [hgm]; exact hgB.1
   have hlh : val1.h1_padding.val.length = 1024 := by rw [hhm]; exact hhB.1
-  -- the arrays g, h1p have the lists of the vectors
+  -- the arrays val4, g, h1p have the lists of the vectors
   have hlist : ∀ (a : Array aspis_core.field.QM31 1024#usize) (v : alloc.vec.Vec aspis_core.field.QM31),
       v.val.length = 1024 → (∀ (i : Nat) (y : aspis_core.field.QM31), a.val[i]? = some y → v.val[i]? = some y) → a.val = v.val := by
     intro a v hl hi
@@ -133,6 +122,7 @@ theorem padding_site_37 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31Ret
       exact (hi i _ (List.getElem?_eq_getElem (by omega))).symm
     · have hal : a.val.length = 1024 := by rw [a.property]; exact hlen1024
       rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+  have hv4 : val4.val = val3.val := hlist val4 val3 hdB.1 (from_fn_vec_index37c dg chk st _ _ htf)
   have hgl : g.val = val1.g.val := hlist g val1.g hlg (from_fn_vec_index37 dg chk st _ _ hg)
   have hhl : h1p.val = val1.h1_padding.val := hlist h1p val1.h1_padding hlh (from_fn_vec_index37b dg chk st _ _ hh)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

@@ -31,17 +31,6 @@ theorem byte_array_ne_self {n : Usize} (a : Array U8 n) :
   rw [he]
   simp only [bind_tc_eq, bind_ok, not_true_eq_false, decide_false]
 
-/-- The adopted Option equality row is sufficient for the conservation guard. -/
-theorem conservation_ne_false (std : I1.StdOptionEqU32) (a b total : U32)
-    (sum : U32.checked_add a b = some total) :
-    core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU32)
-      (U32.checked_add a b) (some total) = ok false := by
-  unfold core.cmp.PartialEq.ne.trait_default core.cmp.PartialEq.ne.default
-  simp only [core.option.Option.Insts.CoreCmpPartialEqOption]
-  rw [std, sum]
-  simp
-
 /-- Honest value arithmetic supplies checked addition; no execution equation. -/
 theorem checked_add_of_conservation (a b total : U32)
     (sum : a.val + b.val = total.val) :
@@ -63,6 +52,5 @@ theorem checked_add_of_conservation (a b total : U32)
 
 #print axioms allM_self
 #print axioms byte_array_ne_self
-#print axioms conservation_ne_false
 #print axioms checked_add_of_conservation
 end PTOP.R2L.Inhab

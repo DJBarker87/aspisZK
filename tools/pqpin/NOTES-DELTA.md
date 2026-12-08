@@ -1,0 +1,541 @@
+# Quantum-Safe Notes Delta Manifest (`tools/pqpin/NOTES-DELTA.md`)
+
+- **Base:** `archive/wip/privacy/pin-step-with-wallet` (`2ef0422409a`)
+- **Release candidate comparison:** `archive/wip/privacy/release-map` (`20995d1cb693`, merge-base `2f3cf56c78a`)
+- **Total delta:** **`487` files** (`42` modified `[M]`, `445` added `[A]`)
+- **Possible rebase conflicts (files existing in release candidate and modified here):** **`42` files** total existing in `pin-step-with-wallet` (`2ef0422409a`), of which **`26`** also exist in `release-map` (`20995d1cb693`) and **`0`** were concurrently modified on `release-map` since `2f3cf56c78a`.
+- **Unmodified by rule:** `README.md`, `build/proofs/selection/SELECTION.tsv`, root `Cargo.toml` / `Cargo.lock`, `build/proofs/emission/r1-cost-probe/Cargo.{toml,lock}`, `demo-solflare-browser/test/solflare-deposit.json`.
+
+## Area Summary
+
+| Area | Total | Added `[A]` | Modified `[M]` (Conflict Watch) | Also in `release-map` (`20995d1cb693`) |
+|---|---:|---:|---:|---:|
+| pq-notes crate | 9 | 9 | 0 | 0 |
+| wallet | 18 | 0 | 18 | 18 |
+| Pool program | 2 | 0 | 2 | 2 |
+| relayer tools | 6 | 0 | 6 | 5 |
+| page src | 6 | 1 | 5 | 0 |
+| page web & tests | 20 | 10 | 10 | 0 |
+| proofs | 401 | 401 | 0 | 0 |
+| build | 4 | 3 | 1 | 1 |
+| docs | 21 | 21 | 0 | 0 |
+| **Total** | **487** | **445** | **42** | **26** |
+
+## Legend
+- `[A]` — New file added by this step (zero rebase conflict unless another branch creates the same path).
+- `[M][CONFLICT-WATCH: pin-step-with-wallet + release-map]` — File exists in both `2ef0422409a` and `20995d1cb693` and is modified here.
+- `[M][CONFLICT-WATCH: pin-step-with-wallet]` — File exists in `2ef0422409a` (wallet/demo layer) and is modified here.
+
+## 1. pq-notes crate (9 files)
+
+- `crates/aspis-pq-notes/Cargo.lock` [A] — Pinned lockfile for standalone `aspis-pq-notes` crate (`774083a3…`).
+- `crates/aspis-pq-notes/Cargo.toml` [A] — New pure-Rust post-quantum note-encryption crate (`ml-kem 0.3.4`, `kem 0.3.0`, `shake 0.1.0`, `sha3 0.12.0`, `x25519-dalek`, `chacha20poly1305`).
+- `crates/aspis-pq-notes/examples/phone_test_vectors.rs` [A] — Deterministic generator for Alice/Bob/Carol `aspis1…` QR phone-scanning test vectors.
+- `crates/aspis-pq-notes/src/address.rs` [A] — `2,011`-character `aspis1…` Bech32-alphabet PQ payment address encoder/decoder, `XXXX-XXXX` fingerprint, and kit-address unit test (`QR8C-46ZE`, `PRUH-QQ9U`, `WYVM-Z352`).
+- `crates/aspis-pq-notes/src/envelope.rs` [A] — `ASNE` v2 recipient (`1,232 B`, no view tag) and symmetric change/deposit (`136 B`) envelope seal/open codecs.
+- `crates/aspis-pq-notes/src/kdf.rs` [A] — Solflare-signature HKDF-SHA256 derivation preserving legacy v1 keys and deriving `XWingDecapsulationKey` + `ChangeNoteKey`.
+- `crates/aspis-pq-notes/src/lib.rs` [A] — Crate root re-exporting X-Wing KEM, KDF, `ASNE` v2 envelopes, and `aspis1…` PQ payment address APIs.
+- `crates/aspis-pq-notes/src/xwing.rs` [A] — X-Wing hybrid KEM (`ML-KEM-768` + `X25519`, `draft-connolly-cfrg-xwing-kem-11`) keygen, encaps, decaps, and zeroize wrappers.
+- `crates/aspis-pq-notes/tests/step1_suite.rs` [A] — Unit/KAT/wire-budget test suite (`20` tests) for X-Wing, envelopes, KDF, and address codec.
+
+## 2. wallet (18 files)
+
+- `crates/aspis-pool-wallet-v1/Cargo.lock` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update `aspis-pool-wallet-v1` lockfile (`c54bc368…`).
+- `crates/aspis-pool-wallet-v1/Cargo.toml` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Add path dependency on `aspis-pq-notes`.
+- `crates/aspis-pool-wallet-v1/src/lane_forest_durable_v2.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Support scanning variable-length `ASC8` v2 carriers and legacy `ASC8` v1 carriers in durable scan state.
+- `crates/aspis-pool-wallet-v1/src/lane_forest_rpc_v2.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Parse both `ASC8` v1 and `ASC8` v2 `SPL Noop` carrier instructions during RPC note recovery.
+- `crates/aspis-pool-wallet-v1/src/lib.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Add v2 X-Wing + symmetric change helpers and `scan_note_any_v2` compatibility entry point.
+- `crates/aspis-pool-wallet-v1/src/scan_state.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Accept v1 (`144 B`) and v2 (`1,232 B` / `136 B`) encrypted note payloads in scan state records.
+- `crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Implement `ASC8` v2 (`1,576 B` / `344 B`, `scheme_id = 0x02`) carrier builder, validator, and parser alongside v1 read-only decoding.
+- `crates/aspis-statement/src/pool_v1/delivery_digest.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Add `ASC8` v2 carrier constants (`320..=2,700 B`, `scheme_id != 0`) and v2 `delivery_digest` hashing over `carrier[208..len]`.
+- `crates/aspis-wallet/Cargo.lock` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update `aspis-wallet` lockfile for `aspis-pq-notes` and its pure-Rust PQ dependencies (`b409571f…`).
+- `crates/aspis-wallet/Cargo.toml` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Add path dependency on `aspis-pq-notes`.
+- `crates/aspis-wallet/src/delivery.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Switch `SealedDelivery` to emit `ASC8` v2 (`1,576 B` transfer / `344 B` withdrawal), add `v1_note_remains_spendable_into_v2_pq_outputs` test.
+- `crates/aspis-wallet/src/deposit.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Encrypt self-deposits with `136 B` v2 symmetric `ChangeNoteKey` envelope and update deposit scan tests.
+- `crates/aspis-wallet/src/lib.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Re-export `pq_notes`, `ChangeNoteKey`, `XWingPublicKey`, `XWingDecapsulationKey`, `PqAddress`, and v2 envelope size constants.
+- `crates/aspis-wallet/src/native.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update native-SOL deposit test fixtures to use `ChangeNoteKey` instead of `ViewingPublicKeyV1`.
+- `crates/aspis-wallet/src/notes.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Add `NoteScanKeys` and three-way `scan_note_any` (v1 X25519 HPKE read-only + v2 X-Wing recipient + v2 symmetric change).
+- `crates/aspis-wallet/src/session.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update session delivery tests to use `ChangeNoteKey` and `CHANGE_ENVELOPE_BYTES` (`136 B`).
+- `crates/aspis-wallet/src/spend.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update spend entry-failure test fixtures to seal delivery with `ChangeNoteKey`.
+- `crates/aspis-wallet/tests/support/mod.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update wallet integration test support helpers for v2 `ChangeNoteKey` / `XWingPublicKey` delivery.
+
+## 3. Pool program (2 files)
+
+- `programs/aspis-pool/src/pair_forest.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Upgrade `check_delivery_carrier_bytes_v1` to `ASC8` v2 (`version = 2`, `scheme_id != 0`, `320..=2,700 B`, hash `carrier[208..len]`, reject v1).
+- `programs/aspis-pool/tests/fee-fault-token/src/lib.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Accept scaled fee/payout amounts (`37|37_000`, `250|250_000`) in fee-fault test token program.
+
+## 4. relayer tools (6 files)
+
+- `build/proofs/emission/r1-cost-probe/src/bin/relayer_stage2.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update LiteSVM stage-2 settlement/rejection harness to `ASC8` v2 carriers (`1,576 B`/`344 B`) and add `LegacyV1Carrier` rejection checks.
+- `build/proofs/emission/r1-cost-probe/src/bin/relayer_stage6_fuzz.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update stage-6 structural mutant fuzzer to construct valid `ASC8` v2 carriers.
+- `crates/aspis-wallet/src/bin/setup_sol.rs` [M][CONFLICT-WATCH: pin-step-with-wallet] — Seal native-SOL genesis provision deposits with `ChangeNoteKey` instead of `ViewingPublicKeyV1`.
+- `crates/aspis-wallet/src/keeper.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Pass `&ChangeNoteKey` instead of `&ViewingPublicKeyV1` when sealing keeper provision deposits.
+- `crates/aspis-wallet/src/relayer.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Enforce `ASC8` v2 canonical lengths (`1,576 B` transfer / `344 B` withdrawal) and `scheme_id = 0x02` on relayer admission; reject v1.
+- `crates/aspis-wallet/src/submission.rs` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update relayer submission payload handling and tests for variable-length `ASC8` v2 carriers.
+
+## 5. page src (6 files)
+
+- `demo-solflare-browser/Cargo.lock` [M][CONFLICT-WATCH: pin-step-with-wallet] — Update browser WASM crate lockfile for `aspis-pq-notes` (`e7feb961…`).
+- `demo-solflare-browser/src/balance.rs` [M][CONFLICT-WATCH: pin-step-with-wallet] — Pass v1 viewing secret + v2 `XWingDecapsulationKey` + `ChangeNoteKey` to `scan_note_any` for seamless legacy+PQ balance scanning.
+- `demo-solflare-browser/src/browser_flow.rs` [M][CONFLICT-WATCH: pin-step-with-wallet] — Extend `flow_identity_from_seed` to derive and emit `change_key`, `xwing_seed`, `xwing_public`, `address`, and `fingerprint` from the same Solflare seed.
+- `demo-solflare-browser/src/lib.rs` [M][CONFLICT-WATCH: pin-step-with-wallet] — Expose `pub mod pq_address` for the single-parser `pq_address_inspect` WASM export and native unit tests.
+- `demo-solflare-browser/src/local_payment.rs` [M][CONFLICT-WATCH: pin-step-with-wallet] — Seal v2 X-Wing recipient + symmetric change notes in `BrowserPayment` using `recipient_xwing` / `recipient_address` and `change_key`.
+- `demo-solflare-browser/src/pq_address.rs` [A] — Single-parser `pq_address_inspect(text: &str) -> String` WASM export delegating directly to `aspis_pq_notes::PqAddress::decode`, `encode`, and `fingerprint` / `fingerprint_grouped`, plus native unit tests.
+
+## 6. page web & tests (20 files)
+
+- `demo-solflare-browser/test/pq-preview-amount.py` [A] — Headless Chrome test for preview-mode SOL display (`0.001 SOL` steps) accepted/refused amounts.
+- `demo-solflare-browser/test/pq-scan-browser.py` [A] — Headless Chrome (Runs 1–5) + Playwright WebKit (W1–W3) browser suite for QR scan, Take photo, Choose image, Paste, lazy WASM init, and WASM-unavailable fail-closed check.
+- `demo-solflare-browser/test/pq-scan-screen-bench.py` [A] — Reproducible 108-capture synthetic laptop-screen QR benchmark + px/module sweep using the WASM `pq_address_inspect` path.
+- `demo-solflare-browser/test/pq-scan.test.mjs` [A] — Node test suite (`8` tests): kit QR PNGs, degraded v27-L suite, rejections, EXIF/multi-pass pipelines, Rust-crate one-parser parity + direct WASM export rejections, and `pq-address.js` grep check.
+- `demo-solflare-browser/web/flow-worker.js` [M][CONFLICT-WATCH: pin-step-with-wallet] — Pass `change_key`, `xwing_seed`, `xwing_public`, `recipient_xwing`, and `recipient_address` between UI and WASM.
+- `demo-solflare-browser/web/index.html` [M][CONFLICT-WATCH: pin-step-with-wallet] — Add Scan address, Take photo (`capture="environment"`), Choose image, Paste, inline `<video>` scanner UI, and fingerprint readout.
+- `demo-solflare-browser/web/page.js` [M][CONFLICT-WATCH: pin-step-with-wallet] — Forward `xwing_public` / `address` to payment worker, wire Scan/Take photo/Choose image/Paste via async lazy-WASM `parsePqAddress`, and align preview SOL display.
+- `demo-solflare-browser/web/pkg/demo_solflare_browser.d.ts` [M][CONFLICT-WATCH: pin-step-with-wallet] — Regenerated `wasm-bindgen` TypeScript declarations adding `pq_address_inspect(text: string): string`.
+- `demo-solflare-browser/web/pkg/demo_solflare_browser.js` [M][CONFLICT-WATCH: pin-step-with-wallet] — Regenerated `wasm-bindgen` JS glue matching rebuilt v2 PQ notes + `pq_address_inspect` WASM.
+- `demo-solflare-browser/web/pkg/demo_solflare_browser_bg.wasm` [M][CONFLICT-WATCH: pin-step-with-wallet] — Rebuilt `wasm32-unknown-unknown` browser bundle containing `aspis-pq-notes` X-Wing, v2 carriers, and `pq_address_inspect` (NOT of record; fixed-path build at staging).
+- `demo-solflare-browser/web/pkg/demo_solflare_browser_bg.wasm.d.ts` [M][CONFLICT-WATCH: pin-step-with-wallet] — Regenerated `wasm-bindgen` low-level WASM export typing including `pq_address_inspect`.
+- `demo-solflare-browser/web/pq-address.js` [A] — Thin lazy-WASM caller around `pq_address_inspect` with short UI error messages and cheap non-Aspis format recognisers only (zero copied Aspis validation rules or JS SHA-256).
+- `demo-solflare-browser/web/progress.js` [M][CONFLICT-WATCH: pin-step-with-wallet] — Decode `ASC8` v2 (`1,576 B`/`344 B`) and legacy `ASC8` v1 carrier lengths in browser transaction inspection/progress UI.
+- `demo-solflare-browser/web/qr-scan.js` [A] — Live camera + Take photo + Choose image QR scanner (`BarcodeDetector` + lazy vendored `qr@0.7.2`, EXIF orientation, multi-pass crop/tile/moiré pipeline, fullscreen takeover fallback, async `onText`).
+- `demo-solflare-browser/web/rpc_bridge.js` [M][CONFLICT-WATCH: pin-step-with-wallet] — Parse `ASC8` v2 (`1,576 B`/`344 B`) and legacy v1 `SPL Noop` carrier instructions for browser balance scanning.
+- `demo-solflare-browser/web/ui.css` [M][CONFLICT-WATCH: pin-step-with-wallet] — Styling for recipient address input, fingerprint badge, Scan/Take photo/Choose image/Paste controls, and scanner frame.
+- `demo-solflare-browser/web/vendor/qr/LICENSE-MIT` [A] — MIT license for vendored `qr@0.7.2` (`@paulmillr/qr`).
+- `demo-solflare-browser/web/vendor/qr/VENDOR.txt` [A] — Upstream tarball URL, version, and SRI integrity provenance for vendored `qr@0.7.2`.
+- `demo-solflare-browser/web/vendor/qr/decode.js` [A] — Lazy-loaded pure-JS QR decoder from `qr@0.7.2` (MIT).
+- `demo-solflare-browser/web/vendor/qr/index.js` [A] — Pure-JS QR encoder/shared tables from `qr@0.7.2` (MIT).
+
+## 7. proofs (401 files)
+
+- `build/proofs/fidelity/pool/README.md` [A] — Documentation for the Pool F2 empirical differential fidelity harness (what is compared, what is not, prerequisites, usage).
+- `build/proofs/fidelity/pool/bin/f2_closure.py` [A] — Computes the Lake C-file import closure of the Aeneas Lean backend (`F2_AENEAS_LEAN_DIR`).
+- `build/proofs/fidelity/pool/bin/f2_cobj.sh` [A] — Compiles the Aeneas C-file closure to `.o` object files (`-O3 -DNDEBUG`).
+- `build/proofs/fidelity/pool/bin/f2_compare.py` [A] — Diffs Lean `f2run` vs Rust LiteSVM outputs (result, account post-states, return data, ordered CPIs).
+- `build/proofs/fidelity/pool/bin/f2_compile.sh` [A] — Compiles unedited byte copies of `AspisX2/{Types,Funs}.lean` plus `lean/` runner sources with Lean `4.36.0-rc2`.
+- `build/proofs/fidelity/pool/bin/f2_link.sh` [A] — Compiles package C files and links them with the Aeneas closure objects into the native `f2run` binary.
+- `build/proofs/fidelity/pool/bin/f2_plants.py` [A] — Runs the `2` planted-fault negative controls (`byte` return-data bit flip + `error` `Custom(4243)`) on `v2-stage2-transfer-0`.
+- `build/proofs/fidelity/pool/bin/f2_run.sh` [A] — Runs `f2run` across a fixture list and invokes `f2_compare.py` on each.
+- `build/proofs/fidelity/pool/bin/f2_unit_run.sh` [A] — Runs `f2run --unit` across the `12` CPI boundary unit fixtures and diffs against Rust references.
+- `build/proofs/fidelity/pool/lean/AspisX2/FunsExternal.lean` [A] — External function realisations for `AspisX2/Funs.lean`, including the `4` realisations added since R3A.
+- `build/proofs/fidelity/pool/lean/AspisX2/TypesExternal.lean` [A] — External type realisations for Aeneas-emitted `AspisX2/Types.lean`.
+- `build/proofs/fidelity/pool/lean/F2/Base.lean` [A] — Base serialization/hex/fixture types for the F2 Lean runner.
+- `build/proofs/fidelity/pool/lean/F2/Runtime.lean` [A] — Solana runtime/CPI/sysvar/lamport-transfer test realisations for `AspisX2` (including v2 additions).
+- `build/proofs/fidelity/pool/lean/F2Main.lean` [A] — Lean differential runner entry point supporting Pool instruction mode and `--unit` CPI boundary mode.
+- `build/proofs/fidelity/pool/run.sh` [A] — One-command runner (`run.sh <pool.so>`) building replay tools + Lean `f2run`, running all `382` inputs + `2` planted controls, and printing the table.
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-0.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-1.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-2.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-3.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-4.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-5.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-6.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-7.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/checkpoint-occupied-8.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-absent-hint-canonical.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-absent-hint-wrong.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-absent-hint-zero.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-full-rent-hint-canonical.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-full-rent-hint-wrong.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-full-rent-hint-zero.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-one-lamport-hint-canonical.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-one-lamport-hint-wrong.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N0-seed1-genesis-marker-one-lamport-hint-zero.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-absent-hint-canonical.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-absent-hint-wrong.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-absent-hint-zero.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-full-rent-hint-canonical.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-full-rent-hint-wrong.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-full-rent-hint-zero.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-one-lamport-hint-canonical.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-one-lamport-hint-wrong.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/extension/withdrawal-N255-seed60-full-marker-one-lamport-hint-zero.spec.json` [A] — F2 R3A extension Pool input spec (JSON, sanitized `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/specs/full/extra/f2-fix-init-payer-data-all-prefunded.spec.json` [A] — F2 R3A full Pool input spec (`extra` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/extra/f2-fix-init-payer-data-master-prefunded.spec.json` [A] — F2 R3A full Pool input spec (`extra` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/extra/f2-fix-transfer-entry-paused.spec.json` [A] — F2 R3A full Pool input spec (`extra` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/extra/f2-fix-transfer-entry-pending.spec.json` [A] — F2 R3A full Pool input spec (`extra` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/extra/f2-fix-withdrawal-entry-paused.spec.json` [A] — F2 R3A full Pool input spec (`extra` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-checkpoint-payer-data-prefunded.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-deposit0-payer-data-page-prefunded.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-transfer-entry-foreign.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-transfer-entry-oversized.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-transfer-payer-data-marker-prefunded.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-transfer-registry-foreign.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-transfer-registry-oversized.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-withdrawal-entry-oversized.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/fix/r2f-fix-withdrawal-registry-oversized.spec.json` [A] — F2 R3A full Pool input spec (`fix` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/deposit-0.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/deposit-1.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/f2-deposit0-source-empty.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/f2-withdrawal-vault-empty.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/forest-checkpoint.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pin2-deposit-0.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pin2-deposit-1.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pin2-forest-checkpoint.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pin2-pool-initialize.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pool-initialize-precreated-lane3-short.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pool-initialize-precreated-master-short.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pool-initialize-precreated.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pool-initialize-short-data.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/pool-initialize.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-checkpoint-precreated-low-rent.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-checkpoint-precreated.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-checkpoint-prefunded-1.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-deposit0-page-precreated-low-rent.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-deposit0-page-precreated.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-deposit0-page-prefunded-1.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-init-lane2-prefunded-rent.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-init-lane5-low-rent.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-init-master-prefunded-1.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-init-mixed.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-init-payer-short.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/r2f-init-vault-uninitialized.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/transfer-cert-settle.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/transfer-node-settle.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/transfer-replay.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/transfer-settle.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/withdrawal-cert-settle.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/withdrawal-node-settle.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/withdrawal-replay.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/gen/withdrawal-settle.spec.json` [A] — F2 R3A full Pool input spec (`gen` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-000-pool-initialize.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-001-deposit-into-0.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-002-deposit-into-1.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-003-deposit-into-2.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-004-deposit-into-3.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-005-deposit-into-4.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-006-deposit-into-5.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-007-deposit-into-6.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-008-deposit-into-7.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-009-deposit-into-8.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-010-deposit-into-9.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-011-deposit-into-10.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-012-deposit-into-11.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-013-deposit-into-12.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-014-deposit-into-13.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-015-deposit-into-14.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-016-deposit-into-15.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-017-deposit-into-16.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-018-deposit-into-17.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-019-deposit-into-18.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-020-deposit-into-19.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-021-deposit-into-20.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-022-deposit-into-21.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-023-deposit-into-22.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-024-deposit-into-23.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-025-deposit-into-24.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-026-deposit-into-25.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-027-deposit-into-26.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-028-deposit-into-27.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-029-deposit-into-28.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-030-deposit-into-29.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-031-deposit-into-30.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-032-deposit-into-31.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-033-deposit-into-32.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-034-deposit-into-33.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-035-deposit-into-34.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-036-deposit-into-35.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-037-deposit-into-36.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-038-deposit-into-37.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-039-deposit-into-38.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-040-deposit-into-39.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-041-deposit-into-40.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-042-deposit-into-41.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-043-deposit-into-42.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-044-deposit-into-43.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-045-deposit-into-44.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-046-deposit-into-45.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-047-deposit-into-46.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-048-deposit-into-47.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-049-deposit-into-48.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-050-deposit-into-49.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-051-deposit-into-50.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-052-deposit-into-51.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-053-deposit-into-52.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-054-deposit-into-53.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-055-deposit-into-54.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-056-deposit-into-55.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-057-deposit-into-56.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-058-deposit-into-57.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-059-deposit-into-58.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-060-deposit-into-59.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-061-deposit-into-60.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-062-deposit-into-61.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-063-deposit-into-62.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-064-deposit-into-63.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-065-deposit-into-64.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-066-deposit-into-65.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-067-deposit-into-66.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-068-deposit-into-67.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-069-deposit-into-68.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-070-deposit-into-69.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-071-deposit-into-70.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-072-deposit-into-71.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-073-deposit-into-72.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-074-deposit-into-73.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-075-deposit-into-74.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-076-deposit-into-75.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-077-deposit-into-76.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-078-deposit-into-77.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-079-deposit-into-78.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-080-deposit-into-79.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-081-deposit-into-80.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-082-deposit-into-81.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-083-deposit-into-82.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-084-deposit-into-83.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-085-deposit-into-84.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-086-deposit-into-85.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-087-deposit-into-86.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-088-deposit-into-87.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-089-deposit-into-88.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-090-deposit-into-89.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-091-deposit-into-90.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-092-deposit-into-91.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-093-deposit-into-92.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-094-deposit-into-93.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-095-deposit-into-94.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-096-deposit-into-95.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-097-deposit-into-96.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-098-deposit-into-97.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-099-deposit-into-98.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-100-deposit-into-99.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-101-deposit-into-100.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-102-deposit-into-101.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-103-deposit-into-102.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-104-deposit-into-103.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-105-deposit-into-104.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-106-deposit-into-105.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-107-deposit-into-106.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-108-deposit-into-107.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-109-deposit-into-108.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-110-deposit-into-109.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-111-deposit-into-110.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-112-deposit-into-111.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-113-deposit-into-112.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-114-deposit-into-113.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-115-deposit-into-114.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-116-deposit-into-115.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-117-deposit-into-116.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-118-deposit-into-117.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-119-deposit-into-118.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-120-deposit-into-119.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-121-deposit-into-120.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-122-deposit-into-121.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-123-deposit-into-122.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-124-deposit-into-123.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-125-deposit-into-124.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-126-deposit-into-125.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-127-deposit-into-126.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-128-deposit-into-127.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-129-deposit-into-128.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-130-deposit-into-129.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-131-deposit-into-130.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-132-deposit-into-131.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-133-deposit-into-132.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-134-deposit-into-133.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-135-deposit-into-134.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-136-deposit-into-135.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-137-deposit-into-136.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-138-deposit-into-137.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-139-deposit-into-138.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-140-deposit-into-139.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-141-deposit-into-140.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-142-deposit-into-141.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-143-deposit-into-142.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-144-deposit-into-143.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-145-deposit-into-144.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-146-deposit-into-145.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-147-deposit-into-146.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-148-deposit-into-147.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-149-deposit-into-148.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-150-deposit-into-149.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-151-deposit-into-150.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-152-deposit-into-151.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-153-deposit-into-152.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-154-deposit-into-153.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-155-deposit-into-154.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-156-deposit-into-155.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-157-deposit-into-156.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-158-deposit-into-157.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-159-deposit-into-158.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-160-deposit-into-159.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-161-deposit-into-160.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-162-deposit-into-161.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-163-deposit-into-162.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-164-deposit-into-163.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-165-deposit-into-164.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-166-deposit-into-165.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-167-deposit-into-166.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-168-deposit-into-167.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-169-deposit-into-168.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-170-deposit-into-169.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-171-deposit-into-170.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-172-deposit-into-171.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-173-deposit-into-172.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-174-deposit-into-173.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-175-deposit-into-174.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-176-deposit-into-175.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-177-deposit-into-176.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-178-deposit-into-177.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-179-deposit-into-178.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-180-deposit-into-179.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-181-deposit-into-180.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-182-deposit-into-181.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-183-deposit-into-182.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-184-deposit-into-183.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-185-deposit-into-184.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-186-deposit-into-185.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-187-deposit-into-186.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-188-deposit-into-187.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-189-deposit-into-188.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-190-deposit-into-189.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-191-deposit-into-190.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-192-deposit-into-191.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-193-deposit-into-192.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-194-deposit-into-193.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-195-deposit-into-194.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-196-deposit-into-195.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-197-deposit-into-196.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-198-deposit-into-197.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-199-deposit-into-198.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-200-deposit-into-199.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-201-deposit-into-200.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-202-deposit-into-201.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-203-deposit-into-202.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-204-deposit-into-203.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-205-deposit-into-204.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-206-deposit-into-205.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-207-deposit-into-206.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-208-deposit-into-207.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-209-deposit-into-208.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-210-deposit-into-209.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-211-deposit-into-210.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-212-deposit-into-211.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-213-deposit-into-212.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-214-deposit-into-213.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-215-deposit-into-214.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-216-deposit-into-215.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-217-deposit-into-216.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-218-deposit-into-217.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-219-deposit-into-218.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-220-deposit-into-219.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-221-deposit-into-220.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-222-deposit-into-221.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-223-deposit-into-222.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-224-deposit-into-223.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-225-deposit-into-224.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-226-deposit-into-225.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-227-deposit-into-226.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-228-deposit-into-227.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-229-deposit-into-228.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-230-deposit-into-229.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-231-deposit-into-230.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-232-deposit-into-231.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-233-deposit-into-232.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-234-deposit-into-233.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-235-deposit-into-234.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-236-deposit-into-235.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-237-deposit-into-236.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-238-deposit-into-237.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-239-deposit-into-238.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-240-deposit-into-239.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-241-deposit-into-240.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-242-deposit-into-241.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-243-deposit-into-242.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-244-deposit-into-243.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-245-deposit-into-244.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-246-deposit-into-245.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-247-deposit-into-246.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-248-deposit-into-247.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-249-deposit-into-248.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-250-deposit-into-249.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-251-deposit-into-250.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-252-deposit-into-251.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-253-deposit-into-252.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-254-deposit-into-253.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-255-deposit-into-254.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-256-deposit-into-255.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/seq/seq-257-forest-checkpoint.spec.json` [A] — F2 R3A full Pool input spec (`seq` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/transfer-N255-seed1-full-marker-absent.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/transfer-N255-seed1-full-marker-full-rent.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/transfer-N255-seed1-full-marker-one-lamport.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/withdrawal-N0-seed1-genesis-marker-absent.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/withdrawal-N0-seed1-genesis-marker-full-rent.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/withdrawal-N0-seed1-genesis-marker-one-lamport.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/withdrawal-N255-seed60-full-marker-absent.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/withdrawal-N255-seed60-full-marker-full-rent.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/full/worst/withdrawal-N255-seed60-full-marker-one-lamport.spec.json` [A] — F2 R3A full Pool input spec (`worst` class, JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-copy-initialize-account3.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-copy-two-transfer-insufficient.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-copy-two-transfer.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-owner-and-account-assign-data-payer.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-owner-and-account-create-data-payer.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-owner-and-account-create.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-signed-copy-already-in-use.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-signed-copy-assign-prefunded.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-signed-copy-create-with-seed.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-signed-copy-create.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-signed-copy-index-outside.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/unit/unit-signed-copy-two-transfer.unit.json` [A] — F2 R3A CPI read-boundary unit input spec (JSON).
+- `build/proofs/fidelity/pool/specs/v2-cases.txt` [A] — Manifest naming all `28` v2 carrier and stage-2 differential test cases.
+- `build/proofs/fidelity/pool/tools/f2_boundary_unit.rs` [A] — LiteSVM CPI read-boundary unit replayer for the `12` unit specs.
+- `build/proofs/fidelity/pool/tools/f2_pool_replay.rs` [A] — LiteSVM Pool instruction replayer for the `315` R3A full + `27` R3A extension JSON specs (resolves `@VERIFIER_ELF@`).
+- `build/proofs/fidelity/pool/tools/f2_v2_replay.rs` [A] — LiteSVM v2 carrier/stage-2 replayer generating the `28` v2 cases (auto-regenerates or reuses cached stage-2 proofs).
+- `build/proofs/selection/POOL-CONE-PQ-REBUILD.tsv` [A] — Exact `1,017`-module Pool rebuild cone (`1,005` pure transitive cone + `12` `contracts.*` namespace siblings) with `0` lane overlap.
+- `build/proofs/selection/SELECTION-PQ-CHANGES.tsv` [A] — Landing-lead delta table (`15` rows: `4` Pool emission files, `9` restated carrier modules, `2` new carrier/audit modules; `SELECTION.tsv` untouched).
+- `proofs/custody/pool-v2-notes/fixtures/stage2-carriers.json` [A] — Exported LiteSVM v2 withdrawal (`344 B`) and transfer (`1,576 B`) carrier fixture bytes for Lean carrier tests.
+- `proofs/custody/pool-v2-notes/fixtures/stage2-payments.json` [A] — Exported LiteSVM stage-2 payment metadata paired with `stage2-carriers.json`.
+- `proofs/custody/pool-v2-notes/lean/AspisDeliveryCarrierCheck26.lean` [A] — Restated Lean proofs for `check_delivery_carrier_bytes_v1` under `ASC8` v2 (`320..=2,700 B`, `version = 2`, `scheme_id != 0`).
+- `proofs/custody/pool-v2-notes/lean/AspisDeliveryCarrierImage26.lean` [A] — Restated Lean carrier-image predicates for v2 transfer and withdrawal digests.
+- `proofs/custody/pool-v2-notes/lean/AspisDeliveryCarrierImage31.lean` [A] — Restated Lean layer-31 carrier-image theorems for `ASC8` v2.
+- `proofs/custody/pool-v2-notes/lean/AspisDeliveryCarrierModel26.lean` [A] — Restated Lean model of `ASC8` v2 header parsing and `carrier[208..len]` digest binding.
+- `proofs/custody/pool-v2-notes/lean/AspisDeliveryCarrierRequire26.lean` [A] — Restated Lean preconditions guaranteeing `check_delivery_carrier_bytes_v1` accepts valid v2 carriers and refuses v1/malformed carriers.
+- `proofs/custody/pool-v2-notes/lean/AspisFeeCarrierImage32.lean` [A] — Restated Lean fee-bearing settlement carrier-image theorem for `ASC8` v2.
+- `proofs/custody/pool-v2-notes/lean/AspisFeeRelayerSatisfier32.lean` [A] — Restated Lean relayer-fee satisfier theorem for `ASC8` v2.
+- `proofs/custody/pool-v2-notes/lean/AspisV2CarrierFixtures.lean` [A] — New Lean theorem module proving `AspisX2` accepts exported v2 `344 B` / `1,576 B` carriers and rejects v1 / `319 B` / `2,701 B` / `scheme=0`.
+- `proofs/custody/pool-v2-notes/lean/AspisWithdrawCarrierObs26.lean` [A] — Restated Lean withdrawal carrier observation theorem without the removed `144 B` zero-check loop.
+- `proofs/custody/pool-v2-notes/lean/AspisWithdrawCarrierObs31.lean` [A] — Restated Lean layer-31 withdrawal carrier observation theorem for `ASC8` v2.
+- `proofs/custody/pool-v2-notes/lean/PoolV2CarrierAudit.lean` [A] — New `#print axioms` audit module covering `39` v2 carrier theorems (`0 sorryAx`, `0` new external axioms).
+- `proofs/custody/pool-v2-notes/manifest-cone.json` [A] — Shared-runner manifest for the full `1,017`-module v2 Pool custody cone rebuild.
+- `proofs/custody/pool-v2-notes/manifest-focused.json` [A] — Shared-runner manifest for focused v2 carrier theorem compilation.
+- `proofs/custody/pool-v2-notes/paths.txt` [A] — Source-path mapping for staging the `1,017`-module Pool rebuild cone.
+- `proofs/custody/pool-v2-notes/tools/export_v2_carriers.py` [A] — Script extracting concrete LiteSVM v2 carriers into Lean fixture JSON.
+- `proofs/custody/pool-v2-notes/tools/pqpool_env_check.py` [A] — Single-environment checker verifying `0` stale cross-root `.olean` edges on the rebuilt `AspisX2` cone.
+- `proofs/custody/pool-v2-notes/tools/stage_cone.py` [A] — Staging helper assembling the `1,017`-module Pool cone for `lane_run.py`.
+- `proofs/extracted/pool-v2-notes/RECIPE-RECEIPT.json` [A] — Aeneas extraction receipt for the v2 Pool program (`AspisX2`).
+- `proofs/extracted/pool-v2-notes/SHA256SUMS` [A] — SHA-256 manifest of the `4` Aeneas-emitted `AspisX2` Lean files.
+- `proofs/extracted/pool-v2-notes/raw-sha256.json` [A] — Machine-readable raw emission SHA-256 record for `AspisX2`.
+- `proofs/extracted/pool-v2-notes/src/AspisX2/Funs.lean` [A] — Unedited Aeneas-emitted v2 Pool Lean functions (`ed00f0f1…`).
+- `proofs/extracted/pool-v2-notes/src/AspisX2/FunsExternal.lean` [A] — Aeneas-emitted v2 Pool external-function template (`555e2e53…`).
+- `proofs/extracted/pool-v2-notes/src/AspisX2/Types.lean` [A] — Unedited Aeneas-emitted v2 Pool Lean types (`ac8a4199…`).
+- `proofs/extracted/pool-v2-notes/src/AspisX2/TypesExternal.lean` [A] — Aeneas-emitted v2 Pool external-type template (`a7c179fe…`).
+
+## 8. build (4 files)
+
+- `build/programs/build-programs-devnet.sh` [A] — New sBPFv3 devnet-deployable Pool build target (`Agave v4.4.2`, `cargo-build-sbf 4.5.0`, `platform-tools v1.57`, `--arch v3`, checks `e_flags=0x3` and SHA-256 `daae4b10…`).
+- `build/programs/build-programs.sh` [M][CONFLICT-WATCH: pin-step-with-wallet + release-map] — Update pinned sBPF v0 `aspis_pool.so` SHA-256 from `093ce4c2…` to `c9d21cc1…` (other 3 program hashes unchanged).
+- `tools/pq-pin/check_pool_cone.py` [A] — Verification script proving `0` overlap between the `1,005`/`1,017`-module Pool rebuild cone and prover/privacy/redirect/completeness lanes.
+- `tools/pqpin/NOTES-DELTA.md` [A] — This rebase manifest listing every added/modified file relative to `2ef0422409a` by area with conflict flags.
+
+## 9. docs (21 files)
+
+- `docs/pq-notes/PQ-ADDR-RESULT.md` [A] — `gm-pqaddr` receipt: merge of `wip/pq-notes2`, single Rust WASM `pq_address_inspect` parser, thin lazy-init `pq-address.js`, rebuilt `web/pkg`, and tests.
+- `docs/pq-notes/PQ-F2-RESULT.md` [A] — Initial `gm-pqf2` `382 / 382` + `2 / 2` planted-controls empirical differential fidelity receipt on the v0 Pool ELF.
+- `docs/pq-notes/PQ-NOTES-DESIGN.md` [A] — Architecture and specification of `ASC8` v2, X-Wing recipient notes, symmetric change notes, and `2,011`-char `aspis1…` addresses.
+- `docs/pq-notes/PQ-PIN-RECORD-DRAFT.md` [A] — Draft Quantum-Safe Notes pin record with evidence-labelled claims, legacy compatibility, dependency audit table, and full devnet deployment plan.
+- `docs/pq-notes/PQ-PIN-RESULT.md` [A] — `gm-pqpin` candidate merge and Gates (a)–(e) receipt.
+- `docs/pq-notes/PQ-PIN2-RESULT.md` [A] — `gm-pqpin2` report covering the carried fidelity harness, sBPFv3 devnet build, v3 fidelity/LiteSVM/SIMD-0500 checks, delta list, and owner items.
+- `docs/pq-notes/PQ-POOL-RESULT.md` [A] — Lean `1,017 / 1,017` Pool custody cone rebuild and `126`-theorem axioms audit receipt.
+- `docs/pq-notes/PQ-REBASE-RESULT.md` [A] — Rebase receipt onto `pin-step-with-wallet` (`2ef0422409a`) and LiteSVM stage-2 verification.
+- `docs/pq-notes/PQ-SCAN-RESULT.md` [A] — `gm-pqscan` receipt for QR scan, Choose image, Paste, and vendored `qr@0.7.2` benchmark/tests.
+- `docs/pq-notes/PQ-SCAN2-RESULT.md` [A] — `gm-pqscan2` receipt for Take photo, EXIF/multi-pass decode, fullscreen takeover fallback, and WebKit/screen-capture benchmark.
+- `docs/pq-notes/PQ-STEP1-RESULT.md` [A] — Step-1 implementation receipt for `crates/aspis-pq-notes`.
+- `docs/pq-notes/PQ-STEP2-RESULT.md` [A] — Step-2 integration receipt for Pool v2 carrier, wallet, relayer, and browser page.
+- `docs/pq-notes/phone-test/CHECKLIST.md` [A] — Manual phone-camera QR scanning test checklist for `2,011`-char `aspis1…` addresses.
+- `docs/pq-notes/phone-test/index.html` [A] — Static HTML viewer rendering the 3 deterministic `aspis1…` QR codes for phone testing.
+- `docs/pq-notes/phone-test/test-1-alice-qr.png` [A] — QR code PNG for Alice's deterministic `aspis1…` test address.
+- `docs/pq-notes/phone-test/test-1-alice.txt` [A] — Alice's deterministic `2,011`-char `aspis1…` test address.
+- `docs/pq-notes/phone-test/test-2-bob-qr.png` [A] — QR code PNG for Bob's deterministic `aspis1…` test address.
+- `docs/pq-notes/phone-test/test-2-bob.txt` [A] — Bob's deterministic `2,011`-char `aspis1…` test address.
+- `docs/pq-notes/phone-test/test-3-carol-qr.png` [A] — QR code PNG for Carol's deterministic `aspis1…` test address.
+- `docs/pq-notes/phone-test/test-3-carol.txt` [A] — Carol's deterministic `2,011`-char `aspis1…` test address.
+- `docs/pq-notes/phone-test/test-addresses.json` [A] — JSON bundle of deterministic Alice/Bob/Carol PQ address test vectors.

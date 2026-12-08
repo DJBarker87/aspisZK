@@ -6,14 +6,14 @@ open aspis_statement.pool_v1.pair_forest_trace aspis_statement.pool_v1.pair_trac
 set_option backward.isDefEq.respectTransparency false
 
 /-- Branch 2, value range rows (33 lanes of the value packed lane), transfer entry. -/
-theorem value_range_rows_transfer22 (std : I1.StdOptionEqU32) (platform : I1.PlatformWord64) p w ctx s c
+theorem value_range_rows_transfer22 (platform : I1.PlatformWord64) p w ctx s c
     (h : compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     ∀ j, j<3 → ValueRangeRows22 c j := by
   obtain ⟨pub,anchor,hf⟩ := I1.transfer_forest_returnS7 p w ctx s c h
   obtain ⟨hin,hout,hchg⟩ := I1.transfer_value_lt30_22 p w ctx s c h
   exact value_range_forest22 platform _ _ _ _ _ _ _ c hf hin hout hchg
 
-theorem value_range_rows_withdrawal22 (std : I1.StdOptionEqU32) (platform : I1.PlatformWord64) p w ctx s c
+theorem value_range_rows_withdrawal22 (platform : I1.PlatformWord64) p w ctx s c
     (h : compile_pool_v1_pair_forest_withdrawal_merged_c1_v1 p w ctx s = ok (.Ok c)) :
     ∀ j, j<3 → ValueRangeRows22 c j := by
   obtain ⟨pub,anchor,hf⟩ := I1.withdrawal_forest_returnS7 p w ctx s c h

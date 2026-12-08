@@ -167,7 +167,10 @@ pub fn build_pool_v1_pair_forest_copy_row_schedule_v1(
         }
         index += 1;
     }
-    links.reserve(3 * POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1);
+    match links.try_reserve_exact(3 * POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1) {
+        Ok(()) => {}
+        Err(_) => return Err(PoolV1PairHidingLayoutErrorV1::Shape),
+    }
     let mut failure = None;
     let mut level = 0usize;
     while level < POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 && failure.is_none() {

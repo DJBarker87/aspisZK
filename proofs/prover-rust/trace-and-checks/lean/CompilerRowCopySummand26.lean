@@ -25,7 +25,7 @@ links present in their slots, helper pairing) joined to the terminal fold throug
 `hopen` (the opening lanes are the trace cells of row `r0`), the helper-lane readback `hhelp`, the pattern
 power table `hpow`, and the variant correspondence. -/
 theorem copy_summand_core26 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents)
+    (contents : StdVecTryReserveExactContents)
     (trace : CTrace) (append : U64) (lambda chi : aspis_core.field.QM31)
     (hs : I1.BankShape trace.stable.c1) (hl : I1.BankShape trace.late)
     (hlam : CanonQM31 lambda) (hc : CanonQM31 chi) (helper : alloc.vec.Vec aspis_core.field.QM31)
@@ -250,10 +250,10 @@ oracle polynomial vanishes.  Per-execution antecedents: the successful registry 
 `link_values26` via the registry equation and `copy_rows_*`), the successful helper build `hhelper`, the same
 execution's column / masking / merge equations (`hag`), the oracle lane readbacks `hz` and `hph`, the trace
 variant correspondence `hvar` (see `variant_eq26`), and `hcolhelp` (the helper lane cell equals the helper
-entry at row `r0`).  Adopted rows: `StdVecReserveContents`.  Named exclusion: allocation failure.  NOT
-assumed any more: `StdVecReserveRows72Success`, `CopyOpen25`, `hhelp`. -/
+entry at row `r0`).  Adopted rows: `StdVecTryReserveExactContents`.  Named exclusion: allocation failure.  NOT
+assumed any more: `StdVecTryReserveExactRows72Success`, `CopyOpen25`, `hhelp`. -/
 theorem copy_summand_zero26 (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents)
+    (contents : StdVecTryReserveExactContents)
     (c : I1.Compilation) (append : U64) (lambda chi : aspis_core.field.QM31)
     (hs : I1.BankShape c.trace.stable.c1) (hl : I1.BankShape c.trace.late)
     (hlam : CanonQM31 lambda) (hc : CanonQM31 chi) (helper : alloc.vec.Vec aspis_core.field.QM31)
@@ -280,7 +280,7 @@ theorem copy_summand_zero26 (platform : I1.PlatformWord64)
 
 /-- `copy_summand_zero26` with the pattern power table `hpow` discharged by `pattern_power_table25`. -/
 theorem copy_summand_zero26_closed (platform : I1.PlatformWord64)
-    (contents : StdVecReserveContents)
+    (contents : StdVecTryReserveExactContents)
     (c : I1.Compilation) (append : U64) (lambda chi : aspis_core.field.QM31)
     (hs : I1.BankShape c.trace.stable.c1) (hl : I1.BankShape c.trace.late)
     (hlam : CanonQM31 lambda) (hc : CanonQM31 chi) (helper : alloc.vec.Vec aspis_core.field.QM31)

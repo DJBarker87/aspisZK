@@ -618,6 +618,136 @@ pub fn scan_note_v1(
     Ok(ScanResultV1::RecoveredView(note))
 }
 
+pub use aspis_pq_notes as pq_notes;
+
+pub fn validate_recipient_envelope_v2(payload: &[u8]) -> Result<(), PoolV1WalletError> {
+    aspis_pq_notes::validate_recipient_envelope(payload).map_err(map_pq_envelope_error_v2)
+}
+
+pub fn validate_change_envelope_v2(payload: &[u8]) -> Result<(), PoolV1WalletError> {
+    aspis_pq_notes::validate_change_envelope(payload).map_err(map_pq_envelope_error_v2)
+}
+
+fn map_pq_envelope_error_v2(error: aspis_pq_notes::EnvelopeError) -> PoolV1WalletError {
+    use aspis_pq_notes::EnvelopeError;
+    match error {
+        EnvelopeError::InvalidContext => PoolV1WalletError::InvalidContext,
+        EnvelopeError::WrongEnvelopeLength => PoolV1WalletError::WrongEnvelopeLength,
+        EnvelopeError::WrongEnvelopeMagic => PoolV1WalletError::WrongEnvelopeMagic,
+        EnvelopeError::WrongEnvelopeVersion => PoolV1WalletError::WrongEnvelopeVersion,
+        EnvelopeError::WrongEnvelopeKind => PoolV1WalletError::WrongEnvelopeVersion,
+        EnvelopeError::WrongCipherSuite => PoolV1WalletError::WrongHpkeSuite,
+        EnvelopeError::WrongCiphertextLength => PoolV1WalletError::WrongCiphertextLength,
+        EnvelopeError::NonZeroReserved => PoolV1WalletError::NonZeroReserved,
+        EnvelopeError::InvalidPlaintext
+        | EnvelopeError::NonCanonicalDigest
+        | EnvelopeError::ValueOutOfRange
+        | EnvelopeError::AssetIdOutOfRange => PoolV1WalletError::InvalidPlaintext,
+        EnvelopeError::CommitmentMismatch => PoolV1WalletError::CommitmentMismatch,
+        EnvelopeError::EncapsulationFailed
+        | EnvelopeError::AeadFailed
+        | EnvelopeError::RandomnessFailed => PoolV1WalletError::HpkeSealFailed,
+    }
+}
+
+/// Combined scanning credentials supporting read-only legacy v1 HPKE notes
+/// alongside v2 PQ X-Wing recipient notes and v2 symmetric change notes.
+#[derive(Clone, Copy)]
+pub struct NoteScanKeysV2<'a> {
+    pub v1_viewing_secret: Option<&'a ViewingSecretKeyV1>,
+    pub v2_xwing_secret: Option<&'a aspis_pq_notes::XWingDecapsulationKey>,
+    pub v2_change_key: Option<&'a aspis_pq_notes::ChangeNoteKey>,
+}
+
+impl<'a> NoteScanKeysV2<'a> {
+    pub fn v1_only(viewing_secret: &'a ViewingSecretKeyV1) -> Self {
+        Self {
+            v1_viewing_secret: Some(viewing_secret),
+            v2_xwing_secret: None,
+            v2_change_key: None,
+        }
+    }
+
+    pub fn from_pq_and_v1(
+        v1_viewing_secret: Option<&'a ViewingSecretKeyV1>,
+        v2_xwing_secret: &'a aspis_pq_notes::XWingDecapsulationKey,
+        v2_change_key: &'a aspis_pq_notes::ChangeNoteKey,
+    ) -> Self {
+        Self {
+            v1_viewing_secret,
+            v2_xwing_secret: Some(v2_xwing_secret),
+            v2_change_key: Some(v2_change_key),
+        }
+    }
+}
+
+/// Unified note scanner dispatching on `ASNE` envelope version and kind:
+/// - `ASNE` v1 (`144 B`) -> legacy `scan_note_v1` (read-only)
+/// - `ASNE` v2 kind `0x01` (`1,232 B`) -> `aspis_pq_notes::scan_recipient_note`
+/// - `ASNE` v2 kind `0x02` (`136 B`) -> `aspis_pq_notes::scan_change_note`
+pub fn scan_note_any_v2(
+    keys: &NoteScanKeysV2<'_>,
+    context: &NoteContextV1,
+    payload: &[u8],
+) -> Result<ScanResultV1, PoolV1WalletError> {
+    if payload.len() < 6 {
+        return Err(PoolV1WalletError::WrongEnvelopeLength);
+    }
+    if payload[..4] != POOL_V1_NOTE_ENVELOPE_MAGIC {
+        return Err(PoolV1WalletError::WrongEnvelopeMagic);
+    }
+    match payload[4] {
+        POOL_V1_NOTE_ENVELOPE_VERSION => {
+            validate_encrypted_note_payload_v1(payload)?;
+            match keys.v1_viewing_secret {
+                Some(sk) => scan_note_v1(sk, context, payload),
+                None => Ok(ScanResultV1::NotForViewingKey),
+            }
+        }
+        aspis_pq_notes::NOTE_ENVELOPE_VERSION_V2 => {
+            let pq_ctx = aspis_pq_notes::NoteContext::new(
+                *context.pool(),
+                *context.deployment_domain(),
+                context.leaf_index(),
+                *context.note_commitment(),
+            )
+            .map_err(map_pq_envelope_error_v2)?;
+            let outcome = match payload[5] {
+                aspis_pq_notes::ENVELOPE_KIND_RECIPIENT_XWING => {
+                    validate_recipient_envelope_v2(payload)?;
+                    match keys.v2_xwing_secret {
+                        Some(dk) => aspis_pq_notes::scan_recipient_note(dk, &pq_ctx, payload)
+                            .map_err(map_pq_envelope_error_v2)?,
+                        None => return Ok(ScanResultV1::NotForViewingKey),
+                    }
+                }
+                aspis_pq_notes::ENVELOPE_KIND_CHANGE_SYMMETRIC => {
+                    validate_change_envelope_v2(payload)?;
+                    match keys.v2_change_key {
+                        Some(ck) => aspis_pq_notes::scan_change_note(ck, &pq_ctx, payload)
+                            .map_err(map_pq_envelope_error_v2)?,
+                        None => return Ok(ScanResultV1::NotForViewingKey),
+                    }
+                }
+                _ => return Err(PoolV1WalletError::WrongEnvelopeVersion),
+            };
+            match outcome {
+                aspis_pq_notes::ScanResult::NotForKey => Ok(ScanResultV1::NotForViewingKey),
+                aspis_pq_notes::ScanResult::RecoveredView(opening) => {
+                    let note = NoteOpeningV1::new(
+                        *opening.owner_key(),
+                        opening.value(),
+                        opening.asset_id(),
+                        *opening.salt(),
+                    )?;
+                    Ok(ScanResultV1::RecoveredView(note))
+                }
+            }
+        }
+        _ => Err(PoolV1WalletError::WrongEnvelopeVersion),
+    }
+}
+
 const _: () = assert!(POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES == 144);
 const _: () =
     assert!(POOL_V1_NOTE_ENCRYPTED_PAYLOAD_BYTES <= POOL_V1_ENCRYPTED_NOTE_PAYLOAD_MAX_BYTES);
@@ -887,5 +1017,86 @@ mod tests {
             .any(|window| window == nullifier_key_bytes));
         assert!(note_matches_spending_key_v1(&note, &nullifier_key_bytes).unwrap());
         assert!(!note_matches_spending_key_v1(&note, &digest_bytes(101)).unwrap());
+    }
+
+    #[test]
+    fn scan_note_any_v2_dispatches_v1_v2_recipient_and_v2_change() {
+        let sig = [0x42u8; 64];
+        let account_seed =
+            aspis_pq_notes::derive_account_seed_from_solflare_signature(&sig, 0);
+        let legacy = aspis_pq_notes::derive_legacy_keys_v1_from_account_seed(&account_seed);
+        let pq_keys = aspis_pq_notes::derive_pq_wallet_keys_from_account_seed(&account_seed, 0);
+        let v1_sk = ViewingSecretKeyV1::from_bytes(*legacy.viewing_secret_v1_bytes()).unwrap();
+        let v1_pk = v1_sk.public_key().unwrap();
+
+        let owner_key = *pq_keys.owner_key_bytes();
+        assert_eq!(owner_key, *legacy.owner_key_bytes());
+        let note = NoteOpeningV1::new(owner_key, 250, 7, digest_bytes(400)).unwrap();
+        let cm = recompute_note_commitment_v1(&note).unwrap();
+        let ctx = NoteContextV1::new([0x11; 32], [0x22; 32], 5, cm).unwrap();
+        let pq_ctx = aspis_pq_notes::NoteContext::new([0x11; 32], [0x22; 32], 5, cm).unwrap();
+        let pq_opening =
+            aspis_pq_notes::NoteOpening::new(owner_key, 250, 7, digest_bytes(400)).unwrap();
+
+        let mut rng = FixedTestRng::new(7);
+        let v1_payload = encrypt_note_v1(&mut rng, &v1_pk, &ctx, &note).unwrap();
+        let v2_recipient = aspis_pq_notes::encrypt_recipient_note(
+            pq_keys.address().xwing_public_key(),
+            &pq_ctx,
+            &pq_opening,
+        )
+        .unwrap();
+        let v2_change = aspis_pq_notes::encrypt_change_note(
+            pq_keys.change_note_key(),
+            &pq_ctx,
+            &pq_opening,
+        )
+        .unwrap();
+
+        let keys = NoteScanKeysV2::from_pq_and_v1(
+            Some(&v1_sk),
+            pq_keys.xwing_decapsulation_key(),
+            pq_keys.change_note_key(),
+        );
+        for (label, payload) in [
+            ("v1", v1_payload.as_slice()),
+            ("v2_recipient", v2_recipient.as_slice()),
+            ("v2_change", v2_change.as_slice()),
+        ] {
+            match scan_note_any_v2(&keys, &ctx, payload).unwrap() {
+                ScanResultV1::RecoveredView(got) => {
+                    assert_eq!(got.owner_key(), note.owner_key(), "{label}");
+                    assert_eq!(got.value(), note.value(), "{label}");
+                    assert_eq!(got.asset_id(), note.asset_id(), "{label}");
+                    assert_eq!(got.salt(), note.salt(), "{label}");
+                }
+                _ => panic!("expected RecoveredView for {label}"),
+            }
+        }
+
+        let other_seed =
+            aspis_pq_notes::derive_account_seed_from_solflare_signature(&[0x99u8; 64], 0);
+        let other_legacy = aspis_pq_notes::derive_legacy_keys_v1_from_account_seed(&other_seed);
+        let other_keys = aspis_pq_notes::derive_pq_wallet_keys_from_account_seed(&other_seed, 0);
+        let other_v1_sk =
+            ViewingSecretKeyV1::from_bytes(*other_legacy.viewing_secret_v1_bytes()).unwrap();
+        let wrong_keys = NoteScanKeysV2::from_pq_and_v1(
+            Some(&other_v1_sk),
+            other_keys.xwing_decapsulation_key(),
+            other_keys.change_note_key(),
+        );
+        for (label, payload) in [
+            ("v1", v1_payload.as_slice()),
+            ("v2_recipient", v2_recipient.as_slice()),
+            ("v2_change", v2_change.as_slice()),
+        ] {
+            assert!(
+                matches!(
+                    scan_note_any_v2(&wrong_keys, &ctx, payload).unwrap(),
+                    ScanResultV1::NotForViewingKey
+                ),
+                "expected NotForViewingKey for {label}"
+            );
+        }
     }
 }

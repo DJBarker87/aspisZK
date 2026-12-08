@@ -87,14 +87,9 @@ theorem u64_bit_val30 (x : U64) (j : U32) (hj : j.val < 64) :
   rw [u64_and1_val30, u64_shr_val30 x j hj]
   rfl
 
-theorem usize_succ30 (platform : I1.PlatformWord64) (c : Usize) (h : c.val < 1000) :
-    (Usize.wrapping_add c 1#usize).val = c.val + 1 := by
-  rw [Usize.wrapping_add_val_eq]
-  have hs : UScalar.size .Usize = 18446744073709551616 := by
-    simp [UScalar.size, Usize.size, Usize.numBits, platform, I1.PlatformWord64]
-  rw [hs]
-  change (c.val + 1) % 18446744073709551616 = _
-  exact Nat.mod_eq_of_lt (by omega)
+theorem usize_succ30 (_platform : I1.PlatformWord64) (c : Usize) (h : c.val < 1000) :
+    (Usize.wrapping_add c 1#usize).val = c.val + 1 :=
+  PlatformWord.usize_wrapping_add_one c (by omega)
 
 theorem usize_cast_u32_30 (platform : I1.PlatformWord64) (c : Usize) (h : c.val < 1000) :
     (UScalar.cast .U32 c).val = c.val := by

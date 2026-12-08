@@ -10,7 +10,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 /-- Cell core extracted from value_family12. ADDED shape names only local
 constructor and row-table equations; registry existence is not assumed. -/
-theorem value_link_shape49 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64)
+theorem value_link_shape49 (platform : I1.PlatformWord64)
     (c : I1.Compilation) (hcan : I1.CanonicalCompilation c) w p
     (storage : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (variant : c.trace.variant = if p.transfer then PoolV1PairTraceVariantV1.PrivateTransfer else PoolV1PairTraceVariantV1.Withdrawal) 
@@ -19,7 +19,7 @@ theorem value_link_shape49 (std : StdRangeInclusiveContains) (platform : I1.Plat
     (hw : copy_weight link.weight c.public_statement.live_snapshot.next_pair_index c.trace.variant = ok weight)
     (hnz : weight ≠ aspis_core.field.M31.ZERO) : LinkEqual c.trace link := by
   obtain ⟨shape,table⟩ := added_shape49
-  have words := value_words12 std platform c w p storage
+  have words := value_words12 platform c w p storage
   cases he : link.kind <;> simp only [he,familyOf,reduceCtorEq] at hk
   case ValueSource f =>
     simp only [ForestValueShape12,ForestValueTable12,he] at shape table
@@ -32,12 +32,10 @@ theorem value_link_shape49 (std : StdRangeInclusiveContains) (platform : I1.Plat
     rcases table with tab | tab | tab
     all_goals
       obtain ⟨ff,pr,cr⟩ := tab
-      have rp : (UScalar.cast .Usize link.producer.row).val = link.producer.row.val := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        rw [Nat.mod_eq_of_lt (by omega)]
-      have rc : (UScalar.cast .Usize link.consumer.row).val = link.consumer.row.val := by
-        simp only [UScalar.cast_val_eq,UScalarTy.Usize_numBits_eq,platform]
-        rw [Nat.mod_eq_of_lt (by omega)]
+      have rp : (UScalar.cast .Usize link.producer.row).val = link.producer.row.val :=
+        PlatformWord.cast_u16_to_usize_val link.producer.row
+      have rc : (UScalar.cast .Usize link.consumer.row).val = link.consumer.row.val :=
+        PlatformWord.cast_u16_to_usize_val link.consumer.row
       apply simple_tuple_equal12 platform c hcan _ _ _ _ _ link.producer link.consumer
         (by rw [rp,pr]; decide) (by rw [rc,cr]; decide) (by decide) (by decide) (by decide) hp hc
       intro k hlen

@@ -1,0 +1,59 @@
+{
+  "job": "pinrep-audit-quick",
+  "format": "pin3",
+  "source_revision": "aa24812569e",
+  "source_root": ".",
+  "search": [
+    "tools/pinrep/probes"
+  ],
+  "roots": [
+    "PinrepBinderProbeQuick"
+  ],
+  "paths_file": "tools/pinrep/quick_paths.txt",
+  "admission": "streamb-slots/turn.sh",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "memory_high": "6G",
+  "memory_max": "8G",
+  "memory_swap_max": "0",
+  "lean_mem_mb": 7000,
+  "time_limit_s": 600,
+  "disk_floor_gib": 66,
+  "work_dir": "project-offloads/codex-pv-pinrep-audit-quick-20261207",
+  "objects_dir": "project-offloads/codex-pv-pinrep-audit-quick-20261207/objects",
+  "receipts": [],
+  "audit": {
+    "imports": [
+      "Rel2Exhibit",
+      "Rel2NonceFile",
+      "Rel2RelBrowser",
+      "Rel2RelRust",
+      "WrapDCore",
+      "WrapDRel"
+    ],
+    "declarations": [
+      "PTOP.R2L.WrapDCore.thin_hostSha256_caller_eq",
+      "PTOP.R2L.WrapDCore.wrapD_eq_clientQuick_retry_then_post",
+      "PTOP.R2L.WrapD.emittedWrapDCampaignObs_eq_rust_page_release",
+      "PTOP.R2L.Rel2.pageNonceFileStore_contractLive",
+      "PTOP.R2L.Rel2.privacy_browser_page_release",
+      "PTOP.R2L.Rel2.privacy_browser_page_release_rounded",
+      "PTOP.R2L.Rel2.privacy_browser_page_release_q100_n1",
+      "PTOP.R2L.Rel2.privacy_browser_page_release_q100_n20",
+      "PTOP.R2L.Rel2.privacy_browser_page_release_nonceFile",
+      "PTOP.R2L.Rel2.privacy_browser_page_release_inMemoryStore",
+      "PTOP.R2L.Rel2.rel2Exhibit_regimes_reached_by_allowed_campaign",
+      "PTOP.R2L.Rel2.privacy_two_exhibited_payments_browser_page_release",
+      "PTOP.R2L.Rel2.privacy_rust_page_release",
+      "PTOP.R2L.Rel2.privacy_rust_page_release_rounded",
+      "PTOP.R2L.Rel2.privacy_rust_page_release_q100_n1",
+      "PTOP.R2L.Rel2.privacy_rust_page_release_q100_n20",
+      "PTOP.R2L.Rel2.privacy_rust_page_release_nonceFile",
+      "PTOP.R2L.Rel2.privacy_rust_page_release_inMemoryStore"
+    ],
+    "allowlist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}

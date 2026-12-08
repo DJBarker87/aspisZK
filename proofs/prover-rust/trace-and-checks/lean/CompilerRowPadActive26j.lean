@@ -44,7 +44,7 @@ theorem copy_helper_canon26 (platform : I1.PlatformWord64) (trace : CTrace) (app
 Per-execution wiring (the emitted straight-line code of `build_with_helper_mode`): `hs4` the slice handed to the
 padding step has the contents of the helper vector, `hap` the padding step returned success, `hh1` the array
 `h1` is the converted result slice, `hsem` the `semantic_columns` call. -/
-theorem hcolhelp_endpoint26 (platform : I1.PlatformWord64) (contents : StdVecReserveContents)
+theorem hcolhelp_endpoint26 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (helper : alloc.vec.Vec aspis_core.field.QM31) (hcan : ∀ r, r < 1024 → CanonQM31 helper.val[r]!)
     (s4 padding s6 : Slice aspis_core.field.QM31) (hs4 : s4.val = helper.val)

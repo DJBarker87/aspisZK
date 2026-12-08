@@ -133,7 +133,7 @@ theorem app_cur_step30 (platform : I1.PlatformWord64) w p (l : Nat) (hl : l < 20
   exact hnd
 
 /-- Level 0 and levels `1..20` of the writer's append chain are read from block `33 + k`, row 11. -/
-theorem append_cell30 (std : StdRangeInclusiveContains) (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
+theorem append_cell30 (platform : I1.PlatformWord64) (c : I1.Compilation) w p pt
     (hs : NativeStorage w p c.trace.stable.c1 c.trace.late c.semantic_c1.c1)
     (hpt : parts w p = ok pt) (k : Nat) (hk : k ≤ 20) current
     (hcur : app_cur_r w p (I3.digestShiftWord k) = ok current) :
@@ -148,7 +148,7 @@ theorem append_cell30 (std : StdRangeInclusiveContains) (platform : I1.PlatformW
   · subst hk0
     have hb := hblk 33#usize (by change 33 < 57; omega)
     have nk : node_kind 33#usize = ok true :=
-      node_kind_true_draft std _ (Or.inr (by change 33 ≤ 33 ∧ 33 ≤ 56; omega))
+      node_kind_true_draft _ (Or.inr (by change 33 ≤ 33 ∧ 33 ≤ 56; omega))
     obtain ⟨left, right, hch⟩ := writer_children_exists12 w p 33#usize _ nk hb
     have hz : app_cur_r w p (I3.digestShiftWord 0) = out_pair_r w p := by
       show app_cur_r w p 0#u32 = _
@@ -163,7 +163,7 @@ theorem append_cell30 (std : StdRangeInclusiveContains) (platform : I1.PlatformW
     have pv : (appendProducer12 (I3.digestShiftWord k)).val = 33 + k := by rw [pv0, lv]
     have hb := hblk (appendProducer12 (I3.digestShiftWord k)) (by rw [pv]; omega)
     rw [pv] at hb
-    exact append_current_writer27 std platform w p (I3.digestShiftWord k) current _ (by rw [lv]; exact hk)
+    exact append_current_writer27 platform w p (I3.digestShiftWord k) current _ (by rw [lv]; exact hk)
       (by rw [lv]; exact hk0) hcur
       hb j hj
 
