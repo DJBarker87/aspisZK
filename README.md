@@ -12,6 +12,7 @@ The verifying transaction also settles a private payment from a shielded pool fo
 | **Setup and hashes** | Transparent, with no setup ceremony and no Groth16 wrapper; SHA-256 and Poseidon2 |
 | **Soundness** | 100-bit knowledge soundness in the random-oracle model, `(Q + k)/2^100`, with no proof-of-work, proved in Lean 4 for the translated Rust verifier |
 | **Privacy** | 100-bit simulation bound across many payments, `(q + k + n + p)/2^100`, proved for the translated Rust prover that the browser runs |
+| **Notes** | Encrypted to the recipient with X-Wing (X25519 with post-quantum ML-KEM-768) |
 | **Formal verification** | Lean 4 on Mathlib, more than ten thousand modules compiled from source against one frozen version of the code |
 
 ## Verifying a STARK in one Solana transaction
