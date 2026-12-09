@@ -2,12 +2,13 @@
 
 Aspis verifies a Circle STARK directly in a Solana program, in one transaction, with no Groth16 wrapper and no trusted setup.
 
-The verifying transaction also settles a private payment from a shielded pool for SOL and SPL tokens, all inside Solana's limit of 1.4 million compute units. Lean 4 proves 100-bit knowledge soundness for the Rust verifier that runs on chain, with no proof-of-work and no conjectures, and 100-bit privacy for the Rust prover that runs in the browser.
+The verifying transaction also settles a private payment from a shielded pool for SOL and SPL tokens, all inside Solana's limit of 1.4 million compute units. Lean 4 proves 100-bit knowledge soundness for the Rust verifier that runs on chain, with no proof-of-work and no conjectures, and 100-bit privacy for the Rust prover that runs in the browser. A whole payment takes under 20 seconds on devnet, from the start of proof generation in the browser to settlement on chain.
 
 | | |
 | :--- | :--- |
 | **Proof system** | Circle STARK over M31 (`p = 2^31 − 1`), 22 queries, 55,815 bytes, computed in about five and a half seconds in Chrome |
 | **On-chain verification** | Direct in a Solana program; one atomic transaction verifies the proof and settles the payment in about 1.27M of 1.4M compute units |
+| **Speed** | Under 20 seconds for a whole payment on devnet, from proof generation in the browser to settlement on chain |
 | **Setup and hashes** | Transparent, with no setup ceremony and no Groth16 wrapper; SHA-256 and Poseidon2 |
 | **Soundness** | 100-bit knowledge soundness in the random-oracle model, `(Q + k)/2^100`, with no proof-of-work, proved in Lean 4 for the translated Rust verifier |
 | **Privacy** | 100-bit simulation bound across many payments, `(q + k + n + p)/2^100`, proved for the translated Rust prover that the browser runs |
